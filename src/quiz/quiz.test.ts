@@ -1,0 +1,165 @@
+import { describe, expect, it } from 'vitest';
+import { applyRound, emptyQuizSave, mergeQuizSave, QUIZ_XP_DAY_CAP, roundXp, sanitizeQuizSave } from '../domain/quizsave';
+import { isRight } from './check';
+import { generate, TEMPLATES } from './generate';
+import { isPrime, toRoman } from './math';
+import { rngFrom } from './rng';
+import { next, questionKey, startSession, submit, answerText } from './session';
+
+const SEEDS = 1000;
+
+describe('generator', () => {
+  it('is the same for the same seed and different for another', () => {
+    expect(generate('a1', 3)).toEqual(generate('a1', 3));
+    expect(rngFrom('x')()).toBe(rngFrom('x')());
+    const ids = new Set(Array.from({ length: 40 }, (_, i) => generate(`s${i}`, 3).prompt));
+    expect(ids.size).toBeGreaterThan(20);
+  });
+
+  for (const t of TEMPLATES) {
+    it(`${t.id}: ${SEEDS} seeds give fair questions`, () => {
+      let made = 0;
+      for (let i = 0; i < SEEDS; i++) {
+        const d = i % 10, r = rngFrom(`${t.id}/${i}`), m = t.make(r, d);
+        if (!m) continue;
+        made++;
+        expect(m.prompt.length).toBeGreaterThan(5);
+        expect(m.explanation.length).toBeGreaterThan(3);
+        const a = m.answer;
+        if (a.kind === 'choice') {
+          expect(new Set(a.options).size).toBe(a.options.length);   // no option twice
+          expect(a.options.length).toBeGreaterThanOrEqual(2);
+          expect(a.correct).toBeGreaterThanOrEqual(0); expect(a.correct).toBeLessThan(a.options.length);
+          a.options.forEach((_, k) => expect(isRight(a, String(k))).toBe(k === a.correct));
+        } else if (a.kind === 'number') {
+          expect(Number.isFinite(a.value)).toBe(true);
+          expect(isRight(a, String(a.value))).toBe(true); expect(isRight(a, String(a.value + 1))).toBe(false);
+        } else if (a.kind === "set") {
+          expect(a.valid.length).toBeGreaterThanOrEqual(1);
+          expect(new Set(a.valid).size).toBe(a.valid.length);
+          for (const v of a.valid) expect(isRight(a, v)).toBe(true);
+          expect(isRight(a, '')).toBe(false); expect(isRight(a, 'zzz')).toBe(false);
+        }
+      }
+      expect(made).toBeGreaterThan(SEEDS * 0.5);   // a template that rarely has a fair question is a bug
+    });
+  }
+
+  it('checks answers against an independent calculation', () => {
+    for (let i = 0; i < SEEDS; i++) {
+      const q = generate(`ind${i}`, i % 10, { templates: TEMPLATES.filter(t => /prime$|add|mul|roman|binary|percent|square/.test(t.id)) }), a = q.answer;
+      const nums = (q.prompt.match(/\d+/g) ?? []).map(Number);
+      if (q.templateId === 'math.add') expect(a).toMatchObject({ value: nums[0] + nums[1] });
+      if (q.templateId === 'math.mul') expect(a).toMatchObject({ value: nums[0] * nums[1] });
+      if (q.templateId === 'math.percent') expect(a).toMatchObject({ value: (nums[0] * nums[1]) / 100 });
+      if (q.templateId === 'math.binary') expect(a).toMatchObject({ value: parseInt(q.prompt.match(/Binary ([01]+)/)![1], 2) });
+      if (q.templateId === 'math.roman') expect(toRoman((a as { value: number }).value)).toBe(q.prompt.match(/numeral ([IVXLCDM]+)/)![1]);
+      if (q.templateId === 'math.prime' && a.kind === 'set') {
+        const [lo, hi] = nums;
+        const all = []; for (let n = lo; n <= hi; n++) if (isPrime(n)) all.push(String(n));
+        expect(a.valid).toEqual(all);
+      }
+      if (q.templateId === 'math.square' && a.kind === 'set') { const [lo, hi] = nums; for (const v of a.valid) { const n = +v; expect(Math.sqrt(n) % 1).toBe(0); expect(n >= lo && n <= hi).toBe(true); } }
+    }
+  });
+
+  it('accepts typed numbers the way people write them', () => {
+    const a = { kind: 'number', value: 1500, tol: 0 } as const;
+    expect(isRight(a, ' 1,500 ')).toBe(true); expect(isRight(a, '1500.0')).toBe(true); expect(isRight(a, '1e3')).toBe(false); expect(isRight(a, 'abc')).toBe(false);
+    expect(isRight({ kind: 'set', valid: ['2/3'] }, ' 2 / 3 ')).toBe(true);
+  });
+});
+
+describe('session', () => {
+  const play = (mode: 'classic' | 'last' | 'dont', right: (s: ReturnType<typeof startSession>) => string, n = 30) => {
+    let s = startSession(mode, 'seed', 2);
+    for (let i = 0; i < n && !s.over; i++) {
+      const r = submit(s, right(s)); s = r.s;
+      if (!s.over) s = next(s);
+    }
+    return s;
+  };
+  const rightOf = (s: ReturnType<typeof startSession>) => { const a = s.q!.answer; return a.kind === 'choice' ? String(a.correct) : a.kind === 'number' ? String(a.value) : a.kind === 'set' ? a.valid[0] : a.sample[0]; };
+  const wrongOf = (s: ReturnType<typeof startSession>) => { const a = s.q!.answer; return a.kind === 'choice' ? String((a.correct + 1) % a.options.length) : 'nope'; };
+
+  it('classic ends after 10 questions and counts them', () => {
+    const s = play('classic', rightOf);
+    expect(s.over).toBe(true); expect(s.answered).toBe(10); expect(s.correct).toBe(10); expect(s.bestStreak).toBe(10); expect(s.score).toBeGreaterThan(100);
+    expect(Object.values(s.tally).reduce((n, [a]) => n + a, 0)).toBe(10);
+  });
+  it('last stand ends on the first mistake', () => {
+    let s = startSession('last', 'x', 0);
+    s = next(submit(s, rightOf(s)).s);
+    const r = submit(s, wrongOf(s));
+    expect(r.verdict).toBe('wrong'); expect(r.s.over).toBe(true); expect(r.s.streak).toBe(0);
+  });
+  it('does not repeat a kind twice in a row', () => {
+    let s = startSession('classic', 'rep', 3); let last = s.q!.templateId;
+    for (let i = 0; i < 60; i++) { s = next(s); expect(s.q!.templateId).not.toBe(last); last = s.q!.templateId; }
+  });
+  it("Don't Match Bóbr: his pick is fixed before you answer, and giving it loses", () => {
+    for (let i = 0; i < 50; i++) {
+      const s = startSession('dont', `d${i}`, 3), q = s.q!;
+      expect(q.answer.kind).toBe('set');
+      const a = q.answer as { valid: string[] };
+      expect(a.valid.length).toBeGreaterThanOrEqual(2);
+      expect(s.bobrPick).not.toBeNull(); expect(a.valid).toContain(s.bobrPick);
+      expect(startSession('dont', `d${i}`, 3).bobrPick).toBe(s.bobrPick);   // committed: the same every time
+      expect(submit(s, s.bobrPick!).verdict).toBe('matched');
+      expect(submit(s, a.valid.find(v => v !== s.bobrPick)!).verdict).toBe('right');
+      expect(submit(s, 'zzz').verdict).toBe('wrong');
+    }
+  });
+  it('shows a right answer for every kind', () => { for (let i = 0; i < 30; i++) expect(answerText(generate(`t${i}`, 5)).length).toBeGreaterThan(0); });
+});
+
+describe('quiz save', () => {
+  const round = (over = {}) => ({ mode: 'classic', score: 100, answered: 10, correct: 8, bestStreak: 5, tally: { 'math.add': [5, 4] as [number, number], 'math.mul': [5, 4] as [number, number] }, ...over });
+  it('folds a round in and pays XP up to the daily cap', () => {
+    expect(roundXp(round())).toBe(8); expect(roundXp(round({ correct: 10 }))).toBe(13); expect(roundXp(round({ answered: 0, correct: 0 }))).toBe(0);
+    let save = emptyQuizSave(), total = 0;
+    for (let i = 0; i < 6; i++) { const r = applyRound(save, round({ correct: 10 }), '2026-11-29'); save = r.save; total += r.xp; }
+    expect(total).toBe(QUIZ_XP_DAY_CAP); expect(save.played).toBe(6); expect(save.mastery['math.add']).toEqual([30, 24]); expect(save.best.classic).toBe(100);
+    const tomorrow = applyRound(save, round(), '2026-11-30');
+    expect(tomorrow.xp).toBe(8); expect(tomorrow.save.xpToday).toBe(8);
+  });
+  it('survives garbage', () => {
+    for (const bad of [null, 5, 'x', [], { played: 'a', best: 3, mastery: { 'bad key!': [1, 1], ok: [5, 99], x: 'y' }, day: 'soon', xpToday: 9999 }]) {
+      const s = sanitizeQuizSave(bad);
+      expect(s.played).toBeGreaterThanOrEqual(0); expect(s.xpToday).toBeLessThanOrEqual(QUIZ_XP_DAY_CAP);
+      for (const [a, c] of Object.values(s.mastery)) expect(c).toBeLessThanOrEqual(a);
+    }
+    expect(sanitizeQuizSave({ mastery: { ok: [5, 99] } }).mastery.ok).toEqual([5, 5]);
+  });
+  it('merges two devices without adding anything twice', () => {
+    const a = { ...emptyQuizSave(), played: 3, correct: 20, answered: 30, best: { classic: 90 }, mastery: { k: [10, 5] as [number, number] }, day: '2026-11-29', xpToday: 10 };
+    const b = { ...emptyQuizSave(), played: 5, correct: 15, answered: 40, best: { classic: 70, last: 40 }, mastery: { k: [12, 6] as [number, number], j: [1, 1] as [number, number] }, day: '2026-11-28', xpToday: 30 };
+    const m = mergeQuizSave(a, b);
+    expect(m).toMatchObject({ played: 5, correct: 20, answered: 40, best: { classic: 90, last: 40 }, day: '2026-11-29', xpToday: 10 });
+    expect(m.mastery).toEqual({ k: [12, 6], j: [1, 1] });
+    expect(mergeQuizSave(m, m)).toEqual(m);
+  });
+});
+
+describe('no repeats', () => {
+  it('never asks the same question twice while others are left, across topics', () => {
+    let s = startSession('last', 'norepeat', 3, TEMPLATES);
+    const keys = new Set<number>();
+    for (let i = 0; i < 300; i++) {
+      expect(keys.has(questionKey(s.q!)), `${i}: ${s.q!.prompt}`).toBe(false);
+      keys.add(questionKey(s.q!));
+      s = next(s);
+    }
+  });
+  it('remembers earlier rounds, and starts the pool over when it runs dry', () => {
+    const first = startSession('classic', 'r1', 1, TEMPLATES);
+    const second = startSession('classic', 'r2', 1, TEMPLATES, [questionKey(first.q!)]);
+    for (let i = 0; i < 40; i++) { const a = startSession('classic', `x${i}`, 1, TEMPLATES, [questionKey(first.q!)]); expect(questionKey(a.q!)).not.toBe(questionKey(first.q!)); }
+    expect(second.q).toBeTruthy();
+    // a tiny pool: a single template with 8 possible planets/units still keeps going
+    const tiny = TEMPLATES.filter(t => t.id === 'sci.planet.order');
+    let s = startSession('last', 'tiny', 0, tiny);
+    for (let i = 0; i < 40; i++) s = next(s);
+    expect(s.q).toBeTruthy();
+  });
+});

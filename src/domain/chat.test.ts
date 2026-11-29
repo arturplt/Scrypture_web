@@ -20,7 +20,7 @@ function walk(c: ChatContext, picks: string[]) {
 
 describe('chat options', () => {
   it('main menu depends on context', () => {
-    expect(ids(ctx())).toEqual(['next_ask', 'today_ask', 'menu_ideas', 'menu_me', 'bobr_ask', 'guide_ask']);
+    expect(ids(ctx())).toEqual(['next_ask', 'today_ask', 'menu_ideas', 'menu_me', 'quiz_ask', 'bobr_ask', 'guide_ask']);
     const ideas = chatReply('menu_ideas', ctx(), initialFlow()).flow;
     expect(ids(ctx(), ideas)).toEqual(['suggest_task_ask', 'idea_ask', 'pushups_ask', 'motivation_ask', 'quote_ask', 'tip_ask', 'go_back']);
     expect(ids(ctx(), chatReply('go_back', ctx(), ideas).flow)).toEqual(ids(ctx()));

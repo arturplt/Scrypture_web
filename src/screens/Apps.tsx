@@ -39,6 +39,7 @@ const LIST: { path?: string; href?: string; icon: string; size?: number; name: K
   { path: '/apps/sanctuary', icon: 'home', name: 'sanctuary', hint: 'sanctuaryHint' },
   { path: '/apps/exercise', icon: 'body_active', name: 'exercise', hint: 'exerciseHint' },
   { path: '/apps/mindmap', icon: 'mind_active', name: 'mindMap', hint: 'mindMapHint' },
+  { path: '/apps/quiz', icon: 'mind_active', name: 'quiz', hint: 'quizHint' },
   { path: '/apps/notes', icon: 'soul_active', name: 'notes', hint: 'notesHint' },
   { path: '/apps/emoticons', icon: 'chat_bubble_blue', name: 'emoticons', hint: 'emoticonsHint' },
   { path: '/games/paperplane', icon: 'airplane', name: 'world', hint: 'worldHint' },

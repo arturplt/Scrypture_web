@@ -1,4 +1,5 @@
 import { emptyRockStats, type RockStats } from './rockgame';
+import type { QuizSave } from './quizsave';
 import type { Achievement, AchievementCategory, Rarity, UserStats } from './types';
 
 type Def = [condition: string, title: string, description: string, category: AchievementCategory, rarity: Rarity];
@@ -34,6 +35,10 @@ const DEFS: Def[] = [
   // Paperplane: the rocket stage
   ['orbit_first', 'Low Orbit', 'Reach orbit with the paper plane', 'SPECIAL', 'RARE'],
   ['orbit_10', 'Frequent Orbiter', 'Reach orbit 10 times', 'SPECIAL', 'EPIC'],
+  // Mind Arcade
+  ['quiz_first', 'Quiz Beaver', 'Finish your first Mind Arcade round', 'SPECIAL', 'COMMON'],
+  ['quiz_100', 'Sharp Mind', 'Answer 100 Mind Arcade questions right', 'SPECIAL', 'UNCOMMON'],
+  ['quiz_streak_10', 'On a Roll', 'Answer 10 questions right in a row', 'SPECIAL', 'RARE'],
 ];
 
 export const seedAchievements = (): Achievement[] =>
@@ -49,13 +54,15 @@ export interface AchievementContext {
   lakes?: string[];
   /** Paperplane flights that reached orbit (all worlds). */
   orbits?: number;
+  /** Mind Arcade progress. */
+  quiz?: QuizSave;
 }
 
 /** The flown-over list holds lakes and roads (the M6): only the waters count towards the lake achievements. */
 const waterCount = (places: string[]) => places.filter(n => n !== 'M6').length;
 
 /** Same rules as Android AchievementViewModel.checkAndUnlockAchievements (level checks use total XP). */
-export function isConditionMet(condition: string, { stats, maxHabitStreak, rock = emptyRockStats(), lakes = [], orbits = 0 }: AchievementContext): boolean {
+export function isConditionMet(condition: string, { stats, maxHabitStreak, rock = emptyRockStats(), lakes = [], orbits = 0, quiz }: AchievementContext): boolean {
   switch (condition) {
     case 'first_task': return stats.totalTasksCompleted >= 1;
     case 'ten_tasks': return stats.totalTasksCompleted >= 10;
@@ -84,6 +91,9 @@ export function isConditionMet(condition: string, { stats, maxHabitStreak, rock 
     case 'lake_coniston': return lakes.includes('Coniston Water');
     case 'orbit_first': return orbits >= 1;
     case 'orbit_10': return orbits >= 10;
+    case 'quiz_first': return (quiz?.played ?? 0) >= 1;
+    case 'quiz_100': return (quiz?.correct ?? 0) >= 100;
+    case 'quiz_streak_10': return (quiz?.bestStreak ?? 0) >= 10;
     default: return false;
   }
 }
@@ -120,6 +130,9 @@ const TARGETS: Record<string, [value: (c: AchievementContext) => number, target:
   lake_5: [c => waterCount(c.lakes ?? []), 5],
   lake_10: [c => waterCount(c.lakes ?? []), 10],
   orbit_10: [c => c.orbits ?? 0, 10],
+  quiz_first: [c => c.quiz?.played ?? 0, 1],
+  quiz_100: [c => c.quiz?.correct ?? 0, 100],
+  quiz_streak_10: [c => c.quiz?.bestStreak ?? 0, 10],
 };
 
 /** Progress toward a count-based achievement, or null when it has no countable progress (speed, perfect-level and distance minigame ones). */

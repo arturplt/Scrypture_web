@@ -18,12 +18,14 @@ export interface ChatContext { stats: UserStats; tasks: Task[]; habits: Habit[];
   events?: readonly PlanEvent[]; shortlist?: readonly string[];
   /** the exercise history, for the pushup record Bóbr knows (left out = none) */
   workouts?: readonly Workout[];
+  /** questions answered right in Mind Arcade so far (left out = none) */
+  quizCorrect?: number;
   /** Bóbr himself and what is in the bag (left out = a content Bóbr and an empty bag) */
   bobr?: BobrVitals & { feedings: number; trades?: number; treatUntil?: number; mischiefUntil?: number }; inventory?: Readonly<Record<string, number>> }
 export interface ChatFlow {
   /** main: which sub-menu of questions is open (none = the short top-level list) */
   menu?: 'ideas' | 'me';
-  mode: 'main' | 'achievements' | 'suggest' | 'next' | 'bobr' | 'idea' | 'guide' | 'pushups';   // next: working through what to do now, one thing at a time; bobr: talking about Bóbr himself; idea: new tasks from the catalogue
+  mode: 'main' | 'achievements' | 'suggest' | 'next' | 'bobr' | 'idea' | 'guide' | 'pushups' | 'quiz';   // next: working through what to do now, one thing at a time; bobr: talking about Bóbr himself; idea: new tasks from the catalogue
   /** guide: the topic being read (an id from GUIDE) */
   guideId?: string;
   /** idea: the suggestion on offer (a Start Here id); `previous` holds the ones already offered */
@@ -200,6 +202,7 @@ export function chatOptions(c: ChatContext, f: ChatFlow): DialogOption[] {
     const here = GUIDE.find(g => g.id === f.guideId);
     return opts([...(here?.path ? [['guide_go', t('chatGuideGo', { name: t(here.name) })] as [string, string]] : []), ...GUIDE.filter(g => g.id !== f.guideId).map(g => [`guide_${g.id}`, t(g.name)] as [string, string]), ['go_back', t('chatGoBack')]]);
   }
+  if (f.mode === 'quiz') return opts([['quiz_go', t('chatQuizGo')], ['go_back', t('chatGoBack')]]);
   if (f.mode === 'pushups') return opts([['pushups_go', t('chatPushupsGo')], ['go_back', t('chatGoBack')]]);
   if (f.mode === 'bobr') {
     const list: [string, string][] = [];
@@ -227,7 +230,7 @@ export function chatOptions(c: ChatContext, f: ChatFlow): DialogOption[] {
     list.push(['improve_ask', t('chatHowDoIImprove')], ['xp_ask', t('chatXpAsk')], ['go_back', t('chatGoBack')]);
     return opts(list);
   }
-  return opts([['next_ask', t('chatNext')], ['today_ask', t('chatToday')], ['menu_ideas', t('chatMenuIdeas')], ['menu_me', t('chatMenuMe')], ['bobr_ask', t('chatBobrAsk')], ['guide_ask', t('chatGuideAsk')]]);   // (leaving: the Back button above the chat)
+  return opts([['next_ask', t('chatNext')], ['today_ask', t('chatToday')], ['menu_ideas', t('chatMenuIdeas')], ['menu_me', t('chatMenuMe')], ['quiz_ask', t('chatQuizAsk')], ['bobr_ask', t('chatBobrAsk')], ['guide_ask', t('chatGuideAsk')]]);   // (leaving: the Back button above the chat)
 }
 
 // ---- suggestion ---------------------------------------------------------------------------
@@ -361,6 +364,8 @@ export function chatReply(id: string, c: ChatContext, f: ChatFlow, rand: () => n
       const best = pushupBest(c.workouts ?? []);
       return same(best.reps > 0 ? t('chatPushupsBest', { score: best.score, reps: best.reps }) : t('chatPushupsFirst'), { ...initialFlow(), mode: 'pushups' });
     }
+    case 'quiz_ask': return same(c.quizCorrect ? t('chatQuizBest', { n: c.quizCorrect }) : t('chatQuizFirst'), { ...initialFlow(), mode: 'quiz' });
+    case 'quiz_go': return { reply: t('chatQuizGoing'), flow: initialFlow(), go: '/apps/quiz' };
     case 'pushups_go': return { reply: t('chatPushupsGoing'), flow: initialFlow(), go: '/apps/exercise/pushups' };
     // ---- ideas from the catalogue
     case 'idea_ask': return offerIdea(c, initialFlow(), ideaDifficulty(stats.level));

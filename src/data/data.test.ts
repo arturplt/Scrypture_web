@@ -104,7 +104,7 @@ describe('persistence', () => {
   it('normalize fills missing fields, adds new seeded achievements, rejects bad input', () => {
     const st = normalize({ version: 1, tasks: [], achievements: [{ id: 'first_task', unlocked: true }] });
     expect(st.stats.level).toBe(1);
-    expect(st.achievements).toHaveLength(27);
+    expect(st.achievements).toHaveLength(30);
     expect(st.achievements[0].unlocked).toBe(true);
     expect(() => normalize({ tasks: 'nope' })).toThrow();
     expect(() => normalize({ version: CURRENT_VERSION + 1 })).toThrow(/newer/);
@@ -834,5 +834,26 @@ describe('Bóbr says', () => {
     expect(chat).toHaveLength(1);
     expect(chat[0]).toMatchObject({ fromBobr: true, type: 'NORMAL', text: '35 pushups!' });
     expect(make(kv).s.getState().chat[0].text).toBe('35 pushups!');
+  });
+});
+
+describe('Mind Arcade', () => {
+  const round = { mode: 'classic', score: 120, answered: 10, correct: 10, bestStreak: 10, tally: { 'math.add': [10, 10] as [number, number] } };
+  it('pays Mind XP once per round up to the daily cap, and unlocks the quiz achievements', () => {
+    const { s, t } = make();
+    expect(s.actions.finishQuiz(round)).toBe(13);
+    expect(s.getState().stats).toMatchObject({ totalExperiencePoints: 13, mind: 5 });
+    expect(s.getState().quiz).toMatchObject({ played: 1, correct: 10, bestStreak: 10, xpToday: 13 });
+    expect(s.getState().achievements.filter(a => a.unlocked).map(a => a.id)).toEqual(expect.arrayContaining(['quiz_first', 'quiz_streak_10']));
+    expect(s.actions.finishQuiz(round)).toBe(13);
+    expect(s.actions.finishQuiz(round)).toBe(4);   // 30 a day
+    expect(s.actions.finishQuiz(round)).toBe(0);
+    t.now += 24 * 3600_000;
+    expect(s.actions.finishQuiz(round)).toBe(13);
+  });
+  it('an empty round pays nothing and a save without the field loads', () => {
+    const { s } = make();
+    expect(s.actions.finishQuiz({ ...round, answered: 0, correct: 0, score: 0, bestStreak: 0, tally: {} })).toBe(0);
+    expect(normalize({ version: CURRENT_VERSION }).quiz).toMatchObject({ played: 0 });
   });
 });

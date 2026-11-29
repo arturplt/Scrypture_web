@@ -1,5 +1,5 @@
 import { CURRENT_VERSION, defaultState, type AppState, type ChatMessage } from './state';
-import { calculateLevel, cleanCount, sanitizeCategories, groupsFrom, sanitizeExerciseSave, sanitizeLook, sanitizeMindMaps, sanitizeNotes, sanitizeHabitExtras, sanitizePlanner, sanitizeRockSave, sanitizeSanctuarySave, sanitizeWorlds } from '../domain';
+import { calculateLevel, cleanCount, sanitizeCategories, groupsFrom, sanitizeExerciseSave, sanitizeLook, sanitizeMindMaps, sanitizeNotes, sanitizeHabitExtras, sanitizePlanner, sanitizeQuizSave, sanitizeRockSave, sanitizeSanctuarySave, sanitizeWorlds } from '../domain';
 
 /** Older saves kept one `group` per task or habit; now it is a list `groups` (left out when empty). */
 const withGroups = (x: any) => {
@@ -98,6 +98,7 @@ export function normalize(raw: unknown, now = Date.now()): AppState {
     exercise: sanitizeExerciseSave(s.exercise),
     planner: sanitizePlanner(s.planner),
     worlds,
+    quiz: sanitizeQuizSave(s.quiz),
     orbitsReached,
     statsReset: Number.isInteger(s.statsReset) && s.statsReset >= 0 ? Math.min(s.statsReset, 1e6) : 0,
     tasks: (s.tasks ?? []).map((t: any) => (t && typeof t === 'object' ? { ...withGroups(t), completionCount: t.completionCount ?? (t.completed ? 1 : 0), lastCompletedAt: t.lastCompletedAt ?? (t.completed ? t.updatedAt : undefined) } : t)),

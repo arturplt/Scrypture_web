@@ -1,6 +1,6 @@
 import {
   addXP, cleanCount, initialStats, emotionNow, BERRY_TREAT_MS, happinessNow, hungerAt, tradeFor, willTrade, type ItemId, canRefund, revokeTaskCompletion, UNDO_WINDOW_MS, applyTaskCompletion, calculateXP, checkAchievements, completeHabit as completeHabitRule, cleanTarget, effectiveStreak,
-  MAX_CATEGORIES, setSlotTime, placeInList, withoutGroup, categoryNameFree, cleanCategoryName, isCategoryFrame, DEFAULT_CATEGORY_FRAME, completedToday, moveInList, TASK_CHEER_MS, MISCHIEF_MS, cleanTag, retag, habitReward, QUICK_START_MS, applyReward, revokeReward, eventReward, cleanEvent, MAX_WORKOUTS, MAX_EXERCISES, PUSHUPS, repBonusPoints, elapsedMs, newExercise, cleanWorkoutName, workoutBodyPoints, REST_CHOICES, type WeightUnit, type PlannedExercise, type Workout, placeEvent, resizeEvent, repeatEvents, seriesFrom, addDays, dayDiff, moveHabit, type HabitPlan, type Span, type RemindLead, MAX_EVENTS, pruneShortlist, shortlistWith, type NewEvent, cleanMapName, MAX_MIND_MAPS, MAX_NOTES, newNote, cleanNoteTitle, cleanNoteBody, type Note, clampNoteSize, isHexColor, normalizeRuns, runsText, type Run, type NoteAlign, cleanAligns, newMindMap, duplicateMap, type MindMap, MAX_LEVELS, MAX_WORLDS, newSavedWorld, type SavedWorld, type Block, statRewards, calculateRewards, recordGame, type RockResult, type Rewards, type Category, type Frequency, type Habit, type Priority, type Task,
+  MAX_CATEGORIES, setSlotTime, placeInList, withoutGroup, categoryNameFree, cleanCategoryName, isCategoryFrame, DEFAULT_CATEGORY_FRAME, completedToday, moveInList, TASK_CHEER_MS, MISCHIEF_MS, cleanTag, retag, habitReward, QUICK_START_MS, applyReward, applyRound, revokeReward, type RoundResult, eventReward, cleanEvent, MAX_WORKOUTS, MAX_EXERCISES, PUSHUPS, repBonusPoints, elapsedMs, newExercise, cleanWorkoutName, workoutBodyPoints, REST_CHOICES, type WeightUnit, type PlannedExercise, type Workout, placeEvent, resizeEvent, repeatEvents, seriesFrom, addDays, dayDiff, moveHabit, type HabitPlan, type Span, type RemindLead, MAX_EVENTS, pruneShortlist, shortlistWith, type NewEvent, cleanMapName, MAX_MIND_MAPS, MAX_NOTES, newNote, cleanNoteTitle, cleanNoteBody, type Note, clampNoteSize, isHexColor, normalizeRuns, runsText, type Run, type NoteAlign, cleanAligns, newMindMap, duplicateMap, type MindMap, MAX_LEVELS, MAX_WORLDS, newSavedWorld, type SavedWorld, type Block, statRewards, calculateRewards, recordGame, type RockResult, type Rewards, type Category, type Frequency, type Habit, type Priority, type Task,
 } from '../domain';
 import type { LakeMapId } from '../domain';
 import type { GenParams } from '../domain/genparams';
@@ -56,7 +56,7 @@ export function createStore(kv: KV | null = browserKV(), clock: () => number = D
   /** Re-evaluate achievements against the given state, record unlock events. */
   function withAchievements(s: AppState): AppState {
     const maxHabitStreak = s.habits.reduce((m, h) => Math.max(m, h.streak, h.bestStreak), 0);
-    const r = checkAchievements(s.achievements, { stats: s.stats, maxHabitStreak, rock: s.rockGame.stats, lakes: s.lakesFlown, orbits: s.orbitsReached }, clock());
+    const r = checkAchievements(s.achievements, { stats: s.stats, maxHabitStreak, rock: s.rockGame.stats, lakes: s.lakesFlown, orbits: s.orbitsReached, quiz: s.quiz }, clock());
     r.newlyUnlocked.forEach(a => pushEvents({ type: 'achievement', achievement: a }));
     return { ...s, achievements: r.achievements, ...(r.newlyUnlocked.length ? { bobr: state.bobr } : {}) };   // pushEvents above made him playful
   }
@@ -373,6 +373,19 @@ export function createStore(kv: KV | null = browserKV(), clock: () => number = D
       w.bodyPointsAwarded = workoutBodyPoints(w, ms) + repBonusPoints(reps);
       set(withAchievements({ ...state, stats: { ...state.stats, body: state.stats.body + w.bodyPointsAwarded }, exercise: { ...state.exercise, workouts: [w, ...state.exercise.workouts] } }));
       return w.bodyPointsAwarded;
+    },
+    /** A Mind Arcade round is over: fold it into the save and pay the Mind XP (capped per day). Returns the XP paid. */
+    finishQuiz(r: RoundResult): number {
+      const d = new Date(clock()), today = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+      const { save, xp } = applyRound(state.quiz, r, today);
+      let stats = state.stats;
+      if (xp > 0) {
+        const paid = applyReward(stats, xp, { body: 0, mind: Math.max(1, Math.ceil(xp / 3)), soul: 0 });
+        stats = paid.stats; noteXp('quiz', xp);
+        if (paid.leveledUp) pushEvents({ type: 'levelUp', level: paid.leveledUp });
+      }
+      set(withAchievements({ ...state, quiz: save, stats }));
+      return xp;
     },
     /** Remove a workout from the history (or throw away the running one). Body points already paid stay. */
     /** Change a set that was already logged, also in a finished workout (a typo found later). Its Body points stay: they count sets, not their values. */

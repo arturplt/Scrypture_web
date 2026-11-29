@@ -1,0 +1,37 @@
+[
+ {
+  "id": "geonames",
+  "publisher": "GeoNames",
+  "file": "countryInfo.txt",
+  "url": "https://download.geonames.org/export/dump/countryInfo.txt",
+  "retrieved": "2026-11-29",
+  "licence": "CC BY 4.0",
+  "attribution": "Country names, capitals, areas, populations, continents and land borders: GeoNames (geonames.org), CC BY 4.0. Population and area are as published in that snapshot (no reference year), so close comparisons are never asked.",
+  "sha256": "79f8f59ea01cbb40438bf1856dd6c2ff201f03f8fc72d0530b2646aaf603ef04"
+ },
+ {
+  "id": "flag-icons",
+  "publisher": "Panayiotis Lipiridis (lipis)",
+  "file": "flag-icons@7.2.3 flags/4x3",
+  "url": "https://github.com/lipis/flag-icons",
+  "licence": "MIT",
+  "attribution": "Flags: flag-icons by Panayiotis Lipiridis, MIT licence. Copyright (c) 2013 Panayiotis Lipiridis.",
+  "sha256": "691cd3917f7596ff7e9960d9b4ae98b00ff2000d26c119284609f6d2fafbdad2"
+ },
+ {
+  "id": "policy",
+  "publisher": "Scrypture",
+  "licence": "n/a",
+  "attribution": "Scope: the 193 UN member states plus the Holy See and Palestine (195). Land borders as listed by GeoNames, kept only when both states list each other. Landlocked: the 44 states with no sea coast (Caspian counted as a lake). Capitals that are shared or disputed are never asked."
+ },
+ {
+  "id": "scowl",
+  "publisher": "Kevin Atkinson (SCOWL / ESDB)",
+  "file": "custom word lists, sizes 35 and 50",
+  "url": "https://wordlist.aspell.net",
+  "retrieved": "2026-11-29",
+  "licence": "ESDB licence (see words/LICENCE.txt)",
+  "attribution": "English word list: the English Speller Database (SCOWL), Copyright 2000-2026 Kevin Atkinson, used under its licence; US spelling, lower-case words of 3 to 10 letters, offensive words removed.",
+  "sha256": "1d072880383fa6d4dfcaae7b7f871c1311aad812642bd327568cf01a5f453477"
+ }
+]

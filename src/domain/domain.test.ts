@@ -71,10 +71,10 @@ describe('progress + achievements', () => {
     const r = applyTaskCompletion(initialStats(), { experienceReward: 13, statRewards: { body: 1, mind: 0, soul: 1 } });
     expect(r.stats).toMatchObject({ totalExperiencePoints: 13, body: 1, soul: 1, totalTasksCompleted: 1 });
   });
-  it('seed has 27 unique achievements', () => {
+  it('seed has 30 unique achievements', () => {
     const s = seedAchievements();
-    expect(s).toHaveLength(27);
-    expect(new Set(s.map(a => a.id)).size).toBe(27);
+    expect(s).toHaveLength(30);
+    expect(new Set(s.map(a => a.id)).size).toBe(30);
   });
   it('unlocks once and reports new ones', () => {
     const stats = { ...initialStats(), totalTasksCompleted: 10, totalExperiencePoints: 700, body: 100 };

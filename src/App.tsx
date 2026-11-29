@@ -39,7 +39,7 @@ import { SaveIcon } from './ui/SaveIcon';
 import { Notices } from './ui/Notices';
 import { Keyboard } from './ui/Keyboard';
 import { useI18n } from './i18n/useT';
-import { useLayoutEffect, useRef, useState } from 'react';
+import { lazy, Suspense, useLayoutEffect, useRef, useState } from 'react';
 import { useEffect } from 'react';
 import { useUi } from './ui/useUi';
 import { useChipVars } from './ui/chips';
@@ -55,6 +55,9 @@ import { AppDrawerHost, setAppDrawer } from './ui/appDrawer';
 import { useLongPress } from './ui/misc';
 import { LIGHT_FRAMES, frameOr, resolveFrame } from './ui/themes';
 import './app.css';
+
+/** Mind Arcade loads when it is opened, not with the app. */
+const MindArcade = lazy(() => import('./screens/MindArcade').then(m => ({ default: m.MindArcade })));
 
 function Screen({ route }: { route: string }) {
   if (route === '/tasks') return <Tasks />;
@@ -75,6 +78,7 @@ function Screen({ route }: { route: string }) {
   if (route === '/apps/sanctuary') return <Sanctuary />;
   if (route === '/apps/exercise') return <Exercise />;
   if (route === '/apps/exercise/pushups') return <Pushups />;
+  if (route === '/apps/quiz') return <Suspense fallback={null}><MindArcade /></Suspense>;
   if (route === '/apps/mindmap') return <MindMaps />;
   if (route.startsWith('/apps/mindmap/')) return <MindMapEditor id={route.slice('/apps/mindmap/'.length)} />;
   if (route === '/apps/emoticons') return <EmoticonManager />;
@@ -105,7 +109,7 @@ function NavButton({ d, active, label, size, badge, showLabel }: { d: (typeof NA
 
 export function App() {
   const route = useRoute();
-  const playing = route.startsWith('/games/play/') || route.startsWith('/games/paperplane/play/') || route === '/games/paperplane/generate' || route.startsWith('/apps/mindmap/') || route === '/apps/exercise/pushups';   // the game wants the whole screen: no bottom bar
+  const playing = route.startsWith('/games/play/') || route.startsWith('/games/paperplane/play/') || route === '/games/paperplane/generate' || route.startsWith('/apps/mindmap/') || route === '/apps/exercise/pushups' || route === '/apps/quiz';   // the game wants the whole screen: no bottom bar
   const { t, lang } = useI18n();
   const textScale = useAppState(s => s.settings.textScale);
   const navRef = useRef<HTMLElement>(null);

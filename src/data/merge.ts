@@ -1,4 +1,4 @@
-import { calculateLevel, cleanCount } from '../domain';
+import { calculateLevel, cleanCount, mergeQuizSave } from '../domain';
 import type { UserStats } from '../domain';
 import type { AppState } from './state';
 
@@ -95,7 +95,7 @@ export function mergeProfile(device: AppState, cloud: AppState, statsBase: UserS
   const have = new Set(achievements.map(x => x.id));
   for (const x of [...device.achievements, ...cloud.achievements]) if (!have.has(x.id)) { have.add(x.id); achievements.push(x); }
 
-  return { ...lead, stats, statsReset: Math.max(de, ce), inventory, achievements, lakesFlown: [...new Set([...device.lakesFlown, ...cloud.lakesFlown])], orbitsReached: Math.max(device.orbitsReached ?? 0, cloud.orbitsReached ?? 0) };
+  return { ...lead, stats, statsReset: Math.max(de, ce), inventory, achievements, lakesFlown: [...new Set([...device.lakesFlown, ...cloud.lakesFlown])], orbitsReached: Math.max(device.orbitsReached ?? 0, cloud.orbitsReached ?? 0), quiz: mergeQuizSave(device.quiz, cloud.quiz) };
 }
 
 /** The shortlist only names open tasks that still exist. */

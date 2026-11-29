@@ -1,0 +1,28 @@
+/* Mind Arcade: full-screen quiz. Lengths in --u, pixel font tokens like the rest of the app. */
+.screen.qz { display: flex; flex-direction: column; gap: calc(8 * var(--u)); box-sizing: border-box; min-height: calc(100dvh - 32 * var(--u)); overflow-y: auto; }
+.qz > * { flex: none; }
+.qz-top { gap: calc(8 * var(--u)); align-items: center; }
+.qz-card { display: grid; gap: calc(12 * var(--u)); line-height: 1.6; justify-items: stretch; }
+.qz-card p, .qz-card .title { margin: 0; }
+.qz-topics { display: flex; flex-wrap: wrap; gap: calc(4 * var(--u)); }
+.qz-flagbtn { display: flex !important; align-items: center; gap: calc(8 * var(--u)); }
+.qz-modes { display: grid; gap: calc(8 * var(--u)); }
+.qz-mode { display: grid; gap: calc(2 * var(--u)); text-align: left; }
+.qz-mode small { font-size: var(--fs-xs); opacity: .85; }
+.qz-hud { display: flex; flex-wrap: wrap; gap: calc(8 * var(--u)); justify-content: space-between; font-size: var(--fs-xs); font-variant-numeric: tabular-nums; }
+.qz-prompt { font-size: var(--fs-md); line-height: 1.5; overflow-wrap: anywhere; color: var(--text); text-shadow: calc(2 * var(--u)) calc(2 * var(--u)) 0 #000a; }
+.qz-bobr { color: var(--gold); font-size: var(--fs-xs); }
+.qz-choices { display: grid; gap: calc(8 * var(--u)); }
+.qz-choices .pb { width: 100%; text-align: left; }
+.qz-form { display: grid; gap: calc(8 * var(--u)); }
+.qz-input { font: inherit; font-size: var(--fs-md); padding: calc(8 * var(--u)); width: 100%; box-sizing: border-box; background: #0008; color: var(--text); border: calc(2 * var(--u)) solid #fff6; }
+.qz-input:focus-visible, .qz-choices button:focus-visible { outline: calc(3 * var(--u)) solid var(--gold); outline-offset: calc(2 * var(--u)); }
+.qz-fb { font-size: var(--fs-md); line-height: 1.5; }
+.qz-fb.ok { color: #8fd17a; }
+.qz-fb.no { color: #e07a5f; }
+.qz-why { font-size: var(--fs-xs); opacity: .9; }
+.qz-clock { height: calc(8 * var(--u)); background: #0006; }
+.qz-clock i { display: block; height: 100%; background: var(--gold); transition: width .25s linear; }
+.qz-sum { display: grid; gap: calc(4 * var(--u)); font-size: var(--fs-md); }
+.qz-gold { color: var(--gold); }
+@media (prefers-reduced-motion: reduce) { .qz-clock i { transition: none; } }
