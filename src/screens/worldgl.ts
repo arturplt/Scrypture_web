@@ -639,6 +639,8 @@ export class WorldGL {
   private layerTex: (WebGLTexture | null)[] = [null, null, null, null, null]; private starsTex: WebGLTexture | null = null; private moonTex: WebGLTexture | null = null; private spin = 0; private noonK = 0;
   /** The Milky Way's picture in the night sky (a setting); off, only the scattered stars are drawn. */
   milkyway = true;
+  /** The skybox layers a setting can hide: the cloud bands, the mountain range, the tree line. */
+  skyClouds = true; skyMount = true; skyTrees = true;
   private sunDir: Vec3 = [0, 0, -1]; private moonD: Vec3 = [0, 0, 1]; private moonR: Vec3 = [1, 0, 0]; private moonU: Vec3 = [0, 1, 0]; private moonK = -1; private dayK = 1; private zenith: [number, number, number] = [0.3, 0.52, 0.85];                    // how much the camera stands on the ground (0 = the chase camera)
   readonly gl: WebGL2RenderingContext;
   private prog: WebGLProgram;
@@ -1168,7 +1170,7 @@ export class WorldGL {
       if (this.moonTex) { gl.activeTexture(gl.TEXTURE8); gl.bindTexture(gl.TEXTURE_2D, this.moonTex); gl.uniform1i(L.uMoon, 8); gl.activeTexture(gl.TEXTURE0); }
       if (this.starsTex) { gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, this.starsTex); gl.uniform1i(L.uStars, 2); gl.activeTexture(gl.TEXTURE0); }
       const lt = this.layerTex, names = ['uCirrus', 'uStrato', 'uCumulus', 'uMount', 'uTrees'];
-      gl.uniform4f(L.uHas, lt[0] ? 1 : 0, lt[1] ? 1 : 0, lt[2] ? 1 : 0, lt[3] ? 1 : 0); gl.uniform1f(L.uHasT, lt[4] ? 1 : 0);
+      gl.uniform4f(L.uHas, lt[0] && this.skyClouds ? 1 : 0, lt[1] && this.skyClouds ? 1 : 0, lt[2] && this.skyClouds ? 1 : 0, lt[3] && this.skyMount ? 1 : 0); gl.uniform1f(L.uHasT, lt[4] && this.skyTrees ? 1 : 0);
       {   // the higher the eye (metres above sea level), the lower the layers stand: the angle a layer's base lies below the eye, for how far off it is (mountains far, the near trees close). A flat map's camera height is no altitude
         const m = this.terrain ? Math.max(0, -this.eye[2] / 0.18) : 0, dg = (d: number) => Math.atan(m / d) * 180 / Math.PI;
         gl.uniform4f(L.uDrop, dg(2500), dg(1800), dg(1100), dg(650));
