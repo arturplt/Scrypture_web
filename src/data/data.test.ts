@@ -857,6 +857,11 @@ describe('Mind Arcade', () => {
     for (const mode of ['quick', 'last']) { expect(mind(mode, 2, 3)).toBe(0); expect(mind(mode, 3, 4)).toBe(1); expect(mind(mode, 0, 1)).toBe(0); }
     for (const mode of ['classic', 'dont']) { expect(mind(mode, 0, 1)).toBe(1); expect(mind(mode, 2, 3)).toBe(1); }
   });
+  it('Word Climb gives 1 Mind for every word solved, however few', () => {
+    const mind = (won: number, lost: boolean) => { const { s } = make(); s.actions.finishQuiz({ mode: 'wordle', score: won * 50, answered: won + (lost ? 1 : 0), correct: won, bestStreak: won, tally: {} }); return s.getState().stats.mind; };
+    // each solved word is worth 1 XP (up to the cap), which brings its own Mind, plus the 1 per word
+    expect(mind(1, true)).toBe(1 + 1); expect(mind(2, true)).toBe(2 + 1); expect(mind(0, true)).toBe(0); expect(mind(4, false)).toBeGreaterThanOrEqual(4);
+  });
   it('an empty round pays nothing and a save without the field loads', () => {
     const { s } = make();
     expect(s.actions.finishQuiz({ ...round, answered: 0, correct: 0, score: 0, bestStreak: 0, tally: {} })).toBe(0);

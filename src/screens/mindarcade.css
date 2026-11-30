@@ -26,3 +26,21 @@
 .qz-sum { display: grid; gap: calc(4 * var(--u)); font-size: var(--fs-md); }
 .qz-gold { color: var(--gold); }
 @media (prefers-reduced-motion: reduce) { .qz-clock i { transition: none; } }
+
+/* Word Climb: a grid of tiles and an on-screen keyboard. Right place / wrong place / not in the word differ by border style too, not only by colour. */
+.wc-grid { display: grid; gap: calc(4 * var(--u)); justify-items: center; }
+.wc-row { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: calc(4 * var(--u)); width: 100%; max-width: calc(var(--n) * 56 * var(--u)); }
+.wc-tile { aspect-ratio: 1; display: grid; place-items: center; box-sizing: border-box; font-size: clamp(10px, calc(var(--fs-md) * 1.1), 24px); background: #0007; border: calc(3 * var(--u)) solid #fff3; color: var(--text); text-shadow: calc(2 * var(--u)) calc(2 * var(--u)) 0 #000a; }
+.wc-tile.typing { border-color: #fffa; }
+.wc-tile.hit { background: #3f7d2f; border: calc(4 * var(--u)) solid #b8f0a0; }
+.wc-tile.near { background: #8a6a12; border: calc(3 * var(--u)) dashed #f0d070; }
+.wc-tile.miss { background: #2a2a2a; border: calc(3 * var(--u)) dotted #777; color: #aaa; }
+.wc-msg { min-height: 1.4em; font-size: var(--fs-xs); margin: 0; }
+.wc-keys { display: grid; gap: calc(4 * var(--u)); }
+.wc-keyrow { display: flex; gap: calc(3 * var(--u)); justify-content: center; }
+.wc-key { flex: 1 1 0; min-width: 0; height: clamp(40px, 7dvh, 56px); font: inherit; font-size: var(--fs-xs); color: var(--text); background: #1f5f25; border: calc(2 * var(--u)) solid #0008; padding: 0; cursor: pointer; }
+.wc-key.wide { flex: 1.6 1 0; background: #6b2a14; }
+.wc-key.hit { background: #3f7d2f; border: calc(3 * var(--u)) solid #b8f0a0; }
+.wc-key.near { background: #8a6a12; border: calc(3 * var(--u)) dashed #f0d070; }
+.wc-key.miss { background: #222; color: #777; border: calc(2 * var(--u)) dotted #555; }
+.wc-key:focus-visible { outline: calc(3 * var(--u)) solid var(--gold); outline-offset: calc(2 * var(--u)); }

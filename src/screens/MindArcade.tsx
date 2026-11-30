@@ -8,6 +8,7 @@ import { navigate } from '../router';
 import { PixelFrame } from '../ui/PixelFrame';
 import { PixelButton } from '../ui/PixelButton';
 import { loadWords, wordTemplates } from '../quiz/words';
+import { WordClimb } from './WordClimb';
 import { flagOf, geoTemplates, loadGeo } from '../quiz/geo';
 import { GENERAL, SCIENCE } from '../quiz/generate';
 import { MATH } from '../quiz/math';
@@ -43,6 +44,7 @@ export function MindArcade() {
   const [fb, setFb] = useState<{ v: Verdict; text: string; mine: string } | null>(null);   // the verdict on the current question, until Next
   const [typed, setTyped] = useState('');
   const [topic, setTopicState] = useState<Topic>(readTopic);
+  const [climb, setClimb] = useState(false);
   const [loading, setLoading] = useState(false), [loadErr, setLoadErr] = useState(false);
   const setTopic = (v: Topic) => { setTopicState(v); try { localStorage.setItem('quizTopic', v); } catch { /* private mode */ } };
   const [paid, setPaid] = useState<number | null>(null);
@@ -107,6 +109,7 @@ export function MindArcade() {
   const back = () => (s && !s.over && s.answered > 0 ? setS(finish(s)) : s ? setS(null) : navigate('/apps'));
   const over = !!s?.over && !fb;   // the verdict on the last question is read first
 
+  if (climb) return <WordClimb onExit={() => setClimb(false)} />;
   return (
     <div className="screen qz">
       <div className="row between qz-top">
@@ -129,6 +132,9 @@ export function MindArcade() {
                 <span>{t(NAME[m.id][0])}</span><small>{t(NAME[m.id][1])}{save.best[m.id] ? ` · ${t('qzBest', { n: save.best[m.id] })}` : ''}</small>
               </PixelButton>
             ))}
+            <PixelButton scale={1} className="qz-mode" disabled={loading} onClick={() => setClimb(true)}>
+              <span>{t('qzClimb')}</span><small>{t('qzClimbD')}{save.best.wordle ? ` · ${t('qzBest', { n: save.best.wordle })}` : ''}</small>
+            </PixelButton>
           </div>
         </PixelFrame>
       )}
@@ -176,7 +182,7 @@ export function MindArcade() {
             <span>{t('qzScore', { n: s.score })}</span>
             <span>{t('qzStreak', { n: s.bestStreak })}</span>
             {paid !== null && paid > 0 && <span className="qz-gold">{t('qzXpPaid', { xp: paid })}</span>}
-            {paid !== null && finishMind(s) > 0 && <span className="qz-gold">{t('qzMindPaid', { n: 1 })}</span>}
+            {paid !== null && finishMind(s) > 0 && <span className="qz-gold">{t('qzMindPaid', { n: finishMind(s) })}</span>}
             {paid === 0 && s.correct > 0 && <span className="small">{t('qzXpCapped')}</span>}
             {s.score > prevBest.current && s.score > 0 && <span className="qz-gold">{t('qzNewBest')}</span>}
           </div>

@@ -123,6 +123,14 @@ describe('quiz save', () => {
     const tomorrow = applyRound(save, round(), '2026-11-30');
     expect(tomorrow.xp).toBe(8); expect(tomorrow.save.xpToday).toBe(8);
   });
+  it('remembers the longest Word Climb word and never lowers it', () => {
+    let save = applyRound(emptyQuizSave(), { ...round(), mode: 'wordle', longest: 6 }, '2026-11-29').save;
+    expect(save.climb).toBe(6);
+    save = applyRound(save, { ...round(), mode: 'wordle', longest: 5 }, '2026-11-29').save; expect(save.climb).toBe(6);
+    save = applyRound(save, { ...round(), mode: 'wordle', longest: 99 }, '2026-11-29').save; expect(save.climb).toBe(10);
+    expect(sanitizeQuizSave({ climb: 50 }).climb).toBe(10); expect(sanitizeQuizSave({ climb: -3 }).climb).toBe(0);
+    expect(mergeQuizSave({ ...emptyQuizSave(), climb: 4 }, { ...emptyQuizSave(), climb: 7 }).climb).toBe(7);
+  });
   it('survives garbage', () => {
     for (const bad of [null, 5, 'x', [], { played: 'a', best: 3, mastery: { 'bad key!': [1, 1], ok: [5, 99], x: 'y' }, day: 'soon', xpToday: 9999 }]) {
       const s = sanitizeQuizSave(bad);
