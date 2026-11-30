@@ -8,7 +8,7 @@ import type { Answer, Domain, Rng, Template } from './types';
  * number; text answers list the other spellings people use. A fact with a `set` has several right answers and is asked as "name one".
  */
 export interface Fact { s: Extract<Domain, 'science' | 'general'>; q: string; a: string; alt?: string[]; wrong?: string[]; why: string; lvl: number }
-export interface SetFact { s: Extract<Domain, 'science' | 'general'>; q: string; valid: string[]; alt?: Record<string, string>; why: string; lvl: number }
+export interface SetFact { s: Extract<Domain, 'science' | 'general'>; q: string; /** every right answer is listed (so it can be asked as "name them all") */ closed?: boolean; valid: string[]; alt?: Record<string, string>; why: string; lvl: number }
 
 export const FACTS: Fact[] = [
   // science
@@ -62,26 +62,26 @@ export const FACTS: Fact[] = [
 ];
 
 export const SET_FACTS: SetFact[] = [
-  { s: 'science', q: 'Name a planet of the Solar System.', valid: ['Mercury', 'Venus', 'Earth', 'Mars', 'Jupiter', 'Saturn', 'Uranus', 'Neptune'], why: 'The planets are Mercury, Venus, Earth, Mars, Jupiter, Saturn, Uranus and Neptune.', lvl: 0 },
-  { s: 'science', q: 'Name a noble gas.', valid: ['Helium', 'Neon', 'Argon', 'Krypton', 'Xenon', 'Radon'], why: 'The noble gases are helium, neon, argon, krypton, xenon and radon.', lvl: 4 },
-  { s: 'science', q: 'Name a mammal that lays eggs.', valid: ['Platypus', 'Echidna'], alt: { 'duck-billed platypus': 'Platypus', 'spiny anteater': 'Echidna' }, why: 'The only egg-laying mammals are the platypus and the echidnas.', lvl: 5 },
-  { s: 'science', q: 'Name a bone in the human arm.', valid: ['Humerus', 'Radius', 'Ulna'], why: 'The arm bones are the humerus, radius and ulna.', lvl: 4 },
-  { s: 'science', q: 'Name a gas giant planet.', valid: ['Jupiter', 'Saturn'], why: 'Jupiter and Saturn are the gas giants (Uranus and Neptune are ice giants).', lvl: 3 },
+  { s: 'science', q: 'Name a planet of the Solar System.', closed: true, valid: ['Mercury', 'Venus', 'Earth', 'Mars', 'Jupiter', 'Saturn', 'Uranus', 'Neptune'], why: 'The planets are Mercury, Venus, Earth, Mars, Jupiter, Saturn, Uranus and Neptune.', lvl: 0 },
+  { s: 'science', q: 'Name a noble gas.', closed: true, valid: ['Helium', 'Neon', 'Argon', 'Krypton', 'Xenon', 'Radon'], why: 'The noble gases are helium, neon, argon, krypton, xenon and radon.', lvl: 4 },
+  { s: 'science', q: 'Name a mammal that lays eggs.', closed: true, valid: ['Platypus', 'Echidna'], alt: { 'duck-billed platypus': 'Platypus', 'spiny anteater': 'Echidna' }, why: 'The only egg-laying mammals are the platypus and the echidnas.', lvl: 5 },
+  { s: 'science', q: 'Name a bone in the human arm.', closed: true, valid: ['Humerus', 'Radius', 'Ulna'], why: 'The arm bones are the humerus, radius and ulna.', lvl: 4 },
+  { s: 'science', q: 'Name a gas giant planet.', closed: true, valid: ['Jupiter', 'Saturn'], why: 'Jupiter and Saturn are the gas giants (Uranus and Neptune are ice giants).', lvl: 3 },
   { s: 'science', q: 'Name a sedimentary rock.', valid: ['Limestone', 'Sandstone', 'Shale', 'Mudstone', 'Conglomerate'], why: 'Sedimentary rocks include limestone, sandstone, shale, mudstone and conglomerate.', lvl: 5 },
-  { s: 'science', q: 'Name one of the three states of matter that you meet every day.', valid: ['Solid', 'Liquid', 'Gas'], why: 'Solid, liquid and gas.', lvl: 0 },
+  { s: 'science', q: 'Name one of the three states of matter that you meet every day.', closed: true, valid: ['Solid', 'Liquid', 'Gas'], why: 'Solid, liquid and gas.', lvl: 0 },
   { s: 'general', q: 'Name a cereal grain.', valid: ['Wheat', 'Rice', 'Maize', 'Barley', 'Oats', 'Rye', 'Millet', 'Sorghum'], alt: { corn: 'Maize' }, why: 'Cereal grains include wheat, rice, maize, barley, oats, rye, millet and sorghum.', lvl: 1 },
   { s: 'general', q: 'Name a sport played with a racket.', valid: ['Tennis', 'Badminton', 'Squash', 'Racquetball'], alt: { racquet: 'Tennis' }, why: 'Tennis, badminton, squash and racquetball are played with rackets.', lvl: 1 },
   { s: 'general', q: 'Name an instrument with strings.', valid: ['Violin', 'Guitar', 'Cello', 'Harp', 'Viola', 'Double bass', 'Banjo', 'Mandolin'], alt: { bass: 'Double bass', contrabass: 'Double bass' }, why: 'String instruments include the violin, guitar, cello, harp, viola, double bass, banjo and mandolin.', lvl: 1 },
-  { s: 'general', q: 'Name one of the three classical Greek architectural orders.', valid: ['Doric', 'Ionic', 'Corinthian'], why: 'The orders are Doric, Ionic and Corinthian.', lvl: 5 },
+  { s: 'general', q: 'Name one of the three classical Greek architectural orders.', closed: true, valid: ['Doric', 'Ionic', 'Corinthian'], why: 'The orders are Doric, Ionic and Corinthian.', lvl: 5 },
   { s: 'general', q: 'Name a programming language that starts with P.', valid: ['Python', 'Perl', 'PHP', 'Pascal', 'Prolog'], why: 'Python, Perl, PHP, Pascal and Prolog all start with P.', lvl: 3 },
-  { s: 'general', q: 'Name a primary colour of paint (red, yellow, blue).', valid: ['Red', 'Yellow', 'Blue'], why: 'The traditional painter\'s primary colours are red, yellow and blue.', lvl: 0 },
+  { s: 'general', q: 'Name a primary colour of paint (red, yellow, blue).', closed: true, valid: ['Red', 'Yellow', 'Blue'], why: 'The traditional painter\'s primary colours are red, yellow and blue.', lvl: 0 },
 ];
 
-const showAns = (valid: string[], alt: Record<string, string> = {}): Extract<Answer, { kind: 'set' }> => {
+const showAns = (valid: string[], alt: Record<string, string> = {}, closed = false): Extract<Answer, { kind: 'set' }> => {
   const v = valid.map(canon), show: Record<string, string> = {}, alias: Record<string, string> = {};
   valid.forEach((d, i) => { show[v[i]] = d; });
   for (const [k, d] of Object.entries(alt)) alias[canon(k)] = canon(d);
-  return { kind: 'set', valid: v, show, alias };
+  return { kind: 'set', valid: v, show, alias, ...(closed ? { closed: true } : {}) };
 };
 const isNum = (s: string) => /^\d+$/.test(s);
 
@@ -114,7 +114,7 @@ export function factTemplates(domain: 'science' | 'general'): Template[] {
       const pool = sets.filter(f => near(d, f.lvl));
       if (!pool.length) return null;
       const f = pick(r, pool);
-      return { prompt: f.q, answer: showAns(f.valid, f.alt), explanation: f.why };
+      return { prompt: f.q, answer: showAns(f.valid, f.alt, f.closed), explanation: f.why };
     }),
   ];
 }

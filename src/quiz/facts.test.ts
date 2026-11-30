@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { canon, isRight } from './check';
+import { checkTapAnswer } from './testutil';
 import { FACTS, SET_FACTS } from './facts';
 import { generate, GENERAL, SCIENCE } from './generate';
 import { ELEMENTS, PLANETS, UNITS } from './science';
@@ -35,6 +36,7 @@ describe('curated facts', () => {
     for (const list of [SCIENCE, GENERAL]) for (let i = 0; i < 600; i++) {
       const q = generate(`f${i}`, i % 10, { templates: list }), a = q.answer;
       if (a.kind === 'choice') { expect(new Set(a.options).size).toBe(a.options.length); expect(a.options).toHaveLength(4); expect(isRight(a, String(a.correct))).toBe(true); }
+      else if (a.kind === 'multi' || a.kind === 'order' || a.kind === 'match') checkTapAnswer(a);
       else if (a.kind === 'set') for (const v of a.valid) expect(isRight(a, a.show?.[v] ?? v), q.prompt).toBe(true);
       else if (a.kind === "number") expect(isRight(a, String(a.value))).toBe(true);
     }

@@ -15,7 +15,7 @@ function numChoice(r: Rng, prompt: string, value: number, explanation: string, n
   const options = shuffle(r, [value, ...shuffle(r, wrong).slice(0, 3)]).map(String);
   return { prompt, answer: { kind: 'choice', options, correct: options.indexOf(String(value)) }, explanation };
 }
-const setQ = (prompt: string, valid: string[], explanation: string): Made | null => (valid.length >= 2 ? { prompt, answer: { kind: 'set', valid }, explanation } : null);
+const setQ = (prompt: string, valid: string[], explanation: string): Made | null => (valid.length >= 2 ? { prompt, answer: { kind: 'set', valid, closed: true }, explanation } : null);
 
 export const MATH: Template[] = [
   { id: 'math.add', domain: 'math', make(r, d) { const m = 10 + d * 40, a = int(r, 5, m), b = int(r, 5, m); return num(`${a} + ${b} = ?`, a + b, `${a} + ${b} = ${a + b}`); } },
@@ -72,4 +72,44 @@ export const MATH: Template[] = [
   } },
 ];
 
+
+/** Number tiles: `k` distinct numbers in a range. */
+const distinct = (r: Rng, k: number, lo: number, hi: number) => { const s = new Set<number>(); while (s.size < k && s.size < hi - lo + 1) s.add(int(r, lo, hi)); return [...s]; };
+const sorted = <T,>(items: T[], key: (x: T) => number) => items.map((_, i) => i).sort((a, b) => key(items[a]) - key(items[b]));
+
+export const MATH_MULTI: Template[] = [
+  { id: 'math.multi.prime', domain: 'math', make(r, d) {
+    const nums = distinct(r, 6 + (d > 5 ? 2 : 0), 2, 30 + d * 6), primes = nums.filter(isPrime);
+    if (primes.length < 2 || primes.length > nums.length - 2) return null;
+    const options = nums.map(String);
+    return { prompt: 'Select all the prime numbers.', answer: { kind: 'multi', options, correct: nums.map((n, i) => (isPrime(n) ? i : -1)).filter(i => i >= 0) }, explanation: `Prime: ${primes.join(', ')}. The others have a divisor besides 1 and themselves.` };
+  } },
+  { id: 'math.multi.even', domain: 'math', make(r, d) {
+    const nums = distinct(r, 6, 10, 40 + d * 20), ev = nums.filter(n => n % 4 === 0);
+    if (ev.length < 1 || ev.length > 4) return null;
+    return { prompt: 'Select all the numbers that are divisible by 4.', answer: { kind: 'multi', options: nums.map(String), correct: nums.map((n, i) => (n % 4 === 0 ? i : -1)).filter(i => i >= 0) }, explanation: `Divisible by 4: ${ev.join(', ')}.` };
+  } },
+  { id: 'math.order.values', domain: 'math', make(r, d) {
+    // four sums and products with different values, to put in order
+    const items: { text: string; v: number }[] = [];
+    for (let tries = 0; tries < 40 && items.length < 4; tries++) {
+      const a = int(r, 2, 6 + d * 2), b = int(r, 2, 6 + d), kind = int(r, 0, 2);
+      const x = kind === 0 ? { text: `${a} x ${b}`, v: a * b } : kind === 1 ? { text: `${a * b} + ${a}`, v: a * b + a } : { text: `${a * b + b} - ${a}`, v: a * b + b - a };
+      if (!items.some(i => i.v === x.v)) items.push(x);
+    }
+    if (items.length < 4) return null;
+    const asc = r() < 0.5, order = sorted(items, i => (asc ? i.v : -i.v));
+    return { prompt: `Tap these in order of value, ${asc ? 'smallest' : 'largest'} first.`, answer: { kind: 'order', items: items.map(i => i.text), correct: order }, explanation: order.map(i => `${items[i].text} = ${items[i].v}`).join(', ') + '.' };
+  } },
+  { id: 'math.match.roman', domain: 'math', make(r, d) {
+    const nums = distinct(r, 4, 4, 30 + d * 40);
+    const right = shuffle(r, nums.map(n => String(n)));
+    return { prompt: 'Match each Roman numeral to its number.', answer: { kind: 'match', left: nums.map(toRoman), right, pairs: nums.map(n => right.indexOf(String(n))) }, explanation: nums.map(n => `${toRoman(n)} = ${n}`).join(', ') + '.' };
+  } },
+  { id: 'math.match.binary', domain: 'math', make(r, d) {
+    if (d < 2) return null;
+    const nums = distinct(r, 4, 3, 15 + d * 6), right = shuffle(r, nums.map(String));
+    return { prompt: 'Match each binary number to its value in decimal.', answer: { kind: 'match', left: nums.map(n => n.toString(2)), right, pairs: nums.map(n => right.indexOf(String(n))) }, explanation: nums.map(n => `${n.toString(2)} = ${n}`).join(', ') + '.' };
+  } },
+];
 export type { Question };

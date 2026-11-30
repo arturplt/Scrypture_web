@@ -38,6 +38,7 @@ const DEFS: Def[] = [
   // Mind Arcade
   ['quiz_first', 'Quiz Beaver', 'Finish your first Mind Arcade round', 'SPECIAL', 'COMMON'],
   ['quiz_100', 'Sharp Mind', 'Answer 100 Mind Arcade questions right', 'SPECIAL', 'UNCOMMON'],
+  ['quiz_daily_3', 'Daily Habit', 'Finish the Daily Challenge 3 days in a row', 'SPECIAL', 'UNCOMMON'],
   ['quiz_streak_10', 'On a Roll', 'Answer 10 questions right in a row', 'SPECIAL', 'RARE'],
 ];
 
@@ -93,6 +94,7 @@ export function isConditionMet(condition: string, { stats, maxHabitStreak, rock 
     case 'orbit_10': return orbits >= 10;
     case 'quiz_first': return (quiz?.played ?? 0) >= 1;
     case 'quiz_100': return (quiz?.correct ?? 0) >= 100;
+    case 'quiz_daily_3': return (quiz?.streak ?? 0) >= 3;
     case 'quiz_streak_10': return (quiz?.bestStreak ?? 0) >= 10;
     default: return false;
   }
@@ -132,6 +134,7 @@ const TARGETS: Record<string, [value: (c: AchievementContext) => number, target:
   orbit_10: [c => c.orbits ?? 0, 10],
   quiz_first: [c => c.quiz?.played ?? 0, 1],
   quiz_100: [c => c.quiz?.correct ?? 0, 100],
+  quiz_daily_3: [c => c.quiz?.streak ?? 0, 3],
   quiz_streak_10: [c => c.quiz?.bestStreak ?? 0, 10],
 };
 

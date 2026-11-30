@@ -44,3 +44,9 @@
 .wc-key.near { background: #8a6a12; border: calc(3 * var(--u)) dashed #f0d070; }
 .wc-key.miss { background: #222; color: #777; border: calc(2 * var(--u)) dotted #555; }
 .wc-key:focus-visible { outline: calc(3 * var(--u)) solid var(--gold); outline-offset: calc(2 * var(--u)); }
+
+/* Tap answers: ticked and paired buttons show it by their text too, not only by colour. */
+.qz-tap { display: grid; gap: calc(8 * var(--u)); }
+.qz-match { display: grid; gap: calc(12 * var(--u)); }
+.qz-on.pb, .qz-paired.pb { filter: brightness(1.35); }
+.qz-clues { margin: 0; padding-left: calc(18 * var(--u)); display: grid; gap: calc(8 * var(--u)); font-size: var(--fs-sm); line-height: 1.5; }

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { canon, isRight, rightAnswer } from './check';
+import { checkTapAnswer } from './testutil';
 import { geoTemplates, type Country, type GeoData } from './geo';
 import { generate } from './generate';
 import { rngFrom } from './rng';
@@ -67,6 +68,8 @@ describe('geography templates', () => {
           expect(new Set(a.options).size).toBe(a.options.length);
           expect(a.correct).toBeGreaterThanOrEqual(0); expect(a.correct).toBeLessThan(a.options.length);
           if (a.flags) { expect(a.flags).toHaveLength(a.options.length); a.flags.forEach(f => expect(flags[f.toLowerCase()]).toBeTruthy()); }
+        } else if (a.kind === 'multi' || a.kind === 'order' || a.kind === 'match') { checkTapAnswer(a);
+          if (a.kind === 'match' && a.rightFlags) a.rightFlags.forEach(f => expect(flags[f.toLowerCase()]).toBeTruthy());
         } else if (a.kind === 'set') {
           expect(a.valid.length).toBeGreaterThanOrEqual(1); expect(new Set(a.valid).size).toBe(a.valid.length);
           for (const v of a.valid) { expect(isRight(a, v)).toBe(true); expect(a.show?.[v] ?? v).toBeTruthy(); }

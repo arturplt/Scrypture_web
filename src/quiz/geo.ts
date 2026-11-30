@@ -33,7 +33,7 @@ const CONT_IDS = Object.keys(CONT);
 function nameAnswer(byId: Map<string, Country>, ids: string[]): Extract<Answer, { kind: 'set' }> {
   const valid = ids.map(i => canon(byId.get(i)!.name)), alias: Record<string, string> = {}, show: Record<string, string> = {};
   for (const i of ids) { const x = byId.get(i)!, p = canon(x.name); show[p] = x.name; for (const a of x.alt ?? []) { const k = canon(a); if (k !== p) alias[k] = p; } }
-  return { kind: 'set', valid, alias, show };
+  return { kind: 'set', valid, alias, show, closed: true };
 }
 
 /** The geography questions for a loaded pack. Familiarity is the stand-in for difficulty: easy questions use the most populous states. */
@@ -148,5 +148,53 @@ export function geoTemplates({ countries }: GeoData): Template[] {
       const base = nameAnswer(byId, ids);
       return { prompt: `Name a country that starts with the letter ${letter.toUpperCase()}.`, answer: base, explanation: `Countries starting with ${letter.toUpperCase()}: ${ids.map(i => byId.get(i)!.name).join(', ')}.` };
     }),
+    T('continent.members', (r) => {
+      const cont = pick(r, ['AF', 'SA', 'OC']), list = countries.filter(x => x.cont === cont);
+      return { prompt: `Name a country in ${CONT[cont]}.`, answer: nameAnswer(byId, list.map(x => x.id)), explanation: `${CONT[cont]} has ${list.length} countries here, among them ${list.slice(0, 4).map(x => x.name).join(', ')}.` };
+    }),
+    T('multi.neighbours', (r, d) => {
+      const c = pick(r, askable(d, x => x.nb.length >= 2 && x.nb.length <= 5)), nbs = shuffle(r, c.nb.map(i => byId.get(i)!)).slice(0, 4);
+      const wrong = others(r, c, 12, x => c.nb.includes(x.id)).slice(0, nbs.length >= 3 ? 4 : 5), all = shuffle(r, [...nbs, ...wrong]);
+      if (all.length < 6) return null;
+      return { prompt: `Select all the countries that border ${c.name}.`, answer: { kind: 'multi', options: all.map(x => x.name), correct: all.map((x, i) => (c.nb.includes(x.id) ? i : -1)).filter(i => i >= 0) }, explanation: `${c.name} borders ${c.nb.map(i => byId.get(i)!.name).join(', ')}.` };
+    }),
+    T('multi.landlocked', (r, d) => {
+      const ll = shuffle(r, askable(d, x => x.landlocked === 1)).slice(0, 2 + (r() < 0.5 ? 1 : 0)), sea = shuffle(r, askable(d, x => x.landlocked === 0)).slice(0, 4);
+      if (ll.length < 2 || sea.length < 3) return null;
+      const all = shuffle(r, [...ll, ...sea]);
+      return { prompt: 'Select all the landlocked countries (no sea coast).', answer: { kind: 'multi', options: all.map(x => x.name), correct: all.map((x, i) => (x.landlocked ? i : -1)).filter(i => i >= 0) }, explanation: `Landlocked: ${ll.map(x => x.name).join(', ')}.` };
+    }),
+    T('order.area', (r, d) => orderBy(r, d, 'area', 'by area, largest first', x => `${Math.round(x.area).toLocaleString('en')} km2`)),
+    T('order.pop', (r, d) => orderBy(r, d, 'pop', 'by number of people, most first', x => `${Math.round(x.pop / 1e5) / 10} million`)),
+    T('match.capital', (r, d) => {
+      const picks: Country[] = [];
+      for (const c of shuffle(r, askable(d, x => capitalOk(x) && capCount.get(canon(x.capital)) === 1))) if (picks.length < 4) picks.push(c);
+      if (picks.length < 4) return null;
+      const right = shuffle(r, picks.map(x => x.capital));
+      return { prompt: 'Match each country to its capital.', answer: { kind: 'match', left: picks.map(x => x.name), right, pairs: picks.map(x => right.indexOf(x.capital)) }, explanation: picks.map(x => `${x.name}: ${x.capital}`).join(', ') + '.' };
+    }),
+    T('match.flags', (r, d) => {
+      if (d > 7) return null;
+      const picks = shuffle(r, askable(d, () => true)).slice(0, 4), flagsOrder = shuffle(r, picks);
+      return { prompt: 'Match each country to its flag.', answer: { kind: 'match', left: picks.map(x => x.name), right: flagsOrder.map(x => x.name), pairs: picks.map(x => flagsOrder.indexOf(x)), rightFlags: flagsOrder.map(x => x.id) }, explanation: picks.map(x => x.name).join(', ') + ' in the order given.' };
+    }),
   ];
+  /** Four countries to put in order by a figure; neighbours in the order must differ by at least half again, as the figures are not exact. */
+  function orderBy(r: Rng, d: number, field: 'area' | 'pop', label: string, fmt: (x: Country) => string) {
+    for (let tries = 0; tries < 30; tries++) {
+      const picks = shuffle(r, pool(d)).slice(0, 4).sort((a, b) => b[field] - a[field]);
+      if (picks.some((x, i) => i > 0 && picks[i - 1][field] < x[field] * 1.5)) continue;
+      const items = shuffle(r, picks);
+      return { prompt: `Tap these countries in order ${label}.`, answer: { kind: 'order', items: items.map(x => x.name), correct: picks.map(x => items.indexOf(x)) } as Answer, explanation: picks.map(x => `${x.name} (${fmt(x)})`).join(', ') + '.' };
+    }
+    return null;
+  }
 }
+
+/** Every name a country goes by (its name and the other names people use), as typed answers are compared. */
+export function countryIndex(countries: readonly Country[]): Map<string, Country> {
+  const m = new Map<string, Country>();
+  for (const c of countries) for (const n of [c.name, ...(c.alt ?? [])]) m.set(canon(n), c);
+  return m;
+}
+export const CONTINENT_NAMES = CONT;

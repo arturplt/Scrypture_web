@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { applyRound, emptyQuizSave, mergeQuizSave, QUIZ_XP_DAY_CAP, roundXp, sanitizeQuizSave } from '../domain/quizsave';
+import { applyRound, dayBefore, emptyQuizSave, masteryWeights, mergeQuizSave, QUIZ_XP_DAY_CAP, roundXp, sanitizeQuizSave } from '../domain/quizsave';
 import { isRight } from './check';
+import { checkTapAnswer } from './testutil';
 import { generate, TEMPLATES } from './generate';
 import { isPrime, toRoman } from './math';
 import { rngFrom } from './rng';
@@ -34,6 +35,7 @@ describe('generator', () => {
         } else if (a.kind === 'number') {
           expect(Number.isFinite(a.value)).toBe(true);
           expect(isRight(a, String(a.value))).toBe(true); expect(isRight(a, String(a.value + 1))).toBe(false);
+        } else if (a.kind === 'multi' || a.kind === 'order' || a.kind === 'match') { checkTapAnswer(a);
         } else if (a.kind === "set") {
           expect(a.valid.length).toBeGreaterThanOrEqual(1);
           expect(new Set(a.valid).size).toBe(a.valid.length);
@@ -79,7 +81,7 @@ describe('session', () => {
     }
     return s;
   };
-  const rightOf = (s: ReturnType<typeof startSession>) => { const a = s.q!.answer; return a.kind === 'choice' ? String(a.correct) : a.kind === 'number' ? String(a.value) : a.kind === 'set' ? a.valid[0] : a.sample[0]; };
+  const rightOf = (s: ReturnType<typeof startSession>) => { const a = s.q!.answer; return a.kind === 'choice' ? String(a.correct) : a.kind === 'number' ? String(a.value) : a.kind === 'set' ? a.valid[0] : a.kind === 'word' ? a.sample[0] : a.kind === 'multi' ? a.correct.join(',') : a.kind === 'order' ? a.correct.join(',') : a.kind === 'match' ? a.pairs.join(',') : ''; };
   const wrongOf = (s: ReturnType<typeof startSession>) => { const a = s.q!.answer; return a.kind === 'choice' ? String((a.correct + 1) % a.options.length) : 'nope'; };
 
   it('classic ends after 10 questions and counts them', () => {
@@ -169,5 +171,48 @@ describe('no repeats', () => {
     let s = startSession('last', 'tiny', 0, tiny);
     for (let i = 0; i < 40; i++) s = next(s);
     expect(s.q).toBeTruthy();
+  });
+});
+
+describe('Daily Challenge', () => {
+  const day = (mode = 'daily', answered = 10, score = 100) => ({ mode, score, answered, correct: 8, bestStreak: 5, tally: {} as Record<string, [number, number]> });
+  it('gives everyone the same ten questions on a day, and different ones on another', () => {
+    const ask = (seed: string) => { let s = startSession('daily', seed, 3, TEMPLATES, []); const out: string[] = []; for (let i = 0; i < 10; i++) { out.push(s.q!.prompt); s = next(s); } return out; };
+    expect(ask('daily-2026-11-30')).toEqual(ask('daily-2026-11-30'));
+    expect(ask('daily-2026-11-30')).not.toEqual(ask('daily-2026-12-01'));
+  });
+  it('counts a full round once a day toward a streak, and a missed day starts over', () => {
+    let save = emptyQuizSave();
+    save = applyRound(save, day(), '2026-11-30', '2026-11-30').save; expect(save).toMatchObject({ dayDone: '2026-11-30', dayScore: 100, streak: 1 });
+    save = applyRound(save, day('daily', 10, 140), '2026-11-30', '2026-11-30').save; expect(save).toMatchObject({ dayScore: 140, streak: 1 });   // again the same day: better score, same streak
+    save = applyRound(save, day('daily', 10, 60), '2026-11-30', '2026-11-30').save; expect(save.dayScore).toBe(140);
+    save = applyRound(save, day(), '2026-12-01', '2026-12-01').save; expect(save).toMatchObject({ dayDone: '2026-12-01', streak: 2 });
+    save = applyRound(save, day(), '2026-12-02', '2026-12-02').save; expect(save.streak).toBe(3);
+    save = applyRound(save, day(), '2026-12-05', '2026-12-05').save; expect(save.streak).toBe(1);   // days missed
+  });
+  it('is not finished by a partial round or another mode', () => {
+    expect(applyRound(emptyQuizSave(), day('daily', 6), '2026-11-30').save.streak).toBe(0);
+    expect(applyRound(emptyQuizSave(), day('classic', 10), '2026-11-30').save.streak).toBe(0);
+  });
+  it('merges streaks from the later day and survives garbage', () => {
+    const a = { ...emptyQuizSave(), dayDone: '2026-12-01', dayScore: 90, streak: 4 }, b = { ...emptyQuizSave(), dayDone: '2026-11-30', dayScore: 120, streak: 9 };
+    expect(mergeQuizSave(a, b)).toMatchObject({ dayDone: '2026-12-01', dayScore: 90, streak: 4 });
+    expect(mergeQuizSave({ ...a, dayScore: 70, streak: 5 }, a)).toMatchObject({ dayScore: 90, streak: 5 });
+    expect(sanitizeQuizSave({ dayDone: 'someday', streak: -4, dayScore: 'x' })).toMatchObject({ dayDone: '', streak: 0, dayScore: 0 });
+  });
+  it('knows the day before, across month and year ends', () => { expect([dayBefore('2026-03-01'), dayBefore('2027-01-01'), dayBefore('2024-03-01')]).toEqual(['2026-02-28', '2026-12-31', '2024-02-29']); });
+});
+
+describe('Practise mistakes', () => {
+  it('weights the kinds you miss, and ignores ones with too few answers', () => {
+    const w = masteryWeights({ 'math.add': [10, 10], 'math.mul': [10, 0], 'math.sub': [10, 5], 'geo.flag.pick': [1, 0] }, 4);
+    expect(w).toEqual({ 'math.add': 1, 'math.mul': 5, 'math.sub': 3 });
+    expect(masteryWeights({ x: [10, 0] }, 0)).toEqual({ x: 1 });
+  });
+  it('picks weak kinds much more often, and the same seed still gives the same question', () => {
+    const weights = { 'math.add': 0.05 }, counts: Record<string, number> = {};
+    for (let i = 0; i < 400; i++) { const q = generate(`w${i}`, 3, { templates: TEMPLATES.filter(t => t.domain === 'math'), weights }); counts[q.templateId] = (counts[q.templateId] ?? 0) + 1; }
+    expect(counts['math.add'] ?? 0).toBeLessThan(400 / 13 / 3);
+    expect(generate('same', 3, { weights })).toEqual(generate('same', 3, { weights }));
   });
 });

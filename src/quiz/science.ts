@@ -65,3 +65,31 @@ export const SCIENCE_TABLES: Template[] = [
     return a && { prompt: `What is the SI unit of ${what}?`, answer: a, explanation: `The SI unit of ${what} is the ${unit.toLowerCase()}.` };
   }),
 ];
+
+const NOBLE = ['Helium', 'Neon', 'Argon', 'Krypton', 'Xenon', 'Radon'];
+const mk = (id: string, make: Template['make']): Template => ({ id: `sci.${id}`, domain: 'science', make });
+export const SCIENCE_MULTI: Template[] = [
+  mk('multi.noble', (r, d) => {
+    const noble = shuffle(r, NOBLE).slice(0, 2 + (r() < 0.5 ? 1 : 0)), others = shuffle(r, ELEMENTS.map(e => e[2]).filter(n => !NOBLE.includes(n))).slice(0, 4 + (d > 5 ? 1 : 0));
+    const options = shuffle(r, [...noble, ...others]);
+    return { prompt: 'Select all the noble gases.', answer: { kind: 'multi', options, correct: options.map((o, i) => (NOBLE.includes(o) ? i : -1)).filter(i => i >= 0) }, explanation: `The noble gases are ${NOBLE.join(', ')}.` };
+  }),
+  mk('order.planets', (r) => {
+    const idx = shuffle(r, [0, 1, 2, 3, 4, 5, 6, 7]).slice(0, 4), items = idx.map(i => PLANETS[i]), near = r() < 0.5;
+    const order = items.map((_, i) => i).sort((a, b) => (near ? idx[a] - idx[b] : idx[b] - idx[a]));
+    return { prompt: `Tap these planets in order of distance from the Sun, ${near ? 'closest' : 'farthest'} first.`, answer: { kind: 'order', items, correct: order }, explanation: `In order from the Sun: ${PLANETS.join(', ')}.` };
+  }),
+  mk('order.elements', (r, d) => {
+    const pool = ELEMENTS.filter(e => e[0] <= 18 + d * 4), picks = shuffle(r, pool).slice(0, 4);
+    const items = picks.map(e => e[2]), order = items.map((_, i) => i).sort((a, b) => picks[a][0] - picks[b][0]);
+    return { prompt: 'Tap these elements by atomic number, lowest first.', answer: { kind: 'order', items, correct: order }, explanation: order.map(i => `${picks[i][2]} (${picks[i][0]})`).join(', ') + '.' };
+  }),
+  mk('match.symbols', (r, d) => {
+    const picks = shuffle(r, known(d)).slice(0, 4), right = shuffle(r, picks.map(e => e[2]));
+    return { prompt: 'Match each chemical symbol to its element.', answer: { kind: 'match', left: picks.map(e => e[1]), right, pairs: picks.map(e => right.indexOf(e[2])) }, explanation: picks.map(e => `${e[1]} = ${e[2]}`).join(', ') + '.' };
+  }),
+  mk('match.units', (r, d) => {
+    const picks = shuffle(r, UNITS.slice(0, Math.min(UNITS.length, 8 + d))).slice(0, 4), right = shuffle(r, picks.map(u => u[1]));
+    return { prompt: 'Match each quantity to its SI unit.', answer: { kind: 'match', left: picks.map(u => u[0]), right, pairs: picks.map(u => right.indexOf(u[1])) }, explanation: picks.map(u => `${u[0]}: ${u[1]}`).join(', ') + '.' };
+  }),
+];

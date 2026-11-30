@@ -377,7 +377,7 @@ export function createStore(kv: KV | null = browserKV(), clock: () => number = D
     /** A Mind Arcade round is over: fold it into the save and pay the Mind XP (capped per day). Returns the XP paid. */
     finishQuiz(r: RoundResult): number {
       const d = new Date(clock()), today = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-      const { save, xp } = applyRound(state.quiz, r, today);
+      const { save, xp } = applyRound(state.quiz, r, today, new Date(clock()).toISOString().slice(0, 10));
       let stats = state.stats;
       // 1 Mind point for a finished game (see finishMind), on top of what the XP earns, even when the daily XP is used up
       const mind = (xp > 0 ? Math.max(1, Math.ceil(xp / 3)) : 0) + finishMind(r);

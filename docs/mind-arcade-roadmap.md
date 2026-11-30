@@ -12,12 +12,12 @@ The quiz hosted by Bóbr (`/apps/quiz`). Specs: `~/Downloads/scrypture-universal
 | Progress | Mind XP (30/day cap), achievements (3), best scores, per-kind hit table, sync merge, Bóbr chat entry |
 | Data | GeoNames + flag-icons (MIT) + SCOWL, built by scripts, licences shipped in `public/quiz/` |
 
-## Phase 3: return-visit features (small, reuse what exists)
+## Phase 3: return-visit features (done)
 1. **Daily Challenge**: one seeded round per UTC day, same for everyone; streak counter in `QuizSave`; one achievement.
 2. **Mastery review**: use the saved per-kind hit rates to repeat weak kinds more often; a "Practise mistakes" mode.
 3. **Tidy**: drop the duplicate "Answer / For example" lines, number pad for numeric answers, word-prompt difficulty tuning.
 
-## Phase 4: more ways to answer
+## Phase 4: more ways to answer (done)
 4. **Multi-select** ("tick all neighbours of X") and **Name Them All** (collect many valid answers toward a target; needs per-question answer tracking in the session).
 5. **Ranking** (order 3-5 items by area, population, atomic number; buttons, never drag-only) and **Matching** (pair countries with capitals).
 6. **Category Chain** (each answer must relate to the last and not repeat: a bordering country, or a word starting with the last letter) and **Mystery Answer** (clues, score falls as more are revealed).

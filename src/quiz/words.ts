@@ -34,7 +34,7 @@ export function wordTemplates({ common, all }: WordData): Template[] {
     if (hits.length < min) return null;
     const sample = shuffle(r, hits).slice(0, 12);
     const answer: Answer = { kind: 'word', rule: test, sample, lex: all };
-    return { prompt, answer, explanation: `${why ? why + ' ' : ''}For example: ${sample.slice(0, 5).join(', ')}.` };
+    return { prompt, answer, explanation: why ?? 'Any word from the list that fits counts.' };
   };
   const isPal = (w: string) => w === [...w].reverse().join('');
   const rev = (w: string) => [...w].reverse().join('');
@@ -72,7 +72,7 @@ export function wordTemplates({ common, all }: WordData): Template[] {
         const sibs = [...all].filter(x => x.length === w.length && x !== w && sig(x) === k);
         if (sibs.length < 1) continue;
         const sample = shuffle(r, sibs).slice(0, 12);
-        return { prompt: `Rearrange the letters of ${up(w)} to make a different word.`, answer: { kind: 'word', rule: x => x.length === w.length && x !== w && sig(x) === k, sample, lex: all }, explanation: `${up(w)} can become: ${sample.slice(0, 5).join(', ')}.` };
+        return { prompt: `Rearrange the letters of ${up(w)} to make a different word.`, answer: { kind: 'word', rule: x => x.length === w.length && x !== w && sig(x) === k, sample, lex: all }, explanation: `Any word made from exactly the letters of ${up(w)}, in a different order.` };
       }
       return null;
     }),
@@ -82,7 +82,7 @@ export function wordTemplates({ common, all }: WordData): Template[] {
         const w = pick(r, pool), one = (x: string) => { if (x.length !== w.length || x === w) return false; let diff = 0; for (let i = 0; i < w.length; i++) if (x[i] !== w[i] && ++diff > 1) return false; return diff === 1; };
         const hits = common.filter(one);
         if (hits.length < 3) continue;
-        return { prompt: `Change exactly one letter of ${up(w)} to make a different word.`, answer: { kind: 'word', rule: one, sample: shuffle(r, hits).slice(0, 12), lex: all }, explanation: `From ${up(w)} you can make: ${hits.slice(0, 5).join(', ')}.` };
+        return { prompt: `Change exactly one letter of ${up(w)} to make a different word.`, answer: { kind: 'word', rule: one, sample: shuffle(r, hits).slice(0, 12), lex: all }, explanation: `Change one letter of ${up(w)} and keep the rest in place.` };
       }
       return null;
     }),
