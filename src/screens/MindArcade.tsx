@@ -10,7 +10,7 @@ import { loadWords, wordTemplates } from '../quiz/words';
 import { flagOf, geoTemplates, loadGeo } from '../quiz/geo';
 import { GENERAL, SCIENCE } from '../quiz/generate';
 import { MATH } from '../quiz/math';
-import type { Template } from '../quiz/types';
+import type { Answer, Template } from '../quiz/types';
 import { answerText, finish, MODES, SEEN_MAX, modeOf, next, startSession, submit, type ModeId, type Session, type Verdict } from '../quiz/session';
 import './mindarcade.css';
 
@@ -28,6 +28,8 @@ function Flag({ id, label }: { id: string; label?: string }) {
 }
 
 const readSeen = (): number[] => { try { const v = JSON.parse(localStorage.getItem('quizSeen') ?? '[]'); return Array.isArray(v) ? v.filter((x: unknown) => typeof x === 'number').slice(-SEEN_MAX) : []; } catch { return []; } };
+/** An answer made of digits only (a number, or a set of whole numbers such as the primes): the field asks for the big number pad. */
+const wantsNumber = (a: Answer) => a.kind === 'number' || (a.kind === 'set' && a.valid.every(v => /^\d+$/.test(v)));
 const NAME: Record<ModeId, [Key, Key]> = { classic: ['qzModeClassic', 'qzModeClassicD'], last: ['qzModeLast', 'qzModeLastD'], quick: ['qzModeQuick', 'qzModeQuickD'], dont: ['qzModeDont', 'qzModeDontD'] };
 
 /** Mind Arcade: quick questions with Bóbr. The engine (src/quiz) is loaded with this screen, not with the app. */
@@ -37,7 +39,7 @@ export function MindArcade() {
   const save = useAppState(s => s.quiz);
   const now = useNow(250);
   const [s, setS] = useState<Session | null>(null);
-  const [fb, setFb] = useState<{ v: Verdict; text: string } | null>(null);   // the verdict on the current question, until Next
+  const [fb, setFb] = useState<{ v: Verdict; text: string; mine: string } | null>(null);   // the verdict on the current question, until Next
   const [typed, setTyped] = useState('');
   const [topic, setTopicState] = useState<Topic>(readTopic);
   const [loading, setLoading] = useState(false), [loadErr, setLoadErr] = useState(false);
@@ -83,14 +85,18 @@ export function MindArcade() {
     if (!s || !s.q || fb || s.over) return;
     const r = submit(s, input);
     pausedAt.current = Date.now();
-    setFb({ v: r.verdict, text: answerText(s.q) });
+    if (document.activeElement instanceof HTMLButtonElement) document.activeElement.blur();   // (an answered, now disabled, button must not keep the keys)
+    const a = s.q.answer, mine = a.kind === 'choice' ? (a.options[Number(input)] ?? '') : input.trim();   // what the player gave, as text
+    setFb({ v: r.verdict, text: answerText(s.q), mine });
     setS(r.s);
     setTyped('');
   };
   const goNext = () => { if (!s) return; if (fb && pausedAt.current) { pausedMs.current += Date.now() - pausedAt.current; pausedAt.current = 0; } setFb(null); if (!s.over) setS(next(s)); };
   const q = s?.q;
   const onKey = (e: KeyboardEvent) => {   // 1-9 pick a choice; Enter moves on after an answer (focus is nowhere once the field is disabled, so this listens on the window)
-    if (fb && e.key === 'Enter') { if (!(e.target instanceof HTMLButtonElement || e.target instanceof HTMLInputElement)) { e.preventDefault(); goNext(); } return; }
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    // Enter always moves on after an answer, wherever focus is (a button that was just clicked is disabled but may keep focus in some browsers); preventDefault stops a focused Next button or the form from also reacting
+    if (fb && e.key === 'Enter') { e.preventDefault(); goNext(); return; }
     if (!fb && q?.answer.kind === 'choice' && /^[1-9]$/.test(e.key) && +e.key <= q.answer.options.length) answer(String(+e.key - 1));
   };
   const keyRef = useRef(onKey);
@@ -143,7 +149,7 @@ export function MindArcade() {
           ) : (
             <form className="qz-form" onSubmit={e => { e.preventDefault(); if (fb) goNext(); else if (typed.trim()) answer(typed); }}>
               <input ref={inputRef} className="qz-input" value={typed} onChange={e => setTyped(e.target.value)} readOnly={!!fb} aria-label={t('qzTypeHere')} placeholder={t('qzTypeHere')}
-                inputMode={q.answer.kind === 'number' ? 'numeric' : 'text'} autoComplete="off" autoCapitalize="off" spellCheck={false} />
+                inputMode={wantsNumber(q.answer) ? 'numeric' : 'text'} key={q.id} autoComplete="off" autoCapitalize="off" spellCheck={false} />
               <PixelButton scale={1} type="submit" disabled={!!fb || !typed.trim()}>{t('qzCheck')}</PixelButton>
             </form>
           )}
@@ -151,6 +157,7 @@ export function MindArcade() {
           {fb && (
             <div role="status" aria-live="polite" className="qz-card">
               <p className={`qz-fb ${fb.v === 'right' ? 'ok' : 'no'}`}>{fb.v === 'right' ? `✓ ${t('qzCorrect')}` : fb.v === 'matched' ? `✗ ${t('qzMatched')}` : `✗ ${t('qzWrong')}`}</p>
+              {fb.v !== 'right' && fb.mine && <p className="qz-fb">{t('qzYourAnswer', { a: fb.mine })}</p>}
               {fb.v !== 'right' && fb.v !== 'matched' && <p className="qz-fb">{t('qzAnswerWas', { a: fb.text })}</p>}
               {s.q && mode?.dont && s.bobrPick && <p className="qz-bobr">{t('qzBobrPicked', { a: q.answer.kind === 'set' ? (q.answer.show?.[s.bobrPick] ?? s.bobrPick) : s.bobrPick })}</p>}
               <p className="qz-why">{q.explanation}</p>
@@ -168,6 +175,7 @@ export function MindArcade() {
             <span>{t('qzScore', { n: s.score })}</span>
             <span>{t('qzStreak', { n: s.bestStreak })}</span>
             {paid !== null && paid > 0 && <span className="qz-gold">{t('qzXpPaid', { xp: paid })}</span>}
+            {paid !== null && s.answered > 0 && <span className="qz-gold">{t('qzMindPaid', { n: 1 })}</span>}
             {paid === 0 && s.correct > 0 && <span className="small">{t('qzXpCapped')}</span>}
             {s.score > prevBest.current && s.score > 0 && <span className="qz-gold">{t('qzNewBest')}</span>}
           </div>

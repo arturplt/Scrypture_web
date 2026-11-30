@@ -108,6 +108,20 @@ export function Keyboard() {
     );
   }
 
+  // A field that wants a whole number (inputMode "numeric") gets a big number pad: digits, backspace and enter, nothing else.
+  if (target.dataset.kbMode === 'numeric') {
+    return (
+      <div ref={panel} className="kb kb-num" data-kb>
+        {['123', '456', '789'].map(row => <div key={row} className="kb-row">{[...row].map(c => <Key key={c} onPress={() => typeText(c)}>{c}</Key>)}</div>)}
+        <div className="kb-row">
+          <Key fn repeat label="backspace" onPress={backspace}>⌫</Key>
+          <Key onPress={() => typeText('0')}>0</Key>
+          <Key fn label="enter" onPress={enter}><EnterArrow /></Key>
+        </div>
+      </div>
+    );
+  }
+
   const upper = shift !== 'off';
   const put = (c: string) => { typeText(upper ? c.toUpperCase() : c); if (shift === 'once') setShift('off'); };
   const rows = symbols ? SYMBOLS : LETTERS;

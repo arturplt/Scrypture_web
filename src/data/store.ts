@@ -379,11 +379,13 @@ export function createStore(kv: KV | null = browserKV(), clock: () => number = D
       const d = new Date(clock()), today = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
       const { save, xp } = applyRound(state.quiz, r, today);
       let stats = state.stats;
+      // 1 Mind point for every finished game (one with at least an answer), on top of what the XP earns, even when the daily XP is used up
+      const mind = (xp > 0 ? Math.max(1, Math.ceil(xp / 3)) : 0) + (r.answered > 0 ? 1 : 0);
       if (xp > 0) {
-        const paid = applyReward(stats, xp, { body: 0, mind: Math.max(1, Math.ceil(xp / 3)), soul: 0 });
+        const paid = applyReward(stats, xp, { body: 0, mind, soul: 0 });
         stats = paid.stats; noteXp('quiz', xp);
         if (paid.leveledUp) pushEvents({ type: 'levelUp', level: paid.leveledUp });
-      }
+      } else if (mind > 0) stats = { ...stats, mind: cleanCount(stats.mind + mind) };
       set(withAchievements({ ...state, quiz: save, stats }));
       return xp;
     },

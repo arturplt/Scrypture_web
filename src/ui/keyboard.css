@@ -13,6 +13,12 @@
 .kb-mini { left: auto; width: auto; background: none; border: 0; padding: calc(4 * var(--u, 1px)); }
 .kb-mini .kb-key.pb { flex: none; width: calc(48 * var(--u, 1px)); height: calc(40 * var(--u, 1px)); }
 /* Slides up from below when it appears. */
+/* The number pad: three big columns, tall keys, big digits. */
+.kb-num { padding-top: calc(6 * var(--u, 1px)); gap: calc(4 * var(--u, 1px)); }
+.kb-num .kb-row { gap: calc(4 * var(--u, 1px)); }
+.kb-num .kb-key.pb { height: clamp(52px, 10.5dvh, 88px); font-size: calc(var(--fs-lg, 14px) * 1.4); }
+.kb-num .kb-enter { width: clamp(24px, 4.5dvh, 40px); }
+
 @keyframes kb-up { from { transform: translateY(100%); } }
 .kb:not(.kb-mini) { animation: kb-up .22s ease-out; }
 @media (prefers-reduced-motion: reduce) { .kb:not(.kb-mini) { animation: none; } }

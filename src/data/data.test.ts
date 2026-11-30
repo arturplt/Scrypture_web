@@ -842,18 +842,20 @@ describe('Mind Arcade', () => {
   it('pays Mind XP once per round up to the daily cap, and unlocks the quiz achievements', () => {
     const { s, t } = make();
     expect(s.actions.finishQuiz(round)).toBe(13);
-    expect(s.getState().stats).toMatchObject({ totalExperiencePoints: 13, mind: 5 });
+    expect(s.getState().stats).toMatchObject({ totalExperiencePoints: 13, mind: 6 });   // 5 for the XP, 1 for finishing
     expect(s.getState().quiz).toMatchObject({ played: 1, correct: 10, bestStreak: 10, xpToday: 13 });
     expect(s.getState().achievements.filter(a => a.unlocked).map(a => a.id)).toEqual(expect.arrayContaining(['quiz_first', 'quiz_streak_10']));
     expect(s.actions.finishQuiz(round)).toBe(13);
     expect(s.actions.finishQuiz(round)).toBe(4);   // 30 a day
     expect(s.actions.finishQuiz(round)).toBe(0);
+    expect(s.getState().stats.mind).toBe(6 + 6 + 3 + 1);   // the round with no XP left still gives its 1 Mind point
     t.now += 24 * 3600_000;
     expect(s.actions.finishQuiz(round)).toBe(13);
   });
   it('an empty round pays nothing and a save without the field loads', () => {
     const { s } = make();
     expect(s.actions.finishQuiz({ ...round, answered: 0, correct: 0, score: 0, bestStreak: 0, tally: {} })).toBe(0);
+    expect(s.getState().stats.mind).toBe(0);   // nothing answered, no point
     expect(normalize({ version: CURRENT_VERSION }).quiz).toMatchObject({ played: 0 });
   });
 });
