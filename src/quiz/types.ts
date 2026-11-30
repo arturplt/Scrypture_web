@@ -1,5 +1,5 @@
 /** Mind Arcade: one engine for every kind of question. Domain = subject, template = a question and its valid answers, mechanic = how it is answered, mode = session rules. */
-export type Domain = 'math' | 'geo' | 'science' | 'general' | 'words';
+export type Domain = 'math' | 'geo' | 'science' | 'general' | 'words' | 'fallacies' | 'thinking';
 export type Mechanic = 'choice' | 'number' | 'set' | 'word' | 'multi' | 'order' | 'match' | 'country' | 'pin';
 
 export type Answer =

@@ -1,3 +1,5 @@
+import { FALLACY_TEMPLATES } from './fallacies';
+import { LORE_TEMPLATES } from './lore';
 import { factTemplates } from './facts';
 import { MATH, MATH_MULTI } from './math';
 import { SCIENCE_MULTI, SCIENCE_TABLES } from './science';
@@ -6,8 +8,10 @@ import type { Question, Template } from './types';
 
 export const SCIENCE: Template[] = [...SCIENCE_TABLES, ...SCIENCE_MULTI, ...factTemplates('science')];
 export const GENERAL: Template[] = factTemplates('general');
+export const FALLACIES_TOPIC: Template[] = FALLACY_TEMPLATES;
+export const THINKING_TOPIC: Template[] = LORE_TEMPLATES;
 /** Everything that needs no download. */
-export const TEMPLATES: Template[] = [...MATH, ...MATH_MULTI, ...SCIENCE, ...GENERAL];
+export const TEMPLATES: Template[] = [...MATH, ...MATH_MULTI, ...SCIENCE, ...GENERAL, ...FALLACIES_TOPIC, ...THINKING_TOPIC];
 
 /** One question, the same every time for the same seed (templates are tried in a seeded order; one that has no fair question is skipped). */
 export function generate(seed: string, difficulty: number, opts: { avoid?: readonly string[]; need?: (q: Question) => boolean; templates?: readonly Template[]; /** a kind's weight (default 1): heavier kinds are tried first more often */ weights?: Record<string, number> } = {}): Question {

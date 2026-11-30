@@ -34,3 +34,6 @@ SOFTWARE.
 Country outlines: Natural Earth (public domain), packaged by world-atlas 2.0.2.
 world-atlas is ISC licensed, Copyright 2013-2019 Michael Bostock: Permission to use, copy, modify, and/or distribute this software for any purpose with or without fee is hereby granted, provided that the above copyright notice and this permission notice appear in all copies. THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR ANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
 Capital coordinates: GeoNames (geonames.org), CC BY 4.0.
+
+--- thinking course ---
+The .txt files in this folder (fallacies, biases, paradoxes, misconceptions and so on) are Wikipedia pages (CC BY-SA 4.0), kept only as reading material. The app does not load or copy them: the entries in src/quiz/lore and src/quiz/fallacies.ts are written for this app.

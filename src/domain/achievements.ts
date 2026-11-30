@@ -1,5 +1,5 @@
 import { emptyRockStats, type RockStats } from './rockgame';
-import type { QuizSave } from './quizsave';
+import { COURSE_UNITS, unitsPassed, type QuizSave } from './quizsave';
 import type { Achievement, AchievementCategory, Rarity, UserStats } from './types';
 
 type Def = [condition: string, title: string, description: string, category: AchievementCategory, rarity: Rarity];
@@ -58,6 +58,9 @@ const DEFS: Def[] = [
   ['quiz_kinds_10', 'Well Rounded', 'Answer 10 or more questions in each of 10 different kinds of question', 'SPECIAL', 'RARE'],
   ['quiz_editor', 'Fact Checker', 'Check a contested answer or fix one', 'SPECIAL', 'UNCOMMON'],
   ['quiz_streak_10', 'On a Roll', 'Answer 10 questions right in a row', 'SPECIAL', 'RARE'],
+  ['quiz_unit_1', 'Student of Thought', 'Pass your first unit quiz in Learn to think', 'SPECIAL', 'COMMON'],
+  ['quiz_unit_8', 'Clear Thinker', 'Pass 8 units of Learn to think', 'SPECIAL', 'RARE'],
+  ['quiz_unit_all', 'Master of Thought', 'Pass every unit of Learn to think', 'SPECIAL', 'EPIC'],
 ];
 
 export const seedAchievements = (): Achievement[] =>
@@ -132,6 +135,9 @@ export function isConditionMet(condition: string, { stats, maxHabitStreak, rock 
     case 'quiz_kinds_10': return Object.values(quiz?.mastery ?? {}).filter(m => m[0] >= 10).length >= 10;
     case 'quiz_editor': return Object.keys(quiz?.fixes ?? {}).length > 0 || !!quiz?.flags.some(f => f.s === 'checked');
     case 'quiz_streak_10': return (quiz?.bestStreak ?? 0) >= 10;
+    case 'quiz_unit_1': return unitsPassed(quiz) >= 1;
+    case 'quiz_unit_8': return unitsPassed(quiz) >= 8;
+    case 'quiz_unit_all': return unitsPassed(quiz) >= COURSE_UNITS;
     default: return false;
   }
 }
@@ -189,6 +195,9 @@ const TARGETS: Record<string, [value: (c: AchievementContext) => number, target:
   quiz_where_22000: [c => c.quiz?.best.where ?? 0, 22000],
   quiz_kinds_10: [c => Object.values(c.quiz?.mastery ?? {}).filter(m => m[0] >= 10).length, 10],
   quiz_streak_10: [c => c.quiz?.bestStreak ?? 0, 10],
+  quiz_unit_1: [c => unitsPassed(c.quiz), 1],
+  quiz_unit_8: [c => unitsPassed(c.quiz), 8],
+  quiz_unit_all: [c => unitsPassed(c.quiz), COURSE_UNITS],
 };
 
 /** Progress toward a count-based achievement, or null when it has no countable progress (speed, perfect-level and distance minigame ones). */

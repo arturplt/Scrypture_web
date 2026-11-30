@@ -9,6 +9,7 @@ import { PixelFrame } from '../ui/PixelFrame';
 import { PixelButton } from '../ui/PixelButton';
 import { loadWords, wordTemplates } from '../quiz/words';
 import { ChainGame } from './ChainGame';
+import { Learn } from './Learn';
 import { MysteryGame } from './MysteryGame';
 import { NameThemAll } from './NameThemAll';
 import { WhereGame } from './WhereGame';
@@ -21,16 +22,18 @@ import { ChallengeReview } from './ChallengeReview';
 import { QuizChallenge } from './QuizChallenge';
 import { canon } from '../quiz/check';
 import { geoTemplates, loadGeo } from '../quiz/geo';
-import { GENERAL, SCIENCE } from '../quiz/generate';
+import { FALLACIES_TOPIC, GENERAL, SCIENCE, THINKING_TOPIC } from '../quiz/generate';
+import { PASS_PCT, unitById } from '../quiz/lore/curriculum';
 import { MATH } from '../quiz/math';
 import type { Answer, Template } from '../quiz/types';
 import { answerText, finish, forgive, mineText, MODES, questionKey, promptKey, SEEN_MAX, modeOf, next, startSession, submit, type ModeId, type Session, type Verdict } from '../quiz/session';
 import './mindarcade.css';
 
 const STONE = 'grey_stone_chiseld';
-type Topic = 'mix' | 'math' | 'geo' | 'science' | 'general' | 'words';
-const TOPICS: [Topic, Key][] = [['mix', 'qzTopicMix'], ['math', 'qzTopicMath'], ['geo', 'qzTopicGeo'], ['science', 'qzTopicSci'], ['general', 'qzTopicGen'], ['words', 'qzTopicWords']];
-const readTopic = (): Topic => { try { const v = localStorage.getItem('quizTopic'); return v === 'math' || v === 'geo' || v === 'science' || v === 'general' || v === 'words' ? v : 'mix'; } catch { return 'mix'; } };
+const UNIT_QUESTIONS = 10;   // a unit quiz counts only when all ten are answered
+type Topic = 'mix' | 'math' | 'geo' | 'science' | 'general' | 'fallacies' | 'thinking' | 'words';
+const TOPICS: [Topic, Key][] = [['mix', 'qzTopicMix'], ['math', 'qzTopicMath'], ['geo', 'qzTopicGeo'], ['science', 'qzTopicSci'], ['general', 'qzTopicGen'], ['fallacies', 'qzTopicFal'], ['thinking', 'qzTopicThink'], ['words', 'qzTopicWords']];
+const readTopic = (): Topic => { try { const v = localStorage.getItem('quizTopic'); return v === 'math' || v === 'geo' || v === 'science' || v === 'general' || v === 'fallacies' || v === 'thinking' || v === 'words' ? v : 'mix'; } catch { return 'mix'; } };
 
 const readSeen = (): number[] => { try { const v = JSON.parse(localStorage.getItem('quizSeen') ?? '[]'); return Array.isArray(v) ? v.filter((x: unknown) => typeof x === 'number').slice(-SEEN_MAX) : []; } catch { return []; } };
 /** An answer made of digits only (a number, or a set of whole numbers such as the primes): the field asks for the big number pad. */
@@ -49,7 +52,8 @@ export function MindArcade() {
   const [fb, setFb] = useState<{ v: Verdict; text: string; mine: string; raw: string } | null>(null);   // the verdict on the current question, until Next
   const [typed, setTyped] = useState('');
   const [topic, setTopicState] = useState<Topic>(readTopic);
-  const [view, setView] = useState<null | 'climb' | 'nameall' | 'chain' | 'mystery' | 'where' | 'challenges'>(null);
+  const [view, setView] = useState<null | 'climb' | 'nameall' | 'chain' | 'mystery' | 'where' | 'challenges' | 'learn'>(null);
+  const [uq, setUq] = useState<{ id: string; counts: boolean } | null>(null), uqRef = useRef<{ id: string; counts: boolean } | null>(null);   // the course unit whose quiz is being played; `counts`: its result counts toward the course
   useScrollTop(s?.index);   // a new question starts at the top
   const nextRow = useReveal<HTMLDivElement>(!!fb);   // after an answer, scroll so the Next button is on screen
   const [challenging, setChallenging] = useState(false), [challenged, setChallenged] = useState<string | null>(null);   // the games that are screens of their own
@@ -64,7 +68,7 @@ export function MindArcade() {
   const streakNow = save.dayDone === utcDay || save.dayDone === dayBefore(utcDay) ? save.streak : 0;   // a day missed has ended the streak
   const begin = async (id: ModeId) => {
     const tp: Topic = id === 'daily' ? 'mix' : topic;   // the Daily Challenge draws on every topic, so it is the same for everyone
-    const local: Record<Exclude<Topic, 'geo' | 'words'>, Template[]> = { math: MATH, science: SCIENCE, general: GENERAL, mix: [...MATH, ...SCIENCE, ...GENERAL] };
+    const local: Record<Exclude<Topic, 'geo' | 'words'>, Template[]> = { math: MATH, science: SCIENCE, general: GENERAL, fallacies: FALLACIES_TOPIC, thinking: THINKING_TOPIC, mix: [...MATH, ...SCIENCE, ...GENERAL, ...FALLACIES_TOPIC, ...THINKING_TOPIC] };
     let templates: Template[] = tp === 'geo' || tp === 'words' ? [] : local[tp];
     if (tp === 'geo' || tp === 'words' || tp === 'mix') {   // the geography and word packs are fetched once, then kept for offline play
       setLoading(true); setLoadErr(false);
@@ -80,11 +84,23 @@ export function MindArcade() {
       catch { setLoading(false); setLoadErr(true); return; }
       setLoading(false);
     }
+    uqRef.current = null; setUq(null);
     saved.current = false; setPaid(null); setFb(null); setTyped('');
     prevBest.current = save.best[id] ?? 0;
     t0.current = Date.now(); pausedMs.current = 0; pausedAt.current = 0;
     if (id === 'daily') setS(startSession(id, `daily-${utcDay}`, 3, templates, [], undefined, save.fixes));   // one seed per UTC day, one difficulty for all: nothing personal, so everyone gets the same ten questions
     else setS(startSession(id, `${Date.now()}`, Math.min(4, Math.floor((level - 1) / 2)), templates, readSeen(), masteryWeights(save.mastery, id === 'review' ? 4 : 1), save.fixes));
+  };
+  /** A quiz on one course unit (ten questions on just that unit). From the course its result counts toward opening the next unit; from the glossary it is practice. */
+  const beginUnit = (id: string, counts: boolean) => {
+    const u = unitById(id);
+    if (!u) return;
+    saved.current = false; setPaid(null); setFb(null); setTyped('');
+    setUq({ id, counts }); uqRef.current = { id, counts };
+    prevBest.current = save.best.classic ?? 0;
+    t0.current = Date.now(); pausedMs.current = 0; pausedAt.current = 0;
+    setView(null);
+    setS(startSession('classic', `${Date.now()}`, Math.min(3, Math.floor((level - 1) / 2)), u.templates, [], undefined, save.fixes));
   };
   // Quickfire: the clock stands still from the answer until Next, and runs again when the new question appears
   const timeLeft = mode?.timeMs && s && !s.over ? Math.max(0, mode.timeMs - ((fb ? pausedAt.current : now) - t0.current - pausedMs.current)) : null;
@@ -95,11 +111,12 @@ export function MindArcade() {
     saved.current = true;
     const xp = actions.finishQuiz({ mode: x.mode, score: x.score, answered: x.answered, correct: x.correct, bestStreak: x.bestStreak, tally: x.tally });
     setPaid(xp);
+    if (uqRef.current?.counts && x.answered >= UNIT_QUESTIONS) actions.finishUnit(uqRef.current.id, x.answered, x.correct);
     if (x.answered > 0) actions.bobrSays(t('chatQuizDone', { correct: x.correct, n: x.answered, xp }));
   };
   useEffect(() => { if (s?.over && !fb) saveRound(s); }, [s?.over, fb]);   // eslint-disable-line react-hooks/exhaustive-deps
   // questions asked are remembered, so the next round does not repeat them either
-  useEffect(() => { if (s && s.mode !== 'daily') try { localStorage.setItem('quizSeen', JSON.stringify(s.seen)); } catch { /* private mode */ } }, [s?.seen]);   // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (s && s.mode !== 'daily' && !uqRef.current) try { localStorage.setItem('quizSeen', JSON.stringify(s.seen)); } catch { /* private mode */ } }, [s?.seen]);   // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { if (!fb) inputRef.current?.focus(); }, [s?.index, fb, s?.q]);
 
   const answer = (input: string) => {
@@ -131,7 +148,8 @@ export function MindArcade() {
   keyRef.current = onKey;
   useEffect(() => { const h = (e: KeyboardEvent) => keyRef.current(e); window.addEventListener('keydown', h); return () => window.removeEventListener('keydown', h); }, []);
 
-  const back = () => { if (s && s.over) saveRound(s); if (s && !s.over && s.answered > 0) setS(finish(s)); else if (s) setS(null); else navigate('/apps'); };
+  const toMenu = () => { setS(null); if (uqRef.current) setView('learn'); uqRef.current = null; setUq(null); };
+  const back = () => { if (s && s.over) saveRound(s); if (s && !s.over && s.answered > 0) setS(finish(s)); else if (s) toMenu(); else navigate('/apps'); };
   const over = !!s?.over && !fb;   // the verdict on the last question is read first
 
   if (view === 'climb') return <WordClimb onExit={() => setView(null)} />;
@@ -140,6 +158,7 @@ export function MindArcade() {
   if (view === 'chain') return <ChainGame onExit={() => setView(null)} />;
   if (view === 'mystery') return <MysteryGame onExit={() => setView(null)} />;
   if (view === 'challenges') return <ChallengeReview onExit={() => setView(null)} />;
+  if (view === 'learn') return <Learn onExit={() => setView(null)} onQuiz={beginUnit} />;
   return (
     <div className={`screen qz ${fb ? 'qz-has-bar' : ''}`}>
       <div className="row between qz-top">
@@ -174,6 +193,9 @@ export function MindArcade() {
                 <span>{t(n)}</span><small>{t(d)}{save.best[v] ? ` · ${t('qzBest', { n: save.best[v] })}` : ''}</small>
               </PixelButton>
             ))}
+            <PixelButton scale={1} className="qz-mode" disabled={loading} onClick={() => setView('learn')}>
+              <span>{t('lrnMenu')}</span><small>{t('lrnMenuD', { n: Object.keys(save.course).filter(k => (save.course[k]?.[1] ?? 0) >= PASS_PCT).length })}</small>
+            </PixelButton>
             {save.flags.length > 0 && (
               <PixelButton scale={1} className="qz-mode" onClick={() => setView('challenges')}>
                 <span>{t('qzChMenu', { n: save.flags.filter(c => c.s === 'open').length })}</span><small>{t('qzChReviewHint')}</small>
@@ -246,10 +268,11 @@ export function MindArcade() {
             {paid !== null && finishMind(s) > 0 && <span className="qz-gold">{t('qzMindPaid', { n: finishMind(s) })}</span>}
             {paid === 0 && s.correct > 0 && <span className="small">{t('qzXpCapped')}</span>}
             {s.score > prevBest.current && s.score > 0 && <span className="qz-gold">{t('qzNewBest')}</span>}
+            {uq?.counts && s.answered >= UNIT_QUESTIONS && (() => { const pct = Math.round((100 * s.correct) / s.answered); return <span className={`qz-fb ${pct >= PASS_PCT ? 'ok' : 'no'}`}>{pct >= PASS_PCT ? t('lrnPassed', { n: pct }) : t('lrnFailed', { n: pct, pass: PASS_PCT })}</span>; })()}
           </div>
           <div className="row">
-            <PixelButton scale={1} onClick={() => begin(s.mode)}>{t('qzAgain')}</PixelButton>
-            <PixelButton scale={1} variant="red" onClick={() => setS(null)}>{t('qzMenu')}</PixelButton>
+            <PixelButton scale={1} onClick={() => (uq ? beginUnit(uq.id, uq.counts) : begin(s.mode))}>{t('qzAgain')}</PixelButton>
+            <PixelButton scale={1} variant="red" onClick={toMenu}>{t('qzMenu')}</PixelButton>
           </div>
         </PixelFrame>
       )}
