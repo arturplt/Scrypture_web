@@ -51,8 +51,10 @@ const DEFS: Def[] = [
   ['quiz_mystery_400', 'Sharp Detective', 'Score 400 or more in Mystery Answer', 'SPECIAL', 'RARE'],
   ['quiz_chain_100', 'Chain Master', 'Link 10 answers in a Category Chain', 'SPECIAL', 'RARE'],
   ['quiz_nameall_200', 'Name Dropper', 'Score 200 in Name Them All', 'SPECIAL', 'RARE'],
+  ['quiz_where_15000', 'Globetrotter', 'Score 15000 or more in Where in the World?', 'SPECIAL', 'RARE'],
+  ['quiz_where_22000', 'Pinpoint', 'Score 22000 or more in Where in the World?', 'SPECIAL', 'EPIC'],
   ['quiz_modes_6', 'Arcade Explorer', 'Play 6 different Mind Arcade games', 'SPECIAL', 'UNCOMMON'],
-  ['quiz_modes_10', 'Arcade Master', 'Play all 10 Mind Arcade games', 'SPECIAL', 'EPIC'],
+  ['quiz_modes_10', 'Arcade Master', 'Play all 11 Mind Arcade games', 'SPECIAL', 'EPIC'],
   ['quiz_kinds_10', 'Well Rounded', 'Answer 10 or more questions in each of 10 different kinds of question', 'SPECIAL', 'RARE'],
   ['quiz_editor', 'Fact Checker', 'Check a contested answer or fix one', 'SPECIAL', 'UNCOMMON'],
   ['quiz_streak_10', 'On a Roll', 'Answer 10 questions right in a row', 'SPECIAL', 'RARE'],
@@ -124,7 +126,9 @@ export function isConditionMet(condition: string, { stats, maxHabitStreak, rock 
     case 'quiz_chain_100': return (quiz?.best.chain ?? 0) >= 100;
     case 'quiz_nameall_200': return (quiz?.best.nameall ?? 0) >= 200;
     case 'quiz_modes_6': return Object.keys(quiz?.best ?? {}).length >= 6;
-    case 'quiz_modes_10': return Object.keys(quiz?.best ?? {}).length >= 10;
+    case 'quiz_modes_10': return Object.keys(quiz?.best ?? {}).length >= 11;
+    case 'quiz_where_15000': return (quiz?.best.where ?? 0) >= 15000;
+    case 'quiz_where_22000': return (quiz?.best.where ?? 0) >= 22000;
     case 'quiz_kinds_10': return Object.values(quiz?.mastery ?? {}).filter(m => m[0] >= 10).length >= 10;
     case 'quiz_editor': return Object.keys(quiz?.fixes ?? {}).length > 0 || !!quiz?.flags.some(f => f.s === 'checked');
     case 'quiz_streak_10': return (quiz?.bestStreak ?? 0) >= 10;
@@ -180,7 +184,9 @@ const TARGETS: Record<string, [value: (c: AchievementContext) => number, target:
   quiz_chain_100: [c => c.quiz?.best.chain ?? 0, 100],
   quiz_nameall_200: [c => c.quiz?.best.nameall ?? 0, 200],
   quiz_modes_6: [c => Object.keys(c.quiz?.best ?? {}).length, 6],
-  quiz_modes_10: [c => Object.keys(c.quiz?.best ?? {}).length, 10],
+  quiz_modes_10: [c => Object.keys(c.quiz?.best ?? {}).length, 11],
+  quiz_where_15000: [c => c.quiz?.best.where ?? 0, 15000],
+  quiz_where_22000: [c => c.quiz?.best.where ?? 0, 22000],
   quiz_kinds_10: [c => Object.values(c.quiz?.mastery ?? {}).filter(m => m[0] >= 10).length, 10],
   quiz_streak_10: [c => c.quiz?.bestStreak ?? 0, 10],
 };

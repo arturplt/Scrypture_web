@@ -11,6 +11,7 @@ import { loadWords, wordTemplates } from '../quiz/words';
 import { ChainGame } from './ChainGame';
 import { MysteryGame } from './MysteryGame';
 import { NameThemAll } from './NameThemAll';
+import { WhereGame } from './WhereGame';
 import { WordClimb } from './WordClimb';
 import { Flag, TapInput } from './quizinputs';
 import { QuizMapInput, ShapeView } from './QuizMap';
@@ -48,7 +49,7 @@ export function MindArcade() {
   const [fb, setFb] = useState<{ v: Verdict; text: string; mine: string; raw: string } | null>(null);   // the verdict on the current question, until Next
   const [typed, setTyped] = useState('');
   const [topic, setTopicState] = useState<Topic>(readTopic);
-  const [view, setView] = useState<null | 'climb' | 'nameall' | 'chain' | 'mystery' | 'challenges'>(null);
+  const [view, setView] = useState<null | 'climb' | 'nameall' | 'chain' | 'mystery' | 'where' | 'challenges'>(null);
   useScrollTop(s?.index);   // a new question starts at the top
   const nextRow = useReveal<HTMLDivElement>(!!fb);   // after an answer, scroll so the Next button is on screen
   const [challenging, setChallenging] = useState(false), [challenged, setChallenged] = useState<string | null>(null);   // the games that are screens of their own
@@ -135,6 +136,7 @@ export function MindArcade() {
 
   if (view === 'climb') return <WordClimb onExit={() => setView(null)} />;
   if (view === 'nameall') return <NameThemAll onExit={() => setView(null)} />;
+  if (view === 'where') return <WhereGame onExit={() => setView(null)} />;
   if (view === 'chain') return <ChainGame onExit={() => setView(null)} />;
   if (view === 'mystery') return <MysteryGame onExit={() => setView(null)} />;
   if (view === 'challenges') return <ChallengeReview onExit={() => setView(null)} />;
@@ -167,7 +169,7 @@ export function MindArcade() {
             <PixelButton scale={1} className="qz-mode" disabled={loading} onClick={() => setView('climb')}>
               <span>{t('qzClimb')}</span><small>{t('qzClimbD')}{save.best.wordle ? ` · ${t('qzBest', { n: save.best.wordle })}` : ''}</small>
             </PixelButton>
-            {([['nameall', 'qzNameAll', 'qzNameAllD'], ['chain', 'qzChain', 'qzChainD'], ['mystery', 'qzMystery', 'qzMysteryD']] as const).map(([v, n, d]) => (
+            {([['nameall', 'qzNameAll', 'qzNameAllD'], ['chain', 'qzChain', 'qzChainD'], ['mystery', 'qzMystery', 'qzMysteryD'], ['where', 'qzWhere', 'qzWhereD']] as const).map(([v, n, d]) => (
               <PixelButton key={v} scale={1} className="qz-mode" disabled={loading} onClick={() => setView(v)}>
                 <span>{t(n)}</span><small>{t(d)}{save.best[v] ? ` · ${t('qzBest', { n: save.best[v] })}` : ''}</small>
               </PixelButton>

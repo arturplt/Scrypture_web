@@ -3,7 +3,7 @@ import { pick, shuffle } from './rng';
 import type { Answer, Rng, Template } from './types';
 
 /** public/quiz/geo/map.json (built by scripts/quiz-data/build-map.mjs): outlines on a plate carree in tenths of a degree, their boxes, capital coordinates. */
-export interface MapData { v: number; s: number; paths: Record<string, string>; bbox: Record<string, [number, number, number, number]>; caps: Record<string, [number, number]> }
+export interface MapData { v: number; s: number; paths: Record<string, string>; bbox: Record<string, [number, number, number, number]>; caps: Record<string, [number, number]>; /** hand-written cities with coordinates, by "name|country" */ cities?: Record<string, [number, number]> }
 
 let loaded: Promise<MapData> | null = null, cache: MapData | null = null;
 export function loadMap(url = '/quiz/geo/map.json'): Promise<MapData> {

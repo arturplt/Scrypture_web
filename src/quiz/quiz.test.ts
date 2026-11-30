@@ -315,7 +315,8 @@ describe('quiz achievements', () => {
       ['quiz_climb_6', { climb: 6 }, { climb: 5 }], ['quiz_climb_10', { climb: 10 }, { climb: 9 }], ['quiz_mystery_400', { best: { mystery: 400 } }, { best: { mystery: 399 } }],
       ['quiz_chain_100', { best: { chain: 100 } }, { best: { chain: 90 } }], ['quiz_nameall_200', { best: { nameall: 200 } }, { best: { nameall: 190 } }],
       ['quiz_modes_6', { best: Object.fromEntries('abcdef'.split('').map(k => [k, 1])) }, { best: Object.fromEntries('abcde'.split('').map(k => [k, 1])) }],
-      ['quiz_modes_10', { best: Object.fromEntries('abcdefghij'.split('').map(k => [k, 1])) }, { best: Object.fromEntries('abcdefghi'.split('').map(k => [k, 1])) }],
+      ['quiz_modes_10', { best: Object.fromEntries('abcdefghijk'.split('').map(k => [k, 1])) }, { best: Object.fromEntries('abcdefghij'.split('').map(k => [k, 1])) }],
+      ['quiz_where_15000', { best: { where: 15000 } }, { best: { where: 14999 } }], ['quiz_where_22000', { best: { where: 22000 } }, { best: { where: 21999 } }],
       ['quiz_kinds_10', { mastery: Object.fromEntries('abcdefghij'.split('').map(k => [k, [10, 5] as [number, number]])) }, { mastery: Object.fromEntries('abcdefghij'.split('').map((k, i) => [k, [i ? 10 : 9, 5] as [number, number]])) }],
     ];
     for (const [id, yes, no] of cases) { expect(met(id, yes), `${id} yes`).toBe(true); expect(met(id, no), `${id} no`).toBe(false); }

@@ -57,7 +57,14 @@ for (const c of countries) {
   const want = norm(c.capital), list = (byCountry.get(c.id) ?? []).filter(x => x.names.has(want)).sort((a, b) => (b.capital - a.capital) || (b.pop - a.pop));
   if (list.length) caps[c.id] = [Math.round(list[0].lat * 100) / 100, Math.round(list[0].lon * 100) / 100]; else noCap.push(c.id);
 }
-writeFileSync(`${OUT}/geo/map.json`, JSON.stringify({ v: 1, s: S, paths, bbox, caps }));
+// ---- the hand-written cities (src/quiz/places.ts) with coordinates: "Where in the World?" hides a city or a capital
+const placesSrc = readFileSync('src/quiz/places.ts', 'utf8'), cityBlock = placesSrc.slice(placesSrc.indexOf('export const CITIES'), placesSrc.indexOf('export const LANDMARKS'));
+const cities = {}, noCity = [];
+for (const [, name, iso] of cityBlock.matchAll(/\['([^']+)', '([A-Z]{2})'\]/g)) {
+  const want = norm(name), list = (byCountry.get(iso) ?? []).filter(x => x.names.has(want)).sort((a, b) => b.pop - a.pop);
+  if (list.length) cities[`${name}|${iso}`] = [Math.round(list[0].lat * 100) / 100, Math.round(list[0].lon * 100) / 100]; else noCity.push(name);
+}
+writeFileSync(`${OUT}/geo/map.json`, JSON.stringify({ v: 2, s: S, paths, bbox, caps, cities }));
 
 // ---- provenance
 const sp = `${OUT}/sources.json`, sources = JSON.parse(readFileSync(sp, 'utf8')).filter(s => !['natural-earth', 'geonames-cities'].includes(s.id));
@@ -74,4 +81,5 @@ console.log(`map.json ${(buf.length / 1000).toFixed(1)} KB, gzip ${(gzipSync(buf
 console.log('not on the map:', countries.filter(c => !paths[c.id]).map(c => c.id).join(' '));
 console.log('no outline in the file for:', skipped.join(', '));
 console.log('capital not found (not asked as a pin):', noCap.join(' '));
+console.log(`cities located: ${Object.keys(cities).length}; not found: ${noCity.join(', ')}`);
 if (problems.length) { console.log('PROBLEMS', problems); process.exit(2); }
