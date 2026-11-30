@@ -852,6 +852,11 @@ describe('Mind Arcade', () => {
     t.now += 24 * 3600_000;
     expect(s.actions.finishQuiz(round)).toBe(13);
   });
+  it('Quickfire and Last Stand give the finishing Mind point only from 3 right answers', () => {
+    const mind = (mode: string, correct: number, answered: number) => { const { s } = make(); s.actions.finishQuiz({ ...round, mode, correct, answered, bestStreak: correct, tally: {} }); return s.getState().stats.mind - Math.max(0, correct > 0 ? Math.max(1, Math.ceil(Math.min(30, correct + (correct === answered && answered >= 5 ? 3 : 0)) / 3)) : 0); };
+    for (const mode of ['quick', 'last']) { expect(mind(mode, 2, 3)).toBe(0); expect(mind(mode, 3, 4)).toBe(1); expect(mind(mode, 0, 1)).toBe(0); }
+    for (const mode of ['classic', 'dont']) { expect(mind(mode, 0, 1)).toBe(1); expect(mind(mode, 2, 3)).toBe(1); }
+  });
   it('an empty round pays nothing and a save without the field loads', () => {
     const { s } = make();
     expect(s.actions.finishQuiz({ ...round, answered: 0, correct: 0, score: 0, bestStreak: 0, tally: {} })).toBe(0);

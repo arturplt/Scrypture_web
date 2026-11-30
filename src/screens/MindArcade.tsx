@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { actions, useAppState } from '../data/hooks';
+import { finishMind } from '../domain';
 import { useNow } from '../hooks';
 import { useI18n } from '../i18n/useT';
 import type { Key } from '../i18n';
@@ -149,7 +150,7 @@ export function MindArcade() {
           ) : (
             <form className="qz-form" onSubmit={e => { e.preventDefault(); if (fb) goNext(); else if (typed.trim()) answer(typed); }}>
               <input ref={inputRef} className="qz-input" value={typed} onChange={e => setTyped(e.target.value)} readOnly={!!fb} aria-label={t('qzTypeHere')} placeholder={t('qzTypeHere')}
-                inputMode={wantsNumber(q.answer) ? 'numeric' : 'text'} key={q.id} autoComplete="off" autoCapitalize="off" spellCheck={false} />
+                inputMode={wantsNumber(q.answer) ? 'numeric' : 'text'} key={q.id} autoComplete="off" autoCapitalize="off" spellCheck={false} data-predict="off" />
               <PixelButton scale={1} type="submit" disabled={!!fb || !typed.trim()}>{t('qzCheck')}</PixelButton>
             </form>
           )}
@@ -175,7 +176,7 @@ export function MindArcade() {
             <span>{t('qzScore', { n: s.score })}</span>
             <span>{t('qzStreak', { n: s.bestStreak })}</span>
             {paid !== null && paid > 0 && <span className="qz-gold">{t('qzXpPaid', { xp: paid })}</span>}
-            {paid !== null && s.answered > 0 && <span className="qz-gold">{t('qzMindPaid', { n: 1 })}</span>}
+            {paid !== null && finishMind(s) > 0 && <span className="qz-gold">{t('qzMindPaid', { n: 1 })}</span>}
             {paid === 0 && s.correct > 0 && <span className="small">{t('qzXpCapped')}</span>}
             {s.score > prevBest.current && s.score > 0 && <span className="qz-gold">{t('qzNewBest')}</span>}
           </div>

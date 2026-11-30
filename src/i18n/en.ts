@@ -330,6 +330,7 @@ export const en = {
   "secondaryButtons": "Secondary buttons",
   "keyboardKeys": "Keyboard keys",
   "keyboardFnKeys": "Keyboard function keys",
+  "kbSuggest": "Suggested words",
   "kbSystem": "System keyboard",
   "kbOwn": "Own keyboard",
   "progressBars": "Progress bars",

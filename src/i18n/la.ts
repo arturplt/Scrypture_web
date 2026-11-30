@@ -331,6 +331,7 @@ export const la: Record<Key, string> = {
   "secondaryButtons": "Pulsatores secundarii",
   "keyboardKeys": "Claves tabulae",
   "keyboardFnKeys": "Claves functionis tabulae",
+  "kbSuggest": "Verba suggesta",
   "kbSystem": "Tabula systematis",
   "kbOwn": "Tabula propria",
   "progressBars": "Vectes progressus",

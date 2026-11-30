@@ -2,7 +2,8 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { ButtonLook, StyledButton } from './PixelButton';
 import { useAppState } from '../data/hooks';
 import { useT } from '../i18n/useT';
-import { backspace, closeKeyboard, enter, startKeyboard, toggleSystemKeyboard, typeText, useKeyboardTarget, useSystemKeyboard } from './keyboard';
+import { currentWord, loadPredictor, predictorReady, suggest } from './predict';
+import { backspace, closeKeyboard, enter, replaceBeforeCaret, startKeyboard, toggleSystemKeyboard, typeText, useKeyboardTarget, useSystemKeyboard } from './keyboard';
 import './keyboard.css';
 
 const LETTERS = ['qwertyuiop', 'asdfghjkl', 'zxcvbnm'];
@@ -82,6 +83,17 @@ export function Keyboard() {
   const [symbols, setSymbols] = useState(false);
   const panel = useRef<HTMLDivElement>(null);
   useEffect(startKeyboard, []);
+  // Word prediction: English only, plain text fields only (not passwords, e-mail or links, and not where a field turns it off, like the quiz, where it would give the answers away)
+  const english = useAppState(s => s.settings.language) === 'EN';
+  const predicts = !!target && english && !system && target.dataset.predict !== 'off' && ['text', 'search', ''].includes(target.type) && target.dataset.kbMode !== 'numeric';
+  const [, retype] = useState(0);
+  useEffect(() => {
+    if (!predicts || !target) return;
+    if (!predictorReady()) void loadPredictor().then(() => retype(n => n + 1));
+    const again = () => retype(n => n + 1);
+    target.addEventListener('input', again); document.addEventListener('selectionchange', again);
+    return () => { target.removeEventListener('input', again); document.removeEventListener('selectionchange', again); };
+  }, [predicts, target]);
   useVisualBottom(panel, !!target && system);
 
   // Start each field lower-case, but capitalised at the start of a sentence.
@@ -126,8 +138,17 @@ export function Keyboard() {
   const put = (c: string) => { typeText(upper ? c.toUpperCase() : c); if (shift === 'once') setShift('off'); };
   const rows = symbols ? SYMBOLS : LETTERS;
 
+  const word = predicts && !symbols ? currentWord(target.value, target.selectionStart ?? target.value.length) : '';
+  const ideas = predicts && !symbols ? suggest(word) : [];
   return (
     <div ref={panel} className="kb" data-kb>
+      {predicts && !symbols && (
+        <div className="kb-row kb-pred" role="group" aria-label={t('kbSuggest')}>
+          {[0, 1, 2].map(i => (ideas[i]
+            ? <Key key={ideas[i]} fn onPress={() => { replaceBeforeCaret(word.length, ideas[i] + ' '); setShift('off'); }}>{ideas[i]}</Key>
+            : <span key={i} className="kb-key kb-gap" aria-hidden />))}
+        </div>
+      )}
       {rows.map((row, i) => (
         <div key={i} className="kb-row">
           {i === 2 && !symbols && <Key fn wide={1.5} on={shift !== 'off'} label="shift" onPress={() => setShift(s => s === 'off' ? 'once' : s === 'once' ? 'caps' : 'off')}><ShiftArrow caps={shift === 'caps'} /></Key>}

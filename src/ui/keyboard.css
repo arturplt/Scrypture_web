@@ -19,6 +19,10 @@
 .kb-num .kb-key.pb { height: clamp(52px, 10.5dvh, 88px); font-size: calc(var(--fs-lg, 14px) * 1.4); }
 .kb-num .kb-enter { width: clamp(24px, 4.5dvh, 40px); }
 
+/* Word suggestions: a row of three above the letters; empty slots keep the height from jumping. */
+.kb-pred .kb-key.pb { font-size: calc(var(--fs-xs, 10px) * 1.1); }
+.kb-gap { flex: 1 1 0; height: clamp(34px, 5.8dvh, 50px); }
+
 @keyframes kb-up { from { transform: translateY(100%); } }
 .kb:not(.kb-mini) { animation: kb-up .22s ease-out; }
 @media (prefers-reduced-motion: reduce) { .kb:not(.kb-mini) { animation: none; } }

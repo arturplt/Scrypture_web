@@ -331,6 +331,7 @@ export const pl: Record<Key, string> = {
   "secondaryButtons": "Dodatkowe przyciski",
   "keyboardKeys": "Klawisze klawiatury",
   "keyboardFnKeys": "Klawisze funkcyjne klawiatury",
+  "kbSuggest": "Podpowiedzi słów",
   "kbSystem": "Klawiatura systemowa",
   "kbOwn": "Własna klawiatura",
   "progressBars": "Paski postępu",

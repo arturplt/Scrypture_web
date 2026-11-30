@@ -37,6 +37,9 @@ export interface RoundResult { mode: string; score: number; answered: number; co
 /** XP a round is worth before the daily cap: one per right answer, a little extra for a clean run. */
 export const roundXp = (r: Pick<RoundResult, 'answered' | 'correct'>) => (r.answered > 0 ? r.correct + (r.correct === r.answered && r.answered >= 5 ? 3 : 0) : 0);
 
+/** The Mind point for finishing a game. Quickfire and Last Stand end easily (time, or one mistake), so they only give it from 3 right answers. */
+export const finishMind = (r: Pick<RoundResult, 'mode' | 'answered' | 'correct'>): number => (r.answered > 0 && (r.correct >= 3 || (r.mode !== 'quick' && r.mode !== 'last')) ? 1 : 0);
+
 /** Fold a finished round into the save; returns the new save and the XP that is paid (after the daily cap). */
 export function applyRound(save: QuizSave, r: RoundResult, today: string): { save: QuizSave; xp: number } {
   const fresh = save.day === today ? save.xpToday : 0;

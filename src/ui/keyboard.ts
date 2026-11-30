@@ -75,6 +75,13 @@ export function typeText(text: string) {
   setValue(el, el.value.slice(0, a) + s + el.value.slice(b), a + s.length);
 }
 
+/** Swap the last `len` letters before the caret for `text` (a picked suggestion). */
+export function replaceBeforeCaret(len: number, text: string) {
+  const el = target; if (!el) return;
+  const a = el.selectionStart ?? el.value.length, from = Math.max(0, a - len);
+  setValue(el, el.value.slice(0, from) + text + el.value.slice((el.selectionEnd ?? a)), from + text.length);
+}
+
 export function backspace() {
   const el = target; if (!el) return;
   const a = el.selectionStart ?? el.value.length, b = el.selectionEnd ?? a;
