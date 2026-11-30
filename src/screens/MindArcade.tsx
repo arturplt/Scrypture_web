@@ -139,7 +139,7 @@ export function MindArcade() {
   if (view === 'mystery') return <MysteryGame onExit={() => setView(null)} />;
   if (view === 'challenges') return <ChallengeReview onExit={() => setView(null)} />;
   return (
-    <div className="screen qz">
+    <div className={`screen qz ${fb ? 'qz-has-bar' : ''}`}>
       <div className="row between qz-top">
         <PixelButton scale={1} variant="red" onClick={back}>{t('back')}</PixelButton>
         {s && !s.over && <span className="qz-hud" aria-live="off">{t('qzScore', { n: s.score })} · {t('qzStreak', { n: s.streak })}</span>}
@@ -192,14 +192,19 @@ export function MindArcade() {
 
           {q.answer.kind === 'choice' ? (
             <div className="qz-choices" role="group" aria-label={q.prompt}>
-              {q.answer.flags
-                ? q.answer.flags.map((f, i) => <PixelButton key={f} scale={1} className="qz-flagbtn" disabled={!!fb} aria-label={t('qzOption', { n: i + 1 })} onClick={() => answer(String(i))}><span>{i + 1}.</span><Flag id={f} /></PixelButton>)
-                : q.answer.options.map((o, i) => <PixelButton key={o} scale={1} disabled={!!fb} onClick={() => answer(String(i))}>{`${i + 1}. ${o}`}</PixelButton>)}
+              {(() => {
+                // after the answer: the right option is marked (and outlined), a wrong pick is red; the marks are written too, not only coloured
+                const ca = q.answer, chosen = fb ? Number(fb.raw) : -1, right = (i: number) => !!fb && i === ca.correct, wrong = (i: number) => !!fb && i === chosen && i !== ca.correct;
+                const look = (i: number) => ({ variant: wrong(i) ? 'red' as const : 'green' as const, className: right(i) ? 'qz-right' : '', 'aria-disabled': fb ? true as const : undefined, 'aria-label': ca.flags ? `${right(i) ? t('qzCorrect') + ' ' : wrong(i) ? t('qzWrong') + ' ' : ''}${t('qzOption', { n: i + 1 })}` : undefined });
+                return ca.flags
+                  ? ca.flags.map((f, i) => { const l = look(i); return <PixelButton key={f} scale={1} variant={l.variant} className={`qz-flagbtn ${l.className}`} aria-disabled={l['aria-disabled']} aria-label={l['aria-label']} onClick={() => answer(String(i))}><span>{right(i) ? '✓' : wrong(i) ? '✗' : ''}{i + 1}.</span><Flag id={f} /></PixelButton>; })
+                  : ca.options.map((o, i) => { const l = look(i); return <PixelButton key={o} scale={1} variant={l.variant} className={l.className} aria-disabled={l['aria-disabled']} onClick={() => answer(String(i))}>{`${right(i) ? '✓ ' : wrong(i) ? '✗ ' : ''}${i + 1}. ${o}`}</PixelButton>; });
+              })()}
             </div>
           ) : (q.answer.kind === 'country' || q.answer.kind === 'pin') && mapData() ? (
             <QuizMapInput key={q.id} a={q.answer} map={mapData()!} disabled={!!fb} given={fb?.raw ?? ''} onSubmit={answer} />
           ) : q.answer.kind === 'multi' || q.answer.kind === 'order' || q.answer.kind === 'match' ? (
-            <TapInput key={q.id} a={q.answer} disabled={!!fb} onSubmit={answer} />
+            <TapInput key={q.id} a={q.answer} disabled={!!fb} given={fb?.raw ?? ''} onSubmit={answer} />
           ) : (
             <form className="qz-form" onSubmit={e => { e.preventDefault(); if (fb) goNext(); else if (typed.trim()) answer(typed); }}>
               <input ref={inputRef} className="qz-input" value={typed} onChange={e => setTyped(e.target.value)} readOnly={!!fb} aria-label={t('qzTypeHere')} placeholder={t('qzTypeHere')}
@@ -209,7 +214,7 @@ export function MindArcade() {
           )}
 
           {fb && (
-            <div role="status" aria-live="polite" className="qz-card">
+            <div role="status" aria-live="polite" className="qz-card qz-feedback" ref={nextRow}>
               <div className="row between qz-verdict">
                 <p className={`qz-fb ${fb.v === 'right' ? 'ok' : 'no'}`}>{fb.v === 'right' ? `✓ ${t('qzCorrect')}` : fb.v === 'matched' ? `✗ ${t('qzMatched')}` : `✗ ${t('qzWrong')}`}</p>
                 {fb.v !== 'right' && !challenged && <PixelButton scale={1} variant="red" size="compact" onClick={() => setChallenging(true)}>{t('qzChallenge')}</PixelButton>}
@@ -219,7 +224,7 @@ export function MindArcade() {
               {s.q && mode?.dont && s.bobrPick && <p className="qz-bobr">{t('qzBobrPicked', { a: q.answer.kind === 'set' ? (q.answer.show?.[s.bobrPick] ?? s.bobrPick) : s.bobrPick })}</p>}
               <p className="qz-why">{q.explanation}</p>
               {challenged && <p className="small qz-bobr">{t(challenged === 'also' ? 'qzChAlsoDone' : 'qzChSaved')}</p>}
-              <div className="row qz-corners" ref={nextRow}>
+              <div className="qz-nextbar">
                 <PixelButton scale={1} onClick={goNext}>{s.over ? t('qzDone') : t('qzNext')}</PixelButton>
               </div>
               <QuizChallenge key={q.id} open={challenging} q={q} shown={fb.text} mine={fb.mine} canAlso={typedKind(q.answer) && fb.v === 'wrong'} onClose={() => setChallenging(false)} onSend={sendChallenge} />

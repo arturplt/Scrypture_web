@@ -19,7 +19,7 @@ const LETTERS = 'abcdefgh';
  * The three ways to answer by tapping: tick all that fit, tap in order, pair left with right. No dragging anywhere; every control is a
  * button, and numbers (and letters, for the right side of a match) work from the keyboard. It reports the answer as text ("0,2,3").
  */
-export function TapInput({ a, disabled, onSubmit }: { a: Tap; disabled: boolean; onSubmit: (input: string) => void }) {
+export function TapInput({ a, disabled, given, onSubmit }: { a: Tap; disabled: boolean; /** what was answered (once it has been): each item then shows whether it was right */ given: string; onSubmit: (input: string) => void }) {
   const { t } = useI18n();
   const [picked, setPicked] = useState<number[]>([]);          // multi: ticked; order: the order tapped
   const [pair, setPair] = useState<(number | undefined)[]>([]); // match: right index for each left
@@ -55,35 +55,48 @@ export function TapInput({ a, disabled, onSubmit }: { a: Tap; disabled: boolean;
   };
   useEffect(() => { const h = (e: KeyboardEvent) => press.current(e); window.addEventListener('keydown', h); return () => window.removeEventListener('keydown', h); }, []);
 
+  const got = disabled && given ? given.split(',').map(Number) : null;   // graded: the answer is in
+  const off = disabled ? { 'aria-disabled': true as const } : {};   // (not `disabled`: a disabled button is greyed, and these now show red and green)
   const hint = a.kind === 'multi' ? 'qzHintMulti' : a.kind === 'order' ? 'qzHintOrder' : 'qzHintMatch';
   return (
     <div className="qz-tap">
       <p className="small qz-bobr">{t(hint)}</p>
       {a.kind === 'multi' && (
         <div className="qz-choices" role="group">
-          {a.options.map((o, i) => <PixelButton key={o} scale={1} aria-pressed={picked.includes(i)} className={picked.includes(i) ? 'qz-on' : ''} disabled={disabled} onClick={() => tapItem(i)}>{`${picked.includes(i) ? '[x]' : '[ ]'} ${i + 1}. ${o}`}</PixelButton>)}
+          {a.options.map((o, i) => {
+            const right = got && a.correct.includes(i), wrong = got && !a.correct.includes(i) && got.includes(i);   // right ones are shown (ticked or missed); a tick that was wrong is red
+            return <PixelButton key={o} scale={1} variant={wrong ? 'red' : 'green'} aria-pressed={got ? got.includes(i) : picked.includes(i)} className={right ? 'qz-right' : !got && picked.includes(i) ? 'qz-on' : ''} {...off} onClick={() => tapItem(i)}>{`${right ? '✓' : wrong ? '✗' : got || !picked.includes(i) ? '[ ]' : '[x]'} ${i + 1}. ${o}`}</PixelButton>;
+          })}
         </div>
       )}
       {a.kind === 'order' && (
         <div className="qz-choices" role="group">
-          {a.items.map((o, i) => <PixelButton key={o} scale={1} aria-pressed={picked.includes(i)} className={picked.includes(i) ? 'qz-on' : ''} disabled={disabled} onClick={() => tapItem(i)}>{`${picked.includes(i) ? `(${picked.indexOf(i) + 1})` : `${i + 1}.`} ${o}`}</PixelButton>)}
+          {a.items.map((o, i) => {
+            const rightPos = a.correct.indexOf(i) + 1, myPos = got ? got.indexOf(i) + 1 : 0, ok = got && myPos === rightPos;
+            return <PixelButton key={o} scale={1} variant={got && !ok ? 'red' : 'green'} aria-pressed={got ? true : picked.includes(i)} className={ok ? 'qz-right' : !got && picked.includes(i) ? 'qz-on' : ''} {...off} onClick={() => tapItem(i)}>
+              {got ? (ok ? `✓ ${rightPos}. ${o}` : `✗ ${myPos} > ${rightPos}  ${o}`) : `${picked.includes(i) ? `(${picked.indexOf(i) + 1})` : `${i + 1}.`} ${o}`}</PixelButton>;
+          })}
         </div>
       )}
       {a.kind === 'match' && (
         <div className="qz-match">
           <div className="qz-choices" role="group">
-            {a.left.map((o, i) => (
-              <PixelButton key={o} scale={1} aria-pressed={side === i} className={side === i ? 'qz-on' : pair[i] !== undefined ? 'qz-paired' : ''} disabled={disabled} onClick={() => tapItem(i)}>
-                {a.leftFlags ? <span className="qz-flagbtn"><span>{i + 1}.</span><Flag id={a.leftFlags[i]} /></span> : `${i + 1}. ${o}`}{pair[i] !== undefined ? ` > ${LETTERS[pair[i]!].toUpperCase()}` : ''}
-              </PixelButton>
-            ))}
+            {a.left.map((o, i) => {
+              const mine = got ? got[i] : pair[i], right = got ? mine === a.pairs[i] : false;
+              const partner = mine !== undefined && !a.rightFlags ? a.right[mine] : mine !== undefined ? LETTERS[mine].toUpperCase() : '';   // the partner's name (a flag is shown by its letter)
+              return (
+                <PixelButton key={o} scale={1} variant={got && !right ? 'red' : 'green'} aria-pressed={got ? true : side === i} className={got ? (right ? 'qz-right' : '') : side === i ? 'qz-on' : pair[i] !== undefined ? 'qz-paired' : ''} {...off} onClick={() => tapItem(i)}>
+                  {got ? (right ? '✓ ' : '✗ ') : ''}{a.leftFlags ? <span className="qz-flagbtn"><span>{i + 1}.</span><Flag id={a.leftFlags[i]} /></span> : `${i + 1}. ${o}`}{partner ? ` > ${partner}` : ''}{got && !right ? ` (${a.rightFlags ? LETTERS[a.pairs[i]].toUpperCase() : a.right[a.pairs[i]]})` : ''}
+                </PixelButton>
+              );
+            })}
           </div>
           <div className="qz-choices" role="group">
             {a.right.map((o, j) => {
-              const owner = pair.findIndex(x => x === j);
+              const owner = got ? -1 : pair.findIndex(x => x === j);
               return (
-                <PixelButton key={o} scale={1} className={owner >= 0 ? 'qz-paired' : ''} disabled={disabled || side === null} onClick={() => tapRight(j)} aria-label={a.rightFlags ? `${LETTERS[j].toUpperCase()}${owner >= 0 ? `, ${owner + 1}` : ''}` : undefined}>
-                  {a.rightFlags ? <span className="qz-flagbtn"><span>{LETTERS[j].toUpperCase()}.</span><Flag id={a.rightFlags[j]} /></span> : `${LETTERS[j].toUpperCase()}. ${o}`}{owner >= 0 ? ` < ${owner + 1}` : ''}
+                <PixelButton key={o} scale={1} className={owner >= 0 ? 'qz-paired' : ''} disabled={!got && (disabled || side === null)} {...off} onClick={() => tapRight(j)} aria-label={a.rightFlags ? `${LETTERS[j].toUpperCase()}${owner >= 0 ? `, ${owner + 1}` : ''}` : undefined}>
+                  {a.rightFlags ? <span className="qz-flagbtn"><span>{LETTERS[j].toUpperCase()}.</span><Flag id={a.rightFlags[j]} /></span> : `${LETTERS[j].toUpperCase()}. ${o}`}{owner >= 0 ? ` < ${a.leftFlags ? owner + 1 : a.left[owner]}` : ''}
                 </PixelButton>
               );
             })}

@@ -56,7 +56,9 @@
 
 /* Contest sits beside the verdict (only when the answer was wrong); Next is in the right corner */
 .qz-corners { width: 100%; justify-content: flex-end; }
-.qz-verdict { width: 100%; gap: calc(8 * var(--u)); }
+.qz-verdict { width: 100%; gap: calc(8 * var(--u)); flex-wrap: nowrap; }
+.qz-verdict .pb { flex: none; font-size: var(--fs-xs); padding-inline: calc(6 * var(--u)); min-height: 0; }
+.qz-verdict .qz-fb { font-size: var(--fs-sm); }
 .qz-verdict p { margin: 0; }
 
 /* The quiz map and shapes */
@@ -67,3 +69,11 @@
 .qz-map path:focus-visible { outline: none; stroke: #ffffff; stroke-width: 4; }
 .qz-mapbar { gap: calc(6 * var(--u)); align-items: center; }
 .qz-shape { width: min(100%, calc(220 * var(--u))); height: auto; max-height: 30dvh; background: #1b3350; border: calc(2 * var(--u)) solid #0008; padding: calc(6 * var(--u)); box-sizing: border-box; }
+
+/* After an answer: the right option outlined, and Next on a bar fixed to the bottom of the screen, so a long question (a map, flags, a list) never needs a scroll to reach it */
+.qz-right.pb { filter: brightness(1.3) saturate(1.2); outline: calc(3 * var(--u)) solid #fff; outline-offset: calc(-3 * var(--u)); }
+.qz .pb[aria-disabled='true'] { cursor: default; }
+.qz-nextbar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 60; display: flex; justify-content: flex-end; padding: calc(8 * var(--u)) calc(12 * var(--u)) calc(8 * var(--u) + env(safe-area-inset-bottom)); background: none; border: 0; pointer-events: none; }   /* just the button floats: no bar behind it, and the space around it still lets taps through */
+.qz-nextbar > * { pointer-events: auto; filter: drop-shadow(0 calc(2 * var(--u)) calc(4 * var(--u)) #000a); }
+.qz-has-bar { padding-bottom: calc(84 * var(--u) + env(safe-area-inset-bottom)); }
+.qz-feedback { scroll-margin-bottom: calc(84 * var(--u)); }
