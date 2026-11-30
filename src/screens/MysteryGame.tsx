@@ -6,6 +6,7 @@ import { CLUE_POINTS, clues, guess, newMystery, pickMysteries, reveal, type Myst
 import { PixelButton } from '../ui/PixelButton';
 import { PixelFrame } from '../ui/PixelFrame';
 import { Flag } from './quizinputs';
+import { useReveal, useScrollTop } from './useReveal';
 
 const STONE = 'grey_stone_chiseld', PUZZLES = 5;
 interface Game { list: Country[]; n: number; m: Mystery; score: number; solved: number; over: boolean }
@@ -16,6 +17,8 @@ export function MysteryGame({ onExit }: { onExit: () => void }) {
   const [geo, setGeo] = useState<GeoData | null>(null), [failed, setFailed] = useState(false);
   const [g, setG] = useState<Game | null>(null), [typed, setTyped] = useState(''), [msg, setMsg] = useState<string | null>(null), [paid, setPaid] = useState<number | null>(null);
   const saved = useRef(false), input = useRef<HTMLInputElement>(null);
+  useScrollTop(g?.n);
+  const nextRef = useReveal<HTMLDivElement>(!!g && g.m.status !== 'play');   // after a puzzle ends, scroll to the Next button
   useEffect(() => { loadGeo().then(setGeo).catch(() => setFailed(true)); }, []);
   const idx = geo ? countryIndex(geo.countries) : null, byId = geo ? new Map(geo.countries.map(c => [c.id, c])) : null;
   useEffect(() => { if (g && g.m.status === 'play') input.current?.focus(); }, [g?.n, g?.m.shown]);
@@ -80,7 +83,7 @@ export function MysteryGame({ onExit }: { onExit: () => void }) {
           )}
           <p className="qz-fb no" role="status" aria-live="polite">{msg ?? ''}</p>
           {g.m.status !== 'play' && (
-            <div className="qz-card" role="status">
+            <div className="qz-card" role="status" ref={nextRef}>
               <p className={`qz-fb ${g.m.status === 'won' ? 'ok' : 'no'}`}>{g.m.status === 'won' ? `✓ ${t('qzMysteryWon', { c: g.m.country.name, n: g.m.points })}` : `✗ ${t('qzMysteryLost', { c: g.m.country.name })}`}</p>
               <PixelButton scale={1} onClick={next}>{g.n + 1 >= PUZZLES ? t('qzDone') : t('qzNext')}</PixelButton>
             </div>

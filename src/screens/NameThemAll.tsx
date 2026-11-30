@@ -9,6 +9,7 @@ import { loadWords, wordTemplates } from '../quiz/words';
 import { PixelButton } from '../ui/PixelButton';
 import { PixelFrame } from '../ui/PixelFrame';
 import { generate } from '../quiz/generate';
+import { useReveal, useScrollTop } from './useReveal';
 
 const STONE = 'grey_stone_chiseld';
 interface Game { index: number; q: Question; target: number; got: string[]; lives: number; prompts: number; score: number; right: number; wrong: number; phase: 'play' | 'between' | 'over'; missed: string[]; tally: Record<string, [number, number]> }
@@ -20,6 +21,8 @@ export function NameThemAll({ onExit }: { onExit: () => void }) {
   const [g, setG] = useState<Game | null>(null), [typed, setTyped] = useState(''), [msg, setMsg] = useState<string | null>(null);
   const [paid, setPaid] = useState<number | null>(null);
   const seed = useRef(''), saved = useRef(false), input = useRef<HTMLInputElement>(null);
+  useScrollTop(g?.index);
+  const betweenRef = useReveal<HTMLDivElement>(g?.phase === 'between' || g?.phase === 'over');   // when a prompt ends, scroll to what comes next
 
   useEffect(() => {
     Promise.all([loadGeo(), loadWords()]).then(([geo, w]) => setTpl([...TEMPLATES, ...SCIENCE.filter(x => !TEMPLATES.includes(x)), ...GENERAL.filter(x => !TEMPLATES.includes(x)), ...geoTemplates(geo), ...wordTemplates(w)])).catch(() => setFailed(true));
@@ -97,7 +100,7 @@ export function NameThemAll({ onExit }: { onExit: () => void }) {
           )}
           <p className="qz-fb no" role="status" aria-live="polite">{msg ?? ''}</p>
           {g.phase === 'between' && (
-            <div className="qz-card" role="status">
+            <div className="qz-card" role="status" ref={betweenRef}>
               <p className={`qz-fb ${g.got.length >= g.target ? 'ok' : 'no'}`}>{g.got.length >= g.target ? `✓ ${t('qzNameDone')}` : `✗ ${t('qzNameMissed')}`}</p>
               {g.missed.length > 0 && <p className="qz-why">{t('qzForExample', { a: g.missed.join(', ') })}</p>}
               <PixelButton scale={1} onClick={next}>{t('qzNext')}</PixelButton>

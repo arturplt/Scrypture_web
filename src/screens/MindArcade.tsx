@@ -14,6 +14,7 @@ import { NameThemAll } from './NameThemAll';
 import { WordClimb } from './WordClimb';
 import { Flag, TapInput } from './quizinputs';
 import { QuizMapInput, ShapeView } from './QuizMap';
+import { useReveal, useScrollTop } from './useReveal';
 import { loadMap, mapData, mapTemplates } from '../quiz/maps';
 import { ChallengeReview } from './ChallengeReview';
 import { QuizChallenge } from './QuizChallenge';
@@ -48,6 +49,8 @@ export function MindArcade() {
   const [typed, setTyped] = useState('');
   const [topic, setTopicState] = useState<Topic>(readTopic);
   const [view, setView] = useState<null | 'climb' | 'nameall' | 'chain' | 'mystery' | 'challenges'>(null);
+  useScrollTop(s?.index);   // a new question starts at the top
+  const nextRow = useReveal<HTMLDivElement>(!!fb);   // after an answer, scroll so the Next button is on screen
   const [challenging, setChallenging] = useState(false), [challenged, setChallenged] = useState<string | null>(null);   // the games that are screens of their own
   const [loading, setLoading] = useState(false), [loadErr, setLoadErr] = useState(false);
   const setTopic = (v: Topic) => { setTopicState(v); try { localStorage.setItem('quizTopic', v); } catch { /* private mode */ } };
@@ -207,14 +210,16 @@ export function MindArcade() {
 
           {fb && (
             <div role="status" aria-live="polite" className="qz-card">
-              <p className={`qz-fb ${fb.v === 'right' ? 'ok' : 'no'}`}>{fb.v === 'right' ? `✓ ${t('qzCorrect')}` : fb.v === 'matched' ? `✗ ${t('qzMatched')}` : `✗ ${t('qzWrong')}`}</p>
+              <div className="row between qz-verdict">
+                <p className={`qz-fb ${fb.v === 'right' ? 'ok' : 'no'}`}>{fb.v === 'right' ? `✓ ${t('qzCorrect')}` : fb.v === 'matched' ? `✗ ${t('qzMatched')}` : `✗ ${t('qzWrong')}`}</p>
+                {fb.v !== 'right' && !challenged && <PixelButton scale={1} variant="red" size="compact" onClick={() => setChallenging(true)}>{t('qzChallenge')}</PixelButton>}
+              </div>
               {fb.v !== 'right' && fb.mine && <p className="qz-fb">{t('qzYourAnswer', { a: fb.mine })}</p>}
               {fb.v !== 'right' && fb.v !== 'matched' && <p className="qz-fb">{t(q.answer.kind === 'word' ? 'qzForExample' : 'qzAnswerWas', { a: fb.text })}</p>}
               {s.q && mode?.dont && s.bobrPick && <p className="qz-bobr">{t('qzBobrPicked', { a: q.answer.kind === 'set' ? (q.answer.show?.[s.bobrPick] ?? s.bobrPick) : s.bobrPick })}</p>}
               <p className="qz-why">{q.explanation}</p>
               {challenged && <p className="small qz-bobr">{t(challenged === 'also' ? 'qzChAlsoDone' : 'qzChSaved')}</p>}
-              <div className="row between qz-corners">
-                {challenged ? <span /> : <PixelButton scale={1} variant="red" onClick={() => setChallenging(true)}>{t('qzChallenge')}</PixelButton>}
+              <div className="row qz-corners" ref={nextRow}>
                 <PixelButton scale={1} onClick={goNext}>{s.over ? t('qzDone') : t('qzNext')}</PixelButton>
               </div>
               <QuizChallenge key={q.id} open={challenging} q={q} shown={fb.text} mine={fb.mine} canAlso={typedKind(q.answer) && fb.v === 'wrong'} onClose={() => setChallenging(false)} onSend={sendChallenge} />

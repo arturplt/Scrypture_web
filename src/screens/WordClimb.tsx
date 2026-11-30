@@ -4,6 +4,7 @@ import { useI18n } from '../i18n/useT';
 import type { Key } from '../i18n';
 import { PixelButton } from '../ui/PixelButton';
 import { PixelFrame } from '../ui/PixelFrame';
+import { useReveal, useScrollTop } from './useReveal';
 import { CHANCES, keyMarks, lengthOf, MAX_LEN, newRound, pickSecret, play, roundPoints, START_LEN, unlockedStart, type GuessError, type Mark, type Round } from '../quiz/wordclimb';
 import { loadWords, type WordData } from '../quiz/words';
 
@@ -22,6 +23,8 @@ export function WordClimb({ onExit }: { onExit: () => void }) {
   const [typed, setTyped] = useState(''), [msg, setMsg] = useState<Key | null>(null);
   const [paid, setPaid] = useState<number | null>(null);
   const saved = useRef(false);
+  useScrollTop(g?.n);
+  const wonRef = useReveal<HTMLDivElement>(g?.round.status === 'won');   // a solved word: scroll to Next
   const climb = useAppState(s => s.quiz.climb), open = unlockedStart(climb);
   const [start, setStartState] = useState<number>(() => { try { return Number(localStorage.getItem('climbStart')) || START_LEN; } catch { return START_LEN; } });
   const from = Math.min(Math.max(start, START_LEN), open);   // what you picked, never above what you have unlocked
@@ -122,7 +125,7 @@ export function WordClimb({ onExit }: { onExit: () => void }) {
           <p className="qz-fb no wc-msg" role="status" aria-live="polite">{msg ? t(msg) : ''}</p>
 
           {r.status === 'won' && (
-            <div className="qz-card" role="status">
+            <div className="qz-card" role="status" ref={wonRef}>
               <p className="qz-fb ok">✓ {t('qzClimbWon', { n: r.guesses.length })}</p>
               <PixelButton scale={1} onClick={next}>{t('qzClimbNext', { len: lengthOf(g.n + 1, g.start) })}</PixelButton>
             </div>

@@ -54,8 +54,10 @@
 .qz-ch { display: grid; gap: calc(8 * var(--u)); }
 .qz-dim { opacity: .6; }
 
-/* Contest in the left corner and Next in the right one */
-.qz-corners { width: 100%; justify-content: space-between; }
+/* Contest sits beside the verdict (only when the answer was wrong); Next is in the right corner */
+.qz-corners { width: 100%; justify-content: flex-end; }
+.qz-verdict { width: 100%; gap: calc(8 * var(--u)); }
+.qz-verdict p { margin: 0; }
 
 /* The quiz map and shapes */
 .qz-map { display: grid; gap: calc(8 * var(--u)); }
