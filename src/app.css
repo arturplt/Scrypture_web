@@ -697,11 +697,13 @@ img, svg, canvas { -webkit-user-drag: none; user-drag: none; }
 .pen-choice { position: absolute; bottom: calc(-10 * var(--u)); z-index: 3; background: none; border: 0; padding: 0; line-height: 0; cursor: pointer; -webkit-tap-highlight-color: transparent; animation: pen-choice-in .25s steps(4) both; }
 .pen-choice.left { left: calc(50% - 120 * var(--u)); transform: translateX(-50%); }
 .pen-choice.right { left: calc(50% + 120 * var(--u)); transform: translateX(-50%); }
+.pen-choice.top { left: 50%; bottom: calc(var(--quiz-lift, 60) * var(--u)); transform: translateX(-50%); }   /* the quiz scroll, just above Bóbr's head */
 .pen-choice:hover { filter: brightness(1.15); }
 .pen-choice:focus-visible { outline: calc(2 * var(--u)) dashed var(--gold); }
 @keyframes pen-choice-in { from { opacity: 0; translate: 0 calc(10 * var(--u)); } }
 @media (prefers-reduced-motion: reduce) { .pen-choice { animation: none; } }
-.pen-choice.wide img { width: calc(146 * var(--u)); height: auto; }   /* the trade sprite is 73 wide: shown at 2x */
+.pen-choice.wide img { width: calc(146 * var(--u)); height: auto; }
+.pen-choice[data-icon='trade'] img { width: calc(90 * var(--u)); height: auto; }   /* the trade sprite (73 wide) is drawn as wide as the joystick (90), so the two choices match */   /* the trade sprite is 73 wide: shown at 2x */
 .pen-choice { display: flex; flex-direction: column; align-items: center; gap: calc(2 * var(--u)); }
 .pen-choice-text { line-height: 1.2; font-size: var(--fs-xs); color: var(--text); text-shadow: calc(1 * var(--u)) calc(1 * var(--u)) 0 #000; }
 .pen-choice.out { animation: pen-choice-out .25s steps(4) both; pointer-events: none; }
@@ -753,6 +755,7 @@ img, svg, canvas { -webkit-user-drag: none; user-drag: none; }
 /* phone: the big Home sprites (planner, trophies) and Bóbr's choices (trade, joystick, arcade, time trial) are half size */
 :root[data-layout='compact'] .menu-grid > .cal-tile .icon { height: calc(var(--px, 32) * .5 * var(--u)); }
 :root[data-layout='compact'] .pen-choice img { width: auto; height: auto; zoom: .5; }
+:root[data-layout='compact'] .pen-choice[data-icon='trade'] img { width: 90px; }
 :root[data-layout='compact'] .pen-choice.wide img { width: calc(73 * var(--u)); zoom: 1; }
 :root[data-layout='compact'] .pen-choice.left { left: calc(50% - 70 * var(--u)); }
 :root[data-layout='compact'] .pen-choice.right { left: calc(50% + 70 * var(--u)); }

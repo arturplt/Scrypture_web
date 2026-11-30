@@ -23,7 +23,8 @@ const reducedMotion = () => typeof matchMedia === 'function' && matchMedia('(pre
  * Bóbr wanders (see domain/wander.ts) and items appear on the ground ahead of him every 8-15s, gone after 20s unless he reaches
  * them or they are tapped. The scenery follows `penView.pos`; the items slide with the ground, so they come closer as he walks.
  */
-function usePen(root: React.RefObject<HTMLDivElement>) {
+function usePen(root: React.RefObject<HTMLDivElement>, held: boolean) {
+  const heldRef = useRef(held); heldRef.current = held;   // Bóbr stands still while he is being asked something, and while he sleeps
   const [items, setItems] = useState<Spawned[]>([]);
   const itemsRef = useRef<Spawned[]>([]); itemsRef.current = items;
   const els = useRef(new Map<number, HTMLElement>());
@@ -51,13 +52,14 @@ function usePen(root: React.RefObject<HTMLDivElement>) {
     };
     schedule();
 
-    let raf = 0, last = performance.now(), shown = '';
+    let raf = 0, last = performance.now(), shown = '', lastPos = NaN, lastW = 0, lastN = -1;
     const frame = (now: number) => {
       const dt = Math.min((now - last) / 1000, 0.1); last = now;
       const el = root.current, w = walker.current, list = itemsRef.current;
       if (el) {
         const W = el.closest('.pen-card')?.clientWidth || el.clientWidth || 300;
-        if (!still && !penView.hold) {
+        if (heldRef.current && w.act !== 'idle') { w.act = 'idle'; w.t = 0.6; }   // (stops the wiggle too)
+        if (!still && !penView.hold && !heldRef.current) {
           const got = stepWalker(w, dt, list.map(i => i.x));
           if (got >= 0) collect(list[got]);
         }
@@ -70,7 +72,10 @@ function usePen(root: React.RefObject<HTMLDivElement>) {
         }
         const look = `${w.act} ${w.face}`;
         if (look !== shown) { shown = look; el.dataset.act = w.act; el.dataset.face = String(w.face); }
-        const sign = el.querySelector<HTMLElement>('.pen-sign');
+        // standing still: nothing on the ground has moved, so the measuring below (which forces a layout every frame) is skipped: it is what made the choices stutter as they appeared
+        const unmoved = (heldRef.current || penView.hold) && lastPos === w.pos && lastW === W && lastN === list.length;
+        lastPos = w.pos; lastW = W; lastN = list.length;
+        const sign = unmoved ? null : el.querySelector<HTMLElement>('.pen-sign');
         if (sign) {   // it wraps just beyond the edges of the pen row, which is what clips it (measured, since the card's padding differs by layout), so it is out of sight while it jumps
           const row = el.closest<HTMLElement>('.pen-row'), scene = el.closest('.pen-card')?.querySelector('.scene')?.getBoundingClientRect(), rr = row?.getBoundingClientRect();
           if (row && scene && rr) {   // the row clips its sides, but the scenery reaches further out: widen the clip to the scenery's edges so the sign is seen all the way across
@@ -89,7 +94,7 @@ function usePen(root: React.RefObject<HTMLDivElement>) {
           } else x = lo + ((((SIGN_AT - w.pos) * W - lo) % span) + span) % span;
           sign.style.transform = `translateX(calc(-50% + ${x}px))`;
         }
-        list.forEach(it => { const e = els.current.get(it.id); if (e) e.style.transform = `translateX(calc(-50% + ${(it.x - w.pos) * W}px))`; });
+        if (!unmoved) list.forEach(it => { const e = els.current.get(it.id); if (e) e.style.transform = `translateX(calc(-50% + ${(it.x - w.pos) * W}px))`; });
       }
       raf = requestAnimationFrame(frame);
     };
@@ -100,24 +105,36 @@ function usePen(root: React.RefObject<HTMLDivElement>) {
   return { items, collect, els };
 }
 
-function PenChoiceButton({ side, c, open }: { side: 'left' | 'right'; c: PenChoice; open: boolean }) {
+function PenChoiceButton({ side, c, open, lift }: { side: 'left' | 'right' | 'top'; c: PenChoice; open: boolean; /** how high Bóbr's head is (the top choice floats above it) */ lift: number }) {
   const held = useRef(false);
   const hold = useLongPress(c.onHold && (() => { held.current = true; c.onHold!(); }));
   return (
-    <button type="button" className={`pen-choice ${side} ${c.wide ? 'wide' : ''} ${open ? '' : 'out'}`} disabled={!open} aria-label={c.label} title={c.label} {...hold}
+    <button type="button" className={`pen-choice ${side} ${c.wide ? 'wide' : ''} ${open ? '' : 'out'}`} data-icon={c.icon} style={side === 'top' ? ({ '--quiz-lift': lift } as React.CSSProperties) : undefined} disabled={!open} aria-label={c.label} title={c.label} {...hold}
       onClick={() => { if (held.current) { held.current = false; return; } c.onClick(); }}>
       <img className="pixel" src={`/assets/raw/${c.icon}.png`} alt="" />{c.text && <span className="pen-choice-text">{c.text}</span>}
     </button>
   );
 }
 
-export function BobrPen({ stage, emotion, onChat, chatLabel, onBobr, bobrLabel, bobrOn, onFly, onFlyHold, flyLabel, onSign, signLabel, choice }: { /** tapping Bóbr offers two things, one each side of him (first trade or play, then which game) */ choice?: { open: boolean; left: PenChoice; right: PenChoice }; /** the Start Here sign on the ground */ onSign?: () => void; signLabel?: string; /** a paper plane in the corner: straight back into the flying world */ onFly?: (from: HTMLElement) => void; /** press and hold on the plane: pick a world instead */ onFlyHold?: () => void; flyLabel?: string; /** tapping Bóbr (opens / closes the trade) */ onBobr?: () => void; bobrLabel?: string; bobrOn?: boolean; stage: BobrStage; emotion: Emotion; /** a speech bubble over Bóbr that opens the chat */ onChat?: () => void; chatLabel?: string }) {
+export function BobrPen({ stage, emotion, onChat, chatLabel, onBobr, bobrLabel, bobrOn, onFly, onFlyHold, flyLabel, onSign, signLabel, choice }: { /** tapping Bóbr offers two things, one each side of him (first trade or play, then which game) */ choice?: { open: boolean; left: PenChoice; right: PenChoice; /** above him: the quiz, offered together with trade and games */ top?: PenChoice }; /** the Start Here sign on the ground */ onSign?: () => void; signLabel?: string; /** a paper plane in the corner: straight back into the flying world */ onFly?: (from: HTMLElement) => void; /** press and hold on the plane: pick a world instead */ onFlyHold?: () => void; flyLabel?: string; /** tapping Bóbr (opens / closes the trade) */ onBobr?: () => void; bobrLabel?: string; bobrOn?: boolean; stage: BobrStage; emotion: Emotion; /** a speech bubble over Bóbr that opens the chat */ onChat?: () => void; chatLabel?: string }) {
   const flyHeld = useRef(false);
   const flyHold = useLongPress(onFlyHold && (() => { flyHeld.current = true; onFlyHold(); }));
   const root = useRef<HTMLDivElement>(null);
-  const { items, collect, els } = usePen(root);
+  const { items, collect, els } = usePen(root, !!bobrOn || emotion === 'SLEEPY');
   const { px } = useUi();
   const open = !!choice?.open;
+  // the quiz scroll floats just above Bóbr's head: measured when the choices open (he has stopped by then; where he stands and how big he is depends on how far forward in the meadow he was)
+  const [lift, setLift] = useState(60);
+  useEffect(() => {
+    if (!open) return;
+    const id = requestAnimationFrame(() => requestAnimationFrame(() => {
+      const img = root.current?.querySelector<HTMLElement>('.bobr-img'), pen = root.current;
+      if (!img || !pen) return;
+      const h = (pen.getBoundingClientRect().bottom - img.getBoundingClientRect().top) / px(1);
+      if (h > 0 && Number.isFinite(h)) setLift(Math.round(h) + 2);
+    }));
+    return () => cancelAnimationFrame(id);
+  }, [open, px]);
   const [mounted, setMounted] = useState(open);   // the choices stay on while they play their leaving animation
   useEffect(() => {
     if (open) { setMounted(true); return; }
@@ -130,7 +147,7 @@ export function BobrPen({ stage, emotion, onChat, chatLabel, onBobr, bobrLabel, 
         ? <div className="pen-hit" role="button" tabIndex={0} aria-label={bobrLabel} aria-pressed={bobrOn} onClick={onBobr} onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onBobr(); } }}><BobrView stage={stage} emotion={emotion} /></div>
         : <BobrView stage={stage} emotion={emotion} />}
       {onSign && <button type="button" className="pen-sign" aria-label={signLabel} title={signLabel} onClick={onSign}><img className="pixel" src="/assets/raw/starthere.png" width={px(90)} alt="" /></button>}
-      {choice && mounted && ([['left', choice.left], ['right', choice.right]] as const).map(([side, c]) => <PenChoiceButton key={side} side={side} c={c} open={open} />)}
+      {choice && mounted && ([['left', choice.left], ['right', choice.right], ...(choice.top ? [['top', choice.top] as const] : [])] as const).map(([side, c]) => <PenChoiceButton key={side} side={side} c={c} open={open} lift={lift} />)}
       {onFly && <button type="button" className="pen-fly" aria-label={flyLabel} title={flyLabel} {...flyHold} onClick={e => { if (flyHeld.current) { flyHeld.current = false; return; } onFly(e.currentTarget); }}><img className="pixel" src="/assets/raw/airplane.png" width={px(36)} alt="" /></button>}
       {onChat && <button type="button" className="pen-chat" aria-label={chatLabel} title={chatLabel} onClick={onChat}><img className="pixel" src="/assets/raw/chat_bubble_blue.png" width={px(36)} alt="" /></button>}
       {items.map(it => (
