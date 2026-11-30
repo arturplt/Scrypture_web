@@ -111,7 +111,7 @@ export function QuizMapInput({ a, map, disabled, given, onSubmit }: { a: MapAnsw
       <div className="row qz-mapbar">
         <PixelButton scale={1} size="compact" onClick={() => zoom(0.7)} aria-label={t('qzMapIn')}>+</PixelButton>
         <PixelButton scale={1} size="compact" onClick={() => zoom(1.4)} aria-label={t('qzMapOut')}>-</PixelButton>
-        <PixelButton scale={1} size="compact" onClick={() => setView(home)}>{t('qzMapHome')}</PixelButton>
+        {REGIONS[a.region] && <PixelButton scale={1} size="compact" onClick={() => setView(home)}>{t('qzMapHome')}</PixelButton>}   {/* (no region to go back to when it is not known yet: in Where in the World it is the clue that says it) */}
         <PixelButton scale={1} size="compact" onClick={() => setView(boxOf(WORLD, S))}>{t('qzMapWorld')}</PixelButton>
         {a.kind === 'country' && <span className="small">{disabled ? '' : pick ? t('qzMapPicked', { a: nameOf(pick) ?? pick }) : t('qzMapTap')}</span>}
         {a.kind === 'pin' && <span className="small">{disabled ? '' : pin ? t('qzMapPinned') : t('qzMapTapPin')}</span>}
