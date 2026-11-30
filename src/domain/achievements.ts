@@ -39,6 +39,22 @@ const DEFS: Def[] = [
   ['quiz_first', 'Quiz Beaver', 'Finish your first Mind Arcade round', 'SPECIAL', 'COMMON'],
   ['quiz_100', 'Sharp Mind', 'Answer 100 Mind Arcade questions right', 'SPECIAL', 'UNCOMMON'],
   ['quiz_daily_3', 'Daily Habit', 'Finish the Daily Challenge 3 days in a row', 'SPECIAL', 'UNCOMMON'],
+  ['quiz_played_10', 'Regular', 'Finish 10 Mind Arcade rounds', 'SPECIAL', 'COMMON'],
+  ['quiz_played_50', 'Arcade Devotee', 'Finish 50 Mind Arcade rounds', 'SPECIAL', 'RARE'],
+  ['quiz_500', 'Scholar', 'Answer 500 Mind Arcade questions right', 'SPECIAL', 'RARE'],
+  ['quiz_2000', 'Professor', 'Answer 2000 Mind Arcade questions right', 'SPECIAL', 'EPIC'],
+  ['quiz_streak_25', 'Unstoppable', 'Answer 25 questions right in a row', 'SPECIAL', 'EPIC'],
+  ['quiz_daily_7', 'Week of Wisdom', 'Finish the Daily Challenge 7 days in a row', 'SPECIAL', 'RARE'],
+  ['quiz_daily_30', 'Daily Devotion', 'Finish the Daily Challenge 30 days in a row', 'SPECIAL', 'EPIC'],
+  ['quiz_climb_6', 'Word Climber', 'Solve a 6-letter word in Word Climb', 'SPECIAL', 'UNCOMMON'],
+  ['quiz_climb_10', 'Summit', 'Solve a 10-letter word in Word Climb', 'SPECIAL', 'EPIC'],
+  ['quiz_mystery_400', 'Sharp Detective', 'Score 400 or more in Mystery Answer', 'SPECIAL', 'RARE'],
+  ['quiz_chain_100', 'Chain Master', 'Link 10 answers in a Category Chain', 'SPECIAL', 'RARE'],
+  ['quiz_nameall_200', 'Name Dropper', 'Score 200 in Name Them All', 'SPECIAL', 'RARE'],
+  ['quiz_modes_6', 'Arcade Explorer', 'Play 6 different Mind Arcade games', 'SPECIAL', 'UNCOMMON'],
+  ['quiz_modes_10', 'Arcade Master', 'Play all 10 Mind Arcade games', 'SPECIAL', 'EPIC'],
+  ['quiz_kinds_10', 'Well Rounded', 'Answer 10 or more questions in each of 10 different kinds of question', 'SPECIAL', 'RARE'],
+  ['quiz_editor', 'Fact Checker', 'Check a contested answer or fix one', 'SPECIAL', 'UNCOMMON'],
   ['quiz_streak_10', 'On a Roll', 'Answer 10 questions right in a row', 'SPECIAL', 'RARE'],
 ];
 
@@ -95,6 +111,22 @@ export function isConditionMet(condition: string, { stats, maxHabitStreak, rock 
     case 'quiz_first': return (quiz?.played ?? 0) >= 1;
     case 'quiz_100': return (quiz?.correct ?? 0) >= 100;
     case 'quiz_daily_3': return (quiz?.streak ?? 0) >= 3;
+    case 'quiz_played_10': return (quiz?.played ?? 0) >= 10;
+    case 'quiz_played_50': return (quiz?.played ?? 0) >= 50;
+    case 'quiz_500': return (quiz?.correct ?? 0) >= 500;
+    case 'quiz_2000': return (quiz?.correct ?? 0) >= 2000;
+    case 'quiz_streak_25': return (quiz?.bestStreak ?? 0) >= 25;
+    case 'quiz_daily_7': return (quiz?.streak ?? 0) >= 7;
+    case 'quiz_daily_30': return (quiz?.streak ?? 0) >= 30;
+    case 'quiz_climb_6': return (quiz?.climb ?? 0) >= 6;
+    case 'quiz_climb_10': return (quiz?.climb ?? 0) >= 10;
+    case 'quiz_mystery_400': return (quiz?.best.mystery ?? 0) >= 400;
+    case 'quiz_chain_100': return (quiz?.best.chain ?? 0) >= 100;
+    case 'quiz_nameall_200': return (quiz?.best.nameall ?? 0) >= 200;
+    case 'quiz_modes_6': return Object.keys(quiz?.best ?? {}).length >= 6;
+    case 'quiz_modes_10': return Object.keys(quiz?.best ?? {}).length >= 10;
+    case 'quiz_kinds_10': return Object.values(quiz?.mastery ?? {}).filter(m => m[0] >= 10).length >= 10;
+    case 'quiz_editor': return Object.keys(quiz?.fixes ?? {}).length > 0 || !!quiz?.flags.some(f => f.s === 'checked');
     case 'quiz_streak_10': return (quiz?.bestStreak ?? 0) >= 10;
     default: return false;
   }
@@ -135,6 +167,21 @@ const TARGETS: Record<string, [value: (c: AchievementContext) => number, target:
   quiz_first: [c => c.quiz?.played ?? 0, 1],
   quiz_100: [c => c.quiz?.correct ?? 0, 100],
   quiz_daily_3: [c => c.quiz?.streak ?? 0, 3],
+  quiz_played_10: [c => c.quiz?.played ?? 0, 10],
+  quiz_played_50: [c => c.quiz?.played ?? 0, 50],
+  quiz_500: [c => c.quiz?.correct ?? 0, 500],
+  quiz_2000: [c => c.quiz?.correct ?? 0, 2000],
+  quiz_streak_25: [c => c.quiz?.bestStreak ?? 0, 25],
+  quiz_daily_7: [c => c.quiz?.streak ?? 0, 7],
+  quiz_daily_30: [c => c.quiz?.streak ?? 0, 30],
+  quiz_climb_6: [c => c.quiz?.climb ?? 0, 6],
+  quiz_climb_10: [c => c.quiz?.climb ?? 0, 10],
+  quiz_mystery_400: [c => c.quiz?.best.mystery ?? 0, 400],
+  quiz_chain_100: [c => c.quiz?.best.chain ?? 0, 100],
+  quiz_nameall_200: [c => c.quiz?.best.nameall ?? 0, 200],
+  quiz_modes_6: [c => Object.keys(c.quiz?.best ?? {}).length, 6],
+  quiz_modes_10: [c => Object.keys(c.quiz?.best ?? {}).length, 10],
+  quiz_kinds_10: [c => Object.values(c.quiz?.mastery ?? {}).filter(m => m[0] >= 10).length, 10],
   quiz_streak_10: [c => c.quiz?.bestStreak ?? 0, 10],
 };
 

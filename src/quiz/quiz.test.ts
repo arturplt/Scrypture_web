@@ -301,3 +301,30 @@ describe('local fixes', () => {
     expect(lookupUrl('duckduckgo', 'What is X?', 'Y')).toBe('https://duckduckgo.com/?q=What%20is%20X%3F%20Y'); expect(lookupUrl('perplexity', 'a', 'b')).toBe('https://www.perplexity.ai/search?q=a%20b');
   });
 });
+
+import { achievementProgress, isConditionMet } from '../domain/achievements';
+import { initialStats } from '../domain/progress';
+
+describe('quiz achievements', () => {
+  const ctx = (quiz: Partial<ReturnType<typeof emptyQuizSave>>) => ({ stats: initialStats(), maxHabitStreak: 0, quiz: { ...emptyQuizSave(), ...quiz } });
+  const met = (id: string, quiz: Partial<ReturnType<typeof emptyQuizSave>>) => isConditionMet(id, ctx(quiz));
+  it('unlock at their thresholds and not before', () => {
+    const cases: [string, Partial<ReturnType<typeof emptyQuizSave>>, Partial<ReturnType<typeof emptyQuizSave>>][] = [
+      ['quiz_played_10', { played: 10 }, { played: 9 }], ['quiz_played_50', { played: 50 }, { played: 49 }], ['quiz_500', { correct: 500 }, { correct: 499 }], ['quiz_2000', { correct: 2000 }, { correct: 1999 }],
+      ['quiz_streak_25', { bestStreak: 25 }, { bestStreak: 24 }], ['quiz_daily_7', { streak: 7 }, { streak: 6 }], ['quiz_daily_30', { streak: 30 }, { streak: 29 }],
+      ['quiz_climb_6', { climb: 6 }, { climb: 5 }], ['quiz_climb_10', { climb: 10 }, { climb: 9 }], ['quiz_mystery_400', { best: { mystery: 400 } }, { best: { mystery: 399 } }],
+      ['quiz_chain_100', { best: { chain: 100 } }, { best: { chain: 90 } }], ['quiz_nameall_200', { best: { nameall: 200 } }, { best: { nameall: 190 } }],
+      ['quiz_modes_6', { best: Object.fromEntries('abcdef'.split('').map(k => [k, 1])) }, { best: Object.fromEntries('abcde'.split('').map(k => [k, 1])) }],
+      ['quiz_modes_10', { best: Object.fromEntries('abcdefghij'.split('').map(k => [k, 1])) }, { best: Object.fromEntries('abcdefghi'.split('').map(k => [k, 1])) }],
+      ['quiz_kinds_10', { mastery: Object.fromEntries('abcdefghij'.split('').map(k => [k, [10, 5] as [number, number]])) }, { mastery: Object.fromEntries('abcdefghij'.split('').map((k, i) => [k, [i ? 10 : 9, 5] as [number, number]])) }],
+    ];
+    for (const [id, yes, no] of cases) { expect(met(id, yes), `${id} yes`).toBe(true); expect(met(id, no), `${id} no`).toBe(false); }
+    expect(met('quiz_editor', {})).toBe(false); expect(met('quiz_editor', { fixes: { '1': 'x' } })).toBe(true);
+    expect(met('quiz_editor', { flags: [{ k: 1, t: 'a', p: '', a: '', m: '', v: 'wrong', n: '', d: '', s: 'checked' }] })).toBe(true);
+    expect(met('quiz_editor', { flags: [{ k: 1, t: 'a', p: '', a: '', m: '', v: 'wrong', n: '', d: '', s: 'open' }] })).toBe(false);
+  });
+  it('show progress for the counted ones, capped at the target', () => {
+    expect(achievementProgress('quiz_500', ctx({ correct: 320 }))).toEqual({ current: 320, target: 500 }); expect(achievementProgress('quiz_500', ctx({ correct: 900 }))).toEqual({ current: 500, target: 500 });
+    expect(achievementProgress('quiz_climb_6', ctx({ climb: 4 }))).toEqual({ current: 4, target: 6 }); expect(achievementProgress('quiz_editor', ctx({}))).toBeNull();
+  });
+});
