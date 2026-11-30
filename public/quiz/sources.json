@@ -4,10 +4,16 @@
   "publisher": "GeoNames",
   "file": "countryInfo.txt",
   "url": "https://download.geonames.org/export/dump/countryInfo.txt",
-  "retrieved": "2026-11-29",
+  "retrieved": "2026-11-30",
   "licence": "CC BY 4.0",
   "attribution": "Country names, capitals, areas, populations, continents and land borders: GeoNames (geonames.org), CC BY 4.0. Population and area are as published in that snapshot (no reference year), so close comparisons are never asked.",
   "sha256": "79f8f59ea01cbb40438bf1856dd6c2ff201f03f8fc72d0530b2646aaf603ef04"
+ },
+ {
+  "id": "policy",
+  "publisher": "Scrypture",
+  "licence": "n/a",
+  "attribution": "Scope: the 193 UN member states plus the Holy See and Palestine (195). Land borders as listed by GeoNames, kept only when both states list each other. Landlocked: the 44 states with no sea coast (Caspian counted as a lake). Capitals that are shared or disputed are never asked."
  },
  {
   "id": "flag-icons",
@@ -19,12 +25,6 @@
   "sha256": "691cd3917f7596ff7e9960d9b4ae98b00ff2000d26c119284609f6d2fafbdad2"
  },
  {
-  "id": "policy",
-  "publisher": "Scrypture",
-  "licence": "n/a",
-  "attribution": "Scope: the 193 UN member states plus the Holy See and Palestine (195). Land borders as listed by GeoNames, kept only when both states list each other. Landlocked: the 44 states with no sea coast (Caspian counted as a lake). Capitals that are shared or disputed are never asked."
- },
- {
   "id": "scowl",
   "publisher": "Kevin Atkinson (SCOWL / ESDB)",
   "file": "custom word lists, sizes 35 and 50",
@@ -33,5 +33,24 @@
   "licence": "ESDB licence (see words/LICENCE.txt)",
   "attribution": "English word list: the English Speller Database (SCOWL), Copyright 2000-2026 Kevin Atkinson, used under its licence; US spelling, lower-case words of 3 to 10 letters, offensive words removed.",
   "sha256": "1d072880383fa6d4dfcaae7b7f871c1311aad812642bd327568cf01a5f453477"
+ },
+ {
+  "id": "natural-earth",
+  "publisher": "Natural Earth (via world-atlas by Mike Bostock)",
+  "file": "countries-110m.json",
+  "url": "https://github.com/topojson/world-atlas",
+  "licence": "Natural Earth: public domain; world-atlas: ISC",
+  "attribution": "Country outlines: Natural Earth (public domain), as packaged by world-atlas 2.0.2 (ISC licence, Copyright 2013-2019 Michael Bostock). The 1:110m outlines are generalised; small countries are not drawn.",
+  "sha256": "2516c915867c7baf18ddec727aec46c315541a07cfb3d79a6559b05d5e94eee8"
+ },
+ {
+  "id": "geonames-cities",
+  "publisher": "GeoNames",
+  "file": "cities15000.txt",
+  "url": "https://download.geonames.org/export/dump/cities15000.zip",
+  "retrieved": "2026-11-30",
+  "licence": "CC BY 4.0",
+  "attribution": "Capital coordinates: GeoNames (geonames.org), CC BY 4.0.",
+  "sha256": "42fcb99d339c166169b86796a41bbb2507f1ae6a400e874c7a2d9348e1daab21"
  }
 ]

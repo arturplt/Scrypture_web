@@ -1,4 +1,5 @@
 import { canon } from './check';
+import { CITIES, CURRENCY_STALE, LANDMARKS, SHARED_CURRENCIES } from './places';
 import { int, pick, shuffle } from './rng';
 import type { Answer, Rng, Template } from './types';
 
@@ -8,17 +9,21 @@ export interface Country {
   /** GeoNames continent: AF AS EU NA SA OC */
   cont: string; area: number; pop: number;
   /** land neighbours (ids), both sides agree */
+  /** currency code and name, as listed by GeoNames */
+  cur?: string; curName?: string;
   nb: string[]; landlocked: 0 | 1; alt?: string[]; capAmb?: 1; contAmb?: 1;
 }
 export interface GeoData { countries: Country[]; flags: Record<string, string> }
 
-let loaded: Promise<GeoData> | null = null, flagCache: Record<string, string> = {};
+let loaded: Promise<GeoData> | null = null, flagCache: Record<string, string> = {}, namesCache = new Map<string, string>();
+/** A country's name by id, once the pack is loaded. */
+export const nameOf = (id: string): string | undefined => namesCache.get(id);
 /** Fetch the geography pack once (the service worker keeps it for offline play). */
 export function loadGeo(base = '/quiz/geo/'): Promise<GeoData> {
   loaded ??= (async () => {
     const get = async (f: string) => { const r = await fetch(base + f); if (!r.ok) throw new Error(`${f}: ${r.status}`); return r.json(); };
     const [countries, flags] = await Promise.all([get('countries.json'), get('flags.json')]);
-    flagCache = flags;
+    flagCache = flags; namesCache = new Map((countries as Country[]).map(c => [c.id, c.name]));
     return { countries, flags } as GeoData;
   })().catch(e => { loaded = null; throw e; });
   return loaded;
@@ -30,7 +35,7 @@ const CONT: Record<string, string> = { AF: 'Africa', AS: 'Asia', EU: 'Europe', N
 const CONT_IDS = Object.keys(CONT);
 
 /** The ways a country can be typed, as an answer: its name, and the other names people use. */
-function nameAnswer(byId: Map<string, Country>, ids: string[]): Extract<Answer, { kind: 'set' }> {
+export function nameAnswer(byId: Map<string, Country>, ids: string[]): Extract<Answer, { kind: 'set' }> {
   const valid = ids.map(i => canon(byId.get(i)!.name)), alias: Record<string, string> = {}, show: Record<string, string> = {};
   for (const i of ids) { const x = byId.get(i)!, p = canon(x.name); show[p] = x.name; for (const a of x.alt ?? []) { const k = canon(a); if (k !== p) alias[k] = p; } }
   return { kind: 'set', valid, alias, show, closed: true };
@@ -55,7 +60,7 @@ export function geoTemplates({ countries }: GeoData): Template[] {
     return { kind: 'choice', options: opts, correct: opts.indexOf(right) };
   };
   const capitalOk = (c: Country) => !c.capAmb && !!c.capital;
-  const T = (id: string, make: Template['make']): Template => ({ id, domain: 'geo', make });
+  const T = (id: string, make: Template['make']): Template => ({ id: id.startsWith('geo.') ? id : `geo.${id}`, domain: 'geo', make });
   const askable = (d: number, f: (c: Country) => boolean) => pool(d).filter(f);
 
   return [
@@ -148,6 +153,20 @@ export function geoTemplates({ countries }: GeoData): Template[] {
       const base = nameAnswer(byId, ids);
       return { prompt: `Name a country that starts with the letter ${letter.toUpperCase()}.`, answer: base, explanation: `Countries starting with ${letter.toUpperCase()}: ${ids.map(i => byId.get(i)!.name).join(', ')}.` };
     }),
+    T('city.country', (r, d) => place(r, d, CITIES, 'city')),
+    T('landmark.country', (r, d) => place(r, d, LANDMARKS, 'landmark')),
+    T('currency', (r, d) => {
+      if (d > 7) return null;
+      const c = pick(r, askable(d, x => !!x.cur && !CURRENCY_STALE.has(x.id))), label = (x: Country) => `${x.cur} (${x.curName})`;
+      const wrong = shuffle(r, countries.filter(x => x.cur && x.cur !== c.cur && !CURRENCY_STALE.has(x.id)).map(label));
+      const a = choice(r, label(c), [...new Set(wrong)]);
+      return a && { prompt: `Which currency does ${c.name} use?`, answer: a, explanation: `${c.name} uses the ${c.curName?.toLowerCase()} (${c.cur}), as listed in the data (currencies change, so this is as of the data date).` };
+    }),
+    T('currency.members', (r) => {
+      const [code, label] = pick(r, SHARED_CURRENCIES), list = countries.filter(x => x.cur === code);
+      if (list.length < 4) return null;
+      return { prompt: `Name a country that uses the ${label}.`, answer: nameAnswer(byId, list.map(x => x.id)), explanation: `The ${label} is used by ${list.map(x => x.name).join(', ')}.` };
+    }),
     T('continent.members', (r) => {
       const cont = pick(r, ['AF', 'SA', 'OC']), list = countries.filter(x => x.cont === cont);
       return { prompt: `Name a country in ${CONT[cont]}.`, answer: nameAnswer(byId, list.map(x => x.id)), explanation: `${CONT[cont]} has ${list.length} countries here, among them ${list.slice(0, 4).map(x => x.name).join(', ')}.` };
@@ -179,6 +198,16 @@ export function geoTemplates({ countries }: GeoData): Template[] {
       return { prompt: 'Match each country to its flag.', answer: { kind: 'match', left: picks.map(x => x.name), right: flagsOrder.map(x => x.name), pairs: picks.map(x => flagsOrder.indexOf(x)), rightFlags: flagsOrder.map(x => x.id) }, explanation: picks.map(x => x.name).join(', ') + ' in the order given.' };
     }),
   ];
+  /** "In which country is ...?" for a place from the hand-written lists: choice for the easy ones, typed for the harder ones. */
+  function place(r: Rng, d: number, list: [string, string][], kind: 'city' | 'landmark') {
+    const known = new Set(pool(d + 2).map(c => c.id)), cands = list.filter(([, id]) => byId.has(id) && known.has(id));
+    if (!cands.length) return null;
+    const [name, id] = pick(r, cands), c = byId.get(id)!, prompt = kind === 'city' ? `In which country is the city of ${name}?` : `In which country is ${name}?`;
+    const why = `${name.replace(/^the /, kind === 'landmark' ? 'The ' : 'the ')} is in ${c.name}.`;
+    if (d >= 4) return { prompt, answer: nameAnswer(byId, [id]), explanation: why };
+    const a = choice(r, c.name, others(r, c, 8).map(x => x.name));
+    return a && { prompt, answer: a, explanation: why };
+  }
   /** Four countries to put in order by a figure; neighbours in the order must differ by at least half again, as the figures are not exact. */
   function orderBy(r: Rng, d: number, field: 'area' | 'pop', label: string, fmt: (x: Country) => string) {
     for (let tries = 0; tries < 30; tries++) {

@@ -216,3 +216,88 @@ describe('Practise mistakes', () => {
     expect(generate('same', 3, { weights })).toEqual(generate('same', 3, { weights }));
   });
 });
+
+import { addChallenge, challengeReport, clearChecked, MAX_CHALLENGES, setChallenge } from '../domain/quizsave';
+import { forgive } from './session';
+
+describe('challenges', () => {
+  const ch = (k: number, v: 'also' | 'wrong' | 'unclear' = 'wrong') => ({ k, t: 'geo.capital.recall', p: 'What is the capital of X?', a: 'Y', m: 'Z', v, n: '' });
+  it('keeps the newest first, one per question and verdict, and a capped list', () => {
+    let s = emptyQuizSave();
+    s = addChallenge(s, ch(1), '2026-11-30'); s = addChallenge(s, ch(2), '2026-11-30'); s = addChallenge(s, ch(1), '2026-12-01');
+    expect(s.flags.map(c => c.k)).toEqual([1, 2]); expect(s.flags[0]).toMatchObject({ d: '2026-12-01', s: 'open' });
+    s = addChallenge(s, ch(1, 'unclear'), '2026-12-01'); expect(s.flags).toHaveLength(3);
+    for (let i = 10; i < 80; i++) s = addChallenge(s, ch(i), '2026-12-02'); expect(s.flags).toHaveLength(MAX_CHALLENGES);
+  });
+  it('counts an accepted answer from then on, a few per question', () => {
+    let s = addChallenge(emptyQuizSave(), ch(7, 'also'), '2026-11-30', 'cotedivoire');
+    expect(s.accept['7']).toEqual(['cotedivoire']);
+    s = addChallenge(s, ch(7, 'also'), '2026-11-30', 'ivorycoast'); s = addChallenge(s, ch(7, 'also'), '2026-11-30', 'ivorycoast'); expect(s.accept['7']).toEqual(['cotedivoire', 'ivorycoast']);
+  });
+  it('checks, reopens, deletes and clears; the open ones make a report', () => {
+    let s = addChallenge(addChallenge(emptyQuizSave(), { ...ch(1), n: 'check the year' }, '2026-11-30'), ch(2), '2026-11-30');
+    s = setChallenge(s, 1, 'wrong', 'checked'); expect(s.flags.find(c => c.k === 1)!.s).toBe('checked');
+    expect(challengeReport(s.flags)).toBe('[wrong] geo.capital.recall | What is the capital of X? | quiz: Y | me: Z'); expect(challengeReport(addChallenge(emptyQuizSave(), { ...ch(3), n: 'old' }, 'd').flags)).toContain('| old');
+    expect(clearChecked(s).flags.map(c => c.k)).toEqual([2]); expect(setChallenge(s, 2, 'wrong', null).flags.map(c => c.k)).toEqual([1]); expect(setChallenge(s, 1, 'wrong', 'open').flags[1].s).toBe('open');
+  });
+  it('survive a round, a merge and garbage', () => {
+    const s = addChallenge(emptyQuizSave(), ch(5, 'also'), '2026-11-30', 'x');
+    const after = applyRound(s, { mode: 'classic', score: 10, answered: 2, correct: 1, bestStreak: 1, tally: {} }, '2026-11-30').save;
+    expect(after.flags).toEqual(s.flags); expect(after.accept).toEqual(s.accept);
+    const other = setChallenge(addChallenge(emptyQuizSave(), ch(5, 'also'), '2026-12-01'), 5, 'also', 'checked');
+    const m = mergeQuizSave(s, other); expect(m.flags).toHaveLength(1); expect(m.flags[0].s).toBe('checked'); expect(m.accept['5']).toEqual(['x']);
+    expect(sanitizeQuizSave({ flags: [{ k: 1, t: 'a.b', p: 'x'.repeat(500), v: 'wrong', s: 'checked' }, { k: 'no' }, { k: 2, t: 'BAD T', v: 'wrong' }, { k: 3, t: 'a', v: 'nonsense' }], accept: { 12: ['ok', 5, ''], 'x y': ['no'] } }))
+      .toMatchObject({ flags: [{ k: 1, p: 'x'.repeat(140), s: 'checked' }], accept: { 12: ['ok'] } });
+  });
+  it('an accepted answer is counted, and taking a miss back restores life, streak and points once', () => {
+    let s = startSession('last', 'ch1', 2, TEMPLATES.filter(t => t.id === 'math.add'));
+    const q = s.q!, a = q.answer as { value: number };
+    expect(submit(s, String(a.value + 1)).verdict).toBe('wrong');
+    expect(submit(s, String(a.value + 1), [String(a.value + 1)]).verdict).toBe('right');   // accepted
+    let r = submit(s, String(a.value + 1)); expect(r.s.over).toBe(true);
+    const f = forgive(r.s); expect(f).toMatchObject({ over: false, lives: 1, correct: 1, streak: 1 }); expect(f.score).toBeGreaterThan(0); expect(f.tally['math.add']).toEqual([1, 1]);
+    expect(forgive(f)).toBe(f);   // once per question
+    r = submit(s, String(a.value)); expect(forgive(r.s)).toBe(r.s);   // nothing to forgive when it was right
+    const c = startSession('classic', 'ch2', 2, TEMPLATES.filter(t => t.id === 'math.add')); const w = submit(c, 'x');
+    expect(forgive(w.s)).toMatchObject({ correct: 1, answered: 1 });
+  });
+});
+
+import { setFix } from '../domain/quizsave';
+import { applyFix, promptKey } from './session';
+import { lookupUrl } from '../screens/lookup';
+
+describe('local fixes', () => {
+  const choiceQ = () => generate('fx1', 2, { templates: TEMPLATES.filter(t => t.id === 'math.notprime') });
+  it('a fix changes the right answer of the same wording, if the answer fits the question', () => {
+    const q = choiceQ(), a = q.answer as { kind: 'choice'; options: string[]; correct: number }, other = (a.correct + 1) % 4;
+    const fixed = applyFix(q, { [String(promptKey(q))]: a.options[other] });
+    expect((fixed.answer as typeof a).correct).toBe(other); expect(fixed.explanation).toContain('Corrected on this device');
+    expect(applyFix(q, { [String(promptKey(q))]: 'not an option' })).toBe(q);   // a choice can only take an answer that is among its options
+    expect(applyFix(q, {})).toBe(q); expect(applyFix(q, undefined)).toBe(q);
+    const n = generate('fx2', 2, { templates: TEMPLATES.filter(t => t.id === 'math.add') }), nf = applyFix(n, { [String(promptKey(n))]: ' 1,000 ' });
+    expect(isRight(nf.answer, '1000')).toBe(true); expect(isRight(nf.answer, String((n.answer as { value: number }).value))).toBe(false);
+    const w = generate('fx3', 4, { templates: TEMPLATES.filter(t => t.id === 'fact.general.recall') }), wf = applyFix(w, { [String(promptKey(w))]: 'Zorbo' });
+    if (w.answer.kind === 'set') { expect(isRight(wf.answer, 'zorbo')).toBe(true); expect(wf.answer.kind === 'set' && wf.answer.show?.zorbo).toBe('Zorbo'); }
+  });
+  it('a list of answers gets one more, and a session uses the fix from its first question', () => {
+    const q = generate('fx4', 2, { templates: TEMPLATES.filter(t => t.id === 'math.prime') }), f = applyFix(q, { [String(promptKey(q))]: '9999' });
+    expect(isRight(f.answer, '9999')).toBe(true); for (const v of (q.answer as { valid: string[] }).valid) expect(isRight(f.answer, v)).toBe(true);
+    const s = startSession('classic', 'fx5', 2, TEMPLATES.filter(t => t.id === 'math.add')), key = String(promptKey(s.q!));
+    const t = startSession('classic', 'fx5', 2, TEMPLATES.filter(t => t.id === 'math.add'), [], undefined, { [key]: '42' });
+    expect(isRight(t.q!.answer, '42')).toBe(true);
+  });
+  it('keeps, replaces and takes back a fix, marking its contest checked; capped, and survives garbage and a merge', () => {
+    let s = addChallenge(emptyQuizSave(), { ...{ k: 1, t: 'a.b', p: 'P', a: 'A', m: 'M', v: 'wrong' as const, n: '' }, f: 77 }, '2026-12-01');
+    s = setFix(s, 77, ' Berne '); expect(s.fixes).toEqual({ '77': 'Berne' }); expect(s.flags[0].s).toBe('checked');
+    s = setFix(s, 77, 'Bern'); expect(s.fixes['77']).toBe('Bern'); expect(setFix(s, 77, null).fixes).toEqual({});
+    for (let i = 0; i < 60; i++) s = setFix(s, 1000 + i, 'x'); expect(Object.keys(s.fixes).length).toBe(40);
+    expect(sanitizeQuizSave({ fixes: { 5: 'ok', x: 'no', 6: '', 7: 3, 8: 'y'.repeat(90) } }).fixes).toEqual({ '5': 'ok' });
+    expect(mergeQuizSave({ ...emptyQuizSave(), fixes: { '1': 'a' } }, { ...emptyQuizSave(), fixes: { '2': 'b' } }).fixes).toEqual({ '1': 'a', '2': 'b' });
+    expect(applyRound(s, { mode: 'classic', score: 1, answered: 1, correct: 1, bestStreak: 1, tally: {} }, '2026-12-01').save.fixes).toEqual(s.fixes);
+  });
+  it('lookup links go to the chosen site with only the question and answer text', () => {
+    expect(lookupUrl('wikipedia', 'What is X?', 'Y')).toBe('https://en.wikipedia.org/w/index.php?search=What%20is%20X%3F%20Y');
+    expect(lookupUrl('duckduckgo', 'What is X?', 'Y')).toBe('https://duckduckgo.com/?q=What%20is%20X%3F%20Y'); expect(lookupUrl('perplexity', 'a', 'b')).toBe('https://www.perplexity.ai/search?q=a%20b');
+  });
+});

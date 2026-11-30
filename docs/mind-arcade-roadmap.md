@@ -22,12 +22,12 @@ The quiz hosted by Bóbr (`/apps/quiz`). Specs: `~/Downloads/scrypture-universal
 5. **Ranking** (order 3-5 items by area, population, atomic number; buttons, never drag-only) and **Matching** (pair countries with capitals).
 6. **Category Chain** (each answer must relate to the last and not repeat: a bordering country, or a word starting with the last letter) and **Mystery Answer** (clues, score falls as more are revealed).
 
-## Phase 5: more content (needs review, or new data)
+## Phase 5: more content (partly done: currencies, cities, landmarks, physical geography, spelling, ~100 more facts; a Challenges list to check them)
 7. **Geography facts**: hemispheres, equator/tropics, currencies, official languages, flag features (stars, crescent, colours; hand-curated and reviewed).
 8. **Curated science, history and general facts**: grow from ~60 towards a few hundred; every fact reviewed by you (hand-written, not checked against a dataset).
 9. **Spelling corrections** (needs a misspellings list), **cities, mountains, rivers, lakes, landmarks** (new datasets and licences to confirm).
 
-## Phase 6: maps (blocked by the app)
+## Phase 6: maps (done: tap a country, shapes, pin the capital; outlines from Natural Earth 1:110m)
 10. The globe is procedural: no countries to pick. Needs a real boundary dataset (Natural Earth, simplified) and a flat 2D map view, then select-a-country, pin placement with distance scoring, silhouettes. Largest size and design cost; decide after phase 5.
 
 ## Quality gates (run alongside every phase)

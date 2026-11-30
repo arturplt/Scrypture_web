@@ -1,6 +1,6 @@
 import {
   addXP, cleanCount, initialStats, emotionNow, BERRY_TREAT_MS, happinessNow, hungerAt, tradeFor, willTrade, type ItemId, canRefund, revokeTaskCompletion, UNDO_WINDOW_MS, applyTaskCompletion, calculateXP, checkAchievements, completeHabit as completeHabitRule, cleanTarget, effectiveStreak,
-  MAX_CATEGORIES, setSlotTime, placeInList, withoutGroup, categoryNameFree, cleanCategoryName, isCategoryFrame, DEFAULT_CATEGORY_FRAME, completedToday, moveInList, TASK_CHEER_MS, MISCHIEF_MS, cleanTag, retag, habitReward, QUICK_START_MS, applyReward, applyRound, finishMind, revokeReward, type RoundResult, eventReward, cleanEvent, MAX_WORKOUTS, MAX_EXERCISES, PUSHUPS, repBonusPoints, elapsedMs, newExercise, cleanWorkoutName, workoutBodyPoints, REST_CHOICES, type WeightUnit, type PlannedExercise, type Workout, placeEvent, resizeEvent, repeatEvents, seriesFrom, addDays, dayDiff, moveHabit, type HabitPlan, type Span, type RemindLead, MAX_EVENTS, pruneShortlist, shortlistWith, type NewEvent, cleanMapName, MAX_MIND_MAPS, MAX_NOTES, newNote, cleanNoteTitle, cleanNoteBody, type Note, clampNoteSize, isHexColor, normalizeRuns, runsText, type Run, type NoteAlign, cleanAligns, newMindMap, duplicateMap, type MindMap, MAX_LEVELS, MAX_WORLDS, newSavedWorld, type SavedWorld, type Block, statRewards, calculateRewards, recordGame, type RockResult, type Rewards, type Category, type Frequency, type Habit, type Priority, type Task,
+  MAX_CATEGORIES, setSlotTime, placeInList, withoutGroup, categoryNameFree, cleanCategoryName, isCategoryFrame, DEFAULT_CATEGORY_FRAME, completedToday, moveInList, TASK_CHEER_MS, MISCHIEF_MS, cleanTag, retag, habitReward, QUICK_START_MS, applyReward, applyRound, finishMind, addChallenge, setChallenge, clearChecked, setFix, type Challenge, revokeReward, type RoundResult, eventReward, cleanEvent, MAX_WORKOUTS, MAX_EXERCISES, PUSHUPS, repBonusPoints, elapsedMs, newExercise, cleanWorkoutName, workoutBodyPoints, REST_CHOICES, type WeightUnit, type PlannedExercise, type Workout, placeEvent, resizeEvent, repeatEvents, seriesFrom, addDays, dayDiff, moveHabit, type HabitPlan, type Span, type RemindLead, MAX_EVENTS, pruneShortlist, shortlistWith, type NewEvent, cleanMapName, MAX_MIND_MAPS, MAX_NOTES, newNote, cleanNoteTitle, cleanNoteBody, type Note, clampNoteSize, isHexColor, normalizeRuns, runsText, type Run, type NoteAlign, cleanAligns, newMindMap, duplicateMap, type MindMap, MAX_LEVELS, MAX_WORLDS, newSavedWorld, type SavedWorld, type Block, statRewards, calculateRewards, recordGame, type RockResult, type Rewards, type Category, type Frequency, type Habit, type Priority, type Task,
 } from '../domain';
 import type { LakeMapId } from '../domain';
 import type { GenParams } from '../domain/genparams';
@@ -389,6 +389,16 @@ export function createStore(kv: KV | null = browserKV(), clock: () => number = D
       set(withAchievements({ ...state, quiz: save, stats }));
       return xp;
     },
+    /** Dispute a quiz question: kept in a short list to look up and check later; `accept` is an answer to count as right from now on. */
+    challengeQuiz(c: Omit<Challenge, 'd' | 's'>, accept?: string) {
+      const d = new Date(clock()), today = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+      set({ ...state, quiz: addChallenge(state.quiz, c, today, accept) });
+    },
+    /** Correct a question's answer on this device (null takes the fix back). */
+    fixQuiz(f: number, answer: string | null) { set({ ...state, quiz: setFix(state.quiz, f, answer) }); },
+    /** Mark a challenge checked or open again, or delete it (null). */
+    setQuizChallenge(k: number, v: Challenge['v'], to: 'checked' | 'open' | null) { set({ ...state, quiz: setChallenge(state.quiz, k, v, to) }); },
+    clearCheckedChallenges() { set({ ...state, quiz: clearChecked(state.quiz) }); },
     /** Remove a workout from the history (or throw away the running one). Body points already paid stay. */
     /** Change a set that was already logged, also in a finished workout (a typo found later). Its Body points stay: they count sets, not their values. */
     editLoggedSet(workoutId: string, exerciseId: string, setId: string, values: { reps?: number; weight?: number; duration?: number }) {

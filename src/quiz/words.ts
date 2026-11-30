@@ -1,4 +1,5 @@
 import { int, pick, shuffle } from './rng';
+import { SPELLING } from './spelling';
 import type { Answer, Question, Rng, Template } from './types';
 
 export interface WordData { /** well-known words, the ones a question may be built on */ common: string[]; /** every accepted word */ all: Set<string> }
@@ -36,6 +37,8 @@ export function wordTemplates({ common, all }: WordData): Template[] {
     const answer: Answer = { kind: 'word', rule: test, sample, lex: all };
     return { prompt, answer, explanation: why ?? 'Any word from the list that fits counts.' };
   };
+  // spelling: only pairs where the list knows the right word and none of the wrong ones (so the question has one defensible answer)
+  const spell = SPELLING.map(([right, wrong]) => ({ right, wrong: wrong.filter(x => !all.has(x)) })).filter(p => all.has(p.right) && p.wrong.length >= 2);
   const isPal = (w: string) => w === [...w].reverse().join('');
   const rev = (w: string) => [...w].reverse().join('');
   const vowels = /[aeiou]/g;
@@ -64,6 +67,17 @@ export function wordTemplates({ common, all }: WordData): Template[] {
     T('suffix', (r, d) => {
       const s = pick(r, d < 4 ? ['ness', 'ful', 'less', 'ment'] : ['ology', 'hood', 'ship', 'ward']);
       return rule(r, `Name a word that ends in "${s}".`, w => w.endsWith(s) && w.length > s.length + 1, 5);
+    }),
+    T('spell.choice', (r, d) => {
+      if (d > 6 || !spell.length) return null;
+      const p = pick(r, spell), options = shuffle(r, [p.right, ...shuffle(r, p.wrong).slice(0, 3)]);
+      if (options.length < 3) return null;
+      return { prompt: 'Which of these is spelled correctly?', answer: { kind: 'choice', options, correct: options.indexOf(p.right) }, explanation: `The correct spelling is ${p.right}.` };
+    }),
+    T('spell.fix', (r, d) => {
+      if (d < 2 || !spell.length) return null;
+      const p = pick(r, spell), wrong = pick(r, p.wrong);
+      return { prompt: `Correct the spelling: ${wrong}`, answer: { kind: 'set', valid: [p.right], show: { [p.right]: p.right } }, explanation: `The correct spelling is ${p.right}.` };
     }),
     T('anagram', (r, d) => {
       const pool = ofLen(4, Math.min(7, 5 + Math.floor(d / 3)));

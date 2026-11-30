@@ -28,7 +28,7 @@ const CONT_AMBIGUOUS = new Set(['RU', 'TR', 'KZ', 'EG', 'GE', 'AZ', 'AM', 'CY'])
 
 // ---- GeoNames countryInfo.txt
 const rows = readFileSync(`${raw}/geonames/countryInfo.txt`, 'utf8').split('\n').filter(l => l && !l.startsWith('#')).map(l => l.split('\t'));
-const by = Object.fromEntries(rows.map(r => [r[0], { id: r[0], name: r[4], capital: r[5], area: +r[6], pop: +r[7], cont: r[8], nb: r[17] ? r[17].split(',') : [] }]));
+const by = Object.fromEntries(rows.map(r => [r[0], { id: r[0], name: r[4], capital: r[5], area: +r[6], pop: +r[7], cont: r[8], cur: r[10], curName: r[11], nb: r[17] ? r[17].split(',') : [] }]));
 const problems = [], notes = [];
 const inc = new Set(INCLUDED);
 if (UN.length !== 193) problems.push(`UN list has ${UN.length} codes, expected 193`);
@@ -58,8 +58,10 @@ function shrink(svg) {
     .replace(/>\s+</g, '><').replace(/\s{2,}/g, ' ').replace(/\s*\/>/g, '/>').trim();
 }
 const RASTER_OVER = 12_000, rastered = [];
-const flags = {}, flagBytes = {};
-for (const c of INCLUDED) {
+// (flag-icons is only needed to (re)draw the flags: without it the existing flags.json is kept, so the data can be refreshed from countryInfo.txt alone)
+const haveFlags = existsSync(`${raw}/flags/package`);
+const flags = haveFlags ? {} : JSON.parse(readFileSync(`${OUT}/geo/flags.json`, 'utf8')), flagBytes = {};
+for (const c of haveFlags ? INCLUDED : []) {
   let svg;
   try { svg = readFileSync(`${raw}/flags/package/flags/4x3/${c.toLowerCase()}.svg`, 'utf8'); } catch { problems.push(`no flag file for ${c}`); continue; }
   if (BAD.test(svg)) { problems.push(`flag ${c} has scripts or external references`); continue; }
@@ -78,6 +80,7 @@ for (const c of INCLUDED) {
 const countries = INCLUDED.filter(c => by[c]).map(c => {
   const r = by[c], name = NAME_FIX[r.name] ?? r.name;
   const o = { id: c, name, capital: r.capital, cont: r.cont, area: r.area, pop: r.pop, nb: [...nb[c]].sort(), landlocked: LANDLOCKED.has(c) ? 1 : 0 };
+  if (/^[A-Z]{3}$/.test(r.cur)) { o.cur = r.cur; o.curName = r.curName; } else problems.push(`${c} has no currency code`);
   if (ALIASES[c]) o.alt = ALIASES[c];
   if (CONT_AMBIGUOUS.has(c)) o.contAmb = 1;
   if (CAPITAL_AMBIGUOUS.has(c) || !r.capital) o.capAmb = 1;
@@ -97,13 +100,14 @@ writeFileSync(`${OUT}/geo/countries.json`, JSON.stringify(countries));
 writeFileSync(`${OUT}/geo/flags.json`, JSON.stringify(flags));
 const sources = [
   { id: 'geonames', publisher: 'GeoNames', file: 'countryInfo.txt', url: 'https://download.geonames.org/export/dump/countryInfo.txt', retrieved: new Date().toISOString().slice(0, 10), licence: 'CC BY 4.0', attribution: 'Country names, capitals, areas, populations, continents and land borders: GeoNames (geonames.org), CC BY 4.0. Population and area are as published in that snapshot (no reference year), so close comparisons are never asked.', sha256: createHash('sha256').update(readFileSync(`${raw}/geonames/countryInfo.txt`)).digest('hex') },
-  { id: 'flag-icons', publisher: 'Panayiotis Lipiridis (lipis)', file: 'flag-icons@7.2.3 flags/4x3', url: 'https://github.com/lipis/flag-icons', licence: 'MIT', attribution: 'Flags: flag-icons by Panayiotis Lipiridis, MIT licence. Copyright (c) 2013 Panayiotis Lipiridis.', sha256: createHash('sha256').update(readFileSync(`${raw}/flags/flag-icons-7.2.3.tgz`)).digest('hex') },
+  ...(haveFlags ? [{ id: 'flag-icons', publisher: 'Panayiotis Lipiridis (lipis)', file: 'flag-icons@7.2.3 flags/4x3', url: 'https://github.com/lipis/flag-icons', licence: 'MIT', attribution: 'Flags: flag-icons by Panayiotis Lipiridis, MIT licence. Copyright (c) 2013 Panayiotis Lipiridis.', sha256: createHash('sha256').update(readFileSync(`${raw}/flags/flag-icons-7.2.3.tgz`)).digest('hex') }] : []),
   { id: 'policy', publisher: 'Scrypture', licence: 'n/a', attribution: 'Scope: the 193 UN member states plus the Holy See and Palestine (195). Land borders as listed by GeoNames, kept only when both states list each other. Landlocked: the 44 states with no sea coast (Caspian counted as a lake). Capitals that are shared or disputed are never asked.' },
 ];
 
-const prior = existsSync(`${OUT}/sources.json`) ? JSON.parse(readFileSync(`${OUT}/sources.json`, 'utf8')).filter(s => s.id === 'scowl') : [];   // (the word list's entry is written by build-words.mjs)
-writeFileSync(`${OUT}/sources.json`, JSON.stringify([...sources, ...prior], null, 1));
-writeFileSync(`${OUT}/LICENCES.txt`, `Mind Arcade data\n\n${sources.map(s => s.attribution).join('\n\n')}\n\n--- flag-icons licence ---\n${readFileSync(`${raw}/flags/package/LICENSE`, 'utf8')}`);
+const before = existsSync(`${OUT}/sources.json`) ? JSON.parse(readFileSync(`${OUT}/sources.json`, 'utf8')) : [];
+const prior = before.filter(s => s.id === 'scowl' || (!haveFlags && s.id === 'flag-icons'));   // (the word list's entry is written by build-words.mjs)
+writeFileSync(`${OUT}/sources.json`, JSON.stringify([...sources.filter(s => !prior.some(q => q.id === s.id)), ...prior], null, 1));
+if (haveFlags) writeFileSync(`${OUT}/LICENCES.txt`, `Mind Arcade data\n\n${sources.map(s => s.attribution).join('\n\n')}\n\n--- flag-icons licence ---\n${readFileSync(`${raw}/flags/package/LICENSE`, 'utf8')}`);
 
 const kb = n => (n / 1000).toFixed(1) + ' KB', size = f => statSync(f).size, gz = f => gzipSync(readFileSync(f)).length;
 console.log(`countries: ${countries.length}   flags: ${Object.keys(flags).length}`);

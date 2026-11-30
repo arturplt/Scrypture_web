@@ -1,0 +1,123 @@
+import { useEffect, useRef, useState } from 'react';
+import { useI18n } from '../i18n/useT';
+import { nameOf } from '../quiz/geo';
+import { wrapLon } from '../quiz/geomath';
+import { REGIONS, WORLD, type MapData } from '../quiz/maps';
+import type { Answer } from '../quiz/types';
+import { PixelButton } from '../ui/PixelButton';
+
+type Box = { x: number; y: number; w: number; h: number };
+const boxOf = (deg: [number, number, number, number], s: number): Box => ({ x: (deg[0] + 180) * s, y: (90 - deg[3]) * s, w: (deg[2] - deg[0]) * s, h: (deg[3] - deg[1]) * s });
+
+/** The outline of one country, big, for "which country has this shape?". */
+export function ShapeView({ id, map, label }: { id: string; map: MapData; label: string }) {
+  const b = map.bbox[id], d = map.paths[id];
+  if (!b || !d) return null;
+  const pad = Math.max(b[2] - b[0], b[3] - b[1]) * 0.08;
+  return (
+    <svg className="qz-shape" viewBox={`${b[0] - pad} ${b[1] - pad} ${b[2] - b[0] + 2 * pad} ${b[3] - b[1] + 2 * pad}`} role="img" aria-label={label}>
+      <path d={d} fill="#5f9f4f" stroke="#e8f0d0" strokeWidth={Math.max(b[2] - b[0], b[3] - b[1]) / 120} strokeLinejoin="round" />
+    </svg>
+  );
+}
+
+type MapAnswer = Extract<Answer, { kind: 'country' | 'pin' }>;
+
+/**
+ * The map for "tap the country" and "put a pin on the capital". Pan by dragging or with the arrow keys, zoom with the buttons (or + and -).
+ * Nothing is drag-only: countries can be reached with Tab and picked with Enter, and a pin can be moved with the arrow keys once placed.
+ * After the answer the right place is shown too.
+ */
+export function QuizMapInput({ a, map, disabled, given, onSubmit }: { a: MapAnswer; map: MapData; disabled: boolean; given: string; onSubmit: (input: string) => void }) {
+  const { t } = useI18n();
+  const S = map.s, home = boxOf(REGIONS[a.region] ?? WORLD, S);
+  const [view, setView] = useState<Box>(home);
+  const [pick, setPick] = useState<string | null>(null), [pin, setPin] = useState<[number, number] | null>(null);
+  const svg = useRef<SVGSVGElement>(null), drag = useRef<{ x: number; y: number; v: Box; moved: boolean } | null>(null);
+
+  const zoom = (f: number) => setView(v => { const w = Math.min(3600, Math.max(60, v.w * f)), h = (w / v.w) * v.h; return { x: v.x + (v.w - w) / 2, y: Math.min(1800 - h, Math.max(0, v.y + (v.h - h) / 2)), w, h }; });
+  const pan = (dx: number, dy: number) => setView(v => ({ ...v, x: v.x + dx * v.w, y: Math.min(1800 - v.h, Math.max(0, v.y + dy * v.h)) }));
+  const ready = a.kind === 'country' ? pick !== null : pin !== null;
+  const send = () => { if (disabled || !ready) return; onSubmit(a.kind === 'country' ? String(pick) : `${pin![0].toFixed(3)},${pin![1].toFixed(3)}`); };
+
+  const toPlate = (e: { clientX: number; clientY: number }): [number, number] | null => {
+    const el = svg.current, m = el?.getScreenCTM();
+    if (!el || !m) return null;
+    const p = el.createSVGPoint(); p.x = e.clientX; p.y = e.clientY;
+    const q = p.matrixTransform(m.inverse());
+    return [q.x, q.y];
+  };
+  const placePin = (x: number, y: number) => setPin([Math.max(-90, Math.min(90, 90 - y / S)), wrapLon(x / S - 180)]);
+
+  const onDown = (e: React.PointerEvent) => { drag.current = { x: e.clientX, y: e.clientY, v: view, moved: false }; };
+  const onMove = (e: React.PointerEvent) => {
+    const d = drag.current, el = svg.current;
+    if (!d || !el) return;
+    const dx = e.clientX - d.x, dy = e.clientY - d.y;
+    if (!d.moved && Math.hypot(dx, dy) < 6) return;
+    d.moved = true;
+    const k = d.v.w / el.getBoundingClientRect().width;
+    setView({ ...d.v, x: d.v.x - dx * k, y: Math.min(1800 - d.v.h, Math.max(0, d.v.y - dy * k)) });
+  };
+  const onUp = (e: React.PointerEvent) => {
+    const d = drag.current; drag.current = null;
+    if (!d || d.moved || disabled) return;   // a drag only moves the map; a tap picks
+    if (a.kind === 'pin') { const p = toPlate(e); if (p) placePin(p[0], p[1]); }
+    else { const id = (e.target as Element).closest?.('[data-id]')?.getAttribute('data-id'); if (id) setPick(id); }
+  };
+
+  // keys: arrows pan the map (or nudge a placed pin), + and - zoom, Enter checks
+  const key = useRef((e: KeyboardEvent) => { void e; });
+  key.current = (e: KeyboardEvent) => {
+    if (disabled || e.ctrlKey || e.metaKey || e.altKey || e.target instanceof HTMLInputElement) return;
+    const arrow: Record<string, [number, number]> = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
+    if (arrow[e.key]) {
+      e.preventDefault();
+      const [dx, dy] = arrow[e.key];
+      if (a.kind === 'pin' && pin) { const step = (e.shiftKey ? 4 : 1) * view.w / S / 60; setPin(p => (p ? [Math.max(-90, Math.min(90, p[0] - dy * step)), wrapLon(p[1] + dx * step)] : p)); }
+      else pan(dx * 0.15, dy * 0.15);
+    } else if (e.key === '+' || e.key === '=') zoom(0.7);
+    else if (e.key === '-') zoom(1.4);
+    else if (e.key === 'Enter' && ready && !(e.target instanceof HTMLButtonElement)) { e.preventDefault(); send(); }
+  };
+  useEffect(() => { const h = (e: KeyboardEvent) => key.current(e); window.addEventListener('keydown', h); return () => window.removeEventListener('keydown', h); }, []);
+
+  const near = (id: string) => { const b = map.bbox[id]; return b && b[2] > home.x - 200 && b[0] < home.x + home.w + 200 && b[3] > home.y - 200 && b[1] < home.y + home.h + 200; };
+  const sw = (n: number) => String(n);   // (strokes keep their pixel width however far the map is zoomed)
+  const r = view.w / 70, truth: [number, number] | null = a.kind === 'pin' ? [(a.lon + 180) * S, (90 - a.lat) * S] : null;
+  const givenPin = a.kind === 'pin' && given ? given.split(',').map(Number) : null;
+
+  return (
+    <div className="qz-map">
+      <svg ref={svg} viewBox={`${view.x} ${view.y} ${view.w} ${view.h}`} style={{ aspectRatio: `${home.w} / ${home.h}` }} role="group" aria-label={t('qzMapLabel')} onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={() => { drag.current = null; }}>
+        <rect x={0} y={0} width={3600} height={1800} fill="#1b3350" data-sea />
+        {Object.entries(map.paths).map(([id, d]) => {
+          const isTarget = a.kind === 'country' && id === a.target, shown = disabled && isTarget, chosen = a.kind === 'country' && (disabled ? id === given : id === pick);
+          return (
+            <path key={id} d={d} data-id={id} fill={shown ? '#7fcf6a' : chosen ? '#d9ad3c' : '#4f7f4a'} stroke={shown ? '#ffffff' : chosen ? '#fff2b0' : '#1c2b1c'} strokeWidth={sw(shown || chosen ? 3 : 1)} strokeDasharray={disabled && chosen && !isTarget ? '6 4' : undefined} vectorEffect="non-scaling-stroke"
+              {...(a.kind === 'country' && !disabled && near(id) ? { role: 'button', tabIndex: 0, 'aria-label': nameOf(id) ?? id, 'aria-pressed': id === pick, onKeyDown: (e: React.KeyboardEvent) => { if (e.key === ' ') { e.preventDefault(); setPick(id); } else if (e.key === 'Enter') { e.preventDefault(); e.stopPropagation(); setPick(id); } } } : {})} />
+          );
+        })}
+        {a.kind === 'pin' && (pin || givenPin) && (() => { const p = disabled && givenPin ? givenPin : pin!; const x = (p[1] + 180) * S, y = (90 - p[0]) * S; return (
+          <g stroke="#ffffff" strokeWidth={2} vectorEffect="non-scaling-stroke" fill="#e0453a"><circle cx={x} cy={y} r={r} vectorEffect="non-scaling-stroke" /><path d={`M${x - r * 2} ${y}h${r * 4}M${x} ${y - r * 2}v${r * 4}`} fill="none" vectorEffect="non-scaling-stroke" /></g>
+        ); })()}
+        {disabled && truth && (
+          <g stroke="#ffffff" strokeWidth={2} fill="#7fcf6a" vectorEffect="non-scaling-stroke">
+            {givenPin && <line x1={(givenPin[1] + 180) * S} y1={(90 - givenPin[0]) * S} x2={truth[0]} y2={truth[1]} strokeDasharray="6 4" vectorEffect="non-scaling-stroke" />}
+            <path d={`M${truth[0]} ${truth[1] - r * 1.6}l${r * 1.6} ${r * 1.6}l${-r * 1.6} ${r * 1.6}l${-r * 1.6} ${-r * 1.6}z`} vectorEffect="non-scaling-stroke" />
+          </g>
+        )}
+      </svg>
+      <div className="row qz-mapbar">
+        <PixelButton scale={1} size="compact" onClick={() => zoom(0.7)} aria-label={t('qzMapIn')}>+</PixelButton>
+        <PixelButton scale={1} size="compact" onClick={() => zoom(1.4)} aria-label={t('qzMapOut')}>-</PixelButton>
+        <PixelButton scale={1} size="compact" onClick={() => setView(home)}>{t('qzMapHome')}</PixelButton>
+        <PixelButton scale={1} size="compact" onClick={() => setView(boxOf(WORLD, S))}>{t('qzMapWorld')}</PixelButton>
+        {a.kind === 'country' && <span className="small">{disabled ? '' : pick ? t('qzMapPicked', { a: nameOf(pick) ?? pick }) : t('qzMapTap')}</span>}
+        {a.kind === 'pin' && <span className="small">{disabled ? '' : pin ? t('qzMapPinned') : t('qzMapTapPin')}</span>}
+      </div>
+      <p className="small qz-bobr">{t(a.kind === 'country' ? 'qzMapHintCountry' : 'qzMapHintPin')}</p>
+      <div className="row"><PixelButton scale={1} disabled={disabled || !ready} onClick={send}>{t('qzCheck')}</PixelButton></div>
+    </div>
+  );
+}

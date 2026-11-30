@@ -50,3 +50,18 @@
 .qz-match { display: grid; gap: calc(12 * var(--u)); }
 .qz-on.pb, .qz-paired.pb { filter: brightness(1.35); }
 .qz-clues { margin: 0; padding-left: calc(18 * var(--u)); display: grid; gap: calc(8 * var(--u)); font-size: var(--fs-sm); line-height: 1.5; }
+
+.qz-ch { display: grid; gap: calc(8 * var(--u)); }
+.qz-dim { opacity: .6; }
+
+/* Contest in the left corner and Next in the right one */
+.qz-corners { width: 100%; justify-content: space-between; }
+
+/* The quiz map and shapes */
+.qz-map { display: grid; gap: calc(8 * var(--u)); }
+.qz-map svg { width: 100%; height: auto; max-height: 56dvh; display: block; background: #1b3350; border: calc(2 * var(--u)) solid #0008; touch-action: none; cursor: grab; user-select: none; -webkit-user-select: none; }
+.qz-map svg:active { cursor: grabbing; }
+.qz-map path[role='button'] { cursor: pointer; }
+.qz-map path:focus-visible { outline: none; stroke: #ffffff; stroke-width: 4; }
+.qz-mapbar { gap: calc(6 * var(--u)); align-items: center; }
+.qz-shape { width: min(100%, calc(220 * var(--u))); height: auto; max-height: 30dvh; background: #1b3350; border: calc(2 * var(--u)) solid #0008; padding: calc(6 * var(--u)); box-sizing: border-box; }

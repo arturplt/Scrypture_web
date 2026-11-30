@@ -1,3 +1,4 @@
+import { distKm } from './geomath';
 import type { Answer } from './types';
 
 /** What was typed, in the one form answers are compared in: no spaces, lower case, thousands commas dropped. */
@@ -20,6 +21,8 @@ const indices = (input: string): number[] | null => { const p = input.split(',')
 
 /** Is this typed text (or, for a choice, the option index as text) a right answer? Never throws on odd input. */
 export function isRight(a: Answer, input: string): boolean {
+  if (a.kind === 'country') return input.trim() === a.target;
+  if (a.kind === 'pin') { const p = input.split(',').map(x => Number(x.trim())); return p.length === 2 && p.every(Number.isFinite) && Math.abs(p[0]) <= 90 && distKm(p[0], p[1], a.lat, a.lon) <= a.tolKm; }
   if (a.kind === 'multi' || a.kind === 'order' || a.kind === 'match') {
     const got = indices(input), want = a.kind === 'multi' ? [...a.correct].sort((x, y) => x - y) : a.kind === 'order' ? a.correct : a.pairs;
     if (!got) return false;

@@ -1,6 +1,6 @@
 /** Mind Arcade: one engine for every kind of question. Domain = subject, template = a question and its valid answers, mechanic = how it is answered, mode = session rules. */
 export type Domain = 'math' | 'geo' | 'science' | 'general' | 'words';
-export type Mechanic = 'choice' | 'number' | 'set' | 'word' | 'multi' | 'order' | 'match';
+export type Mechanic = 'choice' | 'number' | 'set' | 'word' | 'multi' | 'order' | 'match' | 'country' | 'pin';
 
 export type Answer =
   /** pick one of the options (true/false, higher/lower and odd-one-out are this too) */
@@ -16,6 +16,10 @@ export type Answer =
   | { kind: 'order'; items: string[]; correct: number[] }
   /** pair each left item with a right item (answer: the right index for each left, "1,0,3,2"); either side may be flags (country ids) */
   | { kind: 'match'; left: string[]; right: string[]; pairs: number[]; leftFlags?: string[]; rightFlags?: string[] }
+  /** tap the country on the map (the answer is its id); `region` is the continent to show first */
+  | { kind: 'country'; target: string; name: string; region: string }
+  /** put a pin on a place: right when within `tolKm` of it (the answer is "lat,lon") */
+  | { kind: 'pin'; lat: number; lon: number; tolKm: number; label: string; region: string }
   | { kind: 'set'; /** every right answer is listed, so "name them all" can be asked */ closed?: boolean; valid: string[]; /** other spellings (canonical) -> the answer they mean */ alias?: Record<string, string>; /** answer (canonical) -> how to show it */ show?: Record<string, string> };
 
 export interface Question {
@@ -27,7 +31,7 @@ export interface Question {
   difficulty: number;
   prompt: string;
   /** a picture to show with the prompt */
-  stimulus?: { kind: 'flag'; id: string };
+  stimulus?: { kind: 'flag'; id: string } | { kind: 'shape'; id: string };
   answer: Answer;
   explanation: string;
 }

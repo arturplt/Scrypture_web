@@ -68,3 +68,51 @@ describe('Name Them All', () => {
     expect(targetFor({ kind: 'set', valid: ['a', 'b', 'c', 'd', 'e'] }, 0)).toBe(5); expect(targetFor({ kind: 'set', valid: Array.from({ length: 50 }, (_, i) => `x${i}`) }, 0)).toBe(5); expect(targetFor({ kind: 'set', valid: Array.from({ length: 50 }, (_, i) => `x${i}`) }, 9)).toBe(9);
   });
 });
+
+import { CITIES, CURRENCY_STALE, LANDMARKS, SHARED_CURRENCIES } from './places';
+import { SPELLING } from './spelling';
+import { canon } from './check';
+
+describe('place facts (checked against the country data)', () => {
+  it('cities and landmarks point at real countries and never name them', () => {
+    for (const [list, what] of [[CITIES, 'city'], [LANDMARKS, 'landmark']] as const) {
+      const names = new Set<string>();
+      for (const [n, id] of list) {
+        const c = byId.get(id); expect(c, `${what} ${n}: ${id}`).toBeTruthy();
+        expect(canon(n).includes(canon(c!.name)), `${n} gives away ${c!.name}`).toBe(false);
+        for (const a of c!.alt ?? []) expect(canon(n).includes(canon(a)) && a.length > 3, `${n} gives away ${a}`).toBe(false);
+        expect(names.has(n), `duplicate ${n}`).toBe(false); names.add(n);
+      }
+      expect(list.length).toBeGreaterThan(40);
+    }
+  });
+  it('currencies: every country has a code, shared ones list their members, stale ones are marked', () => {
+    for (const c of countries) expect(c.cur, c.id).toMatch(/^[A-Z]{3}$/);
+    for (const [code] of SHARED_CURRENCIES) expect(countries.filter(c => c.cur === code).length, code).toBeGreaterThanOrEqual(4);
+    expect(byId.get('FR')!.cur).toBe('EUR'); expect(byId.get('US')!.cur).toBe('USD'); expect(byId.get('SN')!.cur).toBe('XOF'); expect(CURRENCY_STALE.has('BG')).toBe(true);
+  });
+  it('the new questions are asked and fair', () => {
+    const geo = geoTemplates({ countries, flags: {} });
+    for (const id of ['geo.city.country', 'geo.landmark.country', 'geo.currency', 'geo.currency.members']) {
+      let n = 0;
+      for (let i = 0; i < 300; i++) { let q; try { q = generate(`p${i}`, i % 8, { templates: geo.filter(t => t.id === id) }); } catch (e) { throw new Error(`${id} d=${i % 8} seed p${i}: ${(e as Error).message}`); } n++; if (q.answer.kind === 'choice') expect(new Set(q.answer.options).size).toBe(4); }
+      expect(n).toBe(300);
+    }
+    for (let i = 0; i < 200; i++) { const q = generate(`cc${i}`, 4, { templates: geo.filter(t => t.id === 'geo.currency') }); expect(q.prompt).not.toContain('Bulgaria'); }
+  });
+});
+
+describe('spelling', () => {
+  it('right words are in the list and wrong ones are not, so each question has one answer', () => {
+    let usable = 0;
+    for (const [right, wrong] of SPELLING) { if (!words.all.has(right)) continue; const w = wrong.filter(x => !words.all.has(x)); if (w.length >= 2) usable++; for (const x of wrong) expect(x, `${right} / ${x}`).not.toBe(right); }
+    expect(usable).toBeGreaterThan(40);
+    const tpl = wordTemplates(words).filter(t => t.id.startsWith('word.spell'));
+    expect(tpl).toHaveLength(2);
+    for (let i = 0; i < 300; i++) {
+      const q = generate(`sp${i}`, 3 + (i % 3), { templates: tpl });
+      if (q.answer.kind === 'choice') { expect(new Set(q.answer.options).size).toBe(q.answer.options.length); expect(words.all.has(q.answer.options[q.answer.correct])).toBe(true); q.answer.options.forEach((o, k) => { if (k !== (q.answer as { correct: number }).correct) expect(words.all.has(o), o).toBe(false); }); }
+      else if (q.answer.kind === 'set') { expect(words.all.has(q.answer.valid[0])).toBe(true); expect(words.all.has(q.prompt.split(': ')[1])).toBe(false); }
+    }
+  });
+});

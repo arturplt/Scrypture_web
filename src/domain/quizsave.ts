@@ -13,8 +13,17 @@ export interface QuizSave {
   climb: number;
   /** Daily Challenge: the last UTC day it was finished (YYYY-MM-DD), the score that day, and how many days in a row */
   dayDone: string; dayScore: number; streak: number;
+  /** Questions the player has challenged (newest first), and answers accepted from now on ("my answer is also right"), by question key */
+  flags: Challenge[]; accept: Record<string, string[]>;
+  /** Answers corrected on this device after a contest was confirmed, by prompt key: the answer to count as right for that question */
+  fixes: Record<string, string>;
 }
-export const emptyQuizSave = (): QuizSave => ({ played: 0, answered: 0, correct: 0, bestStreak: 0, best: {}, mastery: {}, day: '', xpToday: 0, climb: 0, dayDone: '', dayScore: 0, streak: 0 });
+
+/** A challenge: the question it is about (key, kind, text), what the quiz said, what the player answered, why it is disputed, and where it stands. */
+export interface Challenge { /** key of the question's wording (not its options), under which a local fix is kept */ f?: number; k: number; t: string; p: string; a: string; m: string; v: 'also' | 'wrong' | 'unclear'; n: string; d: string; s: 'open' | 'checked' }
+export const MAX_CHALLENGES = 40, MAX_ACCEPT = 60, MAX_FIXES = 40;
+const VERDICTS = ['also', 'wrong', 'unclear'];
+export const emptyQuizSave = (): QuizSave => ({ played: 0, answered: 0, correct: 0, bestStreak: 0, best: {}, mastery: {}, day: '', xpToday: 0, climb: 0, dayDone: '', dayScore: 0, streak: 0, flags: [], accept: {}, fixes: {} });
 
 /** Most XP a round of questions can pay in a day: asking the same sums over and over is not a way to level up. */
 export const QUIZ_XP_DAY_CAP = 30;
@@ -26,7 +35,14 @@ export function sanitizeQuizSave(raw: unknown): QuizSave {
   if (!isObj(raw)) return s;
   const out: QuizSave = { ...s, played: cleanCount(raw.played), answered: cleanCount(raw.answered), correct: cleanCount(raw.correct), bestStreak: cleanCount(raw.bestStreak),
     day: typeof raw.day === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(raw.day) ? raw.day : '', xpToday: Math.min(QUIZ_XP_DAY_CAP, cleanCount(raw.xpToday)), climb: Math.min(10, cleanCount(raw.climb)),
-    dayDone: typeof raw.dayDone === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(raw.dayDone) ? raw.dayDone : '', dayScore: cleanCount(raw.dayScore), streak: Math.min(36500, cleanCount(raw.streak)) };
+    dayDone: typeof raw.dayDone === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(raw.dayDone) ? raw.dayDone : '', dayScore: cleanCount(raw.dayScore), streak: Math.min(36500, cleanCount(raw.streak)), flags: [], accept: {}, fixes: {} };
+  const str = (v: unknown, n: number) => (typeof v === 'string' ? v.slice(0, n) : '');
+  if (Array.isArray(raw.flags)) for (const c of raw.flags.slice(0, MAX_CHALLENGES)) {
+    if (!isObj(c) || !Number.isInteger(c.k) || !VERDICTS.includes(c.v as string) || !/^[a-z0-9._-]{1,60}$/.test(String(c.t))) continue;
+    out.flags.push({ ...(Number.isInteger(c.f) ? { f: c.f as number } : {}), k: c.k as number, t: String(c.t), p: str(c.p, 140), a: str(c.a, 100), m: str(c.m, 80), v: c.v as Challenge['v'], n: str(c.n, 120), d: typeof c.d === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(c.d) ? c.d : '', s: c.s === 'checked' ? 'checked' : 'open' });
+  }
+  if (isObj(raw.accept)) for (const [k, v] of Object.entries(raw.accept).slice(0, MAX_ACCEPT)) if (/^\d{1,12}$/.test(k) && Array.isArray(v)) out.accept[k] = v.filter((x): x is string => typeof x === 'string' && x.length > 0 && x.length < 60).slice(0, 4);
+  if (isObj(raw.fixes)) for (const [k, v] of Object.entries(raw.fixes).slice(0, MAX_FIXES)) if (/^\d{1,12}$/.test(k) && typeof v === 'string' && v.trim() && v.length <= 80) out.fixes[k] = v.trim();
   if (isObj(raw.best)) for (const [k, v] of Object.entries(raw.best).slice(0, MAX_KEYS)) if (KEY_RE.test(k)) out.best[k] = cleanCount(v);
   if (isObj(raw.mastery)) for (const [k, v] of Object.entries(raw.mastery).slice(0, MAX_KEYS)) {
     if (!KEY_RE.test(k) || !Array.isArray(v)) continue;
@@ -85,7 +101,7 @@ export function applyRound(save: QuizSave, r: RoundResult, today: string, utc: s
   }
   const best = { ...save.best };
   if (KEY_RE.test(r.mode) && r.score > (best[r.mode] ?? 0)) best[r.mode] = cleanCount(r.score);
-  return { xp, save: { played: save.played + 1, answered: cleanCount(save.answered + r.answered), correct: cleanCount(save.correct + r.correct), bestStreak: Math.max(save.bestStreak, r.bestStreak), best, mastery, day: today, xpToday: fresh + xp, climb: Math.max(save.climb, Math.min(10, cleanCount(r.longest ?? 0))), ...daily } };
+  return { xp, save: { played: save.played + 1, answered: cleanCount(save.answered + r.answered), correct: cleanCount(save.correct + r.correct), bestStreak: Math.max(save.bestStreak, r.bestStreak), best, mastery, day: today, xpToday: fresh + xp, climb: Math.max(save.climb, Math.min(10, cleanCount(r.longest ?? 0))), flags: save.flags, accept: save.accept, fixes: save.fixes, ...daily } };
 }
 
 /** Two devices' saves: every counter and score is the larger one (nothing is lost, nothing is added twice); the XP paid today follows the later day. */
@@ -96,5 +112,44 @@ export function mergeQuizSave(a: QuizSave, b: QuizSave): QuizSave {
   for (const [k, v] of Object.entries(b.mastery)) { const p = mastery[k]; mastery[k] = !p ? v : p[0] > v[0] ? p : v[0] > p[0] ? v : [p[0], Math.max(p[1], v[1])]; }
   const day = a.day >= b.day ? a.day : b.day;
   const xpToday = Math.max(a.day === day ? a.xpToday : 0, b.day === day ? b.xpToday : 0);
-  return { played: Math.max(a.played, b.played), answered: Math.max(a.answered, b.answered), correct: Math.max(a.correct, b.correct), bestStreak: Math.max(a.bestStreak, b.bestStreak), best, mastery, day, xpToday, climb: Math.max(a.climb, b.climb), ...(a.dayDone > b.dayDone ? { dayDone: a.dayDone, dayScore: a.dayScore, streak: a.streak } : b.dayDone > a.dayDone ? { dayDone: b.dayDone, dayScore: b.dayScore, streak: b.streak } : { dayDone: a.dayDone, dayScore: Math.max(a.dayScore, b.dayScore), streak: Math.max(a.streak, b.streak) }) };
+  return { played: Math.max(a.played, b.played), answered: Math.max(a.answered, b.answered), correct: Math.max(a.correct, b.correct), bestStreak: Math.max(a.bestStreak, b.bestStreak), best, mastery, day, xpToday, climb: Math.max(a.climb, b.climb), flags: mergeFlags(a.flags, b.flags), accept: mergeAccept(a.accept, b.accept), fixes: Object.fromEntries(Object.entries({ ...a.fixes, ...b.fixes }).slice(0, MAX_FIXES)), ...(a.dayDone > b.dayDone ? { dayDone: a.dayDone, dayScore: a.dayScore, streak: a.streak } : b.dayDone > a.dayDone ? { dayDone: b.dayDone, dayScore: b.dayScore, streak: b.streak } : { dayDone: a.dayDone, dayScore: Math.max(a.dayScore, b.dayScore), streak: Math.max(a.streak, b.streak) }) };
+}
+
+// ---- challenges: disputing a question, and what comes of it
+
+/** Two lists of challenges: one per question and verdict, a checked one stays checked, the newest first, at most MAX_CHALLENGES. */
+function mergeFlags(a: Challenge[], b: Challenge[]): Challenge[] {
+  const by = new Map<string, Challenge>();
+  for (const c of [...a, ...b]) { const key = `${c.k}/${c.v}`, old = by.get(key); by.set(key, !old ? c : { ...(c.d >= old.d ? c : old), s: c.s === 'checked' || old.s === 'checked' ? 'checked' : 'open' }); }
+  return [...by.values()].sort((x, y) => (x.d < y.d ? 1 : x.d > y.d ? -1 : 0)).slice(0, MAX_CHALLENGES);
+}
+function mergeAccept(a: QuizSave['accept'], b: QuizSave['accept']): QuizSave['accept'] {
+  const out: QuizSave['accept'] = {};
+  for (const [k, v] of [...Object.entries(a), ...Object.entries(b)].slice(0, MAX_ACCEPT * 2)) if (Object.keys(out).length < MAX_ACCEPT || k in out) out[k] = [...new Set([...(out[k] ?? []), ...v])].slice(0, 4);
+  return out;
+}
+
+/** Record a challenge (a repeat on the same question and verdict replaces the old one); `accept` is an answer to count as right from now on. */
+export function addChallenge(save: QuizSave, c: Omit<Challenge, 'd' | 's'>, today: string, accept?: string): QuizSave {
+  const flags = [{ ...c, d: today, s: 'open' as const }, ...save.flags.filter(x => !(x.k === c.k && x.v === c.v))].slice(0, MAX_CHALLENGES);
+  const cur = save.accept[String(c.k)] ?? [], hasRoom = String(c.k) in save.accept || Object.keys(save.accept).length < MAX_ACCEPT;
+  return { ...save, flags, accept: accept && hasRoom && accept.length < 60 ? { ...save.accept, [String(c.k)]: [...new Set([...cur, accept])].slice(0, 4) } : save.accept };
+}
+/** Mark a challenge checked (researched), reopen it, or delete it (`null`); `key` is the question key and verdict. */
+export function setChallenge(save: QuizSave, k: number, v: Challenge['v'], to: 'checked' | 'open' | null): QuizSave {
+  return { ...save, flags: to === null ? save.flags.filter(x => !(x.k === k && x.v === v)) : save.flags.map(x => (x.k === k && x.v === v ? { ...x, s: to } : x)) };
+}
+export const clearChecked = (save: QuizSave): QuizSave => ({ ...save, flags: save.flags.filter(x => x.s !== 'checked') });
+/** The text of the open challenges, one line each, for pasting into a note or a message about what to fix. */
+export const challengeReport = (flags: readonly Challenge[]): string =>
+  flags.filter(c => c.s === 'open').map(c => `[${c.v}] ${c.t} | ${c.p} | quiz: ${c.a} | me: ${c.m || '-'}${c.n ? ` | ${c.n}` : ''}`).join('\n');
+
+/** Keep (or, with null, take back) a local fix: the corrected answer for the question with this wording. The contest it came from is marked checked. */
+export function setFix(save: QuizSave, f: number, answer: string | null): QuizSave {
+  const key = String(f), fixes = { ...save.fixes };
+  if (answer === null || !answer.trim()) delete fixes[key];
+  else if (key in fixes || Object.keys(fixes).length < MAX_FIXES) fixes[key] = answer.trim().slice(0, 80);
+  else return save;
+  const flags = answer === null ? save.flags : save.flags.map(c => (c.f === f && c.v !== 'also' ? { ...c, s: 'checked' as const } : c));
+  return { ...save, fixes, flags };
 }
