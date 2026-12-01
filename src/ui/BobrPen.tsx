@@ -84,6 +84,7 @@ function usePen(root: React.RefObject<HTMLDivElement>, held: boolean) {
           const span = (scene ? scene.width : W) + half * 2, lo = -span / 2;   // (measured from the scene's middle, where the sign's box is centred)
           const x = lo + ((((SIGN_AT - w.pos) * W - lo) % span) + span) % span;   // it slides with the ground (the grass strip at Bóbr's own speed); the wrap is exactly one pen plus the sign's width, so it never jumps on screen
           sign.style.transform = `translateX(calc(-50% + ${x}px))`;
+          penView.signX = x;
         }
         if (!unmoved) list.forEach(it => { const e = els.current.get(it.id); if (e) e.style.transform = `translateX(calc(-50% + ${(it.x - w.pos) * W}px))`; });
       }

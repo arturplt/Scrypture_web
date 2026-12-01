@@ -616,11 +616,24 @@ img, svg, canvas { -webkit-user-drag: none; user-drag: none; }
 .scene.scene-over { z-index: 2; background: none; }   /* the grass in front of Bóbr: over the pen row, which holds him */
 .scene.scene-mid { z-index: 4; background: none; }
 .scene.scene-top { z-index: 6; background: none; }
-[data-night] > .scene, [data-night] .pen .bobr-img { filter: brightness(calc(1 - 0.5 * var(--night))) saturate(calc(1 - 0.25 * var(--night))); }   /* night: everything of the scenery darkens as the sun sinks (set by PenScene; no filter at all by day) */
+[data-night] > .scene:not(.scene-flies), [data-night] .pen .bobr-img { filter: brightness(calc(1 - 0.5 * var(--night))) saturate(calc(1 - 0.25 * var(--night))); }   /* night: everything of the scenery darkens as the sun sinks (set by PenScene; no filter at all by day) */
 .scene-sky { position: absolute; left: 0; right: 0; top: 0; height: 60%; pointer-events: none; }   /* the sky above the horizon: the sun and the moon cross it, behind the clouds and mountains */
 .dash .pen-card .scene-sky { height: calc(100% * var(--hz)); }
 .scene-body { position: absolute; translate: -50% 50%; width: calc(16 * 5 * var(--u)); height: auto; image-rendering: pixelated; border-radius: 50%; }
 .dash .pen-card .scene-body { width: calc(16 * 5 * 100cqw / 1080); }
+.scene-sunglow { width: calc(16 * 5 * 5 * var(--u)); mix-blend-mode: screen; border-radius: 0; image-rendering: auto; }   /* the sun shader's canvas: five sun-widths across, behind the disc (the sun is drawn after it) */
+.dash .pen-card .scene-sunglow { width: calc(16 * 5 * 5 * 100cqw / 1080); }
+.scene-sky { z-index: 0; }   /* (its own stacking context: the disc above the glow inside it, but the whole sky behind the cloud layers drawn after it) */
+.scene-sun, .scene-moon { z-index: 1; }
+.ff-rig { position: absolute; top: 0; bottom: 0; width: 0; pointer-events: none; }   /* a firefly's place in the world (its left is set as Bóbr walks); no z-index or transform, so its light still blends with everything under it */
+.ff { left: 0; --z: 0.5; --s: calc(0.45 + var(--z) * 1.1); --k: calc(0.45 + var(--z) * 0.55); --on: clamp(0, calc((var(--night, 0) - 0.3) * 1.6), 1); position: absolute; z-index: 7; pointer-events: none; transform: translate(-50%, -50%); opacity: 0; animation: ff-drift 12s ease-in-out infinite, ff-pulse 2.5s ease-in-out infinite; }   /* a firefly (three parts: the light on the meadow, a small halo, the insect): nearer = bigger and brighter; night fades them in */
+@keyframes ff-drift { 0%, 100% { translate: 0 0; } 30% { translate: var(--dx) calc(var(--dy) * -0.6); } 65% { translate: calc(var(--dx) * -0.7) var(--dy); } }
+@keyframes ff-pulse { 0%, 100% { opacity: calc(0.35 * var(--k) * var(--on) * var(--edge, 1)); } 50% { opacity: calc(var(--k) * var(--on) * var(--edge, 1)); } }
+.ff-lit { width: calc(60 * 100cqw / 1080 * 4 * var(--s)); aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle, rgba(190, 255, 90, 0.6) 0%, rgba(150, 230, 60, 0.24) 45%, rgba(140, 220, 50, 0) 70%); mix-blend-mode: soft-light; }   /* the light on the meadow: wide, it blends with what is under it (grass, Bóbr) */
+.ff-glow { width: calc(60 * 100cqw / 1080 * 1.2 * var(--s)); aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle, rgba(215, 255, 120, 0.5) 0%, rgba(170, 235, 70, 0.14) 45%, rgba(150, 220, 60, 0) 70%); mix-blend-mode: screen; }   /* a small halo */
+.ff-body { width: calc(64 * 100cqw / 1080 * 0.6 * var(--s)); }
+@media (prefers-reduced-motion: reduce) { .ff { animation: none; opacity: calc(0.7 * var(--on) * var(--edge, 1)); } }
+@media (prefers-reduced-motion: reduce) { .firefly, .ff-lit, .ff-glow, .ff-body { animation: none; } }
 .scene-sun { box-shadow: 0 0 calc(14 * var(--u)) calc(6 * var(--u)) rgba(255, 214, 90, 0.45); }
 .scene-moon { box-shadow: 0 0 calc(10 * var(--u)) calc(3 * var(--u)) rgba(200, 210, 255, 0.25); }
 .pen-game-sky .scene-sky { height: 100%; }

@@ -3,6 +3,7 @@ import { penView } from './penView';
 import mountainsUrl from '../assets/mountainrange.png';
 import treesUrl from '../assets/treeline.png';
 import { moonAt, moonPhase, nightness, sunAt, type Body } from '../domain/skybodies';
+import fireflyUrl from '../assets/firefly.png';
 import grass1 from '../assets/meadow_01_distant_seamless.png';
 import grass2 from '../assets/meadow_02_middle_seamless.png';
 import grass3 from '../assets/meadow_03_near_seamless.png';
@@ -84,8 +85,51 @@ function drawSun(c: HTMLCanvasElement) {
   }
 }
 
+/** Fireflies: at night they drift over the lower half of the pen, each lighting up what is near it (a soft additive glow that pulses). Laid out once; each moves by its own CSS animation. */
+/** the fireflies live in the pen's endless world, like the sticks and the sign: `wx` is where one hangs (in pen widths, wrapping every FLY_SPAN), and it slides past as Bóbr walks, nearer ones faster */
+const FLY_SPAN = 1.6;
+const FLIES: { z: number; wx: number; top: number; dx: number; dy: number; dur: number; delay: number; pulse: number; pdelay: number; /** a sign firefly: where it hangs, in pen widths from the sign */ sign?: number }[] = Array.from({ length: 14 }, (_, i) => { const z = rnd(i, 29); return { z, wx: rnd(i, 21) * FLY_SPAN, top: 38 + z * 34 + rnd(i, 30) * 4, dx: (rnd(i, 23) - 0.5) * 24 * (0.5 + z), dy: (rnd(i, 24) - 0.5) * 12 * (0.5 + z), dur: 9 + rnd(i, 25) * 9 + (1 - z) * 6, delay: -rnd(i, 26) * 18, pulse: 1.6 + rnd(i, 27) * 2.2, pdelay: -rnd(i, 28) * 4 }; }).concat(Array.from({ length: 5 }, (_, i) => { const z = 0.65 + rnd(i, 31) * 0.3; return { z, wx: 0, sign: (rnd(i, 32) - 0.5) * 0.24, top: 70 + rnd(i, 33) * 22, dx: (rnd(i, 34) - 0.5) * 14, dy: (rnd(i, 35) - 0.5) * 8, dur: 8 + rnd(i, 36) * 6, delay: -rnd(i, 37) * 14, pulse: 1.6 + rnd(i, 38) * 2.2, pdelay: -rnd(i, 39) * 4 }; })).sort((a, b) => a.z - b.z);   // (five of them hang about the Start Here sign and move with it) z: how near (0 far and small and dim, low in the picture; 1 near, big, bright and quick)
+
+/** The sun's glow: a small fragment shader (a hot core, a corona and slowly turning rays, orange when the sun is low). Returns a stop function; with no WebGL the CSS glow around the sun is all there is. */
+function startSunGlow(canvas: HTMLCanvasElement, state: { on: boolean; up: number }): () => void {
+  const gl = canvas.getContext('webgl', { premultipliedAlpha: true, alpha: true, antialias: false });
+  if (!gl) return () => {};
+  const sh = (type: number, src: string) => { const o = gl.createShader(type)!; gl.shaderSource(o, src); gl.compileShader(o); return o; };
+  const prog = gl.createProgram()!;
+  gl.attachShader(prog, sh(gl.VERTEX_SHADER, 'attribute vec2 p; varying vec2 v; void main(){ v = p; gl_Position = vec4(p, 0., 1.); }'));
+  gl.attachShader(prog, sh(gl.FRAGMENT_SHADER, `precision mediump float; varying vec2 v; uniform float uT; uniform float uWarm;
+    void main(){
+      float r = length(v), a = atan(v.y, v.x);
+      float core = exp(-r * 2.8) * 0.8 + exp(-r * 9.) * 0.6;
+      float rays = pow(clamp(sin(a * 9. + uT * 0.25) * 0.5 + 0.5 + sin(a * 15. - uT * 0.17) * 0.3, 0., 1.), 2.) * exp(-r * 3.2) * 0.4;
+      float flick = 0.92 + 0.08 * sin(uT * 1.9) + 0.04 * sin(uT * 3.7 + a * 3.);
+      float i = (core * 0.9 + rays) * flick * smoothstep(1., 0.55, r);
+      vec3 col = mix(vec3(1., 0.88, 0.45), vec3(1., 0.42, 0.12), uWarm);
+      gl_FragColor = vec4(col * i, i);
+    }`));
+  gl.linkProgram(prog); gl.useProgram(prog);
+  const buf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
+  const loc = gl.getAttribLocation(prog, 'p'); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+  const uT = gl.getUniformLocation(prog, 'uT'), uWarm = gl.getUniformLocation(prog, 'uWarm');
+  gl.viewport(0, 0, canvas.width, canvas.height);
+  let raf = 0, last = 0;
+  const t0 = performance.now();
+  const frame = (now: number) => {
+    raf = requestAnimationFrame(frame);
+    if (!state.on || now - last < 33) return;   // (only while the sun is up, about 30 frames a second)
+    last = now;
+    const k = Math.max(0, Math.min(1, (state.up - 0.05) / 0.45));
+    gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
+    gl.uniform1f(uT, (now - t0) / 1000); gl.uniform1f(uWarm, 1 - k * k * (3 - 2 * k));
+    gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+  };
+  raf = requestAnimationFrame(frame);
+  return () => cancelAnimationFrame(raf);
+}
+
 export function PenScene() {
-  const sun = useRef<HTMLCanvasElement>(null), moon = useRef<HTMLCanvasElement>(null);
+  const glow = useRef<HTMLCanvasElement>(null), sunState = useRef({ on: false, up: 1 }), sun = useRef<HTMLCanvasElement>(null), moon = useRef<HTMLCanvasElement>(null);
   useEffect(() => {   // the real sun and moon: placed by the local clock, re-placed every 15 s (they move too slowly to see)
     if (sun.current) drawSun(sun.current);
     let lastPhase = -1;
@@ -97,7 +141,8 @@ export function PenScene() {
     };
     const update = () => {
       const now = clock(), ph = moonPhase(now), sb = sunAt(now);
-      place(sun.current, sb); place(moon.current, moonAt(now));
+      place(sun.current, sb); place(glow.current, sb); place(moon.current, moonAt(now));
+      sunState.current.on = sb.up > -0.02; sunState.current.up = sb.up;
       if (moon.current && Math.abs(ph - lastPhase) > 0.002) { lastPhase = ph; drawMoon(moon.current, ph); }
       const host = sun.current?.closest('.scene')?.parentElement, n = nightness(sb);   // night darkens the scenery (all its layers, the nearest grass too) and Bóbr, not the icons and speech bubbles over the pen
       if (host) { host.style.setProperty('--night', n.toFixed(3)); if (n > 0.005) host.dataset.night = ''; else delete host.dataset.night; }
@@ -106,13 +151,16 @@ export function PenScene() {
     const fast = Number(new URLSearchParams(location.search).get('sky')) || 0, t0 = Date.now();
     const clock = () => (fast > 0 ? new Date(t0 + ((Date.now() - t0) / (fast * 1000)) * 86400000) : new Date());
     update();
+    const stopGlow = glow.current ? startSunGlow(glow.current, sunState.current) : () => {};
     const id = setInterval(update, fast > 0 ? 100 : 15000);
-    return () => clearInterval(id);
+    return () => { clearInterval(id); stopGlow(); };
   }, []);
   const root = useRef<HTMLDivElement>(null), over = useRef<HTMLDivElement>(null), top = useRef<HTMLDivElement>(null);
   useEffect(() => {
     let raf = 0, sceneH = 0, bases: number[] = [];   // bases: where each layer's lower edge is, as a fraction of the scene's height (measured when its size changes)
     const layers = () => [...Array.from(root.current?.querySelectorAll<HTMLElement>('.scene-layer') ?? []), ...Array.from(over.current?.querySelectorAll<HTMLElement>('.scene-layer') ?? []), ...Array.from(top.current?.querySelectorAll<HTMLElement>('.scene-layer') ?? [])];   // (a grass strip lives in one scene or the other, see below)
+    const flyRigs = Array.from(root.current?.parentElement?.querySelectorAll<HTMLElement>(':scope > .ff-rig') ?? []);
+    let flyPos = NaN, flySignX = NaN;
     const t0 = performance.now();
     const frame = (now: number) => {
       const secs = (now - t0) / 1000;
@@ -122,6 +170,13 @@ export function PenScene() {
         const period = t.scrollWidth / (L.plain ? 6 : 3), off = (L.off ?? 0) * period;   // one picture-and-mirror pair (a plain strip: one picture)
         if (period > 0) t.style.transform = `translateX(${-(((penView.pos * penView.width * L.far + secs * L.wind + off) % period) + period) % period}px)`;
       });
+      if (flyRigs.length && (penView.pos !== flyPos || penView.signX !== flySignX)) {   // (a firefly's place in the world)
+        flyPos = penView.pos; flySignX = penView.signX;
+        for (const r of flyRigs) { const u = r.dataset.sign !== undefined ? +r.dataset.sign + penView.signX / (penView.width || 300) : ((((+r.dataset.wx! - penView.pos * (0.6 + 0.6 * +r.dataset.z!)) % FLY_SPAN) + FLY_SPAN * 1.5) % FLY_SPAN) - FLY_SPAN / 2; r.style.left = `${(0.5 + u) * 100}%`;
+          // they must not show outside the pen (its edge does not clip them: their light blends with what is under it): they fade out as they come within reach of the edge, by the size of their light and how far they drift
+          const z = +r.dataset.z!, m = 0.078 * (0.45 + 1.1 * z) + 0.12 * (0.5 + z), edge = Math.max(0, Math.min(1, (0.5 - Math.abs(u) - 0.5 * m) / (0.5 * m)));
+          r.style.setProperty('--edge', edge.toFixed(2)); }
+      }
       // behind the bushes: a grass strip whose base is lower than Bóbr's feet is nearer than he is, so it is drawn over him (in the second scene, above the pen); the others stay behind
       const host = root.current, ov = over.current, tp = top.current;
       if (host && ov && tp) {
@@ -147,6 +202,7 @@ export function PenScene() {
         {i === 0 && (   // (the sun and the moon are behind the clouds and the mountains)
           <div className="scene-sky">
             <canvas ref={moon} className="scene-body scene-moon" width={16} height={16} />
+            <canvas ref={glow} className="scene-body scene-sunglow" width={128} height={128} />
             <canvas ref={sun} className="scene-body scene-sun" width={16} height={16} />
           </div>
         )}
@@ -163,6 +219,11 @@ export function PenScene() {
     </div>
     <div className="scene scene-over" ref={over} aria-hidden />   {/* (above the pen: the grass strips that are in front of Bóbr) */}
     <div className="scene scene-mid" aria-hidden />   {/* (the Start Here sign stands here: over those strips, under the nearest one) */}
-    <div className="scene scene-top" ref={top} aria-hidden />   {/* (the nearest grass strip) */}
+    <div className="scene scene-top" ref={top} aria-hidden />
+    {/* night: fireflies, direct children of the pen, not inside a scene: their light blends with everything under it, the meadow and Bóbr too */}
+    {FLIES.map((f, i) => {
+      const st = { ['--z' as string]: f.z.toFixed(2), ['--dx' as string]: `${f.dx}cqw`, ['--dy' as string]: `${f.dy}cqw`, top: `${f.top}%`, animationDuration: `${f.dur}s, ${f.pulse}s`, animationDelay: `${f.delay}s, ${f.pdelay}s` } as React.CSSProperties;
+      return <div key={`f${i}`} className="ff-rig" data-wx={f.wx} data-z={f.z.toFixed(2)} data-sign={f.sign} style={{ left: `${(f.wx / FLY_SPAN) * 100}%`, ['--edge' as string]: 0 }}><i className="ff ff-lit" style={st} /><i className="ff ff-glow" style={st} /><img className="ff ff-body pixel" src={fireflyUrl} alt="" draggable={false} style={st} /></div>;
+    })}
   </>);
 }
