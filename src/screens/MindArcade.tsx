@@ -48,13 +48,13 @@ const wantsNumber = (a: Answer) => a.kind === 'number' || (a.kind === 'set' && a
 const typedKind = (a: Answer) => a.kind === 'set' || a.kind === 'number' || a.kind === 'word';
 const NAME: Record<ModeId, [Key, Key]> = { classic: ['qzModeClassic', 'qzModeClassicD'], last: ['qzModeLast', 'qzModeLastD'], quick: ['qzModeQuick', 'qzModeQuickD'], dont: ['qzModeDont', 'qzModeDontD'], daily: ['qzDaily', 'qzDailyD'], review: ['qzReview', 'qzReviewD'] };
 
-/** One game in the menu: a one-line button (name, best score on the right), its description under it when the title's "i" is on, and extra lines only where a game has live numbers (the Daily's streak and points). */
+/** One game in the menu: a one-line button (the name; a best score, streak or points on a line of their own under it), its description under it when the title's "i" is on, and extra lines only where a game has live numbers (the Daily's streak and points). */
 function ModeRow({ title, best, lines, desc, showDesc, onClick, disabled }: { title: string; best?: string; lines?: string[]; desc: string; showDesc: boolean; onClick: () => void; disabled?: boolean }) {
   return (
     <div className="qz-mrow">
       <PixelButton scale={1} className="qz-mode" disabled={disabled} onClick={onClick}>
-        <Fit className="qz-mode-line"><span>{title}</span>{best && <small>{best}</small>}</Fit>
-        {lines?.map((l, i) => <Fit as="small" key={i}>{l}</Fit>)}
+        <Fit className="qz-mode-line"><span>{title}</span></Fit>
+        {[...(lines ?? []), ...(best ? [best] : [])].map((l, i) => <Fit as="small" key={i}>{l}</Fit>)}
       </PixelButton>
       {showDesc && <Fit as="p" className="small qz-desc">{desc}</Fit>}
     </div>
