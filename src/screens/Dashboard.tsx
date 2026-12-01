@@ -90,7 +90,7 @@ export function Dashboard() {
     const last = worlds.reduce<(typeof worlds)[number] | null>((b, w) => (!b || w.playedAt > b.playedAt ? w : b), null);
     enterWorldFromHome(true);
     const to = last ? `/games/paperplane/play/${last.id}` : '/games/paperplane';
-    if (last) void startWorldIntro({ from: btn.closest('.pen-card'), go: () => navigate(to), preload: () => import('./WorldMap').then(m => m.preloadWorld()), label: t('worldLoadingGround'), hint: t('worldLoadingHint') }).then(ok => { if (!ok) navigate(to); }); else navigate(to);
+    if (last) void startWorldIntro({ from: btn.closest('.pen-card'), go: () => navigate(to), preload: () => import('./WorldMap').then(m => m.preloadWorld()), label: t('worldLoadingGround'), status: t('worldLoadCode') }).then(ok => { if (!ok) navigate(to); }); else navigate(to);
   };
   const flyLake = () => {   // press and hold on the plane: the Lake District (the one played last, else a new one)
     const lakes = worlds.filter(w => w.kind === 'lakedistrict');

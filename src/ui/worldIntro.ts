@@ -28,6 +28,8 @@ export interface IntroOpts {
   preload?: () => void;
   label: string;
   hint?: string;
+  /** What is being loaded right now (shown under the bar; the world updates it with `setWorldIntroStatus`). */
+  status?: string;
 }
 
 const VERT = `#version 300 es
@@ -130,6 +132,7 @@ interface Live {
   pct: HTMLElement;
   target: number;
   endAsked: boolean;
+  hint: HTMLElement;
   stop: (instant?: boolean) => void;
 }
 let live: Live | null = null;
@@ -139,6 +142,9 @@ export const worldIntroActive = () => !!live;
 
 /** The world reports how much of its ground is there (0..1). */
 export function setWorldIntroProgress(p: number) { if (live) live.target = Math.max(live.target, Math.min(1, p)); }
+
+/** What is being loaded right now, in words. */
+export function setWorldIntroStatus(text: string) { if (live && live.hint.textContent !== text) live.hint.textContent = text; }
 
 /** The ground is all there: play the way out. `instant`: take it down at once (the screen is being left). */
 export function endWorldIntro(instant = false) {
@@ -216,14 +222,14 @@ export async function startWorldIntro(o: IntroOpts): Promise<boolean> {
     const bar = document.createElement('i'); barWrap.appendChild(bar);
     const pct = document.createElement('div'); pct.className = 'wi-pct'; pct.textContent = '0%';
     box.append(title, barWrap, pct);
-    if (o.hint) { const h = document.createElement('div'); h.className = 'wi-hint'; h.textContent = o.hint; box.appendChild(h); }
+    const hint = document.createElement('div'); hint.className = 'wi-hint'; hint.textContent = o.status ?? o.hint ?? ''; box.appendChild(hint);
     root.append(cv, box);
     if (grow) root.style.clipPath = `inset(${r.top}px ${vw - r.left - r.width}px ${vh - r.top - r.height}px ${r.left}px)`;
     document.body.appendChild(root);
 
     let raf = 0, dead = false;
     const t0 = performance.now();
-    let last = t0, shown = 0, openedAt = grow ? 0 : t0, outAt = 0, wentOn = !grow, boxShown = !grow;
+    let last = t0, shown = 0, openedAt = grow ? 0 : t0, outAt = 0, wentOn = !grow, boxShown = false;
     const stop = (instant = false) => {
       if (dead) return;
       dead = true; cancelAnimationFrame(raf); clearTimeout(failsafe);
@@ -231,7 +237,7 @@ export async function startWorldIntro(o: IntroOpts): Promise<boolean> {
       const done = () => { root.remove(); gl.getExtension('WEBGL_lose_context')?.loseContext(); };
       if (instant) done(); else { root.style.transition = 'opacity .2s'; root.style.opacity = '0'; setTimeout(done, 250); }
     };
-    const L: Live = { root, bar, pct, target: 0, endAsked: false, stop };
+    const L: Live = { root, bar, pct, hint, target: 0, endAsked: false, stop };
     live = L;
     const failsafe = window.setTimeout(() => stop(), FAILSAFE_MS);
 
