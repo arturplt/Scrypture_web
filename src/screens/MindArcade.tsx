@@ -223,14 +223,14 @@ export function MindArcade() {
   if (view === 'learn') return <Learn onExit={() => setView(null)} onQuiz={beginUnit} />;
   return (
     <div className={`screen qz ${fb ? 'qz-has-bar' : ''}`}>
-      <div className="row between qz-top">
+      {s && <div className="row between qz-top">   {/* (the menu has no Back at the top: it is at the end of the list) */}
         <PixelButton scale={1} variant="red" onClick={back}>{t('back')}</PixelButton>
-        {s && !s.over && <span className="qz-hud" aria-live="off">{t('qzScore', { n: s.score })} · {t('qzStreak', { n: s.streak })}</span>}
-      </div>
+        {!s.over && <span className="qz-hud" aria-live="off">{t('qzScore', { n: s.score })} · {t('qzStreak', { n: s.streak })}</span>}
+      </div>}
 
       {!s && (
         <PixelFrame theme={STONE} scale={1} className="qz-card">
-          <div className="qz-titlerow"><h1 className="title">{t('quiz')}</h1><button type="button" className="qz-info" aria-label={t('qzInfo')} aria-pressed={info} onClick={toggleInfo}>i</button></div>
+          <div className="qz-titlerow"><h1 className="title">{t('quiz')}</h1><PixelButton scale={1} size="compact" variant={info ? 'red' : 'green'} className="qz-info" aria-label={t('qzInfo')} aria-pressed={info} onClick={toggleInfo}>i</PixelButton></div>
           <Fit as="p" className="small">{t('qzIntro')}</Fit>
           <PixelFrame as="section" theme="gold_thin" scale={1} className="qz-sec qz-sec-topic" aria-labelledby="qz-sec-topic">
             <h2 id="qz-sec-topic" className="qz-sec-h">{t('qzSecTopics')}</h2>
