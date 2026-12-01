@@ -90,12 +90,13 @@ describe('curriculum', () => {
     for (const [label, list] of Object.entries(LISTS)) for (const e of list) expect(UNITS.some(u => u.id === e.unit), `${label}: ${e.name} has no unit "${e.unit}"`).toBe(true);
   });
   it('agrees with the numbers the save and achievements use', () => { expect(UNITS.length).toBe(COURSE_UNITS); expect(PASS_PCT).toBe(COURSE_PASS_PCT); });
-  it('lets you work one unit ahead, and opens its quiz when the lessons are read', () => {
-    const [u0, u1] = UNITS;
-    expect(unitOpen({}, 0)).toBe(true); expect(unitOpen({}, 1)).toBe(true); expect(unitOpen({}, 2)).toBe(false);
-    expect(unitOpen({ [u0.id]: [3, PASS_PCT - 1] }, 2)).toBe(false);
-    expect(unitOpen({ [u0.id]: [3, PASS_PCT] }, 2)).toBe(true); expect(unitOpen({ [u0.id]: [3, PASS_PCT] }, 3)).toBe(false);
-    expect(unitOpen({ [u0.id]: [3, 100], [u1.id]: [3, 100] }, 3)).toBe(true); expect(unitPassed({ [u0.id]: [3, 100] }, u0.id)).toBe(true);
+  it('lets you take any unit, and opens its quiz when the lessons are read', () => {
+    const [u0] = UNITS;
+    // any unit can be taken at any time; a unit taught in parts starts from part 1 and opens each part when the one before it is passed
+    const part2 = UNITS.findIndex(u => u.part === 2), first = UNITS.findIndex(u => !u.part), prev = UNITS[part2 - 1];
+    expect(UNITS.slice(0, 5).every((u, i) => u.part || unitOpen({}, i))).toBe(true); expect(unitOpen({}, first)).toBe(true);
+    expect(part2).toBeGreaterThan(0); expect(unitOpen({}, part2)).toBe(false); expect(unitOpen({ [prev.id]: [3, PASS_PCT - 1] }, part2)).toBe(false);
+    expect(unitOpen({ [prev.id]: [3, PASS_PCT] }, part2)).toBe(true); expect(unitPassed({ [prev.id]: [3, 100] }, prev.id)).toBe(true);
     expect(quizOpen({}, u0)).toBe(false); expect(quizOpen({ [u0.id]: [u0.lessons.length, 0] }, u0)).toBe(true); expect(lessonsDone({}, 'x')).toBe(0);
   });
 });

@@ -28,6 +28,7 @@ import { FALLACIES_TOPIC, GENERAL, SCIENCE, THINKING_TOPIC } from '../quiz/gener
 import { PASS_PCT, unitById } from '../quiz/lore/curriculum';
 import { dailyWeights } from '../quiz/daily';
 import { hintFor } from '../quiz/hints';
+import { Notepad } from './Notepad';
 import { clearRun, loadRun, restore, saveRun, snapshot } from '../quiz/resume';
 import { MATH } from '../quiz/math';
 import type { Answer, Template } from '../quiz/types';
@@ -71,6 +72,7 @@ export function MindArcade() {
   const [s, setS] = useState<Session | null>(null);
   const [fb, setFb] = useState<{ v: Verdict; text: string; mine: string; raw: string } | null>(null);   // the verdict on the current question, until Next
   const [typed, setTyped] = useState('');
+  const [padId, setPadId] = useState<string | null>(null);   // the question whose scratch pad is open
   const [hintId, setHintId] = useState<string | null>(null);   // the question whose [i] hint is open (free: it is not part of the score)
   const [topic, setTopicState] = useState<Topic>(readTopic);
   const [view, setView] = useState<null | 'climb' | 'nameall' | 'chain' | 'mystery' | 'where' | 'challenges' | 'learn' | 'learnMath'>(null);
@@ -292,10 +294,12 @@ export function MindArcade() {
         <PixelFrame theme={STONE} scale={1} className="qz-card">
           {timeLeft !== null && mode?.timeMs && <div className="qz-clock" role="timer" aria-label={t('qzTimeLeft', { n: Math.ceil(timeLeft / 1000) })}><i style={{ width: `${(timeLeft / mode.timeMs) * 100}%` }} /></div>}
           <div className="qz-hud"><span>{mode?.rounds ? t('qzQuestionOf', { n: s.index, total: mode.rounds }) : t('qzQuestion', { n: s.index })}</span>{timeLeft !== null && <span>{t('qzTimeLeft', { n: Math.ceil(timeLeft / 1000) })}</span>}
+            {!fb && q.domain === 'math' && <PixelButton scale={1} size="compact" variant={padId === q.id ? 'red' : 'green'} aria-label={t('qzPad')} aria-pressed={padId === q.id} onClick={() => setPadId(padId === q.id ? null : q.id)}>{t('qzPad')}</PixelButton>}
             {!fb && hintFor(q) && <PixelButton scale={1} size="compact" variant={hintId === q.id ? 'red' : 'green'} className="qz-info" aria-label={t('qzHint')} aria-pressed={hintId === q.id} onClick={() => setHintId(hintId === q.id ? null : q.id)}>i</PixelButton>}
           </div>
           <p className="qz-prompt" role="heading" aria-level={2}>{q.prompt}</p>
           {!fb && hintId === q.id && <p className="qz-hint" role="note">{hintFor(q)}</p>}
+          {!fb && padId === q.id && <Notepad key={q.id} />}
           {q.stimulus?.kind === 'flag' && <Flag id={q.stimulus.id} label={t('qzFlag')} />}
           {q.stimulus?.kind === 'shape' && mapData() && <ShapeView id={q.stimulus.id} map={mapData()!} label={t('qzShape')} />}
           {mode?.dont && !fb && <p className="qz-bobr">{t('qzBobrHidden')}</p>}

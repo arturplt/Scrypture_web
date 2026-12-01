@@ -11,12 +11,14 @@ import type { Template } from '../types';
 import { MATH_UNITS } from './mathcourse';
 
 /** One thing to learn, as the lesson reader and the glossary show it. */
-export interface Card { name: string; def: string; ex?: string; tip?: string; alt?: string[]; unit: string; topic: TopicId }
+/** A sum worked in columns, step by step in the lesson (+ and - only): `step` is how many columns are already done when the card opens. */
+export interface ColSum { a: string; b: string; op: '+' | '-'; step?: number }
+export interface Card { name: string; def: string; ex?: string; col?: ColSum; tip?: string; alt?: string[]; unit: string; topic: TopicId }
 export type TopicId = 'fallacies' | 'bias' | 'dist' | 'diss' | 'para' | 'math' | 'pers' | 'myth' | 'arith';
 /** The topics of the Thinking course that come from entry lists. */
 type ListTopic = Exclude<TopicId, 'myth' | 'arith'>;
 
-export interface Unit { id: string; /** which course it belongs to (the Thinking course when left out) */ course?: 'math'; topic: TopicId; title: string; intro: string; cards: Card[]; lessons: Card[][]; templates: Template[] }
+export interface Unit { id: string; /** which course it belongs to (the Thinking course when left out) */ course?: 'math'; /** the part number (2, 3 ...) of a unit that is taught in parts; parts are taken in order */ part?: number; topic: TopicId; title: string; intro: string; cards: Card[]; lessons: Card[][]; templates: Template[] }
 
 const TOPIC: Record<ListTopic, { prefix: string; domain: 'fallacies' | 'thinking'; noun: string; entries: Entry[]; label: string }> = {
   fallacies: { prefix: 'fal', domain: 'fallacies', noun: 'fallacy', entries: FALLACIES, label: 'Fallacies' },
@@ -84,7 +86,7 @@ function build(p: typeof PLAN[number]): Unit[] {
     const templates = p.topic === 'myth' ? mythTemplates(mine.map(x => x.myth!)) : (() => { const t = TOPIC[p.topic as ListTopic]; return entryTemplates({ prefix: t.prefix, domain: t.domain, noun: t.noun, entries: mine.map(x => x.entry!) }); })();
     const lessons: Card[][] = [], n = Math.max(1, Math.ceil(cards.length / LESSON_SIZE));
     for (let i = 0; i < n; i++) lessons.push(cards.slice(Math.floor((i * cards.length) / n), Math.floor(((i + 1) * cards.length) / n)));
-    return { ...p, id, title: parts > 1 ? `${p.title} (${k + 1}/${parts})` : p.title, cards, lessons, templates };
+    return { ...p, id, part: k > 0 ? k + 1 : undefined, title: parts > 1 ? `${p.title} (${k + 1}/${parts})` : p.title, cards, lessons, templates };
   });
 }
 
@@ -104,7 +106,7 @@ export const PASS_PCT = 70;
 export type Course = Record<string, [number, number]>;
 export const lessonsDone = (c: Course, id: string) => c[id]?.[0] ?? 0;
 export const unitPassed = (c: Course, id: string) => (c[id]?.[1] ?? 0) >= PASS_PCT;
-/** A unit is open when it is one of the first two, or the unit two places before it has been passed: you can always work one unit ahead. */
-export const unitOpen = (c: Course, i: number, list: Unit[] = UNITS) => i <= 1 || unitPassed(c, list[i - 2].id);
+/** Any unit can be taken at any time. The one exception: a unit taught in parts ("(2/3)") starts from part 1, and each part opens when the part before it has been passed. */
+export const unitOpen = (c: Course, i: number, list: Unit[] = UNITS) => !list[i]?.part || unitPassed(c, list[i - 1].id);
 /** Its quiz opens once all the lessons are read. */
 export const quizOpen = (c: Course, u: Unit) => lessonsDone(c, u.id) >= u.lessons.length;

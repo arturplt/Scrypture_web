@@ -53,11 +53,8 @@ describe('math course', () => {
       }
     }
   });
-  it('opens one unit ahead within its own course', () => {
-    expect(unitOpen({}, 0, MATH_UNITS)).toBe(true);
-    expect(unitOpen({}, 1, MATH_UNITS)).toBe(true);
-    expect(unitOpen({}, 2, MATH_UNITS)).toBe(false);
-    expect(unitOpen({ [MATH_UNITS[0].id]: [1, PASS_PCT] }, 2, MATH_UNITS)).toBe(true);
+  it('has every unit open from the start', () => {
+    MATH_UNITS.forEach((_, i) => expect(unitOpen({}, i, MATH_UNITS)).toBe(true));
     expect(unitPassed({ [MATH_UNITS[0].id]: [1, PASS_PCT] }, MATH_UNITS[0].id)).toBe(true);
   });
   it('is counted apart from the thinking course', () => {

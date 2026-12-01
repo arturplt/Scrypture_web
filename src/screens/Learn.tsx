@@ -4,6 +4,7 @@ import { useI18n } from '../i18n/useT';
 import { canon } from '../quiz/check';
 import { GLOSSARY, MATH_UNITS, PASS_PCT, TOPIC_LABEL, UNITS, lessonsDone, quizOpen, unitById, unitOpen, unitPassed, type Card, type TopicId } from '../quiz/lore/curriculum';
 import { PixelButton } from '../ui/PixelButton';
+import { ColumnSum } from './Notepad';
 import { PixelFrame } from '../ui/PixelFrame';
 
 const STONE = 'grey_stone_chiseld';
@@ -19,6 +20,7 @@ export function Learn({ onExit, onQuiz, math = false }: { onExit: () => void; /*
   const [unitId, setUnitId] = useState<string | null>(null);
   const [lesson, setLesson] = useState<{ n: number; i: number } | null>(null);
   const unit = unitId ? unitById(unitId) : undefined;
+  const preview = !!unit && !unitOpen(course, units.findIndex(u => u.id === unit.id), units);   // a locked unit can be read and tried, but nothing is saved
 
   const back = () => { if (lesson) setLesson(null); else if (unit) setUnitId(null); else onExit(); };
   const top = (
@@ -42,7 +44,7 @@ export function Learn({ onExit, onQuiz, math = false }: { onExit: () => void; /*
           <div className="row">
             <PixelButton scale={1} variant="red" disabled={lesson.i === 0} onClick={() => setLesson({ n: lesson.n, i: lesson.i - 1 })}>{t('lrnPrev')}</PixelButton>
             {last
-              ? <PixelButton scale={1} onClick={() => { actions.readLesson(unit.id, lesson.n, unit.lessons.length); setLesson(null); }}>{t('lrnFinish')}</PixelButton>
+              ? <PixelButton scale={1} onClick={() => { if (!preview) actions.readLesson(unit.id, lesson.n, unit.lessons.length); setLesson(null); }}>{t('lrnFinish')}</PixelButton>
               : <PixelButton scale={1} onClick={() => setLesson({ n: lesson.n, i: lesson.i + 1 })}>{t('lrnNext')}</PixelButton>}
           </div>
         </PixelFrame>
@@ -52,14 +54,14 @@ export function Learn({ onExit, onQuiz, math = false }: { onExit: () => void; /*
 
   // a unit: its intro, its lessons and its quiz
   if (unit) {
-    const done = lessonsDone(course, unit.id), best = course[unit.id]?.[1] ?? 0, ready = quizOpen(course, unit);
+    const done = preview ? unit.lessons.length : lessonsDone(course, unit.id), best = course[unit.id]?.[1] ?? 0, ready = preview || quizOpen(course, unit);
     return (
       <div className="screen qz">
         {top}
         <PixelFrame theme={STONE} scale={1} className="qz-card">
           <h1 className="title">{unit.title}</h1>
           <p className="small">{unit.intro}</p>
-          <p className="small qz-bobr">{t('lrnProgress', { n: done, total: unit.lessons.length })}{best > 0 ? ` · ${t('lrnBest', { n: best })}` : ''}</p>
+          {preview ? <p className="small qz-bobr">{t('lrnPreview')}</p> : <p className="small qz-bobr">{t('lrnProgress', { n: done, total: unit.lessons.length })}{best > 0 ? ` · ${t('lrnBest', { n: best })}` : ''}</p>}
         </PixelFrame>
         <div className="qz-modes">
           {unit.lessons.map((l, n) => {
@@ -71,7 +73,7 @@ export function Learn({ onExit, onQuiz, math = false }: { onExit: () => void; /*
               </PixelButton>
             );
           })}
-          <PixelButton scale={1} variant={unitPassed(course, unit.id) ? 'green' : undefined} className="qz-mode" aria-disabled={!ready} onClick={() => ready && onQuiz(unit.id, true)}>
+          <PixelButton scale={1} variant={unitPassed(course, unit.id) ? 'green' : undefined} className="qz-mode" aria-disabled={!ready} onClick={() => ready && onQuiz(unit.id, !preview)}>
             <span>{t('lrnQuiz')}</span><small>{ready ? t('lrnQuizHint', { pass: PASS_PCT }) : t('lrnQuizLocked')}</small>
           </PixelButton>
         </div>
@@ -92,9 +94,9 @@ export function Learn({ onExit, onQuiz, math = false }: { onExit: () => void; /*
             {units.map((u, i) => {
               const open = unitOpen(course, i, units), done = lessonsDone(course, u.id), best = course[u.id]?.[1] ?? 0;
               return (
-                <PixelButton key={u.id} scale={1} variant={unitPassed(course, u.id) ? 'green' : undefined} className="qz-mode" aria-disabled={!open} onClick={() => open && setUnitId(u.id)}>
+                <PixelButton key={u.id} scale={1} variant={unitPassed(course, u.id) ? 'green' : undefined} className="qz-mode" onClick={() => setUnitId(u.id)}>
                   <span>{unitPassed(course, u.id) ? '✓ ' : open ? '' : '# '}{i + 1}. {u.title}</span>
-                  <small>{open ? `${t('lrnProgress', { n: done, total: u.lessons.length })}${best > 0 ? ` · ${t('lrnBest', { n: best })}` : ''}` : t('lrnLocked', { n: i - 1 })}</small>
+                  <small>{open ? `${t('lrnProgress', { n: done, total: u.lessons.length })}${best > 0 ? ` · ${t('lrnBest', { n: best })}` : ''}` : `${t('lrnLocked', { n: i })}. ${t('lrnPreviewShort')}`}</small>
                 </PixelButton>
               );
             })}
@@ -113,6 +115,7 @@ function CardView({ c }: { c: Card }) {
       <p className="qz-prompt" role="heading" aria-level={2}>{c.name}</p>
       <p className="small">{TOPIC_LABEL[c.topic]}{c.alt && c.alt.length > 0 ? ` · ${t('lrnAlso', { a: c.alt.slice(0, 3).join(', ') })}` : ''}</p>
       <p className="qz-fb">{c.def}</p>
+      {c.col && <ColumnSum sum={c.col} />}
       {c.ex && <p className="qz-why">{t('lrnExample', { a: c.ex })}</p>}
       {c.tip && <p className="qz-why qz-bobr">{c.topic === 'myth' ? c.tip : t('lrnSpot', { a: c.tip })}</p>}
     </div>

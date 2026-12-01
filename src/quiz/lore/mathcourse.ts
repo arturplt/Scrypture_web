@@ -1,25 +1,25 @@
 import { MATH, MATH_MULTI } from '../math';
 import type { Template } from '../types';
-import type { Card, Unit } from './curriculum';
+import type { Card, ColSum, Unit } from './curriculum';
 
 /** The Math course: how to do sums by hand, in teaching order. Plain Basic Latin only (the pixel font has no more): "x" for times. Unit ids start with `ma-` (the Thinking course's achievements do not count them). */
-type Raw = [name: string, def: string, ex: string, tip: string];
+type Raw = [name: string, def: string, ex: string, tip: string, col?: ColSum];
 const PLAN: { id: string; title: string; intro: string; ids: string[]; cards: Raw[] }[] = [
   { id: 'ma-add', title: 'Adding in columns', ids: ['math.add', 'math.addcarry'],
     intro: 'Column addition is the way to add big numbers without a calculator: line the digits up, add one column at a time from the right, and pass any extra ten to the next column.',
     cards: [
-      ['Line up the digits', 'Write the numbers one under the other so that ones sit under ones, tens under tens.', '47 + 85: write 47 over 85, so 7 is above 5 and 4 is above 8.', 'Start at the right, not the left.'],
+      ['Line up the digits', 'Write the numbers one under the other so that ones sit under ones, tens under tens.', '47 + 85: write 47 over 85, so 7 is above 5 and 4 is above 8.', 'Start at the right, not the left.', { a: '47', b: '85', op: '+' }],
       ['Add the ones', 'Add the right-hand column first. Write down the last digit of the sum.', '7 + 5 = 12. Write 2 under the ones column.', 'A sum of 10 or more has two digits. Only the last one goes down.'],
-      ['Carry the ten', 'The first digit of a two-digit column sum is carried to the next column.', '7 + 5 = 12: write 2, carry 1 above the tens column.', 'Write the small 1 where you will see it.'],
+      ['Carry the ten', 'The first digit of a two-digit column sum is carried to the next column.', '7 + 5 = 12: write 2, carry 1 above the tens column.', 'Write the small 1 where you will see it.', { a: '47', b: '85', op: '+', step: 1 }],
       ['Add the tens', 'Add the next column, and the carried digit with it.', '4 + 8 + 1 (carried) = 13. Write 13 in front of the 2: 132.', 'The carry is part of the sum. Do not leave it out.'],
-      ['Three columns and more', 'Repeat the same step for each column: add, write the last digit, carry the rest.', '368 + 475: 8+5=13 (3, carry 1); 6+7+1=14 (4, carry 1); 3+4+1=8. Answer 843.', 'The last carry becomes the first digit of the answer.'],
+      ['Three columns and more', 'Repeat the same step for each column: add, write the last digit, carry the rest.', '368 + 475: 8+5=13 (3, carry 1); 6+7+1=14 (4, carry 1); 3+4+1=8. Answer 843.', 'The last carry becomes the first digit of the answer.', { a: '368', b: '475', op: '+' }],
       ['Check by estimating', 'Round both numbers and add them. The answer should be near that.', '368 + 475 is near 400 + 500 = 900. So 843 is sensible.', 'If it is far from the estimate, look for a missed carry.'],
     ] },
   { id: 'ma-sub', title: 'Subtracting', ids: ['math.sub'],
     intro: 'Subtraction undoes addition. You can take away column by column, borrowing when a digit is too small, or you can count up from the small number to the big one.',
     cards: [
-      ['Column by column', 'Line up the digits and subtract each column from the right.', '86 - 52: 6-2=4, then 8-5=3. Answer 34.', 'The top number is always the one you take from.'],
-      ['Borrowing', 'If the top digit is too small, borrow 10 from the next column to the left.', '73 - 48: 3 is less than 8, so make it 13 and cut the 7 to 6. 13-8=5, 6-4=2. Answer 25.', 'The column you borrow from becomes one smaller.'],
+      ['Column by column', 'Line up the digits and subtract each column from the right.', '86 - 52: 6-2=4, then 8-5=3. Answer 34.', 'The top number is always the one you take from.', { a: '86', b: '52', op: '-' }],
+      ['Borrowing', 'If the top digit is too small, borrow 10 from the next column to the left.', '73 - 48: 3 is less than 8, so make it 13 and cut the 7 to 6. 13-8=5, 6-4=2. Answer 25.', 'The column you borrow from becomes one smaller.', { a: '73', b: '48', op: '-', step: 1 }],
       ['Count up', 'Count from the small number up to the big one in easy jumps. Add the jumps.', '82 - 47: 47 to 50 is 3, 50 to 80 is 30, 80 to 82 is 2. 3+30+2 = 35.', 'This works well when the numbers are close.'],
       ['Check with addition', 'Add the answer to the small number. You should get the big number back.', '82 - 47 = 35, and 35 + 47 = 82. Right.', 'Subtraction and addition check each other.'],
     ] },
@@ -102,7 +102,7 @@ const LESSON_SIZE = 5;
 const tmpl = (id: string): Template => { const t = [...MATH, ...MATH_MULTI].find(x => x.id === id); if (!t) throw new Error(`no math template ${id}`); return t; };
 
 export const MATH_UNITS: Unit[] = PLAN.map(p => {
-  const cards: Card[] = p.cards.map(([name, def, ex, tip]) => ({ name, def, ex, tip, unit: p.id, topic: 'arith' as const }));
+  const cards: Card[] = p.cards.map(([name, def, ex, tip, col]) => ({ name, def, ex, tip, col, unit: p.id, topic: 'arith' as const }));
   const n = Math.max(1, Math.ceil(cards.length / LESSON_SIZE)), lessons: Card[][] = [];
   for (let i = 0; i < n; i++) lessons.push(cards.slice(Math.floor((i * cards.length) / n), Math.floor(((i + 1) * cards.length) / n)));
   return { id: p.id, topic: 'arith' as const, course: 'math' as const, title: p.title, intro: p.intro, cards, lessons, templates: p.ids.map(tmpl) };
