@@ -6,6 +6,7 @@ import { useI18n } from '../i18n/useT';
 import type { Key } from '../i18n';
 import { navigate } from '../router';
 import { PixelFrame } from '../ui/PixelFrame';
+import { ArcadeLoading, type ArcadeStage } from './ArcadeLoading';
 import { PixelButton } from '../ui/PixelButton';
 import { loadWords, wordTemplates } from '../quiz/words';
 import { ChainGame } from './ChainGame';
@@ -61,7 +62,7 @@ export function MindArcade() {
   useScrollTop(s?.index);   // a new question starts at the top
   const nextRow = useReveal<HTMLDivElement>(!!fb);   // after an answer, scroll so the Next button is on screen
   const [challenging, setChallenging] = useState(false), [challenged, setChallenged] = useState<string | null>(null);   // the games that are screens of their own
-  const [loading, setLoading] = useState(false), [loadErr, setLoadErr] = useState(false);
+  const [loading, setLoading] = useState(false), [loadErr, setLoadErr] = useState(false), [stage, setStage] = useState<ArcadeStage>('geo');
   const setTopic = (v: Topic) => { setTopicState(v); try { localStorage.setItem('quizTopic', v); } catch { /* private mode */ } };
   const [paid, setPaid] = useState<number | null>(null);
   const tpRef = useRef<string>('mix');   // the topic the running game was built from (kept with it, see resume)
@@ -77,11 +78,11 @@ export function MindArcade() {
     let templates: Template[] = tp === 'geo' || tp === 'words' ? [] : local[tp];
     if (tp === 'geo' || tp === 'words' || tp === 'mix') {
       if (tp !== 'words') {
-        const geo = await loadGeo(), g = geoTemplates(geo);
-        const map = await loadMap().catch(() => { if (strict) throw new Error('map'); return null; });   // (the map is part of geography, and optional otherwise)
+        setStage('geo'); const geo = await loadGeo(), g = geoTemplates(geo);
+        setStage('map'); const map = await loadMap().catch(() => { if (strict) throw new Error('map'); return null; });   // (the map is part of geography, and optional otherwise)
         templates = [...templates, ...g, ...(map ? mapTemplates(geo, map) : [])];
       }
-      if (tp !== 'geo') { const w = wordTemplates(await loadWords()); templates = [...templates, ...w]; }
+      if (tp !== 'geo') { setStage('words'); const w = wordTemplates(await loadWords()); templates = [...templates, ...w]; }
     }
     return templates;
   };
@@ -218,7 +219,7 @@ export function MindArcade() {
           <div className="qz-topics" role="group" aria-label={t('qzTopic')}>
             {TOPICS.map(([v, k]) => <button type="button" key={v} className={`seg ${v === topic ? 'on' : ''}`} aria-pressed={v === topic} onClick={() => setTopic(v)}>{t(k)}</button>)}
           </div>
-          {loading && <p className="small" role="status">{t('qzLoading')}</p>}
+          {loading && <ArcadeLoading stage={stage} />}
           {loadErr && <p className="small qz-fb no" role="alert">{t('qzLoadFail')}</p>}
           <div className="qz-modes">
             <PixelButton scale={1} className="qz-mode" disabled={loading} onClick={() => begin('daily')}>

@@ -14,6 +14,7 @@ import { Keyboard } from './ui/Keyboard';
 import { useI18n } from './i18n/useT';
 import { lazy, Suspense, useLayoutEffect, useRef, useState, type ComponentType } from 'react';
 import { LoadingScreen } from './ui/LoadingScreen';
+import { ArcadeLoading } from './screens/ArcadeLoading';
 import { useEffect } from 'react';
 import { useUi } from './ui/useUi';
 import { useChipVars } from './ui/chips';
@@ -120,7 +121,7 @@ function Screen({ route }: { route: string }) {
   if (route === '/apps/sanctuary') return <Sanctuary />;
   if (route === '/apps/exercise') return <Exercise />;
   if (route === '/apps/exercise/pushups') return <Pushups />;
-  if (route === '/apps/quiz') return <MindArcade />;
+  if (route === '/apps/quiz') return <Suspense fallback={<ArcadeLoading stage="lib" />}><MindArcade /></Suspense>;
   if (route === '/apps/mindmap') return <MindMaps />;
   if (route.startsWith('/apps/mindmap/')) return <MindMapEditor id={route.slice('/apps/mindmap/'.length)} />;
   if (route === '/apps/emoticons') return <EmoticonManager />;
