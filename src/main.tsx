@@ -26,7 +26,7 @@ registerServiceWorker();
 
 // the splash sits beside #root so it can fade out: once its intro has had time to play (it starts when the font is ready), fade it away
 requestAnimationFrame(() => requestAnimationFrame(() => {
-  window.__splash?.('Ready');
+  window.__splash?.('Bóbr is ready. Slap the tail!', 'first screen drawn');
   const el = document.getElementById('splash');
   if (!el) return;
   const leave = () => { el.classList.add('out'); setTimeout(() => el.remove(), 500); };
