@@ -8,7 +8,7 @@
 .qz-topics::-webkit-scrollbar { display: none; }
 .qz-topics .seg { flex: none; white-space: nowrap; }
 /* the topic row's own frame reaches out past the group's frame on both sides */
-.qz-card .qz-topicbar { margin: 0 calc(-18 * var(--u)); padding: 0; position: relative; z-index: 1; min-width: 0; }
+.qz-card .qz-topicbar { margin: 0 calc(-30 * var(--u)); padding: 0; position: relative; z-index: 1; min-width: 0; }
 .qz-flagbtn { display: flex !important; align-items: center; gap: calc(8 * var(--u)); }
 .qz-modes { display: grid; gap: calc(8 * var(--u)); }
 .qz-mode { display: grid; gap: calc(2 * var(--u)); text-align: left; }
