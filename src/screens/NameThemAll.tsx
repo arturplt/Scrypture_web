@@ -67,7 +67,7 @@ export function NameThemAll({ onExit }: { onExit: () => void }) {
     setG(nx); if (lives <= 0) save(nx);
   };
   const next = () => { if (g && g.phase === 'between') deal(g.index + 1, g); };
-  const leave = () => { if (g && g.phase !== 'over') save(g); onExit(); };
+  const leave = () => onExit();   // (leaving a game that is not over pays nothing)
 
   const ref = useRef(next); ref.current = next;
   useEffect(() => { const h = (e: KeyboardEvent) => { if (e.key === 'Enter' && !(e.target instanceof HTMLInputElement)) { e.preventDefault(); ref.current(); } }; window.addEventListener('keydown', h); return () => window.removeEventListener('keydown', h); }, []);

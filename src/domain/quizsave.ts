@@ -27,8 +27,6 @@ export const MAX_CHALLENGES = 40, MAX_ACCEPT = 60, MAX_FIXES = 40;
 const VERDICTS = ['also', 'wrong', 'unclear'];
 export const emptyQuizSave = (): QuizSave => ({ played: 0, answered: 0, correct: 0, bestStreak: 0, best: {}, mastery: {}, day: '', xpToday: 0, climb: 0, dayDone: '', dayScore: 0, streak: 0, flags: [], accept: {}, fixes: {}, course: {} });
 
-/** Most XP a round of questions can pay in a day: asking the same sums over and over is not a way to level up. */
-export const QUIZ_XP_DAY_CAP = 30;
 const MAX_KEYS = 160, MAX_UNITS = 40, KEY_RE = /^[a-z0-9._-]{1,40}$/;
 const isObj = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v);
 
@@ -36,7 +34,7 @@ export function sanitizeQuizSave(raw: unknown): QuizSave {
   const s = emptyQuizSave();
   if (!isObj(raw)) return s;
   const out: QuizSave = { ...s, played: cleanCount(raw.played), answered: cleanCount(raw.answered), correct: cleanCount(raw.correct), bestStreak: cleanCount(raw.bestStreak),
-    day: typeof raw.day === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(raw.day) ? raw.day : '', xpToday: Math.min(QUIZ_XP_DAY_CAP, cleanCount(raw.xpToday)), climb: Math.min(10, cleanCount(raw.climb)),
+    day: typeof raw.day === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(raw.day) ? raw.day : '', xpToday: cleanCount(raw.xpToday), climb: Math.min(10, cleanCount(raw.climb)),
     dayDone: typeof raw.dayDone === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(raw.dayDone) ? raw.dayDone : '', dayScore: cleanCount(raw.dayScore), streak: Math.min(36500, cleanCount(raw.streak)), flags: [], accept: {}, fixes: {}, course: {} };
   const str = (v: unknown, n: number) => (typeof v === 'string' ? v.slice(0, n) : '');
   if (Array.isArray(raw.flags)) for (const c of raw.flags.slice(0, MAX_CHALLENGES)) {
@@ -89,7 +87,7 @@ export function masteryWeights(mastery: QuizSave['mastery'], strength: number): 
 /** Fold a finished round into the save, `utc` being the UTC day for the Daily Challenge (a full 10 questions finishes it for the day). */
 export function applyRound(save: QuizSave, r: RoundResult, today: string, utc: string = today): { save: QuizSave; xp: number } {
   const fresh = save.day === today ? save.xpToday : 0;
-  const xp = Math.max(0, Math.min(roundXp(r), QUIZ_XP_DAY_CAP - fresh));
+  const xp = Math.max(0, roundXp(r));   // (no daily cap: every finished round pays in full)
   const mastery = { ...save.mastery };
   for (const [k, [a, c]] of Object.entries(r.tally)) {
     if (!KEY_RE.test(k) || (!(k in mastery) && Object.keys(mastery).length >= MAX_KEYS)) continue;

@@ -46,7 +46,7 @@ export function WhereGame({ onExit }: { onExit: () => void }) {
     if (g.n + 1 >= ROUNDS) { const f = { ...g, over: true }; setG(f); save(f); return; }
     setG({ ...g, n: g.n + 1, shown: 1, guess: null, km: 0, pts: 0 });
   };
-  const leave = () => { if (g && !g.over) save(g); onExit(); };
+  const leave = () => onExit();   // (leaving a game that is not over pays nothing)
   const ref = useRef(next); ref.current = next;
   useEffect(() => { const h = (e: KeyboardEvent) => { if (e.key === 'Enter' && !(e.target instanceof HTMLInputElement)) { e.preventDefault(); ref.current(); } }; window.addEventListener('keydown', h); return () => window.removeEventListener('keydown', h); }, []);
 

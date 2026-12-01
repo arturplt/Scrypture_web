@@ -48,7 +48,7 @@ export function MysteryGame({ onExit }: { onExit: () => void }) {
     if (g.n + 1 >= PUZZLES) { const f = { ...g, over: true }; setG(f); save(f, PUZZLES); return; }
     setTyped(''); setMsg(null); setG({ ...g, n: g.n + 1, m: newMystery(g.list[g.n + 1]) });
   };
-  const leave = () => { if (g && !g.over) save(g, g.n + (g.m.status === 'play' ? 0 : 1)); onExit(); };
+  const leave = () => onExit();   // (leaving a game that is not over pays nothing)
   const ref = useRef(next); ref.current = next;
   useEffect(() => { const h = (e: KeyboardEvent) => { if (e.key === 'Enter' && !(e.target instanceof HTMLInputElement)) { e.preventDefault(); ref.current(); } }; window.addEventListener('keydown', h); return () => window.removeEventListener('keydown', h); }, []);
 

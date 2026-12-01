@@ -839,16 +839,14 @@ describe('Bóbr says', () => {
 
 describe('Mind Arcade', () => {
   const round = { mode: 'classic', score: 120, answered: 10, correct: 10, bestStreak: 10, tally: { 'math.add': [10, 10] as [number, number] } };
-  it('pays Mind XP once per round up to the daily cap, and unlocks the quiz achievements', () => {
+  it('pays Mind XP once per round with no daily cap, and unlocks the quiz achievements', () => {
     const { s, t } = make();
     expect(s.actions.finishQuiz(round)).toBe(13);
     expect(s.getState().stats).toMatchObject({ totalExperiencePoints: 13, mind: 6 });   // 5 for the XP, 1 for finishing
     expect(s.getState().quiz).toMatchObject({ played: 1, correct: 10, bestStreak: 10, xpToday: 13 });
     expect(s.getState().achievements.filter(a => a.unlocked).map(a => a.id)).toEqual(expect.arrayContaining(['quiz_first', 'quiz_streak_10']));
-    expect(s.actions.finishQuiz(round)).toBe(13);
-    expect(s.actions.finishQuiz(round)).toBe(4);   // 30 a day
-    expect(s.actions.finishQuiz(round)).toBe(0);
-    expect(s.getState().stats.mind).toBe(6 + 6 + 3 + 1);   // the round with no XP left still gives its 1 Mind point
+    for (let i = 0; i < 5; i++) expect(s.actions.finishQuiz(round)).toBe(13);   // no limit a day: every round pays in full
+    expect(s.getState().stats.mind).toBe(6 * 6);   // each round: 5 for the XP, 1 for finishing
     t.now += 24 * 3600_000;
     expect(s.actions.finishQuiz(round)).toBe(13);
   });
@@ -859,7 +857,7 @@ describe('Mind Arcade', () => {
   });
   it('Word Climb gives 1 Mind for every word solved, however few', () => {
     const mind = (won: number, lost: boolean) => { const { s } = make(); s.actions.finishQuiz({ mode: 'wordle', score: won * 50, answered: won + (lost ? 1 : 0), correct: won, bestStreak: won, tally: {} }); return s.getState().stats.mind; };
-    // each solved word is worth 1 XP (up to the cap), which brings its own Mind, plus the 1 per word
+    // each solved word is worth 1 XP, which brings its own Mind, plus the 1 per word
     expect(mind(1, true)).toBe(1 + 1); expect(mind(2, true)).toBe(2 + 1); expect(mind(0, true)).toBe(0); expect(mind(4, false)).toBeGreaterThanOrEqual(4);
   });
   it('an empty round pays nothing and a save without the field loads', () => {

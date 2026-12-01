@@ -54,7 +54,7 @@ export function ChainGame({ onExit }: { onExit: () => void }) {
     const nx: Game = { ...g, chain: [...g.chain, name], used: [...g.used, key], last: key, links: g.links + 1 };
     if (g.kind === 'borders' && borderMoves(byId!, r.ok as Country, new Set(nx.used)).length === 0) finish(nx, 'stuck'); else setG(nx);
   };
-  const leave = () => { if (g && !g.over) save(g); onExit(); };
+  const leave = () => onExit();   // (leaving a game that is not over pays nothing)
 
   const lastName = g ? (g.kind === 'borders' ? byId?.get(g.last)?.name ?? '' : g.last) : '';
   return (

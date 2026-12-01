@@ -228,7 +228,8 @@ export function MindArcade() {
   useEffect(() => { const h = (e: KeyboardEvent) => keyRef.current(e); window.addEventListener('keydown', h); return () => window.removeEventListener('keydown', h); }, []);
 
   const toMenu = () => { clearRun(); setS(null); if (uqRef.current) setView('learn'); uqRef.current = null; setUq(null); };
-  const back = () => { if (s && s.over) saveRound(s); if (s && !s.over && s.answered > 0) setS(finish(s)); else if (s) toMenu(); else navigate('/apps'); };
+  // Back: a round that is over is paid first; a round still running is quit, and a quit round pays nothing (no Mind points, no XP, nothing saved)
+  const back = () => { if (s && s.over) saveRound(s); if (s) toMenu(); else navigate('/apps'); };
   const over = !!s?.over && !fb;   // the verdict on the last question is read first
 
   if (view === 'climb') return <WordClimb onExit={() => setView(null)} />;
@@ -344,7 +345,6 @@ export function MindArcade() {
             <span>{t('qzStreak', { n: s.bestStreak })}</span>
             {paid !== null && paid > 0 && <span className="qz-gold">{t('qzXpPaid', { xp: paid })}</span>}
             {paid !== null && finishMind(s) > 0 && <span className="qz-gold">{t('qzMindPaid', { n: finishMind(s) })}</span>}
-            {paid === 0 && s.correct > 0 && <span className="small">{t('qzXpCapped')}</span>}
             {s.score > prevBest.current && s.score > 0 && <span className="qz-gold">{t('qzNewBest')}</span>}
             {uq?.counts && s.answered >= UNIT_QUESTIONS && (() => { const pct = Math.round((100 * s.correct) / s.answered); return <span className={`qz-fb ${pct >= PASS_PCT ? 'ok' : 'no'}`}>{pct >= PASS_PCT ? t('lrnPassed', { n: pct }) : t('lrnFailed', { n: pct, pass: PASS_PCT })}</span>; })()}
           </div>

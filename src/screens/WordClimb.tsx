@@ -39,7 +39,7 @@ export function WordClimb({ onExit }: { onExit: () => void }) {
   };
   const begin = () => { saved.current = false; setPaid(null); deal(0, []); };
 
-  /** The game is saved once, when it ends (a miss) or when the player leaves after solving at least one word. */
+  /** The game is saved once, when it ends (a miss). Leaving before that pays nothing. */
   const save = (game: Game, lost: boolean) => {
     if (saved.current) return;
     const answered = game.won + (lost ? 1 : 0);
@@ -65,7 +65,7 @@ export function WordClimb({ onExit }: { onExit: () => void }) {
     } else setG({ ...g, round });
   };
   const next = () => { if (g && g.round.status === 'won') deal(g.n + 1, g.used, g); };
-  const leave = () => { if (g && !g.over) save(g, false); onExit(); };
+  const leave = () => onExit();   // (leaving a game that is not over pays nothing)
 
   // physical keyboard: letters, Backspace, Enter (which also moves on after a solved word)
   const press = (k: string) => {

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { applyRound, dayBefore, emptyQuizSave, masteryWeights, mergeQuizSave, QUIZ_XP_DAY_CAP, roundXp, sanitizeQuizSave } from '../domain/quizsave';
+import { applyRound, dayBefore, emptyQuizSave, masteryWeights, mergeQuizSave, roundXp, sanitizeQuizSave } from '../domain/quizsave';
 import { isRight } from './check';
 import { checkTapAnswer } from './testutil';
 import { generate, TEMPLATES } from './generate';
@@ -117,11 +117,11 @@ describe('session', () => {
 
 describe('quiz save', () => {
   const round = (over = {}) => ({ mode: 'classic', score: 100, answered: 10, correct: 8, bestStreak: 5, tally: { 'math.add': [5, 4] as [number, number], 'math.mul': [5, 4] as [number, number] }, ...over });
-  it('folds a round in and pays XP up to the daily cap', () => {
+  it('folds a round in and pays XP in full: there is no daily cap', () => {
     expect(roundXp(round())).toBe(8); expect(roundXp(round({ correct: 10 }))).toBe(13); expect(roundXp(round({ answered: 0, correct: 0 }))).toBe(0);
     let save = emptyQuizSave(), total = 0;
     for (let i = 0; i < 6; i++) { const r = applyRound(save, round({ correct: 10 }), '2026-11-29'); save = r.save; total += r.xp; }
-    expect(total).toBe(QUIZ_XP_DAY_CAP); expect(save.played).toBe(6); expect(save.mastery['math.add']).toEqual([30, 24]); expect(save.best.classic).toBe(100);
+    expect(total).toBe(6 * 13); expect(save.xpToday).toBe(6 * 13); expect(save.played).toBe(6); expect(save.mastery['math.add']).toEqual([30, 24]); expect(save.best.classic).toBe(100);
     const tomorrow = applyRound(save, round(), '2026-11-30');
     expect(tomorrow.xp).toBe(8); expect(tomorrow.save.xpToday).toBe(8);
   });
@@ -136,7 +136,7 @@ describe('quiz save', () => {
   it('survives garbage', () => {
     for (const bad of [null, 5, 'x', [], { played: 'a', best: 3, mastery: { 'bad key!': [1, 1], ok: [5, 99], x: 'y' }, day: 'soon', xpToday: 9999 }]) {
       const s = sanitizeQuizSave(bad);
-      expect(s.played).toBeGreaterThanOrEqual(0); expect(s.xpToday).toBeLessThanOrEqual(QUIZ_XP_DAY_CAP);
+      expect(s.played).toBeGreaterThanOrEqual(0);
       for (const [a, c] of Object.values(s.mastery)) expect(c).toBeLessThanOrEqual(a);
     }
     expect(sanitizeQuizSave({ mastery: { ok: [5, 99] } }).mastery.ok).toEqual([5, 5]);
