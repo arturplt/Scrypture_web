@@ -2,28 +2,31 @@ import { useEffect, useRef, useState } from 'react';
 import { actions } from '../data/hooks';
 import { useI18n } from '../i18n/useT';
 import { countryIndex, loadGeo, type Country, type GeoData } from '../quiz/geo';
-import { CLUE_POINTS, clues, guess, newMystery, pickMysteries, reveal, type Mystery } from '../quiz/mystery';
+import { loadMap } from '../quiz/maps';
+import { answerName, CLUE_POINTS, guess, newMystery, pickPuzzles, placeIndexOf, puzzleClues, reveal, type Mystery } from '../quiz/mystery';
+import { placesOf, type Place } from '../quiz/where';
 import { PixelButton } from '../ui/PixelButton';
 import { PixelFrame } from '../ui/PixelFrame';
 import { Flag } from './quizinputs';
 import { useReveal, useScrollTop } from './useReveal';
 
 const STONE = 'grey_stone_chiseld', PUZZLES = 5;
-interface Game { list: Country[]; n: number; m: Mystery; score: number; solved: number; over: boolean }
+interface Game { list: { country: Country; place?: Place }[]; n: number; m: Mystery; score: number; solved: number; over: boolean }
 
-/** Mystery Answer: a country shown clue by clue, vague to specific. Guess at any point: the fewer clues you needed, the more it is worth. */
+/** Mystery Answer: a country (or a city or capital, shared with "Where in the World?") shown clue by clue, vague to specific. Guess at any point: the fewer clues you needed, the more it is worth. */
 export function MysteryGame({ onExit }: { onExit: () => void }) {
   const { t } = useI18n();
-  const [geo, setGeo] = useState<GeoData | null>(null), [failed, setFailed] = useState(false);
+  const [geo, setGeo] = useState<GeoData | null>(null), [failed, setFailed] = useState(false), [places, setPlaces] = useState<Place[]>([]);
   const [g, setG] = useState<Game | null>(null), [typed, setTyped] = useState(''), [msg, setMsg] = useState<string | null>(null), [paid, setPaid] = useState<number | null>(null);
   const saved = useRef(false), input = useRef<HTMLInputElement>(null);
   useScrollTop(g?.n);
   const nextRef = useReveal<HTMLDivElement>(!!g && g.m.status !== 'play');   // after a puzzle ends, scroll to the Next button
-  useEffect(() => { loadGeo().then(setGeo).catch(() => setFailed(true)); }, []);
+  useEffect(() => { loadGeo().then(a => { setGeo(a); loadMap().then(m => setPlaces(placesOf(a.countries, m))).catch(() => {}); }).catch(() => setFailed(true)); }, []);   // (without the map there are only countries)
+  const placeIdx = placeIndexOf(places);
   const idx = geo ? countryIndex(geo.countries) : null, byId = geo ? new Map(geo.countries.map(c => [c.id, c])) : null;
   useEffect(() => { if (g && g.m.status === 'play') input.current?.focus(); }, [g?.n, g?.m.shown]);
 
-  const begin = () => { saved.current = false; setPaid(null); setTyped(''); setMsg(null); const list = pickMysteries(geo!.countries, `${Date.now()}`, PUZZLES); setG({ list, n: 0, m: newMystery(list[0]), score: 0, solved: 0, over: false }); };
+  const begin = () => { saved.current = false; setPaid(null); setTyped(''); setMsg(null); const list = pickPuzzles(geo!.countries, places, `${Date.now()}`, PUZZLES); setG({ list, n: 0, m: newMystery(list[0].country, list[0].place), score: 0, solved: 0, over: false }); };
   const save = (x: Game, played: number) => {
     if (saved.current || played === 0) return;
     saved.current = true;
@@ -36,9 +39,9 @@ export function MysteryGame({ onExit }: { onExit: () => void }) {
   };
   const submit = () => {
     if (!g || g.m.status !== 'play' || !typed.trim() || !idx) return;
-    const r = guess(g.m, typed, idx);
+    const r = guess(g.m, typed, idx, placeIdx);
     setTyped('');
-    if (r.result === 'unknown') { setMsg(t('qzMysteryUnknown')); return; }
+    if (r.result === 'unknown') { setMsg(t(g.m.place ? 'qzMysteryUnknownPlace' : 'qzMysteryUnknown')); return; }
     setMsg(r.result === 'wrong' ? t('qzMysteryWrong') : null);
     settle(g, r.m);
   };
@@ -46,13 +49,13 @@ export function MysteryGame({ onExit }: { onExit: () => void }) {
   const next = () => {
     if (!g || g.m.status === 'play') return;
     if (g.n + 1 >= PUZZLES) { const f = { ...g, over: true }; setG(f); save(f, PUZZLES); return; }
-    setTyped(''); setMsg(null); setG({ ...g, n: g.n + 1, m: newMystery(g.list[g.n + 1]) });
+    setTyped(''); setMsg(null); setG({ ...g, n: g.n + 1, m: newMystery(g.list[g.n + 1].country, g.list[g.n + 1].place) });
   };
   const leave = () => onExit();   // (leaving a game that is not over pays nothing)
   const ref = useRef(next); ref.current = next;
   useEffect(() => { const h = (e: KeyboardEvent) => { if (e.key === 'Enter' && !(e.target instanceof HTMLInputElement)) { e.preventDefault(); ref.current(); } }; window.addEventListener('keydown', h); return () => window.removeEventListener('keydown', h); }, []);
 
-  const cl = g && byId ? clues(g.m.country, byId) : [];
+  const cl = g && byId ? puzzleClues(g.m, byId) : [];
   return (
     <div className="screen qz">
       <div className="row between qz-top">
@@ -77,14 +80,14 @@ export function MysteryGame({ onExit }: { onExit: () => void }) {
           {g.m.wrong.length > 0 && <p className="qz-why">{t('qzMysteryTried', { a: g.m.wrong.join(', ') })}</p>}
           {g.m.status === 'play' && (
             <form className="qz-form" onSubmit={e => { e.preventDefault(); submit(); }}>
-              <input ref={input} className="qz-input" value={typed} onChange={e => { setTyped(e.target.value); setMsg(null); }} aria-label={t('qzTypeHere')} placeholder={t('qzMysteryWhich')} autoComplete="off" autoCapitalize="off" spellCheck={false} data-predict="off" />
+              <input ref={input} className="qz-input" value={typed} onChange={e => { setTyped(e.target.value); setMsg(null); }} aria-label={t('qzTypeHere')} placeholder={t(g.m.place ? 'qzMysteryWhichPlace' : 'qzMysteryWhich')} autoComplete="off" autoCapitalize="off" spellCheck={false} data-predict="off" />
               <div className="row"><PixelButton scale={1} type="submit" disabled={!typed.trim()}>{t('qzCheck')}</PixelButton><PixelButton scale={1} variant="red" onClick={more}>{t('qzMysteryClue')}</PixelButton></div>
             </form>
           )}
           <p className="qz-fb no" role="status" aria-live="polite">{msg ?? ''}</p>
           {g.m.status !== 'play' && (
             <div className="qz-card" role="status" ref={nextRef}>
-              <p className={`qz-fb ${g.m.status === 'won' ? 'ok' : 'no'}`}>{g.m.status === 'won' ? `✓ ${t('qzMysteryWon', { c: g.m.country.name, n: g.m.points })}` : `✗ ${t('qzMysteryLost', { c: g.m.country.name })}`}</p>
+              <p className={`qz-fb ${g.m.status === 'won' ? 'ok' : 'no'}`}>{g.m.status === 'won' ? `✓ ${t('qzMysteryWon', { c: answerName(g.m), n: g.m.points })}` : `✗ ${t('qzMysteryLost', { c: answerName(g.m) })}`}</p>
               <PixelButton scale={1} onClick={next}>{g.n + 1 >= PUZZLES ? t('qzDone') : t('qzNext')}</PixelButton>
             </div>
           )}

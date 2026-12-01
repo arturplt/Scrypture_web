@@ -4,7 +4,9 @@ import wordsRaw from '../../public/quiz/words/words.txt?raw';
 import { borderMoves, borderStep, letterStep, startCountry, startWord } from './chain';
 import { countryIndex, geoTemplates, type Country } from './geo';
 import { generate, TEMPLATES } from './generate';
-import { CLUE_POINTS, clues, guess, newMystery, pickMysteries, reveal } from './mystery';
+import { CLUE_POINTS, clues, guess, newMystery, pickMysteries, pickPuzzles, placeIndexOf, puzzleClues, reveal } from './mystery';
+import { placesOf } from './where';
+import mapRaw from '../../public/quiz/geo/map.json?raw';
 import { name, nameable, targetFor } from './nameall';
 import { parseWords, wordTemplates } from './words';
 
@@ -114,5 +116,25 @@ describe('spelling', () => {
       if (q.answer.kind === 'choice') { expect(new Set(q.answer.options).size).toBe(q.answer.options.length); expect(words.all.has(q.answer.options[q.answer.correct])).toBe(true); q.answer.options.forEach((o, k) => { if (k !== (q.answer as { correct: number }).correct) expect(words.all.has(o), o).toBe(false); }); }
       else if (q.answer.kind === 'set') { expect(words.all.has(q.answer.valid[0])).toBe(true); expect(words.all.has(q.prompt.split(': ')[1])).toBe(false); }
     }
+  });
+});
+
+describe('Mystery Answer with places (shared with Where in the World?)', () => {
+  const places = placesOf(countries, JSON.parse(mapRaw)), pidx = placeIndexOf(places);
+  it('mixes cities and capitals into a game, never the same country twice, seeded', () => {
+    const a = pickPuzzles(countries, places, 'x1');
+    expect(a).toHaveLength(5); expect(a.filter(p => p.place).length).toBeGreaterThan(0);
+    expect(new Set(a.map(p => p.country.id)).size).toBe(5);
+    expect(a.map(p => p.place?.name)).toEqual(pickPuzzles(countries, places, 'x1').map(p => p.place?.name));
+    expect(pickPuzzles(countries, [], 'x1').every(p => !p.place)).toBe(true);   // no map: countries only
+  });
+  it('asks for the place by name, and its clues are those of Where', () => {
+    const p = places.find(x => x.name === 'Paris')!;
+    let m = newMystery(p.country, p);
+    expect(puzzleClues(m, byId)).toHaveLength(CLUE_POINTS.length);
+    const w = guess(m, 'Lyon', index, pidx); expect(w.result).toBe('wrong'); m = w.m; expect(m.shown).toBe(2);
+    expect(guess(m, 'zzzz', index, pidx).result).toBe('unknown');
+    expect(guess(m, 'paris', index, pidx).result).toBe('right'); expect(guess(m, 'paris', index, pidx).m.points).toBe(CLUE_POINTS[1]);
+    expect(guess(m, 'france', index, pidx).result).toBe('unknown');   // a country is not a place
   });
 });
