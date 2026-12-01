@@ -53,7 +53,7 @@
 .qz-tap { display: grid; gap: calc(8 * var(--u)); }
 .qz-match { display: grid; gap: calc(12 * var(--u)); }
 .qz-on.pb, .qz-paired.pb { filter: brightness(1.35); }
-.qz-clues { margin: 0; padding-left: calc(18 * var(--u)); display: grid; gap: calc(8 * var(--u)); font-size: var(--fs-sm); line-height: 1.5; }
+.qz-clues { margin: 0; padding-left: calc(36 * var(--u)); display: grid; gap: calc(8 * var(--u)); font-size: var(--fs-sm); line-height: 1.5; }
 
 .qz-ch { display: grid; gap: calc(8 * var(--u)); }
 .qz-dim { opacity: .6; }
