@@ -22,6 +22,15 @@ export function parseWords(text: string): WordData {
 
 const up = (w: string) => w.toUpperCase();
 const sig = (w: string) => [...w].sort().join('');
+/** Words grouped by their sorted letters, one word length at a time and only when a question needs that length (the full list has about 96,000 words: scanning it for each question would be slow, and indexing all of it up front is a half-second pause). */
+const anagramIndexes = new WeakMap<Set<string>, Map<number, Map<string, string[]>>>();
+const anagramsOf = (all: Set<string>, w: string): string[] => {
+  let byLen = anagramIndexes.get(all);
+  if (!byLen) anagramIndexes.set(all, byLen = new Map());
+  let idx = byLen.get(w.length);
+  if (!idx) { idx = new Map(); for (const x of all) if (x.length === w.length) { const g = sig(x), l = idx.get(g); if (l) l.push(x); else idx.set(g, [x]); } byLen.set(w.length, idx); }
+  return idx.get(sig(w)) ?? [];
+};
 
 /** Word challenges. A prompt is only asked when enough well-known words fit it, so there is always something fair to type. */
 export function wordTemplates({ common, all }: WordData): Template[] {
@@ -83,7 +92,7 @@ export function wordTemplates({ common, all }: WordData): Template[] {
       const pool = ofLen(4, Math.min(7, 5 + Math.floor(d / 3)));
       for (let tries = 0; tries < 30; tries++) {
         const w = pick(r, pool), k = sig(w);
-        const sibs = [...all].filter(x => x.length === w.length && x !== w && sig(x) === k);
+        const sibs = anagramsOf(all, w).filter(x => x !== w);
         if (sibs.length < 1) continue;
         const sample = shuffle(r, sibs).slice(0, 12);
         return { prompt: `Rearrange the letters of ${up(w)} to make a different word.`, answer: { kind: 'word', rule: x => x.length === w.length && x !== w && sig(x) === k, sample, lex: all }, explanation: `Any word made from exactly the letters of ${up(w)}, in a different order.` };

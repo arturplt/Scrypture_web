@@ -25,16 +25,6 @@
   "sha256": "691cd3917f7596ff7e9960d9b4ae98b00ff2000d26c119284609f6d2fafbdad2"
  },
  {
-  "id": "scowl",
-  "publisher": "Kevin Atkinson (SCOWL / ESDB)",
-  "file": "custom word lists, sizes 35 and 50",
-  "url": "https://wordlist.aspell.net",
-  "retrieved": "2026-11-29",
-  "licence": "ESDB licence (see words/LICENCE.txt)",
-  "attribution": "English word list: the English Speller Database (SCOWL), Copyright 2000-2026 Kevin Atkinson, used under its licence; US spelling, lower-case words of 3 to 10 letters, offensive words removed.",
-  "sha256": "1d072880383fa6d4dfcaae7b7f871c1311aad812642bd327568cf01a5f453477"
- },
- {
   "id": "natural-earth",
   "publisher": "Natural Earth (via world-atlas by Mike Bostock)",
   "file": "countries-110m.json",
@@ -52,5 +42,15 @@
   "licence": "CC BY 4.0",
   "attribution": "Capital coordinates: GeoNames (geonames.org), CC BY 4.0.",
   "sha256": "42fcb99d339c166169b86796a41bbb2507f1ae6a400e874c7a2d9348e1daab21"
+ },
+ {
+  "id": "scowl",
+  "publisher": "Kevin Atkinson (SCOWL / ESDB)",
+  "file": "custom word lists, sizes 35 and 70",
+  "url": "https://wordlist.aspell.net",
+  "retrieved": "2026-12-01",
+  "licence": "ESDB licence (see words/LICENCE.txt)",
+  "attribution": "English word list: the English Speller Database (SCOWL), Copyright 2000-2026 Kevin Atkinson, used under its licence; US spelling, lower-case words of 3 to 10 letters, offensive words removed.",
+  "sha256": "d17967101b2849c94653f2d15e76afe48d23f577e9b0f1477e5dd3e7f53178a2"
  }
 ]
