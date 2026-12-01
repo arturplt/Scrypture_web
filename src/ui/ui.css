@@ -111,3 +111,6 @@ button.pf { background: none; }
 .loading-dots i:nth-child(3) { animation-delay: .5s; }
 @keyframes loading-blink { 0%, 100% { opacity: .2; } 25% { opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .loading-dots i { animation: none; opacity: 1; } }
+
+/* one-line text that shrinks to fit (Fit.tsx) */
+.fit { display: block; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }

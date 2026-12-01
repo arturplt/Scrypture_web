@@ -99,7 +99,7 @@ body:has(.screen.qz) { overscroll-behavior-y: contain; }
 .qz-titlerow { display: flex; align-items: center; gap: calc(10 * var(--u)); }
 .qz-titlerow .qz-info { min-height: calc(32 * var(--u)); }
 .qz-mrow .qz-mode { gap: calc(2 * var(--u)); }
-.qz-mode-line { display: flex; justify-content: space-between; align-items: baseline; gap: calc(8 * var(--u)); }
+.qz-mode-line.fit { display: flex; justify-content: space-between; align-items: baseline; gap: calc(8 * var(--u)); }
 .qz-info { min-width: calc(40 * var(--u)); font: inherit; font-size: var(--fs-sm); color: var(--gold); background: #0005; border: calc(2 * var(--u)) solid var(--gold); cursor: pointer; }
 .qz-info[aria-pressed='true'] { background: var(--gold); color: #1a1208; }
 .qz-info:focus-visible { outline: calc(2 * var(--u)) dashed var(--gold); outline-offset: calc(1 * var(--u)); }
