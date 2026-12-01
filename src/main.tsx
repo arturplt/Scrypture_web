@@ -1,9 +1,11 @@
+import './boot';
 import { createRoot } from 'react-dom/client';
 import './global.css';
 import { App, prefetchScreens } from './App';
 import { ErrorBoundary } from './ui/ErrorBoundary';
 import { registerServiceWorker } from './pwa';
 import './data/cloud';   // optional account sync: starts watching the save and the login
+import './bootDone';
 
 const root = createRoot(document.getElementById('root')!);
 const path = location.pathname;
@@ -19,6 +21,7 @@ registerServiceWorker();
 
 // the splash sits beside #root so it can fade out: once its intro has had time to play (it starts when the font is ready), fade it away
 requestAnimationFrame(() => requestAnimationFrame(() => {
+  window.__splash?.('Ready');
   const el = document.getElementById('splash');
   if (!el) return;
   const leave = () => { el.classList.add('out'); setTimeout(() => el.remove(), 500); };

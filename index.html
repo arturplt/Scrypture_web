@@ -39,6 +39,8 @@
       @keyframes sp-fade { to { opacity: 1; } }
       /* segmented loading bar with a sweeping highlight */
       #splash .sp-bar { position: relative; width: 70%; height: 10px; margin-bottom: 8px; background: #3a2410; box-shadow: 0 0 0 2px #3a2410, 2px 2px 0 2px #fff6; overflow: hidden; opacity: 0; }
+      #splash u { text-decoration: none; font-size: 7px; line-height: 1.5; color: #6b4a1e; text-align: center; min-height: 11px; margin-top: -12px; opacity: 0; }
+      #splash.ready u { animation: sp-fade .4s steps(4) 1.5s both; }
       #splash.ready .sp-bar { animation: sp-fade .4s steps(4) 1.5s both; }
       #splash .sp-bar i { position: absolute; top: 2px; bottom: 2px; left: 0; width: 36%; background: repeating-linear-gradient(90deg, #d8c24a 0 6px, transparent 6px 8px); animation: sp-slide 1.3s steps(14) infinite; }
       @keyframes sp-slide { 0% { transform: translateX(-100%); } 100% { transform: translateX(280%); } }
@@ -47,13 +49,15 @@
     <title>Scrypture</title>
   </head>
   <body>
-    <div id="splash" role="status" aria-label="Loading"><div class="sp-e"></div><div class="sp-e"></div><div class="sp-e"></div><div class="sp-e"></div><div class="sp-e"></div><div class="sp-e"></div><div class="sp-card"><b aria-label="Scrypture"><em style="--i:0">S</em><em style="--i:1">C</em><em style="--i:2">R</em><em style="--i:3">Y</em><em style="--i:4">P</em><em style="--i:5">T</em><em style="--i:6">U</em><em style="--i:7">R</em><em style="--i:8">E</em></b><small>Grimorium Vivendi</small><div class="sp-bar"><i></i></div></div></div>
+    <div id="splash" role="status" aria-label="Loading"><div class="sp-e"></div><div class="sp-e"></div><div class="sp-e"></div><div class="sp-e"></div><div class="sp-e"></div><div class="sp-e"></div><div class="sp-card"><b aria-label="Scrypture"><em style="--i:0">S</em><em style="--i:1">C</em><em style="--i:2">R</em><em style="--i:3">Y</em><em style="--i:4">P</em><em style="--i:5">T</em><em style="--i:6">U</em><em style="--i:7">R</em><em style="--i:8">E</em></b><small>Grimorium Vivendi</small><div class="sp-bar"><i></i></div><u id="sp-status">Loading the font</u></div></div>
     <div id="root"></div>
     <script>
       // show the card only once Press Start 2P is loaded (or after 2 s, so a slow font never blocks the app)
       (function () {
         var el = document.getElementById('splash'), done = false;
-        function go() { if (!done && el) { done = true; el.className = 'ready'; el.dataset.t = performance.now(); el.dispatchEvent(new Event('splashready')); } }
+        // boot stages: the app reports what it is doing, and how long each took (see src/boot.ts)
+        window.__splash = function (text) { window.__stage = 1; var u = document.getElementById('sp-status'); if (u) u.textContent = text; console.info('[boot] ' + Math.round(performance.now()) + ' ms: ' + text); };
+        function go() { if (!done && el) { done = true; el.className = 'ready'; el.dataset.t = performance.now(); el.dispatchEvent(new Event('splashready')); if (!window.__stage) window.__splash('Downloading the game'); } }
         setTimeout(go, 2000);
         if (document.fonts && document.fonts.load) document.fonts.load("16px 'Press Start 2P'", 'SCRYPTURE').then(go, go); else go();
       })();
