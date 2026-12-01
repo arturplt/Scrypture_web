@@ -12,29 +12,48 @@
     <style>
       @font-face { font-family: 'Press Start 2P'; src: url('/assets/fonts/press_start_2p.ttf') format('truetype'); font-display: block; }
       html, body { margin: 0; background: #23211a; }
-      #splash { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; background: radial-gradient(ellipse at 50% 45%, #2d2b22 0%, #23211a 60%, #1a1812 100%); font-family: 'Press Start 2P', monospace; transition: opacity .3s; }
+      #splash { position: fixed; inset: 0; z-index: 9999; display: flex; align-items: center; justify-content: center; overflow: hidden; font-family: 'Press Start 2P', monospace;
+        background: radial-gradient(ellipse at 50% 45%, #34311f 0%, #23211a 55%, #14120d 100%); transition: opacity .45s steps(6); }
+      #splash.out { opacity: 0; pointer-events: none; }
+      /* drifting embers */
+      #splash .sp-e { position: absolute; width: 4px; height: 4px; background: #d8c24a; box-shadow: 0 0 0 2px #d8c24a33; opacity: 0; bottom: -8px; }
+      #splash.ready .sp-e { animation: sp-rise 6s steps(60) infinite; }
+      #splash .sp-e:nth-child(1) { left: 12%; animation-delay: .0s; } #splash .sp-e:nth-child(2) { left: 27%; animation-delay: 1.8s; animation-duration: 7s; }
+      #splash .sp-e:nth-child(3) { left: 41%; animation-delay: 3.1s; } #splash .sp-e:nth-child(4) { left: 58%; animation-delay: .9s; animation-duration: 8s; }
+      #splash .sp-e:nth-child(5) { left: 73%; animation-delay: 2.4s; } #splash .sp-e:nth-child(6) { left: 88%; animation-delay: 4.2s; animation-duration: 7s; }
+      @keyframes sp-rise { 0% { transform: translate(0, 0); opacity: 0; } 10% { opacity: .9; } 50% { transform: translate(10px, -50vh); } 90% { opacity: .5; } 100% { transform: translate(-6px, -105vh); opacity: 0; } }
       /* nothing is drawn until the pixel font is ready, so the title never appears in a fallback face */
-      #splash .sp-card { opacity: 0; transform: translateY(8px); transition: opacity .35s steps(4), transform .35s steps(4); }
-      #splash.ready .sp-card { opacity: 1; transform: none; }
-      #splash .sp-card { box-sizing: border-box; display: flex; flex-direction: column; align-items: center; gap: 22px; padding: 14px 18px 6px; width: min(86vw, 340px);
-        border: solid transparent; border-width: 32px; border-image: url(/assets/frames/wood_steel.png) 16 fill / 32px / 0 stretch; image-rendering: pixelated; background-clip: padding-box; }
-      #splash b { font-size: clamp(14px, 4.6vw, 20px); letter-spacing: 2px; color: #3a2410; text-shadow: 2px 2px 0 #fff6; font-weight: normal; text-align: center; }
-      #splash small { font-size: 8px; line-height: 1.5; text-align: center; color: #6b4a1e; margin-top: -10px; }
-      #splash span { display: flex; gap: 8px; padding-bottom: 6px; }
-      #splash i { width: 8px; height: 8px; background: #5a3b17; box-shadow: 2px 2px 0 #fff6; animation: sp 1s steps(1) infinite; }
-      #splash i:nth-child(2) { animation-delay: .25s; } #splash i:nth-child(3) { animation-delay: .5s; }
-      @keyframes sp { 0%, 100% { opacity: .2; } 25% { opacity: 1; } }
-      @media (prefers-reduced-motion: reduce) { #splash i { animation: none; } #splash .sp-card { transition: none; } }
+      #splash .sp-card { opacity: 0; box-sizing: border-box; display: flex; flex-direction: column; align-items: center; gap: 22px; padding: 14px 18px 6px; width: min(86vw, 340px);
+        border: solid transparent; border-width: 32px; border-image: url(/assets/frames/wood_steel.png) 16 fill / 32px / 0 stretch; image-rendering: pixelated; background-clip: padding-box;
+        filter: drop-shadow(0 8px 0 #0006); }
+      #splash.ready .sp-card { animation: sp-pop .5s steps(6) both, sp-bob 3s steps(3) .5s infinite; }
+      @keyframes sp-pop { 0% { opacity: 0; transform: scale(.85); } 100% { opacity: 1; transform: none; } }
+      @keyframes sp-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-3px); } }
+      #splash b { display: flex; font-size: clamp(14px, 4.6vw, 20px); font-weight: normal; color: #3a2410; text-shadow: 2px 2px 0 #fff6; }
+      #splash b em { font-style: normal; opacity: 0; display: inline-block; }
+      #splash.ready b em { animation: sp-letter .3s steps(3) calc(.45s + var(--i) * .07s) both, sp-wave 2.4s steps(4) calc(1.6s + var(--i) * .1s) infinite; }
+      @keyframes sp-letter { 0% { opacity: 0; transform: translateY(-10px); } 100% { opacity: 1; transform: none; } }
+      @keyframes sp-wave { 0%, 12%, 100% { transform: translateY(0); } 6% { transform: translateY(-3px); color: #7a4a14; } }
+      #splash small { font-size: 8px; line-height: 1.5; text-align: center; color: #6b4a1e; margin-top: -10px; opacity: 0; }
+      #splash.ready small { animation: sp-fade .6s steps(5) 1.3s both; letter-spacing: 1px; }
+      @keyframes sp-fade { to { opacity: 1; } }
+      /* segmented loading bar with a sweeping highlight */
+      #splash .sp-bar { position: relative; width: 70%; height: 10px; margin-bottom: 8px; background: #3a2410; box-shadow: 0 0 0 2px #3a2410, 2px 2px 0 2px #fff6; overflow: hidden; opacity: 0; }
+      #splash.ready .sp-bar { animation: sp-fade .4s steps(4) 1.5s both; }
+      #splash .sp-bar i { position: absolute; top: 2px; bottom: 2px; left: 0; width: 36%; background: repeating-linear-gradient(90deg, #d8c24a 0 6px, transparent 6px 8px); animation: sp-slide 1.3s steps(14) infinite; }
+      @keyframes sp-slide { 0% { transform: translateX(-100%); } 100% { transform: translateX(280%); } }
+      @media (prefers-reduced-motion: reduce) { #splash * { animation: none !important; } #splash.ready .sp-card, #splash.ready b em, #splash.ready small, #splash.ready .sp-bar { opacity: 1; } #splash .sp-e { display: none; } }
     </style>
     <title>Scrypture</title>
   </head>
   <body>
-    <div id="root"><div id="splash" role="status" aria-label="Loading"><div class="sp-card"><b>SCRYPTURE</b><small>every task builds your dam</small><span><i></i><i></i><i></i></span></div></div></div>
+    <div id="splash" role="status" aria-label="Loading"><div class="sp-e"></div><div class="sp-e"></div><div class="sp-e"></div><div class="sp-e"></div><div class="sp-e"></div><div class="sp-e"></div><div class="sp-card"><b aria-label="Scrypture"><em style="--i:0">S</em><em style="--i:1">C</em><em style="--i:2">R</em><em style="--i:3">Y</em><em style="--i:4">P</em><em style="--i:5">T</em><em style="--i:6">U</em><em style="--i:7">R</em><em style="--i:8">E</em></b><small>Grimorium Vivendi</small><div class="sp-bar"><i></i></div></div></div>
+    <div id="root"></div>
     <script>
       // show the card only once Press Start 2P is loaded (or after 2 s, so a slow font never blocks the app)
       (function () {
         var el = document.getElementById('splash'), done = false;
-        function go() { if (!done && el) { done = true; el.className = 'ready'; } }
+        function go() { if (!done && el) { done = true; el.className = 'ready'; el.dataset.t = performance.now(); el.dispatchEvent(new Event('splashready')); } }
         setTimeout(go, 2000);
         if (document.fonts && document.fonts.load) document.fonts.load("16px 'Press Start 2P'", 'SCRYPTURE').then(go, go); else go();
       })();

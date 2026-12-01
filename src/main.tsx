@@ -17,6 +17,13 @@ else root.render(<ErrorBoundary><App /></ErrorBoundary>);
 
 registerServiceWorker();
 
-// React has painted: replace the static splash (it sits inside #root until the first render swaps it out)
-requestAnimationFrame(() => requestAnimationFrame(() => document.getElementById('splash')?.remove()));
+// the splash sits beside #root so it can fade out: once its intro has had time to play (it starts when the font is ready), fade it away
+requestAnimationFrame(() => requestAnimationFrame(() => {
+  const el = document.getElementById('splash');
+  if (!el) return;
+  const leave = () => { el.classList.add('out'); setTimeout(() => el.remove(), 500); };
+  const started = Number(el.dataset.t);
+  if (started) setTimeout(leave, Math.max(0, 1900 - (performance.now() - started)));
+  else el.addEventListener('splashready', () => setTimeout(leave, 1900), { once: true });
+}));
 if (!import.meta.env.DEV) prefetchScreens();
