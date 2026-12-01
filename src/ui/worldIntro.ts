@@ -7,7 +7,7 @@ import './worldIntro.css';
  *
  * A fixed WebGL canvas draws the pen's own scenery (sky, clouds, mountains, tree line, meadow) from the same pictures, in three acts, all in one fragment shader:
  *  1. OPEN   the picture grows from the pen's rectangle to the whole screen, magnified (one scale, never squashed) until its horizon sits where the world's does;
- *  2. LOAD   while the world builds the ground under it the picture comes alive: the meadow stretches into a ground plane that streams towards you, hills rise
+ *  2. LOAD   while the world builds the ground under it the picture comes alive: the meadow and sky stay as in the pen (no warping), hills rise
  *            behind the tree line as the percentage climbs, the trees sway and stretch up, clouds drift;
  *  3. OUT    at 100% the picture flies past the camera and dissolves from the horizon outwards (pixel blocks, near the horizon first), so the live 3D world, which
  *            has been drawing underneath all along, is what is left.
@@ -223,7 +223,7 @@ export async function startWorldIntro(o: IntroOpts): Promise<boolean> {
 
     let raf = 0, dead = false;
     const t0 = performance.now();
-    let last = t0, shown = 0, openedAt = grow ? 0 : t0, outAt = 0, wentOn = !grow, warp = 0, boxShown = !grow;
+    let last = t0, shown = 0, openedAt = grow ? 0 : t0, outAt = 0, wentOn = !grow, boxShown = !grow;
     const stop = (instant = false) => {
       if (dead) return;
       dead = true; cancelAnimationFrame(raf); clearTimeout(failsafe);
@@ -253,7 +253,6 @@ export async function startWorldIntro(o: IntroOpts): Promise<boolean> {
       // act 2: load. The shown percentage eases towards the real one
       shown += (L.target - shown) * Math.min(1, dt * 2.5);
       if (shown > 0.995 && L.target >= 1) shown = 1;
-      warp += ((opened ? Math.min(1, .25 + shown * .75) : 0) - warp) * Math.min(1, dt * 2);
       bar.style.width = `${Math.round(shown * 100)}%`; pct.textContent = `${Math.round(shown * 100)}%`;
       // act 3: out, once the ground is all there and the loading act has been seen
       let out = 0;
@@ -263,7 +262,7 @@ export async function startWorldIntro(o: IntroOpts): Promise<boolean> {
       gl.uniform4f(uRect, r.left, r.top, r.width, r.height);
       gl.uniform3f(uXf, 1 + (S - 1) * e, TX * e, TY * e);
       gl.uniform1f(uHz, hz); gl.uniform1f(uHzS, (r.top + TY * e + (1 + (S - 1) * e) * hz * r.height) / vh);
-      gl.uniform1f(uProg, shown); gl.uniform1f(uOut, out); gl.uniform1f(uTime, time); gl.uniform1f(uWarp, Math.max(warp, out));
+      gl.uniform1f(uProg, shown); gl.uniform1f(uOut, out); gl.uniform1f(uTime, time); gl.uniform1f(uWarp, 0);   // (the ground stays as the pen has it: only the way out transforms the picture)
       gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
       raf = requestAnimationFrame(frame);
