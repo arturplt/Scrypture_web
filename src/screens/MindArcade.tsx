@@ -47,17 +47,15 @@ const wantsNumber = (a: Answer) => a.kind === 'number' || (a.kind === 'set' && a
 const typedKind = (a: Answer) => a.kind === 'set' || a.kind === 'number' || a.kind === 'word';
 const NAME: Record<ModeId, [Key, Key]> = { classic: ['qzModeClassic', 'qzModeClassicD'], last: ['qzModeLast', 'qzModeLastD'], quick: ['qzModeQuick', 'qzModeQuickD'], dont: ['qzModeDont', 'qzModeDontD'], daily: ['qzDaily', 'qzDailyD'], review: ['qzReview', 'qzReviewD'] };
 
-/** One game in the menu: a one-line button (name, best score on the right), an "i" button that opens its description, and extra lines only where a game has live numbers (the Daily's streak and points). */
-function ModeRow({ title, best, lines, desc, onClick, disabled, infoLabel }: { title: string; best?: string; lines?: string[]; desc: string; onClick: () => void; disabled?: boolean; infoLabel: string }) {
-  const [open, setOpen] = useState(false);
+/** One game in the menu: a one-line button (name, best score on the right), its description under it when the title's "i" is on, and extra lines only where a game has live numbers (the Daily's streak and points). */
+function ModeRow({ title, best, lines, desc, showDesc, onClick, disabled }: { title: string; best?: string; lines?: string[]; desc: string; showDesc: boolean; onClick: () => void; disabled?: boolean }) {
   return (
     <div className="qz-mrow">
       <PixelButton scale={1} className="qz-mode" disabled={disabled} onClick={onClick}>
         <span className="qz-mode-line"><span>{title}</span>{best && <small>{best}</small>}</span>
         {lines?.map((l, i) => <small key={i}>{l}</small>)}
       </PixelButton>
-      <button type="button" className="qz-info" aria-label={infoLabel} aria-expanded={open} onClick={() => setOpen(o => !o)}>i</button>
-      {open && <p className="small qz-desc">{desc}</p>}
+      {showDesc && <p className="small qz-desc">{desc}</p>}
     </div>
   );
 }
@@ -78,6 +76,8 @@ export function MindArcade() {
   const nextRow = useReveal<HTMLDivElement>(!!fb);   // after an answer, scroll so the Next button is on screen
   const [challenging, setChallenging] = useState(false), [challenged, setChallenged] = useState<string | null>(null);   // the games that are screens of their own
   const [loading, setLoading] = useState(false), [loadErr, setLoadErr] = useState(false);
+  const [info, setInfo] = useState(() => { try { return localStorage.getItem('quizInfo') === '1'; } catch { return false; } });   // the menu's descriptions, all on or all off
+  const toggleInfo = () => setInfo(v => { try { localStorage.setItem('quizInfo', v ? '0' : '1'); } catch { /* private mode */ } return !v; });
   const setTopic = (v: Topic) => { setTopicState(v); try { localStorage.setItem('quizTopic', v); } catch { /* private mode */ } };
   const [paid, setPaid] = useState<number | null>(null);
   const tpRef = useRef<string>('mix');   // the topic the running game was built from (kept with it, see resume)
@@ -229,7 +229,7 @@ export function MindArcade() {
 
       {!s && (
         <PixelFrame theme={STONE} scale={1} className="qz-card">
-          <h1 className="title">{t('quiz')}</h1>
+          <div className="qz-titlerow"><h1 className="title">{t('quiz')}</h1><button type="button" className="qz-info" aria-label={t('qzInfo')} aria-pressed={info} onClick={toggleInfo}>i</button></div>
           <p className="small">{t('qzIntro')}</p>
           <PixelFrame as="section" theme="gold_thin" scale={1} className="qz-sec qz-sec-topic" aria-labelledby="qz-sec-topic">
             <h2 id="qz-sec-topic" className="qz-sec-h">{t('qzSecTopics')}</h2>
@@ -241,7 +241,7 @@ export function MindArcade() {
             {loadErr && <p className="small qz-fb no" role="alert">{t('qzLoadFail')}</p>}
             <div className="qz-modes">
               {MODES.filter(m => m.id !== 'daily').map(m => (
-                <ModeRow key={m.id} title={t(NAME[m.id][0])} best={save.best[m.id] ? t('qzBest', { n: save.best[m.id] }) : undefined} desc={t(NAME[m.id][1])} infoLabel={t('qzInfo')} disabled={loading} onClick={() => begin(m.id)} />
+                <ModeRow key={m.id} title={t(NAME[m.id][0])} best={save.best[m.id] ? t('qzBest', { n: save.best[m.id] }) : undefined} desc={t(NAME[m.id][1])} showDesc={info} disabled={loading} onClick={() => begin(m.id)} />
               ))}
             </div>
           </PixelFrame>
@@ -250,13 +250,13 @@ export function MindArcade() {
             <h2 id="qz-sec-other" className="qz-sec-h">{t('qzSecOther')}</h2>
             <p className="small qz-sec-d">{t('qzSecOtherD')}</p>
             <div className="qz-modes">
-              <ModeRow title={t('qzDaily')} lines={[...(streakNow > 0 ? [t('qzStreak', { n: streakNow })] : []), ...(save.dayDone === utcDay ? [t('qzDailyPts', { n: save.dayScore })] : [])]} desc={t('qzDailyD')} infoLabel={t('qzInfo')} disabled={loading} onClick={() => begin('daily')} />
-              <ModeRow title={t('qzClimb')} best={save.best.wordle ? t('qzBest', { n: save.best.wordle }) : undefined} desc={t('qzClimbD')} infoLabel={t('qzInfo')} disabled={loading} onClick={() => setView('climb')} />
+              <ModeRow title={t('qzDaily')} lines={[...(streakNow > 0 ? [t('qzStreak', { n: streakNow })] : []), ...(save.dayDone === utcDay ? [t('qzDailyPts', { n: save.dayScore })] : [])]} desc={t('qzDailyD')} showDesc={info} disabled={loading} onClick={() => begin('daily')} />
+              <ModeRow title={t('qzClimb')} best={save.best.wordle ? t('qzBest', { n: save.best.wordle }) : undefined} desc={t('qzClimbD')} showDesc={info} disabled={loading} onClick={() => setView('climb')} />
               {([['nameall', 'qzNameAll', 'qzNameAllD'], ['chain', 'qzChain', 'qzChainD'], ['mystery', 'qzMystery', 'qzMysteryD'], ['where', 'qzWhere', 'qzWhereD']] as const).map(([v, n, d]) => (
-                <ModeRow key={v} title={t(n)} best={save.best[v] ? t('qzBest', { n: save.best[v] }) : undefined} desc={t(d)} infoLabel={t('qzInfo')} disabled={loading} onClick={() => setView(v)} />
+                <ModeRow key={v} title={t(n)} best={save.best[v] ? t('qzBest', { n: save.best[v] }) : undefined} desc={t(d)} showDesc={info} disabled={loading} onClick={() => setView(v)} />
               ))}
-              <ModeRow title={t('lrnMenu')} desc={t('lrnMenuD', { n: Object.keys(save.course).filter(k => (save.course[k]?.[1] ?? 0) >= PASS_PCT).length })} infoLabel={t('qzInfo')} disabled={loading} onClick={() => setView('learn')} />
-              {save.flags.length > 0 && <ModeRow title={t('qzChMenu', { n: save.flags.filter(c => c.s === 'open').length })} desc={t('qzChReviewHint')} infoLabel={t('qzInfo')} onClick={() => setView('challenges')} />}
+              <ModeRow title={t('lrnMenu')} desc={t('lrnMenuD', { n: Object.keys(save.course).filter(k => (save.course[k]?.[1] ?? 0) >= PASS_PCT).length })} showDesc={info} disabled={loading} onClick={() => setView('learn')} />
+              {save.flags.length > 0 && <ModeRow title={t('qzChMenu', { n: save.flags.filter(c => c.s === 'open').length })} desc={t('qzChReviewHint')} showDesc={info} onClick={() => setView('challenges')} />}
             </div>
           </PixelFrame>
           <PixelButton scale={1} variant="red" className="qz-back-bottom" onClick={back}>{t('back')}</PixelButton>   {/* (the list is long: Back is also at its end) */}
