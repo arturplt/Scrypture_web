@@ -85,9 +85,10 @@ body:has(.screen.qz) { overscroll-behavior-y: contain; }
 /* loading card (ArcadeLoading.tsx): the shared frame (ui/loadCard.css), centred over the whole screen */
 .qz-loading { position: fixed; inset: 0; z-index: 50; display: grid; place-items: center; background: radial-gradient(ellipse at 50% 45%, #34311f 0%, #23211a 55%, #14120d 100%); }   /* (the splash's own backdrop) */
 
-/* the menu's two groups: the games the topic chips apply to, and the ones that ignore them */
-.qz-sec { display: grid; gap: calc(8 * var(--u)); margin-top: calc(10 * var(--u)); padding: calc(8 * var(--u)); border: calc(2 * var(--u)) solid #ffffff1f; background: #0003; }
-.qz-sec-topic { border-color: var(--gold); background: #ffe06610; }
+/* the menu's two groups, each in its own pixel frame laid over the card's frame (negative side margins), with as little padding as the frame allows */
+.qz-card .qz-sec { display: grid; gap: calc(6 * var(--u)); margin: calc(4 * var(--u)) calc(-10 * var(--u)) 0; padding: calc(2 * var(--u)) calc(2 * var(--u)); position: relative; }
+.qz-card .qz-sec-topic { background-color: #ffe06614; }
+.qz-card .qz-sec-other { background-color: #0000002a; }
 .qz-sec-h { margin: 0; font-size: var(--fs-sm); font-weight: normal; color: var(--gold); }
 .qz-sec-other .qz-sec-h { color: var(--text); }
 .qz-sec-d { margin: 0; opacity: .8; }

@@ -216,7 +216,7 @@ export function MindArcade() {
         <PixelFrame theme={STONE} scale={1} className="qz-card">
           <h1 className="title">{t('quiz')}</h1>
           <p className="small">{t('qzIntro')}</p>
-          <section className="qz-sec qz-sec-topic" aria-labelledby="qz-sec-topic">
+          <PixelFrame as="section" theme="gold_thin" scale={1} className="qz-sec qz-sec-topic" aria-labelledby="qz-sec-topic">
             <h2 id="qz-sec-topic" className="qz-sec-h">{t('qzSecTopics')}</h2>
             <p className="small qz-sec-d">{t('qzSecTopicsD')}</p>
             <div className="qz-topics" role="group" aria-label={t('qzTopic')}>
@@ -231,9 +231,9 @@ export function MindArcade() {
                 </PixelButton>
               ))}
             </div>
-          </section>
+          </PixelFrame>
 
-          <section className="qz-sec qz-sec-other" aria-labelledby="qz-sec-other">
+          <PixelFrame as="section" theme="grey_gun" scale={1} className="qz-sec qz-sec-other" aria-labelledby="qz-sec-other">
             <h2 id="qz-sec-other" className="qz-sec-h">{t('qzSecOther')}</h2>
             <p className="small qz-sec-d">{t('qzSecOtherD')}</p>
             <div className="qz-modes">
@@ -258,7 +258,7 @@ export function MindArcade() {
                 </PixelButton>
               )}
             </div>
-          </section>
+          </PixelFrame>
         </PixelFrame>
       )}
 
