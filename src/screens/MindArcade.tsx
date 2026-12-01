@@ -216,38 +216,49 @@ export function MindArcade() {
         <PixelFrame theme={STONE} scale={1} className="qz-card">
           <h1 className="title">{t('quiz')}</h1>
           <p className="small">{t('qzIntro')}</p>
-          <div className="qz-topics" role="group" aria-label={t('qzTopic')}>
-            {TOPICS.map(([v, k]) => <button type="button" key={v} className={`seg ${v === topic ? 'on' : ''}`} aria-pressed={v === topic} onClick={() => setTopic(v)}>{t(k)}</button>)}
-          </div>
-          {loading && <ArcadeLoading />}
-          {loadErr && <p className="small qz-fb no" role="alert">{t('qzLoadFail')}</p>}
-          <div className="qz-modes">
-            <PixelButton scale={1} className="qz-mode" disabled={loading} onClick={() => begin('daily')}>
-              <span>{t('qzDaily')}{streakNow > 0 ? ` · ${t('qzDailyStreak', { n: streakNow })}` : ''}</span>
-              <small>{save.dayDone === utcDay ? t('qzDailyDone', { n: save.dayScore }) : t('qzDailyD')}</small>
-            </PixelButton>
-            {MODES.filter(m => m.id !== 'daily').map(m => (
-              <PixelButton key={m.id} scale={1} className="qz-mode" disabled={loading} onClick={() => begin(m.id)}>
-                <span>{t(NAME[m.id][0])}</span><small>{t(NAME[m.id][1])}{save.best[m.id] ? ` · ${t('qzBest', { n: save.best[m.id] })}` : ''}</small>
+          <section className="qz-sec qz-sec-topic" aria-labelledby="qz-sec-topic">
+            <h2 id="qz-sec-topic" className="qz-sec-h">{t('qzSecTopics')}</h2>
+            <p className="small qz-sec-d">{t('qzSecTopicsD')}</p>
+            <div className="qz-topics" role="group" aria-label={t('qzTopic')}>
+              {TOPICS.map(([v, k]) => <button type="button" key={v} className={`seg ${v === topic ? 'on' : ''}`} aria-pressed={v === topic} onClick={() => setTopic(v)}>{t(k)}</button>)}
+            </div>
+            {loading && <ArcadeLoading />}
+            {loadErr && <p className="small qz-fb no" role="alert">{t('qzLoadFail')}</p>}
+            <div className="qz-modes">
+              {MODES.filter(m => m.id !== 'daily').map(m => (
+                <PixelButton key={m.id} scale={1} className="qz-mode" disabled={loading} onClick={() => begin(m.id)}>
+                  <span>{t(NAME[m.id][0])}</span><small>{t(NAME[m.id][1])}{save.best[m.id] ? ` · ${t('qzBest', { n: save.best[m.id] })}` : ''}</small>
+                </PixelButton>
+              ))}
+            </div>
+          </section>
+
+          <section className="qz-sec qz-sec-other" aria-labelledby="qz-sec-other">
+            <h2 id="qz-sec-other" className="qz-sec-h">{t('qzSecOther')}</h2>
+            <p className="small qz-sec-d">{t('qzSecOtherD')}</p>
+            <div className="qz-modes">
+              <PixelButton scale={1} className="qz-mode" disabled={loading} onClick={() => begin('daily')}>
+                <span>{t('qzDaily')}{streakNow > 0 ? ` · ${t('qzDailyStreak', { n: streakNow })}` : ''}</span>
+                <small>{save.dayDone === utcDay ? t('qzDailyDone', { n: save.dayScore }) : t('qzDailyD')}</small>
               </PixelButton>
-            ))}
-            <PixelButton scale={1} className="qz-mode" disabled={loading} onClick={() => setView('climb')}>
-              <span>{t('qzClimb')}</span><small>{t('qzClimbD')}{save.best.wordle ? ` · ${t('qzBest', { n: save.best.wordle })}` : ''}</small>
-            </PixelButton>
-            {([['nameall', 'qzNameAll', 'qzNameAllD'], ['chain', 'qzChain', 'qzChainD'], ['mystery', 'qzMystery', 'qzMysteryD'], ['where', 'qzWhere', 'qzWhereD']] as const).map(([v, n, d]) => (
-              <PixelButton key={v} scale={1} className="qz-mode" disabled={loading} onClick={() => setView(v)}>
-                <span>{t(n)}</span><small>{t(d)}{save.best[v] ? ` · ${t('qzBest', { n: save.best[v] })}` : ''}</small>
+              <PixelButton scale={1} className="qz-mode" disabled={loading} onClick={() => setView('climb')}>
+                <span>{t('qzClimb')}</span><small>{t('qzClimbD')}{save.best.wordle ? ` · ${t('qzBest', { n: save.best.wordle })}` : ''}</small>
               </PixelButton>
-            ))}
-            <PixelButton scale={1} className="qz-mode" disabled={loading} onClick={() => setView('learn')}>
-              <span>{t('lrnMenu')}</span><small>{t('lrnMenuD', { n: Object.keys(save.course).filter(k => (save.course[k]?.[1] ?? 0) >= PASS_PCT).length })}</small>
-            </PixelButton>
-            {save.flags.length > 0 && (
-              <PixelButton scale={1} className="qz-mode" onClick={() => setView('challenges')}>
-                <span>{t('qzChMenu', { n: save.flags.filter(c => c.s === 'open').length })}</span><small>{t('qzChReviewHint')}</small>
+              {([['nameall', 'qzNameAll', 'qzNameAllD'], ['chain', 'qzChain', 'qzChainD'], ['mystery', 'qzMystery', 'qzMysteryD'], ['where', 'qzWhere', 'qzWhereD']] as const).map(([v, n, d]) => (
+                <PixelButton key={v} scale={1} className="qz-mode" disabled={loading} onClick={() => setView(v)}>
+                  <span>{t(n)}</span><small>{t(d)}{save.best[v] ? ` · ${t('qzBest', { n: save.best[v] })}` : ''}</small>
+                </PixelButton>
+              ))}
+              <PixelButton scale={1} className="qz-mode" disabled={loading} onClick={() => setView('learn')}>
+                <span>{t('lrnMenu')}</span><small>{t('lrnMenuD', { n: Object.keys(save.course).filter(k => (save.course[k]?.[1] ?? 0) >= PASS_PCT).length })}</small>
               </PixelButton>
-            )}
-          </div>
+              {save.flags.length > 0 && (
+                <PixelButton scale={1} className="qz-mode" onClick={() => setView('challenges')}>
+                  <span>{t('qzChMenu', { n: save.flags.filter(c => c.s === 'open').length })}</span><small>{t('qzChReviewHint')}</small>
+                </PixelButton>
+              )}
+            </div>
+          </section>
         </PixelFrame>
       )}
 
