@@ -1269,7 +1269,7 @@ function WorldView({ id }: { id: string }) {
         if (loadBar.current) loadBar.current.style.width = `${Math.round(Math.min(1, pct) * 100)}%`;
         if (loadPct.current) loadPct.current.textContent = `${Math.round(Math.min(1, pct) * 100)}%`;
         setWorldIntroProgress(pct);
-        setWorldIntroStatus(wantGL && !glr ? t('worldLoadStartGL') : have.length < need.length ? t('worldLoadTiles', { n: have.length, m: need.length }) : up < need.length ? t('worldLoadUpload', { n: up, m: need.length }) : !farOk ? t('worldLoadFar', { n: farBuilt, m: farTotal }) : t('worldLoadReady'));
+        setWorldIntroStatus(wantGL && !glr ? t('worldLoadStartGL') : have.length < need.length ? t((['worldLoadTiles', 'worldLoadTiles2', 'worldLoadTiles3', 'worldLoadTiles4'] as const)[Math.min(3, Math.floor(4 * have.length / need.length))], { n: have.length, m: need.length }) : up < need.length ? t('worldLoadUpload', { n: up, m: need.length }) : !farOk ? t('worldLoadFar', { n: farBuilt, m: farTotal }) : t('worldLoadReady'));
         if (timedOut || (glOk && have.length === need.length && up === need.length && farOk)) {
           loading = false;
           endWorldIntro();   // 100%: the picture flies past and dissolves into the world
