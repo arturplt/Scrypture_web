@@ -231,10 +231,10 @@ export function MindArcade() {
       {!s && (
         <PixelFrame theme={STONE} scale={1} className="qz-card">
           <div className="qz-titlerow"><h1 className="title">{t('quiz')}</h1><PixelButton scale={1} size="compact" variant={info ? 'red' : 'green'} className="qz-info" aria-label={t('qzInfo')} aria-pressed={info} onClick={toggleInfo}>i</PixelButton></div>
-          <Fit as="p" className="small">{t('qzIntro')}</Fit>
+          {info && <Fit as="p" className="small">{t('qzIntro')}</Fit>}
           <PixelFrame as="section" theme="gold_thin" scale={1} className="qz-sec qz-sec-topic" aria-labelledby="qz-sec-topic">
             <h2 id="qz-sec-topic" className="qz-sec-h">{t('qzSecTopics')}</h2>
-            <Fit as="p" className="small qz-sec-d">{t('qzSecTopicsD')}</Fit>
+            {info && <Fit as="p" className="small qz-sec-d">{t('qzSecTopicsD')}</Fit>}
             <div className="qz-topics" role="group" aria-label={t('qzTopic')}>
               {TOPICS.map(([v, k]) => <button type="button" key={v} className={`seg ${v === topic ? 'on' : ''}`} aria-pressed={v === topic} onClick={() => setTopic(v)}>{t(k)}</button>)}
             </div>
@@ -249,7 +249,7 @@ export function MindArcade() {
 
           <PixelFrame as="section" theme="grey_gun" scale={1} className="qz-sec qz-sec-other" aria-labelledby="qz-sec-other">
             <h2 id="qz-sec-other" className="qz-sec-h">{t('qzSecOther')}</h2>
-            <Fit as="p" className="small qz-sec-d">{t('qzSecOtherD')}</Fit>
+            {info && <Fit as="p" className="small qz-sec-d">{t('qzSecOtherD')}</Fit>}
             <div className="qz-modes">
               <ModeRow title={t('qzDaily')} lines={[...(streakNow > 0 ? [t('qzStreak', { n: streakNow })] : []), ...(save.dayDone === utcDay ? [t('qzDailyPts', { n: save.dayScore })] : [])]} desc={t('qzDailyD')} showDesc={info} disabled={loading} onClick={() => begin('daily')} />
               <ModeRow title={t('qzClimb')} best={save.best.wordle ? t('qzBest', { n: save.best.wordle }) : undefined} desc={t('qzClimbD')} showDesc={info} disabled={loading} onClick={() => setView('climb')} />
