@@ -768,6 +768,8 @@ export const pl: Record<Key, string> = {
   "qzWhereClose": "{n} z {total} w promieniu {km} km",
   "qzMenu": "Gry",
   "qzTopic": "Temat",
+  "qzInfo": "O tej grze",
+  "qzDailyPts": "Dzis: {n} pkt",
   "qzSecTopics": "Gry z tematem",
   "qzSecTopicsD": "Te gry uzywaja wybranego tu tematu.",
   "qzSecOther": "Inne gry",

@@ -767,6 +767,8 @@ export const en = {
   "qzWhereClose": "{n} of {total} within {km} km",
   "qzMenu": "Games",
   "qzTopic": "Topic",
+  "qzInfo": "About this game",
+  "qzDailyPts": "Today: {n} points",
   "qzSecTopics": "Topic games",
   "qzSecTopicsD": "These use the topic you pick here.",
   "qzSecOther": "Other games",

@@ -768,6 +768,8 @@ export const la: Record<Key, string> = {
   "qzWhereClose": "{n} ex {total} intra {km} km",
   "qzMenu": "Ludi",
   "qzTopic": "Argumentum",
+  "qzInfo": "De hoc ludo",
+  "qzDailyPts": "Hodie: {n} puncta",
   "qzSecTopics": "Ludi cum argumento",
   "qzSecTopicsD": "Hi ludi argumentum hic electum adhibent.",
   "qzSecOther": "Alii ludi",
