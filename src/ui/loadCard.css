@@ -11,3 +11,6 @@
 .lc-bar.lc-sweep > i { width: 36%; animation: lc-sweep 1.3s steps(14) infinite; }
 @keyframes lc-sweep { from { transform: translateX(-100%); } to { transform: translateX(280%); } }
 @media (prefers-reduced-motion: reduce) { .lc-tip, .lc-bar.lc-sweep > i { animation: none; } }
+
+/* the Mind Arcade loading screen: the card centred over the whole screen on the splash's own backdrop. It lives here, not in mindarcade.css: that file arrives with the Mind Arcade chunk, and this card is what shows while that chunk is still downloading. */
+.qz-loading { position: fixed; inset: 0; z-index: 50; display: grid; place-items: center; background: radial-gradient(ellipse at 50% 45%, #34311f 0%, #23211a 55%, #14120d 100%); }
