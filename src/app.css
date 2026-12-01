@@ -616,6 +616,14 @@ img, svg, canvas { -webkit-user-drag: none; user-drag: none; }
 .scene.scene-over { z-index: 2; background: none; }   /* the grass in front of Bóbr: over the pen row, which holds him */
 .scene.scene-mid { z-index: 4; background: none; }
 .scene.scene-top { z-index: 6; background: none; }
+[data-night] > .scene, [data-night] .pen .bobr-img { filter: brightness(calc(1 - 0.5 * var(--night))) saturate(calc(1 - 0.25 * var(--night))); }   /* night: everything of the scenery darkens as the sun sinks (set by PenScene; no filter at all by day) */
+.scene-sky { position: absolute; left: 0; right: 0; top: 0; height: 60%; pointer-events: none; }   /* the sky above the horizon: the sun and the moon cross it, behind the clouds and mountains */
+.dash .pen-card .scene-sky { height: calc(100% * var(--hz)); }
+.scene-body { position: absolute; translate: -50% 50%; width: calc(16 * 5 * var(--u)); height: auto; image-rendering: pixelated; border-radius: 50%; }
+.dash .pen-card .scene-body { width: calc(16 * 5 * 100cqw / 1080); }
+.scene-sun { box-shadow: 0 0 calc(14 * var(--u)) calc(6 * var(--u)) rgba(255, 214, 90, 0.45); }
+.scene-moon { box-shadow: 0 0 calc(10 * var(--u)) calc(3 * var(--u)) rgba(200, 210, 255, 0.25); }
+.pen-game-sky .scene-sky { height: 100%; }
 .scene-mid .pen-sign { pointer-events: auto; bottom: calc(26 * 6 * var(--u) * 0.5); }   /* its foot is hidden behind the nearest strip */
 .scene-mid .spawn.ground { pointer-events: auto; bottom: calc(12 * var(--u)); top: auto; }
 .dash .pen-card .scene-mid .spawn.ground { bottom: calc((1 - var(--g)) * 111.111cqw - 54 * var(--u)); }   /* where they lay beside Bóbr's feet */

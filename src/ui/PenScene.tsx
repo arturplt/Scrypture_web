@@ -1,7 +1,8 @@
-import { useEffect, useRef } from 'react';
+import { Fragment, useEffect, useRef } from 'react';
 import { penView } from './penView';
 import mountainsUrl from '../assets/mountainrange.png';
 import treesUrl from '../assets/treeline.png';
+import { moonAt, moonPhase, nightness, sunAt, type Body } from '../domain/skybodies';
 import grass1 from '../assets/meadow_01_distant_seamless.png';
 import grass2 from '../assets/meadow_02_middle_seamless.png';
 import grass3 from '../assets/meadow_03_near_seamless.png';
@@ -57,7 +58,57 @@ const rnd = (i: number, k: number) => { const x = Math.sin(i * 12.9898 + k * 78.
 const POLLEN = Array.from({ length: 14 }, (_, i) => ({ left: rnd(i, 1) * 100, bottom: rnd(i, 2) * 40, dur: 9 + rnd(i, 3) * 8, delay: -rnd(i, 4) * 17, sway: 10 + rnd(i, 5) * 22, size: 6 + rnd(i, 11) * 5 }));
 const LEAVES = Array.from({ length: 7 }, (_, i) => ({ left: rnd(i, 6) * 100, dur: 11 + rnd(i, 7) * 9, delay: -rnd(i, 8) * 20, sway: 20 + rnd(i, 9) * 40, src: i % 3 === 2 ? 'leaf_maple' : 'leaf', size: 10 + rnd(i, 10) * 6 }));
 
+/** the moon's disc, 16 pixels across, lit as the phase says (right side while it grows, left while it shrinks; the rest a faint earthshine) */
+function drawMoon(c: HTMLCanvasElement, phase: number) {
+  const g = c.getContext('2d'); if (!g) return;
+  const N = 16, cos = Math.cos(2 * Math.PI * phase), waxing = phase < 0.5;
+  g.clearRect(0, 0, N, N);
+  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+    const nx = (x + 0.5 - N / 2) / (N / 2), ny = (y + 0.5 - N / 2) / (N / 2), r2 = nx * nx + ny * ny;
+    if (r2 > 1) continue;
+    const w = Math.sqrt(1 - ny * ny), lit = waxing ? nx > cos * w : nx < -cos * w;
+    // a few craters, so the lit face is not flat
+    const crater = (nx + 0.3) ** 2 + (ny - 0.25) ** 2 < 0.06 || (nx - 0.35) ** 2 + (ny + 0.3) ** 2 < 0.03 || (nx - 0.1) ** 2 + (ny - 0.45) ** 2 < 0.02;
+    g.fillStyle = lit ? (crater ? '#c9c7b4' : '#f1efdc') : 'rgba(60,70,110,0.55)';
+    g.fillRect(x, y, 1, 1);
+  }
+}
+function drawSun(c: HTMLCanvasElement) {
+  const g = c.getContext('2d'); if (!g) return;
+  const N = 16;
+  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+    const r = Math.hypot(x + 0.5 - N / 2, y + 0.5 - N / 2) / (N / 2);
+    if (r > 1) continue;
+    g.fillStyle = r < 0.55 ? '#fff6b8' : r < 0.8 ? '#ffd84a' : '#ffa62b';
+    g.fillRect(x, y, 1, 1);
+  }
+}
+
 export function PenScene() {
+  const sun = useRef<HTMLCanvasElement>(null), moon = useRef<HTMLCanvasElement>(null);
+  useEffect(() => {   // the real sun and moon: placed by the local clock, re-placed every 15 s (they move too slowly to see)
+    if (sun.current) drawSun(sun.current);
+    let lastPhase = -1;
+    const place = (el: HTMLElement | null, b: Body) => {
+      if (!el) return;
+      el.style.display = b.up < -0.02 ? 'none' : '';
+      el.style.left = `${b.x * 100}%`;
+      el.style.bottom = `${8 + Math.max(0, b.up) * 72}%`;
+    };
+    const update = () => {
+      const now = clock(), ph = moonPhase(now), sb = sunAt(now);
+      place(sun.current, sb); place(moon.current, moonAt(now));
+      if (moon.current && Math.abs(ph - lastPhase) > 0.002) { lastPhase = ph; drawMoon(moon.current, ph); }
+      const host = sun.current?.closest('.scene')?.parentElement, n = nightness(sb);   // night darkens the scenery (all its layers, the nearest grass too) and Bóbr, not the icons and speech bubbles over the pen
+      if (host) { host.style.setProperty('--night', n.toFixed(3)); if (n > 0.005) host.dataset.night = ''; else delete host.dataset.night; }
+    };
+    // testing: `?sky=10` plays whole days, one every 10 seconds (the moon goes through its phases too), starting from now
+    const fast = Number(new URLSearchParams(location.search).get('sky')) || 0, t0 = Date.now();
+    const clock = () => (fast > 0 ? new Date(t0 + ((Date.now() - t0) / (fast * 1000)) * 86400000) : new Date());
+    update();
+    const id = setInterval(update, fast > 0 ? 100 : 15000);
+    return () => clearInterval(id);
+  }, []);
   const root = useRef<HTMLDivElement>(null), over = useRef<HTMLDivElement>(null), top = useRef<HTMLDivElement>(null);
   useEffect(() => {
     let raf = 0, sceneH = 0, bases: number[] = [];   // bases: where each layer's lower edge is, as a fraction of the scene's height (measured when its size changes)
@@ -92,13 +143,19 @@ export function PenScene() {
   return (<>
     <div className="scene" ref={root} aria-hidden>
       <div className="scene-ground" />   {/* (drawn first, behind everything: the sky must not show under the grass; in the pen it is the soil colour between the strips) */}
-      {LAYERS.map((l, i) => (
-        <div data-i={i} key={l.k ?? l.cls} className={`scene-layer ${l.cls}`} style={l.plain ? ({ '--n': l.n, '--d': l.d } as React.CSSProperties) : undefined}>
+      {LAYERS.map((l, i) => (<Fragment key={l.k ?? l.cls}>
+        {i === 0 && (   // (the sun and the moon are behind the clouds and the mountains)
+          <div className="scene-sky">
+            <canvas ref={moon} className="scene-body scene-moon" width={16} height={16} />
+            <canvas ref={sun} className="scene-body scene-sun" width={16} height={16} />
+          </div>
+        )}
+        <div data-i={i} className={`scene-layer ${l.cls}`} style={l.plain ? ({ '--n': l.n, '--d': l.d } as React.CSSProperties) : undefined}>
           <div className="scene-track">
             {[0, 1, 2, 3, 4, 5].map(i => <img key={i} className="pixel" src={l.src} alt="" draggable={false} data-flip={l.plain ? (l.flip ? '' : undefined) : i % 2 ? '' : undefined} />)}
           </div>
         </div>
-      ))}
+      </Fragment>))}
       <div className="scene-fx">
         {POLLEN.map((p, i) => <img key={`p${i}`} className="pollen pixel" src="/assets/items/pollen.png" alt="" style={{ left: `${p.left}%`, bottom: `${p.bottom}%`, width: `calc(${p.size} * var(--u))`, animationDuration: `${p.dur}s`, animationDelay: `${p.delay}s`, ['--sway' as string]: `${p.sway}` }} />)}
         {LEAVES.map((l, i) => <img key={`l${i}`} className="leaf pixel" src={`/assets/items/${l.src}.png`} alt="" style={{ left: `${l.left}%`, width: `calc(${l.size} * var(--u))`, animationDuration: `${l.dur}s`, animationDelay: `${l.delay}s`, ['--sway' as string]: `${l.sway}` }} />)}
