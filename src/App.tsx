@@ -2,23 +2,6 @@ import { useRoute, navigate } from './router';
 import { Chip, Icon } from './ui/misc';
 import { PixelFrame } from './ui/PixelFrame';
 import { Dashboard } from './screens/Dashboard';
-import { TaskDetail } from './screens/TaskDetail';
-import { Tasks } from './screens/Tasks';
-import { Habits } from './screens/Habits';
-import { HabitDetail } from './screens/HabitDetail';
-import { Achievements } from './screens/Achievements';
-import { Chat } from './screens/Chat';
-import { StartHere } from './screens/StartHere';
-import { Settings } from './screens/Settings';
-import { Apps } from './screens/Apps';
-import { Games } from './screens/Games';
-import { Planner } from './screens/Planner';
-import { Exercise } from './screens/Exercise';
-import { MindMaps } from './screens/MindMaps';
-import { EmoticonManager } from './screens/EmoticonManager';
-import { RockLeaderboard } from './screens/RockLeaderboard';
-import { ThemeManager } from './screens/ThemeManager';
-import { Onboarding } from './screens/Onboarding';
 import { persistent, useAppState } from './data/hooks';
 import { EventHost } from './ui/EventHost';
 import { startUiSound } from './audio/uiSound';
@@ -51,6 +34,23 @@ import './app.css';
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 const lz = <K extends string>(load: () => Promise<Record<K, ComponentType<any>>>, k: K) => lazy(() => load().then(m => ({ default: m[k] })));
 const loaders = {
+  TaskDetail: () => import('./screens/TaskDetail'),
+  Tasks: () => import('./screens/Tasks'),
+  Habits: () => import('./screens/Habits'),
+  HabitDetail: () => import('./screens/HabitDetail'),
+  Achievements: () => import('./screens/Achievements'),
+  Chat: () => import('./screens/Chat'),
+  StartHere: () => import('./screens/StartHere'),
+  Settings: () => import('./screens/Settings'),
+  Apps: () => import('./screens/Apps'),
+  Games: () => import('./screens/Games'),
+  Planner: () => import('./screens/Planner'),
+  Exercise: () => import('./screens/Exercise'),
+  MindMaps: () => import('./screens/MindMaps'),
+  EmoticonManager: () => import('./screens/EmoticonManager'),
+  RockLeaderboard: () => import('./screens/RockLeaderboard'),
+  ThemeManager: () => import('./screens/ThemeManager'),
+  Onboarding: () => import('./screens/Onboarding'),
   MindArcade: () => import('./screens/MindArcade'),
   Pixelite: () => import('./screens/Pixelite'),
   FrameEditor: () => import('./screens/FrameEditor'),
@@ -63,6 +63,23 @@ const loaders = {
   WorldGen: () => import('./screens/WorldGen'),
   RockGame: () => import('./screens/RockGame'),
 };
+const TaskDetail = lz(loaders.TaskDetail, 'TaskDetail');
+const Tasks = lz(loaders.Tasks, 'Tasks');
+const Habits = lz(loaders.Habits, 'Habits');
+const HabitDetail = lz(loaders.HabitDetail, 'HabitDetail');
+const Achievements = lz(loaders.Achievements, 'Achievements');
+const Chat = lz(loaders.Chat, 'Chat');
+const StartHere = lz(loaders.StartHere, 'StartHere');
+const Settings = lz(loaders.Settings, 'Settings');
+const Apps = lz(loaders.Apps, 'Apps');
+const Games = lz(loaders.Games, 'Games');
+const Planner = lz(loaders.Planner, 'Planner');
+const Exercise = lz(loaders.Exercise, 'Exercise');
+const MindMaps = lz(loaders.MindMaps, 'MindMaps');
+const EmoticonManager = lz(loaders.EmoticonManager, 'EmoticonManager');
+const RockLeaderboard = lz(loaders.RockLeaderboard, 'RockLeaderboard');
+const ThemeManager = lz(loaders.ThemeManager, 'ThemeManager');
+const Onboarding = lz(loaders.Onboarding, 'Onboarding');
 const MindArcade = lz(loaders.MindArcade, 'MindArcade');
 const Pixelite = lz(loaders.Pixelite, 'Pixelite');
 const FrameEditor = lz(loaders.FrameEditor, 'FrameEditor');
@@ -75,10 +92,13 @@ const WorldMap = lz(loaders.WorldMap, 'WorldMap');
 const WorldGen = lz(loaders.WorldGen, 'WorldGen');
 const RockGame = lz(loaders.RockGame, 'RockGame');
 
-/** Once the app is idle, fetch the light-to-medium screens in the background so opening them is instant. The big WebGL ones wait to be asked for. */
+/** Home is the only screen in the first download. Once it is up and the app is idle, fetch the other screens one by one in the background so opening them is instant; the big WebGL ones (the world, its generator) wait to be asked for. */
 export function prefetchScreens() {
   const idle = (window as unknown as { requestIdleCallback?: (f: () => void) => void }).requestIdleCallback ?? ((f: () => void) => setTimeout(f, 2500));
-  idle(() => { for (const k of ['Notes', 'MindMapEditor', 'Pixelite', 'Sanctuary', 'RockGame'] as const) void loaders[k]().catch(() => {}); });
+  const order = ['Tasks', 'Habits', 'Apps', 'Games', 'Settings', 'Planner', 'Achievements', 'Chat', 'TaskDetail', 'HabitDetail', 'StartHere', 'ThemeManager', 'Notes', 'MindMaps', 'MindMapEditor', 'Pixelite', 'Sanctuary', 'Exercise', 'EmoticonManager', 'RockLeaderboard', 'RockGame'] as const;
+  let i = 0;
+  const next = () => { if (i >= order.length) return; void loaders[order[i++]]().catch(() => {}).finally(() => idle(next)); };
+  idle(next);
 }
 
 function Screen({ route }: { route: string }) {
@@ -257,7 +277,7 @@ export function App() {
   const banner = !persistent && <div className="banner" role="alert">{t('storageWarning')}</div>;
   // swipe the bar down to tuck it away (the click that ends such a swipe is swallowed). Above the onboarding return: every hook must run on every render, or finishing onboarding crashes the app
   const swipe = useRef<{ y: number; done: boolean } | null>(null);
-  if (!onboarded) return <div className="app ob-app">{banner}<main className="content ob-main"><Onboarding /></main><Keyboard /><Notices /></div>;   // (the notices too: a save from a newer app leaves this one at onboarding, and it must say why)
+  if (!onboarded) return <div className="app ob-app">{banner}<main className="content ob-main"><Suspense fallback={<LoadingScreen />}><Onboarding /></Suspense></main><Keyboard /><Notices /></div>;   // (the notices too: a save from a newer app leaves this one at onboarding, and it must say why)
   const swipeProps = {
     onPointerDown: (e: React.PointerEvent) => { swipe.current = { y: e.clientY, done: false }; },
     onPointerMove: (e: React.PointerEvent) => { const s = swipe.current; if (s && !s.done && e.clientY - s.y > 28) { s.done = true; if (route === '/chat') setChatPeek(false); else toggleNav(true); } },
