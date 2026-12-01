@@ -803,6 +803,7 @@ export const en = {
   "qzTopicWords": "Words",
   "qzLoading": "Loading the question pack...",
   "qzLoadFail": "The question pack could not be loaded. It needs to be fetched once while online.",
+  "loading": "Loading...",
   "qzFlag": "Flag",
   "qzOption": "Flag {n}",
   "qzBobrHidden": "Bóbr has secretly picked an answer. Do not give his!",

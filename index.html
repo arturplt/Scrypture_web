@@ -8,10 +8,37 @@
     <link rel="icon" href="/icons/icon-192.png" />
     <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
     <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="preload" href="/assets/fonts/press_start_2p.ttf" as="font" type="font/ttf" crossorigin />
+    <style>
+      @font-face { font-family: 'Press Start 2P'; src: url('/assets/fonts/press_start_2p.ttf') format('truetype'); font-display: block; }
+      html, body { margin: 0; background: #23211a; }
+      #splash { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; background: radial-gradient(ellipse at 50% 45%, #2d2b22 0%, #23211a 60%, #1a1812 100%); font-family: 'Press Start 2P', monospace; transition: opacity .3s; }
+      /* nothing is drawn until the pixel font is ready, so the title never appears in a fallback face */
+      #splash .sp-card { opacity: 0; transform: translateY(8px); transition: opacity .35s steps(4), transform .35s steps(4); }
+      #splash.ready .sp-card { opacity: 1; transform: none; }
+      #splash .sp-card { box-sizing: border-box; display: flex; flex-direction: column; align-items: center; gap: 22px; padding: 14px 18px 6px; width: min(86vw, 340px);
+        border: solid transparent; border-width: 32px; border-image: url(/assets/frames/wood_steel.png) 16 fill / 32px / 0 stretch; image-rendering: pixelated; background-clip: padding-box; }
+      #splash b { font-size: clamp(14px, 4.6vw, 20px); letter-spacing: 2px; color: #3a2410; text-shadow: 2px 2px 0 #fff6; font-weight: normal; text-align: center; }
+      #splash small { font-size: 8px; line-height: 1.5; text-align: center; color: #6b4a1e; margin-top: -10px; }
+      #splash span { display: flex; gap: 8px; padding-bottom: 6px; }
+      #splash i { width: 8px; height: 8px; background: #5a3b17; box-shadow: 2px 2px 0 #fff6; animation: sp 1s steps(1) infinite; }
+      #splash i:nth-child(2) { animation-delay: .25s; } #splash i:nth-child(3) { animation-delay: .5s; }
+      @keyframes sp { 0%, 100% { opacity: .2; } 25% { opacity: 1; } }
+      @media (prefers-reduced-motion: reduce) { #splash i { animation: none; } #splash .sp-card { transition: none; } }
+    </style>
     <title>Scrypture</title>
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root"><div id="splash" role="status" aria-label="Loading"><div class="sp-card"><b>SCRYPTURE</b><small>every task builds your dam</small><span><i></i><i></i><i></i></span></div></div></div>
+    <script>
+      // show the card only once Press Start 2P is loaded (or after 2 s, so a slow font never blocks the app)
+      (function () {
+        var el = document.getElementById('splash'), done = false;
+        function go() { if (!done && el) { done = true; el.className = 'ready'; } }
+        setTimeout(go, 2000);
+        if (document.fonts && document.fonts.load) document.fonts.load("16px 'Press Start 2P'", 'SCRYPTURE').then(go, go); else go();
+      })();
+    </script>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

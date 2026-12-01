@@ -804,6 +804,7 @@ export const pl: Record<Key, string> = {
   "qzTopicWords": "Słowa",
   "qzLoading": "Wczytuję pakiet geografii...",
   "qzLoadFail": "Nie udało się wczytać pakietu geografii. Trzeba go raz pobrać z internetu.",
+  "loading": "Wczytuję...",
   "qzFlag": "Flaga",
   "qzOption": "Flaga {n}",
   "qzBobrHidden": "Bóbr potajemnie wybrał odpowiedź. Nie podawaj jego!",

@@ -11,21 +11,11 @@ import { Chat } from './screens/Chat';
 import { StartHere } from './screens/StartHere';
 import { Settings } from './screens/Settings';
 import { Apps } from './screens/Apps';
-import { Pixelite } from './screens/Pixelite';
-import { FrameEditor } from './screens/FrameEditor';
 import { Games } from './screens/Games';
-import { Sanctuary } from './screens/Sanctuary';
 import { Planner } from './screens/Planner';
 import { Exercise } from './screens/Exercise';
-import { Pushups } from './screens/Pushups';
 import { MindMaps } from './screens/MindMaps';
-import { MindMapEditor } from './screens/MindMapEditor';
-import { Notes } from './screens/Notes';
 import { EmoticonManager } from './screens/EmoticonManager';
-import { Worlds } from './screens/Worlds';
-import { WorldMap } from './screens/WorldMap';
-import { WorldGen } from './screens/WorldGen';
-import { RockGame } from './screens/RockGame';
 import { RockLeaderboard } from './screens/RockLeaderboard';
 import { ThemeManager } from './screens/ThemeManager';
 import { Onboarding } from './screens/Onboarding';
@@ -39,7 +29,8 @@ import { SaveIcon } from './ui/SaveIcon';
 import { Notices } from './ui/Notices';
 import { Keyboard } from './ui/Keyboard';
 import { useI18n } from './i18n/useT';
-import { lazy, Suspense, useLayoutEffect, useRef, useState } from 'react';
+import { lazy, Suspense, useLayoutEffect, useRef, useState, type ComponentType } from 'react';
+import { LoadingScreen } from './ui/LoadingScreen';
 import { useEffect } from 'react';
 import { useUi } from './ui/useUi';
 import { useChipVars } from './ui/chips';
@@ -56,8 +47,39 @@ import { useLongPress } from './ui/misc';
 import { LIGHT_FRAMES, frameOr, resolveFrame } from './ui/themes';
 import './app.css';
 
-/** Mind Arcade loads when it is opened, not with the app. */
-const MindArcade = lazy(() => import('./screens/MindArcade').then(m => ({ default: m.MindArcade })));
+/** Heavy screens load when they are opened, not with the app. */
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+const lz = <K extends string>(load: () => Promise<Record<K, ComponentType<any>>>, k: K) => lazy(() => load().then(m => ({ default: m[k] })));
+const loaders = {
+  MindArcade: () => import('./screens/MindArcade'),
+  Pixelite: () => import('./screens/Pixelite'),
+  FrameEditor: () => import('./screens/FrameEditor'),
+  Sanctuary: () => import('./screens/Sanctuary'),
+  Pushups: () => import('./screens/Pushups'),
+  MindMapEditor: () => import('./screens/MindMapEditor'),
+  Notes: () => import('./screens/Notes'),
+  Worlds: () => import('./screens/Worlds'),
+  WorldMap: () => import('./screens/WorldMap'),
+  WorldGen: () => import('./screens/WorldGen'),
+  RockGame: () => import('./screens/RockGame'),
+};
+const MindArcade = lz(loaders.MindArcade, 'MindArcade');
+const Pixelite = lz(loaders.Pixelite, 'Pixelite');
+const FrameEditor = lz(loaders.FrameEditor, 'FrameEditor');
+const Sanctuary = lz(loaders.Sanctuary, 'Sanctuary');
+const Pushups = lz(loaders.Pushups, 'Pushups');
+const MindMapEditor = lz(loaders.MindMapEditor, 'MindMapEditor');
+const Notes = lz(loaders.Notes, 'Notes');
+const Worlds = lz(loaders.Worlds, 'Worlds');
+const WorldMap = lz(loaders.WorldMap, 'WorldMap');
+const WorldGen = lz(loaders.WorldGen, 'WorldGen');
+const RockGame = lz(loaders.RockGame, 'RockGame');
+
+/** Once the app is idle, fetch the light-to-medium screens in the background so opening them is instant. The big WebGL ones wait to be asked for. */
+export function prefetchScreens() {
+  const idle = (window as unknown as { requestIdleCallback?: (f: () => void) => void }).requestIdleCallback ?? ((f: () => void) => setTimeout(f, 2500));
+  idle(() => { for (const k of ['Notes', 'MindMapEditor', 'Pixelite', 'Sanctuary', 'RockGame'] as const) void loaders[k]().catch(() => {}); });
+}
 
 function Screen({ route }: { route: string }) {
   if (route === '/tasks') return <Tasks />;
@@ -78,7 +100,7 @@ function Screen({ route }: { route: string }) {
   if (route === '/apps/sanctuary') return <Sanctuary />;
   if (route === '/apps/exercise') return <Exercise />;
   if (route === '/apps/exercise/pushups') return <Pushups />;
-  if (route === '/apps/quiz') return <Suspense fallback={null}><MindArcade /></Suspense>;
+  if (route === '/apps/quiz') return <MindArcade />;
   if (route === '/apps/mindmap') return <MindMaps />;
   if (route.startsWith('/apps/mindmap/')) return <MindMapEditor id={route.slice('/apps/mindmap/'.length)} />;
   if (route === '/apps/emoticons') return <EmoticonManager />;
@@ -265,7 +287,7 @@ export function App() {
           })}
         </PixelFrame>
       </nav>);
-  const page = <main className="content" id="main" tabIndex={-1} ref={contentRef}><Screen route={route} /></main>;
+  const page = <main className="content" id="main" tabIndex={-1} ref={contentRef}><Suspense fallback={<LoadingScreen />}><Screen route={route} /></Suspense></main>;
   const here = NAV_DEFS.find(d => isActivePath(route, d.path));
   const title = route === '/' ? 'Scrypture' : here ? t(here.label) : route.startsWith('/games') ? t('games') : route === '/theme' ? t('themeManager') : route === '/apps/pixelite' ? t('pixelite') : route.startsWith('/habits') ? t('chatHabits') : t('settings');
   return (

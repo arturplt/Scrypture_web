@@ -102,3 +102,12 @@ button.pf { background: none; }
 .statbox:hover > .tip, .statbox:focus-visible > .tip { opacity: 1; visibility: visible; }
 @media (hover: none) { .statbox:hover > .tip { opacity: 0; visibility: hidden; } }
 .tip.tip-static { position: relative; left: auto; bottom: auto; transform: none; opacity: 1; visibility: visible; display: inline-flex; }
+
+/* loading screen (lazy screens) */
+.loading-screen { min-height: 60vh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: calc(3 * var(--u)); color: var(--text); font-size: var(--fs-sm, 10px); }
+.loading-dots { display: flex; gap: calc(2 * var(--u)); }
+.loading-dots i { width: calc(3 * var(--u)); height: calc(3 * var(--u)); background: var(--gold); animation: loading-blink 1s steps(1) infinite; }
+.loading-dots i:nth-child(2) { animation-delay: .25s; }
+.loading-dots i:nth-child(3) { animation-delay: .5s; }
+@keyframes loading-blink { 0%, 100% { opacity: .2; } 25% { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .loading-dots i { animation: none; opacity: 1; } }

@@ -804,6 +804,7 @@ export const la: Record<Key, string> = {
   "qzTopicWords": "Verba",
   "qzLoading": "Geographiam affero...",
   "qzLoadFail": "Geographia afferri non potuit. Semel cum rete afferenda est.",
+  "loading": "Affero...",
   "qzFlag": "Vexillum",
   "qzOption": "Vexillum {n}",
   "qzBobrHidden": "Bobrus responsum occulte elegit. Ne idem da!",
