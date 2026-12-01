@@ -1,0 +1,11 @@
+/* the world intro (worldIntro.ts): a pixelated canvas over everything, with the loading readout low on the screen */
+.wi-root { position: fixed; inset: 0; z-index: 9999; overflow: hidden; background: transparent; pointer-events: all; will-change: clip-path, opacity; }
+.wi-canvas { position: absolute; inset: 0; width: 100%; height: 100%; image-rendering: pixelated; display: block; }
+.wi-box { position: absolute; left: 50%; bottom: calc(24 * var(--u, 1px)); transform: translate(-50%, 12px); width: min(calc(100% - 48 * var(--u, 1px)), calc(240 * var(--u, 1px))); display: grid; gap: calc(6 * var(--u, 1px)); justify-items: center; text-align: center; font-family: 'Press Start 2P', monospace; color: #f4ecc0; text-shadow: 2px 2px 0 #000a; opacity: 0; transition: opacity .4s steps(4), transform .4s steps(4); pointer-events: none; }
+.wi-box.on { opacity: 1; transform: translate(-50%, 0); }
+.wi-title { font-size: calc(10 * var(--u, 1px)); line-height: 1.5; }
+.wi-hint { font-size: calc(7 * var(--u, 1px)); line-height: 1.5; color: #d7cf9a; }
+.wi-pct { font-size: calc(9 * var(--u, 1px)); color: #ffe066; }
+.wi-bar { width: 100%; height: calc(10 * var(--u, 1px)); box-sizing: border-box; padding: calc(2 * var(--u, 1px)); background: #1a1208cc; box-shadow: 0 0 0 calc(2 * var(--u, 1px)) #1a1208, 2px 2px 0 calc(2 * var(--u, 1px)) #0008; }
+.wi-bar > i { display: block; height: 100%; width: 0; background: repeating-linear-gradient(90deg, #d8c24a 0 calc(6 * var(--u, 1px)), #b6a432 calc(6 * var(--u, 1px)) calc(8 * var(--u, 1px))); }
+@media (prefers-reduced-motion: reduce) { .wi-box { transition: none; } }

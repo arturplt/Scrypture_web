@@ -1,0 +1,279 @@
+import mountainsUrl from '../assets/mountainrange.png';
+import treesUrl from '../assets/treeline.png';
+import './worldIntro.css';
+
+/**
+ * The one loading screen between the pen and the 3D world (it replaces the old zoom-copy and the green "Loading the ground" box).
+ *
+ * A fixed WebGL canvas draws the pen's own scenery (sky, clouds, mountains, tree line, meadow) from the same pictures, in three acts, all in one fragment shader:
+ *  1. OPEN   the picture grows from the pen's rectangle to the whole screen, magnified (one scale, never squashed) until its horizon sits where the world's does;
+ *  2. LOAD   while the world builds the ground under it the picture comes alive: the meadow stretches into a ground plane that streams towards you, hills rise
+ *            behind the tree line as the percentage climbs, the trees sway and stretch up, clouds drift;
+ *  3. OUT    at 100% the picture flies past the camera and dissolves from the horizon outwards (pixel blocks, near the horizon first), so the live 3D world, which
+ *            has been drawing underneath all along, is what is left.
+ * No WebGL2, no textures, or reduced motion: nothing is drawn and the caller carries on as if there were no intro (the world shows its own plain loading box).
+ */
+
+const HORIZON = 0.55;                 // where the world's horizon sits on screen (fraction of its height)
+const OPEN_MS = 800, OUT_MS = 1400;   // the zoom open, the dissolve out
+const HOLD_MS = 1500;                 // the loading act plays at least this long after the open, so it reads even when the ground is quick
+const FAILSAFE_MS = 90000;            // never keep the player behind a cover that nothing will lift
+
+export interface IntroOpts {
+  /** The pen card to grow out of; absent when the world is opened directly (a link, a refresh): the picture then fills the screen from the start. */
+  from?: Element | null;
+  /** Changes the route; called once the picture covers the screen. */
+  go?: () => void;
+  /** Warms what the next screen needs while the picture opens. */
+  preload?: () => void;
+  label: string;
+  hint?: string;
+}
+
+const VERT = `#version 300 es
+in vec2 a; void main() { gl_Position = vec4(a, 0., 1.); }`;
+
+const FRAG = `#version 300 es
+precision highp float;
+uniform vec2 uView, uRes;
+uniform vec4 uRect;       // the pen scene's rectangle on screen (css px)
+uniform vec3 uXf;         // scale, tx, ty of the opening zoom
+uniform float uHz, uHzS;  // horizon: fraction of the scene's height; fraction of the screen's height
+uniform float uProg, uOut, uTime, uWarp;
+uniform sampler2D uMnt, uTree, uMead, uCloud;
+out vec4 o;
+
+float h11(float n) { return fract(sin(n * 12.9898) * 43758.5453); }
+float h21(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
+float vnoise(float x) { float i = floor(x), f = fract(x); f = f * f * (3. - 2. * f); return mix(h11(i), h11(i + 1.), f); }
+float mir(float u) { float m = mod(u, 2.); return m > 1. ? 2. - m : m; }   // a picture and its mirror image, over and over: no seam
+
+// a strip of a picture that repeats sideways: bottom edge at yb, height hF (both fractions of the scene's height), width = height * asp
+vec4 strip(sampler2D t, float x, float ly, float yb, float hF, float asp, float H, float scroll, float sway) {
+  float v = (yb - ly) / hF;
+  if (v < 0. || v > 1.) return vec4(0.);
+  float u = (x + scroll + sway * v) / (hF * H * asp);
+  float px = hF * H * uXf.x * (uRes.y / uView.y);               // the picture's height in canvas pixels
+  float lod = max(0., log2(float(textureSize(t, 0).y) / max(px, 1.)));
+  return textureLod(t, vec2(mir(u), 1. - v), lod);
+}
+
+void main() {
+  vec2 fc = vec2(gl_FragCoord.x, uRes.y - gl_FragCoord.y);
+  vec2 p = fc / uRes * uView;                                   // this pixel, in css px on screen
+  vec2 hzP = vec2(uView.x * .5, uHzS * uView.y);
+  vec2 q = hzP + (p - hzP) / (1. + uOut * 0.9);                 // on the way out the picture swells past the camera, from the horizon
+  vec2 l = (q - uRect.xy - uXf.yz) / uXf.x;                     // the same point in the scene's own css px
+  float H = uRect.w, lx = l.x, ly = l.y / H, hz = uHz;
+
+  // sky (the pen's own gradient) and a cloud bank
+  vec3 col = mix(vec3(.357, .498, .769), vec3(.788, .702, .651), smoothstep(0., .78, ly));
+  vec4 c = strip(uCloud, lx, ly, .70 * hz, .60 * hz, 3., H, uTime * 10., 0.);
+  col = col * (1. - c.a * .85) + c.rgb * .85;
+  // mountains
+  vec4 m = strip(uMnt, lx, ly, 1.03 * hz, .48 * hz, 3., H, uTime * 1.5, 0.);
+  col = col * (1. - m.a * .9) + m.rgb * .9;
+  // hills rising behind the tree line as the ground arrives: three bands, each a little taller than the last is dark
+  for (int j = 0; j < 3; j++) {
+    float fj = float(j), xs = lx / H * (2.2 + fj * 1.3) + fj * 7.3 + uTime * .03;
+    float n = .6 * vnoise(xs * 3.) + .4 * vnoise(xs * 9. + 3.);
+    float top = hz - uProg * (.24 - .05 * fj) * hz * (.35 + n);
+    top = floor(top * 70.) / 70.;                                // stepped: pixel art
+    if (ly > top && ly < hz * 1.06) col = mix(col, mix(vec3(.30, .42, .33), vec3(.13, .22, .14), fj / 2.) * (.85 + .3 * n), .88);
+  }
+  // tree line: sways, and stretches up as the picture turns into a world
+  float stretch = 1. + .3 * uWarp;
+  float tv = (1.03 * hz - ly) / (.22 * hz * stretch);
+  vec4 t = strip(uTree, lx, ly, 1.03 * hz, .22 * hz * stretch, 3., H, uTime * 3., sin(uTime * 1.6 + lx * .015) * H * .004 * tv);
+  col = col * (1. - t.a) + t.rgb;
+  // meadow: flat as in the pen, then a ground plane streaming towards you
+  float yTop = hz * .99;
+  if (ly >= yTop) {
+    float tt = clamp((ly - yTop) / (1. - yTop), 0., 1.);
+    float hm = (1. - hz) + .01 * hz;
+    float ar = 1086. / 249.;
+    float tyF = (ly - (1. - hm)) / hm;
+    float d = 1. / (tt + .1);
+    float f = mix(1., .6 / (tt + .3), uWarp);
+    float u = (lx - uRect.z * .5) / (hm * H * ar) * f + .5 + uTime * .02 * uWarp;
+    float tyW = mir(d * .05 - uTime * .22);
+    float ty = mix(tyF, tyW, uWarp);
+    float px = hm * H * uXf.x * (uRes.y / uView.y) * mix(1., .5, uWarp);
+    vec4 g = textureLod(uMead, vec2(mir(u), clamp(ty, 0., 1.)), min(2., max(0., log2(float(textureSize(uMead, 0).y) / max(px, 1.)))));
+    col = col * (1. - g.a) + g.rgb;
+    col = mix(col, vec3(.62, .70, .60), pow(1. - tt, 5.) * .55 * uWarp);   // haze where the ground meets the sky
+  }
+  // the way out: dissolve from the horizon outwards, in pixel blocks
+  float sy = p.y / uView.y;
+  col += vec3(1., .9, .6) * smoothstep(.10, 0., abs(sy - uHzS)) * uOut * (1. - uOut) * 1.2;
+  float dist = abs(sy - uHzS) / max(uHzS, 1. - uHzS);
+  float n = h21(floor(p / 9.));
+  float rev = uOut * 1.55 - dist * .9 - n * .2;
+  float a = 1. - floor(smoothstep(0., .14, rev) * 4. + .5) / 4.;
+  o = vec4(col * a, a);
+}`;
+
+type Tex = HTMLImageElement;
+const imgCache = new Map<string, Promise<Tex>>();
+const loadImg = (src: string) => {
+  let p = imgCache.get(src);
+  if (!p) { p = new Promise<Tex>((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = src; }); imgCache.set(src, p); p.catch(() => imgCache.delete(src)); }
+  return p;
+};
+const SRC = { mnt: mountainsUrl, tree: treesUrl, mead: '/assets/raw/meadow.png', cloud: '/assets/Clouds/pixelite-543x181-Cumulus1.png' };
+
+const ease = (t: number) => (t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+
+interface Live {
+  root: HTMLElement;
+  bar: HTMLElement;
+  pct: HTMLElement;
+  target: number;
+  endAsked: boolean;
+  stop: (instant?: boolean) => void;
+}
+let live: Live | null = null;
+let starting = false;
+
+export const worldIntroActive = () => !!live;
+
+/** The world reports how much of its ground is there (0..1). */
+export function setWorldIntroProgress(p: number) { if (live) live.target = Math.max(live.target, Math.min(1, p)); }
+
+/** The ground is all there: play the way out. `instant`: take it down at once (the screen is being left). */
+export function endWorldIntro(instant = false) {
+  if (!live) return;
+  live.target = 1;
+  live.endAsked = true;
+  if (instant) live.stop(true);
+}
+
+/** Starts the intro. Resolves true when it is running (the caller then keeps its own loading box hidden), false when it could not be (nothing was drawn). */
+export async function startWorldIntro(o: IntroOpts): Promise<boolean> {
+  if (live || starting) return !!live;
+  if (typeof window === 'undefined' || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return false;
+  starting = true;
+  try {
+    const imgs = await Promise.race([
+      Promise.all([loadImg(SRC.mnt), loadImg(SRC.tree), loadImg(SRC.mead), loadImg(SRC.cloud)]),
+      new Promise<null>(r => setTimeout(() => r(null), 1500)),
+    ]).catch(() => null);
+    if (!imgs) return false;
+
+    const vw = window.innerWidth, vh = window.innerHeight;
+    const scene = o.from?.querySelector<HTMLElement>('.scene') ?? null;
+    let r = { left: 0, top: 0, width: vw, height: vh }, hz = HORIZON, S = 1, TX = 0, TY = 0, grow = false;
+    if (o.from && scene) {
+      const b = scene.getBoundingClientRect();
+      r = { left: b.left, top: b.top, width: b.width, height: b.height };
+      const g = parseFloat((o.from as HTMLElement).style.getPropertyValue('--g')) || 0.69;
+      hz = g - 0.07;   // the pen's own horizon (see Home's CSS)
+      S = Math.max(vw / r.width, (HORIZON * vh) / (hz * r.height), ((1 - HORIZON) * vh) / ((1 - hz) * r.height));
+      TX = vw / 2 - r.left - (S * r.width) / 2;
+      TY = HORIZON * vh - r.top - S * hz * r.height;
+      grow = true;
+    }
+
+    const cv = document.createElement('canvas');
+    // low resolution, drawn big and pixelated: the look of the rest of the game, and cheap on a phone
+    const PIX = Math.max(2, Math.round(Math.max(vw, vh) / 360));
+    cv.width = Math.ceil(vw / PIX); cv.height = Math.ceil(vh / PIX);
+    const gl = cv.getContext('webgl2', { alpha: true, premultipliedAlpha: true, antialias: false, depth: false, stencil: false });
+    if (!gl) return false;
+    const sh = (type: number, src: string) => { const s = gl.createShader(type)!; gl.shaderSource(s, src); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s) ?? 'shader'); return s; };
+    const prog = gl.createProgram()!;
+    gl.attachShader(prog, sh(gl.VERTEX_SHADER, VERT)); gl.attachShader(prog, sh(gl.FRAGMENT_SHADER, FRAG)); gl.linkProgram(prog);
+    if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(prog) ?? 'link');
+    gl.useProgram(prog);
+    const vao = gl.createVertexArray(); gl.bindVertexArray(vao);
+    const buf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+    const loc = gl.getAttribLocation(prog, 'a'); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+    const texs: WebGLTexture[] = [];
+    ['uMnt', 'uTree', 'uMead', 'uCloud'].forEach((name, i) => {
+      const t = gl.createTexture()!; texs.push(t);
+      gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, t);
+      gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, imgs[i]);
+      gl.generateMipmap(gl.TEXTURE_2D);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+      gl.uniform1i(gl.getUniformLocation(prog, name), i);
+    });
+    const U = (n: string) => gl.getUniformLocation(prog, n);
+    const uView = U('uView'), uRes = U('uRes'), uRect = U('uRect'), uXf = U('uXf'), uHz = U('uHz'), uHzS = U('uHzS'), uProg = U('uProg'), uOut = U('uOut'), uTime = U('uTime'), uWarp = U('uWarp');
+    gl.viewport(0, 0, cv.width, cv.height);
+
+    const root = document.createElement('div');
+    root.className = 'wi-root';
+    root.setAttribute('aria-hidden', 'true');
+    cv.className = 'wi-canvas';
+    const box = document.createElement('div'); box.className = 'wi-box';
+    const title = document.createElement('div'); title.className = 'wi-title'; title.textContent = o.label;
+    const barWrap = document.createElement('div'); barWrap.className = 'wi-bar';
+    const bar = document.createElement('i'); barWrap.appendChild(bar);
+    const pct = document.createElement('div'); pct.className = 'wi-pct'; pct.textContent = '0%';
+    box.append(title, barWrap, pct);
+    if (o.hint) { const h = document.createElement('div'); h.className = 'wi-hint'; h.textContent = o.hint; box.appendChild(h); }
+    root.append(cv, box);
+    if (grow) root.style.clipPath = `inset(${r.top}px ${vw - r.left - r.width}px ${vh - r.top - r.height}px ${r.left}px)`;
+    document.body.appendChild(root);
+
+    let raf = 0, dead = false;
+    const t0 = performance.now();
+    let last = t0, shown = 0, openedAt = grow ? 0 : t0, outAt = 0, wentOn = !grow, warp = 0, boxShown = !grow;
+    const stop = (instant = false) => {
+      if (dead) return;
+      dead = true; cancelAnimationFrame(raf); clearTimeout(failsafe);
+      if (live === L) live = null;
+      const done = () => { root.remove(); gl.getExtension('WEBGL_lose_context')?.loseContext(); };
+      if (instant) done(); else { root.style.transition = 'opacity .2s'; root.style.opacity = '0'; setTimeout(done, 250); }
+    };
+    const L: Live = { root, bar, pct, target: 0, endAsked: false, stop };
+    live = L;
+    const failsafe = window.setTimeout(() => stop(), FAILSAFE_MS);
+
+    const frame = (now: number) => {
+      if (dead) return;
+      const dt = Math.min(0.1, (now - last) / 1000); last = now;
+      const time = (now - t0) / 1000;
+      // act 1: open
+      let e = 1;
+      if (grow) {
+        const k = Math.min(1, (now - t0) / OPEN_MS); e = ease(k);
+        const ins = { l: r.left * (1 - e), t: r.top * (1 - e), r: (vw - r.left - r.width) * (1 - e), b: (vh - r.top - r.height) * (1 - e) };
+        root.style.clipPath = k >= 1 ? 'none' : `inset(${ins.t}px ${ins.r}px ${ins.b}px ${ins.l}px)`;
+        if (k >= 1 && !openedAt) openedAt = now;
+        if (k >= 1 && !wentOn && now - t0 > OPEN_MS + 30) { wentOn = true; o.go?.(); }
+      }
+      const opened = openedAt > 0;
+      if (opened && !boxShown) { boxShown = true; box.classList.add('on'); }
+      // act 2: load. The shown percentage eases towards the real one
+      shown += (L.target - shown) * Math.min(1, dt * 2.5);
+      if (shown > 0.995 && L.target >= 1) shown = 1;
+      warp += ((opened ? Math.min(1, .25 + shown * .75) : 0) - warp) * Math.min(1, dt * 2);
+      bar.style.width = `${Math.round(shown * 100)}%`; pct.textContent = `${Math.round(shown * 100)}%`;
+      // act 3: out, once the ground is all there and the loading act has been seen
+      let out = 0;
+      if (!outAt && L.endAsked && shown >= 1 && opened && now - openedAt > HOLD_MS) { outAt = now; box.classList.remove('on'); }
+      if (outAt) { const k = Math.min(1, (now - outAt) / OUT_MS); out = ease(k); if (k >= 1) { stop(true); return; } }
+      gl.uniform2f(uView, vw, vh); gl.uniform2f(uRes, cv.width, cv.height);
+      gl.uniform4f(uRect, r.left, r.top, r.width, r.height);
+      gl.uniform3f(uXf, 1 + (S - 1) * e, TX * e, TY * e);
+      gl.uniform1f(uHz, hz); gl.uniform1f(uHzS, (r.top + TY * e + (1 + (S - 1) * e) * hz * r.height) / vh);
+      gl.uniform1f(uProg, shown); gl.uniform1f(uOut, out); gl.uniform1f(uTime, time); gl.uniform1f(uWarp, Math.max(warp, out));
+      gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
+      gl.drawArrays(gl.TRIANGLES, 0, 3);
+      raf = requestAnimationFrame(frame);
+    };
+    o.preload?.();   // warm the world's sprites and plane model while the picture opens
+    raf = requestAnimationFrame(frame);
+    return true;
+  } catch (err) {
+    console.warn('world intro failed', err);
+    live?.stop(true);
+    return false;
+  } finally { starting = false; }
+}

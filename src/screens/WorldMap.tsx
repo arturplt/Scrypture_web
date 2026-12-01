@@ -1,6 +1,6 @@
 import { moveFill, NO_LAYER, type BigMapFill } from './bigmapfill';
 import { useEffect, useRef, useState, type ReactNode, type CSSProperties, type MutableRefObject, type PointerEvent as RPointerEvent } from 'react';
-import { releaseWorldPortal } from '../ui/worldPortal';
+import { endWorldIntro, setWorldIntroProgress, startWorldIntro, worldIntroActive } from '../ui/worldIntro';
 import { worldExitPath } from './worldEntry';
 import { loadLakeDistrict, lakeOverview } from './lakeLoader';
 import { createPortal } from 'react-dom';
@@ -253,6 +253,17 @@ function WorldView({ id }: { id: string }) {
   const stick = useRef({ dx: 0, dy: 0 }), lookStick = useRef({ dx: 0, dy: 0 }), yawStick = useRef({ dx: 0, dy: 0 });   // (the second joystick: on foot it looks round; in the free view the left one is the rudder)
   const [ready, setReady] = useState(false);
   const [failed, setFailed] = useState(false);
+  // The loading screen is the shader intro (ui/worldIntro.ts): started by Home as it zooms out of the pen, or here when the world is opened directly. The plain box below is only its fallback.
+  useEffect(() => {
+    let cancelled = false;
+    void (async () => {
+      const ok = worldIntroActive() || await startWorldIntro({ label: t('worldLoadingGround'), hint: t('worldLoadingHint') });
+      if (ok && !cancelled && loadEl.current) loadEl.current.style.display = 'none';
+    })();
+    return () => { cancelled = true; endWorldIntro(true); };   // leaving the screen takes the cover down at once
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  useEffect(() => { if (failed) endWorldIntro(true); }, [failed]);
 
   const prefs0 = useRef(loadPrefs()).current;   // the pilot's saved settings
   const [mode, setMode] = useState<FlightMode>('glide');
@@ -868,7 +879,6 @@ function WorldView({ id }: { id: string }) {
       f.course = f.mode === 'glide' ? (s.glider.landed ? s.glider.psi : s.glider.course) : f.heading;   // the way the view looks: the heading, but for a glider it holds through loops and rolls (see glider.ts)
       if (viewChase) { let d = (f.course - Math.PI / 2 - camAng.current) % (Math.PI * 2); if (d > Math.PI) d -= Math.PI * 2; else if (d < -Math.PI) d += Math.PI * 2; camAng.current += d * (1 - Math.exp(-(poseOn ? 14 : 5) * dt)); } else camAng.current = 0;
       anim += simDt; frames++; fpsAcc += dt; const warming = performance.now() - startedAt < 2500;   // (the first couple of seconds fill the screen quickly. `frames` is the fps count, reset every second: it used to stand in for this, and so it held at the start's budgets for good)   // (the scenery clouds are time and stop with it; the skybox is drawn by the shader on the real clock and keeps moving)
-      if (frames === 8) releaseWorldPortal();   // a few frames are on screen: the cover can fade
       if (L.windAuto && L.wind.enabled && !L.paused) {                                // natural wind: wander on a slow curve, written to the sim at once and to the dial twice a second
         windT += dt; windAcc += dt;
         if (windAcc >= 0.25) {
@@ -1258,8 +1268,10 @@ function WorldView({ id }: { id: string }) {
         const timedOut = performance.now() - loadT0 > 60000 || performance.now() - loadMoved > 10000;   // (gives up when nothing has arrived for 10 s, or after a minute: slow machines load for a long time, but a stuck one must not hold the player)
         if (loadBar.current) loadBar.current.style.width = `${Math.round(Math.min(1, pct) * 100)}%`;
         if (loadPct.current) loadPct.current.textContent = `${Math.round(Math.min(1, pct) * 100)}%`;
+        setWorldIntroProgress(pct);
         if (timedOut || (glOk && have.length === need.length && up === need.length && farOk)) {
           loading = false;
+          endWorldIntro();   // 100%: the picture flies past and dissolves into the world
           const el = loadEl.current; if (el) { el.classList.add('done'); setTimeout(() => { el.style.display = 'none'; }, 500); }
         }
       }

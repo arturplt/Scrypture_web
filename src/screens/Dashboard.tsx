@@ -1,7 +1,7 @@
 import { bobrNudge, todaySummary, nextSteps, fmtClock, minutesOfDay, bobrStage, completedToday, emotionNow, happinessNow, hungerAt, progressToNextLevel, xpForNextLevel, calculateLevel, startOfDay, bobrSays, saysSlot, PLAY_COST_STONE, MAX_LEVEL } from '../domain';
 import { BobrBubble, XpStars, useXpRush } from '../ui/HomeFx';
 import { PenGame } from '../ui/PenGame';
-import { flyIntoWorld } from '../ui/worldPortal';
+import { startWorldIntro } from '../ui/worldIntro';
 import { enterWorldFromHome } from './worldEntry';
 import { useAppState, useEvents, actions } from '../data/hooks';
 import { useNow } from '../hooks';
@@ -90,7 +90,7 @@ export function Dashboard() {
     const last = worlds.reduce<(typeof worlds)[number] | null>((b, w) => (!b || w.playedAt > b.playedAt ? w : b), null);
     enterWorldFromHome(true);
     const to = last ? `/games/paperplane/play/${last.id}` : '/games/paperplane';
-    if (last) flyIntoWorld(btn.closest('.pen-card'), () => navigate(to), () => import('./WorldMap').then(m => m.preloadWorld())); else navigate(to);
+    if (last) void startWorldIntro({ from: btn.closest('.pen-card'), go: () => navigate(to), preload: () => import('./WorldMap').then(m => m.preloadWorld()), label: t('worldLoadingGround'), hint: t('worldLoadingHint') }).then(ok => { if (!ok) navigate(to); }); else navigate(to);
   };
   const flyLake = () => {   // press and hold on the plane: the Lake District (the one played last, else a new one)
     const lakes = worlds.filter(w => w.kind === 'lakedistrict');
