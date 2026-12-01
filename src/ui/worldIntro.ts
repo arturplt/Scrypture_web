@@ -1,5 +1,6 @@
 import mountainsUrl from '../assets/mountainrange.png';
 import treesUrl from '../assets/treeline.png';
+import './loadCard.css';
 import './worldIntro.css';
 
 /**
@@ -217,13 +218,13 @@ export async function startWorldIntro(o: IntroOpts): Promise<boolean> {
     root.className = 'wi-root';
     root.setAttribute('aria-hidden', 'true');
     cv.className = 'wi-canvas';
-    const box = document.createElement('div'); box.className = 'wi-box';
-    const title = document.createElement('div'); title.className = 'wi-title'; title.textContent = o.label;
-    const barWrap = document.createElement('div'); barWrap.className = 'wi-bar';
+    const box = document.createElement('div'); box.className = 'wi-box lc';
+    const title = document.createElement('div'); title.className = 'lc-title'; title.textContent = o.label;
+    const barWrap = document.createElement('div'); barWrap.className = 'lc-bar';
     const bar = document.createElement('i'); barWrap.appendChild(bar);
-    const pct = document.createElement('div'); pct.className = 'wi-pct'; pct.textContent = '0%';
+    const pct = document.createElement('div'); pct.className = 'lc-pct'; pct.textContent = '0%';
     box.append(title, barWrap, pct);
-    const hint = document.createElement('div'); hint.className = 'wi-hint'; box.appendChild(hint);
+    const hint = document.createElement('div'); hint.className = 'lc-tip'; box.appendChild(hint);
     const tips = (o.tips ?? (o.hint ? [o.hint] : [])).slice();
     for (let i = tips.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [tips[i], tips[j]] = [tips[j], tips[i]]; }
     let tipAt = 0;

@@ -82,13 +82,5 @@
 
 body:has(.screen.qz) { overscroll-behavior-y: contain; }
 
-/* loading card (ArcadeLoading.tsx) */
-.qz-loading { display: grid; place-items: center; padding: calc(16 * var(--u)) 0; min-height: 40vh; }
-.qz-loading-card { display: grid; gap: calc(10 * var(--u)); width: min(100%, calc(340 * var(--u))); box-sizing: border-box; text-align: center; }
-.qz-loading-title { font-size: var(--fs-sm); color: var(--gold); line-height: 1.5; }
-.qz-loading-bar { height: calc(10 * var(--u)); box-sizing: border-box; padding: calc(2 * var(--u)); background: #0007; border: calc(2 * var(--u)) solid var(--gold); overflow: hidden; position: relative; }
-.qz-loading-bar > i { display: block; height: 100%; width: 35%; background: repeating-linear-gradient(90deg, #d8c24a 0 calc(6 * var(--u)), #b6a432 calc(6 * var(--u)) calc(8 * var(--u))); animation: qz-sweep 1.4s steps(14) infinite; }
-@keyframes qz-sweep { from { transform: translateX(-100%); } to { transform: translateX(290%); } }
-.qz-loading-joke { font-size: var(--fs-xs); line-height: 1.6; color: var(--text-dim, var(--text)); min-height: calc(2 * 1.6 * var(--fs-xs)); animation: qz-joke .5s steps(4) both; }
-@keyframes qz-joke { from { opacity: 0; } to { opacity: 1; } }
-@media (prefers-reduced-motion: reduce) { .qz-loading-bar > i, .qz-loading-joke { animation: none; } }
+/* loading card (ArcadeLoading.tsx): the shared frame (ui/loadCard.css), centred over the whole screen */
+.qz-loading { position: fixed; inset: 0; z-index: 50; display: grid; place-items: center; background: #14120dcc; }

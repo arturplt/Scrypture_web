@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useT } from '../i18n/useT';
-import { PixelFrame } from '../ui/PixelFrame';
+import '../ui/loadCard.css';
 
 /** Loading-screen tips: all of them, in a shuffled rotation (they are not tied to what is loading). */
 const TIPS = ['qzLoadLib', 'qzLoadGeo', 'qzLoadMap', 'qzLoadWords', 'qzLoadJoke1', 'qzLoadJoke2', 'qzLoadJoke3', 'qzLoadJoke4'] as const;
@@ -17,11 +17,11 @@ export function ArcadeLoading() {
   }, [order]);
   return (
     <div className="qz-loading" role="status" aria-live="polite">
-      <PixelFrame scale={1} className="qz-loading-card">
-        <div className="qz-loading-title">{t('loading')}</div>
-        <div className="qz-loading-bar" aria-hidden="true"><i /></div>
-        <div className="qz-loading-joke" key={i}>{t(order[i])}</div>
-      </PixelFrame>
+      <div className="lc">
+        <div className="lc-title">{t('loading')}</div>
+        <div className="lc-bar lc-sweep" aria-hidden="true"><i /></div>
+        <div className="lc-tip" key={i}>{t(order[i])}</div>
+      </div>
     </div>
   );
 }
