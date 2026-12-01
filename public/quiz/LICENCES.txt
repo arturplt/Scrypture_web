@@ -36,4 +36,4 @@ world-atlas is ISC licensed, Copyright 2013-2019 Michael Bostock: Permission to 
 Capital coordinates: GeoNames (geonames.org), CC BY 4.0.
 
 --- thinking course ---
-The .txt files in this folder (fallacies, biases, paradoxes, misconceptions and so on) are Wikipedia pages (CC BY-SA 4.0), kept only as reading material. The app does not load or copy them: the entries in src/quiz/lore and src/quiz/fallacies.ts are written for this app.
+The entries in src/quiz/lore and src/quiz/fallacies.ts are written for this app. Their reading material was Wikipedia pages (CC BY-SA 4.0), which are kept outside the app and are not loaded or copied.

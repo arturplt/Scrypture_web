@@ -125,7 +125,7 @@ export function mergeCourse(a: QuizSave['course'], b: QuizSave['course']): QuizS
   return out;
 }
 /** Units in the thinking course, and the pass mark for a unit quiz (percent). The course itself is in src/quiz/lore/curriculum.ts, whose test keeps these in step. */
-export const COURSE_UNITS = 16, COURSE_PASS_PCT = 70;
+export const COURSE_UNITS = 33, COURSE_PASS_PCT = 70;
 /** How many course units have been passed. */
 export const unitsPassed = (q?: Pick<QuizSave, 'course'>): number => Object.values(q?.course ?? {}).filter(c => c[1] >= COURSE_PASS_PCT).length;
 /** A lesson read: the unit's lessons-read count only goes up. `total` is how many lessons the unit has. */

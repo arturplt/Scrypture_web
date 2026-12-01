@@ -90,11 +90,13 @@ describe('curriculum', () => {
     for (const [label, list] of Object.entries(LISTS)) for (const e of list) expect(UNITS.some(u => u.id === e.unit), `${label}: ${e.name} has no unit "${e.unit}"`).toBe(true);
   });
   it('agrees with the numbers the save and achievements use', () => { expect(UNITS.length).toBe(COURSE_UNITS); expect(PASS_PCT).toBe(COURSE_PASS_PCT); });
-  it('opens a unit when the one before is passed, and its quiz when the lessons are read', () => {
-    expect(unitOpen({}, 0)).toBe(true); expect(unitOpen({}, 1)).toBe(false);
-    expect(unitOpen({ [UNITS[0].id]: [3, PASS_PCT - 1] }, 1)).toBe(false);
-    expect(unitOpen({ [UNITS[0].id]: [3, PASS_PCT] }, 1)).toBe(true); expect(unitPassed({ [UNITS[0].id]: [3, 100] }, UNITS[0].id)).toBe(true);
-    expect(quizOpen({}, UNITS[0])).toBe(false); expect(quizOpen({ [UNITS[0].id]: [UNITS[0].lessons.length, 0] }, UNITS[0])).toBe(true); expect(lessonsDone({}, 'x')).toBe(0);
+  it('lets you work one unit ahead, and opens its quiz when the lessons are read', () => {
+    const [u0, u1] = UNITS;
+    expect(unitOpen({}, 0)).toBe(true); expect(unitOpen({}, 1)).toBe(true); expect(unitOpen({}, 2)).toBe(false);
+    expect(unitOpen({ [u0.id]: [3, PASS_PCT - 1] }, 2)).toBe(false);
+    expect(unitOpen({ [u0.id]: [3, PASS_PCT] }, 2)).toBe(true); expect(unitOpen({ [u0.id]: [3, PASS_PCT] }, 3)).toBe(false);
+    expect(unitOpen({ [u0.id]: [3, 100], [u1.id]: [3, 100] }, 3)).toBe(true); expect(unitPassed({ [u0.id]: [3, 100] }, u0.id)).toBe(true);
+    expect(quizOpen({}, u0)).toBe(false); expect(quizOpen({ [u0.id]: [u0.lessons.length, 0] }, u0)).toBe(true); expect(lessonsDone({}, 'x')).toBe(0);
   });
 });
 

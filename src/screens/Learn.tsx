@@ -93,7 +93,7 @@ export function Learn({ onExit, onQuiz }: { onExit: () => void; /** `counts`: th
               return (
                 <PixelButton key={u.id} scale={1} variant={unitPassed(course, u.id) ? 'green' : undefined} className="qz-mode" aria-disabled={!open} onClick={() => open && setUnitId(u.id)}>
                   <span>{unitPassed(course, u.id) ? '✓ ' : open ? '' : '# '}{i + 1}. {u.title}</span>
-                  <small>{open ? `${t('lrnProgress', { n: done, total: u.lessons.length })}${best > 0 ? ` · ${t('lrnBest', { n: best })}` : ''}` : t('lrnLocked')}</small>
+                  <small>{open ? `${t('lrnProgress', { n: done, total: u.lessons.length })}${best > 0 ? ` · ${t('lrnBest', { n: best })}` : ''}` : t('lrnLocked', { n: i - 1 })}</small>
                 </PixelButton>
               );
             })}
