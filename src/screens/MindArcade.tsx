@@ -259,6 +259,7 @@ export function MindArcade() {
               )}
             </div>
           </PixelFrame>
+          <PixelButton scale={1} variant="red" className="qz-back-bottom" onClick={back}>{t('back')}</PixelButton>   {/* (the list is long: Back is also at its end) */}
         </PixelFrame>
       )}
 

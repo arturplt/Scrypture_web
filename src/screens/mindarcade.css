@@ -92,3 +92,4 @@ body:has(.screen.qz) { overscroll-behavior-y: contain; }
 .qz-sec-h { margin: 0; font-size: var(--fs-sm); font-weight: normal; color: var(--gold); }
 .qz-sec-other .qz-sec-h { color: var(--text); }
 .qz-sec-d { margin: 0; opacity: .8; }
+.qz-back-bottom { justify-self: start; margin-top: calc(4 * var(--u)); }
