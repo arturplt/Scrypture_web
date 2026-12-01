@@ -47,6 +47,25 @@ export const MATH: Template[] = [
     const i = int(r, 4, 7 + d * 2), shown = f.slice(i - 4, i), v = f[i];
     return numChoice(r, `The Fibonacci sequence: ${shown.join(', ')}, ... What comes next?`, v, `Each term is the sum of the two before it: ${f[i - 2]} + ${f[i - 1]} = ${v}.`, [v + 1, v - 1, v + 2, f[i - 1] * 2, v + f[i - 3], f[i - 1] + 1]);
   } },
+  { id: 'math.addcarry', domain: 'math', make(r, d) {
+    // a sum whose ones column carries (the thing column addition is about)
+    const hi = d < 5 ? 999 : 9999;
+    let a = 0, b = 0;
+    for (let i = 0; i < 30; i++) { a = int(r, 100, hi); b = int(r, 100, hi); if ((a % 10) + (b % 10) >= 10) break; }
+    return num(`${a} + ${b} = ?`, a + b, `${a} + ${b} = ${a + b}`);
+  } },
+  { id: 'math.mul2', domain: 'math', make(r, d) { const a = int(r, 11, 49 + d * 5), b = int(r, 3, 9); return num(`${a} x ${b} = ?`, a * b, `${a} x ${b} = ${Math.floor(a / 10) * 10} x ${b} + ${a % 10} x ${b} = ${a * b}`); } },
+  { id: 'math.dec2bin', domain: 'math', make(r, d) { const bits = 3 + Math.floor(d / 2), n = int(r, 2 ** (bits - 1), 2 ** bits - 1), b = n.toString(2); return { prompt: `Write ${n} in binary.`, answer: { kind: 'set', valid: [b] }, explanation: `${n} in binary = ${b}` }; } },
+  { id: 'math.fraccompare', domain: 'math', make(r, d) {
+    const q1 = int(r, 2, 6 + d), q2 = int(r, 2, 6 + d), p1 = int(r, 1, q1 - 1), p2 = int(r, 1, q2 - 1);
+    if (p1 * q2 === p2 * q1) return null;
+    const options = [`${p1}/${q1}`, `${p2}/${q2}`], big = p1 * q2 > p2 * q1 ? 0 : 1;
+    return { prompt: 'Which fraction is larger?', answer: { kind: 'choice', options, correct: big }, explanation: `${options[0]} = ${(p1 / q1).toFixed(2)} and ${options[1]} = ${(p2 / q2).toFixed(2)}, so ${options[big]} is larger.` };
+  } },
+  { id: 'math.fracadd', domain: 'math', make(r, d) {
+    const q = int(r, 4, 8 + d), a = int(r, 1, q - 2), b = int(r, 1, q - 1 - a), s = a + b, g = gcd(s, q);
+    return { prompt: `${a}/${q} + ${b}/${q} = ? Give it in simplest form.`, answer: { kind: 'set', valid: [`${s / g}/${q / g}`] }, explanation: `${a}/${q} + ${b}/${q} = ${s}/${q} = ${s / g}/${q / g}.` };
+  } },
   { id: 'math.roman', domain: 'math', make(r, d) { const n = int(r, 4, 20 + d * 60); return num(`Roman numeral ${toRoman(n)} is what number?`, n, `${toRoman(n)} = ${n}`); } },
   { id: 'math.binary', domain: 'math', make(r, d) { const bits = 3 + Math.floor(d / 2), n = int(r, 2 ** (bits - 1), 2 ** bits - 1); return num(`Binary ${n.toString(2)} is what number in decimal?`, n, `${n.toString(2)} in binary = ${n}`); } },
   { id: 'math.time', domain: 'math', make(r, d) {

@@ -27,7 +27,7 @@ export const MAX_CHALLENGES = 40, MAX_ACCEPT = 60, MAX_FIXES = 40;
 const VERDICTS = ['also', 'wrong', 'unclear'];
 export const emptyQuizSave = (): QuizSave => ({ played: 0, answered: 0, correct: 0, bestStreak: 0, best: {}, mastery: {}, day: '', xpToday: 0, climb: 0, dayDone: '', dayScore: 0, streak: 0, flags: [], accept: {}, fixes: {}, course: {} });
 
-const MAX_KEYS = 160, MAX_UNITS = 40, KEY_RE = /^[a-z0-9._-]{1,40}$/;
+const MAX_KEYS = 160, MAX_UNITS = 140, KEY_RE = /^[a-z0-9._-]{1,40}$/;
 const isObj = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v);
 
 export function sanitizeQuizSave(raw: unknown): QuizSave {
@@ -125,7 +125,9 @@ export function mergeCourse(a: QuizSave['course'], b: QuizSave['course']): QuizS
 /** Units in the thinking course, and the pass mark for a unit quiz (percent). The course itself is in src/quiz/lore/curriculum.ts, whose test keeps these in step. */
 export const COURSE_UNITS = 87, COURSE_PASS_PCT = 70;
 /** How many course units have been passed. */
-export const unitsPassed = (q?: Pick<QuizSave, 'course'>): number => Object.values(q?.course ?? {}).filter(c => c[1] >= COURSE_PASS_PCT).length;
+/** Units passed in the Thinking course (the Math course's units, `ma-...`, are counted apart). */
+export const unitsPassed = (q?: Pick<QuizSave, 'course'>): number => Object.entries(q?.course ?? {}).filter(([k, c]) => !k.startsWith('ma-') && c[1] >= COURSE_PASS_PCT).length;
+export const mathUnitsPassed = (q?: Pick<QuizSave, 'course'>): number => Object.entries(q?.course ?? {}).filter(([k, c]) => k.startsWith('ma-') && c[1] >= COURSE_PASS_PCT).length;
 /** A lesson read: the unit's lessons-read count only goes up. `total` is how many lessons the unit has. */
 export function readLesson(save: QuizSave, unit: string, index: number, total: number): QuizSave {
   if (!KEY_RE.test(unit) || (!(unit in save.course) && Object.keys(save.course).length >= MAX_UNITS)) return save;

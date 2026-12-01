@@ -8,14 +8,17 @@ import { mythTemplates, MYTHS, type Myth } from './myths';
 import { PARADOXES } from './paradoxes';
 import { PERSUASION } from './persuasion';
 import type { Template } from '../types';
+import { MATH_UNITS } from './mathcourse';
 
 /** One thing to learn, as the lesson reader and the glossary show it. */
 export interface Card { name: string; def: string; ex?: string; tip?: string; alt?: string[]; unit: string; topic: TopicId }
-export type TopicId = 'fallacies' | 'bias' | 'dist' | 'diss' | 'para' | 'math' | 'pers' | 'myth';
+export type TopicId = 'fallacies' | 'bias' | 'dist' | 'diss' | 'para' | 'math' | 'pers' | 'myth' | 'arith';
+/** The topics of the Thinking course that come from entry lists. */
+type ListTopic = Exclude<TopicId, 'myth' | 'arith'>;
 
-export interface Unit { id: string; topic: TopicId; title: string; intro: string; cards: Card[]; lessons: Card[][]; templates: Template[] }
+export interface Unit { id: string; /** which course it belongs to (the Thinking course when left out) */ course?: 'math'; topic: TopicId; title: string; intro: string; cards: Card[]; lessons: Card[][]; templates: Template[] }
 
-const TOPIC: Record<Exclude<TopicId, 'myth'>, { prefix: string; domain: 'fallacies' | 'thinking'; noun: string; entries: Entry[]; label: string }> = {
+const TOPIC: Record<ListTopic, { prefix: string; domain: 'fallacies' | 'thinking'; noun: string; entries: Entry[]; label: string }> = {
   fallacies: { prefix: 'fal', domain: 'fallacies', noun: 'fallacy', entries: FALLACIES, label: 'Fallacies' },
   bias: { prefix: 'lore.bias', domain: 'thinking', noun: 'bias', entries: BIASES, label: 'Biases' },
   dist: { prefix: 'lore.dist', domain: 'thinking', noun: 'thinking trap', entries: DISTORTIONS, label: 'Thinking traps' },
@@ -24,7 +27,7 @@ const TOPIC: Record<Exclude<TopicId, 'myth'>, { prefix: string; domain: 'fallaci
   math: { prefix: 'lore.math', domain: 'thinking', noun: 'flaw', entries: MATH_FALLACIES, label: 'Fake proofs' },
   pers: { prefix: 'lore.pers', domain: 'thinking', noun: 'technique', entries: PERSUASION, label: 'Persuasion' },
 };
-export const TOPIC_LABEL: Record<TopicId, string> = { ...Object.fromEntries(Object.entries(TOPIC).map(([k, v]) => [k, v.label])) as Record<Exclude<TopicId, 'myth'>, string>, myth: 'Myths' };
+export const TOPIC_LABEL: Record<TopicId, string> = { ...Object.fromEntries(Object.entries(TOPIC).map(([k, v]) => [k, v.label])) as Record<ListTopic, string>, myth: 'Myths', arith: 'Arithmetic' };
 
 /** The units in the order they are taught: easy and everyday first. */
 const PLAN: { id: string; topic: TopicId; title: string; intro: string }[] = [
@@ -73,20 +76,24 @@ function build(p: typeof PLAN[number]): Unit[] {
   type Item = { card: (unit: string) => Card; entry?: Entry; myth?: Myth };
   let items: Item[];
   if (p.topic === 'myth') items = MYTHS.filter(m => m.unit === p.id).map(m => ({ myth: m, card: unit => ({ name: m.name, def: `Myth: ${m.myth}`, tip: `Fact: ${m.fact}`, unit, topic: 'myth' as const }) }));
-  else items = TOPIC[p.topic].entries.filter(e => e.unit === p.id).sort((a, b) => a.lvl - b.lvl).map(e => ({ entry: e, card: unit => cardOf(p.topic, e, unit) }));   // the best known first
+  else items = TOPIC[p.topic as ListTopic].entries.filter(e => e.unit === p.id).sort((a, b) => a.lvl - b.lvl).map(e => ({ entry: e, card: unit => cardOf(p.topic, e, unit) }));   // the best known first
   const parts = Math.max(1, Math.ceil(items.length / MAX_UNIT));
   return Array.from({ length: parts }, (_, k) => {
     const mine = items.slice(Math.floor((k * items.length) / parts), Math.floor(((k + 1) * items.length) / parts));
     const id = k === 0 ? p.id : `${p.id}-${k + 1}`, cards = mine.map(x => x.card(id));
-    const templates = p.topic === 'myth' ? mythTemplates(mine.map(x => x.myth!)) : (() => { const t = TOPIC[p.topic as Exclude<TopicId, 'myth'>]; return entryTemplates({ prefix: t.prefix, domain: t.domain, noun: t.noun, entries: mine.map(x => x.entry!) }); })();
+    const templates = p.topic === 'myth' ? mythTemplates(mine.map(x => x.myth!)) : (() => { const t = TOPIC[p.topic as ListTopic]; return entryTemplates({ prefix: t.prefix, domain: t.domain, noun: t.noun, entries: mine.map(x => x.entry!) }); })();
     const lessons: Card[][] = [], n = Math.max(1, Math.ceil(cards.length / LESSON_SIZE));
     for (let i = 0; i < n; i++) lessons.push(cards.slice(Math.floor((i * cards.length) / n), Math.floor(((i + 1) * cards.length) / n)));
     return { ...p, id, title: parts > 1 ? `${p.title} (${k + 1}/${parts})` : p.title, cards, lessons, templates };
   });
 }
 
+/** The Thinking course. */
 export const UNITS: Unit[] = PLAN.flatMap(build);
-export const unitById = (id: string): Unit | undefined => UNITS.find(u => u.id === id);
+/** The Math course (a separate section of Learn). */
+export { MATH_UNITS };
+/** Ids are unique across both courses. */
+export const unitById = (id: string): Unit | undefined => UNITS.find(u => u.id === id) ?? MATH_UNITS.find(u => u.id === id);
 
 /** Everything there is to look up: the glossary. */
 export const GLOSSARY: Card[] = UNITS.flatMap(u => u.cards);
@@ -98,6 +105,6 @@ export type Course = Record<string, [number, number]>;
 export const lessonsDone = (c: Course, id: string) => c[id]?.[0] ?? 0;
 export const unitPassed = (c: Course, id: string) => (c[id]?.[1] ?? 0) >= PASS_PCT;
 /** A unit is open when it is one of the first two, or the unit two places before it has been passed: you can always work one unit ahead. */
-export const unitOpen = (c: Course, i: number) => i <= 1 || unitPassed(c, UNITS[i - 2].id);
+export const unitOpen = (c: Course, i: number, list: Unit[] = UNITS) => i <= 1 || unitPassed(c, list[i - 2].id);
 /** Its quiz opens once all the lessons are read. */
 export const quizOpen = (c: Course, u: Unit) => lessonsDone(c, u.id) >= u.lessons.length;

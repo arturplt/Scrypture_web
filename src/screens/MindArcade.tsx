@@ -27,6 +27,7 @@ import { geoTemplates, loadGeo } from '../quiz/geo';
 import { FALLACIES_TOPIC, GENERAL, SCIENCE, THINKING_TOPIC } from '../quiz/generate';
 import { PASS_PCT, unitById } from '../quiz/lore/curriculum';
 import { dailyWeights } from '../quiz/daily';
+import { hintFor } from '../quiz/hints';
 import { clearRun, loadRun, restore, saveRun, snapshot } from '../quiz/resume';
 import { MATH } from '../quiz/math';
 import type { Answer, Template } from '../quiz/types';
@@ -70,8 +71,9 @@ export function MindArcade() {
   const [s, setS] = useState<Session | null>(null);
   const [fb, setFb] = useState<{ v: Verdict; text: string; mine: string; raw: string } | null>(null);   // the verdict on the current question, until Next
   const [typed, setTyped] = useState('');
+  const [hintId, setHintId] = useState<string | null>(null);   // the question whose [i] hint is open (free: it is not part of the score)
   const [topic, setTopicState] = useState<Topic>(readTopic);
-  const [view, setView] = useState<null | 'climb' | 'nameall' | 'chain' | 'mystery' | 'where' | 'challenges' | 'learn'>(null);
+  const [view, setView] = useState<null | 'climb' | 'nameall' | 'chain' | 'mystery' | 'where' | 'challenges' | 'learn' | 'learnMath'>(null);
   const [uq, setUq] = useState<{ id: string; counts: boolean } | null>(null), uqRef = useRef<{ id: string; counts: boolean } | null>(null);   // the course unit whose quiz is being played; `counts`: its result counts toward the course
   useScrollTop(s?.index);   // a new question starts at the top
   const nextRow = useReveal<HTMLDivElement>(!!fb);   // after an answer, scroll so the Next button is on screen
@@ -227,7 +229,7 @@ export function MindArcade() {
   keyRef.current = onKey;
   useEffect(() => { const h = (e: KeyboardEvent) => keyRef.current(e); window.addEventListener('keydown', h); return () => window.removeEventListener('keydown', h); }, []);
 
-  const toMenu = () => { clearRun(); setS(null); if (uqRef.current) setView('learn'); uqRef.current = null; setUq(null); };
+  const toMenu = () => { clearRun(); setS(null); if (uqRef.current) setView(uqRef.current.id.startsWith('ma-') ? 'learnMath' : 'learn'); uqRef.current = null; setUq(null); };
   // Back: a round that is over is paid first; a round still running is quit, and a quit round pays nothing (no Mind points, no XP, nothing saved)
   const back = () => { if (s && s.over) saveRound(s); if (s) toMenu(); else navigate('/apps'); };
   const over = !!s?.over && !fb;   // the verdict on the last question is read first
@@ -239,6 +241,7 @@ export function MindArcade() {
   if (view === 'mystery') return <MysteryGame onExit={() => setView(null)} />;
   if (view === 'challenges') return <ChallengeReview onExit={() => setView(null)} />;
   if (view === 'learn') return <Learn onExit={() => setView(null)} onQuiz={beginUnit} />;
+  if (view === 'learnMath') return <Learn math onExit={() => setView(null)} onQuiz={beginUnit} />;
   return (
     <div className={`screen qz ${fb ? 'qz-has-bar' : ''}`}>
       {s && <div className="row between qz-top">   {/* (the menu has no Back at the top: it is at the end of the list) */}
@@ -276,7 +279,8 @@ export function MindArcade() {
               {([['nameall', 'qzNameAll', 'qzNameAllD'], ['chain', 'qzChain', 'qzChainD'], ['mystery', 'qzMystery', 'qzMysteryD'], ['where', 'qzWhere', 'qzWhereD']] as const).map(([v, n, d]) => (
                 <ModeRow key={v} title={t(n)} best={save.best[v] ? t('qzBest', { n: save.best[v] }) : undefined} desc={t(d)} showDesc={info} disabled={loading} onClick={() => setView(v)} />
               ))}
-              <ModeRow title={t('lrnMenu')} desc={t('lrnMenuD', { n: Object.keys(save.course).filter(k => (save.course[k]?.[1] ?? 0) >= PASS_PCT).length })} showDesc={info} disabled={loading} onClick={() => setView('learn')} />
+              <ModeRow title={t('lrnMenu')} desc={t('lrnMenuD', { n: Object.keys(save.course).filter(k => !k.startsWith('ma-') && (save.course[k]?.[1] ?? 0) >= PASS_PCT).length })} showDesc={info} disabled={loading} onClick={() => setView('learn')} />
+              <ModeRow title={t('lrnMathMenu')} desc={t('lrnMathMenuD', { n: Object.keys(save.course).filter(k => k.startsWith('ma-') && (save.course[k]?.[1] ?? 0) >= PASS_PCT).length })} showDesc={info} disabled={loading} onClick={() => setView('learnMath')} />
               {save.flags.length > 0 && <ModeRow title={t('qzChMenu', { n: save.flags.filter(c => c.s === 'open').length })} desc={t('qzChReviewHint')} showDesc={info} onClick={() => setView('challenges')} />}
             </div>
           </PixelFrame>
@@ -287,8 +291,11 @@ export function MindArcade() {
       {s && q && !over && (
         <PixelFrame theme={STONE} scale={1} className="qz-card">
           {timeLeft !== null && mode?.timeMs && <div className="qz-clock" role="timer" aria-label={t('qzTimeLeft', { n: Math.ceil(timeLeft / 1000) })}><i style={{ width: `${(timeLeft / mode.timeMs) * 100}%` }} /></div>}
-          <div className="qz-hud"><span>{mode?.rounds ? t('qzQuestionOf', { n: s.index, total: mode.rounds }) : t('qzQuestion', { n: s.index })}</span>{timeLeft !== null && <span>{t('qzTimeLeft', { n: Math.ceil(timeLeft / 1000) })}</span>}</div>
+          <div className="qz-hud"><span>{mode?.rounds ? t('qzQuestionOf', { n: s.index, total: mode.rounds }) : t('qzQuestion', { n: s.index })}</span>{timeLeft !== null && <span>{t('qzTimeLeft', { n: Math.ceil(timeLeft / 1000) })}</span>}
+            {!fb && hintFor(q) && <PixelButton scale={1} size="compact" variant={hintId === q.id ? 'red' : 'green'} className="qz-info" aria-label={t('qzHint')} aria-pressed={hintId === q.id} onClick={() => setHintId(hintId === q.id ? null : q.id)}>i</PixelButton>}
+          </div>
           <p className="qz-prompt" role="heading" aria-level={2}>{q.prompt}</p>
+          {!fb && hintId === q.id && <p className="qz-hint" role="note">{hintFor(q)}</p>}
           {q.stimulus?.kind === 'flag' && <Flag id={q.stimulus.id} label={t('qzFlag')} />}
           {q.stimulus?.kind === 'shape' && mapData() && <ShapeView id={q.stimulus.id} map={mapData()!} label={t('qzShape')} />}
           {mode?.dont && !fb && <p className="qz-bobr">{t('qzBobrHidden')}</p>}

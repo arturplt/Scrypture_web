@@ -25,6 +25,8 @@
 .qz-fb.ok { color: #8fd17a; }
 .qz-fb.no { color: #e07a5f; }
 .qz-why { font-size: var(--fs-xs); opacity: .9; }
+.qz-hint { font-size: var(--fs-xs); color: var(--gold, inherit); margin: 0; }
+.qz-hud .qz-info { min-width: calc(40 * var(--u)); flex: none; }
 .qz-clock { height: calc(8 * var(--u)); background: #0006; }
 .qz-clock i { display: block; height: 100%; background: var(--gold); transition: width .25s linear; }
 .qz-sum { display: grid; gap: calc(4 * var(--u)); font-size: var(--fs-md); }

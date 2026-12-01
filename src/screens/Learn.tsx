@@ -2,18 +2,19 @@ import { useMemo, useState } from 'react';
 import { actions, useAppState } from '../data/hooks';
 import { useI18n } from '../i18n/useT';
 import { canon } from '../quiz/check';
-import { GLOSSARY, PASS_PCT, TOPIC_LABEL, UNITS, lessonsDone, quizOpen, unitById, unitOpen, unitPassed, type Card, type TopicId } from '../quiz/lore/curriculum';
+import { GLOSSARY, MATH_UNITS, PASS_PCT, TOPIC_LABEL, UNITS, lessonsDone, quizOpen, unitById, unitOpen, unitPassed, type Card, type TopicId } from '../quiz/lore/curriculum';
 import { PixelButton } from '../ui/PixelButton';
 import { PixelFrame } from '../ui/PixelFrame';
 
 const STONE = 'grey_stone_chiseld';
-const TOPICS = Object.keys(TOPIC_LABEL) as TopicId[];
+const TOPICS = (Object.keys(TOPIC_LABEL) as TopicId[]).filter(k => k !== 'arith');
 const SHOWN = 40;
 
 /** The thinking course (fallacies, biases, thinking traps, paradoxes ...): short lessons with a quiz that opens the next unit, and a glossary of everything. */
-export function Learn({ onExit, onQuiz }: { onExit: () => void; /** `counts`: the result counts toward the course (from the course, not the glossary) */ onQuiz: (unit: string, counts: boolean) => void }) {
+export function Learn({ onExit, onQuiz, math = false }: { onExit: () => void; /** the Math course instead of the Thinking course (no glossary) */ math?: boolean; /** `counts`: the result counts toward the course (from the course, not the glossary) */ onQuiz: (unit: string, counts: boolean) => void }) {
   const { t } = useI18n();
   const course = useAppState(s => s.quiz.course);
+  const units = math ? MATH_UNITS : UNITS;
   const [tab, setTab] = useState<'course' | 'glossary'>('course');
   const [unitId, setUnitId] = useState<string | null>(null);
   const [lesson, setLesson] = useState<{ n: number; i: number } | null>(null);
@@ -23,7 +24,7 @@ export function Learn({ onExit, onQuiz }: { onExit: () => void; /** `counts`: th
   const top = (
     <div className="row between qz-top">
       <PixelButton scale={1} variant="red" onClick={back}>{t('back')}</PixelButton>
-      {!unit && <div className="qz-topics" role="group" aria-label={t('lrnTitle')}>
+      {!unit && !math && <div className="qz-topics" role="group" aria-label={t('lrnTitle')}>
         {(['course', 'glossary'] as const).map(v => <button type="button" key={v} className={`seg ${v === tab ? 'on' : ''}`} aria-pressed={v === tab} onClick={() => setTab(v)}>{t(v === 'course' ? 'lrnCourse' : 'lrnGlossary')}</button>)}
       </div>}
     </div>
@@ -81,15 +82,15 @@ export function Learn({ onExit, onQuiz }: { onExit: () => void; /** `counts`: th
   return (
     <div className="screen qz">
       {top}
-      {tab === 'course' ? (
+      {tab === 'course' || math ? (
         <>
           <PixelFrame theme={STONE} scale={1} className="qz-card">
-            <h1 className="title">{t('lrnTitle')}</h1>
-            <p className="small">{t('lrnIntro')}</p>
+            <h1 className="title">{t(math ? 'lrnMathTitle' : 'lrnTitle')}</h1>
+            <p className="small">{t(math ? 'lrnMathIntro' : 'lrnIntro')}</p>
           </PixelFrame>
           <div className="qz-modes">
-            {UNITS.map((u, i) => {
-              const open = unitOpen(course, i), done = lessonsDone(course, u.id), best = course[u.id]?.[1] ?? 0;
+            {units.map((u, i) => {
+              const open = unitOpen(course, i, units), done = lessonsDone(course, u.id), best = course[u.id]?.[1] ?? 0;
               return (
                 <PixelButton key={u.id} scale={1} variant={unitPassed(course, u.id) ? 'green' : undefined} className="qz-mode" aria-disabled={!open} onClick={() => open && setUnitId(u.id)}>
                   <span>{unitPassed(course, u.id) ? '✓ ' : open ? '' : '# '}{i + 1}. {u.title}</span>
