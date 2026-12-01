@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { useT } from '../i18n/useT';
 import '../ui/loadCard.css';
 
@@ -15,13 +16,15 @@ export function ArcadeLoading() {
     const id = setInterval(() => setI(x => (x + 1) % order.length), 2200);
     return () => clearInterval(id);
   }, [order]);
-  return (
+  // (a portal to <body>: inside the app an ancestor's transform or containment would make `fixed` mean "fixed to the menu", and the card sat at its top)
+  return createPortal(
     <div className="qz-loading" role="status" aria-live="polite">
       <div className="lc">
         <div className="lc-title">{t('loading')}</div>
         <div className="lc-bar lc-sweep" aria-hidden="true"><i /></div>
         <div className="lc-tip" key={i}>{t(order[i])}</div>
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }
