@@ -78,6 +78,23 @@ export function MindArcade() {
   const [challenging, setChallenging] = useState(false), [challenged, setChallenged] = useState<string | null>(null);   // the games that are screens of their own
   const [loading, setLoading] = useState(false), [loadErr, setLoadErr] = useState(false);
   const [info, setInfo] = useState(() => { try { return localStorage.getItem('quizInfo') === '1'; } catch { return false; } });   // the menu's descriptions, all on or all off
+  // The topic row scrolls sideways: the mouse wheel and a mouse drag move it too (touch already does), and it opens with the chosen topic in view (once, not on every render)
+  const topicRow = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const row = topicRow.current;
+    if (!row) return;
+    row.querySelector<HTMLElement>('.seg.on')?.scrollIntoView({ block: 'nearest', inline: 'center' });
+    const wheel = (e: WheelEvent) => { if (row.scrollWidth > row.clientWidth && Math.abs(e.deltaY) > Math.abs(e.deltaX)) { row.scrollLeft += e.deltaY; e.preventDefault(); } };
+    let down = 0, from = 0, moved = false;
+    const pd = (e: PointerEvent) => { if (e.pointerType === 'mouse') { down = e.clientX; from = row.scrollLeft; moved = false; } };
+    const pm = (e: PointerEvent) => { if (down && e.buttons) { const d = e.clientX - down; if (Math.abs(d) > 4) moved = true; row.scrollLeft = from - d; } };
+    const pu = () => { down = 0; };
+    const click = (e: MouseEvent) => { if (moved) { e.stopPropagation(); e.preventDefault(); moved = false; } };   // (a drag is not a pick)
+    row.addEventListener('wheel', wheel, { passive: false });
+    row.addEventListener('pointerdown', pd); row.addEventListener('pointermove', pm); addEventListener('pointerup', pu);
+    row.addEventListener('click', click, true);
+    return () => { row.removeEventListener('wheel', wheel); row.removeEventListener('pointerdown', pd); row.removeEventListener('pointermove', pm); removeEventListener('pointerup', pu); row.removeEventListener('click', click, true); };
+  }, [s === null]);   // (the row exists only on the menu)
   const toggleInfo = () => setInfo(v => { try { localStorage.setItem('quizInfo', v ? '0' : '1'); } catch { /* private mode */ } return !v; });
   const setTopic = (v: Topic) => { setTopicState(v); try { localStorage.setItem('quizTopic', v); } catch { /* private mode */ } };
   const [paid, setPaid] = useState<number | null>(null);
@@ -236,8 +253,8 @@ export function MindArcade() {
             <h2 id="qz-sec-topic" className="qz-sec-h">{t('qzSecTopics')}</h2>
             {info && <Fit as="p" className="small qz-sec-d">{t('qzSecTopicsD')}</Fit>}
             <PixelFrame theme="gold_thin" scale={1} className="qz-topicbar">   {/* (all the topics in one row that scrolls sideways, in a frame of its own that reaches past the group's frame) */}
-              <div className="qz-topics" role="group" aria-label={t('qzTopic')}>
-                {TOPICS.map(([v, k]) => <button type="button" key={v} className={`seg ${v === topic ? 'on' : ''}`} aria-pressed={v === topic} ref={v === topic ? (el => { el?.scrollIntoView({ block: 'nearest', inline: 'center' }); }) : undefined} onClick={() => setTopic(v)}>{t(k)}</button>)}
+              <div className="qz-topics" role="group" aria-label={t('qzTopic')} ref={topicRow}>
+                {TOPICS.map(([v, k]) => <button type="button" key={v} className={`seg ${v === topic ? 'on' : ''}`} aria-pressed={v === topic} onClick={() => setTopic(v)}>{t(k)}</button>)}
               </div>
             </PixelFrame>
             {loading && <ArcadeLoading />}

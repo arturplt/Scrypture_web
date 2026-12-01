@@ -4,7 +4,7 @@
 .qz-top { gap: calc(8 * var(--u)); align-items: center; }
 .qz-card { display: grid; gap: calc(12 * var(--u)); line-height: 1.6; justify-items: stretch; }
 .qz-card p, .qz-card .title { margin: 0; }
-.qz-topics { display: flex; flex-wrap: nowrap; gap: calc(4 * var(--u)); overflow-x: auto; scrollbar-width: none; padding: 0; }
+.qz-topics { display: flex; flex-wrap: nowrap; gap: calc(4 * var(--u)); overflow-x: auto; scrollbar-width: none; padding: 0 calc(16 * var(--u)); margin: 0 calc(-16 * var(--u)); cursor: grab; }   /* (runs under the frame's own border, so the chips slide to the frame's outer edge, not to its inner one) */
 .qz-topics::-webkit-scrollbar { display: none; }
 .qz-topics .seg { flex: none; white-space: nowrap; }
 /* the topic row's own frame reaches out past the group's frame on both sides */
