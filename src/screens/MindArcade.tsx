@@ -15,7 +15,7 @@ import { NameThemAll } from './NameThemAll';
 import { WhereGame } from './WhereGame';
 import { WordClimb } from './WordClimb';
 import { Flag, TapInput } from './quizinputs';
-import { QuizMapInput, ShapeView } from './QuizMap';
+import { MapGuard, QuizMapInput, ShapeView } from './QuizMap';
 import { useReveal, useScrollTop } from './useReveal';
 import { loadMap, mapData, mapTemplates } from '../quiz/maps';
 import { ChallengeReview } from './ChallengeReview';
@@ -24,6 +24,8 @@ import { canon } from '../quiz/check';
 import { geoTemplates, loadGeo } from '../quiz/geo';
 import { FALLACIES_TOPIC, GENERAL, SCIENCE, THINKING_TOPIC } from '../quiz/generate';
 import { PASS_PCT, unitById } from '../quiz/lore/curriculum';
+import { dailyWeights } from '../quiz/daily';
+import { clearRun, loadRun, restore, saveRun, snapshot } from '../quiz/resume';
 import { MATH } from '../quiz/math';
 import type { Answer, Template } from '../quiz/types';
 import { answerText, finish, forgive, mineText, MODES, questionKey, promptKey, SEEN_MAX, modeOf, next, startSession, submit, type ModeId, type Session, type Verdict } from '../quiz/session';
@@ -60,35 +62,40 @@ export function MindArcade() {
   const [loading, setLoading] = useState(false), [loadErr, setLoadErr] = useState(false);
   const setTopic = (v: Topic) => { setTopicState(v); try { localStorage.setItem('quizTopic', v); } catch { /* private mode */ } };
   const [paid, setPaid] = useState<number | null>(null);
+  const tpRef = useRef<string>('mix');   // the topic the running game was built from (kept with it, see resume)
   const t0 = useRef(0), pausedMs = useRef(0), pausedAt = useRef(0), saved = useRef(false), prevBest = useRef(0);
   const inputRef = useRef<HTMLInputElement>(null);
   const mode = s ? modeOf(s.mode) : null;
 
   const utcDay = new Date().toISOString().slice(0, 10);
   const streakNow = save.dayDone === utcDay || save.dayDone === dayBefore(utcDay) ? save.streak : 0;   // a day missed has ended the streak
-  const begin = async (id: ModeId) => {
-    const tp: Topic = id === 'daily' ? 'mix' : topic;   // the Daily Challenge draws on every topic, so it is the same for everyone
+  /** The questions of a topic. Geography and words are fetched once and then kept for offline play; `strict` (the Daily Challenge) fails when the map is missing, since it has to be the same ten questions on every device. */
+  const buildTemplates = async (tp: Topic, strict: boolean): Promise<Template[]> => {
     const local: Record<Exclude<Topic, 'geo' | 'words'>, Template[]> = { math: MATH, science: SCIENCE, general: GENERAL, fallacies: FALLACIES_TOPIC, thinking: THINKING_TOPIC, mix: [...MATH, ...SCIENCE, ...GENERAL, ...FALLACIES_TOPIC, ...THINKING_TOPIC] };
     let templates: Template[] = tp === 'geo' || tp === 'words' ? [] : local[tp];
-    if (tp === 'geo' || tp === 'words' || tp === 'mix') {   // the geography and word packs are fetched once, then kept for offline play
-      setLoading(true); setLoadErr(false);
-      try {
-        if (tp !== 'words') {
-          const geo = await loadGeo(), g = geoTemplates(geo);
-          // the map is part of geography; it is optional, except in the Daily Challenge, which has to be the same questions on every device
-          const map = await loadMap().catch(() => { if (id === 'daily') throw new Error('map'); return null; });
-          templates = [...templates, ...g, ...(map ? mapTemplates(geo, map) : [])];
-        }
-        if (tp !== 'geo') { const w = wordTemplates(await loadWords()); templates = [...templates, ...w]; }
+    if (tp === 'geo' || tp === 'words' || tp === 'mix') {
+      if (tp !== 'words') {
+        const geo = await loadGeo(), g = geoTemplates(geo);
+        const map = await loadMap().catch(() => { if (strict) throw new Error('map'); return null; });   // (the map is part of geography, and optional otherwise)
+        templates = [...templates, ...g, ...(map ? mapTemplates(geo, map) : [])];
       }
-      catch { setLoading(false); setLoadErr(true); return; }
-      setLoading(false);
+      if (tp !== 'geo') { const w = wordTemplates(await loadWords()); templates = [...templates, ...w]; }
     }
-    uqRef.current = null; setUq(null);
+    return templates;
+  };
+  const begin = async (id: ModeId) => {
+    const tp: Topic = id === 'daily' ? 'mix' : topic;   // the Daily Challenge draws on every topic, so it is the same for everyone
+    setLoading(true); setLoadErr(false);
+    let templates: Template[];
+    try { templates = await buildTemplates(tp, id === 'daily'); }
+    catch { setLoading(false); setLoadErr(true); return; }
+    setLoading(false);
+    uqRef.current = null; setUq(null); tpRef.current = tp;
     saved.current = false; setPaid(null); setFb(null); setTyped('');
     prevBest.current = save.best[id] ?? 0;
     t0.current = Date.now(); pausedMs.current = 0; pausedAt.current = 0;
-    if (id === 'daily') setS(startSession(id, `daily-${utcDay}`, 3, templates, [], undefined, save.fixes));   // one seed per UTC day, one difficulty for all: nothing personal, so everyone gets the same ten questions
+    // one seed per UTC day and one difficulty for all: nothing personal, so everyone gets the same ten questions, and every topic of the library has the same chance in them
+    if (id === 'daily') setS(startSession(id, `daily-${utcDay}`, 3, templates, [], dailyWeights(templates), save.fixes));
     else setS(startSession(id, `${Date.now()}`, Math.min(4, Math.floor((level - 1) / 2)), templates, readSeen(), masteryWeights(save.mastery, id === 'review' ? 4 : 1), save.fixes));
   };
   /** A quiz on one course unit (ten questions on just that unit). From the course its result counts toward opening the next unit; from the glossary it is practice. */
@@ -96,7 +103,7 @@ export function MindArcade() {
     const u = unitById(id);
     if (!u) return;
     saved.current = false; setPaid(null); setFb(null); setTyped('');
-    setUq({ id, counts }); uqRef.current = { id, counts };
+    setUq({ id, counts }); uqRef.current = { id, counts }; tpRef.current = 'unit';
     prevBest.current = save.best.classic ?? 0;
     t0.current = Date.now(); pausedMs.current = 0; pausedAt.current = 0;
     setView(null);
@@ -108,7 +115,7 @@ export function MindArcade() {
   // the round is paid once, when it is over and its last verdict has been read (a challenge on that last answer may still carry the game on)
   const saveRound = (x: Session) => {
     if (saved.current || !x.over) return;
-    saved.current = true;
+    saved.current = true; clearRun();
     const xp = actions.finishQuiz({ mode: x.mode, score: x.score, answered: x.answered, correct: x.correct, bestStreak: x.bestStreak, tally: x.tally });
     setPaid(xp);
     if (uqRef.current?.counts && x.answered >= UNIT_QUESTIONS) actions.finishUnit(uqRef.current.id, x.answered, x.correct);
@@ -118,6 +125,41 @@ export function MindArcade() {
   // questions asked are remembered, so the next round does not repeat them either
   useEffect(() => { if (s && s.mode !== 'daily' && !uqRef.current) try { localStorage.setItem('quizSeen', JSON.stringify(s.seen)); } catch { /* private mode */ } }, [s?.seen]);   // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { if (!fb) inputRef.current?.focus(); }, [s?.index, fb, s?.q]);
+
+  // A game in progress is kept as it was when its question was dealt, so a page that is reloaded (a phone that dropped the tab, another app in between) goes on where it was
+  useEffect(() => {
+    if (!s || s.over) return;
+    saveRun(snapshot(s, tpRef.current, uqRef.current, mode?.timeMs ? Date.now() - t0.current - pausedMs.current : 0));
+  }, [s?.index, s?.mode, s?.over]);   // eslint-disable-line react-hooks/exhaustive-deps
+  const resumed = useRef(false);
+  useEffect(() => {
+    if (resumed.current) return;
+    resumed.current = true;
+    const run = loadRun(utcDay);
+    if (!run) return;
+    (async () => {
+      setLoading(true);
+      try {
+        const unit = run.unit ? unitById(run.unit.id) : undefined;
+        if (run.unit && !unit) throw new Error('unit');
+        const templates = unit ? unit.templates : await buildTemplates(run.tp as Topic, run.s.mode === 'daily');
+        const back = restore(run, templates);
+        saved.current = false; setPaid(null); setFb(null); setTyped('');
+        uqRef.current = run.unit; setUq(run.unit); tpRef.current = run.tp;
+        prevBest.current = save.best[run.s.mode] ?? 0;
+        t0.current = Date.now() - run.elapsed; pausedMs.current = 0; pausedAt.current = 0;
+        setS(back);
+      } catch { clearRun(); }
+      setLoading(false);
+    })();
+  }, []);   // eslint-disable-line react-hooks/exhaustive-deps
+  // the Quickfire clock stands still while the page is out of sight
+  useEffect(() => {
+    let hiddenAt = 0;
+    const h = () => { if (document.hidden) hiddenAt = Date.now(); else if (hiddenAt) { if (!pausedAt.current) pausedMs.current += Date.now() - hiddenAt; hiddenAt = 0; } };
+    document.addEventListener('visibilitychange', h);
+    return () => document.removeEventListener('visibilitychange', h);
+  }, []);
 
   const answer = (input: string) => {
     if (!s || !s.q || fb || s.over) return;
@@ -148,7 +190,7 @@ export function MindArcade() {
   keyRef.current = onKey;
   useEffect(() => { const h = (e: KeyboardEvent) => keyRef.current(e); window.addEventListener('keydown', h); return () => window.removeEventListener('keydown', h); }, []);
 
-  const toMenu = () => { setS(null); if (uqRef.current) setView('learn'); uqRef.current = null; setUq(null); };
+  const toMenu = () => { clearRun(); setS(null); if (uqRef.current) setView('learn'); uqRef.current = null; setUq(null); };
   const back = () => { if (s && s.over) saveRound(s); if (s && !s.over && s.answered > 0) setS(finish(s)); else if (s) toMenu(); else navigate('/apps'); };
   const over = !!s?.over && !fb;   // the verdict on the last question is read first
 
@@ -226,7 +268,7 @@ export function MindArcade() {
               })()}
             </div>
           ) : (q.answer.kind === 'country' || q.answer.kind === 'pin') && mapData() ? (
-            <QuizMapInput key={q.id} a={q.answer} map={mapData()!} disabled={!!fb} given={fb?.raw ?? ''} onSubmit={answer} />
+            <MapGuard key={q.id} fallback={<div className="qz-ch"><p className="qz-fb no" role="alert">{t('qzMapBroke')}</p><PixelButton scale={1} disabled={!!fb} onClick={() => answer('')}>{t('qzMapSkip')}</PixelButton></div>}><QuizMapInput key={q.id} a={q.answer} map={mapData()!} disabled={!!fb} given={fb?.raw ?? ''} onSubmit={answer} /></MapGuard>
           ) : q.answer.kind === 'multi' || q.answer.kind === 'order' || q.answer.kind === 'match' ? (
             <TapInput key={q.id} a={q.answer} disabled={!!fb} given={fb?.raw ?? ''} onSubmit={answer} />
           ) : (
@@ -271,7 +313,7 @@ export function MindArcade() {
             {uq?.counts && s.answered >= UNIT_QUESTIONS && (() => { const pct = Math.round((100 * s.correct) / s.answered); return <span className={`qz-fb ${pct >= PASS_PCT ? 'ok' : 'no'}`}>{pct >= PASS_PCT ? t('lrnPassed', { n: pct }) : t('lrnFailed', { n: pct, pass: PASS_PCT })}</span>; })()}
           </div>
           <div className="row">
-            <PixelButton scale={1} onClick={() => (uq ? beginUnit(uq.id, uq.counts) : begin(s.mode))}>{t('qzAgain')}</PixelButton>
+            <PixelButton scale={1} onClick={() => (uq ? beginUnit(uq.id, uq.counts) : begin(s.mode === 'daily' ? 'classic' : s.mode))}>{t('qzAgain')}</PixelButton>
             <PixelButton scale={1} variant="red" onClick={toMenu}>{t('qzMenu')}</PixelButton>
           </div>
         </PixelFrame>

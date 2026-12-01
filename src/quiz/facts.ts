@@ -140,7 +140,7 @@ export const SET_FACTS: SetFact[] = [
   { s: 'general', q: 'Name an instrument with strings.', valid: ['Violin', 'Guitar', 'Cello', 'Harp', 'Viola', 'Double bass', 'Banjo', 'Mandolin'], alt: { bass: 'Double bass', contrabass: 'Double bass' }, why: 'String instruments include the violin, guitar, cello, harp, viola, double bass, banjo and mandolin.', lvl: 1 },
   { s: 'general', q: 'Name one of the three classical Greek architectural orders.', closed: true, valid: ['Doric', 'Ionic', 'Corinthian'], why: 'The orders are Doric, Ionic and Corinthian.', lvl: 5 },
   { s: 'general', q: 'Name a programming language that starts with P.', valid: ['Python', 'Perl', 'PHP', 'Pascal', 'Prolog'], why: 'Python, Perl, PHP, Pascal and Prolog all start with P.', lvl: 3 },
-  { s: 'general', q: 'Name a primary colour of paint (red, yellow, blue).', closed: true, valid: ['Red', 'Yellow', 'Blue'], why: 'The traditional painter\'s primary colours are red, yellow and blue.', lvl: 0 },
+  { s: 'general', q: 'Name a primary colour of paint.', closed: true, valid: ['Red', 'Yellow', 'Blue'], why: 'The traditional painter\'s primary colours are red, yellow and blue.', lvl: 0 },
 ];
 
 const showAns = (valid: string[], alt: Record<string, string> = {}, closed = false): Extract<Answer, { kind: 'set' }> => {

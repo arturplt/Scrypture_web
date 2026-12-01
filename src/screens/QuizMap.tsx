@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { Component, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { useI18n } from '../i18n/useT';
 import { nameOf } from '../quiz/geo';
 import { wrapLon } from '../quiz/geomath';
@@ -35,7 +35,7 @@ export function QuizMapInput({ a, map, disabled, given, onSubmit }: { a: MapAnsw
   const [pick, setPick] = useState<string | null>(null), [pin, setPin] = useState<[number, number] | null>(null);
   const svg = useRef<SVGSVGElement>(null), drag = useRef<{ x: number; y: number; v: Box; moved: boolean } | null>(null);
 
-  const zoom = (f: number) => setView(v => { const w = Math.min(3600, Math.max(60, v.w * f)), h = (w / v.w) * v.h; return { x: v.x + (v.w - w) / 2, y: Math.min(1800 - h, Math.max(0, v.y + (v.h - h) / 2)), w, h }; });
+  const zoom = (f: number) => setView(v => { const w = Math.min(3600, Math.max(150, v.w * f)), h = (w / v.w) * v.h; return { x: v.x + (v.w - w) / 2, y: Math.min(1800 - h, Math.max(0, v.y + (v.h - h) / 2)), w, h }; });
   const pan = (dx: number, dy: number) => setView(v => ({ ...v, x: v.x + dx * v.w, y: Math.min(1800 - v.h, Math.max(0, v.y + dy * v.h)) }));
   const ready = a.kind === 'country' ? pick !== null : pin !== null;
   const send = () => { if (disabled || !ready) return; onSubmit(a.kind === 'country' ? String(pick) : `${pin![0].toFixed(3)},${pin![1].toFixed(3)}`); };
@@ -50,6 +50,8 @@ export function QuizMapInput({ a, map, disabled, given, onSubmit }: { a: MapAnsw
   const placePin = (x: number, y: number) => setPin([Math.max(-90, Math.min(90, 90 - y / S)), wrapLon(x / S - 180)]);
 
   const onDown = (e: React.PointerEvent) => { drag.current = { x: e.clientX, y: e.clientY, v: view, moved: false }; };
+  const frame = useRef(0);
+  useEffect(() => () => cancelAnimationFrame(frame.current), []);
   const onMove = (e: React.PointerEvent) => {
     const d = drag.current, el = svg.current;
     if (!d || !el) return;
@@ -57,7 +59,8 @@ export function QuizMapInput({ a, map, disabled, given, onSubmit }: { a: MapAnsw
     if (!d.moved && Math.hypot(dx, dy) < 6) return;
     d.moved = true;
     const k = d.v.w / el.getBoundingClientRect().width;
-    setView({ ...d.v, x: d.v.x - dx * k, y: Math.min(1800 - d.v.h, Math.max(0, d.v.y - dy * k)) });
+    cancelAnimationFrame(frame.current);   // (a phone sends far more moves than it can draw: only the last one of a frame is drawn)
+    frame.current = requestAnimationFrame(() => setView({ ...d.v, x: d.v.x - dx * k, y: Math.min(1800 - d.v.h, Math.max(0, d.v.y - dy * k)) }));
   };
   const onUp = (e: React.PointerEvent) => {
     const d = drag.current; drag.current = null;
@@ -87,17 +90,22 @@ export function QuizMapInput({ a, map, disabled, given, onSubmit }: { a: MapAnsw
   const r = view.w / 70, truth: [number, number] | null = a.kind === 'pin' ? [(a.lon + 180) * S, (90 - a.lat) * S] : null;
   const givenPin = a.kind === 'pin' && given ? given.split(',').map(Number) : null;
 
-  return (
-    <div className="qz-map">
-      <svg ref={svg} viewBox={`${view.x} ${view.y} ${view.w} ${view.h}`} style={{ aspectRatio: `${home.w} / ${home.h}` }} role="group" aria-label={t('qzMapLabel')} onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={() => { drag.current = null; }}>
-        <rect x={0} y={0} width={3600} height={1800} fill="#1b3350" data-sea />
-        {Object.entries(map.paths).map(([id, d]) => {
+  // the outlines only change when a pick or the answer does, not on every pan (a phone repaints them from scratch otherwise)
+  const countries = useMemo(() => (
+    Object.entries(map.paths).map(([id, d]) => {
           const isTarget = a.kind === 'country' && id === a.target, shown = disabled && isTarget, chosen = a.kind === 'country' && (disabled ? id === given : id === pick);
           return (
             <path key={id} d={d} data-id={id} fill={shown ? '#7fcf6a' : chosen ? '#d9ad3c' : '#4f7f4a'} stroke={shown ? '#ffffff' : chosen ? '#fff2b0' : '#1c2b1c'} strokeWidth={sw(shown || chosen ? 3 : 1)} strokeDasharray={disabled && chosen && !isTarget ? '6 4' : undefined} vectorEffect="non-scaling-stroke"
               {...(a.kind === 'country' && !disabled && near(id) ? { role: 'button', tabIndex: 0, 'aria-label': nameOf(id) ?? id, 'aria-pressed': id === pick, onKeyDown: (e: React.KeyboardEvent) => { if (e.key === ' ') { e.preventDefault(); setPick(id); } else if (e.key === 'Enter') { e.preventDefault(); e.stopPropagation(); setPick(id); } } } : {})} />
           );
-        })}
+        })
+  ), [map, a, disabled, given, pick, home.x, home.y, home.w, home.h]);   // eslint-disable-line react-hooks/exhaustive-deps
+
+  return (
+    <div className="qz-map">
+      <svg ref={svg} viewBox={`${view.x} ${view.y} ${view.w} ${view.h}`} style={{ aspectRatio: `${home.w} / ${home.h}` }} role="group" aria-label={t('qzMapLabel')} onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={() => { drag.current = null; }}>
+        <rect x={0} y={0} width={3600} height={1800} fill="#1b3350" data-sea />
+        {countries}
         {a.kind === 'pin' && (pin || givenPin) && (() => { const p = disabled && givenPin ? givenPin : pin!; const x = (p[1] + 180) * S, y = (90 - p[0]) * S; return (
           <g stroke="#ffffff" strokeWidth={2} vectorEffect="non-scaling-stroke" fill="#e0453a"><circle cx={x} cy={y} r={r} vectorEffect="non-scaling-stroke" /><path d={`M${x - r * 2} ${y}h${r * 4}M${x} ${y - r * 2}v${r * 4}`} fill="none" vectorEffect="non-scaling-stroke" /></g>
         ); })()}
@@ -113,11 +121,19 @@ export function QuizMapInput({ a, map, disabled, given, onSubmit }: { a: MapAnsw
         <PixelButton scale={1} size="compact" onClick={() => zoom(1.4)} aria-label={t('qzMapOut')}>-</PixelButton>
         {REGIONS[a.region] && <PixelButton scale={1} size="compact" onClick={() => setView(home)}>{t('qzMapHome')}</PixelButton>}   {/* (no region to go back to when it is not known yet: in Where in the World it is the clue that says it) */}
         <PixelButton scale={1} size="compact" onClick={() => setView(boxOf(WORLD, S))}>{t('qzMapWorld')}</PixelButton>
-        {a.kind === 'country' && <span className="small">{disabled ? '' : pick ? t('qzMapPicked', { a: nameOf(pick) ?? pick }) : t('qzMapTap')}</span>}
+        {a.kind === 'country' && <span className="small">{disabled ? '' : pick ? t('qzMapPicked') : t('qzMapTap')}</span>}
         {a.kind === 'pin' && <span className="small">{disabled ? '' : pin ? t('qzMapPinned') : t('qzMapTapPin')}</span>}
       </div>
       <p className="small qz-bobr">{t(a.kind === 'country' ? 'qzMapHintCountry' : 'qzMapHintPin')}</p>
       <div className="row"><PixelButton scale={1} disabled={disabled || !ready} onClick={send}>{t('qzCheck')}</PixelButton></div>
     </div>
   );
+}
+
+/** If the map ever fails to draw, only the map is lost: the question can be skipped, and the game (and the page) carries on. */
+export class MapGuard extends Component<{ children: ReactNode; fallback: ReactNode }, { failed: boolean }> {
+  state = { failed: false };
+  static getDerivedStateFromError() { return { failed: true }; }
+  componentDidCatch(error: Error) { console.error('Quiz map failed', error); }
+  render() { return this.state.failed ? this.props.fallback : this.props.children; }
 }

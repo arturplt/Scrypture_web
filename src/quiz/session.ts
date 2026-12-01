@@ -76,13 +76,16 @@ export function startSession(mode: ModeId, seed: string, base: number, templates
 /** Deal the next question (the difficulty creeps up every few questions; the same kind never comes twice in a row). */
 export function next(s: Session): Session {
   const m = modeOf(s.mode), d = Math.min(9, s.base + Math.floor(s.index / 4)), seed = `${s.seed}#${s.index}`;
+  // what is not dealt again right away: the last three kinds; in the Daily Challenge no kind twice, and no topic twice running, so the ten questions of the day are all different
+  const domain = new Map(s.templates.map(t => [t.id, t.domain])), lastTopics = new Set(s.recent.slice(-1).map(id => domain.get(id)));
+  const avoid = s.mode === 'daily' ? s.templates.filter(t => s.recent.includes(t.id) || lastTopics.has(t.domain)).map(t => t.id) : s.recent.slice(-3);
   const fits = (x: Question) => !m.dont || (candidates(x.answer)?.length ?? 0) >= 2;
   let q: Question, seen = s.seen;
-  try { q = applyFix(generate(seed, d, { templates: s.templates, weights: s.weights, avoid: s.recent.slice(-3), need: x => fits(x) && !seen.includes(questionKey(x)) }), s.fixes); }
-  catch { seen = []; q = applyFix(generate(seed, d, { templates: s.templates, weights: s.weights, avoid: s.recent.slice(-3), need: fits }), s.fixes); }   // everything on offer has been asked: start the pool over
+  try { q = applyFix(generate(seed, d, { templates: s.templates, weights: s.weights, avoid, need: x => fits(x) && !seen.includes(questionKey(x)) }), s.fixes); }
+  catch { seen = []; q = applyFix(generate(seed, d, { templates: s.templates, weights: s.weights, avoid, need: fits }), s.fixes); }   // everything on offer has been asked: start the pool over
   // committed before any answer is typed: a pure function of the seed and the question
   const cands = m.dont ? candidates(q.answer) : null, pick = cands ? cands[hashSeed(`${seed}|bobr`) % cands.length] : null;
-  return { ...s, index: s.index + 1, q, bobrPick: pick, recent: [...s.recent, q.templateId].slice(-6), seen: [...seen, questionKey(q)].slice(-SEEN_MAX) };
+  return { ...s, index: s.index + 1, q, bobrPick: pick, recent: [...s.recent, q.templateId].slice(s.mode === 'daily' ? -12 : -6), seen: [...seen, questionKey(q)].slice(-SEEN_MAX) };
 }
 
 /** Points: more for harder questions, and a bonus for a streak (at most 5 extra). */

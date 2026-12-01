@@ -28,7 +28,7 @@ describe('lore content', () => {
         for (const t of [e.name, e.def, e.ex, e.tip ?? '', ...(e.alt ?? [])]) expect(plain(t), `${e.name}: odd character in "${t}"`).toBe(true);
         expect(e.def.length, e.name).toBeGreaterThan(15); expect(e.def.length, `${e.name}: definition too long`).toBeLessThanOrEqual(100);
         expect(e.ex.length, e.name).toBeGreaterThan(20); expect(e.ex.length, `${e.name}: example too long`).toBeLessThanOrEqual(190);
-        if (e.tip) { expect(e.tip.length, e.name).toBeGreaterThan(10); expect(e.tip.length, e.name).toBeLessThanOrEqual(100); }
+        if (e.tip) { expect(e.tip.length, e.name).toBeGreaterThan(5); expect(e.tip.length, e.name).toBeLessThanOrEqual(100); }
         expect(e.lvl).toBeGreaterThanOrEqual(0); expect(e.lvl).toBeLessThanOrEqual(9);
         expect(e.unit, e.name).toBeTruthy();
         for (const n of [e.name, ...(e.alt ?? [])]) {

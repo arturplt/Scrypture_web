@@ -63,9 +63,11 @@
 
 /* The quiz map and shapes */
 .qz-map { display: grid; gap: calc(8 * var(--u)); }
+.qz-map { touch-action: none; }
 .qz-map svg { width: 100%; height: auto; max-height: 56dvh; display: block; background: #1b3350; border: calc(2 * var(--u)) solid #0008; touch-action: none; cursor: grab; user-select: none; -webkit-user-select: none; }
 .qz-map svg:active { cursor: grabbing; }
 .qz-map path[role='button'] { cursor: pointer; }
+.qz-map path:focus, .qz-map svg:focus { outline: none; }   /* (a box round the tapped country gives nothing: it is shown by its colour) */
 .qz-map path:focus-visible { outline: none; stroke: #ffffff; stroke-width: 4; }
 .qz-mapbar { gap: calc(6 * var(--u)); align-items: center; }
 .qz-shape { width: min(100%, calc(220 * var(--u))); height: auto; max-height: 30dvh; background: #1b3350; border: calc(2 * var(--u)) solid #0008; padding: calc(6 * var(--u)); box-sizing: border-box; }
@@ -77,3 +79,5 @@
 .qz-nextbar > * { pointer-events: auto; filter: drop-shadow(0 calc(2 * var(--u)) calc(4 * var(--u)) #000a); }
 .qz-has-bar { padding-bottom: calc(84 * var(--u) + env(safe-area-inset-bottom)); }
 .qz-feedback { scroll-margin-bottom: calc(84 * var(--u)); }
+
+body:has(.screen.qz) { overscroll-behavior-y: contain; }
