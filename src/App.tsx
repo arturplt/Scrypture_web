@@ -121,7 +121,7 @@ function Screen({ route }: { route: string }) {
   if (route === '/apps/sanctuary') return <Sanctuary />;
   if (route === '/apps/exercise') return <Exercise />;
   if (route === '/apps/exercise/pushups') return <Pushups />;
-  if (route === '/apps/quiz') return <Suspense fallback={<ArcadeLoading stage="lib" />}><MindArcade /></Suspense>;
+  if (route === '/apps/quiz') return <Suspense fallback={<ArcadeLoading />}><MindArcade /></Suspense>;
   if (route === '/apps/mindmap') return <MindMaps />;
   if (route.startsWith('/apps/mindmap/')) return <MindMapEditor id={route.slice('/apps/mindmap/'.length)} />;
   if (route === '/apps/emoticons') return <EmoticonManager />;
