@@ -1,9 +1,10 @@
-import { useLayoutEffect, useRef, useState } from 'react';
+import { lazy, Suspense, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { BOBR_SCALE, FIELD_H, FIELD_W, THROWER, type GameMode } from '../domain';
-import { RockGame } from '../screens/RockGame';
 import { penView } from './penView';
 
+/** The rock game is fetched when a game is first started from the pen, not with Home (Home prefetches it once idle). */
+const RockGame = lazy(() => import('../screens/RockGame').then(m => ({ default: m.RockGame })));
 const FADE_MS = 300;
 const reduced = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -91,7 +92,7 @@ export function PenGame({ card, mode, onClose }: { card: HTMLElement; mode: Game
   return createPortal(
     <div className="pen-game" ref={box}>
       {geo && <div className="pen-game-field" style={{ left: geo.left, width: geo.width, height: geo.height }}>
-        <RockGame mode={mode} embedded={{ hold, onExit: exit }} />
+        <Suspense fallback={null}><RockGame mode={mode} embedded={{ hold, onExit: exit }} /></Suspense>
       </div>}
     </div>,
     card,

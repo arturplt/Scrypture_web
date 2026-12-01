@@ -1,6 +1,4 @@
 import { en } from './en';
-import { la } from './la';
-import { pl } from './pl';
 
 export type Key = keyof typeof en;
 export type Lang = 'EN' | 'LA' | 'PL';
@@ -15,7 +13,26 @@ export const LATIN_UNLOCK_TASKS = 10;
 /** Intl has no Latin; fall back to a neutral day-month format. */
 export const DATE_LOCALE: Record<Lang, string> = { EN: 'en-GB', LA: 'en-GB', PL: 'pl-PL' };
 
-const DICTS: Record<Lang, Record<Key, string>> = { EN: en, LA: la, PL: pl };
+/** English is always there (it is the fallback and the source of the keys). Latin and Polish are separate chunks, fetched only when that language is wanted:
+ * until then they read as English. `loadLang` fetches one; `main.tsx` waits for the saved language before the first screen, and `useI18n` re-renders when a load lands. */
+const DICTS: Record<Lang, Record<Key, string>> = { EN: en, LA: en, PL: en };
+const loaded = new Set<Lang>(['EN']);
+const pending = new Map<Lang, Promise<void>>();
+const langListeners = new Set<() => void>();
+let langVersion = 0;
+export const subscribeLangs = (f: () => void) => { langListeners.add(f); return () => { langListeners.delete(f); }; };
+export const langsVersion = () => langVersion;
+export function loadLang(lang: Lang): Promise<void> {
+  if (loaded.has(lang)) return Promise.resolve();
+  let p = pending.get(lang);
+  if (!p) {
+    p = (lang === 'PL' ? import('./pl').then(m => m.pl) : import('./la').then(m => m.la)).then(d => {
+      DICTS[lang] = d; loaded.add(lang); langVersion++; langListeners.forEach(f => f());
+    }).catch(() => { pending.delete(lang); });   // (offline and uncached: it stays English; the next change of language tries again)
+    pending.set(lang, p);
+  }
+  return p;
+}
 
 /** The order plural forms are written in, per language: English one|other, Polish one|few|many (Latin follows English). */
 const PLURAL_ORDER: Record<Lang, string[]> = { EN: ['one', 'other'], LA: ['one', 'other'], PL: ['one', 'few', 'many'] };

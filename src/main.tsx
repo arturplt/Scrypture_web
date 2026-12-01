@@ -4,6 +4,8 @@ import './global.css';
 import { App, prefetchScreens } from './App';
 import { ErrorBoundary } from './ui/ErrorBoundary';
 import { registerServiceWorker } from './pwa';
+import { store } from './data/hooks';
+import { effectiveLang, loadLang } from './i18n';
 import './data/cloud';   // optional account sync: starts watching the save and the login
 import './bootDone';
 
@@ -15,7 +17,10 @@ if (import.meta.env.DEV && path.startsWith('/kit')) import('./pages/Kit').then(m
 else if (import.meta.env.DEV && path.startsWith('/urgency')) import('./pages/UrgencyLab').then(m => root.render(<m.UrgencyLab />));
 else if (import.meta.env.DEV && path.startsWith('/anim')) import('./pages/AnimLab').then(m => root.render(<m.AnimLab />));
 else if (import.meta.env.DEV && path.startsWith('/atlas')) import('./pages/Atlas').then(m => root.render(<m.Atlas />));
-else root.render(<ErrorBoundary><App /></ErrorBoundary>);
+else {   // the saved language (Latin or Polish are separate small chunks) is in before the first screen, so nothing flashes in English
+  const st = store.getState();
+  void loadLang(effectiveLang(st.settings.language, st.stats.totalTasksCompleted)).finally(() => root.render(<ErrorBoundary><App /></ErrorBoundary>));
+}
 
 registerServiceWorker();
 
