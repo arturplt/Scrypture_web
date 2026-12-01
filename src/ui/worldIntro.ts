@@ -28,8 +28,8 @@ export interface IntroOpts {
   preload?: () => void;
   label: string;
   hint?: string;
-  /** What is being loaded right now (shown under the bar; the world updates it with `setWorldIntroStatus`). */
-  status?: string;
+  /** Tips shown under the bar, one at a time, in a shuffled rotation (they are not tied to what is loading). */
+  tips?: string[];
 }
 
 const VERT = `#version 300 es
@@ -143,8 +143,9 @@ export const worldIntroActive = () => !!live;
 /** The world reports how much of its ground is there (0..1). */
 export function setWorldIntroProgress(p: number) { if (live) live.target = Math.max(live.target, Math.min(1, p)); }
 
-/** What is being loaded right now, in words. */
-export function setWorldIntroStatus(text: string) { if (live && live.hint.textContent !== text) live.hint.textContent = text; }
+/** What is really being loaded right now: only logged to the console (the screen shows tips), so a slow stage can be told apart. */
+let lastStage = '';
+export function setWorldIntroStatus(text: string) { if (live && text !== lastStage) { lastStage = text; console.info(`[world] ${Math.round(performance.now())} ms: ${text}`); } }
 
 /** The ground is all there: play the way out. `instant`: take it down at once (the screen is being left). */
 export function endWorldIntro(instant = false) {
@@ -222,7 +223,12 @@ export async function startWorldIntro(o: IntroOpts): Promise<boolean> {
     const bar = document.createElement('i'); barWrap.appendChild(bar);
     const pct = document.createElement('div'); pct.className = 'wi-pct'; pct.textContent = '0%';
     box.append(title, barWrap, pct);
-    const hint = document.createElement('div'); hint.className = 'wi-hint'; hint.textContent = o.status ?? o.hint ?? ''; box.appendChild(hint);
+    const hint = document.createElement('div'); hint.className = 'wi-hint'; box.appendChild(hint);
+    const tips = (o.tips ?? (o.hint ? [o.hint] : [])).slice();
+    for (let i = tips.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [tips[i], tips[j]] = [tips[j], tips[i]]; }
+    let tipAt = 0;
+    const tipTimer = tips.length ? window.setInterval(() => { hint.textContent = tips[tipAt++ % tips.length]; }, 2200) : 0;
+    if (tips.length) hint.textContent = tips[tipAt++ % tips.length];
     root.append(cv, box);
     if (grow) root.style.clipPath = `inset(${r.top}px ${vw - r.left - r.width}px ${vh - r.top - r.height}px ${r.left}px)`;
     document.body.appendChild(root);
@@ -232,7 +238,7 @@ export async function startWorldIntro(o: IntroOpts): Promise<boolean> {
     let last = t0, shown = 0, openedAt = grow ? 0 : t0, outAt = 0, wentOn = !grow, boxShown = false;
     const stop = (instant = false) => {
       if (dead) return;
-      dead = true; cancelAnimationFrame(raf); clearTimeout(failsafe);
+      dead = true; cancelAnimationFrame(raf); clearTimeout(failsafe); clearInterval(tipTimer); lastStage = '';
       if (live === L) live = null;
       const done = () => { root.remove(); gl.getExtension('WEBGL_lose_context')?.loseContext(); };
       if (instant) done(); else { root.style.transition = 'opacity .2s'; root.style.opacity = '0'; setTimeout(done, 250); }

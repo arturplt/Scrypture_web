@@ -1,5 +1,6 @@
 import { moveFill, NO_LAYER, type BigMapFill } from './bigmapfill';
 import { useEffect, useRef, useState, type ReactNode, type CSSProperties, type MutableRefObject, type PointerEvent as RPointerEvent } from 'react';
+import { worldTips } from '../ui/worldTips';
 import { endWorldIntro, setWorldIntroProgress, setWorldIntroStatus, startWorldIntro, worldIntroActive } from '../ui/worldIntro';
 import { worldExitPath } from './worldEntry';
 import { loadLakeDistrict, lakeOverview } from './lakeLoader';
@@ -257,7 +258,7 @@ function WorldView({ id }: { id: string }) {
   useEffect(() => {
     let cancelled = false;
     void (async () => {
-      const ok = worldIntroActive() || await startWorldIntro({ label: t('worldLoadingGround'), status: t('worldLoadStartGL') });
+      const ok = worldIntroActive() || await startWorldIntro({ label: t('worldLoadingGround'), tips: worldTips(t) });
       if (ok && !cancelled && loadEl.current) loadEl.current.style.display = 'none';
     })();
     return () => { cancelled = true; endWorldIntro(true); };   // leaving the screen takes the cover down at once
@@ -1269,7 +1270,7 @@ function WorldView({ id }: { id: string }) {
         if (loadBar.current) loadBar.current.style.width = `${Math.round(Math.min(1, pct) * 100)}%`;
         if (loadPct.current) loadPct.current.textContent = `${Math.round(Math.min(1, pct) * 100)}%`;
         setWorldIntroProgress(pct);
-        setWorldIntroStatus(wantGL && !glr ? t('worldLoadStartGL') : have.length < need.length ? t((['worldLoadTiles', 'worldLoadTiles2', 'worldLoadTiles3', 'worldLoadTiles4'] as const)[Math.min(3, Math.floor(4 * have.length / need.length))], { n: have.length, m: need.length }) : up < need.length ? t('worldLoadUpload', { n: up, m: need.length }) : !farOk ? t('worldLoadFar', { n: farBuilt, m: farTotal }) : t('worldLoadReady'));
+        setWorldIntroStatus(wantGL && !glr ? 'starting the 3D view' : have.length < need.length ? `building ground tiles ${have.length}/${need.length}` : up < need.length ? `uploading tiles ${up}/${need.length}` : !farOk ? `far terrain ${farBuilt}/${farTotal}` : 'ready');
         if (timedOut || (glOk && have.length === need.length && up === need.length && farOk)) {
           loading = false;
           endWorldIntro();   // 100%: the picture flies past and dissolves into the world

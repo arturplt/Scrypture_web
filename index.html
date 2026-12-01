@@ -49,15 +49,21 @@
     <title>Scrypture</title>
   </head>
   <body>
-    <div id="splash" role="status" aria-label="Loading"><div class="sp-e"></div><div class="sp-e"></div><div class="sp-e"></div><div class="sp-e"></div><div class="sp-e"></div><div class="sp-e"></div><div class="sp-card"><b aria-label="Scrypture"><em style="--i:0">S</em><em style="--i:1">C</em><em style="--i:2">R</em><em style="--i:3">Y</em><em style="--i:4">P</em><em style="--i:5">T</em><em style="--i:6">U</em><em style="--i:7">R</em><em style="--i:8">E</em></b><small>Grimorium Vivendi</small><div class="sp-bar"><i></i></div><u id="sp-status">Sharpening beaver teeth</u></div></div>
+    <div id="splash" role="status" aria-label="Loading"><div class="sp-e"></div><div class="sp-e"></div><div class="sp-e"></div><div class="sp-e"></div><div class="sp-e"></div><div class="sp-e"></div><div class="sp-card"><b aria-label="Scrypture"><em style="--i:0">S</em><em style="--i:1">C</em><em style="--i:2">R</em><em style="--i:3">Y</em><em style="--i:4">P</em><em style="--i:5">T</em><em style="--i:6">U</em><em style="--i:7">R</em><em style="--i:8">E</em></b><small>Grimorium Vivendi</small><div class="sp-bar"><i></i></div><u id="sp-status"></u></div></div>
     <div id="root"></div>
     <script>
       // show the card only once Press Start 2P is loaded (or after 2 s, so a slow font never blocks the app)
       (function () {
         var el = document.getElementById('splash'), done = false;
         // boot stages: the app reports what it is doing, and how long each took (see src/boot.ts)
-        window.__splash = function (text, tag) { window.__stage = 1; var u = document.getElementById('sp-status'); if (u) u.textContent = text; console.info('[boot] ' + Math.round(performance.now()) + ' ms: ' + (tag || text)); };
-        function go() { if (!done && el) { done = true; el.className = 'ready'; el.dataset.t = performance.now(); el.dispatchEvent(new Event('splashready')); if (!window.__stage) window.__splash('Gathering sticks for the dam', 'downloading the script'); } }
+        // (the line under the bar is a rotating tip, not the stage: the stage only goes to the console)
+        window.__splash = function (text, tag) { window.__stage = 1; console.info('[boot] ' + Math.round(performance.now()) + ' ms: ' + (tag || text)); };
+        var TIPS = ['Sharpening beaver teeth', 'Gathering sticks for the dam', 'Chewing through the logs', 'Patching the dam with mud', 'Counting the sticks. Twice.', 'Waking Bobr from his nap', 'Looking for the lost acorn', 'Bobr is ready. Slap the tail!'];
+        for (var i = TIPS.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), x = TIPS[i]; TIPS[i] = TIPS[j]; TIPS[j] = x; }
+        var tip = 0, u = document.getElementById('sp-status');
+        function showTip() { if (u) { u.textContent = TIPS[tip++ % TIPS.length]; } }
+        showTip();
+        function go() { if (!done && el) { done = true; el.className = 'ready'; el.dataset.t = performance.now(); el.dispatchEvent(new Event('splashready')); if (!window.__stage) window.__splash('', 'downloading the script'); setInterval(showTip, 1100); } }
         setTimeout(go, 2000);
         if (document.fonts && document.fonts.load) document.fonts.load("16px 'Press Start 2P'", 'SCRYPTURE').then(go, go); else go();
       })();
