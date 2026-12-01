@@ -612,7 +612,14 @@ img, svg, canvas { -webkit-user-drag: none; user-drag: none; }
 
 /* ---- the pen's scenery: sky, then clouds, mountains and trees sliding past at different speeds (see PenScene.tsx) ---- */
 .scene { position: absolute; inset: calc(5 * var(--u) - min(var(--bw, 16), 16) * var(--u) * var(--s, 1));   /* out over the frame's plain fill, 5 units short of its outer edge: just inside the frame's drawn outline, which is 5 sprite pixels thick */ z-index: 0; overflow: hidden; pointer-events: none; background: linear-gradient(#5b7fc4, #c9b3a6 78%); }
-.pen-card .pen-row { position: relative; z-index: 1; }
+.pen-card .pen-row { position: relative; z-index: var(--row-z, 1); }
+.scene.scene-over { z-index: 2; background: none; }   /* the grass in front of Bóbr: over the pen row, which holds him */
+.scene.scene-mid { z-index: 4; background: none; }
+.scene.scene-top { z-index: 6; background: none; }
+.scene-mid .pen-sign { pointer-events: auto; bottom: calc(26 * 6 * var(--u) * 0.5); }   /* its foot is hidden behind the nearest strip */
+.scene-mid .spawn.ground { pointer-events: auto; bottom: calc(12 * var(--u)); top: auto; }
+.dash .pen-card .scene-mid .spawn.ground { bottom: calc((1 - var(--g)) * 111.111cqw - 54 * var(--u)); }   /* where they lay beside Bóbr's feet */
+.dash .pen-card .scene-mid .pen-sign { bottom: calc(26 * 6 * 100cqw / 1080 * 0.5); }
 .scene-layer { position: absolute; left: 0; right: 0; bottom: 0; overflow: hidden; }
 .scene-track { display: flex; width: max-content; height: 100%; will-change: transform; }
 .scene-track img { height: 100%; width: auto; flex: none; image-rendering: pixelated; }
@@ -622,9 +629,8 @@ img, svg, canvas { -webkit-user-drag: none; user-drag: none; }
 .scene-clouds { top: 10%; height: 60%; opacity: 0.85; }
 .scene-mountains { height: 100%; bottom: 7%; opacity: 0.9; }
 .scene-trees { height: 85%; bottom: -13.5%; }   /* the picture has an empty strip under its grass: lowered so the grass meets the ground */
-.scene-meadow { height: calc(46 * var(--u)); bottom: 0; }   /* the meadow below the tree line */
-.scene-meadow img { image-rendering: auto; }
-.scene-ground { position: absolute; left: 0; right: 0; bottom: 0; height: calc(3 * var(--u)); background: #2f4a12; }   /* the sky must not show under the grass */
+.scene-grass { --gs: calc(6 * var(--u)); --gr: calc(46 * var(--u)); height: calc(var(--n) * var(--gs)); bottom: calc((var(--gr) - 0.5%) * (1 - var(--d))); }   /* a strip of grass: --n source pixels high, --d how far down the ground it stands (0 at the horizon, 1 at the bottom edge); the ground reaches --gr up from the bottom */
+.scene-ground { position: absolute; left: 0; right: 0; bottom: 0; height: calc(3 * var(--u)); background: #183011; }   /* the sky must not show under the grass */
 /* pollen and leaves drifting through the scene (over the trees, under Bóbr) */
 .scene-fx { position: absolute; inset: 0; overflow: hidden; }
 .scene-fx img { position: absolute; display: block; animation-timing-function: steps(24); animation-iteration-count: infinite; }
@@ -725,7 +731,7 @@ img, svg, canvas { -webkit-user-drag: none; user-drag: none; }
 /* the game's backdrop is the pen's own scenery (clouds, mountains, trees, drifting leaves and pollen): sky down to Bóbr's feet, grass below */
 .pen-game-sky { position: absolute; left: 0; right: 0; top: 0; height: var(--ground, 72%); overflow: hidden; }
 .pen-game-sky .scene { inset: 0; }
-.pen-game-sky .scene-meadow { display: none; }   /* (the game has its own, bigger meadow below) */
+.pen-game-sky .scene-grass { display: none; }   /* (the game has its own, bigger meadow below) */
 .pen-game-sky .scene-trees { height: 22%; bottom: -3%; }
 .pen-game-sky .scene-mountains { height: 48%; bottom: 3%; }
 .pen-game-grass { position: absolute; left: 0; right: 0; top: var(--ground, 72%); bottom: 0; background: #1c2e0a; overflow: hidden; }   /* (the meadow strip's own bottom colour, below it) */
@@ -738,14 +744,14 @@ img, svg, canvas { -webkit-user-drag: none; user-drag: none; }
 /* ---- Bóbr's pen has the rock game's proportions (1080 x 1200), so starting a game changes nothing in the layout: the same scenery stays, he walks to
    his place, the field fades in. --g: where his feet are in the field (the tree line and the meadow start there); BobrView refines it from his sprite. ---- */
 .dash .col-a { container-type: inline-size; }   /* (its width is the pen card's: the card's height follows from it, in a way a grid track can size itself to) */
-.dash .pen-card { --g: 0.69; --hz: calc(var(--g) - 0.07); height: calc(100cqw * 1200 / 1080); align-self: start; min-height: 0; }
+.dash .pen-card { --g: 0.69; --hz: calc(var(--g) - 0.04); height: calc(100cqw * 1200 / 1080); align-self: start; min-height: 0; }
 .dash .pen-card .scene-cirrus { top: 0; height: calc(34% * var(--hz)); }
 .dash .pen-card .scene-strato { top: calc(6% * var(--hz)); height: calc(42% * var(--hz)); }
 .dash .pen-card .scene-clouds { top: calc(10% * var(--hz)); height: calc(60% * var(--hz)); }
 .dash .pen-card .scene-mountains { height: calc(48% * var(--hz)); bottom: calc(100% * (1 - var(--hz)) - 3% * var(--hz)); }
-.dash .pen-card .scene-trees { height: calc(22% * var(--hz)); bottom: calc(100% * (1 - var(--hz)) - 3% * var(--hz)); }   /* lowered behind the meadow (drawn after it): no haze shows between the tree line and the grass */
-.dash .pen-card .scene-meadow { height: calc(100% * (1 - var(--hz)) + 1% * var(--hz)); bottom: 0; }   /* reaches up over the foot of the tree line */   /* the meadow starts at the horizon, a little above his feet: he stands in it, not on its edge */
-.dash .pen-card .scene-ground { display: none; }
+.dash .pen-card .scene-trees { height: calc(22% * var(--hz)); bottom: calc(100% * (1 - var(--hz)) - 3% * var(--hz) - 3%); }   /* lowered behind the meadow (drawn after it): no haze shows between the tree line and the grass */
+.dash .pen-card .scene-grass { --gs: calc(6 * 100cqw / 1080); --gr: calc(100% * (1 - var(--hz)) - 3%); }   /* the ground starts at the horizon, over the foot of the tree line */
+.dash .pen-card .scene-ground { bottom: 0; z-index: 0; height: calc(100% * (1 - var(--hz)) - 2%); background: linear-gradient(#476013, #2c4814 60%, #183011); }   /* the soil colour between the strips */
 /* Bóbr stands on the line, at the size he is drawn in the game (his sprite's own pixels, scaled like the field) */
 :root .dash .pen-card .pen { height: auto; margin-bottom: calc((1 - var(--g)) * 111.111cqw - 28 * var(--u));   /* (28: the frame and padding between the card edge and the row) */  align-content: end; }
 :root .dash .pen-card .pen .bobr-img { width: calc(var(--nw, 168) * 100cqw / 1080); height: auto; max-width: none; object-fit: fill; translate: 0 var(--dy, 0px); scale: calc(var(--face, 1) * var(--zs, 1)) var(--zs, 1); }

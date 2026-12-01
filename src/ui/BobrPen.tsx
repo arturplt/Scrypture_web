@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { newWalker, stepWalker } from '../domain/wander';
 import { penView } from './penView';
 import { ITEM_SPRITE, MAX_SPAWNED, SPAWN_MAX_MS, SPAWN_MIN_MS, SPAWN_TTL_MS, HOME_ITEMS, type BobrStage, type Emotion, type ItemId } from '../domain';
@@ -52,7 +53,7 @@ function usePen(root: React.RefObject<HTMLDivElement>, held: boolean) {
     };
     schedule();
 
-    let raf = 0, last = performance.now(), shown = '', lastPos = NaN, lastW = 0, lastN = -1;
+    let raf = 0, last = performance.now(), shown = '', lastPos = NaN, lastW = 0, lastN = -1, gLine: number | undefined;
     const frame = (now: number) => {
       const dt = Math.min((now - last) / 1000, 0.1); last = now;
       const el = root.current, w = walker.current, list = itemsRef.current;
@@ -65,33 +66,23 @@ function usePen(root: React.RefObject<HTMLDivElement>, held: boolean) {
         }
         penView.pos = w.pos; penView.width = W;
         if (!penView.hold) {   // forward in the meadow: lower and bigger (he is drawn from his feet); in front of the Start Here sign once he is past where it stands
-          const H = el.closest('.pen-card')?.clientHeight || W * 1.11, z = 1 + w.depth * DEPTH_GROW;
+          const card = el.closest('.pen-card'), H = card?.clientHeight || W * 1.11, z = 1 + w.depth * DEPTH_GROW;
+          if (gLine === undefined && card) gLine = parseFloat(getComputedStyle(card).getPropertyValue('--g')) || -1;   // (only the home pen has the ground line)
+          penView.feet = gLine && gLine > 0 ? 1 - gLine - w.depth * DEPTH_DROP : -1;
           el.style.setProperty('--dy', `${w.depth * DEPTH_DROP * H}px`); el.style.setProperty('--zs', z.toFixed(3));
           const front = w.depth > SIGN_DEPTH;
-          if (el.dataset.front !== String(front)) { el.dataset.front = String(front); const hit = el.querySelector<HTMLElement>('.pen-hit'); if (hit) hit.style.zIndex = front ? '2' : '0'; }
+          if (el.dataset.front !== String(front)) { el.dataset.front = String(front); const hit = el.querySelector<HTMLElement>('.pen-hit'); if (hit) hit.style.zIndex = front ? '2' : '0'; (card as HTMLElement | null)?.style.setProperty('--row-z', front ? '5' : '1'); }   // (past the sign, he is drawn over the sign's layer too)
         }
         const look = `${w.act} ${w.face}`;
         if (look !== shown) { shown = look; el.dataset.act = w.act; el.dataset.face = String(w.face); }
         // standing still: nothing on the ground has moved, so the measuring below (which forces a layout every frame) is skipped: it is what made the choices stutter as they appeared
         const unmoved = (heldRef.current || penView.hold) && lastPos === w.pos && lastW === W && lastN === list.length;
         lastPos = w.pos; lastW = W; lastN = list.length;
-        const sign = unmoved ? null : el.querySelector<HTMLElement>('.pen-sign');
-        if (sign) {   // it wraps just beyond the edges of the pen row, which is what clips it (measured, since the card's padding differs by layout), so it is out of sight while it jumps
-          const row = el.closest<HTMLElement>('.pen-row'), scene = el.closest('.pen-card')?.querySelector('.scene')?.getBoundingClientRect(), rr = row?.getBoundingClientRect();
-          if (row && scene && rr) {   // the row clips its sides, but the scenery reaches further out: widen the clip to the scenery's edges so the sign is seen all the way across
-            const clip = `inset(calc(-40 * var(--u)) ${Math.min(0, rr.right - scene.right)}px calc(-32 * var(--u)) ${Math.min(0, scene.left - rr.left)}px)`;
-            if (row.dataset.clip !== clip) { row.dataset.clip = clip; row.style.clipPath = clip; }
-          }
-          const card = scene ?? el.closest('.pen-row')?.getBoundingClientRect(), me = el.getBoundingClientRect();
-          const mid = me.left + me.width / 2, half = sign.offsetWidth / 2 + 8;
-          const lo = (card ? card.left - mid : -W / 2) - half, span = (card ? card.width : W) + half * 2;
-          // it stands on a seam of the meadow (where one mirrored copy of the picture meets the next), so the join is hidden behind it: seams are one picture-width apart and slide with the ground
-          const m = el.closest('.pen-card')?.querySelector('.scene-meadow img')?.getBoundingClientRect();
-          let x: number;
-          if (m && m.width > 20) {
-            const seamSpan = m.width * Math.max(1, Math.ceil(span / m.width));
-            x = lo + ((((m.left - mid) - lo) % seamSpan) + seamSpan) % seamSpan;
-          } else x = lo + ((((SIGN_AT - w.pos) * W - lo) % span) + span) % span;
+        const sign = unmoved ? null : el.closest('.pen-card')?.querySelector<HTMLElement>('.scene-mid .pen-sign') ?? el.querySelector<HTMLElement>('.pen-sign');
+        if (sign) {   // it lives in the scenery's own layer (between the grass strips, behind the nearest one), so the scenery's edges clip it: it wraps once it is wholly out of sight on one side, to come in from the other
+          const scene = el.closest('.pen-card')?.querySelector('.scene')?.getBoundingClientRect(), half = sign.offsetWidth / 2 + 8;
+          const span = (scene ? scene.width : W) + half * 2, lo = -span / 2;   // (measured from the scene's middle, where the sign's box is centred)
+          const x = lo + ((((SIGN_AT - w.pos) * W - lo) % span) + span) % span;   // it slides with the ground (the grass strip at Bóbr's own speed); the wrap is exactly one pen plus the sign's width, so it never jumps on screen
           sign.style.transform = `translateX(calc(-50% + ${x}px))`;
         }
         if (!unmoved) list.forEach(it => { const e = els.current.get(it.id); if (e) e.style.transform = `translateX(calc(-50% + ${(it.x - w.pos) * W}px))`; });
@@ -135,6 +126,9 @@ export function BobrPen({ stage, emotion, onChat, chatLabel, onBobr, bobrLabel, 
     }));
     return () => cancelAnimationFrame(id);
   }, [open, px]);
+  const [signHost, setSignHost] = useState<Element | null>(null);   // the Start Here sign stands in the scenery's own layer, between the grass strips
+  useEffect(() => { setSignHost(root.current?.closest('.pen-card')?.querySelector('.scene-mid') ?? null); }, []);
+  const signBtn = onSign && <button type="button" className="pen-sign" aria-label={signLabel} title={signLabel} onClick={onSign}><img className="pixel" src="/assets/raw/starthere.png" width={px(90)} alt="" /></button>;
   const [mounted, setMounted] = useState(open);   // the choices stay on while they play their leaving animation
   useEffect(() => {
     if (open) { setMounted(true); return; }
@@ -146,16 +140,18 @@ export function BobrPen({ stage, emotion, onChat, chatLabel, onBobr, bobrLabel, 
       {onBobr
         ? <div className="pen-hit" role="button" tabIndex={0} aria-label={bobrLabel} aria-pressed={bobrOn} onClick={onBobr} onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onBobr(); } }}><BobrView stage={stage} emotion={emotion} /></div>
         : <BobrView stage={stage} emotion={emotion} />}
-      {onSign && <button type="button" className="pen-sign" aria-label={signLabel} title={signLabel} onClick={onSign}><img className="pixel" src="/assets/raw/starthere.png" width={px(90)} alt="" /></button>}
+      {onSign && (signHost ? createPortal(signBtn, signHost) : signBtn)}
       {choice && mounted && ([['left', choice.left], ['right', choice.right], ...(choice.top ? [['top', choice.top] as const] : [])] as const).map(([side, c]) => <PenChoiceButton key={side} side={side} c={c} open={open} lift={lift} />)}
       {onFly && <button type="button" className="pen-fly" aria-label={flyLabel} title={flyLabel} {...flyHold} onClick={e => { if (flyHeld.current) { flyHeld.current = false; return; } onFly(e.currentTarget); }}><img className="pixel" src="/assets/raw/airplane.png" width={px(36)} alt="" /></button>}
       {onChat && <button type="button" className="pen-chat" aria-label={chatLabel} title={chatLabel} onClick={onChat}><img className="pixel" src="/assets/raw/chat_bubble_blue.png" width={px(36)} alt="" /></button>}
-      {items.map(it => (
+      {items.map(it => {
+        const btn = (
         <button key={it.id} ref={e => { if (e) els.current.set(it.id, e); else els.current.delete(it.id); }} className="spawn ground" aria-label={`Collect ${it.itemId}`}
           style={{ transform: 'translateX(-50%)' }} onClick={() => collect(it)}>
           <img className="pixel" src={`/assets/raw/${ITEM_SPRITE[it.itemId]}.png`} width={px(32)} height={px(32)} alt="" />
-        </button>
-      ))}
+        </button>);
+        return signHost ? createPortal(btn, signHost, String(it.id)) : btn;   // (things on the ground lie in the scenery's own layer, like the sign: over the grass strips, under the nearest)
+      })}
     </div>
   );
 }
