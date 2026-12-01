@@ -563,18 +563,18 @@ export function mythTemplates(list: readonly Myth[]): Template[] {
   return [
     T('truth', (r, d) => {
       const m = pick(r, known(d)), a = choice(r, m.fact, rest(r, m).map(x => x.fact));
-      return a && { prompt: `Many people believe: "${m.myth}" What is the truth?`, answer: a, explanation: why(m) };
+      return a && { prompt: `Many people believe: "${m.myth}" What is the truth?`, answer: a, explanation: why(m), subject: m.name };
     }),
     T('which', (r, d) => {
       // one myth among three plain facts
       const m = pick(r, known(d)), others = rest(r, m).map(x => x.fact).slice(0, 3);
       if (others.length < 3) return null;
       const options = shuffle(r, [m.myth, ...others]);
-      return { prompt: 'Which of these is a common myth?', answer: { kind: 'choice', options, correct: options.indexOf(m.myth) }, explanation: why(m) };
+      return { prompt: 'Which of these is a common myth?', answer: { kind: 'choice', options, correct: options.indexOf(m.myth) }, explanation: why(m), subject: m.name };
     }),
     T('check', (r, d) => {
       const m = pick(r, known(d)), isMyth = r() < 0.5;
-      return { prompt: `Myth or fact? "${isMyth ? m.myth : m.fact}"`, answer: { kind: 'choice', options: ['Myth', 'Fact'], correct: isMyth ? 0 : 1 }, explanation: why(m) };
+      return { prompt: `Myth or fact? "${isMyth ? m.myth : m.fact}"`, answer: { kind: 'choice', options: ['Myth', 'Fact'], correct: isMyth ? 0 : 1 }, explanation: why(m), subject: m.name };
     }),
     T('match', (r, d) => {
       const picks = shuffle(r, known(d)).slice(0, 4);

@@ -14,7 +14,7 @@ const STONE = 'grey_stone_chiseld';
 interface Game { places: Place[]; n: number; shown: number; guess: string | null; km: number; pts: number; total: number; close: number; done: number; over: boolean }
 
 /**
- * Where in the World?: a hidden city or capital, shown by clues about its country (the flag first). Put a pin on the world map; the nearer the pin
+ * Where in the World?: a hidden city or capital, shown by clues: first what kind of place it is, then the flag of its country. Put a pin on the world map; the nearer the pin
  * and the fewer clues you asked for, the more points (up to 5000 a round). The map and pin are the ones the pin questions use.
  */
 export function WhereGame({ onExit }: { onExit: () => void }) {
@@ -74,7 +74,7 @@ export function WhereGame({ onExit }: { onExit: () => void }) {
             {clues.slice(0, g.shown).map((c, i) => <li key={i}>{c.kind === 'text' ? c.text : <Flag id={c.id} label={t('qzFlag')} />}</li>)}
           </ol>
           {!g.guess && <div className="row"><PixelButton scale={1} variant="red" disabled={g.shown >= clues.length} onClick={() => setG({ ...g, shown: g.shown + 1 })}>{t('qzMysteryClue')}</PixelButton></div>}
-          <QuizMapInput key={`${g.n}`} a={{ kind: 'pin', lat: place.lat, lon: place.lon, tolKm: 0, label: place.name, region: g.shown >= 2 ? place.country.cont : 'WORLD' }}   /* (the continent is the second clue: from then on "Region" takes you there) */ map={map} disabled={!!g.guess} given={g.guess ?? ''} onSubmit={guess} />
+          <QuizMapInput key={`${g.n}`} a={{ kind: 'pin', lat: place.lat, lon: place.lon, tolKm: 0, label: place.name, region: g.shown >= 3 ? place.country.cont : 'WORLD' }}   /* (the continent is the third clue: from then on "Region" takes you there) */ map={map} disabled={!!g.guess} given={g.guess ?? ''} onSubmit={guess} />
           {g.guess && (
             <div className="qz-card qz-feedback" role="status" ref={resultRef}>
               <p className={`qz-fb ${g.km <= CLOSE_KM ? 'ok' : 'no'}`}>{g.km <= CLOSE_KM ? '✓ ' : '✗ '}{t('qzWhereAway', { km: Math.round(g.km).toLocaleString('en'), pts: g.pts })}</p>

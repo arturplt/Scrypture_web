@@ -760,7 +760,7 @@ export const la: Record<Key, string> = {
   "qzShape": "Forma terrae",
   "qzWhere": "Ubi Terrarum?",
   "qzWhereD": "Urbem occultam ex indiciis acu in tabula inveni.",
-  "qzWhereIntro": "Urbs aut caput occultum est. Vexillum terrae datur, et plura indicia petere potes: ubi sit, finitimi, magnitudo, postremo nomen. Acum in tabula mundi pone: quo propior et quo pauciora indicia, eo plura puncta, usque ad {max} per ambitum. {n} ambitus.",
+  "qzWhereIntro": "Urbs aut caput occultum est. Primum indicium dicit qualis locus sit et rem de eo narrat, alterum est vexillum terrae, et plura petere potes: ubi sit, finitimi, magnitudo, postremo nomen. Acum in tabula mundi pone: quo propior et quo pauciora indicia, eo plura puncta, usque ad {max} per ambitum. {n} ambitus.",
   "qzWhereRound": "Ambitus {n} ex {total}",
   "qzWhereAway": "{km} km distat: +{pts} puncta",
   "qzWhereWas": "Erat {place}, in {country}.",

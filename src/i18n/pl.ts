@@ -760,7 +760,7 @@ export const pl: Record<Key, string> = {
   "qzShape": "Kontur kraju",
   "qzWhere": "Gdzie na Świecie?",
   "qzWhereD": "Znajdź ukryte miasto po wskazówkach, stawiając pinezkę na mapie.",
-  "qzWhereIntro": "Ukryte jest miasto lub stolica. Dostajesz flagę jego kraju i możesz prosić o więcej wskazówek: gdzie leży, sąsiedzi, wielkość, na końcu nazwa. Postaw pinezkę na mapie świata: im bliżej i im mniej wskazówek, tym więcej punktów, do {max} za rundę. Rund: {n}.",
+  "qzWhereIntro": "Ukryte jest miasto lub stolica. Pierwsza wskazówka mówi, jakiego rodzaju to miejsce, i podaje o nim fakt, druga to flaga jego kraju, a potem możesz prosić o więcej: gdzie leży, sąsiedzi, wielkość, na końcu nazwa. Postaw pinezkę na mapie świata: im bliżej i im mniej wskazówek, tym więcej punktów, do {max} za rundę. Rund: {n}.",
   "qzWhereRound": "Runda {n} z {total}",
   "qzWhereAway": "{km} km od celu: +{pts} pkt",
   "qzWhereWas": "To było {place}, w kraju {country}.",

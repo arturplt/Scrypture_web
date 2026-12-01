@@ -24,6 +24,14 @@ export const modeOf = (id: ModeId): Mode => MODES.find(m => m.id === id) ?? MODE
 export const questionKey = (q: Question): number => hashSeed(`${q.prompt}|${q.stimulus?.id ?? ''}|${q.answer.kind === 'choice' ? [...q.answer.options].sort().join(',') : ''}`);
 /** How many asked questions are remembered (in a session, and across rounds). */
 export const SEEN_MAX = 400;
+/** How many asked subjects are remembered across rounds, and how many different questions are looked at to deal one that has not been asked for longest. */
+export const SUBJECTS_MAX = 1500, CANDIDATES = 5;
+/** What a question is about: the template's own subject, or else its right answer (or its wording). Asking about the same thing in another form counts. */
+export function subjectOf(q: Question): number {
+  const a = q.answer;
+  const text = q.subject ?? (a.kind === 'choice' ? a.options[a.correct] : a.kind === 'set' ? a.valid[0] : a.kind === 'country' ? a.target : a.kind === 'pin' ? a.label : a.kind === 'match' ? [...a.left].sort().join(',') : a.kind === 'multi' ? a.correct.map(i => a.options[i]).sort().join(',') : q.prompt);
+  return hashSeed(`s|${canon(text)}`);
+}
 /** The key of a question's wording (and picture), without its options: a local fix is kept under it. */
 export const promptKey = (q: Question): number => hashSeed(`${q.prompt}|${q.stimulus?.id ?? ''}`);
 
@@ -63,14 +71,16 @@ export interface Session {
   forgave?: number;
   /** keys of the questions already asked: none is asked again while others are left */
   seen: number[];
+  /** the subjects asked so far, oldest first (kept across rounds, not in the Daily Challenge, which is the same for everyone): a new question is chosen from a few for the subject asked longest ago */
+  subjects: number[];
   /** per template: [asked, right], for the mastery save */
   tally: Record<string, [number, number]>;
   over: boolean;
 }
 export type Verdict = 'right' | 'wrong' | 'matched';
 
-export function startSession(mode: ModeId, seed: string, base: number, templates: readonly Template[] = TEMPLATES, seen: number[] = [], weights?: Record<string, number>, fixes?: Record<string, string>): Session {
-  return next({ mode, seed, base: Math.max(0, Math.min(9, base)), templates, weights, fixes, index: 0, q: null, bobrPick: null, score: 0, streak: 0, bestStreak: 0, correct: 0, answered: 0, lives: modeOf(mode).lives, recent: [], seen: seen.slice(-SEEN_MAX), tally: {}, over: false });
+export function startSession(mode: ModeId, seed: string, base: number, templates: readonly Template[] = TEMPLATES, seen: number[] = [], weights?: Record<string, number>, fixes?: Record<string, string>, subjects: number[] = []): Session {
+  return next({ mode, seed, base: Math.max(0, Math.min(9, base)), templates, weights, fixes, index: 0, q: null, bobrPick: null, score: 0, streak: 0, bestStreak: 0, correct: 0, answered: 0, lives: modeOf(mode).lives, recent: [], seen: seen.slice(-SEEN_MAX), subjects: mode === 'daily' ? [] : subjects.slice(-SUBJECTS_MAX), tally: {}, over: false });
 }
 
 /** Deal the next question (the difficulty creeps up every few questions; the same kind never comes twice in a row). */
@@ -80,12 +90,20 @@ export function next(s: Session): Session {
   const domain = new Map(s.templates.map(t => [t.id, t.domain])), lastTopics = new Set(s.recent.slice(-1).map(id => domain.get(id)));
   const avoid = s.mode === 'daily' ? s.templates.filter(t => s.recent.includes(t.id) || lastTopics.has(t.domain)).map(t => t.id) : s.recent.slice(-3);
   const fits = (x: Question) => !m.dont || (candidates(x.answer)?.length ?? 0) >= 2;
-  let q: Question, seen = s.seen;
-  try { q = applyFix(generate(seed, d, { templates: s.templates, weights: s.weights, avoid, need: x => fits(x) && !seen.includes(questionKey(x)) }), s.fixes); }
-  catch { seen = []; q = applyFix(generate(seed, d, { templates: s.templates, weights: s.weights, avoid, need: fits }), s.fixes); }   // everything on offer has been asked: start the pool over
+  let seen = s.seen;
+  const deal = (sd: string): Question => {
+    try { return applyFix(generate(sd, d, { templates: s.templates, weights: s.weights, avoid, need: x => fits(x) && !seen.includes(questionKey(x)) }), s.fixes); }
+    catch { seen = []; return applyFix(generate(sd, d, { templates: s.templates, weights: s.weights, avoid, need: fits }), s.fixes); }   // everything on offer has been asked: start the pool over
+  };
+  // a few questions are dealt and the one whose subject was asked longest ago (or never) is kept: what you have answered comes up less often
+  let q = deal(seed), rank = s.subjects.lastIndexOf(subjectOf(q));
+  for (let k = 1; k < CANDIDATES && rank >= 0 && s.mode !== 'daily'; k++) {
+    const c = deal(`${seed}~${k}`), cr = s.subjects.lastIndexOf(subjectOf(c));
+    if (cr < rank) { q = c; rank = cr; }
+  }
   // committed before any answer is typed: a pure function of the seed and the question
   const cands = m.dont ? candidates(q.answer) : null, pick = cands ? cands[hashSeed(`${seed}|bobr`) % cands.length] : null;
-  return { ...s, index: s.index + 1, q, bobrPick: pick, recent: [...s.recent, q.templateId].slice(s.mode === 'daily' ? -12 : -6), seen: [...seen, questionKey(q)].slice(-SEEN_MAX) };
+  return { ...s, index: s.index + 1, q, bobrPick: pick, recent: [...s.recent, q.templateId].slice(s.mode === 'daily' ? -12 : -6), seen: [...seen, questionKey(q)].slice(-SEEN_MAX), subjects: s.mode === 'daily' ? s.subjects : [...s.subjects, subjectOf(q)].slice(-SUBJECTS_MAX) };
 }
 
 /** Points: more for harder questions, and a bonus for a streak (at most 5 extra). */

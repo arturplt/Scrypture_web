@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import { dailyWeights } from './daily';
 import { TEMPLATES } from './generate';
 import { clearRun, loadRun, restore, saveRun, snapshot } from './resume';
-import { next, startSession, submit } from './session';
+import { next, startSession, subjectOf, submit } from './session';
 
 const store = new Map<string, string>();
 beforeEach(() => {
@@ -56,5 +56,23 @@ describe('Daily Challenge questions', () => {
       expect(new Set(ids).size, ids.join()).toBe(10);
       doms.forEach((x, i) => { if (i) expect(x, doms.join()).not.toBe(doms[i - 1]); });
     }
+  });
+});
+
+describe('what was asked comes up less often', () => {
+  it('remembers the subjects asked, and deals those asked longest ago more often', () => {
+    const lore = TEMPLATES.filter(t => t.id.startsWith('fal.') || t.id.startsWith('lore.'));
+    let s = startSession('classic', 'subj', 3, lore);
+    for (let i = 0; i < 12; i++) s = next(submit(s, '0').s);
+    expect(s.subjects).toHaveLength(13);   // one for every question dealt
+    // 150 rounds of ten, once knowing the 300 subjects asked before and once knowing none: how many of the questions repeat one of those?
+    const repeats = (known: boolean) => { let rep = 0; for (let k = 0; k < 150; k++) { let r = startSession('classic', `h${k}`, 3, lore, [], undefined, undefined, known ? history : []); for (let i = 0; i < 9; i++) { if (history.includes(subjectOf(r.q!))) rep++; r = next(submit(r, '0').s); } } return rep; };
+    let run = startSession('classic', 'long', 3, lore); const history: number[] = [];
+    for (let i = 0; i < 300; i++) { history.push(subjectOf(run.q!)); run = next(submit(run, '0').s); }
+    expect(repeats(true)).toBeLessThan(repeats(false) * 0.85);
+  });
+  it('is not used in the Daily Challenge, which is the same for everyone', () => {
+    const a = startSession('daily', 'daily-2026-02-02', 3, TEMPLATES, [], dailyWeights(TEMPLATES), undefined, [1, 2, 3, 4, 5]), b = startSession('daily', 'daily-2026-02-02', 3, TEMPLATES, [], dailyWeights(TEMPLATES));
+    expect(a.q).toEqual(b.q); expect(a.subjects).toEqual([]);
   });
 });

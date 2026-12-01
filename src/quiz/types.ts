@@ -34,6 +34,8 @@ export interface Question {
   stimulus?: { kind: 'flag'; id: string } | { kind: 'shape'; id: string };
   answer: Answer;
   explanation: string;
+  /** what the question is about (a country, a fallacy ...), when that is more than its wording: the same subject asked in another form counts as asked */
+  subject?: string;
 }
 
 export type Rng = () => number;

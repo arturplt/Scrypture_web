@@ -1,11 +1,12 @@
 import { CURRENCY_STALE } from './places';
+import { PLACE_FACTS } from './placefacts';
 import { CONTINENT_NAMES, type Country } from './geo';
 import { distKm } from './geomath';
 import type { MapData } from './maps';
 import { int, rngFrom } from './rng';
 
-/** "Where in the World?": a hidden city or capital, shown by clues about its country (the flag first), found with a pin on the world map. The fewer clues, the more it is worth. */
-export const ROUNDS = 5, MAX_POINTS = [5000, 4000, 3000, 2000, 1000], SCALE_KM = 1500, CLOSE_KM = 1000;
+/** "Where in the World?": a hidden city or capital, shown by clues: first what kind of place it is, then the flag of its country, found with a pin on the world map. The fewer clues, the more it is worth. */
+export const ROUNDS = 5, MAX_POINTS = [5000, 5000, 4000, 3000, 2000, 1000], SCALE_KM = 1500, CLOSE_KM = 1000;
 
 export interface Place { name: string; country: Country; lat: number; lon: number; kind: 'capital' | 'city' }
 export type Clue = { kind: 'text'; text: string } | { kind: 'flag'; id: string };
@@ -36,11 +37,13 @@ export const givesAway = (curName: string, countryName: string) => {
 };
 const money = (c: Country) => (!c.cur || CURRENCY_STALE.has(c.id) ? '' : c.curName && !givesAway(c.curName, c.name) ? ` Its money is the ${c.curName.toLowerCase()} (${c.cur}).` : ` Its money has the code ${c.cur}.`);
 const million = (n: number) => (n >= 1e6 ? `${Math.round(n / 1e5) / 10} million` : `${Math.round(n / 1e3)} thousand`);
-/** Clues from the broad to the plain: the flag, where and the money, the neighbours, the size, and last the name itself. */
+/** Clues from the broad to the plain: what the place is (a capital or a city, and how long its name is), the flag, where and the money, the neighbours, the size, and last the name itself. The first two are both worth the full points. */
 export function cluesOf(p: Place, byId: Map<string, Country>): Clue[] {
   const c = p.country, t = (text: string): Clue => ({ kind: 'text', text });
   const nbs = c.nb.map(i => byId.get(i)?.name ?? '').filter(n => n && !n.toLowerCase().includes(c.name.toLowerCase()));
+  const letters = [...p.name].filter(ch => /\p{L}/u.test(ch)).length;
   return [
+    t(`${p.kind === 'capital' ? 'The place is a capital city.' : 'The place is a city, but not a capital.'} ${PLACE_FACTS[`${p.name}|${c.id}`] ?? ''} Its name has ${letters} letters.`.replace('  ', ' ')),
     { kind: 'flag', id: c.id },
     t(`The country is in ${CONTINENT_NAMES[c.cont]}.${money(c)}`),
     t(c.nb.length === 0 ? 'The country has no land neighbours: it is an island, or a group of them.' : nbs.length ? `Its neighbours include ${nbs.slice(0, 3).join(', ')}.${c.landlocked ? ' It has no sea coast.' : ''}` : `It shares a border with ${c.nb.length} ${c.nb.length === 1 ? 'country' : 'countries'}.`),

@@ -1,7 +1,7 @@
 import { Component, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { useI18n } from '../i18n/useT';
-import { nameOf } from '../quiz/geo';
-import { wrapLon } from '../quiz/geomath';
+import { CONTINENT_NAMES, nameOf } from '../quiz/geo';
+import { distKm, wrapLon } from '../quiz/geomath';
 import { REGIONS, WORLD, type MapData } from '../quiz/maps';
 import type { Answer } from '../quiz/types';
 import { PixelButton } from '../ui/PixelButton';
@@ -32,10 +32,16 @@ export function QuizMapInput({ a, map, disabled, given, onSubmit }: { a: MapAnsw
   const { t } = useI18n();
   const S = map.s, home = boxOf(REGIONS[a.region] ?? WORLD, S);
   const [view, setView] = useState<Box>(home);
+  const [region, setRegion] = useState(-1);   // the region button goes through the regions one by one
   const [pick, setPick] = useState<string | null>(null), [pin, setPin] = useState<[number, number] | null>(null);
   const svg = useRef<SVGSVGElement>(null), drag = useRef<{ x: number; y: number; v: Box; moved: boolean } | null>(null);
 
-  const zoom = (f: number) => setView(v => { const w = Math.min(3600, Math.max(150, v.w * f)), h = (w / v.w) * v.h; return { x: v.x + (v.w - w) / 2, y: Math.min(1800 - h, Math.max(0, v.y + (v.h - h) / 2)), w, h }; });
+  /** Zoom in or out: round the pin when one is placed (so it can be set exactly), else round the middle of the view. */
+  const zoom = (f: number) => setView(v => {
+    const w = Math.min(3600, Math.max(150, v.w * f)), h = (w / v.w) * v.h;
+    const cx = pin ? (pin[1] + 180) * S : v.x + v.w / 2, cy = pin ? (90 - pin[0]) * S : v.y + v.h / 2;
+    return { x: cx - w / 2, y: Math.min(1800 - h, Math.max(0, cy - h / 2)), w, h };
+  });
   const pan = (dx: number, dy: number) => setView(v => ({ ...v, x: v.x + dx * v.w, y: Math.min(1800 - v.h, Math.max(0, v.y + dy * v.h)) }));
   const ready = a.kind === 'country' ? pick !== null : pin !== null;
   const send = () => { if (disabled || !ready) return; onSubmit(a.kind === 'country' ? String(pick) : `${pin![0].toFixed(3)},${pin![1].toFixed(3)}`); };
@@ -89,6 +95,14 @@ export function QuizMapInput({ a, map, disabled, given, onSubmit }: { a: MapAnsw
   const sw = (n: number) => String(n);   // (strokes keep their pixel width however far the map is zoomed)
   const r = view.w / 70, truth: [number, number] | null = a.kind === 'pin' ? [(a.lon + 180) * S, (90 - a.lat) * S] : null;
   const givenPin = a.kind === 'pin' && given ? given.split(',').map(Number) : null;
+  const missKm = givenPin && givenPin.length === 2 && givenPin.every(Number.isFinite) && a.kind === 'pin' ? Math.round(distKm(givenPin[0], givenPin[1], a.lat, a.lon)) : null;
+  // after the answer: zoom out so both the pin and the right place are in view, centred between them
+  useEffect(() => {
+    if (!disabled || a.kind !== 'pin' || !givenPin || missKm === null) return;
+    const x1 = (givenPin[1] + 180) * S, y1 = (90 - givenPin[0]) * S, x2 = (a.lon + 180) * S, y2 = (90 - a.lat) * S, ratio = home.w / home.h;
+    const w = Math.min(3600, Math.max(300, Math.abs(x1 - x2) * 1.8, Math.abs(y1 - y2) * 1.8 * ratio)), h = w / ratio;
+    setView({ x: (x1 + x2) / 2 - w / 2, y: Math.min(1800 - h, Math.max(0, (y1 + y2) / 2 - h / 2)), w, h });
+  }, [disabled]);   // eslint-disable-line react-hooks/exhaustive-deps
 
   // the outlines only change when a pick or the answer does, not on every pan (a phone repaints them from scratch otherwise)
   const countries = useMemo(() => (
@@ -115,11 +129,14 @@ export function QuizMapInput({ a, map, disabled, given, onSubmit }: { a: MapAnsw
             <path d={`M${truth[0]} ${truth[1] - r * 1.6}l${r * 1.6} ${r * 1.6}l${-r * 1.6} ${r * 1.6}l${-r * 1.6} ${-r * 1.6}z`} vectorEffect="non-scaling-stroke" />
           </g>
         )}
+        {disabled && truth && givenPin && missKm !== null && (
+          <text x={((givenPin[1] + 180) * S + truth[0]) / 2} y={((90 - givenPin[0]) * S + truth[1]) / 2 - r * 2.5} fontSize={view.w / 26} fill="#ffffff" stroke="#000000" strokeWidth={view.w / 150} paintOrder="stroke" textAnchor="middle" fontFamily="inherit">{`${missKm.toLocaleString('en')} km`}</text>
+        )}
       </svg>
       <div className="row qz-mapbar">
         <PixelButton scale={1} size="compact" onClick={() => zoom(0.7)} aria-label={t('qzMapIn')}>+</PixelButton>
         <PixelButton scale={1} size="compact" onClick={() => zoom(1.4)} aria-label={t('qzMapOut')}>-</PixelButton>
-        {REGIONS[a.region] && <PixelButton scale={1} size="compact" onClick={() => setView(home)}>{t('qzMapHome')}</PixelButton>}   {/* (no region to go back to when it is not known yet: in Where in the World it is the clue that says it) */}
+        <PixelButton scale={1} size="compact" onClick={() => { const keys = Object.keys(REGIONS), n = (region + 1) % keys.length; setRegion(n); setView(boxOf(REGIONS[keys[n]], S)); }}>{region >= 0 ? CONTINENT_NAMES[Object.keys(REGIONS)[region]] ?? t('qzMapHome') : t('qzMapHome')}</PixelButton>   {/* (it goes through every region, so it gives nothing away) */}
         <PixelButton scale={1} size="compact" onClick={() => setView(boxOf(WORLD, S))}>{t('qzMapWorld')}</PixelButton>
         {a.kind === 'country' && <span className="small">{disabled ? '' : pick ? t('qzMapPicked') : t('qzMapTap')}</span>}
         {a.kind === 'pin' && <span className="small">{disabled ? '' : pin ? t('qzMapPinned') : t('qzMapTapPin')}</span>}

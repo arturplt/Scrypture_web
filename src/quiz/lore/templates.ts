@@ -38,17 +38,17 @@ export function entryTemplates(o: { prefix: string; domain: Domain; /** "fallacy
   const list: Template[] = [
     T('example', (r, d) => {
       const f = pick(r, known(d)), prompt = `Which ${noun} is this? "${f.ex}"`;
-      if (d >= 4) return { prompt, answer: nameAnswer(f), explanation: why(f) };
+      if (d >= 4) return { prompt, answer: nameAnswer(f), explanation: why(f), subject: f.name };
       const a = choice(r, f.name, others(r, f).map(x => x.name));
-      return a && { prompt, answer: a, explanation: why(f) };
+      return a && { prompt, answer: a, explanation: why(f), subject: f.name };
     }),
     T('name', (r, d) => {
       const f = pick(r, known(d)), a = choice(r, f.name, others(r, f).map(x => x.name));
-      return a && { prompt: `Which ${noun} is this? ${f.def}`, answer: a, explanation: `${f.name}. For example: "${f.ex}"${f.tip ? ` ${f.tip}` : ''}` };
+      return a && { prompt: `Which ${noun} is this? ${f.def}`, answer: a, explanation: `${f.name}. For example: "${f.ex}"${f.tip ? ` ${f.tip}` : ''}`, subject: f.name };
     }),
     T('meaning', (r, d) => {
       const f = pick(r, known(d)), a = choice(r, f.def, others(r, f).map(x => x.def));
-      return a && { prompt: `What is "${f.name}"?`, answer: a, explanation: `For example: "${f.ex}"${f.tip ? ` ${f.tip}` : ''}` };
+      return a && { prompt: `What is "${f.name}"?`, answer: a, explanation: `For example: "${f.ex}"${f.tip ? ` ${f.tip}` : ''}`, subject: f.name };
     }),
     T('match', (r, d) => {
       const picks = shuffle(r, known(d)).slice(0, 4);
@@ -61,7 +61,7 @@ export function entryTemplates(o: { prefix: string; domain: Domain; /** "fallacy
   if (tipped.length >= 8 && tipped.length >= entries.length * 0.8) {
     list.push(T('tip', (r, d) => {
       const f = pick(r, easiest(tipped, d)), a = choice(r, f.tip!, shuffle(r, tipped.filter(x => x !== f)).map(x => x.tip!));
-      return a && { prompt: `What is the way to spot or answer "${f.name}"?`, answer: a, explanation: `${f.name}: ${low(f.def)} For example: "${f.ex}"` };
+      return a && { prompt: `What is the way to spot or answer "${f.name}"?`, answer: a, explanation: `${f.name}: ${low(f.def)} For example: "${f.ex}"`, subject: f.name };
     }));
   }
   return list;

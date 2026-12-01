@@ -3,6 +3,7 @@ import countriesRaw from '../../public/quiz/geo/countries.json?raw';
 import mapRaw from '../../public/quiz/geo/map.json?raw';
 import type { Country } from './geo';
 import type { MapData } from './maps';
+import { PLACE_FACTS } from './placefacts';
 import { CLOSE_KM, cluesOf, givesAway, kmBetween, MAX_POINTS, pickPlaces, placesOf, ROUNDS, scoreFor } from './where';
 
 const countries: Country[] = JSON.parse(countriesRaw), map: MapData = JSON.parse(mapRaw), byId = new Map(countries.map(c => [c.id, c]));
@@ -21,17 +22,29 @@ describe('Where in the World', () => {
     for (let i = 0; i < 100; i++) { const a = pickPlaces(places, `w${i}`); expect(a).toHaveLength(ROUNDS); expect(new Set(a.map(p => p.country.id)).size).toBe(ROUNDS); expect(pickPlaces(places, `w${i}`)).toEqual(a); }
     expect(pickPlaces(places, 'a')).not.toEqual(pickPlaces(places, 'b'));
   });
-  it('gives five clues, the flag first, the name last, and never names the country before the end', () => {
+  it('gives six clues, the kind of place first, then the flag, the name last, and never names the country before the end', () => {
     for (const p of places) {
-      const cl = cluesOf(p, byId); expect(cl).toHaveLength(5); expect(cl[0]).toEqual({ kind: 'flag', id: p.country.id });
-      for (const c of cl.slice(1, 4)) if (c.kind === 'text') { expect(c.text.toLowerCase(), `${p.name}: ${c.text}`).not.toContain(p.country.name.toLowerCase()); expect(c.text.toLowerCase()).not.toContain(p.name.toLowerCase()); }
-      if (cl[1].kind === 'text' && p.country.curName) { const m = (cl[1].text.split('Its money')[1] ?? '').toLowerCase(); if (m.includes(p.country.curName.toLowerCase())) expect(givesAway(p.country.curName, p.country.name), `${p.country.name}: ${m}`).toBe(false); }   // the money clue must not carry the country's own name (a Belarusian ruble, the leone)
-      expect((cl[4] as { text: string }).text).toContain(p.name);
+      const cl = cluesOf(p, byId); expect(cl).toHaveLength(6); expect(cl[1]).toEqual({ kind: 'flag', id: p.country.id }); expect(cl[0].kind === 'text' && cl[0].text).toMatch(/capital|city/);
+      for (const c of [cl[0], ...cl.slice(2, 5)]) if (c.kind === 'text') { expect(c.text.toLowerCase(), `${p.name}: ${c.text}`).not.toContain(p.country.name.toLowerCase()); expect(c.text.toLowerCase()).not.toContain(p.name.toLowerCase()); }
+      if (cl[2].kind === 'text' && p.country.curName) { const m = (cl[2].text.split('Its money')[1] ?? '').toLowerCase(); if (m.includes(p.country.curName.toLowerCase())) expect(givesAway(p.country.curName, p.country.name), `${p.country.name}: ${m}`).toBe(false); }   // the money clue must not carry the country's own name (a Belarusian ruble, the leone)
+      expect((cl[5] as { text: string }).text).toContain(p.name);
+    }
+  });
+  it('has a fact for every place, the first clue, that names neither the place nor its country', () => {
+    for (const p of places) {
+      const fact = PLACE_FACTS[`${p.name}|${p.country.id}`];
+      expect(fact, `${p.name}: no fact`).toBeTruthy();
+      const low = fact.toLowerCase();
+      expect(low, `${p.name}: names itself`).not.toContain(p.name.toLowerCase());
+      expect(low, `${p.name}: names its country`).not.toContain(p.country.name.toLowerCase());
+      expect(fact.length).toBeGreaterThan(30); expect(fact.length).toBeLessThanOrEqual(150);
+      expect(/^[\x20-\x7E]*$/.test(fact), `${p.name}: odd character`).toBe(true);
+      const first = cluesOf(p, byId)[0]; expect(first.kind === 'text' && first.text).toContain(fact);
     }
   });
   it('knows when a currency gives its country away', () => { expect(givesAway('Leone', 'Sierra Leone')).toBe(true); expect(givesAway('Belarusian ruble', 'Belarus')).toBe(true); expect(givesAway('Yen', 'Japan')).toBe(false); expect(givesAway('Franc', 'Republic of the Congo')).toBe(false); expect(givesAway('Dollar', 'United States')).toBe(false); });
   it('scores 5000 on the spot with one clue, less with more clues and with distance', () => {
-    expect(scoreFor(0, 1)).toBe(5000); expect(scoreFor(0, 5)).toBe(1000); expect(scoreFor(0, 3)).toBe(MAX_POINTS[2]);
+    expect(scoreFor(0, 1)).toBe(5000); expect(scoreFor(0, 2)).toBe(5000); expect(scoreFor(0, 6)).toBe(1000); expect(scoreFor(0, 3)).toBe(MAX_POINTS[2]);
     expect(scoreFor(1500, 1)).toBe(1839); expect(scoreFor(300, 1)).toBeGreaterThan(scoreFor(600, 1)); expect(scoreFor(20000, 1)).toBeLessThan(1); expect(scoreFor(0, 9)).toBe(1000); expect(scoreFor(0, 0)).toBe(5000);
     expect(CLOSE_KM).toBe(1000); expect(kmBetween(places.find(p => p.name === 'Warsaw')!, 52.52, 13.4)).toBeGreaterThan(500);
   });

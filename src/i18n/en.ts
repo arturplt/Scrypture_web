@@ -759,7 +759,7 @@ export const en = {
   "qzShape": "Outline of a country",
   "qzWhere": "Where in the World?",
   "qzWhereD": "Find a hidden city from clues with a pin on the map.",
-  "qzWhereIntro": "A city or capital is hidden. You get the flag of its country, and can ask for more clues: where it is, its neighbours, its size, last its name. Put a pin on the world map: the closer you are and the fewer clues you used, the more points, up to {max} a round. {n} rounds.",
+  "qzWhereIntro": "A city or capital is hidden. The first clue says what kind of place it is and gives a fact about it, the second is the flag of its country, and you can ask for more: where it is, its neighbours, its size, last its name. Put a pin on the world map: the closer you are and the fewer clues you used, the more points, up to {max} a round. {n} rounds.",
   "qzWhereRound": "Round {n} of {total}",
   "qzWhereAway": "{km} km away: +{pts} points",
   "qzWhereWas": "It was {place}, in {country}.",

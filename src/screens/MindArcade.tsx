@@ -28,15 +28,17 @@ import { dailyWeights } from '../quiz/daily';
 import { clearRun, loadRun, restore, saveRun, snapshot } from '../quiz/resume';
 import { MATH } from '../quiz/math';
 import type { Answer, Template } from '../quiz/types';
-import { answerText, finish, forgive, mineText, MODES, questionKey, promptKey, SEEN_MAX, modeOf, next, startSession, submit, type ModeId, type Session, type Verdict } from '../quiz/session';
+import { answerText, finish, forgive, mineText, MODES, questionKey, promptKey, SEEN_MAX, SUBJECTS_MAX, modeOf, next, startSession, submit, type ModeId, type Session, type Verdict } from '../quiz/session';
 import './mindarcade.css';
 
 const STONE = 'grey_stone_chiseld';
 const UNIT_QUESTIONS = 10;   // a unit quiz counts only when all ten are answered
 type Topic = 'mix' | 'math' | 'geo' | 'science' | 'general' | 'fallacies' | 'thinking' | 'words';
 const TOPICS: [Topic, Key][] = [['mix', 'qzTopicMix'], ['math', 'qzTopicMath'], ['geo', 'qzTopicGeo'], ['science', 'qzTopicSci'], ['general', 'qzTopicGen'], ['fallacies', 'qzTopicFal'], ['thinking', 'qzTopicThink'], ['words', 'qzTopicWords']];
-const readTopic = (): Topic => { try { const v = localStorage.getItem('quizTopic'); return v === 'math' || v === 'geo' || v === 'science' || v === 'general' || v === 'fallacies' || v === 'thinking' || v === 'words' ? v : 'mix'; } catch { return 'mix'; } };
+const readTopic = (): Topic => { try { const v = localStorage.getItem('quizTopic'); return v === 'math' || v === 'geo' || v === 'science' || v === 'general' || v === 'fallacies' || v === 'thinking' || v === 'words' || v === 'mix' ? v : 'general'; } catch { return 'general'; } };
 
+/** The subjects asked in earlier rounds (see the session): kept on this device, so what you have answered comes up less often next time. */
+const readSubjects = (): number[] => { try { const v = JSON.parse(localStorage.getItem('quizSubjects') ?? '[]'); return Array.isArray(v) ? v.filter((x: unknown) => typeof x === 'number').slice(-SUBJECTS_MAX) : []; } catch { return []; } };
 const readSeen = (): number[] => { try { const v = JSON.parse(localStorage.getItem('quizSeen') ?? '[]'); return Array.isArray(v) ? v.filter((x: unknown) => typeof x === 'number').slice(-SEEN_MAX) : []; } catch { return []; } };
 /** An answer made of digits only (a number, or a set of whole numbers such as the primes): the field asks for the big number pad. */
 const wantsNumber = (a: Answer) => a.kind === 'number' || (a.kind === 'set' && a.valid.every(v => /^\d+$/.test(v)));
@@ -96,7 +98,7 @@ export function MindArcade() {
     t0.current = Date.now(); pausedMs.current = 0; pausedAt.current = 0;
     // one seed per UTC day and one difficulty for all: nothing personal, so everyone gets the same ten questions, and every topic of the library has the same chance in them
     if (id === 'daily') setS(startSession(id, `daily-${utcDay}`, 3, templates, [], dailyWeights(templates), save.fixes));
-    else setS(startSession(id, `${Date.now()}`, Math.min(4, Math.floor((level - 1) / 2)), templates, readSeen(), masteryWeights(save.mastery, id === 'review' ? 4 : 1), save.fixes));
+    else setS(startSession(id, `${Date.now()}`, Math.min(4, Math.floor((level - 1) / 2)), templates, readSeen(), masteryWeights(save.mastery, id === 'review' ? 4 : 1), save.fixes, readSubjects()));
   };
   /** A quiz on one course unit (ten questions on just that unit). From the course its result counts toward opening the next unit; from the glossary it is practice. */
   const beginUnit = (id: string, counts: boolean) => {
@@ -107,7 +109,7 @@ export function MindArcade() {
     prevBest.current = save.best.classic ?? 0;
     t0.current = Date.now(); pausedMs.current = 0; pausedAt.current = 0;
     setView(null);
-    setS(startSession('classic', `${Date.now()}`, Math.min(3, Math.floor((level - 1) / 2)), u.templates, [], undefined, save.fixes));
+    setS(startSession('classic', `${Date.now()}`, Math.min(3, Math.floor((level - 1) / 2)), u.templates, [], undefined, save.fixes, readSubjects()));
   };
   // Quickfire: the clock stands still from the answer until Next, and runs again when the new question appears
   const timeLeft = mode?.timeMs && s && !s.over ? Math.max(0, mode.timeMs - ((fb ? pausedAt.current : now) - t0.current - pausedMs.current)) : null;
@@ -124,6 +126,7 @@ export function MindArcade() {
   useEffect(() => { if (s?.over && !fb) saveRound(s); }, [s?.over, fb]);   // eslint-disable-line react-hooks/exhaustive-deps
   // questions asked are remembered, so the next round does not repeat them either
   useEffect(() => { if (s && s.mode !== 'daily' && !uqRef.current) try { localStorage.setItem('quizSeen', JSON.stringify(s.seen)); } catch { /* private mode */ } }, [s?.seen]);   // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (s && s.mode !== 'daily') try { localStorage.setItem('quizSubjects', JSON.stringify(s.subjects)); } catch { /* private mode */ } }, [s?.subjects]);   // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { if (!fb) inputRef.current?.focus(); }, [s?.index, fb, s?.q]);
 
   // A game in progress is kept as it was when its question was dealt, so a page that is reloaded (a phone that dropped the tab, another app in between) goes on where it was

@@ -22,7 +22,7 @@ export function snapshot(s: Session, tp: string, unit: Run['unit'], elapsed: num
 /** The session again: the question that was on screen is dealt again (it is a pure function of the seed and where the game was). */
 export function restore(run: Run, templates: readonly Template[]): Session {
   const r = run.s;
-  return next({ ...r, templates, q: null, index: Math.max(0, r.index - 1), recent: r.recent.slice(0, -1), seen: r.seen.slice(0, -1) });
+  return next({ ...r, templates, q: null, index: Math.max(0, r.index - 1), recent: r.recent.slice(0, -1), seen: r.seen.slice(0, -1), subjects: r.mode === 'daily' ? [] : (r.subjects ?? []).slice(0, -1) });
 }
 
 export function saveRun(run: Run) { try { localStorage.setItem(KEY, JSON.stringify(run)); } catch { /* private mode, or full */ } }
