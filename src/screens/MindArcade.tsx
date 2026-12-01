@@ -235,7 +235,7 @@ export function MindArcade() {
           <PixelFrame as="section" theme="gold_thin" scale={1} className="qz-sec qz-sec-topic" aria-labelledby="qz-sec-topic">
             <h2 id="qz-sec-topic" className="qz-sec-h">{t('qzSecTopics')}</h2>
             {info && <Fit as="p" className="small qz-sec-d">{t('qzSecTopicsD')}</Fit>}
-            <PixelFrame theme="mossy_stone_pixel_frame" scale={1} className="qz-topicbar">   {/* (all the topics in one row that scrolls sideways, in a frame of its own that reaches past the group's frame) */}
+            <PixelFrame theme="gold_thin" scale={1} className="qz-topicbar">   {/* (all the topics in one row that scrolls sideways, in a frame of its own that reaches past the group's frame) */}
               <div className="qz-topics" role="group" aria-label={t('qzTopic')}>
                 {TOPICS.map(([v, k]) => <button type="button" key={v} className={`seg ${v === topic ? 'on' : ''}`} aria-pressed={v === topic} ref={v === topic ? (el => { el?.scrollIntoView({ block: 'nearest', inline: 'center' }); }) : undefined} onClick={() => setTopic(v)}>{t(k)}</button>)}
               </div>
