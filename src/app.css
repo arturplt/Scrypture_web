@@ -672,24 +672,25 @@ img, svg, canvas { -webkit-user-drag: none; user-drag: none; }
 /* Bóbr: hops while he walks (turned the way he goes), looks left and right when he stops; items lie on the ground and slide with it */
 .pen .bobr-img { scale: var(--face, 1) 1; translate: 0 calc(28 * var(--u)); }   /* standing on the ground line */
 .pen[data-face='-1'] { --face: -1; }
-.pen .bobr-img { transform-origin: 50% 100%; }   /* he wiggles about his feet: no hopping */
-.pen[data-act='walk'] .bobr-img { animation: bobr-wiggle 0.5s ease-in-out infinite; }
-.pen[data-act='pick'] .bobr-img { animation: bobr-wiggle 0.3s ease-in-out 2; }
-@keyframes bobr-wiggle { 0%, 100% { rotate: -3deg; } 50% { rotate: 3deg; } }
-/* what he does when he stops: each act moves him about his feet (transform composes with the translate/scale that stand him on the ground and turn him) */
-.pen[data-act='celebrate'] .bobr-img { animation: bobr-hop 0.4s ease-out 3; }
-.pen[data-act='hop'] .bobr-img { animation: bobr-hop 0.35s ease-out 3; }
-.pen[data-act='sit'] .bobr-img { transform: scaleY(0.88); }
-.pen[data-act='stretch'] .bobr-img { animation: bobr-stretch 1.4s ease-in-out 1; }
-.pen[data-act='shiver'] .bobr-img { animation: bobr-shiver 0.12s linear infinite; }
-.pen[data-act='startle'] .bobr-img { animation: bobr-startle 0.7s ease-out 1; }
-.pen[data-act='ponder'] .bobr-img { animation: bobr-ponder 2.2s ease-in-out infinite; }
-.pen[data-act='sulk'] .bobr-img { transform: scaleY(0.92) rotate(-4deg); }
-@keyframes bobr-hop { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(calc(-14 * var(--u))); } }
-@keyframes bobr-stretch { 0%, 100% { transform: scale(1, 1); } 50% { transform: scale(0.94, 1.1); } }
-@keyframes bobr-shiver { 0%, 100% { transform: translateX(calc(-2 * var(--u))); } 50% { transform: translateX(calc(2 * var(--u))); } }
-@keyframes bobr-startle { 0% { transform: translateY(0) scale(1); } 25% { transform: translateY(calc(-18 * var(--u))) scale(0.95, 1.08); } 100% { transform: translateY(0) scale(1); } }
-@keyframes bobr-ponder { 0%, 100% { transform: rotate(-3deg); } 50% { transform: rotate(3deg); } }
+/* he never rotates or stretches: a nearest-neighbour sprite turned or scaled by a fraction crawls at its edges. Every act moves him in whole steps (--bs, one chunk of sprite pixels) with stepped timing, so he stays crisp. */
+.pen { --bs: calc(2 * var(--u)); }
+.pen[data-act='walk'] .bobr-img { animation: bobr-bob 0.5s steps(1, end) infinite; }
+.pen[data-act='pick'] .bobr-img { animation: bobr-bob 0.3s steps(1, end) 2; }
+@keyframes bobr-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(calc(-1 * var(--bs))); } }
+/* what he does when he stops: each act moves him (transform composes with the translate/scale that stand him on the ground and turn him) */
+.pen[data-act='celebrate'] .bobr-img { animation: bobr-hop 0.4s steps(3) 3; }
+.pen[data-act='hop'] .bobr-img { animation: bobr-hop 0.35s steps(3) 3; }
+.pen[data-act='sit'] .bobr-img { transform: translateY(var(--bs)); }
+.pen[data-act='stretch'] .bobr-img { animation: bobr-stretch 1.4s steps(1, end) 1; }
+.pen[data-act='shiver'] .bobr-img { animation: bobr-shiver 0.12s steps(1, end) infinite; }
+.pen[data-act='startle'] .bobr-img { animation: bobr-startle 0.7s steps(3) 1; }
+.pen[data-act='ponder'] .bobr-img { animation: bobr-ponder 2.2s steps(1, end) infinite; }
+.pen[data-act='sulk'] .bobr-img { transform: translateY(var(--bs)); }
+@keyframes bobr-hop { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(calc(-7 * var(--bs))); } }
+@keyframes bobr-stretch { 0%, 100% { transform: translateY(0); } 25%, 75% { transform: translateY(calc(-1 * var(--bs))); } 50% { transform: translateY(calc(-2 * var(--bs))); } }
+@keyframes bobr-shiver { 0%, 100% { transform: translateX(calc(-1 * var(--bs))); } 50% { transform: translateX(var(--bs)); } }
+@keyframes bobr-startle { 0% { transform: translateY(0); } 25% { transform: translateY(calc(-9 * var(--bs))); } 100% { transform: translateY(0); } }
+@keyframes bobr-ponder { 0%, 100% { transform: translateX(calc(-1 * var(--bs))); } 50% { transform: translateX(var(--bs)); } }
 @media (prefers-reduced-motion: reduce) { .pen[data-act] .bobr-img { animation: none; transform: none; } }
 .spawn.ground { top: auto; bottom: calc(-26 * var(--u)); animation: none; }
 .spawn.ground img { animation: bob 1s steps(2) infinite; }

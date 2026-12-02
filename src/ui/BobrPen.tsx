@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { newWalker, stepWalker } from '../domain/wander';
+import { frameClock, quantize, snap } from '../domain/snap';
 import { penView } from './penView';
 import { ITEM_SPRITE, MAX_SPAWNED, SPAWN_MAX_MS, SPAWN_MIN_MS, SPAWN_TTL_MS, HOME_ITEMS, type BobrStage, type Emotion, type ItemId } from '../domain';
 import { actions } from '../data/hooks';
@@ -11,6 +12,8 @@ import { useLongPress } from './misc';
 /** The Start Here sign stands on the ground and slides with it; it loops once the pen plus the sign's own width has gone by, so it leaves fully out of sight on one side and walks in from the other (no jump on screen). */
 const SIGN_AT = 0.25;
 /** Forward in the meadow he is drawn this much lower (of the card's height) and this much bigger at depth 1; the sign stands at SIGN_DEPTH. */
+/** Forward in the meadow he grows in this many clean sizes per whole unit of scale (never in fractions, which make pixel art crawl). */
+const DEPTH_STEPS = 16;
 const DEPTH_DROP = 0.28, DEPTH_GROW = 0.5, SIGN_DEPTH = 0.64;   // (the sign's base is at 0.87 of the card's height: see app.css; his feet are at --g, 0.69, and go DEPTH_DROP further down)
 
 /** One of Bóbr's choices: a sprite (`wide`: shown at 2x), its label, and what it does. */
@@ -54,12 +57,28 @@ function usePen(root: React.RefObject<HTMLDivElement>, held: boolean, mood: Emot
     };
     schedule();
 
-    let raf = 0, last = performance.now(), shown = '', lastPos = NaN, lastW = 0, lastN = -1, gLine: number | undefined;
+    // What is measured is measured once and again only when something changes size (a layout read every frame is what made frames late): the card, the scene, the sign.
+    const dims = { dirty: true, W: 300, H: 333, sceneW: 0, signHalf: 0, itemHalf: 0, sign: null as HTMLElement | null };
+    const card0 = root.current?.closest('.pen-card') ?? null;
+    const ro = typeof ResizeObserver === 'function' ? new ResizeObserver(() => { dims.dirty = true; }) : null;
+    if (card0) ro?.observe(card0); if (root.current) ro?.observe(root.current);
+    const onResize = () => { dims.dirty = true; };
+    addEventListener('resize', onResize);
+    const ratio = () => (typeof devicePixelRatio === 'number' && devicePixelRatio > 0 ? devicePixelRatio : 1);
+    const tick = frameClock();
+    let raf = 0, shown = '', lastPos = NaN, lastW = 0, lastN = -1, gLine: number | undefined;
     const frame = (now: number) => {
-      const dt = Math.min((now - last) / 1000, 0.1); last = now;
+      const dt = tick(now);
       const el = root.current, w = walker.current, list = itemsRef.current;
       if (el) {
-        const W = el.closest('.pen-card')?.clientWidth || el.clientWidth || 300;
+        const card = el.closest('.pen-card');
+        if (!dims.sign || !dims.sign.isConnected) { dims.sign = card?.querySelector<HTMLElement>('.scene-mid .pen-sign') ?? el.querySelector<HTMLElement>('.pen-sign') ?? null; if (dims.sign) { ro?.observe(dims.sign); dims.dirty = true; } }
+        if (dims.dirty) {
+          dims.dirty = false;
+          dims.W = card?.clientWidth || el.clientWidth || 300; dims.H = card?.clientHeight || dims.W * 1.11;
+          dims.sceneW = card?.querySelector('.scene')?.getBoundingClientRect().width ?? 0; dims.signHalf = (dims.sign?.offsetWidth ?? 0) / 2; dims.itemHalf = 0;
+        }
+        const W = dims.W;
         if (heldRef.current && w.act !== 'idle') { w.act = 'idle'; w.t = 0.6; }   // (stops the wiggle too)
         if (!still && !penView.hold && !heldRef.current) {
           const got = stepWalker(w, dt, list.map(i => i.x), Math.random, moodRef.current);
@@ -67,32 +86,36 @@ function usePen(root: React.RefObject<HTMLDivElement>, held: boolean, mood: Emot
         }
         penView.pos = w.pos; penView.width = W;
         if (!penView.hold) {   // forward in the meadow: lower and bigger (he is drawn from his feet); in front of the Start Here sign once he is past where it stands
-          const card = el.closest('.pen-card'), H = card?.clientHeight || W * 1.11, z = 1 + w.depth * DEPTH_GROW;
+          const H = dims.H, z = quantize(1 + w.depth * DEPTH_GROW, DEPTH_STEPS), r = ratio();
           if (gLine === undefined && card) gLine = parseFloat(getComputedStyle(card).getPropertyValue('--g')) || -1;   // (only the home pen has the ground line)
           penView.feet = gLine && gLine > 0 ? 1 - gLine - w.depth * DEPTH_DROP : -1;
-          el.style.setProperty('--dy', `${w.depth * DEPTH_DROP * H}px`); el.style.setProperty('--zs', z.toFixed(3));
+          el.style.setProperty('--dy', `${snap(w.depth * DEPTH_DROP * H, r)}px`); el.style.setProperty('--zs', z.toFixed(4));
           const front = w.depth > SIGN_DEPTH;
           if (el.dataset.front !== String(front)) { el.dataset.front = String(front); const hit = el.querySelector<HTMLElement>('.pen-hit'); if (hit) hit.style.zIndex = front ? '2' : '0'; (card as HTMLElement | null)?.style.setProperty('--row-z', front ? '5' : '1'); }   // (past the sign, he is drawn over the sign's layer too)
         }
         const look = `${w.act} ${w.face}`;
         if (look !== shown) { shown = look; el.dataset.act = w.act; el.dataset.face = String(w.face); }
-        // standing still: nothing on the ground has moved, so the measuring below (which forces a layout every frame) is skipped: it is what made the choices stutter as they appeared
+        // standing still: nothing on the ground has moved, so the sign and the items are not placed again
         const unmoved = (heldRef.current || penView.hold) && lastPos === w.pos && lastW === W && lastN === list.length;
         lastPos = w.pos; lastW = W; lastN = list.length;
-        const sign = unmoved ? null : el.closest('.pen-card')?.querySelector<HTMLElement>('.scene-mid .pen-sign') ?? el.querySelector<HTMLElement>('.pen-sign');
+        const sign = unmoved ? null : dims.sign;
         if (sign) {   // it lives in the scenery's own layer (between the grass strips, behind the nearest one), so the scenery's edges clip it: it wraps once it is wholly out of sight on one side, to come in from the other
-          const scene = el.closest('.pen-card')?.querySelector('.scene')?.getBoundingClientRect(), half = sign.offsetWidth / 2 + 8;
-          const span = (scene ? scene.width : W) + half * 2, lo = -span / 2;   // (measured from the scene's middle, where the sign's box is centred)
+          const half = dims.signHalf + 8, r = ratio();
+          const span = (dims.sceneW || W) + half * 2, lo = -span / 2;   // (measured from the scene's middle, where the sign's box is centred)
           const x = lo + ((((SIGN_AT - w.pos) * W - lo) % span) + span) % span;   // it slides with the ground (the grass strip at Bóbr's own speed); the wrap is exactly one pen plus the sign's width, so it never jumps on screen
-          sign.style.transform = `translateX(calc(-50% + ${x}px))`;
+          sign.style.transform = `translate3d(${snap(x - dims.signHalf, r)}px, 0, 0)`;   // (whole device pixels, centred by hand: -50% of an odd width is half a pixel)
           penView.signX = x;
         }
-        if (!unmoved) list.forEach(it => { const e = els.current.get(it.id); if (e) e.style.transform = `translateX(calc(-50% + ${(it.x - w.pos) * W}px))`; });
+        if (!unmoved && list.length) {
+          const r = ratio();
+          list.forEach(it => { const e = els.current.get(it.id); if (e) { if (!dims.itemHalf) dims.itemHalf = e.offsetWidth / 2; e.style.transform = `translate3d(${snap((it.x - w.pos) * W - dims.itemHalf, r)}px, 0, 0)`; } });
+        }
+        penView.drivenAt = now; penView.apply?.(now);   // (the scenery, from this very position)
       }
       raf = requestAnimationFrame(frame);
     };
     raf = requestAnimationFrame(frame);
-    return () => { clearTimeout(timer); ttls.forEach(clearTimeout); cancelAnimationFrame(raf); };
+    return () => { clearTimeout(timer); ttls.forEach(clearTimeout); cancelAnimationFrame(raf); ro?.disconnect(); removeEventListener('resize', onResize); };
   }, [root, collect]);
 
   return { items, collect, els };
@@ -149,7 +172,7 @@ export function BobrPen({ stage, emotion, onChat, chatLabel, onBobr, bobrLabel, 
       {items.map(it => {
         const btn = (
         <button key={it.id} ref={e => { if (e) els.current.set(it.id, e); else els.current.delete(it.id); }} className="spawn ground" aria-label={`Collect ${it.itemId}`}
-          style={{ transform: 'translateX(-50%)' }} onClick={() => collect(it)}>
+          style={{ transform: 'translate3d(0, 0, 0)' }} onClick={() => collect(it)}>
           <img className="pixel" src={`/assets/raw/${ITEM_SPRITE[it.itemId]}.png`} width={px(32)} height={px(32)} alt="" />
         </button>);
         return signHost ? createPortal(btn, signHost, String(it.id)) : btn;   // (things on the ground lie in the scenery's own layer, like the sign: over the grass strips, under the nearest)

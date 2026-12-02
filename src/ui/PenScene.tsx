@@ -1,5 +1,6 @@
 import { Fragment, useEffect, useRef } from 'react';
 import { penView } from './penView';
+import { snap } from '../domain/snap';
 import mountainsUrl from '../assets/mountainrange.png';
 import treesUrl from '../assets/treeline.png';
 import { moonAt, moonPhase, nightness, sunAt, type Body } from '../domain/skybodies';
@@ -157,43 +158,65 @@ export function PenScene() {
   }, []);
   const root = useRef<HTMLDivElement>(null), over = useRef<HTMLDivElement>(null), top = useRef<HTMLDivElement>(null);
   useEffect(() => {
-    let raf = 0, sceneH = 0, bases: number[] = [];   // bases: where each layer's lower edge is, as a fraction of the scene's height (measured when its size changes)
+    // `apply` places every strip, the fireflies and the layer order from penView, once a frame. BobrPen calls it right after it has moved Bóbr (see penView.apply), so the ground and the sign are always from the same position; with no BobrPen (the onboarding) this scene runs its own loop.
+    // Sizes are measured once, and again only when something resizes (reading them every frame forces a layout each time).
+    let raf = 0, sceneH = 0, bases: number[] = [], dirty = true;
+    const periods = new Map<HTMLElement, number>(), placed = new Map<HTMLElement, number>();   // a strip's length, and where it was last put
     const layers = () => [...Array.from(root.current?.querySelectorAll<HTMLElement>('.scene-layer') ?? []), ...Array.from(over.current?.querySelectorAll<HTMLElement>('.scene-layer') ?? []), ...Array.from(top.current?.querySelectorAll<HTMLElement>('.scene-layer') ?? [])];   // (a grass strip lives in one scene or the other, see below)
     const flyRigs = Array.from(root.current?.parentElement?.querySelectorAll<HTMLElement>(':scope > .ff-rig') ?? []);
     let flyPos = NaN, flySignX = NaN;
     const t0 = performance.now();
-    const frame = (now: number) => {
-      const secs = (now - t0) / 1000;
+    const ratio = () => (typeof devicePixelRatio === 'number' && devicePixelRatio > 0 ? devicePixelRatio : 1);
+    const ro = typeof ResizeObserver === 'function' ? new ResizeObserver(() => { dirty = true; }) : null;
+    if (root.current) ro?.observe(root.current);
+    layers().forEach(l => ro?.observe(l));
+    const onLoad = () => { dirty = true; };   // (a picture that has just loaded changes its strip's length)
+    root.current?.addEventListener('load', onLoad, true);
+    const measure = () => {
+      dirty = false; periods.clear(); placed.clear();
+      const all = layers();
+      all.forEach(layer => { const L = LAYERS[+layer.dataset.i!], t = layer.firstElementChild as HTMLElement | null; if (L && t) periods.set(layer, t.scrollWidth / (L.plain ? 6 : 3)); });   // (one picture-and-mirror pair; a plain strip: one picture)
+      const host = root.current;
+      if (host) { sceneH = host.clientHeight; bases = []; all.forEach(e => { bases[+e.dataset.i!] = (sceneH - e.offsetTop - e.offsetHeight) / (sceneH || 1); }); }
+    };
+    const apply = (now: number) => {
+      if (dirty) measure();
+      const secs = (now - t0) / 1000, r = ratio();
       layers().forEach(layer => {
-        const L = LAYERS[+layer.dataset.i!], t = layer.firstElementChild as HTMLElement | null;
-        if (!L || !t) return;
-        const period = t.scrollWidth / (L.plain ? 6 : 3), off = (L.off ?? 0) * period;   // one picture-and-mirror pair (a plain strip: one picture)
-        if (period > 0) t.style.transform = `translateX(${-(((penView.pos * penView.width * L.far + secs * L.wind + off) % period) + period) % period}px)`;
+        const L = LAYERS[+layer.dataset.i!], t = layer.firstElementChild as HTMLElement | null, period = periods.get(layer) ?? 0;
+        if (!L || !t || !(period > 0)) return;
+        const off = (L.off ?? 0) * period;
+        const x = snap(-(((penView.pos * penView.width * L.far + secs * L.wind + off) % period) + period) % period, r);   // (whole device pixels: a strip moved by a fraction of a pixel makes the pixel art shimmer)
+        if (placed.get(layer) !== x) { placed.set(layer, x); t.style.transform = `translate3d(${x}px, 0, 0)`; }
       });
       if (flyRigs.length && (penView.pos !== flyPos || penView.signX !== flySignX)) {   // (a firefly's place in the world)
         flyPos = penView.pos; flySignX = penView.signX;
-        for (const r of flyRigs) { const u = r.dataset.sign !== undefined ? +r.dataset.sign + penView.signX / (penView.width || 300) : ((((+r.dataset.wx! - penView.pos * (0.6 + 0.6 * +r.dataset.z!)) % FLY_SPAN) + FLY_SPAN * 1.5) % FLY_SPAN) - FLY_SPAN / 2; r.style.left = `${(0.5 + u) * 100}%`;
+        for (const rig of flyRigs) { const u = rig.dataset.sign !== undefined ? +rig.dataset.sign + penView.signX / (penView.width || 300) : ((((+rig.dataset.wx! - penView.pos * (0.6 + 0.6 * +rig.dataset.z!)) % FLY_SPAN) + FLY_SPAN * 1.5) % FLY_SPAN) - FLY_SPAN / 2; rig.style.left = `${(0.5 + u) * 100}%`;
           // they must not show outside the pen (its edge does not clip them: their light blends with what is under it): they fade out as they come within reach of the edge, by the size of their light and how far they drift
-          const z = +r.dataset.z!, m = 0.078 * (0.45 + 1.1 * z) + 0.12 * (0.5 + z), edge = Math.max(0, Math.min(1, (0.5 - Math.abs(u) - 0.5 * m) / (0.5 * m)));
-          r.style.setProperty('--edge', edge.toFixed(2)); }
+          const z = +rig.dataset.z!, m = 0.078 * (0.45 + 1.1 * z) + 0.12 * (0.5 + z), edge = Math.max(0, Math.min(1, (0.5 - Math.abs(u) - 0.5 * m) / (0.5 * m)));
+          rig.style.setProperty('--edge', edge.toFixed(2)); }
       }
       // behind the bushes: a grass strip whose base is lower than Bóbr's feet is nearer than he is, so it is drawn over him (in the second scene, above the pen); the others stay behind
       const host = root.current, ov = over.current, tp = top.current;
-      if (host && ov && tp) {
-        if (host.clientHeight !== sceneH || !bases.length) { sceneH = host.clientHeight; bases = []; layers().forEach(e => { bases[+e.dataset.i!] = (sceneH - e.offsetTop - e.offsetHeight) / (sceneH || 1); }); }
+      if (host && ov && tp && bases.length) {
         layers().forEach(e => {
           const i = +e.dataset.i!, grass = !!LAYERS[i]?.plain, front = grass && penView.feet > 0 && bases[i] < penView.feet - 0.02;
           const into = i === LAYERS.length - 1 ? tp : front ? ov : host;   // the nearest strip is always above the sign and Bóbr
           if (e.parentElement !== into) {
             const next = Array.from(into.querySelectorAll<HTMLElement>(':scope > .scene-layer')).find(o => +o.dataset.i! > i);
             into.insertBefore(e, next ?? (into === host ? into.querySelector('.scene-fx') : null));
+            dirty = true;   // (a moved strip is measured again: it is rebuilt by the browser)
           }
         });
       }
+    };
+    penView.apply = apply;
+    const frame = (now: number) => {
       raf = requestAnimationFrame(frame);
+      if (now - penView.drivenAt > 100) apply(now);   // (nobody else is driving: the onboarding)
     };
     raf = requestAnimationFrame(frame);
-    return () => cancelAnimationFrame(raf);
+    return () => { cancelAnimationFrame(raf); ro?.disconnect(); root.current?.removeEventListener('load', onLoad, true); if (penView.apply === apply) penView.apply = null; };
   }, []);
   return (<>
     <div className="scene" ref={root} aria-hidden>
