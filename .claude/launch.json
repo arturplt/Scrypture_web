@@ -37,10 +37,10 @@
         "dev",
         "--",
         "--port",
-        "5197",
+        "5188",
         "--strictPort"
       ],
-      "port": 5197,
+      "port": 5188,
       "autoPort": false
     },
     {
@@ -55,6 +55,20 @@
         "--strictPort"
       ],
       "port": 5196,
+      "autoPort": false
+    },
+    {
+      "name": "scrypture-rhythm",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "run",
+        "dev",
+        "--",
+        "--port",
+        "5188",
+        "--strictPort"
+      ],
+      "port": 5188,
       "autoPort": false
     }
   ]

@@ -2192,6 +2192,7 @@ export const en = {
   "emoticonSearch": "Search faces or (names)",
   "emoticonSymbols": "Symbols",
   "emoticonOther": "Scenes and animals",
+  "emoticonCollection": "Collection",
   "emoticonAlso": "also shows",
   "emoticonPlanned": "planned",
   "emoticonSpeed": "animates every {ms} ms",

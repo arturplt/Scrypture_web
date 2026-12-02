@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { REPERTOIRE, emoticonGroups, EMOTICON_EXTRAS, matchesEmoticon, type Emoticon, EMOTICONS, isPlanned } from '../domain';
+import { REPERTOIRE, emoticonGroups, EMOTICON_EXTRAS, EMOTICON_COLLECTION_FACES, matchesEmoticon, type Emoticon, EMOTICONS, isPlanned } from '../domain';
 import { useI18n } from '../i18n/useT';
 import { navigate } from '../router';
 import { PixelFrame } from '../ui/PixelFrame';
@@ -18,7 +18,7 @@ export function EmoticonManager() {
       {picked && (
         <PixelFrame theme="gold_thick" scale={1} className="card">
           <div className={`title${picked.fancy ? ' fancy-face' : ''}`} aria-live="polite">{picked.face}</div>
-          <div className="small">{picked.note}{EMOTICON_EXTRAS.some(x => x.face === picked.face) ? '' : ` - ${picked.feeling.toLowerCase()}`}</div>
+          <div className="small">{picked.note}{EMOTICON_EXTRAS.some(x => x.face === picked.face) || EMOTICON_COLLECTION_FACES.includes(picked.face) ? '' : ` - ${picked.feeling.toLowerCase()}`}</div>
         </PixelFrame>
       )}
       <input type="search" value={q} aria-label={t('emoticonSearch')} placeholder={t('emoticonSearch')} onChange={e => setQ(e.target.value)} />
@@ -48,6 +48,18 @@ export function EmoticonManager() {
           </PixelFrame>
         );
       })}
+      {(() => {
+        const items = EMOTICON_COLLECTION_FACES.filter(f => matchesEmoticon(q, f));
+        if (items.length === 0) return null;
+        return (
+          <PixelFrame theme="gold_thick" scale={1} className="card">
+            <h2 className="subtitle">{t('emoticonCollection')} ({items.length})</h2>
+            <div className="row wrap">
+              {items.map(f => <button key={f} type="button" className={`seg fancy-face${picked?.face === f ? ' on' : ''}`} aria-label={f} onClick={() => setPicked({ face: f, feeling: 'NEUTRAL', note: '', fancy: true })}>{f}</button>)}
+            </div>
+          </PixelFrame>
+        );
+      })()}
     </div>
   );
 }

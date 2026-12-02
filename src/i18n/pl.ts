@@ -2193,6 +2193,7 @@ export const pl: Record<Key, string> = {
   "emoticonSearch": "Szukaj twarzy lub (nazw)",
   "emoticonSymbols": "Symbole",
   "emoticonOther": "Sceny i zwierzęta",
+  "emoticonCollection": "Kolekcja",
   "emoticonAlso": "pokazuje też",
   "emoticonPlanned": "planowane",
   "emoticonSpeed": "zmienia się co {ms} ms",

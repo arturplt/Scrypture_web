@@ -2193,6 +2193,7 @@ export const la: Record<Key, string> = {
   "emoticonSearch": "Vultus vel (nomina) quaere",
   "emoticonSymbols": "Signa",
   "emoticonOther": "Scaenae et animalia",
+  "emoticonCollection": "Collectio",
   "emoticonAlso": "etiam ostendit",
   "emoticonPlanned": "consilium",
   "emoticonSpeed": "mutatur per {ms} ms",
