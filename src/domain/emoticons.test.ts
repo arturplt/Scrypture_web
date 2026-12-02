@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { ACTIVE_EMOTIONS, ALL_FEELINGS, EMOTICON_LIST, EMOTICONS, emoticonGroups, emoticonsFor, feelingOf, EMOTICON_EXTRAS, matchesEmoticon, REPERTOIRE, flourishFor, FLOURISH_MAX_LEN } from './index';
+import { ACTIVE_EMOTIONS, ALL_FEELINGS, EMOTICON_LIST, EMOTICONS, emoticonGroups, emoticonsFor, feelingOf, EMOTICON_EXTRAS, matchesEmoticon, REPERTOIRE, flourishFor, FLOURISH_MAX_LEN, ACT_FEELINGS, PLANNED_EMOTIONS, faceFor, faceForAct, PEN_FACE_MAX_LEN, MOOD_ENTER } from './index';
 import { EMOTICON_LIBRARY } from './emoticonLibrary';
 
 describe('emoticon manager', () => {
@@ -53,5 +53,32 @@ describe('emoticon manager', () => {
     const own = Array.from({ length: 400 }, () => flourishFor('SAD', rand)).filter(e => e.feeling === 'SAD').length;
     expect(own).toBeGreaterThan(150);
     expect(own).toBeLessThan(400);
+  });
+
+  it('gives every planned emotion an act that shows it, and only known feelings', () => {
+    const shown = new Set(Object.values(ACT_FEELINGS).flatMap(f => f ?? []));
+    for (const f of PLANNED_EMOTIONS) expect(shown.has(f)).toBe(true);
+    for (const f of shown) expect(ALL_FEELINGS).toContain(f);
+    for (const f of Object.values(MOOD_ENTER)) expect(ALL_FEELINGS).toContain(f);
+  });
+  it('deals every face of a feeling before any repeats, never the same one twice in a row', () => {
+    let seed = 13;
+    const rand = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+    for (const f of ALL_FEELINGS) {
+      const n = emoticonsFor(f).filter(e => [...e.face].length <= PEN_FACE_MAX_LEN).length;
+      const round = Array.from({ length: n }, () => faceFor(f, rand)!.face);
+      expect(new Set(round).size).toBe(n);
+      let prev = round[n - 1];
+      for (let i = 0; i < 3 * n; i++) { const x = faceFor(f, rand)!.face; if (n > 1) expect(x).not.toBe(prev); prev = x; }
+    }
+  });
+  it('shows a face for an act now and then, and none for plain walking', () => {
+    expect(faceForAct('walk', () => 0)).toBeUndefined();
+    expect(faceForAct('startle', () => 0.99)?.face).toBeDefined();
+    let seed = 2;
+    const rand = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+    const looks = Array.from({ length: 300 }, () => faceForAct('look', rand)).filter(Boolean).length;
+    expect(looks).toBeGreaterThan(60);
+    expect(looks).toBeLessThan(200);
   });
 });

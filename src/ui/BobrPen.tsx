@@ -24,7 +24,8 @@ const reducedMotion = () => typeof matchMedia === 'function' && matchMedia('(pre
  * Bóbr wanders (see domain/wander.ts) and items appear on the ground ahead of him every 8-15s, gone after 20s unless he reaches
  * them or they are tapped. The scenery follows `penView.pos`; the items slide with the ground, so they come closer as he walks.
  */
-function usePen(root: React.RefObject<HTMLDivElement>, held: boolean) {
+function usePen(root: React.RefObject<HTMLDivElement>, held: boolean, mood: Emotion) {
+  const moodRef = useRef(mood); moodRef.current = mood;   // (his mood sways what he does while he rests)
   const heldRef = useRef(held); heldRef.current = held;   // Bóbr stands still while he is being asked something, and while he sleeps
   const [items, setItems] = useState<Spawned[]>([]);
   const itemsRef = useRef<Spawned[]>([]); itemsRef.current = items;
@@ -61,7 +62,7 @@ function usePen(root: React.RefObject<HTMLDivElement>, held: boolean) {
         const W = el.closest('.pen-card')?.clientWidth || el.clientWidth || 300;
         if (heldRef.current && w.act !== 'idle') { w.act = 'idle'; w.t = 0.6; }   // (stops the wiggle too)
         if (!still && !penView.hold && !heldRef.current) {
-          const got = stepWalker(w, dt, list.map(i => i.x));
+          const got = stepWalker(w, dt, list.map(i => i.x), Math.random, moodRef.current);
           if (got >= 0) collect(list[got]);
         }
         penView.pos = w.pos; penView.width = W;
@@ -112,7 +113,7 @@ export function BobrPen({ stage, emotion, onChat, chatLabel, onBobr, bobrLabel, 
   const flyHeld = useRef(false);
   const flyHold = useLongPress(onFlyHold && (() => { flyHeld.current = true; onFlyHold(); }));
   const root = useRef<HTMLDivElement>(null);
-  const { items, collect, els } = usePen(root, !!bobrOn || emotion === 'SLEEPY');
+  const { items, collect, els } = usePen(root, !!bobrOn || emotion === 'SLEEPY', emotion);
   const { px } = useUi();
   const open = !!choice?.open;
   // the quiz scroll floats just above Bóbr's head: measured when the choices open (he has stopped by then; where he stands and how big he is depends on how far forward in the meadow he was)

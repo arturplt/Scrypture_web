@@ -42,3 +42,5 @@ export * from './berries';
 export * from './habitplan';
 export * from './naturalwind';
 export * from './shop';
+export type { Act } from './wander';
+export * from './stage';

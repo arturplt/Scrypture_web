@@ -676,6 +676,21 @@ img, svg, canvas { -webkit-user-drag: none; user-drag: none; }
 .pen[data-act='walk'] .bobr-img { animation: bobr-wiggle 0.5s ease-in-out infinite; }
 .pen[data-act='pick'] .bobr-img { animation: bobr-wiggle 0.3s ease-in-out 2; }
 @keyframes bobr-wiggle { 0%, 100% { rotate: -3deg; } 50% { rotate: 3deg; } }
+/* what he does when he stops: each act moves him about his feet (transform composes with the translate/scale that stand him on the ground and turn him) */
+.pen[data-act='celebrate'] .bobr-img { animation: bobr-hop 0.4s ease-out 3; }
+.pen[data-act='hop'] .bobr-img { animation: bobr-hop 0.35s ease-out 3; }
+.pen[data-act='sit'] .bobr-img { transform: scaleY(0.88); }
+.pen[data-act='stretch'] .bobr-img { animation: bobr-stretch 1.4s ease-in-out 1; }
+.pen[data-act='shiver'] .bobr-img { animation: bobr-shiver 0.12s linear infinite; }
+.pen[data-act='startle'] .bobr-img { animation: bobr-startle 0.7s ease-out 1; }
+.pen[data-act='ponder'] .bobr-img { animation: bobr-ponder 2.2s ease-in-out infinite; }
+.pen[data-act='sulk'] .bobr-img { transform: scaleY(0.92) rotate(-4deg); }
+@keyframes bobr-hop { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(calc(-14 * var(--u))); } }
+@keyframes bobr-stretch { 0%, 100% { transform: scale(1, 1); } 50% { transform: scale(0.94, 1.1); } }
+@keyframes bobr-shiver { 0%, 100% { transform: translateX(calc(-2 * var(--u))); } 50% { transform: translateX(calc(2 * var(--u))); } }
+@keyframes bobr-startle { 0% { transform: translateY(0) scale(1); } 25% { transform: translateY(calc(-18 * var(--u))) scale(0.95, 1.08); } 100% { transform: translateY(0) scale(1); } }
+@keyframes bobr-ponder { 0%, 100% { transform: rotate(-3deg); } 50% { transform: rotate(3deg); } }
+@media (prefers-reduced-motion: reduce) { .pen[data-act] .bobr-img { animation: none; transform: none; } }
 .spawn.ground { top: auto; bottom: calc(-26 * var(--u)); animation: none; }
 .spawn.ground img { animation: bob 1s steps(2) infinite; }
 @media (prefers-reduced-motion: reduce) { .pen .bobr-img, .spawn.ground img { animation: none !important; } }
@@ -699,7 +714,11 @@ img, svg, canvas { -webkit-user-drag: none; user-drag: none; }
 
 /* faces with characters Press Start 2P lacks: let the system font draw them */
 .fancy-face { font-family: system-ui, 'Noto Sans', 'Noto Sans Symbols 2', 'Noto Sans Malayalam', 'Noto Sans Batak', sans-serif; font-size: calc(var(--fs-sm) * 1.4); line-height: 1.4; }
-.emoticon-text.fancy-face { font-size: var(--fs-sm); line-height: 1; }   /* a flourish keeps the bubble's size */
+.emoticon-text.fancy-face { font-size: var(--fs-sm); line-height: 1; }
+.emoticon-text.long-face { font-size: calc(var(--fs-sm) * 0.75); }   /* the longer faces and little scenes shrink to fit the pen */
+.bobr-top .emoticon { max-width: 92vw; }
+.pen .bobr-top .emoticon { pointer-events: auto; cursor: pointer; }   /* tap the bubble: he holds up a few things from the library */
+.emoticon-text.longer-face { font-size: calc(var(--fs-sm) * 0.6); }   /* a flourish keeps the bubble's size */
 
 /* Home: the Planner is the calendar sprite itself at 1x (no frame around it), today's count written on its page */
 .menu-grid > .cal-tile { position: relative; justify-self: center; align-self: center; display: block; padding: 0; border: 0; background: transparent; font: inherit; color: var(--text); cursor: pointer; line-height: 0; -webkit-tap-highlight-color: transparent; }
