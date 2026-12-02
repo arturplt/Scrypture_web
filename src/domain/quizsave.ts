@@ -19,13 +19,15 @@ export interface QuizSave {
   fixes: Record<string, string>;
   /** The thinking course, per unit id: [lessons read, best unit quiz result in percent] */
   course: Record<string, [number, number]>;
+  /** Word & Number: the level (1-12) reached in each game, by game id */
+  wn: Record<string, number>;
 }
 
 /** A challenge: the question it is about (key, kind, text), what the quiz said, what the player answered, why it is disputed, and where it stands. */
 export interface Challenge { /** key of the question's wording (not its options), under which a local fix is kept */ f?: number; k: number; t: string; p: string; a: string; m: string; v: 'also' | 'wrong' | 'unclear'; n: string; d: string; s: 'open' | 'checked' }
 export const MAX_CHALLENGES = 40, MAX_ACCEPT = 60, MAX_FIXES = 40;
 const VERDICTS = ['also', 'wrong', 'unclear'];
-export const emptyQuizSave = (): QuizSave => ({ played: 0, answered: 0, correct: 0, bestStreak: 0, best: {}, mastery: {}, day: '', xpToday: 0, climb: 0, dayDone: '', dayScore: 0, streak: 0, flags: [], accept: {}, fixes: {}, course: {} });
+export const emptyQuizSave = (): QuizSave => ({ played: 0, answered: 0, correct: 0, bestStreak: 0, best: {}, mastery: {}, day: '', xpToday: 0, climb: 0, dayDone: '', dayScore: 0, streak: 0, flags: [], accept: {}, fixes: {}, course: {}, wn: {} });
 
 const MAX_KEYS = 160, MAX_UNITS = 140, KEY_RE = /^[a-z0-9._-]{1,40}$/;
 const isObj = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v);
@@ -35,7 +37,7 @@ export function sanitizeQuizSave(raw: unknown): QuizSave {
   if (!isObj(raw)) return s;
   const out: QuizSave = { ...s, played: cleanCount(raw.played), answered: cleanCount(raw.answered), correct: cleanCount(raw.correct), bestStreak: cleanCount(raw.bestStreak),
     day: typeof raw.day === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(raw.day) ? raw.day : '', xpToday: cleanCount(raw.xpToday), climb: Math.min(10, cleanCount(raw.climb)),
-    dayDone: typeof raw.dayDone === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(raw.dayDone) ? raw.dayDone : '', dayScore: cleanCount(raw.dayScore), streak: Math.min(36500, cleanCount(raw.streak)), flags: [], accept: {}, fixes: {}, course: {} };
+    dayDone: typeof raw.dayDone === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(raw.dayDone) ? raw.dayDone : '', dayScore: cleanCount(raw.dayScore), streak: Math.min(36500, cleanCount(raw.streak)), flags: [], accept: {}, fixes: {}, course: {}, wn: {} };
   const str = (v: unknown, n: number) => (typeof v === 'string' ? v.slice(0, n) : '');
   if (Array.isArray(raw.flags)) for (const c of raw.flags.slice(0, MAX_CHALLENGES)) {
     if (!isObj(c) || !Number.isInteger(c.k) || !VERDICTS.includes(c.v as string) || !/^[a-z0-9._-]{1,60}$/.test(String(c.t))) continue;
@@ -50,6 +52,7 @@ export function sanitizeQuizSave(raw: unknown): QuizSave {
     out.mastery[k] = [a, c];
   }
   if (isObj(raw.course)) for (const [k, v] of Object.entries(raw.course).slice(0, MAX_UNITS)) if (KEY_RE.test(k) && Array.isArray(v)) out.course[k] = [Math.min(30, cleanCount(v[0])), Math.min(100, cleanCount(v[1]))];
+  if (isObj(raw.wn)) for (const [k, v] of Object.entries(raw.wn).slice(0, 16)) if (KEY_RE.test(k)) out.wn[k] = Math.max(1, Math.min(WN_MAX_LEVEL, cleanCount(v)));
   out.correct = Math.min(out.correct, out.answered);
   return out;
 }
@@ -65,7 +68,7 @@ export const roundXp = (r: Pick<RoundResult, 'answered' | 'correct'>) => (r.answ
  */
 export const finishMind = (r: Pick<RoundResult, 'mode' | 'answered' | 'correct'>): number => {
   if (r.mode === 'wordle') return Math.max(0, r.correct);
-  return r.answered > 0 && (r.correct >= 3 || !['quick', 'last', 'nameall', 'chain'].includes(r.mode)) ? 1 : 0;
+  return r.answered > 0 && (r.correct >= 3 || !(['quick', 'last', 'nameall', 'chain'].includes(r.mode) || r.mode.startsWith('wn-'))) ? 1 : 0;
 };
 
 /** Fold a finished round into the save; returns the new save and the XP that is paid (after the daily cap). */
@@ -102,7 +105,7 @@ export function applyRound(save: QuizSave, r: RoundResult, today: string, utc: s
   }
   const best = { ...save.best };
   if (KEY_RE.test(r.mode) && r.score > (best[r.mode] ?? 0)) best[r.mode] = cleanCount(r.score);
-  return { xp, save: { played: save.played + 1, answered: cleanCount(save.answered + r.answered), correct: cleanCount(save.correct + r.correct), bestStreak: Math.max(save.bestStreak, r.bestStreak), best, mastery, day: today, xpToday: fresh + xp, climb: Math.max(save.climb, Math.min(10, cleanCount(r.longest ?? 0))), flags: save.flags, accept: save.accept, fixes: save.fixes, course: save.course, ...daily } };
+  return { xp, save: { played: save.played + 1, answered: cleanCount(save.answered + r.answered), correct: cleanCount(save.correct + r.correct), bestStreak: Math.max(save.bestStreak, r.bestStreak), best, mastery, day: today, xpToday: fresh + xp, climb: Math.max(save.climb, Math.min(10, cleanCount(r.longest ?? 0))), flags: save.flags, accept: save.accept, fixes: save.fixes, course: save.course, wn: save.wn, ...daily } };
 }
 
 /** Two devices' saves: every counter and score is the larger one (nothing is lost, nothing is added twice); the XP paid today follows the later day. */
@@ -113,7 +116,23 @@ export function mergeQuizSave(a: QuizSave, b: QuizSave): QuizSave {
   for (const [k, v] of Object.entries(b.mastery)) { const p = mastery[k]; mastery[k] = !p ? v : p[0] > v[0] ? p : v[0] > p[0] ? v : [p[0], Math.max(p[1], v[1])]; }
   const day = a.day >= b.day ? a.day : b.day;
   const xpToday = Math.max(a.day === day ? a.xpToday : 0, b.day === day ? b.xpToday : 0);
-  return { played: Math.max(a.played, b.played), answered: Math.max(a.answered, b.answered), correct: Math.max(a.correct, b.correct), bestStreak: Math.max(a.bestStreak, b.bestStreak), best, mastery, day, xpToday, climb: Math.max(a.climb, b.climb), flags: mergeFlags(a.flags, b.flags), accept: mergeAccept(a.accept, b.accept), fixes: Object.fromEntries(Object.entries({ ...a.fixes, ...b.fixes }).slice(0, MAX_FIXES)), course: mergeCourse(a.course, b.course), ...(a.dayDone > b.dayDone ? { dayDone: a.dayDone, dayScore: a.dayScore, streak: a.streak } : b.dayDone > a.dayDone ? { dayDone: b.dayDone, dayScore: b.dayScore, streak: b.streak } : { dayDone: a.dayDone, dayScore: Math.max(a.dayScore, b.dayScore), streak: Math.max(a.streak, b.streak) }) };
+  return { played: Math.max(a.played, b.played), answered: Math.max(a.answered, b.answered), correct: Math.max(a.correct, b.correct), bestStreak: Math.max(a.bestStreak, b.bestStreak), best, mastery, day, xpToday, climb: Math.max(a.climb, b.climb), flags: mergeFlags(a.flags, b.flags), accept: mergeAccept(a.accept, b.accept), fixes: Object.fromEntries(Object.entries({ ...a.fixes, ...b.fixes }).slice(0, MAX_FIXES)), course: mergeCourse(a.course, b.course), wn: mergeWn(a.wn, b.wn), ...(a.dayDone > b.dayDone ? { dayDone: a.dayDone, dayScore: a.dayScore, streak: a.streak } : b.dayDone > a.dayDone ? { dayDone: b.dayDone, dayScore: b.dayScore, streak: b.streak } : { dayDone: a.dayDone, dayScore: Math.max(a.dayScore, b.dayScore), streak: Math.max(a.streak, b.streak) }) };
+}
+
+/** Word & Number levels of two devices: the higher one for each game. */
+export function mergeWn(a: QuizSave['wn'], b: QuizSave['wn']): QuizSave['wn'] {
+  const out = { ...a };
+  for (const [k, v] of Object.entries(b)) out[k] = Math.max(out[k] ?? 1, v);
+  return out;
+}
+/** Word & Number: the highest level reached in a game (it never goes down; where you start is your choice, see the start card). */
+export const WN_MAX_LEVEL = 12;
+export function setWnLevel(save: QuizSave, game: string, level: number): QuizSave {
+  if (!KEY_RE.test(game) || (!(game in save.wn) && Object.keys(save.wn).length >= 16)) return save;
+  const lv = Math.max(1, Math.min(WN_MAX_LEVEL, Math.floor(level)));
+  const top = save.wn[game];
+  if (top !== undefined ? top >= lv : lv <= 1) return save;
+  return { ...save, wn: { ...save.wn, [game]: lv } };
 }
 
 /** Course progress of two devices: per unit, the most lessons read and the best result. */

@@ -16,6 +16,7 @@ import { MysteryGame } from './MysteryGame';
 import { NameThemAll } from './NameThemAll';
 import { WhereGame } from './WhereGame';
 import { WordClimb } from './WordClimb';
+import { WordNumber } from './wn/WordNumber';
 import { Flag, TapInput } from './quizinputs';
 import { MapGuard, QuizMapInput, ShapeView } from './QuizMap';
 import { useReveal, useScrollTop } from './useReveal';
@@ -75,7 +76,7 @@ export function MindArcade() {
   const [padId, setPadId] = useState<string | null>(null);   // the question whose scratch pad is open
   const [hintId, setHintId] = useState<string | null>(null);   // the question whose [i] hint is open (free: it is not part of the score)
   const [topic, setTopicState] = useState<Topic>(readTopic);
-  const [view, setView] = useState<null | 'climb' | 'nameall' | 'chain' | 'mystery' | 'where' | 'challenges' | 'learn' | 'learnMath'>(null);
+  const [view, setView] = useState<null | 'climb' | 'wn' | 'nameall' | 'chain' | 'mystery' | 'where' | 'challenges' | 'learn' | 'learnMath'>(null);
   const [uq, setUq] = useState<{ id: string; counts: boolean } | null>(null), uqRef = useRef<{ id: string; counts: boolean } | null>(null);   // the course unit whose quiz is being played; `counts`: its result counts toward the course
   useScrollTop(s?.index);   // a new question starts at the top
   const nextRow = useReveal<HTMLDivElement>(!!fb);   // after an answer, scroll so the Next button is on screen
@@ -236,6 +237,7 @@ export function MindArcade() {
   const back = () => { if (s && s.over) saveRound(s); if (s) toMenu(); else navigate('/apps'); };
   const over = !!s?.over && !fb;   // the verdict on the last question is read first
 
+  if (view === 'wn') return <WordNumber onExit={() => setView(null)} />;
   if (view === 'climb') return <WordClimb onExit={() => setView(null)} />;
   if (view === 'nameall') return <NameThemAll onExit={() => setView(null)} />;
   if (view === 'where') return <WhereGame onExit={() => setView(null)} />;
@@ -278,6 +280,7 @@ export function MindArcade() {
             <div className="qz-modes">
               <ModeRow title={t('qzDaily')} lines={[...(streakNow > 0 ? [t('qzStreak', { n: streakNow })] : []), ...(save.dayDone === utcDay ? [t('qzDailyPts', { n: save.dayScore })] : [])]} desc={t('qzDailyD')} showDesc={info} disabled={loading} onClick={() => begin('daily')} />
               <ModeRow title={t('qzClimb')} best={save.best.wordle ? t('qzBest', { n: save.best.wordle }) : undefined} desc={t('qzClimbD')} showDesc={info} disabled={loading} onClick={() => setView('climb')} />
+              <ModeRow title={t('wnMenu')} best={Object.keys(save.best).some(k => k.startsWith('wn-')) ? t('qzBest', { n: Math.max(...Object.entries(save.best).filter(([k]) => k.startsWith('wn-')).map(([, v]) => v)) }) : undefined} desc={t('wnMenuD')} showDesc={info} onClick={() => setView('wn')} />
               {([['nameall', 'qzNameAll', 'qzNameAllD'], ['chain', 'qzChain', 'qzChainD'], ['mystery', 'qzMystery', 'qzMysteryD'], ['where', 'qzWhere', 'qzWhereD']] as const).map(([v, n, d]) => (
                 <ModeRow key={v} title={t(n)} best={save.best[v] ? t('qzBest', { n: save.best[v] }) : undefined} desc={t(d)} showDesc={info} disabled={loading} onClick={() => setView(v)} />
               ))}
