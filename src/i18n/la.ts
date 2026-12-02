@@ -1050,6 +1050,11 @@ export const la: Record<Key, string> = {
   // Apps / Pixelite (web-only strings)
   "apps": "Instrumenta",
   "openApp": "Aperi",
+  "appsGroupMind": "Mens",
+  "appsGroupBody": "Corpus",
+  "appsGroupCreate": "Creare",
+  "appsGroupPlay": "Ludus",
+  "appsInfo": "De his instrumentis",
   "pixelite": "Pixelite",
   "pixeliteHint": "Imaginem in pixelorum artem muta: cratem impone et quaeque cella unum pixel fit.",
   "pxTimeline": "Linea temporis",

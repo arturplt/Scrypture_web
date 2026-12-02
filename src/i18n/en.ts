@@ -1049,6 +1049,11 @@ export const en = {
   // Apps / Pixelite (web-only strings)
   "apps": "Apps",
   "openApp": "Open",
+  "appsGroupMind": "Mind",
+  "appsGroupBody": "Body",
+  "appsGroupCreate": "Create",
+  "appsGroupPlay": "Play",
+  "appsInfo": "About these apps",
   "pixelite": "Pixelite",
   "pixeliteHint": "Turn any picture into pixel art: lay a grid over it and every cell becomes one pixel.",
   "pxTimeline": "Timeline",

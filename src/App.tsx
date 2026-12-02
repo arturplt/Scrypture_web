@@ -26,8 +26,6 @@ import { FrameDensity } from './ui/PixelFrame';
 import { useNavPreview } from './ui/navPreview';
 import { NAV_DEFS, isActivePath, navDefsIn } from './ui/navItems';
 import { useNavBadges } from './ui/navBadges';
-import { AppDrawerHost, setAppDrawer } from './ui/appDrawer';
-import { useLongPress } from './ui/misc';
 import { LIGHT_FRAMES, frameOr, resolveFrame } from './ui/themes';
 import './app.css';
 
@@ -139,13 +137,11 @@ function Screen({ route }: { route: string }) {
   return <Dashboard />;
 }
 
-/** One nav-bar button. Apps opens the XL drawer on a tap and the described list on a press and hold. */
+/** One nav-bar button. */
 function NavButton({ d, active, label, size, badge, showLabel }: { d: (typeof NAV_DEFS)[number]; active: boolean; label: string; size: number; badge?: string | number | null; showLabel: boolean }) {
-  const held = useRef(false);
-  const hold = useLongPress(d.id === 'apps' ? () => { held.current = true; navigate('/apps'); } : undefined);
   return (
-    <button className={`nav-btn ${active ? 'active' : ''}`} {...hold} aria-label={label} aria-current={active ? 'page' : undefined}
-      onClick={() => { if (held.current) { held.current = false; return; } if (d.id === 'apps') setAppDrawer(true); else navigate(d.path); }}>
+    <button className={`nav-btn ${active ? 'active' : ''}`} aria-label={label} aria-current={active ? 'page' : undefined}
+      onClick={() => navigate(d.path)}>
       <Icon name={d.icon} size={size} />
       {badge && <span className="menu-badge"><Chip color="#b6a432">{badge}</Chip></span>}
       {showLabel && <span className="nav-label">{label}</span>}
@@ -319,7 +315,6 @@ export function App() {
       {banner}
       {device ? <DeviceShell title={title} level={level} resetKey={route} nav={<FrameDensity.Provider value="slim">{navEl}</FrameDensity.Provider>}>{page}</DeviceShell> : <>{page}{navEl}</>}
       <EventHost />
-      <AppDrawerHost />
       <UndoBar />
       <SaveIcon />
       <Notices />

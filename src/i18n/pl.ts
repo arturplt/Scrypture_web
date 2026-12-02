@@ -1050,6 +1050,11 @@ export const pl: Record<Key, string> = {
   // Apps / Pixelite (web-only strings)
   "apps": "Aplikacje",
   "openApp": "Otwórz",
+  "appsGroupMind": "Umysł",
+  "appsGroupBody": "Ciało",
+  "appsGroupCreate": "Tworzenie",
+  "appsGroupPlay": "Zabawa",
+  "appsInfo": "O tych aplikacjach",
   "pixelite": "Pixelite",
   "pixeliteHint": "Zamień dowolny obraz w pixel art: nałóż siatkę, a każda komórka stanie się jednym pikselem.",
   "pxTimeline": "Oś czasu",

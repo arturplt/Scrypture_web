@@ -12,8 +12,6 @@ import { tradeFor, willTrade, type GameMode } from '../domain';
 import { useNavBadges } from '../ui/navBadges';
 import { NAV_DEFS } from '../ui/navItems';
 import { useT } from '../i18n/useT';
-import { setAppDrawer } from '../ui/appDrawer';
-import { useLongPress } from '../ui/misc';
 import { wisdomAt } from '../data/wisdom';
 import { navigate } from '../router';
 import { FrameDensity, PixelFrame } from '../ui/PixelFrame';
@@ -101,8 +99,6 @@ export function Dashboard() {
     enterWorldFromHome(true);
     navigate(`/games/paperplane/play/${id}`);
   };
-  const appsHeld = useRef(false);
-  const appsHold = useLongPress(() => { appsHeld.current = true; navigate('/apps'); });   // press and hold: the list with descriptions
   const badges = useNavBadges();
   const navItems = useAppState(s => s.settings.nav.items);
   const inNav = new Set(NAV_DEFS.filter(d => navItems.includes(d.id)).map(d => d.path));   // what the nav bar already shows is not repeated here
@@ -191,7 +187,7 @@ export function Dashboard() {
       <div className="col col-b">
         <nav className="menu-grid" aria-label={t('mainNav')}>
           {menu.map(m => BIG_ICON[m.icon] ? (
-            <button key={m.path} type="button" className="cal-tile" onClick={() => (m.icon === 'apps' ? (appsHeld.current ? (appsHeld.current = false) : setAppDrawer(true)) : navigate(m.path))} {...(m.icon === 'apps' ? appsHold : {})} aria-label={m.label}>
+            <button key={m.path} type="button" className="cal-tile" onClick={() => navigate(m.path)} aria-label={m.label}>
               <Icon name={m.icon} size={BIG_ICON[m.icon]} />
               {m.badge && <span className="menu-badge"><Chip color="#b6a432">{m.badge}</Chip></span>}
             </button>
