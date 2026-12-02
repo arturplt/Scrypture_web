@@ -721,10 +721,12 @@ img, svg, canvas { -webkit-user-drag: none; user-drag: none; }
 .pen-sign:focus-visible { outline: calc(2 * var(--u)) dashed var(--gold); }
 
 /* Bóbr's two choices, one each side of him: trade on the left, play (the joystick) on the right */
-.pen-choice { position: absolute; bottom: calc(-10 * var(--u)); z-index: 3; background: none; border: 0; padding: 0; line-height: 0; cursor: pointer; -webkit-tap-highlight-color: transparent; animation: pen-choice-in .25s steps(4) both; }
+.pen-choice { position: absolute; bottom: calc(40 * var(--u)); z-index: 3; background: none; border: 0; padding: 0; line-height: 0; cursor: pointer; -webkit-tap-highlight-color: transparent; animation: pen-choice-in .25s steps(4) both; }
 .pen-choice.left { left: calc(50% - 120 * var(--u)); transform: translateX(-50%); }
 .pen-choice.right { left: calc(50% + 120 * var(--u)); transform: translateX(-50%); }
 .pen-choice.top { left: 50%; bottom: calc(var(--quiz-lift, 60) * var(--u)); transform: translateX(-50%); }   /* the quiz scroll, just above Bóbr's head */
+.pen-choice.rhythm { left: 50%; bottom: calc((var(--quiz-lift, 60) + 148) * var(--u)); transform: translateX(-50%); }   /* the Rhythm drum, straight above the quiz scroll (which is 146 high) */
+.pen-choice[data-icon='rhythm'] img { width: calc(84 * var(--u)); height: auto; }   /* a little smaller than its 106 px, so it clears the emoticon badge at the top of the card */
 .pen-choice:hover { filter: brightness(1.15); }
 .pen-choice:focus-visible { outline: calc(2 * var(--u)) dashed var(--gold); }
 @keyframes pen-choice-in { from { opacity: 0; translate: 0 calc(10 * var(--u)); } }
@@ -785,6 +787,7 @@ img, svg, canvas { -webkit-user-drag: none; user-drag: none; }
 :root[data-layout='compact'] .pen-choice[data-icon='trade'] img { width: 90px; }
 :root[data-layout='compact'] .pen-choice.wide img { width: calc(73 * var(--u)); zoom: 1; }
 :root[data-layout='compact'] .pen-choice.left { left: calc(50% - 70 * var(--u)); }
+:root[data-layout='compact'] .pen-choice.rhythm { left: 50%; bottom: calc((var(--quiz-lift, 60) + 78) * var(--u)); }   /* the scroll is shown at half size here (73 high) */
 :root[data-layout='compact'] .pen-choice.right { left: calc(50% + 70 * var(--u)); }
 
 .pen-hit { z-index: 0; }   /* (a grid item inside .pen: z-index works without making it a positioned box, which would move the emoticon) */

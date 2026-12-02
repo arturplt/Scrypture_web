@@ -104,7 +104,7 @@ describe('persistence', () => {
   it('normalize fills missing fields, adds new seeded achievements, rejects bad input', () => {
     const st = normalize({ version: 1, tasks: [], achievements: [{ id: 'first_task', unlocked: true }] });
     expect(st.stats.level).toBe(1);
-    expect(st.achievements).toHaveLength(52);
+    expect(st.achievements).toHaveLength(62);
     expect(st.achievements[0].unlocked).toBe(true);
     expect(() => normalize({ tasks: 'nope' })).toThrow();
     expect(() => normalize({ version: CURRENT_VERSION + 1 })).toThrow(/newer/);
@@ -865,5 +865,25 @@ describe('Mind Arcade', () => {
     expect(s.actions.finishQuiz({ ...round, answered: 0, correct: 0, score: 0, bestStreak: 0, tally: {} })).toBe(0);
     expect(s.getState().stats.mind).toBe(0);   // nothing answered, no point
     expect(normalize({ version: CURRENT_VERSION }).quiz).toMatchObject({ played: 0 });
+  });
+});
+
+describe('rhythm course', () => {
+  it('keeps the best percent, pays the first pass once, and counts only rh- units', () => {
+    const { s } = make();
+    expect(s.actions.finishRhythmUnit('ma-add', 90)).toBe(0);   // not a rhythm unit
+    expect(s.actions.finishRhythmUnit('rh-beat', 50)).toBe(0);
+    expect(s.getState().quiz.course['rh-beat']).toEqual([0, 50]);
+    expect(s.actions.finishRhythmUnit('rh-beat', 80)).toBe(10);
+    const xp = s.getState().stats.totalExperiencePoints, soul = s.getState().stats.soul;
+    expect(xp).toBe(10); expect(soul).toBe(3);
+    expect(s.actions.finishRhythmUnit('rh-beat', 100)).toBe(0);   // passed already: no second reward
+    expect(s.actions.finishRhythmUnit('rh-beat', 60)).toBe(0);
+    expect(s.getState().quiz.course['rh-beat'][1]).toBe(100);     // the best is kept
+    expect(s.getState().stats.totalExperiencePoints).toBe(10);
+    expect(s.getState().achievements.find(a => a.id === 'rhythm_course_1')!.unlocked).toBe(true);
+    expect(s.getState().achievements.find(a => a.id === 'quiz_unit_1')!.unlocked).toBe(false);   // not a Thinking unit
+    s.actions.readLesson('rh-beat', 1, 2);
+    expect(s.getState().quiz.course['rh-beat'][0]).toBe(2);
   });
 });

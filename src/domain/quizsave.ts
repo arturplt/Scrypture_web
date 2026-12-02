@@ -126,7 +126,10 @@ export function mergeCourse(a: QuizSave['course'], b: QuizSave['course']): QuizS
 export const COURSE_UNITS = 87, COURSE_PASS_PCT = 70;
 /** How many course units have been passed. */
 /** Units passed in the Thinking course (the Math course's units, `ma-...`, are counted apart). */
-export const unitsPassed = (q?: Pick<QuizSave, 'course'>): number => Object.entries(q?.course ?? {}).filter(([k, c]) => !k.startsWith('ma-') && c[1] >= COURSE_PASS_PCT).length;
+export const unitsPassed = (q?: Pick<QuizSave, 'course'>): number => Object.entries(q?.course ?? {}).filter(([k, c]) => !k.startsWith('ma-') && !k.startsWith('rh-') && c[1] >= COURSE_PASS_PCT).length;
+/** Units passed in the Rhythm course (ids `rh-...`, see src/rhythm/course.ts). */
+export const RHYTHM_UNITS = 12;
+export const rhythmUnitsPassed = (q?: Pick<QuizSave, 'course'>): number => Object.entries(q?.course ?? {}).filter(([k, c]) => k.startsWith('rh-') && c[1] >= COURSE_PASS_PCT).length;
 export const mathUnitsPassed = (q?: Pick<QuizSave, 'course'>): number => Object.entries(q?.course ?? {}).filter(([k, c]) => k.startsWith('ma-') && c[1] >= COURSE_PASS_PCT).length;
 /** A lesson read: the unit's lessons-read count only goes up. `total` is how many lessons the unit has. */
 export function readLesson(save: QuizSave, unit: string, index: number, total: number): QuizSave {

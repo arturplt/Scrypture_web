@@ -63,7 +63,7 @@ export function Dashboard() {
   useEffect(() => {
     if (!rush) return;
     const n = explainXp(rush.gain);
-    const key = n.kind === 'task' ? 'xpWhyTask' : n.kind === 'habit' ? 'xpWhyHabit' : n.kind === 'event' ? 'xpWhyEvent' : n.kind === 'quiz' ? 'xpWhyQuiz' : n.kind === 'sync' ? 'xpWhySync' : 'xpWhyOther';
+    const key = n.kind === 'task' ? 'xpWhyTask' : n.kind === 'habit' ? 'xpWhyHabit' : n.kind === 'event' ? 'xpWhyEvent' : n.kind === 'quiz' ? 'xpWhyQuiz' : n.kind === 'rhythm' ? 'xpWhyRhythm' : n.kind === 'sync' ? 'xpWhySync' : 'xpWhyOther';
     setWhy({ text: t(key, { xp: rush.gain, name: n.name ?? '' }), key: rush.key });
   }, [rush?.key]);   // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { if (!why) return; const id = setTimeout(() => setWhy(null), 7000); return () => clearTimeout(id); }, [why?.key]);   // eslint-disable-line react-hooks/exhaustive-deps
@@ -165,7 +165,8 @@ export function Dashboard() {
               right: (step ?? lastStep.current) === 'main'
                 ? { icon: 'joystick', label: t('games'), onClick: () => setStep('mode'), onHold: () => { setStep(null); navigate('/games'); } }
                 : { icon: 'timetrial', label: t('timeTrialMode'), text: t('timeTrialMode'), onClick: () => { playGame('TIMETRIAL'); } },
-              top: (step ?? lastStep.current) === 'main' ? { icon: 'quiz', label: t('quiz'), onClick: () => { setStep(null); navigate('/apps/quiz'); } } : undefined }} onSign={() => navigate('/start')} signLabel={t('startHere')} onFly={flyNow} onFlyHold={flyLake} flyLabel={t('world')} />
+              top: (step ?? lastStep.current) === 'main' ? { icon: 'quiz', label: t('quiz'), onClick: () => { setStep(null); navigate('/apps/quiz'); } } : undefined,
+              rhythm: (step ?? lastStep.current) === 'main' ? { icon: 'rhythm', label: t('rhythm'), onClick: () => { setStep(null); navigate('/apps/rhythm'); } } : undefined }} onSign={() => navigate('/start')} signLabel={t('startHere')} onFly={flyNow} onFlyHold={flyLake} flyLabel={t('world')} />
             {trading ? <TradeSlot emotion={emotion} deal={deal} side="right" /> : <div className="pen-slots" />}
           </div>
           {trading && willTrade(emotion) && <TradeBar deal={deal} />}

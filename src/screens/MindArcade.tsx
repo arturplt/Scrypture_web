@@ -281,7 +281,7 @@ export function MindArcade() {
               {([['nameall', 'qzNameAll', 'qzNameAllD'], ['chain', 'qzChain', 'qzChainD'], ['mystery', 'qzMystery', 'qzMysteryD'], ['where', 'qzWhere', 'qzWhereD']] as const).map(([v, n, d]) => (
                 <ModeRow key={v} title={t(n)} best={save.best[v] ? t('qzBest', { n: save.best[v] }) : undefined} desc={t(d)} showDesc={info} disabled={loading} onClick={() => setView(v)} />
               ))}
-              <ModeRow title={t('lrnMenu')} desc={t('lrnMenuD', { n: Object.keys(save.course).filter(k => !k.startsWith('ma-') && (save.course[k]?.[1] ?? 0) >= PASS_PCT).length })} showDesc={info} disabled={loading} onClick={() => setView('learn')} />
+              <ModeRow title={t('lrnMenu')} desc={t('lrnMenuD', { n: Object.keys(save.course).filter(k => !k.startsWith('ma-') && !k.startsWith('rh-') && (save.course[k]?.[1] ?? 0) >= PASS_PCT).length })} showDesc={info} disabled={loading} onClick={() => setView('learn')} />
               <ModeRow title={t('lrnMathMenu')} desc={t('lrnMathMenuD', { n: Object.keys(save.course).filter(k => k.startsWith('ma-') && (save.course[k]?.[1] ?? 0) >= PASS_PCT).length })} showDesc={info} disabled={loading} onClick={() => setView('learnMath')} />
               {save.flags.length > 0 && <ModeRow title={t('qzChMenu', { n: save.flags.filter(c => c.s === 'open').length })} desc={t('qzChReviewHint')} showDesc={info} onClick={() => setView('challenges')} />}
             </div>

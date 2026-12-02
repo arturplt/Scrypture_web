@@ -57,6 +57,7 @@ const loaders = {
   FrameEditor: () => import('./screens/FrameEditor'),
   Sanctuary: () => import('./screens/Sanctuary'),
   Pushups: () => import('./screens/Pushups'),
+  Rhythm: () => import('./screens/Rhythm'),
   MindMapEditor: () => import('./screens/MindMapEditor'),
   Notes: () => import('./screens/Notes'),
   Worlds: () => import('./screens/Worlds'),
@@ -86,6 +87,7 @@ const Pixelite = lz(loaders.Pixelite, 'Pixelite');
 const FrameEditor = lz(loaders.FrameEditor, 'FrameEditor');
 const Sanctuary = lz(loaders.Sanctuary, 'Sanctuary');
 const Pushups = lz(loaders.Pushups, 'Pushups');
+const Rhythm = lz(loaders.Rhythm, 'Rhythm');
 const MindMapEditor = lz(loaders.MindMapEditor, 'MindMapEditor');
 const Notes = lz(loaders.Notes, 'Notes');
 const Worlds = lz(loaders.Worlds, 'Worlds');
@@ -121,6 +123,7 @@ function Screen({ route }: { route: string }) {
   if (route === '/apps/sanctuary') return <Sanctuary />;
   if (route === '/apps/exercise') return <Exercise />;
   if (route === '/apps/exercise/pushups') return <Pushups />;
+  if (route === '/apps/rhythm') return <Rhythm />;
   if (route === '/apps/quiz') return <Suspense fallback={<ArcadeLoading />}><MindArcade /></Suspense>;
   if (route === '/apps/mindmap') return <MindMaps />;
   if (route.startsWith('/apps/mindmap/')) return <MindMapEditor id={route.slice('/apps/mindmap/'.length)} />;
@@ -152,7 +155,7 @@ function NavButton({ d, active, label, size, badge, showLabel }: { d: (typeof NA
 
 export function App() {
   const route = useRoute();
-  const playing = route.startsWith('/games/play/') || route.startsWith('/games/paperplane/play/') || route === '/games/paperplane/generate' || route.startsWith('/apps/mindmap/') || route === '/apps/exercise/pushups' || route === '/apps/quiz';   // the game wants the whole screen: no bottom bar
+  const playing = route.startsWith('/games/play/') || route.startsWith('/games/paperplane/play/') || route === '/games/paperplane/generate' || route.startsWith('/apps/mindmap/') || route === '/apps/exercise/pushups' || route === '/apps/quiz' || route === '/apps/rhythm';   // the game wants the whole screen: no bottom bar
   const { t, lang } = useI18n();
   const textScale = useAppState(s => s.settings.textScale);
   const navRef = useRef<HTMLElement>(null);

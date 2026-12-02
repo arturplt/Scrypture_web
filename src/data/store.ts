@@ -1,6 +1,6 @@
 import {
   addXP, cleanCount, initialStats, emotionNow, BERRY_TREAT_MS, happinessNow, hungerAt, tradeFor, willTrade, type ItemId, canRefund, revokeTaskCompletion, UNDO_WINDOW_MS, applyTaskCompletion, calculateXP, checkAchievements, completeHabit as completeHabitRule, cleanTarget, effectiveStreak,
-  MAX_CATEGORIES, setSlotTime, placeInList, withoutGroup, categoryNameFree, cleanCategoryName, isCategoryFrame, DEFAULT_CATEGORY_FRAME, completedToday, moveInList, TASK_CHEER_MS, MISCHIEF_MS, cleanTag, retag, habitReward, QUICK_START_MS, applyReward, applyRound, readLesson as readLessonSave, unitResult, finishMind, addChallenge, setChallenge, clearChecked, setFix, type Challenge, revokeReward, type RoundResult, eventReward, cleanEvent, MAX_WORKOUTS, MAX_EXERCISES, PUSHUPS, repBonusPoints, elapsedMs, newExercise, cleanWorkoutName, workoutBodyPoints, REST_CHOICES, type WeightUnit, type PlannedExercise, type Workout, placeEvent, resizeEvent, repeatEvents, seriesFrom, addDays, dayDiff, moveHabit, type HabitPlan, type Span, type RemindLead, MAX_EVENTS, pruneShortlist, shortlistWith, type NewEvent, cleanMapName, MAX_MIND_MAPS, MAX_NOTES, newNote, cleanNoteTitle, cleanNoteBody, type Note, clampNoteSize, isHexColor, normalizeRuns, runsText, type Run, type NoteAlign, cleanAligns, newMindMap, duplicateMap, type MindMap, MAX_LEVELS, MAX_WORLDS, newSavedWorld, type SavedWorld, type Block, statRewards, calculateRewards, recordGame, type RockResult, type Rewards, type Category, type Frequency, type Habit, type Priority, type Task,
+  MAX_CATEGORIES, setSlotTime, placeInList, withoutGroup, categoryNameFree, cleanCategoryName, isCategoryFrame, DEFAULT_CATEGORY_FRAME, completedToday, moveInList, TASK_CHEER_MS, MISCHIEF_MS, cleanTag, retag, habitReward, QUICK_START_MS, applyReward, applyRound, applyRhythm, COURSE_PASS_PCT, nextRhythmLevel, type RhythmResult, type RhythmCue, readLesson as readLessonSave, unitResult, finishMind, addChallenge, setChallenge, clearChecked, setFix, type Challenge, revokeReward, type RoundResult, eventReward, cleanEvent, MAX_WORKOUTS, MAX_EXERCISES, PUSHUPS, repBonusPoints, elapsedMs, newExercise, cleanWorkoutName, workoutBodyPoints, REST_CHOICES, type WeightUnit, type PlannedExercise, type Workout, placeEvent, resizeEvent, repeatEvents, seriesFrom, addDays, dayDiff, moveHabit, type HabitPlan, type Span, type RemindLead, MAX_EVENTS, pruneShortlist, shortlistWith, type NewEvent, cleanMapName, MAX_MIND_MAPS, MAX_NOTES, newNote, cleanNoteTitle, cleanNoteBody, type Note, clampNoteSize, isHexColor, normalizeRuns, runsText, type Run, type NoteAlign, cleanAligns, newMindMap, duplicateMap, type MindMap, MAX_LEVELS, MAX_WORLDS, newSavedWorld, type SavedWorld, type Block, statRewards, calculateRewards, recordGame, type RockResult, type Rewards, type Category, type Frequency, type Habit, type Priority, type Task,
 } from '../domain';
 import type { LakeMapId } from '../domain';
 import type { GenParams } from '../domain/genparams';
@@ -56,7 +56,7 @@ export function createStore(kv: KV | null = browserKV(), clock: () => number = D
   /** Re-evaluate achievements against the given state, record unlock events. */
   function withAchievements(s: AppState): AppState {
     const maxHabitStreak = s.habits.reduce((m, h) => Math.max(m, h.streak, h.bestStreak), 0);
-    const r = checkAchievements(s.achievements, { stats: s.stats, maxHabitStreak, rock: s.rockGame.stats, lakes: s.lakesFlown, orbits: s.orbitsReached, quiz: s.quiz }, clock());
+    const r = checkAchievements(s.achievements, { stats: s.stats, maxHabitStreak, rock: s.rockGame.stats, lakes: s.lakesFlown, orbits: s.orbitsReached, quiz: s.quiz, rhythm: s.rhythm }, clock());
     r.newlyUnlocked.forEach(a => pushEvents({ type: 'achievement', achievement: a }));
     return { ...s, achievements: r.achievements, ...(r.newlyUnlocked.length ? { bobr: state.bobr } : {}) };   // pushEvents above made him playful
   }
@@ -388,6 +388,39 @@ export function createStore(kv: KV | null = browserKV(), clock: () => number = D
       } else if (mind > 0) stats = { ...stats, mind: cleanCount(stats.mind + mind) };
       set(withAchievements({ ...state, quiz: save, stats }));
       return xp;
+    },
+    /** A Rhythm & Reflex game ended: fold it into the save, pay XP (capped per day) and Soul points. Returns the XP paid. */
+    finishRhythm(r: RhythmResult): number {
+      const d = new Date(clock()), today = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+      const { save, xp } = applyRhythm(state.rhythm, r, today, nextRhythmLevel(r));
+      let stats = state.stats;
+      if (xp > 0) {
+        const paid = applyReward(stats, xp, { body: 0, mind: 0, soul: Math.max(1, Math.ceil(xp / 4)) });
+        stats = paid.stats; noteXp('rhythm', xp);
+        if (paid.leveledUp) pushEvents({ type: 'levelUp', level: paid.leveledUp });
+      }
+      set(withAchievements({ ...state, rhythm: save, stats }));
+      return xp;
+    },
+    /** A Rhythm course Check ended: keep the best percent for the unit (lessons read are kept by readLesson). The first pass of a unit pays a small reward once. Returns the XP paid. */
+    finishRhythmUnit(unit: string, pct: number): number {
+      if (!unit.startsWith('rh-')) return 0;
+      const prev = state.quiz.course[unit]?.[1] ?? 0, p = Math.max(0, Math.min(100, Math.round(pct)));
+      const quiz = unitResult(state.quiz, unit, 100, p);
+      let stats = state.stats, xp = 0;
+      if (prev < COURSE_PASS_PCT && p >= COURSE_PASS_PCT) {
+        xp = 10;
+        const paid = applyReward(stats, xp, { body: 0, mind: 0, soul: 3 });
+        stats = paid.stats; noteXp('rhythm', xp);
+        if (paid.leveledUp) pushEvents({ type: 'levelUp', level: paid.leveledUp });
+      }
+      set(withAchievements({ ...state, quiz, stats }));
+      return xp;
+    },
+    /** The latency offset (-200..200 ms) and the Reflex cue, kept in the save so they follow the player. */
+    setRhythmPrefs(p: { offsetMs?: number; cue?: RhythmCue }) {
+      const r = state.rhythm;
+      set({ ...state, rhythm: { ...r, ...(p.offsetMs !== undefined && Number.isFinite(p.offsetMs) ? { offsetMs: Math.max(-200, Math.min(200, Math.round(p.offsetMs))) } : {}), ...(p.cue ? { cue: p.cue } : {}) } });
     },
     /** A course lesson was read (the unit's progress only moves forward). */
     readLesson(unit: string, index: number, total: number) { set(withAchievements({ ...state, quiz: readLessonSave(state.quiz, unit, index, total) })); },

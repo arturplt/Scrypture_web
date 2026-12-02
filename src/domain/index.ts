@@ -20,6 +20,7 @@ export * from './notes';
 export * from './exercise';
 export * from './pushups';
 export * from './quizsave';
+export * from './rhythmsave';
 export * from './planner';
 export * from './worldgen';
 export * from './lakedistrict';

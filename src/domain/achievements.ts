@@ -1,5 +1,6 @@
 import { emptyRockStats, type RockStats } from './rockgame';
-import { COURSE_UNITS, unitsPassed, type QuizSave } from './quizsave';
+import type { RhythmSave } from './rhythmsave';
+import { COURSE_UNITS, RHYTHM_UNITS, rhythmUnitsPassed, unitsPassed, type QuizSave } from './quizsave';
 import type { Achievement, AchievementCategory, Rarity, UserStats } from './types';
 
 type Def = [condition: string, title: string, description: string, category: AchievementCategory, rarity: Rarity];
@@ -60,6 +61,16 @@ const DEFS: Def[] = [
   ['quiz_streak_10', 'On a Roll', 'Answer 10 questions right in a row', 'SPECIAL', 'RARE'],
   ['quiz_unit_1', 'Student of Thought', 'Pass your first unit quiz in Learn to think', 'SPECIAL', 'COMMON'],
   ['quiz_unit_8', 'Clear Thinker', 'Pass 8 units of Learn to think', 'SPECIAL', 'RARE'],
+  ['rhythm_first', 'Metronome Beaver', 'Finish your first Rhythm & Reflex game', 'SPECIAL', 'COMMON'],
+  ['rhythm_played_25', 'Groove Regular', 'Finish 25 Rhythm & Reflex games', 'SPECIAL', 'UNCOMMON'],
+  ['rhythm_level_6', 'Steady Hands', 'Reach level 6 in Rhythm Rounds', 'SPECIAL', 'UNCOMMON'],
+  ['rhythm_level_12', 'Drummer', 'Reach level 12 in Rhythm Rounds', 'SPECIAL', 'EPIC'],
+  ['rhythm_perfect_6', 'Dead On', 'Hit 6 Perfect taps in one Rhythm round', 'SPECIAL', 'RARE'],
+  ['rhythm_survive_10', 'Survivor', 'Last 10 listen-and-play pairs in Rhythm Survival', 'SPECIAL', 'RARE'],
+  ['rhythm_course_1', 'First Beat', 'Pass your first unit of the Rhythm course', 'SPECIAL', 'COMMON'],
+  ['rhythm_course_6', 'Reading Rhythms', 'Pass 6 units of the Rhythm course', 'SPECIAL', 'RARE'],
+  ['rhythm_course_all', 'Rhythm Scholar', 'Pass every unit of the Rhythm course', 'SPECIAL', 'EPIC'],
+  ['reflex_250', 'Quick Paws', 'Get a Reflex block median under 250 ms', 'SPECIAL', 'RARE'],
   ['quiz_unit_all', 'Master of Thought', 'Pass every unit of Learn to think', 'SPECIAL', 'EPIC'],
 ];
 
@@ -78,13 +89,15 @@ export interface AchievementContext {
   orbits?: number;
   /** Mind Arcade progress. */
   quiz?: QuizSave;
+  /** Rhythm & Reflex progress. */
+  rhythm?: RhythmSave;
 }
 
 /** The flown-over list holds lakes and roads (the M6): only the waters count towards the lake achievements. */
 const waterCount = (places: string[]) => places.filter(n => n !== 'M6').length;
 
 /** Same rules as Android AchievementViewModel.checkAndUnlockAchievements (level checks use total XP). */
-export function isConditionMet(condition: string, { stats, maxHabitStreak, rock = emptyRockStats(), lakes = [], orbits = 0, quiz }: AchievementContext): boolean {
+export function isConditionMet(condition: string, { stats, maxHabitStreak, rock = emptyRockStats(), lakes = [], orbits = 0, quiz, rhythm }: AchievementContext): boolean {
   switch (condition) {
     case 'first_task': return stats.totalTasksCompleted >= 1;
     case 'ten_tasks': return stats.totalTasksCompleted >= 10;
@@ -135,6 +148,16 @@ export function isConditionMet(condition: string, { stats, maxHabitStreak, rock 
     case 'quiz_kinds_10': return Object.values(quiz?.mastery ?? {}).filter(m => m[0] >= 10).length >= 10;
     case 'quiz_editor': return Object.keys(quiz?.fixes ?? {}).length > 0 || !!quiz?.flags.some(f => f.s === 'checked');
     case 'quiz_streak_10': return (quiz?.bestStreak ?? 0) >= 10;
+    case 'rhythm_first': return (rhythm?.played ?? 0) >= 1;
+    case 'rhythm_played_25': return (rhythm?.played ?? 0) >= 25;
+    case 'rhythm_level_6': return (rhythm?.bestLevel.rounds ?? 0) >= 6;
+    case 'rhythm_level_12': return (rhythm?.bestLevel.rounds ?? 0) >= 12;
+    case 'rhythm_perfect_6': return (rhythm?.maxPerfects ?? 0) >= 6;
+    case 'rhythm_survive_10': return (rhythm?.bestPairs ?? 0) >= 10;
+    case 'rhythm_course_1': return rhythmUnitsPassed(quiz) >= 1;
+    case 'rhythm_course_6': return rhythmUnitsPassed(quiz) >= 6;
+    case 'rhythm_course_all': return rhythmUnitsPassed(quiz) >= RHYTHM_UNITS;
+    case 'reflex_250': return !!rhythm && rhythm.bestReflexMs > 0 && rhythm.bestReflexMs < 250;
     case 'quiz_unit_1': return unitsPassed(quiz) >= 1;
     case 'quiz_unit_8': return unitsPassed(quiz) >= 8;
     case 'quiz_unit_all': return unitsPassed(quiz) >= COURSE_UNITS;
@@ -195,6 +218,13 @@ const TARGETS: Record<string, [value: (c: AchievementContext) => number, target:
   quiz_where_22000: [c => c.quiz?.best.where ?? 0, 22000],
   quiz_kinds_10: [c => Object.values(c.quiz?.mastery ?? {}).filter(m => m[0] >= 10).length, 10],
   quiz_streak_10: [c => c.quiz?.bestStreak ?? 0, 10],
+  rhythm_course_6: [c => rhythmUnitsPassed(c.quiz), 6],
+  rhythm_course_all: [c => rhythmUnitsPassed(c.quiz), RHYTHM_UNITS],
+  rhythm_played_25: [c => c.rhythm?.played ?? 0, 25],
+  rhythm_level_6: [c => c.rhythm?.bestLevel.rounds ?? 0, 6],
+  rhythm_level_12: [c => c.rhythm?.bestLevel.rounds ?? 0, 12],
+  rhythm_perfect_6: [c => c.rhythm?.maxPerfects ?? 0, 6],
+  rhythm_survive_10: [c => c.rhythm?.bestPairs ?? 0, 10],
   quiz_unit_1: [c => unitsPassed(c.quiz), 1],
   quiz_unit_8: [c => unitsPassed(c.quiz), 8],
   quiz_unit_all: [c => unitsPassed(c.quiz), COURSE_UNITS],

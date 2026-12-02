@@ -50,7 +50,8 @@ export function Achievements() {
   const habits = useAppState(s => s.habits);
   const orbits = useAppState(s => s.orbitsReached);
   const quiz = useAppState(s => s.quiz);
-  const ctx = { stats, maxHabitStreak: habits.reduce((m, h) => Math.max(m, h.streak, h.bestStreak), 0), rock, lakes, orbits, quiz };
+  const rhythm = useAppState(s => s.rhythm);
+  const ctx = { stats, maxHabitStreak: habits.reduce((m, h) => Math.max(m, h.streak, h.bestStreak), 0), rock, lakes, orbits, quiz, rhythm };
   const unlocked = achievements.filter(a => a.unlocked).length;
 
   return (
