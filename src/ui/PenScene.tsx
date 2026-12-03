@@ -177,7 +177,7 @@ export function PenScene() {
       if (moon.current && Math.abs(ph - lastPhase) > 0.002) { lastPhase = ph; drawMoon(moon.current, ph); }
       const host = sun.current?.closest('.scene')?.parentElement, n = nightness(sb);
       nightRef.current = n;   // night darkens the scenery (all its layers, the nearest grass too) and Bóbr, not the icons and speech bubbles over the pen
-      if (host) { host.style.setProperty('--night', n.toFixed(3)); if (n > 0.005) host.dataset.night = ''; else delete host.dataset.night; }
+      if (host) { host.style.setProperty('--night', n.toFixed(3)); if (n > 0.005) host.dataset.night = ''; else delete host.dataset.night; if (n > 0.3) host.dataset.dark = ''; else delete host.dataset.dark; }
     };
     // the sky's clock is a setting: the real time, a set time of day, or a fast day. Testing: `?sky=10` plays whole days, one every 10 seconds (the moon goes through its phases too), starting from now
     const test = Number(new URLSearchParams(location.search).get('sky')) || 0, t0 = Date.now();
@@ -268,6 +268,11 @@ export function PenScene() {
     io?.observe(rootEl);
     document.addEventListener('visibilitychange', setSeen);
 
+    // a firefly's style is written only when it changes (every write dirties style; most frames while walking move them less than a hundredth of a percent)
+    const lastLeft = new WeakMap<HTMLElement, string>(), lastEdge = new WeakMap<HTMLElement, string>();
+    const setLeft = (rig: HTMLElement, u: number) => { const v = `${((0.5 + u) * 100).toFixed(3)}%`; if (lastLeft.get(rig) !== v) { lastLeft.set(rig, v); rig.style.left = v; } };
+    const setEdge = (rig: HTMLElement, e: number) => { const v = e.toFixed(2); if (lastEdge.get(rig) !== v) { lastEdge.set(rig, v); rig.style.setProperty('--edge', v); } };
+
     const apply = (now: number) => {
       const pf = (window as { __penPerf?: PenPerf }).__penPerf, pt = pf ? performance.now() : 0;   // (a probe counts what a frame costs; nothing is measured otherwise)
       applyBody(now);
@@ -275,6 +280,7 @@ export function PenScene() {
     };
     const applyBody = (now: number) => {
       if (dirty) measure();
+      if (signQ) { penView.signPeriod = signQ.period; penView.signOff = signQ.L.off ?? 0; }
       const still = isStill(), windOn = !still && penRef.current.wind, secs = (now - t0) / 1000, r = ratio(), drift = still ? 0 : secs;
       if (windOn !== windWas) { windWas = windOn; bump.current(); }
       for (const q of all) {
@@ -286,20 +292,19 @@ export function PenScene() {
       }
       if (flyRigs.length && (penView.pos !== flyPos || penView.signX !== flySignX)) {   // (a firefly's place in the world)
         flyPos = penView.pos; flySignX = penView.signX;
-        for (const rig of flyRigs) { const u = ((((+rig.dataset.wx! - penView.pos * (0.6 + 0.6 * +rig.dataset.z!)) % FLY_SPAN) + FLY_SPAN * 1.5) % FLY_SPAN) - FLY_SPAN / 2; rig.style.left = `${(0.5 + u) * 100}%`;
+        for (const rig of flyRigs) { const u = ((((+rig.dataset.wx! - penView.pos * (0.6 + 0.6 * +rig.dataset.z!)) % FLY_SPAN) + FLY_SPAN * 1.5) % FLY_SPAN) - FLY_SPAN / 2; setLeft(rig, u);
           // they must not show outside the pen (its edge does not clip them: their light blends with what is under it): they fade out as they come within reach of the edge, by the size of their light and how far they drift
           const z = +rig.dataset.z!, m = 0.078 * (0.45 + 1.1 * z) + 0.12 * (0.5 + z), edge = Math.max(0, Math.min(1, (0.5 - Math.abs(u) - 0.5 * m) / (0.5 * m)));
-          rig.style.setProperty('--edge', edge.toFixed(2)); }
+          setEdge(rig, edge); }
       }
       // the fireflies about the Start Here sign: with the sign (and the setting that shows it), on its place as the ground slides; away when it is not there
       if (signRigs.length) {
         const on = penRef.current.sign && penView.signOn, W = penView.width || 300;
         for (const rig of signRigs) {
-          if (!on) { if (rig.dataset.on !== '0') { rig.dataset.on = '0'; rig.style.setProperty('--edge', '0'); } continue; }
+          if (!on) { if (rig.dataset.on !== '0') { rig.dataset.on = '0'; setEdge(rig, 0); } continue; }
           rig.dataset.on = '1';
           const u = +rig.dataset.off! + penView.signX / W, z = +rig.dataset.z!, m = 0.078 * (0.45 + 1.1 * z) + 0.12 * (0.5 + z);
-          rig.style.left = `${(0.5 + u) * 100}%`;
-          rig.style.setProperty('--edge', Math.max(0, Math.min(1, (0.5 - Math.abs(u) - 0.5 * m) / (0.5 * m))).toFixed(2));
+          setLeft(rig, u); setEdge(rig, Math.max(0, Math.min(1, (0.5 - Math.abs(u) - 0.5 * m) / (0.5 * m))));
         }
       }
       // the fireflies round the items: a few for each item lying in the pen, hanging just above where it lies and going with it as the ground slides; the rest are put away
@@ -307,12 +312,12 @@ export function PenScene() {
         const items = penView.items, n = items.length, active = Math.min(itemRigs.length, n * FLIES_PER_ITEM), ground = penView.ground > 0 ? penView.ground : 0.69;
         for (let k = 0; k < itemRigs.length; k++) {
           const rig = itemRigs[k];
-          if (k >= active) { if (rig.dataset.on !== '0') { rig.dataset.on = '0'; rig.style.setProperty('--edge', '0'); } continue; }
+          if (k >= active) { if (rig.dataset.on !== '0') { rig.dataset.on = '0'; setEdge(rig, 0); } continue; }
           rig.dataset.on = '1';
           const it = items[k % n], u = it.x - penView.pos + +rig.dataset.dx!, z = +rig.dataset.z!, m = 0.078 * (0.45 + 1.1 * z) + 0.12 * (0.5 + z);
-          rig.style.left = `${(0.5 + u) * 100}%`;
+          setLeft(rig, u);
           rig.style.setProperty('--ft', ((ground + DEPTH_DROP * it.depth) * 100 - +rig.dataset.up!).toFixed(1));
-          rig.style.setProperty('--edge', Math.max(0, Math.min(1, (0.5 - Math.abs(u) - 0.5 * m) / (0.5 * m))).toFixed(2));   // (they fade out at the pen's edge, like the others)
+          setEdge(rig, Math.max(0, Math.min(1, (0.5 - Math.abs(u) - 0.5 * m) / (0.5 * m))));   // (they fade out at the pen's edge, like the others)
         }
       }
       // behind the bushes: a grass strip whose base is lower than Bóbr's feet is nearer than he is, so it is drawn over him (in the second scene, above the pen); the nearest strip is always above the sign and Bóbr. This is only a number per strip: the page's pictures are moved to match only when they are the ones showing.

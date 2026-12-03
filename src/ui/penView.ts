@@ -6,6 +6,7 @@ export const penView = {
   /** where the Start Here sign stands, in pixels from the scenery's middle (the fireflies keep it company) */ signX: 0,
   /** One frame loop for the whole pen: BobrPen's. After it has moved Bóbr, the sign and the items it calls `apply`, so the scenery is placed from the very same position in the same frame (two loops of their own left the ground a frame behind the sign). `drivenAt` is the time of its last call; a scene with no BobrPen (the onboarding) runs its own loop instead. */
   apply: null as null | ((now: number) => void), drivenAt: -1e9,
+  /** the sign's strip: how long it is (one picture-and-mirror pair, device-independent px) and its offset in strips, so the sign can be rounded exactly as the strip is (0: not known yet) */ signPeriod: 0, signOff: 0,
   /** the Start Here sign is standing in the pen (its fireflies come with it) */ signOn: false,
   /** the items lying in the pen right now (`x` along the ground in pen widths, `depth` which layer), for the fireflies that gather round them */ items: [] as readonly { x: number; depth: number }[],
   /** where the ground line is, as a share of the card's height from its top (Bóbr's feet at the back of the meadow; -1: not known yet) */ ground: -1,

@@ -70,7 +70,7 @@ function usePen(root: React.RefObject<HTMLDivElement>, held: boolean, mood: Emot
     addEventListener('resize', onResize);
     const ratio = () => (typeof devicePixelRatio === 'number' && devicePixelRatio > 0 ? devicePixelRatio : 1);
     const tick = frameClock();
-    let raf = 0, shown = '', lastPos = NaN, lastW = 0, lastN = -1, gLine: number | undefined;
+    let raf = 0, shown = '', shownDy = '', shownZs = '', spots: { x: number; depth: number }[] = [], lastPos = NaN, lastW = 0, lastN = -1, gLine: number | undefined;
     const frame = (now: number) => {
       const dt = tick(now);
       const el = root.current, w = walker.current, list = itemsRef.current;
@@ -85,7 +85,9 @@ function usePen(root: React.RefObject<HTMLDivElement>, held: boolean, mood: Emot
         const W = dims.W;
         if (heldRef.current && w.act !== 'idle') { w.act = 'idle'; w.t = 0.6; }   // (stops the wiggle too)
         if (!still && !penView.hold && !heldRef.current) {
-          const got = stepWalker(w, dt, list.map(i => ({ x: i.x, depth: i.depth })), Math.random, moodRef.current, foodRef.current);
+          while (spots.length < list.length) spots.push({ x: 0, depth: 0 }); spots.length = list.length;   // (one list reused every frame, not a new one)
+          list.forEach((i, k) => { spots[k].x = i.x; spots[k].depth = i.depth; });
+          const got = stepWalker(w, dt, spots, Math.random, moodRef.current, foodRef.current);
           if (got >= 0) collect(list[got]);
         }
         penView.pos = w.pos; penView.width = W; penView.items = list; penView.ground = gLine ?? -1;
@@ -93,7 +95,9 @@ function usePen(root: React.RefObject<HTMLDivElement>, held: boolean, mood: Emot
           const H = dims.H, z = quantize(DEPTH_FAR + w.depth * DEPTH_GROW, DEPTH_STEPS), r = ratio();
           if (gLine === undefined && card) gLine = parseFloat(getComputedStyle(card).getPropertyValue('--g')) || -1;   // (only the home pen has the ground line)
           penView.feet = gLine && gLine > 0 ? 1 - gLine - w.depth * DEPTH_DROP : -1;
-          el.style.setProperty('--dy', `${snap(w.depth * DEPTH_DROP * H, r)}px`); el.style.setProperty('--zs', z.toFixed(4));
+          const dy = `${snap(w.depth * DEPTH_DROP * H, r)}px`, zs = z.toFixed(4);   // (written only when they change: each write dirties the style of everything inside)
+          if (dy !== shownDy) { shownDy = dy; el.style.setProperty('--dy', dy); }
+          if (zs !== shownZs) { shownZs = zs; el.style.setProperty('--zs', zs); }
           const front = w.depth > SIGN_DEPTH;
           if (el.dataset.front !== String(front)) { el.dataset.front = String(front); const hit = el.querySelector<HTMLElement>('.pen-hit'); if (hit) hit.style.zIndex = front ? '2' : '0'; (card as HTMLElement | null)?.style.setProperty('--row-z', front ? '5' : '1'); }   // (past the sign, he is drawn over the sign's layer too)
         }
@@ -107,7 +111,10 @@ function usePen(root: React.RefObject<HTMLDivElement>, held: boolean, mood: Emot
         if (sign) {   // it lives in the scenery's own layer (between the grass strips, behind the nearest one), so the scenery's edges clip it: it wraps once it is wholly out of sight on one side, to come in from the other
           const half = dims.signHalf + 8, r = ratio();
           const span = (dims.sceneW || W) + half * 2, lo = -span / 2;   // (measured from the scene's middle, where the sign's box is centred)
-          const x = lo + ((((SIGN_AT - w.pos) * W * SIGN_FAR - lo) % span) + span) % span;   // it slides with the ground it stands on (the grass strip at SIGN_FAR times Bóbr's own speed); the wrap is exactly one pen plus the sign's width, so it never jumps on screen
+          const P = penView.signPeriod, off = penView.signOff;
+          let slide = snap(-w.pos * W * SIGN_FAR, r);
+          if (P > 0) { const raw = w.pos * W * SIGN_FAR + off * P, k = Math.floor(raw / P); slide = snap(-(raw - k * P), r) - k * P + off * P; }   // (rounded exactly as the strip's own x is, then shifted back whole periods: continuous, but stepping in the same frames)
+          const x = lo + (((snap(SIGN_AT * W * SIGN_FAR - lo, r) + slide) % span) + span) % span;   // (the slide is snapped exactly as the strip under it is, so the sign takes each step in the same frame as its ground; two separately rounded positions step a frame apart and the sign slips)   // it slides with the ground it stands on (the grass strip at SIGN_FAR times Bóbr's own speed); the wrap is exactly one pen plus the sign's width, so it never jumps on screen
           sign.style.transform = `translate3d(${snap(x - dims.signHalf, r)}px, 0, 0)`;   // (whole device pixels, centred by hand: -50% of an odd width is half a pixel)
           penView.signX = x; penView.signOn = true;
         }

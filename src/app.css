@@ -622,7 +622,8 @@ img, svg, canvas { -webkit-user-drag: none; user-drag: none; }
 .scene-sky { z-index: 0; }   /* (its own stacking context: the disc above the glow inside it, but the whole sky behind the cloud layers drawn after it) */
 .scene-sun, .scene-moon { z-index: 1; }
 .ff-rig { position: absolute; top: 0; bottom: 0; width: 0; pointer-events: none; }   /* a firefly's place in the world (its left is set as Bóbr walks); no z-index or transform, so its light still blends with everything under it */
-.ff { left: 0; --z: 0.5; --s: calc(0.45 + var(--z) * 1.1); --k: calc(0.45 + var(--z) * 0.55); --on: clamp(0, calc((var(--night, 0) - 0.3) * 1.6), 1); position: absolute; z-index: 7; pointer-events: none; transform: translate(-50%, -50%); opacity: 0; animation: ff-drift 12s ease-in-out infinite, ff-pulse 2.5s ease-in-out infinite; }   /* a firefly (three parts: the light on the meadow, a small halo, the insect): nearer = bigger and brighter; night fades them in */
+.ff { left: 0; --z: 0.5; --s: calc(0.45 + var(--z) * 1.1); --k: calc(0.45 + var(--z) * 0.55); --on: clamp(0, calc((var(--night, 0) - 0.3) * 1.6), 1); position: absolute; z-index: 7; pointer-events: none; transform: translate(-50%, -50%); opacity: 0; animation: none; }
+[data-dark] .ff { animation: ff-drift 12s ease-in-out infinite, ff-pulse 2.5s ease-in-out infinite; }   /* (by day they are invisible: no animation to run) */   /* a firefly (three parts: the light on the meadow, a small halo, the insect): nearer = bigger and brighter; night fades them in */
 @keyframes ff-drift { 0%, 100% { translate: 0 0; } 30% { translate: var(--dx) calc(var(--dy) * -0.6); } 65% { translate: calc(var(--dx) * -0.7) var(--dy); } }
 @keyframes ff-pulse { 0%, 100% { opacity: calc(0.35 * var(--k) * var(--on) * var(--edge, 1)); } 50% { opacity: calc(var(--k) * var(--on) * var(--edge, 1)); } }
 .ff-lit { width: calc(60 * 100cqw / 1080 * 4 * var(--s)); aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle, rgba(190, 255, 90, 0.6) 0%, rgba(150, 230, 60, 0.24) 45%, rgba(140, 220, 50, 0) 70%); mix-blend-mode: soft-light; }   /* the light on the meadow: wide, it blends with what is under it (grass, Bóbr) */
@@ -890,7 +891,7 @@ img, svg, canvas { -webkit-user-drag: none; user-drag: none; }
 .pen-needs .meter { font-size: calc(var(--fs-xs) * .8); gap: calc(1 * var(--u)); }
 .pen-needs .meter > span { white-space: nowrap; overflow-wrap: normal; line-height: 1; }
 .pen-needs .pf-content, .pen-needs .card > * { padding: 0; }
-.pen-inv { position: absolute; z-index: 7; left: calc(12 * var(--u)); right: calc(12 * var(--u)); top: calc(100% + min(var(--bw, 16), 16) * var(--u) * var(--s, 1) / 2); transform: translateY(-50%); display: flex; justify-content: center; pointer-events: none; }   /* centred on the pen's bottom border, mirroring the emoticon on the top one */
+.pen-inv { position: absolute; z-index: 7; left: calc(12 * var(--u)); right: calc(12 * var(--u)); top: calc(100% + min(var(--bw, 16), 16) * var(--u) * var(--s, 1) / 2 + 7 * var(--u)); transform: translateY(-50%); display: flex; justify-content: center; pointer-events: none; }   /* a smidge below the border centre; otherwise centred on the pen's bottom border, mirroring the emoticon on the top one */
 .pen-inv .inv-overlay { pointer-events: auto; margin: 0; }
 .pen-inv .inv-overlay { width: 100%; }
 .pen-inv .inv { display: flex; flex-wrap: nowrap; justify-content: space-evenly; width: 100%; }
