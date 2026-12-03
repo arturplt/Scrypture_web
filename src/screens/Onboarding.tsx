@@ -60,7 +60,7 @@ export function Onboarding() {
   return (
     <div className="onboarding">
       <PixelFrame theme="green_bev" scale={1} className="ob-sprite">
-        <PenScene />
+        <PenScene intro />
         <PixelFrame theme="green_bev" scale={1} className="ob-bubble" role="heading" aria-level={1}>{title}</PixelFrame>
         <img className="pixel ob-bobr" src="/assets/raw/bobr_ancient.png" alt="Ancient Bóbr" />
       </PixelFrame>

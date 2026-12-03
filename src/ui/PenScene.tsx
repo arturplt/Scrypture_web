@@ -107,14 +107,14 @@ const ITEM_FLIES = Array.from({ length: ITEM_FLY_COUNT }, (_, i) => ({ dx: (rnd(
 const SIGN_FLIES = Array.from({ length: 5 }, (_, i) => { const z = 0.65 + rnd(i, 31) * 0.3; return { z, off: (rnd(i, 32) - 0.5) * 0.24, top: 70 + rnd(i, 33) * 22, dx: (rnd(i, 34) - 0.5) * 14, dy: (rnd(i, 35) - 0.5) * 8, dur: 8 + rnd(i, 36) * 6, delay: -rnd(i, 37) * 14, pulse: 1.6 + rnd(i, 38) * 2.2, pdelay: -rnd(i, 39) * 4 }; });
 
 /** The sun's glow: a small fragment shader (a hot core, a corona and slowly turning rays, orange when the sun is low). Returns a stop function; with no WebGL the CSS glow around the sun is all there is. It draws only while the sun is up and the pen is on screen; with reduced motion it is one still picture, drawn again only when the sun has moved. */
-function startSunGlow(canvas: HTMLCanvasElement, state: { on: boolean; up: number; visible: boolean; still: boolean }): () => void {
+function startSunGlow(canvas: HTMLCanvasElement, state: { on: boolean; up: number; visible: boolean; still: boolean; corona: number }): () => void {
   const gl = canvas.getContext('webgl', { premultipliedAlpha: true, alpha: true, antialias: false });
   if (!gl) return () => {};
   const made: { vs: WebGLShader | null; fs: WebGLShader | null; prog: WebGLProgram | null; buf: WebGLBuffer | null } = { vs: null, fs: null, prog: null, buf: null };
   const cleanup = () => { if (made.buf) gl.deleteBuffer(made.buf); if (made.prog) gl.deleteProgram(made.prog); if (made.vs) gl.deleteShader(made.vs); if (made.fs) gl.deleteShader(made.fs); gl.getExtension('WEBGL_lose_context')?.loseContext(); };
   const sh = (type: number, src: string) => { const o = gl.createShader(type); if (!o) return null; gl.shaderSource(o, src); gl.compileShader(o); if (gl.getShaderParameter(o, gl.COMPILE_STATUS)) return o; console.warn(`[pen] sun glow shader did not compile: ${gl.getShaderInfoLog(o)}`); gl.deleteShader(o); return null; };
   made.vs = sh(gl.VERTEX_SHADER, 'attribute vec2 p; varying vec2 v; void main(){ v = p; gl_Position = vec4(p, 0., 1.); }');
-  made.fs = sh(gl.FRAGMENT_SHADER, `precision mediump float; varying vec2 v; uniform float uT; uniform float uWarm;
+  made.fs = sh(gl.FRAGMENT_SHADER, `precision mediump float; varying vec2 v; uniform float uT; uniform float uWarm; uniform float uCor;
     void main(){
       float r = length(v), a = atan(v.y, v.x);
       float core = exp(-r * 2.8) * 0.8 + exp(-r * 9.) * 0.6;
@@ -122,7 +122,12 @@ function startSunGlow(canvas: HTMLCanvasElement, state: { on: boolean; up: numbe
       float flick = 0.92 + 0.08 * sin(uT * 1.9) + 0.04 * sin(uT * 3.7 + a * 3.);
       float i = (core * 0.9 + rays) * flick * (1.0 - smoothstep(0.55, 1.0, r));
       vec3 col = mix(vec3(1., 0.88, 0.45), vec3(1., 0.42, 0.12), uWarm);
-      gl_FragColor = vec4(col * i, i);
+      i *= 1. - 0.75 * uCor;
+      // an eclipse: the corona, a white ring with streamers round the sun's disc (radius 0.2 of the canvas)
+      float rr = max(r - 0.19, 0.);
+      float stream = pow(clamp(sin(a * 11. + uT * 0.2) * 0.5 + 0.5 + sin(a * 23. - uT * 0.13) * 0.25, 0., 1.), 3.);
+      float cor = uCor * (exp(-rr * 14.) * 2.8 + exp(-rr * 6.) * 1.1 + stream * exp(-rr * 5.5) * 1.5) * (1.0 - smoothstep(0.6, 1.0, r));
+      gl_FragColor = vec4(col * i + vec3(0.92, 0.95, 1.) * cor, min(1., i + cor));
     }`);
   made.prog = gl.createProgram();
   if (!made.vs || !made.fs || !made.prog) { cleanup(); return () => {}; }
@@ -133,7 +138,7 @@ function startSunGlow(canvas: HTMLCanvasElement, state: { on: boolean; up: numbe
   made.buf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, made.buf);
   gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
   const loc = gl.getAttribLocation(made.prog, 'p'); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
-  const uT = gl.getUniformLocation(made.prog, 'uT'), uWarm = gl.getUniformLocation(made.prog, 'uWarm');
+  const uT = gl.getUniformLocation(made.prog, 'uT'), uWarm = gl.getUniformLocation(made.prog, 'uWarm'), uCor = gl.getUniformLocation(made.prog, 'uCor');
   gl.viewport(0, 0, canvas.width, canvas.height);
   let raf = 0, last = 0, still = '';
   const t0 = performance.now();
@@ -141,17 +146,18 @@ function startSunGlow(canvas: HTMLCanvasElement, state: { on: boolean; up: numbe
     raf = requestAnimationFrame(frame);
     if (!state.on || !state.visible || now - last < 33) return;   // (only while the sun is up and the pen is seen, about 30 frames a second)
     const k = Math.max(0, Math.min(1, (state.up - 0.05) / 0.45));
-    if (state.still) { const key = state.up.toFixed(3); if (key === still) return; still = key; } else still = '';   // (reduced motion: one still picture)
+    if (state.still) { const key = `${state.up.toFixed(3)} ${state.corona.toFixed(2)}`; if (key === still) return; still = key; } else still = '';   // (reduced motion: one still picture)
     last = now;
     gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
-    gl.uniform1f(uT, state.still ? 0 : (now - t0) / 1000); gl.uniform1f(uWarm, 1 - k * k * (3 - 2 * k));
+    gl.uniform1f(uT, state.still ? 0 : (now - t0) / 1000); gl.uniform1f(uWarm, 1 - k * k * (3 - 2 * k)); gl.uniform1f(uCor, state.corona);
     gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
   };
   raf = requestAnimationFrame(frame);
   return () => { cancelAnimationFrame(raf); cleanup(); };
 }
 
-export function PenScene() {
+/** `intro`: the onboarding's sky: a whole day in 60 s from 00:00, a new moon, so it is always an eclipse day: the eclipse is at noon, every time */
+export function PenScene({ intro = false }: { intro?: boolean } = {}) {
   // what the player chose for the pen (Settings > Bóbr's pen), and whether motion is reduced (the phone's setting, or the app's own)
   const pen = useAppState(st => st.settings.pen) ?? DEFAULT_PEN, appReduce = useAppState(st => !!st.settings.reduceMotion);
   const penRef = useRef(pen); penRef.current = pen;
@@ -160,7 +166,7 @@ export function PenScene() {
   const isStill = () => reduceOs.current || reduceApp.current;
   const bump = useRef<() => void>(() => {});   // (the scene redraws everything: a setting changed)
   const nightRef = useRef(0);   // (how dark it is, 0..1: set with the sky)
-  const glow = useRef<HTMLCanvasElement>(null), sunState = useRef({ on: false, up: 1, visible: true, still: isStill() }), sun = useRef<HTMLCanvasElement>(null), moon = useRef<HTMLCanvasElement>(null);
+  const glow = useRef<HTMLCanvasElement>(null), sunState = useRef({ on: false, up: 1, visible: true, still: isStill(), corona: 0 }), sun = useRef<HTMLCanvasElement>(null), moon = useRef<HTMLCanvasElement>(null);
   useEffect(() => {   // the real sun and moon: placed by the local clock, re-placed every 15 s (they move too slowly to see)
     if (sun.current) drawSun(sun.current);
     let lastPhase = -1, wasDark = false;
@@ -172,9 +178,9 @@ export function PenScene() {
       el.style.bottom = `${8 + Math.max(0, b.up) * 72}%`;
     };
     const update = () => {
-      const now = clock(), ph = moonPhase(now), sb = sunAt(now), mb = moonBody(now, forceEclipse), ec = eclipseCover(sb, mb);
+      const now = clock(), ph = intro ? 0 : moonPhase(now), sb = sunAt(now), mb = moonBody(now, forceEclipse || intro), ec = eclipseCover(sb, mb);
       place(sun.current, sb); place(glow.current, sb); place(moon.current, mb);
-      sunState.current.on = sb.up > -0.02; sunState.current.up = sb.up;
+      sunState.current.on = sb.up > -0.02; sunState.current.up = sb.up; sunState.current.corona = Math.max(ec.total, Math.min(1, ec.cover * 1.2) * 0.6);
       const dark = ec.cover > 0.02;   // (an eclipse: the moon is a black disc over the sun, and with it the light dims; at totality it is dusk, with fireflies, and the sun's glow stands round the disc as the corona)
       if (moon.current && (Math.abs(ph - lastPhase) > 0.002 || dark !== wasDark)) { lastPhase = ph; wasDark = dark; drawMoon(moon.current, ph, dark); moon.current.classList.toggle('eclipsing', dark); }
       const host = sun.current?.closest('.scene')?.parentElement, n = Math.max(nightness(sb), 0.62 * ec.total);
@@ -183,12 +189,13 @@ export function PenScene() {
     };
     // the sky's clock is a setting: the real time, a set time of day, or a fast day. Testing: `?sky=10` plays whole days, one every 10 seconds (the moon goes through its phases too), starting from now
     const test = Number(new URLSearchParams(location.search).get('sky')) || 0, t0 = Date.now();
-    const clock = () => (test > 0 ? new Date(t0 + ((Date.now() - t0) / (test * 1000)) * 86400000) : penSkyTime(penRef.current, Date.now(), t0));
+    const midnight = new Date(t0).setHours(0, 0, 0, 0);
+    const clock = () => (intro ? new Date(midnight + (((Date.now() - t0) / 60000) % 1) * 86400000) : test > 0 ? new Date(t0 + ((Date.now() - t0) / (test * 1000)) * 86400000) : penSkyTime(penRef.current, Date.now(), t0));
     update();
     const stopGlow = glow.current ? startSunGlow(glow.current, sunState.current) : () => {};
-    const id = setInterval(update, test > 0 || pen.clock === 'fast' ? 100 : pen.clock === 'fixed' ? 60000 : 15000);
+    const id = setInterval(update, test > 0 || intro || pen.clock === 'fast' ? 100 : pen.clock === 'fixed' ? 60000 : 15000);
     return () => { clearInterval(id); stopGlow(); };
-  }, [pen.clock, pen.minutes]);   // eslint-disable-line react-hooks/exhaustive-deps
+  }, [pen.clock, pen.minutes, intro]);   // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {   // reduced motion: the phone's setting (watched while the page is open) or the app's own
     sunState.current.still = isStill(); bump.current();
     return onReducedMotion(r => { reduceOs.current = r; sunState.current.still = isStill(); bump.current(); });

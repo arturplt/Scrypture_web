@@ -896,7 +896,7 @@ img, svg, canvas { -webkit-user-drag: none; user-drag: none; }
 .pen-needs .meter { font-size: calc(var(--fs-xs) * .8); gap: calc(1 * var(--u)); }
 .pen-needs .meter > span { white-space: nowrap; overflow-wrap: normal; line-height: 1; }
 .pen-needs .pf-content, .pen-needs .card > * { padding: 0; }
-.pen-inv { position: absolute; z-index: 7; left: calc(12 * var(--u)); right: calc(12 * var(--u)); top: calc(100% + min(var(--bw, 16), 16) * var(--u) * var(--s, 1) / 2 + 7 * var(--u)); transform: translateY(-50%); display: flex; justify-content: center; pointer-events: none; }   /* a smidge below the border centre; otherwise centred on the pen's bottom border, mirroring the emoticon on the top one */
+.pen-inv { position: absolute; z-index: 8; left: calc(12 * var(--u)); right: calc(12 * var(--u)); top: calc(100% + min(var(--bw, 16), 16) * var(--u) * var(--s, 1) / 2 + 7 * var(--u)); transform: translateY(-50%); display: flex; justify-content: center; pointer-events: none; }   /* a smidge below the border centre; otherwise centred on the pen's bottom border, mirroring the emoticon on the top one */
 .pen-inv .inv-overlay { pointer-events: auto; margin: 0; }
 .pen-inv .inv-overlay { width: 100%; }
 .pen-inv .inv { display: flex; flex-wrap: nowrap; justify-content: space-evenly; width: 100%; }
@@ -941,7 +941,7 @@ img, svg, canvas { -webkit-user-drag: none; user-drag: none; }
 .dash .pen-inv .inv .slot img { width: calc(20 * var(--u)); height: calc(20 * var(--u)); }
 .dash .pen-inv .slot-n { bottom: 0; right: 0; left: 0; }
 .dash .pen-inv .inv-overlay > .inv { margin-block: calc(-5 * var(--u)); }   /* the slots overlay the frame art: the border no longer pads them */
-.pen-inv { transform: translateY(calc(-50% + 8 * var(--u))); }   /* lower: more of it hangs below the pen's border */
+.pen-inv { transform: translateY(calc(-50% + 8 * var(--u))); }   /* z 8: above the fireflies (7), whose night light would otherwise tint the part of the inventory that hangs over the pen */   /* lower: more of it hangs below the pen's border */
 .dash .pen-card + .nudge { margin-top: calc(14 * var(--u)); }
 .pen-inv { left: 0; right: 0; transform: translateY(calc(-50% + 11 * var(--u))); }   /* a little lower, and as wide as the pen */
 .dash .pen-card + .nudge { margin-top: calc(17 * var(--u)); }
@@ -964,3 +964,40 @@ img, svg, canvas { -webkit-user-drag: none; user-drag: none; }
 .pen-inv { transform: translateY(calc(-50% + 8 * var(--u))); }   /* (the slots are back at their full frame size: a touch higher keeps clear of the planner) */
 .dash .pen-card + .nudge { margin-top: calc(17 * var(--u)); }
 .dash .stats3 + .pen-card { margin-top: calc((var(--emo-room, 18) - 17) * var(--u)); }
+/* PC (medium and wide layouts): bigger inventory slots, 48 units with the frame still at 1x (6-unit border); a little lower and more room under the pen so they clear the planner */
+:root[data-layout='medium'] .dash .pen-inv .inv .slot, :root[data-layout='medium'] .dash .pen-inv .inv .slot-hold,
+:root[data-layout='wide'] .dash .pen-inv .inv .slot, :root[data-layout='wide'] .dash .pen-inv .inv .slot-hold { width: calc(48 * var(--u)); height: calc(48 * var(--u)); }
+:root[data-layout='medium'] .dash .pen-inv .inv .slot-hold, :root[data-layout='wide'] .dash .pen-inv .inv .slot-hold { height: auto; }
+:root[data-layout='medium'] .dash .pen-inv .inv .slot img, :root[data-layout='wide'] .dash .pen-inv .inv .slot img { width: calc(28 * var(--u)); height: calc(28 * var(--u)); }
+:root[data-layout='medium'] .dash .pen-inv, :root[data-layout='wide'] .dash .pen-inv { transform: translateY(calc(-50% + 14 * var(--u))); }
+:root[data-layout='medium'] .dash .pen-card + .nudge, :root[data-layout='wide'] .dash .pen-card + .nudge { margin-top: calc(23 * var(--u)); }
+/* Phone turned to landscape, Home: only the pen and what it carries (meters, emoticon, inventory, sign), as large as the screen allows; the level, stats, planner and menu are for upright */
+@media (orientation: landscape) and (max-height: 540px) and (pointer: coarse) {
+  :root[data-layout] .screen.dash { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto; align-items: start; justify-items: center; height: auto; }
+  :root[data-layout] .screen.dash > .col-a { display: block; width: 100%; }   /* (it stays a box: its width is the container the pen is scaled by) */
+  :root[data-layout] .screen.dash > .col-b { display: none; }
+  :root[data-layout] .dash .level-card, :root[data-layout] .dash .stats3, :root[data-layout] .dash .nudge, :root[data-layout] .dash .menu-grid { display: none; }
+  :root[data-layout] .dash .pen-card { width: 100%; margin: calc(2 * var(--u)) 0 calc(30 * var(--u)); }   /* (the scenery is drawn for a card 1080 wide and 1200 high: only its size changes, never its shape) */   /* (room above for the meters on its border, below for the inventory that hangs under it) */
+  :root[data-layout] .dash .pen-inv .inv .slot, :root[data-layout] .dash .pen-inv .inv .slot-hold { width: calc(28 * var(--u)); height: calc(28 * var(--u)); border-width: calc(2 * var(--u)); border-image-width: calc(2 * var(--u)); }
+  :root[data-layout] .dash .pen-inv .inv .slot-hold { height: auto; }
+  :root[data-layout] .dash .pen-inv .inv .slot img { width: calc(18 * var(--u)); height: calc(18 * var(--u)); }
+  :root[data-layout] .dash .pen-inv .inv-overlay > .inv { margin-block: calc(-14 * var(--u)); }   /* a thin box: the slots overlay its border, so it is hardly taller than they are */
+  :root[data-layout] .dash .pen-inv { transform: translateY(calc(-50% + 8 * var(--u))); }
+  :root[data-layout] .app:has(.screen.dash) > .nav { display: none; }   /* no navigation bar: the pen is the whole screen (Bóbr's choices lead on) */
+  :root[data-layout] .app:has(.screen.dash) { grid-template-columns: minmax(0, 1fr); max-width: none; }
+  :root[data-layout] .app:has(.screen.dash) > .content { grid-column: 1; padding: 0 calc(8 * var(--u)) 0; }
+  :root[data-layout] .screen.dash { width: calc((100dvh - 44 * var(--u)) * 0.9); margin-inline: auto; }
+  :root[data-layout] .dash .pen-card { --cw: calc((100dvh - 44 * var(--u)) * 0.9); }   /* (the width the scenery is drawn for: the sun, the grass and the sign keep their size from the card's height, not its width) */
+  :root[data-layout] .dash .pen-card .bobr-top { transform: translate(-50%, calc(26 * var(--u))); }
+  :root[data-layout] .dash .pen-card .bobr-say { top: calc(62 * var(--u)); }   /* (below the emoticon box) */
+  :root[data-layout] .dash .pen-needs { transform: translateY(calc(20 * var(--u))); }   /* the meters and the emoticon box sit inside the pen, not over its top border: the pen can start higher and be bigger */
+  :root[data-layout] .dash .pen-needs { grid-template-columns: calc(var(--cw) * 0.42) minmax(0, 1fr) calc(var(--cw) * 0.42); }
+  :root[data-layout] .dash .pen-needs > .card:first-child { grid-column: 1; justify-self: start; }
+  :root[data-layout] .dash .pen-needs > .card:last-child { grid-column: 3; justify-self: end; }
+  :root[data-layout] .dash .pen-card .scene-body { width: calc(16 * 5 * var(--cw) / 1080); }
+  :root[data-layout] .dash .pen-card .scene-sunglow { width: calc(16 * 5 * 5 * var(--cw) / 1080); }
+  :root[data-layout] .dash .pen-card .scene-grass { --gs: calc(6 * var(--cw) / 1080); }
+  :root[data-layout] .dash .pen-card .scene-mid .pen-sign { bottom: calc(15 * 6 * var(--cw) / 1080 * 0.4); }
+  :root[data-layout] .dash .pen-card .scene-mid .spawn.ground { bottom: calc((1 - var(--g) - var(--idepth, 0) * 0.28) * 1.11111 * var(--cw) - 8 * var(--u)); }
+  :root[data-layout] .dash .pen-card { width: calc(100dvw - 16 * var(--u)); margin-left: calc(50% - 50dvw + 8 * var(--u)); height: calc(100dvh - 44 * var(--u)); }   /* (wider than its box, which only sets the scale) */   /* (the pen is as wide as its container, which sets how the whole scene is scaled: the screen's height, at the shape it is drawn in) */
+}
