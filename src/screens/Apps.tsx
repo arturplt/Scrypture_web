@@ -28,6 +28,10 @@ const GROUPS: { title: Key; apps: App[] }[] = [
     { path: '/apps/sanctuary', icon: 'home', name: 'sanctuary', hint: 'sanctuaryHint' },
     { href: 'https://steam.scrypture.app', icon: 'berry', name: 'steam', hint: 'steamHint' },
   ] },
+  { title: 'appsGroupApp', apps: [
+    { path: '/settings', icon: 'rearrange', name: 'settings', hint: 'settingsHint' },
+    { path: '/settings/pen', icon: 'home', name: 'penSettings', hint: 'penSettingsHint' },
+  ] },
 ];
 
 const open = (a: App) => (a.path ? navigate(a.path) : window.open(a.href, '_blank', 'noopener,noreferrer'));

@@ -1,5 +1,5 @@
 import { CURRENT_VERSION, defaultState, type AppState, type ChatMessage } from './state';
-import { calculateLevel, cleanCount, sanitizeCategories, groupsFrom, sanitizeExerciseSave, sanitizeLook, sanitizeMindMaps, sanitizeNotes, sanitizeHabitExtras, sanitizePlanner, sanitizeQuizSave, sanitizeRhythmSave, sanitizeRockSave, sanitizeSanctuarySave, sanitizeWorlds } from '../domain';
+import { calculateLevel, cleanCount, sanitizeCategories, groupsFrom, sanitizeExerciseSave, sanitizeLook, sanitizeMindMaps, sanitizePen, sanitizeNotes, sanitizeHabitExtras, sanitizePlanner, sanitizeQuizSave, sanitizeRhythmSave, sanitizeRockSave, sanitizeSanctuarySave, sanitizeWorlds } from '../domain';
 
 /** Older saves kept one `group` per task or habit; now it is a list `groups` (left out when empty). */
 const withGroups = (x: any) => {
@@ -87,6 +87,7 @@ export function normalize(raw: unknown, now = Date.now()): AppState {
       reduceMotion: isObj(s.settings) && s.settings.reduceMotion === true,
       highContrast: isObj(s.settings) && s.settings.highContrast === true,
       haptics: !(isObj(s.settings) && s.settings.haptics === false),
+      pen: sanitizePen(isObj(s.settings) ? s.settings.pen : undefined),
       volume: isObj(s.settings) && typeof s.settings.volume === 'number' && s.settings.volume >= 0 && s.settings.volume <= 1 ? Math.round(s.settings.volume * 10) / 10 : d.settings.volume },
     categories: sanitizeCategories(s.categories),
     inventory: isObj(s.inventory) ? Object.fromEntries(Object.entries(s.inventory).map(([k, v]) => [k, cleanCount(v)])) : {},

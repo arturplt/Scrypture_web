@@ -44,3 +44,5 @@ export * from './naturalwind';
 export * from './shop';
 export type { Act } from './wander';
 export * from './stage';
+export * from './environmentWind';
+export * from './penSettings';

@@ -6,7 +6,12 @@ export const penView = {
   /** where the Start Here sign stands, in pixels from the scenery's middle (the fireflies keep it company) */ signX: 0,
   /** One frame loop for the whole pen: BobrPen's. After it has moved Bóbr, the sign and the items it calls `apply`, so the scenery is placed from the very same position in the same frame (two loops of their own left the ground a frame behind the sign). `drivenAt` is the time of its last call; a scene with no BobrPen (the onboarding) runs its own loop instead. */
   apply: null as null | ((now: number) => void), drivenAt: -1e9,
+  /** the items lying in the pen right now (`x` along the ground in pen widths, `depth` which layer), for the fireflies that gather round them */ items: [] as readonly { x: number; depth: number }[],
+  /** where the ground line is, as a share of the card's height from its top (Bóbr's feet at the back of the meadow; -1: not known yet) */ ground: -1,
 };
 
 /** How fast the Start Here sign slides, as a share of Bóbr's own walking speed: it stands on the ground between the last two grass strips, so it moves with them (the strip it stands on, `scene-signline` in PenScene, has exactly this speed). Things nearer slide faster, things farther slower. */
 export const SIGN_FAR = 1.37;
+
+/** How far down the card (a share of its height) his feet go as he walks from the back of the meadow to the front. */
+export const DEPTH_DROP = 0.28;

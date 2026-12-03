@@ -133,6 +133,7 @@ function Screen({ route }: { route: string }) {
   if (route.startsWith('/games/paperplane/play/')) return <WorldMap id={route.slice('/games/paperplane/play/'.length)} />;
   if (route.startsWith('/apps/pixelite/frame/')) return <FrameEditor name={route.slice('/apps/pixelite/frame/'.length)} />;
   if (route === '/settings') return <Settings />;
+  if (route === '/settings/pen') return <Settings key="pen" openFold="pen" />;
   if (route === '/theme') return <ThemeManager />;
   return <Dashboard />;
 }

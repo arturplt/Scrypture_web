@@ -4,7 +4,7 @@ import { actions, useAppState } from '../data/hooks';
 import { back, navigate } from '../router';
 import { PixelFrame } from '../ui/PixelFrame';
 import { PixelButton } from '../ui/PixelButton';
-import { CRT_LEVELS, DEFAULT_APPEARANCE, TEXT_SCALES, UI_SCALES } from '../domain';
+import { CRT_LEVELS, DEFAULT_APPEARANCE, DEFAULT_PEN, PEN_CLOCKS, PEN_TIME_PRESETS, TEXT_SCALES, UI_SCALES, penClockText, type PenSettings } from '../domain';
 import { useUi } from '../ui/useUi';
 import { enterFullscreen, exitFullscreen, useFullscreen } from '../ui/fullscreen';
 import { useT } from '../i18n/useT';
@@ -76,7 +76,7 @@ function download(name: string, text: string) {
   document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
-export function Settings() {
+export function Settings({ openFold }: { /** the group that starts unfolded (for a link straight to it, e.g. /settings/pen) */ openFold?: string } = {}) {
   const t = useT();
   const language = useAppState(s => s.settings.language);
   const tasksDone = useAppState(s => s.stats.totalTasksCompleted);
@@ -87,6 +87,8 @@ export function Settings() {
   const reduceMotion = useAppState(s => !!s.settings.reduceMotion);
   const highContrast = useAppState(s => !!s.settings.highContrast);
   const haptics = useAppState(s => s.settings.haptics !== false);
+  const pen = useAppState(s => s.settings.pen) ?? DEFAULT_PEN;
+  const setPen = (patch: Partial<PenSettings>) => actions.setSettings({ pen: { ...pen, ...patch } });
   const wantFullscreen = useAppState(s => s.settings.fullscreen);
   const fs = useFullscreen();
   // enterFullscreen() must start inside the tap, so it is called before anything async
@@ -102,7 +104,7 @@ export function Settings() {
   const [pendingImport, setPendingImport] = useState<string | null>(null);
   const [confirmReset, setConfirmReset] = useState(false);
   const [confirmStats, setConfirmStats] = useState(false);
-  const [open, setOpen] = useState<string | null>(null);   // the group that is unfolded (one at a time)
+  const [open, setOpen] = useState<string | null>(openFold ?? null);   // the group that is unfolded (one at a time)
   const fold = (id: string, title: string, children: React.ReactNode, theme?: string) => <Fold id={id} title={title} open={open === id} onToggle={() => setOpen(o => (o === id ? null : id))} theme={theme}>{children}</Fold>;
   const file = useRef<HTMLInputElement>(null);
 
@@ -177,6 +179,29 @@ export function Settings() {
             {[true, false].map(v => <button key={String(v)} className={`seg ${haptics === v ? 'on' : ''}`} aria-pressed={haptics === v} onClick={() => { actions.setSettings({ haptics: v }); if (v) navigator.vibrate?.(BUZZ.hit); }}>{v ? t('hapticsOn') : t('crtOff')}</button>)}
           </div>
         </div>}
+      </>)}
+
+      {fold('pen', t('penSettings'), <>
+        {([['milkyway', 'penMilkyway'], ['sign', 'penSign'], ['wind', 'penWind'], ['particles', 'penParticles'], ['fireflies', 'penFireflies']] as const).map(([key, label]) => (
+          <div className="field" key={key}>{t(label)}
+            <div className="row wrap" role="group" aria-label={t(label)}>
+              {[true, false].map(v => <button key={String(v)} className={`seg ${pen[key] === v ? 'on' : ''}`} aria-pressed={pen[key] === v} onClick={() => setPen({ [key]: v })}>{v ? t('penOn') : t('crtOff')}</button>)}
+            </div>
+          </div>
+        ))}
+        <div className="field">{t('penClock')}
+          <div className="row wrap" role="group" aria-label={t('penClock')}>
+            {PEN_CLOCKS.map(v => <button key={v} className={`seg ${pen.clock === v ? 'on' : ''}`} aria-pressed={pen.clock === v} onClick={() => setPen({ clock: v })}>{t(v === 'real' ? 'penClockReal' : v === 'fixed' ? 'penClockFixed' : 'penClockFast')}</button>)}
+          </div>
+        </div>
+        {pen.clock === 'fixed' && <div className="field">{t('penTime')}: {penClockText(pen.minutes)}
+          <input type="range" min={0} max={1435} step={5} value={pen.minutes} aria-label={t('penTime')} aria-valuetext={penClockText(pen.minutes)} onChange={e => setPen({ minutes: Number(e.target.value) })} />
+          <div className="row wrap" role="group" aria-label={t('penTime')}>
+            {PEN_TIME_PRESETS.map(([key, m]) => <button key={key} className={`seg ${pen.minutes === m ? 'on' : ''}`} aria-pressed={pen.minutes === m} onClick={() => setPen({ minutes: m })}>{t(key)}</button>)}
+          </div>
+        </div>}
+        <p className="muted small" style={{ lineHeight: 1.6 }}>{t('penClockNote')}</p>
+        <div className="row wrap"><PixelButton scale={1} variant="red" onClick={() => actions.setSettings({ pen: DEFAULT_PEN })}>{t('penReset')}</PixelButton></div>
       </>)}
 
       {fold('access', t('accessibility'), <>

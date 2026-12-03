@@ -48,6 +48,8 @@ const run = async expression => { const m = await send('Runtime.evaluate', { exp
 // Bóbr sleeps (and stands still) at night, and the sky changes with the clock: the page runs in a time zone where it is about midday
 const north = (12 - new Date().getUTCHours() + 24) % 24;
 await send('Emulation.setTimezoneOverride', { timezoneId: north === 0 ? 'Etc/GMT' : north <= 14 ? `Etc/GMT-${north}` : `Etc/GMT+${24 - north}` });
+await send('Page.enable');
+await send('Page.addScriptToEvaluateOnNewDocument', { source: 'window.__penPerf = { applyMs: [], frames: 0, stageDraws: 0, layerDraws: 0, contexts: 0 };' });
 await send('Emulation.setDeviceMetricsOverride', { width: W, height: H, deviceScaleFactor: 1, mobile: W < 600 });
 await send('Page.navigate', { url: URL_ }); await sleep(2500);
 await run(`localStorage.setItem('scrypture:state', JSON.stringify({version:1,user:{name:'Pilot',onboarded:true,tutorialSeen:true}})); 1`);
@@ -57,7 +59,7 @@ const rows = await run(`(async () => {
   const sign = document.querySelector('.pen-sign'), strip = document.querySelector('.scene-signline .scene-track'), bobr = document.querySelector('.pen .bobr-img'), pen = document.querySelector('.pen');
   if (!sign || !strip || !bobr) return null;
   const out = [], t0 = performance.now();
-  await new Promise(res => { const f = t => { const a = sign.getBoundingClientRect(), b = strip.getBoundingClientRect(), c = bobr.getBoundingClientRect(); out.push([t, a.left, b.left, c.left, c.top, pen.dataset.act]); if (t - t0 < ${SECS * 1000}) requestAnimationFrame(f); else res(); }; requestAnimationFrame(f); });
+  await new Promise(res => { const f = t => { const a = sign.getBoundingClientRect(), c = bobr.getBoundingClientRect(), bl = window.__penPerf && window.__penPerf.signStripX !== undefined ? window.__penPerf.signStripX : strip.getBoundingClientRect().left; out.push([t, a.left, bl, c.left, c.top, pen.dataset.act]); if (t - t0 < ${SECS * 1000}) requestAnimationFrame(f); else res(); }; requestAnimationFrame(f); });
   return out;
 })()`);
 if (process.env.PROBE_DEBUG) console.log(await run(`JSON.stringify({rm: matchMedia('(prefers-reduced-motion: reduce)').matches, hour: new Date().getHours(),  emo: document.querySelector('.emoticon')?.getAttribute('aria-label'), act: document.querySelector('.pen')?.dataset.act, hash: location.hash})`));

@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { newWalker, stepWalker } from '../domain/wander';
 import { frameClock, quantize, snap } from '../domain/snap';
-import { penView, SIGN_FAR } from './penView';
+import { DEPTH_DROP, penView, SIGN_FAR } from './penView';
 import { ITEM_SPRITE, MAX_SPAWNED, SPAWN_MAX_MS, SPAWN_MIN_MS, SPAWN_TTL_MS, HOME_ITEMS, type BobrStage, type Emotion, type ItemId } from '../domain';
 import { actions, useAppState } from '../data/hooks';
 import { useT } from '../i18n/useT';
@@ -18,7 +18,7 @@ const SIGN_AT = 0.25;
 const DEPTH_STEPS = 16;
 /** At the back of the meadow he is this big (a share of his full pen size) and at the front he is DEPTH_FAR + DEPTH_GROW as big. */
 const DEPTH_FAR = 0.55, DEPTH_GROW = 0.95;
-const DEPTH_DROP = 0.28, SIGN_DEPTH = 0.64;   // (the sign's base is at 0.87 of the card's height: see app.css; his feet are at --g, 0.69, and go DEPTH_DROP further down)
+const SIGN_DEPTH = 0.64;   // (the sign's base is at 0.87 of the card's height: see app.css; his feet are at --g, 0.69, and go DEPTH_DROP further down)
 
 /** One of Bóbr's choices: a sprite (`wide`: shown at 2x), its label, and what it does. */
 export interface PenChoice { icon: string; label: string; onClick: () => void; wide?: boolean; text?: string; /** press and hold */ onHold?: () => void }
@@ -89,7 +89,7 @@ function usePen(root: React.RefObject<HTMLDivElement>, held: boolean, mood: Emot
           const got = stepWalker(w, dt, list.map(i => ({ x: i.x, depth: i.depth })), Math.random, moodRef.current, foodRef.current);
           if (got >= 0) collect(list[got]);
         }
-        penView.pos = w.pos; penView.width = W;
+        penView.pos = w.pos; penView.width = W; penView.items = list; penView.ground = gLine ?? -1;
         if (!penView.hold) {   // forward in the meadow: lower and bigger (he is drawn from his feet); in front of the Start Here sign once he is past where it stands
           const H = dims.H, z = quantize(DEPTH_FAR + w.depth * DEPTH_GROW, DEPTH_STEPS), r = ratio();
           if (gLine === undefined && card) gLine = parseFloat(getComputedStyle(card).getPropertyValue('--g')) || -1;   // (only the home pen has the ground line)

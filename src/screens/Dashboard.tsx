@@ -8,7 +8,7 @@ import { useAppState, useEvents, actions } from '../data/hooks';
 import { useNow } from '../hooks';
 import { explainXp } from '../data/xpWhy';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { tradeFor, willTrade, type GameMode } from '../domain';
+import { DEFAULT_PEN, tradeFor, willTrade, type GameMode } from '../domain';
 import { useNavBadges } from '../ui/navBadges';
 import { NAV_DEFS } from '../ui/navItems';
 import { useT } from '../i18n/useT';
@@ -42,6 +42,7 @@ export function Dashboard() {
   const happiness = happinessNow(bobr, now);
   const emotion = emotionNow(bobr, now);
   const userName = useAppState(s => s.user.name);
+  const penSet = useAppState(s => s.settings.pen) ?? DEFAULT_PEN;   // (Settings > Bóbr's pen)
 
   const [pop, setPop] = useState<{ text: string; at: number } | null>(null);   // a pop-up over the pen that fades on its own (he refuses to trade, not enough stone)
   useEffect(() => { if (!pop) return; const id = setTimeout(() => setPop(null), 1800); return () => clearTimeout(id); }, [pop]);
@@ -162,7 +163,7 @@ export function Dashboard() {
                 ? { icon: 'joystick', label: t('games'), onClick: () => setStep('mode'), onHold: () => { setStep(null); navigate('/games'); } }
                 : { icon: 'timetrial', label: t('timeTrialMode'), text: t('timeTrialMode'), onClick: () => { playGame('TIMETRIAL'); } },
               top: (step ?? lastStep.current) === 'main' ? { icon: 'quiz', label: t('quiz'), onClick: () => { setStep(null); navigate('/apps/quiz'); } } : undefined,
-              rhythm: (step ?? lastStep.current) === 'main' ? { icon: 'rhythm', label: t('rhythm'), onClick: () => { setStep(null); navigate('/apps/rhythm'); } } : undefined }} onSign={() => navigate('/start')} signLabel={t('startHere')} onFly={flyNow} onFlyHold={flyLake} flyLabel={t('world')} />
+              rhythm: (step ?? lastStep.current) === 'main' ? { icon: 'rhythm', label: t('rhythm'), onClick: () => { setStep(null); navigate('/apps/rhythm'); } } : undefined }} onSign={penSet.sign ? () => navigate('/start') : undefined} signLabel={t('startHere')} onFly={flyNow} onFlyHold={flyLake} flyLabel={t('world')} />
             {trading ? <TradeSlot emotion={emotion} deal={deal} side="right" /> : <div className="pen-slots" />}
           </div>
           {trading && willTrade(emotion) && <TradeBar deal={deal} />}

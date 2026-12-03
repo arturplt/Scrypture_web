@@ -1,7 +1,12 @@
 import { Fragment, useEffect, useRef } from 'react';
-import { penView, SIGN_FAR } from './penView';
+import { DEPTH_DROP, penView, SIGN_FAR } from './penView';
 import { snap } from '../domain/snap';
-import { createPenGl, type DrawLayer, type PenGl, type Sway } from './penGl';
+import { wavePhase, windAt } from '../domain/environmentWind';
+import { onReducedMotion, prefersReducedMotion } from './reducedMotion';
+import { useAppState } from '../data/hooks';
+import { DEFAULT_PEN, penSkyTime } from '../domain/penSettings';
+import milkywayUrl from '../assets/milkyway.png';
+import { createPenGl, type DrawLayer, type PenGl, type PenPerf, type Sway } from './penGl';
 import mountainsUrl from '../assets/mountainrange.png';
 import treesUrl from '../assets/treeline.png';
 import { moonAt, moonPhase, nightness, sunAt, type Body } from '../domain/skybodies';
@@ -19,12 +24,12 @@ import grass4 from '../assets/meadow_04_foreground_seamless.png';
  * ground's speed a strip keeps (the ground and the items on it are 1).
  */
 // `wind`: how fast a strip drifts on its own, in pixels a second, whether he walks or not (the clouds)
-type Layer = { src: string; cls: string; far: number; wind: number; plain?: boolean; n?: number; d?: number; flip?: boolean; off?: number; k?: string; /** how the wind moves it (WebGL only, see penGl.ts) */ sway?: Sway };
+type Layer = { /** how see-through it is by day (1 at night: the stars must not show through it); the page's own pictures do the same in CSS */ haze?: number; src: string; cls: string; far: number; wind: number; plain?: boolean; n?: number; d?: number; flip?: boolean; off?: number; k?: string; /** how the wind moves it (WebGL only, see penGl.ts) */ sway?: Sway };
 const SKY_LAYERS: Layer[] = [
-  { src: '/assets/Clouds/pixelite-543x181-Cirrus3.png', cls: 'scene-cirrus', far: 0.01, wind: 3, sway: { kind: 2, amp: 1.4, speed: 0.27, freq: 0.05, cycles: 3, phase: 0.4 } },
-  { src: '/assets/Clouds/pixelite-543x181-Stratocumulus2.png', cls: 'scene-strato', far: 0.025, wind: 6, sway: { kind: 2, amp: 1.8, speed: 0.33, freq: 0.045, cycles: 3, phase: 1.9 } },
-  { src: '/assets/Clouds/pixelite-543x181-Cumulus1.png', cls: 'scene-clouds', far: 0.04, wind: 10, sway: { kind: 2, amp: 2.2, speed: 0.4, freq: 0.04, cycles: 4, phase: 3.1 } },
-  { src: mountainsUrl, cls: 'scene-mountains', far: 0.2, wind: 0 },
+  { src: '/assets/Clouds/pixelite-543x181-Cirrus3.png', cls: 'scene-cirrus', far: 0.01, wind: 3, sway: { kind: 2, amp: 1.7, speed: 0.22, delay: 0, cycles: 18, phase: 0.4 } },
+  { src: '/assets/Clouds/pixelite-543x181-Stratocumulus2.png', cls: 'scene-strato', far: 0.025, wind: 6, sway: { kind: 2, amp: 2.1, speed: 0.26, delay: 0.3, cycles: 16, phase: 1.9 } },
+  { src: '/assets/Clouds/pixelite-543x181-Cumulus1.png', cls: 'scene-clouds', far: 0.04, wind: 10, sway: { kind: 2, amp: 2.5, speed: 0.3, delay: 0.6, cycles: 14, phase: 3.1 } },
+  { src: mountainsUrl, cls: 'scene-mountains', far: 0.2, wind: 0, haze: 0.9 },
 ];
 
   // the ground is a stack of grass strips in front of the tree line, far to near: `d` is how far down the ground a strip stands (0: the horizon, 1: the bottom edge), `far` how fast it slides (nearer = faster), `n` its height in source pixels, `off` how far along (in pictures) it starts, `flip` mirrored. The distant strip is used several times among the others. They tile on their own: no mirroring needed. The one at Bóbr's own speed (`sign`) carries the items and the Start Here sign.
@@ -45,10 +50,16 @@ const GRASS: Layer[] = [
     [grass4, 26, 0.833, 1.267, 0, 0.7],
     [grass3, 21, 0.917, SIGN_FAR, 1, 0.07],   // (the second copy from the nearest: it stays behind the Start Here sign, in the 'over' scene; only the last strip is drawn over the sign)
     [grass2, 15, 1.000, 1.4, 0, 0.44],
-  ].map(([src, n, d, far, flip, off], i) => ({ src: src as string, cls: `scene-grass${far === SIGN_FAR ? ' scene-signline' : ''}`, far: far as number, wind: 0, plain: true, n: n as number, d: d as number, flip: !!flip, off: off as number, k: `g${i}`, sway: { kind: 1 as const, amp: ({ 9: 0.9, 15: 1.3, 21: 1.7, 26: 2.2 } as Record<number, number>)[n as number] ?? 1.2, speed: 1.5 + (i % 3) * 0.12, cycles: 6, phase: i * 1.3 } }));
+  ].map(([src, n, d, far, flip, off], i) => ({ src: src as string, cls: `scene-grass${far === SIGN_FAR ? ' scene-signline' : ''}`, far: far as number, wind: 0, plain: true, n: n as number, d: d as number, flip: !!flip, off: off as number, k: `g${i}`, sway: { kind: 1 as const, amp: ({ 9: 1.8, 15: 2.4, 21: 3, 26: 3.6 } as Record<number, number>)[n as number] ?? 2, speed: 1.5 + (i % 3) * 0.12, delay: i * 0.05, cycles: 6, phase: i * 1.3 } }));
 
 /** The tree line stands two strips in: in front of the two farthest grass strips (just the meadow the trees stand in), behind the rest, which cover the feet of the trees. */
 const TREES: Layer = { src: treesUrl, cls: 'scene-trees', far: 0.5, wind: 0 };
+/** How often the wind is looked at: the grass 15 times a second, the clouds 12 (in steps: a pixel-art meadow moves in steps, and between steps nothing needs drawing). */
+const GRASS_HZ = 15, CLOUD_HZ = 12;
+/** The weather is already under way when the page opens (the first minute of the wind is its calmest, and a meadow that starts dead still looks broken). */
+const WIND_T0 = 60;
+/** What the scene keeps for each layer, found once: the page's layer, its picture, where it is (stage 0 behind Bóbr, 1 in front of him, 2 the nearest strip), how far it has been scrolled and drawn, and what is passed on to the shader. */
+interface Rt { i: number; L: Layer; el: HTMLElement; track: HTMLElement; img: HTMLImageElement; period: number; base: number; stage: 0 | 1 | 2; x: number; placed: number; tick: number; drawnScroll: number; drawnTick: number; draw: DrawLayer }
 const BEHIND_TREES = 2;   // (the two farthest strips)
 const LAYERS: Layer[] = [...SKY_LAYERS, ...GRASS.slice(0, BEHIND_TREES), TREES, ...GRASS.slice(BEHIND_TREES)];
 
@@ -86,48 +97,67 @@ function drawSun(c: HTMLCanvasElement) {
 /** Fireflies: at night they drift over the lower half of the pen, each lighting up what is near it (a soft additive glow that pulses). Laid out once; each moves by its own CSS animation. */
 /** the fireflies live in the pen's endless world, like the sticks and the sign: `wx` is where one hangs (in pen widths, wrapping every FLY_SPAN), and it slides past as Bóbr walks, nearer ones faster */
 const FLY_SPAN = 1.6;
-const FLIES: { z: number; wx: number; top: number; dx: number; dy: number; dur: number; delay: number; pulse: number; pdelay: number; /** a sign firefly: where it hangs, in pen widths from the sign */ sign?: number }[] = Array.from({ length: 14 }, (_, i) => { const z = rnd(i, 29); return { z, wx: rnd(i, 21) * FLY_SPAN, top: 38 + z * 34 + rnd(i, 30) * 4, dx: (rnd(i, 23) - 0.5) * 24 * (0.5 + z), dy: (rnd(i, 24) - 0.5) * 12 * (0.5 + z), dur: 9 + rnd(i, 25) * 9 + (1 - z) * 6, delay: -rnd(i, 26) * 18, pulse: 1.6 + rnd(i, 27) * 2.2, pdelay: -rnd(i, 28) * 4 }; }).concat(Array.from({ length: 5 }, (_, i) => { const z = 0.65 + rnd(i, 31) * 0.3; return { z, wx: 0, sign: (rnd(i, 32) - 0.5) * 0.24, top: 70 + rnd(i, 33) * 22, dx: (rnd(i, 34) - 0.5) * 14, dy: (rnd(i, 35) - 0.5) * 8, dur: 8 + rnd(i, 36) * 6, delay: -rnd(i, 37) * 14, pulse: 1.6 + rnd(i, 38) * 2.2, pdelay: -rnd(i, 39) * 4 }; })).sort((a, b) => a.z - b.z);   // (five of them hang about the Start Here sign and move with it) z: how near (0 far and small and dim, low in the picture; 1 near, big, bright and quick)
+const FLIES: { z: number; wx: number; top: number; dx: number; dy: number; dur: number; delay: number; pulse: number; pdelay: number }[] = Array.from({ length: 14 }, (_, i) => { const z = rnd(i, 29); return { z, wx: rnd(i, 21) * FLY_SPAN, top: 38 + z * 34 + rnd(i, 30) * 4, dx: (rnd(i, 23) - 0.5) * 24 * (0.5 + z), dy: (rnd(i, 24) - 0.5) * 12 * (0.5 + z), dur: 9 + rnd(i, 25) * 9 + (1 - z) * 6, delay: -rnd(i, 26) * 18, pulse: 1.6 + rnd(i, 27) * 2.2, pdelay: -rnd(i, 28) * 4 }; }).sort((a, b) => a.z - b.z);   // z: how near (0 far and small and dim, low in the picture; 1 near, big, bright and quick)
 
-/** The sun's glow: a small fragment shader (a hot core, a corona and slowly turning rays, orange when the sun is low). Returns a stop function; with no WebGL the CSS glow around the sun is all there is. */
-function startSunGlow(canvas: HTMLCanvasElement, state: { on: boolean; up: number }): () => void {
+/** Fireflies that gather round the things lying in the pen (the items he can pick up): a few round each, by night, gone with the item. Laid out once; `rig`: which of the pool, `dx`: where they hang beside the item (pen widths), `up`: how far above its foot (percent of the pen's height). */
+const ITEM_FLY_COUNT = 9, FLIES_PER_ITEM = 3;
+const ITEM_FLIES = Array.from({ length: ITEM_FLY_COUNT }, (_, i) => ({ dx: (rnd(i, 41) - 0.5) * 0.16, up: 3 + rnd(i, 42) * 9, z: 0.55 + rnd(i, 43) * 0.4, ddx: (rnd(i, 44) - 0.5) * 10, ddy: (rnd(i, 45) - 0.5) * 7, dur: 7 + rnd(i, 46) * 6, delay: -rnd(i, 47) * 14, pulse: 1.6 + rnd(i, 48) * 2.2, pdelay: -rnd(i, 49) * 4 }));
+
+/** The sun's glow: a small fragment shader (a hot core, a corona and slowly turning rays, orange when the sun is low). Returns a stop function; with no WebGL the CSS glow around the sun is all there is. It draws only while the sun is up and the pen is on screen; with reduced motion it is one still picture, drawn again only when the sun has moved. */
+function startSunGlow(canvas: HTMLCanvasElement, state: { on: boolean; up: number; visible: boolean; still: boolean }): () => void {
   const gl = canvas.getContext('webgl', { premultipliedAlpha: true, alpha: true, antialias: false });
   if (!gl) return () => {};
-  const sh = (type: number, src: string) => { const o = gl.createShader(type)!; gl.shaderSource(o, src); gl.compileShader(o); return o; };
-  const prog = gl.createProgram()!;
-  gl.attachShader(prog, sh(gl.VERTEX_SHADER, 'attribute vec2 p; varying vec2 v; void main(){ v = p; gl_Position = vec4(p, 0., 1.); }'));
-  gl.attachShader(prog, sh(gl.FRAGMENT_SHADER, `precision mediump float; varying vec2 v; uniform float uT; uniform float uWarm;
+  const made: { vs: WebGLShader | null; fs: WebGLShader | null; prog: WebGLProgram | null; buf: WebGLBuffer | null } = { vs: null, fs: null, prog: null, buf: null };
+  const cleanup = () => { if (made.buf) gl.deleteBuffer(made.buf); if (made.prog) gl.deleteProgram(made.prog); if (made.vs) gl.deleteShader(made.vs); if (made.fs) gl.deleteShader(made.fs); gl.getExtension('WEBGL_lose_context')?.loseContext(); };
+  const sh = (type: number, src: string) => { const o = gl.createShader(type); if (!o) return null; gl.shaderSource(o, src); gl.compileShader(o); if (gl.getShaderParameter(o, gl.COMPILE_STATUS)) return o; console.warn(`[pen] sun glow shader did not compile: ${gl.getShaderInfoLog(o)}`); gl.deleteShader(o); return null; };
+  made.vs = sh(gl.VERTEX_SHADER, 'attribute vec2 p; varying vec2 v; void main(){ v = p; gl_Position = vec4(p, 0., 1.); }');
+  made.fs = sh(gl.FRAGMENT_SHADER, `precision mediump float; varying vec2 v; uniform float uT; uniform float uWarm;
     void main(){
       float r = length(v), a = atan(v.y, v.x);
       float core = exp(-r * 2.8) * 0.8 + exp(-r * 9.) * 0.6;
       float rays = pow(clamp(sin(a * 9. + uT * 0.25) * 0.5 + 0.5 + sin(a * 15. - uT * 0.17) * 0.3, 0., 1.), 2.) * exp(-r * 3.2) * 0.4;
       float flick = 0.92 + 0.08 * sin(uT * 1.9) + 0.04 * sin(uT * 3.7 + a * 3.);
-      float i = (core * 0.9 + rays) * flick * smoothstep(1., 0.55, r);
+      float i = (core * 0.9 + rays) * flick * (1.0 - smoothstep(0.55, 1.0, r));
       vec3 col = mix(vec3(1., 0.88, 0.45), vec3(1., 0.42, 0.12), uWarm);
       gl_FragColor = vec4(col * i, i);
-    }`));
-  gl.linkProgram(prog); gl.useProgram(prog);
-  const buf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+    }`);
+  made.prog = gl.createProgram();
+  if (!made.vs || !made.fs || !made.prog) { cleanup(); return () => {}; }
+  gl.attachShader(made.prog, made.vs); gl.attachShader(made.prog, made.fs); gl.linkProgram(made.prog);
+  if (!gl.getProgramParameter(made.prog, gl.LINK_STATUS)) { console.warn(`[pen] sun glow program did not link: ${gl.getProgramInfoLog(made.prog)}`); cleanup(); return () => {}; }
+  gl.deleteShader(made.vs); gl.deleteShader(made.fs); made.vs = made.fs = null;
+  gl.useProgram(made.prog);
+  made.buf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, made.buf);
   gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
-  const loc = gl.getAttribLocation(prog, 'p'); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
-  const uT = gl.getUniformLocation(prog, 'uT'), uWarm = gl.getUniformLocation(prog, 'uWarm');
+  const loc = gl.getAttribLocation(made.prog, 'p'); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+  const uT = gl.getUniformLocation(made.prog, 'uT'), uWarm = gl.getUniformLocation(made.prog, 'uWarm');
   gl.viewport(0, 0, canvas.width, canvas.height);
-  let raf = 0, last = 0;
+  let raf = 0, last = 0, still = '';
   const t0 = performance.now();
   const frame = (now: number) => {
     raf = requestAnimationFrame(frame);
-    if (!state.on || now - last < 33) return;   // (only while the sun is up, about 30 frames a second)
-    last = now;
+    if (!state.on || !state.visible || now - last < 33) return;   // (only while the sun is up and the pen is seen, about 30 frames a second)
     const k = Math.max(0, Math.min(1, (state.up - 0.05) / 0.45));
+    if (state.still) { const key = state.up.toFixed(3); if (key === still) return; still = key; } else still = '';   // (reduced motion: one still picture)
+    last = now;
     gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
-    gl.uniform1f(uT, (now - t0) / 1000); gl.uniform1f(uWarm, 1 - k * k * (3 - 2 * k));
+    gl.uniform1f(uT, state.still ? 0 : (now - t0) / 1000); gl.uniform1f(uWarm, 1 - k * k * (3 - 2 * k));
     gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
   };
   raf = requestAnimationFrame(frame);
-  return () => cancelAnimationFrame(raf);
+  return () => { cancelAnimationFrame(raf); cleanup(); };
 }
 
 export function PenScene() {
-  const glow = useRef<HTMLCanvasElement>(null), sunState = useRef({ on: false, up: 1 }), sun = useRef<HTMLCanvasElement>(null), moon = useRef<HTMLCanvasElement>(null);
+  // what the player chose for the pen (Settings > Bóbr's pen), and whether motion is reduced (the phone's setting, or the app's own)
+  const pen = useAppState(st => st.settings.pen) ?? DEFAULT_PEN, appReduce = useAppState(st => !!st.settings.reduceMotion);
+  const penRef = useRef(pen); penRef.current = pen;
+  const reduceApp = useRef(appReduce); reduceApp.current = appReduce;
+  const reduceOs = useRef(prefersReducedMotion());
+  const isStill = () => reduceOs.current || reduceApp.current;
+  const bump = useRef<() => void>(() => {});   // (the scene redraws everything: a setting changed)
+  const nightRef = useRef(0);   // (how dark it is, 0..1: set with the sky)
+  const glow = useRef<HTMLCanvasElement>(null), sunState = useRef({ on: false, up: 1, visible: true, still: isStill() }), sun = useRef<HTMLCanvasElement>(null), moon = useRef<HTMLCanvasElement>(null);
   useEffect(() => {   // the real sun and moon: placed by the local clock, re-placed every 15 s (they move too slowly to see)
     if (sun.current) drawSun(sun.current);
     let lastPhase = -1;
@@ -142,104 +172,188 @@ export function PenScene() {
       place(sun.current, sb); place(glow.current, sb); place(moon.current, moonAt(now));
       sunState.current.on = sb.up > -0.02; sunState.current.up = sb.up;
       if (moon.current && Math.abs(ph - lastPhase) > 0.002) { lastPhase = ph; drawMoon(moon.current, ph); }
-      const host = sun.current?.closest('.scene')?.parentElement, n = nightness(sb);   // night darkens the scenery (all its layers, the nearest grass too) and Bóbr, not the icons and speech bubbles over the pen
+      const host = sun.current?.closest('.scene')?.parentElement, n = nightness(sb);
+      nightRef.current = n;   // night darkens the scenery (all its layers, the nearest grass too) and Bóbr, not the icons and speech bubbles over the pen
       if (host) { host.style.setProperty('--night', n.toFixed(3)); if (n > 0.005) host.dataset.night = ''; else delete host.dataset.night; }
     };
-    // testing: `?sky=10` plays whole days, one every 10 seconds (the moon goes through its phases too), starting from now
-    const fast = Number(new URLSearchParams(location.search).get('sky')) || 0, t0 = Date.now();
-    const clock = () => (fast > 0 ? new Date(t0 + ((Date.now() - t0) / (fast * 1000)) * 86400000) : new Date());
+    // the sky's clock is a setting: the real time, a set time of day, or a fast day. Testing: `?sky=10` plays whole days, one every 10 seconds (the moon goes through its phases too), starting from now
+    const test = Number(new URLSearchParams(location.search).get('sky')) || 0, t0 = Date.now();
+    const clock = () => (test > 0 ? new Date(t0 + ((Date.now() - t0) / (test * 1000)) * 86400000) : penSkyTime(penRef.current, Date.now(), t0));
     update();
     const stopGlow = glow.current ? startSunGlow(glow.current, sunState.current) : () => {};
-    const id = setInterval(update, fast > 0 ? 100 : 15000);
+    const id = setInterval(update, test > 0 || pen.clock === 'fast' ? 100 : pen.clock === 'fixed' ? 60000 : 15000);
     return () => { clearInterval(id); stopGlow(); };
-  }, []);
+  }, [pen.clock, pen.minutes]);   // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => {   // reduced motion: the phone's setting (watched while the page is open) or the app's own
+    sunState.current.still = isStill(); bump.current();
+    return onReducedMotion(r => { reduceOs.current = r; sunState.current.still = isStill(); bump.current(); });
+  }, [appReduce]);   // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { bump.current(); }, [pen.wind]);
   const root = useRef<HTMLDivElement>(null), over = useRef<HTMLDivElement>(null), top = useRef<HTMLDivElement>(null);
   useEffect(() => {
     // `apply` places every strip, the fireflies and the layer order from penView, once a frame. BobrPen calls it right after it has moved Bóbr (see penView.apply), so the ground and the sign are always from the same position; with no BobrPen (the onboarding) this scene runs its own loop.
-    // Sizes are measured once, and again only when something resizes (reading them every frame forces a layout each time).
-    let raf = 0, sceneH = 0, bases: number[] = [], dirty = true;
-    const periods = new Map<HTMLElement, number>(), placed = new Map<HTMLElement, number>();   // a strip's length, and where it was last put
-    const layers = () => [...Array.from(root.current?.querySelectorAll<HTMLElement>('.scene-layer') ?? []), ...Array.from(over.current?.querySelectorAll<HTMLElement>('.scene-layer') ?? []), ...Array.from(top.current?.querySelectorAll<HTMLElement>('.scene-layer') ?? [])];   // (a grass strip lives in one scene or the other, see below)
-    const flyRigs = Array.from(root.current?.parentElement?.querySelectorAll<HTMLElement>(':scope > .ff-rig') ?? []);
+    // Everything is found and measured once (and again only when something changes size): no queries, no layout reads and no new objects in an ordinary frame.
+    // The pictures are drawn by a shader per container (penGl.ts) when WebGL works, so the grass and clouds can sway; the layers in the page then only give the geometry, and nothing in the page moves.
+    const rootEl = root.current, hosts: (HTMLElement | null)[] = [root.current, over.current, top.current];
+    if (!rootEl || !hosts[1] || !hosts[2]) return;
+    const fx = rootEl.querySelector(':scope > .scene-fx');
+    const flyRigs = Array.from(rootEl.parentElement?.querySelectorAll<HTMLElement>(':scope > .ff-rig:not([data-item])') ?? []);
+    const itemRigs = Array.from(rootEl.parentElement?.querySelectorAll<HTMLElement>(':scope > .ff-rig[data-item]') ?? []);
     let flyPos = NaN, flySignX = NaN;
     const t0 = performance.now();
-    const still = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
-    // the pictures: drawn by a shader per container (penGl.ts) when WebGL works, so the grass and clouds can sway; the layers in the page then only give the geometry
-    const geom = new Map<HTMLElement, { top: number; height: number; opacity: number; img: HTMLImageElement | null }>(), scroll = new Map<HTMLElement, number>();
-    const stage: { host: HTMLElement | null; gl: PenGl | null }[] = [root.current, over.current, top.current].map(host => ({ host, gl: null }));
-    const stopGl = () => { stage.forEach(st => { st.gl?.destroy(); st.gl = null; st.host?.removeAttribute('data-gl'); }); };
-    if (typeof WebGLRenderingContext !== 'undefined') {
-      stage.forEach(st => { if (st.host) st.gl = createPenGl(st.host, st.host.querySelector(':scope > .scene-fx'), () => stopGl()); });
-      if (stage.some(st => !st.gl)) stopGl(); else stage.forEach(st => st.host?.setAttribute('data-gl', ''));
-    }
     const ratio = () => (typeof devicePixelRatio === 'number' && devicePixelRatio > 0 ? devicePixelRatio : 1);
-    const ro = typeof ResizeObserver === 'function' ? new ResizeObserver(() => { dirty = true; }) : null;
-    if (root.current) ro?.observe(root.current);
-    layers().forEach(l => ro?.observe(l));
-    const onLoad = () => { dirty = true; };   // (a picture that has just loaded changes its strip's length)
-    root.current?.addEventListener('load', onLoad, true);
+
+    // ---- the layers, once
+    const rt: Rt[] = [];
+    hosts.forEach((h, k) => h?.querySelectorAll<HTMLElement>(':scope > .scene-layer').forEach(el => {   // (all three scenes: a strip may already have been moved, if this runs again)
+      const i = +el.dataset.i!, L = LAYERS[i], track = el.firstElementChild as HTMLElement | null, img = el.querySelector('img');
+      if (!L || !track || !img) return;
+      rt[i] = { i, L, el, track, img, period: 0, base: 0, stage: k as 0 | 1 | 2, x: 0, placed: NaN, tick: -1, drawnScroll: NaN, drawnTick: NaN, draw: { img, top: 0, height: 0, scroll: 0, mirror: !L.plain, flip: !!L.flip, opacity: 1, sway: L.sway, push: 0, turb: 0, wave: 0, wave2: 0 } };
+    }));
+    const all = rt.filter(Boolean);   // (ascending)
+    const lastI = LAYERS.length - 1;
+    const stageLists: DrawLayer[][] = [[], [], []];
+    const stageDirty = [true, true, true];
+    let dirty = true, measured = false, membership = true, glOn = false, windWas = true, seen = true, inView = true;
+
+    // ---- WebGL: one canvas per container, or the page's own pictures
+    const gls: (PenGl | null)[] = [null, null, null];
+    const moveNode = (q: Rt) => {   // (the page's pictures only: a strip in front of Bóbr lives in the second scene, the nearest one in the third)
+      const into = hosts[q.stage]!;
+      if (q.el.parentElement === into) return;
+      const next = Array.from(into.querySelectorAll<HTMLElement>(':scope > .scene-layer')).find(o => +o.dataset.i! > q.i);
+      into.insertBefore(q.el, next ?? (into === rootEl ? fx : null));
+    };
+    const stopGl = (restore = true) => {   // (also when a context is lost: the page's pictures take over, in the right place and the right stage)
+      const was = glOn && restore;
+      glOn = false;
+      gls.forEach((g, k) => { g?.destroy(); gls[k] = null; });
+      hosts.forEach(h => h?.removeAttribute('data-gl'));
+      if (!was) return;
+      all.forEach(q => { moveNode(q); q.placed = q.x; q.track.style.transform = `translate3d(${q.x}px, 0, 0)`; });
+    };
+    if (typeof WebGLRenderingContext !== 'undefined') {
+      hosts.forEach((h, k) => { if (h) gls[k] = createPenGl(h, k === 0 ? fx : null, () => stopGl(true)); });
+      if (gls.some(g => !g)) { gls.forEach((g, k) => { g?.destroy(); gls[k] = null; }); } else { glOn = true; hosts.forEach(h => h?.setAttribute('data-gl', '')); }
+    }
+
+    // ---- geometry, on demand
+    const markDirty = () => { dirty = true; };
+    const ro = typeof ResizeObserver === 'function' ? new ResizeObserver(markDirty) : null;
+    hosts.forEach(h => h && ro?.observe(h));
+    all.forEach(q => { ro?.observe(q.el); q.img.addEventListener('load', markDirty); });   // (a picture that has just loaded changes its strip's length)
     const measure = () => {
-      dirty = false; periods.clear(); placed.clear();
-      const all = layers();
-      // a strip's length is exactly its picture's width as drawn (the picture scaled to the strip's height, which is not a whole number of pixels): measuring the page's rounded widths made it a few pixels off, and the ground jumped sideways each time it wrapped round
-      all.forEach(layer => { const L = LAYERS[+layer.dataset.i!], im = layer.querySelector('img'); if (L && im && im.naturalWidth > 0) periods.set(layer, im.naturalWidth * layer.getBoundingClientRect().height / im.naturalHeight * (L.plain ? 1 : 2)); });   // (one picture-and-mirror pair; a plain strip: one picture)
-      const host = root.current;
-      if (host) { sceneH = host.clientHeight; bases = []; all.forEach(e => { bases[+e.dataset.i!] = (sceneH - e.offsetTop - e.offsetHeight) / (sceneH || 1); }); }
-      geom.clear();
-      all.forEach(e => { const r = e.getBoundingClientRect(), pr = e.parentElement?.getBoundingClientRect(); geom.set(e, { top: r.top - (pr?.top ?? 0), height: r.height, opacity: parseFloat(getComputedStyle(e).opacity) || 1, img: e.querySelector('img') }); });   // (whole-number offsets would not match how the picture is scaled)
-      stage.forEach(st => { if (st.gl && st.host) st.gl.resize(st.host.clientWidth, st.host.clientHeight, ratio()); });
-    };
-    const drawGl = (secs: number) => {
-      stage.forEach(st => {
-        if (!st.gl || !st.host) return;
-        const list: DrawLayer[] = [];
-        st.host.querySelectorAll<HTMLElement>(':scope > .scene-layer').forEach(e => {
-          const L = LAYERS[+e.dataset.i!], g = geom.get(e);
-          if (L && g?.img) list.push({ img: g.img, top: g.top, height: g.height, scroll: scroll.get(e) ?? 0, mirror: !L.plain, flip: !!L.flip, opacity: g.opacity, sway: L.sway });
-        });
-        st.gl.draw(list, secs, !still);
+      dirty = false;
+      const pr = rootEl.getBoundingClientRect();
+      all.forEach(q => {
+        const r = q.el.getBoundingClientRect();
+        const op = Number.parseFloat(getComputedStyle(q.el).opacity);
+        // a strip's length is exactly its picture's width as drawn (the picture scaled to the strip's height, which is not a whole number of pixels): the page's rounded widths would be a few pixels off, and the ground would jump sideways each time it wrapped round
+        q.period = q.img.naturalWidth > 0 ? q.img.naturalWidth * r.height / q.img.naturalHeight * (q.L.plain ? 1 : 2) : 0;   // (one picture-and-mirror pair; a plain strip: one picture)
+        q.base = (pr.bottom - r.bottom) / (pr.height || 1);
+        const d = q.draw; d.top = r.top - pr.top; d.height = r.height; d.opacity = q.L.haze ?? (Number.isFinite(op) ? op : 1);
       });
+      measured = true; membership = true; stageDirty.fill(true);
+      gls.forEach((g, k) => g?.resize(hosts[k]!.clientWidth, hosts[k]!.clientHeight, ratio()));
     };
+
+    // ---- motion preference, and whether the pen is seen at all
+    bump.current = () => { all.forEach(q => { q.tick = -1; }); stageDirty.fill(true); };
+    const setSeen = () => { const v = inView && document.visibilityState !== 'hidden'; if (v && !seen) stageDirty.fill(true); seen = v; sunState.current.visible = v; };
+    const io = typeof IntersectionObserver === 'function' ? new IntersectionObserver(es => { inView = es[es.length - 1].isIntersecting; setSeen(); }) : null;
+    io?.observe(rootEl);
+    document.addEventListener('visibilitychange', setSeen);
+
     const apply = (now: number) => {
+      const pf = (window as { __penPerf?: PenPerf }).__penPerf, pt = pf ? performance.now() : 0;   // (a probe counts what a frame costs; nothing is measured otherwise)
+      applyBody(now);
+      if (pf) { pf.applyMs.push(performance.now() - pt); pf.frames++; if (signQ) pf.signStripX = signQ.x; const nq = all[all.length - 1]; pf.nearWind = [nq.draw.push, nq.draw.turb, nq.draw.wave]; }
+    };
+    const applyBody = (now: number) => {
       if (dirty) measure();
-      const secs = (now - t0) / 1000, r = ratio();
-      layers().forEach(layer => {
-        const L = LAYERS[+layer.dataset.i!], t = layer.firstElementChild as HTMLElement | null, period = periods.get(layer) ?? 0;
-        if (!L || !t || !(period > 0)) return;
-        const off = (L.off ?? 0) * period;
-        const x = snap(-(((penView.pos * penView.width * L.far + secs * L.wind + off) % period) + period) % period, r);   // (whole device pixels: a strip moved by a fraction of a pixel makes the pixel art shimmer)
-        scroll.set(layer, -x);
-        if (placed.get(layer) !== x) { placed.set(layer, x); t.style.transform = `translate3d(${x}px, 0, 0)`; }
-      });
+      const still = isStill(), windOn = !still && penRef.current.wind, secs = (now - t0) / 1000, r = ratio(), drift = still ? 0 : secs;
+      if (windOn !== windWas) { windWas = windOn; bump.current(); }
+      for (const q of all) {
+        if (!(q.period > 0)) continue;
+        const raw = penView.pos * penView.width * q.L.far + drift * q.L.wind + (q.L.off ?? 0) * q.period;
+        q.x = snap(-(((raw % q.period) + q.period) % q.period), r);   // (whole device pixels: a strip moved by a fraction of a pixel makes the pixel art shimmer)
+        q.draw.scroll = -q.x;
+        if (!glOn && q.placed !== q.x) { q.placed = q.x; q.track.style.transform = `translate3d(${q.x}px, 0, 0)`; }
+      }
       if (flyRigs.length && (penView.pos !== flyPos || penView.signX !== flySignX)) {   // (a firefly's place in the world)
         flyPos = penView.pos; flySignX = penView.signX;
-        for (const rig of flyRigs) { const u = rig.dataset.sign !== undefined ? +rig.dataset.sign + penView.signX / (penView.width || 300) : ((((+rig.dataset.wx! - penView.pos * (0.6 + 0.6 * +rig.dataset.z!)) % FLY_SPAN) + FLY_SPAN * 1.5) % FLY_SPAN) - FLY_SPAN / 2; rig.style.left = `${(0.5 + u) * 100}%`;
+        for (const rig of flyRigs) { const u = ((((+rig.dataset.wx! - penView.pos * (0.6 + 0.6 * +rig.dataset.z!)) % FLY_SPAN) + FLY_SPAN * 1.5) % FLY_SPAN) - FLY_SPAN / 2; rig.style.left = `${(0.5 + u) * 100}%`;
           // they must not show outside the pen (its edge does not clip them: their light blends with what is under it): they fade out as they come within reach of the edge, by the size of their light and how far they drift
           const z = +rig.dataset.z!, m = 0.078 * (0.45 + 1.1 * z) + 0.12 * (0.5 + z), edge = Math.max(0, Math.min(1, (0.5 - Math.abs(u) - 0.5 * m) / (0.5 * m)));
           rig.style.setProperty('--edge', edge.toFixed(2)); }
       }
-      // behind the bushes: a grass strip whose base is lower than Bóbr's feet is nearer than he is, so it is drawn over him (in the second scene, above the pen); the others stay behind
-      const host = root.current, ov = over.current, tp = top.current;
-      if (host && ov && tp && bases.length) {
-        layers().forEach(e => {
-          const i = +e.dataset.i!, grass = !!LAYERS[i]?.plain, front = grass && penView.feet > 0 && bases[i] < penView.feet - 0.02;
-          const into = i === LAYERS.length - 1 ? tp : front ? ov : host;   // the nearest strip is always above the sign and Bóbr
-          if (e.parentElement !== into) {
-            const next = Array.from(into.querySelectorAll<HTMLElement>(':scope > .scene-layer')).find(o => +o.dataset.i! > i);
-            into.insertBefore(e, next ?? (into === host ? into.querySelector('.scene-fx') : null));
-            dirty = true;   // (a moved strip is measured again: it is rebuilt by the browser)
-          }
-        });
+      // the fireflies round the items: a few for each item lying in the pen, hanging just above where it lies and going with it as the ground slides; the rest are put away
+      if (itemRigs.length) {
+        const items = penView.items, n = items.length, active = Math.min(itemRigs.length, n * FLIES_PER_ITEM), ground = penView.ground > 0 ? penView.ground : 0.69;
+        for (let k = 0; k < itemRigs.length; k++) {
+          const rig = itemRigs[k];
+          if (k >= active) { if (rig.dataset.on !== '0') { rig.dataset.on = '0'; rig.style.setProperty('--edge', '0'); } continue; }
+          rig.dataset.on = '1';
+          const it = items[k % n], u = it.x - penView.pos + +rig.dataset.dx!, z = +rig.dataset.z!, m = 0.078 * (0.45 + 1.1 * z) + 0.12 * (0.5 + z);
+          rig.style.left = `${(0.5 + u) * 100}%`;
+          rig.style.setProperty('--ft', ((ground + DEPTH_DROP * it.depth) * 100 - +rig.dataset.up!).toFixed(1));
+          rig.style.setProperty('--edge', Math.max(0, Math.min(1, (0.5 - Math.abs(u) - 0.5 * m) / (0.5 * m))).toFixed(2));   // (they fade out at the pen's edge, like the others)
+        }
       }
-      drawGl(secs);
+      // behind the bushes: a grass strip whose base is lower than Bóbr's feet is nearer than he is, so it is drawn over him (in the second scene, above the pen); the nearest strip is always above the sign and Bóbr. This is only a number per strip: the page's pictures are moved to match only when they are the ones showing.
+      if (measured) {
+        for (const q of all) {
+          const stage = q.i === lastI ? 2 : q.L.plain && penView.feet > 0 && q.base < penView.feet - 0.02 ? 1 : 0;
+          if (stage !== q.stage) { q.stage = stage; membership = true; if (!glOn) moveNode(q); }
+        }
+        if (membership) {
+          membership = false;
+          stageLists.forEach(l => { l.length = 0; });
+          for (const q of all) if (q.period > 0) stageLists[q.stage].push(q.draw);
+          stageDirty.fill(true);
+        }
+      }
+      // by day a hazy mountain range lets the sky show through a little; by night it is solid, or the stars would shine through it
+      for (const q of all) if (q.L.haze !== undefined) {
+        const eff = 1 - (1 - q.L.haze) * (1 - Math.round(nightRef.current * 20) / 20);
+        if (eff !== q.draw.opacity) { q.draw.opacity = eff; stageDirty[q.stage] = true; }
+      }
+      if (!glOn || !seen) return;
+      // the wind: one weather for the pen, answered by each layer in its own way, in steps (grass 15 times a second, clouds 12): between steps nothing changes, so nothing is drawn
+      for (const q of all) {
+        const s = q.L.sway;
+        if (!s) continue;
+        const tick = !windOn ? 0 : Math.floor(secs * (s.kind === 1 ? GRASS_HZ : CLOUD_HZ));
+        if (tick === q.tick) continue;
+        q.tick = tick;
+        const t = tick / (s.kind === 1 ? GRASS_HZ : CLOUD_HZ) - s.delay + WIND_T0, w = windAt(t);
+        q.draw.push = w.lean * w.gust; q.draw.turb = w.turbulence; q.draw.wave = wavePhase(t, s.speed); q.draw.wave2 = wavePhase(t, s.speed * 0.63);
+      }
+      for (let k = 0; k < 3; k++) {
+        const g = gls[k], list = stageLists[k];
+        if (!g) continue;
+        let need = stageDirty[k];
+        if (!need) for (const d of list) { const q = byDraw.get(d)!; if (q.draw.scroll !== q.drawnScroll || q.tick !== q.drawnTick) { need = true; break; } }
+        if (!need) continue;
+        g.draw(list, windOn);
+        stageDirty[k] = false;
+        for (const d of list) { const q = byDraw.get(d)!; q.drawnScroll = q.draw.scroll; q.drawnTick = q.tick; }
+      }
     };
+    const signQ = all.find(q => q.L.cls.includes('scene-signline'));
+    const byDraw = new Map<DrawLayer, Rt>(all.map(q => [q.draw, q]));
     penView.apply = apply;
     const frame = (now: number) => {
       raf = requestAnimationFrame(frame);
       if (now - penView.drivenAt > 100) apply(now);   // (nobody else is driving: the onboarding)
     };
-    raf = requestAnimationFrame(frame);
-    return () => { cancelAnimationFrame(raf); stopGl(); ro?.disconnect(); root.current?.removeEventListener('load', onLoad, true); if (penView.apply === apply) penView.apply = null; };
+    let raf = requestAnimationFrame(frame);
+    return () => {
+      cancelAnimationFrame(raf); bump.current = () => {}; io?.disconnect(); document.removeEventListener('visibilitychange', setSeen);
+      ro?.disconnect(); all.forEach(q => q.img.removeEventListener('load', markDirty));
+      stopGl(false);
+      if (penView.apply === apply) penView.apply = null;
+    };
   }, []);
   return (<>
     <div className="scene" ref={root} aria-hidden>
@@ -247,6 +361,7 @@ export function PenScene() {
       {LAYERS.map((l, i) => (<Fragment key={l.k ?? l.cls}>
         {i === 0 && (   // (the sun and the moon are behind the clouds and the mountains)
           <div className="scene-sky">
+            {pen.milkyway && <img className="scene-stars pixel" src={milkywayUrl} alt="" draggable={false} />}   {/* (the night sky: shows as it gets dark) */}
             <canvas ref={moon} className="scene-body scene-moon" width={16} height={16} />
             <canvas ref={glow} className="scene-body scene-sunglow" width={128} height={128} />
             <canvas ref={sun} className="scene-body scene-sun" width={16} height={16} />
@@ -259,8 +374,8 @@ export function PenScene() {
         </div>
       </Fragment>))}
       <div className="scene-fx">
-        {POLLEN.map((p, i) => <img key={`p${i}`} className="pollen pixel" src="/assets/items/pollen.png" alt="" style={{ left: `${p.left}%`, bottom: `${p.bottom}%`, width: `calc(${p.size} * var(--u))`, animationDuration: `${p.dur}s`, animationDelay: `${p.delay}s`, ['--sway' as string]: `${p.sway}` }} />)}
-        {LEAVES.map((l, i) => <img key={`l${i}`} className="leaf pixel" src={`/assets/items/${l.src}.png`} alt="" style={{ left: `${l.left}%`, width: `calc(${l.size} * var(--u))`, animationDuration: `${l.dur}s`, animationDelay: `${l.delay}s`, ['--sway' as string]: `${l.sway}` }} />)}
+        {pen.particles && POLLEN.map((p, i) => <img key={`p${i}`} className="pollen pixel" src="/assets/items/pollen.png" alt="" style={{ left: `${p.left}%`, bottom: `${p.bottom}%`, width: `calc(${p.size} * var(--u))`, animationDuration: `${p.dur}s`, animationDelay: `${p.delay}s`, ['--sway' as string]: `${p.sway}` }} />)}
+        {pen.particles && LEAVES.map((l, i) => <img key={`l${i}`} className="leaf pixel" src={`/assets/items/${l.src}.png`} alt="" style={{ left: `${l.left}%`, width: `calc(${l.size} * var(--u))`, animationDuration: `${l.dur}s`, animationDelay: `${l.delay}s`, ['--sway' as string]: `${l.sway}` }} />)}
       </div>
     </div>
     <div className="scene scene-over" ref={over} aria-hidden />   {/* (above the pen: the grass strips that are in front of Bóbr) */}
@@ -269,7 +384,11 @@ export function PenScene() {
     {/* night: fireflies, direct children of the pen, not inside a scene: their light blends with everything under it, the meadow and Bóbr too */}
     {FLIES.map((f, i) => {
       const st = { ['--z' as string]: f.z.toFixed(2), ['--dx' as string]: `${f.dx}cqw`, ['--dy' as string]: `${f.dy}cqw`, top: `${f.top}%`, animationDuration: `${f.dur}s, ${f.pulse}s`, animationDelay: `${f.delay}s, ${f.pdelay}s` } as React.CSSProperties;
-      return <div key={`f${i}`} className="ff-rig" data-wx={f.wx} data-z={f.z.toFixed(2)} data-sign={f.sign} style={{ left: `${(f.wx / FLY_SPAN) * 100}%`, ['--edge' as string]: 0 }}><i className="ff ff-lit" style={st} /><i className="ff ff-glow" style={st} /><img className="ff ff-body pixel" src={fireflyUrl} alt="" draggable={false} style={st} /></div>;
+      return <div key={`f${i}`} className={`ff-rig${pen.fireflies ? '' : ' ff-off'}`} data-wx={f.wx} data-z={f.z.toFixed(2)} style={{ left: `${(f.wx / FLY_SPAN) * 100}%`, ['--edge' as string]: 0 }}><i className="ff ff-lit" style={st} /><i className="ff ff-glow" style={st} /><img className="ff ff-body pixel" src={fireflyUrl} alt="" draggable={false} style={st} /></div>;
+    })}
+    {ITEM_FLIES.map((f, i) => {
+      const st = { ['--z' as string]: f.z.toFixed(2), ['--dx' as string]: `${f.ddx}cqw`, ['--dy' as string]: `${f.ddy}cqw`, animationDuration: `${f.dur}s, ${f.pulse}s`, animationDelay: `${f.delay}s, ${f.pdelay}s` } as React.CSSProperties;
+      return <div key={`i${i}`} className={`ff-rig${pen.fireflies ? '' : ' ff-off'}`} data-item data-dx={f.dx} data-up={f.up.toFixed(1)} data-z={f.z.toFixed(2)} style={{ ['--edge' as string]: 0 }}><i className="ff ff-lit" style={st} /><i className="ff ff-glow" style={st} /><img className="ff ff-body pixel" src={fireflyUrl} alt="" draggable={false} style={st} /></div>;
     })}
   </>);
 }
