@@ -945,3 +945,16 @@ img, svg, canvas { -webkit-user-drag: none; user-drag: none; }
 .dash .stats3 + .pen-card { margin-top: calc((var(--emo-room, 18) - 12) * var(--u)); }
 .pen-inv { left: calc(5 * var(--u) - min(var(--bw, 16), 16) * var(--u) * var(--s, 1)); right: calc(5 * var(--u) - min(var(--bw, 16), 16) * var(--u) * var(--s, 1)); }   /* exactly as wide as the scenery (the canvas), as .scene is */
 .bobr-say > span { white-space: pre-line; }   /* a line break in what he says stays a line break */
+/* frames never go below 1x: the meters overlay the frame's border instead of sitting inside it; the emoticon box grows with the pen */
+.pen-needs .meter { margin-block: calc(-6 * var(--u)); }
+.pen-needs { grid-template-columns: minmax(0, 1fr) clamp(calc(var(--fs-sm) * 8.5), 30cqw, 100cqw) minmax(0, 1fr); }
+.pen .bobr-top .emoticon { width: clamp(calc(var(--fs-sm) * 8.5), 30cqw, 100cqw); }
+/* slots keep their frame at the full 1x (6-unit border): 36 units wide, the picture and count inside */
+.dash .pen-inv .inv .slot, .dash .pen-inv .inv .slot-hold { width: calc(36 * var(--u)); height: calc(36 * var(--u)); border-width: calc(6 * var(--u)); border-image-width: calc(6 * var(--u)); }
+.dash .pen-inv .inv .slot-hold { height: auto; border: 0; }
+.dash .pen-inv .inv .slot-hold .slot { width: 100%; }
+.dash .pen-inv .inv .slot img { width: calc(20 * var(--u)); height: calc(20 * var(--u)); }
+.dash .pen-inv .slot-n { bottom: calc(1 * var(--u)); }
+.pen-inv { transform: translateY(calc(-50% + 8 * var(--u))); }   /* (the slots are back at their full frame size: a touch higher keeps clear of the planner) */
+.dash .pen-card + .nudge { margin-top: calc(17 * var(--u)); }
+.dash .stats3 + .pen-card { margin-top: calc((var(--emo-room, 18) - 17) * var(--u)); }
