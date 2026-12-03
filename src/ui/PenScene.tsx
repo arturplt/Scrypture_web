@@ -9,7 +9,7 @@ import milkywayUrl from '../assets/milkyway.png';
 import { createPenGl, type DrawLayer, type PenGl, type PenPerf, type Sway } from './penGl';
 import mountainsUrl from '../assets/mountainrange.png';
 import treesUrl from '../assets/treeline.png';
-import { moonAt, moonPhase, nightness, sunAt, type Body } from '../domain/skybodies';
+import { eclipseCover, moonBody, moonPhase, nightness, sunAt, type Body } from '../domain/skybodies';
 import fireflyUrl from '../assets/firefly.png';
 import grass1 from '../assets/meadow_01_distant_seamless.png';
 import grass2 from '../assets/meadow_02_middle_seamless.png';
@@ -69,7 +69,7 @@ const POLLEN = Array.from({ length: 14 }, (_, i) => ({ left: rnd(i, 1) * 100, bo
 const LEAVES = Array.from({ length: 7 }, (_, i) => ({ left: rnd(i, 6) * 100, dur: 11 + rnd(i, 7) * 9, delay: -rnd(i, 8) * 20, sway: 20 + rnd(i, 9) * 40, src: i % 3 === 2 ? 'leaf_maple' : 'leaf', size: 10 + rnd(i, 10) * 6 }));
 
 /** the moon's disc, 16 pixels across, lit as the phase says (right side while it grows, left while it shrinks; the rest a faint earthshine) */
-function drawMoon(c: HTMLCanvasElement, phase: number) {
+function drawMoon(c: HTMLCanvasElement, phase: number, dark = false) {
   const g = c.getContext('2d'); if (!g) return;
   const N = 16, cos = Math.cos(2 * Math.PI * phase), waxing = phase < 0.5;
   g.clearRect(0, 0, N, N);
@@ -79,7 +79,7 @@ function drawMoon(c: HTMLCanvasElement, phase: number) {
     const w = Math.sqrt(1 - ny * ny), lit = waxing ? nx > cos * w : nx < -cos * w;
     // a few craters, so the lit face is not flat
     const crater = (nx + 0.3) ** 2 + (ny - 0.25) ** 2 < 0.06 || (nx - 0.35) ** 2 + (ny + 0.3) ** 2 < 0.03 || (nx - 0.1) ** 2 + (ny - 0.45) ** 2 < 0.02;
-    g.fillStyle = lit ? (crater ? '#c9c7b4' : '#f1efdc') : 'rgba(60,70,110,0.55)';
+    g.fillStyle = dark ? '#06060c' : lit ? (crater ? '#c9c7b4' : '#f1efdc') : 'rgba(60,70,110,0.55)';   // (dark: in an eclipse he is a solid black disc)
     g.fillRect(x, y, 1, 1);
   }
 }
@@ -163,7 +163,8 @@ export function PenScene() {
   const glow = useRef<HTMLCanvasElement>(null), sunState = useRef({ on: false, up: 1, visible: true, still: isStill() }), sun = useRef<HTMLCanvasElement>(null), moon = useRef<HTMLCanvasElement>(null);
   useEffect(() => {   // the real sun and moon: placed by the local clock, re-placed every 15 s (they move too slowly to see)
     if (sun.current) drawSun(sun.current);
-    let lastPhase = -1;
+    let lastPhase = -1, wasDark = false;
+    const forceEclipse = new URLSearchParams(location.search).has('eclipse');   // (testing: `?eclipse` makes today an eclipse day; with `?sky=10` the day runs by in ten seconds)
     const place = (el: HTMLElement | null, b: Body) => {
       if (!el) return;
       el.style.display = b.up < -0.02 ? 'none' : '';
@@ -171,11 +172,12 @@ export function PenScene() {
       el.style.bottom = `${8 + Math.max(0, b.up) * 72}%`;
     };
     const update = () => {
-      const now = clock(), ph = moonPhase(now), sb = sunAt(now);
-      place(sun.current, sb); place(glow.current, sb); place(moon.current, moonAt(now));
+      const now = clock(), ph = moonPhase(now), sb = sunAt(now), mb = moonBody(now, forceEclipse), ec = eclipseCover(sb, mb);
+      place(sun.current, sb); place(glow.current, sb); place(moon.current, mb);
       sunState.current.on = sb.up > -0.02; sunState.current.up = sb.up;
-      if (moon.current && Math.abs(ph - lastPhase) > 0.002) { lastPhase = ph; drawMoon(moon.current, ph); }
-      const host = sun.current?.closest('.scene')?.parentElement, n = nightness(sb);
+      const dark = ec.cover > 0.02;   // (an eclipse: the moon is a black disc over the sun, and with it the light dims; at totality it is dusk, with fireflies, and the sun's glow stands round the disc as the corona)
+      if (moon.current && (Math.abs(ph - lastPhase) > 0.002 || dark !== wasDark)) { lastPhase = ph; wasDark = dark; drawMoon(moon.current, ph, dark); moon.current.classList.toggle('eclipsing', dark); }
+      const host = sun.current?.closest('.scene')?.parentElement, n = Math.max(nightness(sb), 0.62 * ec.total);
       nightRef.current = n;   // night darkens the scenery (all its layers, the nearest grass too) and Bóbr, not the icons and speech bubbles over the pen
       if (host) { host.style.setProperty('--night', n.toFixed(3)); if (n > 0.005) host.dataset.night = ''; else delete host.dataset.night; if (n > 0.3) host.dataset.dark = ''; else delete host.dataset.dark; }
     };

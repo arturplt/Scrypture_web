@@ -633,6 +633,7 @@ img, svg, canvas { -webkit-user-drag: none; user-drag: none; }
 @media (prefers-reduced-motion: reduce) { .firefly, .ff-lit, .ff-glow, .ff-body { animation: none; } }
 .scene-sun { box-shadow: 0 0 calc(14 * var(--u)) calc(6 * var(--u)) rgba(255, 214, 90, 0.45); }
 .scene-moon { box-shadow: 0 0 calc(10 * var(--u)) calc(3 * var(--u)) rgba(200, 210, 255, 0.25); }
+.scene-moon.eclipsing { z-index: 2; box-shadow: none; }   /* an eclipse: the moon is a black disc in front of the sun (the sun's own halo and glow stand out round it) */
 .pen-game-sky .scene-sky { height: 100%; }
 .scene-mid .pen-sign { pointer-events: auto; bottom: calc(15 * 6 * var(--u) * 0.4); }   /* its foot is hidden behind the nearest strip (15 source pixels high, 6 units each): it stands 40% of that strip up */
 .scene-mid .spawn.ground { pointer-events: auto; bottom: calc(12 * var(--u)); top: auto; }

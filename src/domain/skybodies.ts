@@ -38,3 +38,34 @@ export function nightness(sun: Body): number {
   const k = Math.max(0, Math.min(1, (0.18 - sun.up) / 0.36));   // from a little above the horizon to a little below it
   return k * k * (3 - 2 * k);
 }
+
+// ---- eclipse: on the day of each new moon the moon passes in front of the sun --------------------------------
+/** how far the moon drifts across the sun's place per hour on that day (sky widths): it comes from the left of the sun in the morning, covers it at noon, leaves to its right */
+export const ECLIPSE_DRIFT_PER_H = 0.03;
+/** the sun's and the moon's radius in sky widths (both are drawn the same size) */
+export const BODY_RADIUS = 0.04;
+
+const sameDay = (a: Date, b: Date) => a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate();
+
+/** is it the (local) day of the nearest new moon? `force` is for testing (`?eclipse=1`) */
+export function eclipseDay(now: Date, force = false): boolean {
+  if (force) return true;
+  const age = moonAge(now), toNew = age < SYNODIC_DAYS / 2 ? -age : SYNODIC_DAYS - age;
+  return sameDay(new Date(now.getTime() + toNew * 86400000), now);
+}
+
+/** where the moon stands: as `moonAt`, except on an eclipse day, when it is made to cross the sun at local noon */
+export function moonBody(now: Date, force = false): Body {
+  if (!eclipseDay(now, force)) return moonAt(now);
+  const s = sunAt(now);
+  return { x: s.x + (hourOf(now) - 12) * ECLIPSE_DRIFT_PER_H, up: s.up };
+}
+
+/** how much of the sun the moon hides, 0 .. 1, and how total that is (the darkening: 0 until most of it is covered) */
+export function eclipseCover(sun: Body, moon: Body): { cover: number; total: number } {
+  if (sun.up < 0 || Math.abs(moon.up - sun.up) > 0.05) return { cover: 0, total: 0 };
+  const d = Math.abs(moon.x - sun.x), R = BODY_RADIUS;
+  const cover = Math.max(0, Math.min(1, (2 * R - d) / (2 * R)));
+  const k = Math.max(0, Math.min(1, (cover - 0.7) / 0.3));
+  return { cover, total: k * k * (3 - 2 * k) };
+}
