@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { EMOTICONS, FIELD_H, MOOD_ENTER, faceFor, faceForAct, flourishFor, stageFor, type Act, type BobrStage, type Emotion } from '../domain';
 import { useUi } from './useUi';
 import { PixelFrame } from './PixelFrame';
@@ -58,12 +58,34 @@ export function Emoticon({ emotion }: { emotion: Emotion }) {
     }, ms);
     return () => clearInterval(t);
   }, [emotion, frames.length, ms]);
+  const textRef = useRef<HTMLSpanElement>(null);
+  const label = stage ? stage.text : actFace ? actFace.face : flash ? flash.face : frames[i % frames.length];
+  // In the pen the box is a fixed size and the face fills it: the type is as big as lets the whole face fit the width (and the height), in whole pixels.
+  useLayoutEffect(() => {
+    const box = root.current, t = textRef.current;
+    if (!box || !t || !box.closest('.pen')) return;
+    const fit = () => {
+      // the box keeps clear of the paper plane and chat icons in the card's top corners: on a narrow card it is narrower than its usual width
+      box.style.width = '';
+      const card = box.closest('.pen-card')?.getBoundingClientRect(), fly = card?.width ? box.closest('.pen-card')?.querySelector('.pen-fly')?.getBoundingClientRect() : null, chat = box.closest('.pen-card')?.querySelector('.pen-chat')?.getBoundingClientRect();
+      if (card && (fly || chat)) {
+        const reach = Math.max(fly ? fly.right - card.left : 0, chat ? card.right - chat.left : 0), room = card.width - 2 * (reach + 6);
+        if (room < box.getBoundingClientRect().width) box.style.width = `${Math.max(64, Math.floor(room))}px`;
+      }
+      t.style.fontSize = '100px';
+      const per = t.getBoundingClientRect().width / 100, cs = getComputedStyle(box), inner = box.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+      t.style.fontSize = per > 0 ? `${Math.max(6, Math.min(Math.floor(box.clientHeight * 0.6), Math.floor(inner / per)))}px` : '';
+    };
+    fit();
+    addEventListener('resize', fit);
+    return () => removeEventListener('resize', fit);
+  }, [label]);
   const shown = stage ? { face: stage.text, fancy: /[^\x20-\x7e]/.test(stage.text) } : actFace ?? flash;
   return (
     <div className="emoticon" aria-label={emotion.toLowerCase()} ref={root} title={stage?.title}
       onClick={e => { if (!root.current?.closest('.pen')) return; e.stopPropagation(); showStage(); }}>
       <PixelFrame theme="app" scale={1} className="emoticon-bg" aria-hidden />
-      <span className={`emoticon-text${shown?.fancy ? ' fancy-face' : ''}${shown && [...shown.face].length > 10 ? ' long-face' : ''}${shown && [...shown.face].length > 18 ? ' longer-face' : ''}`}>{shown ? shown.face : frames[i % frames.length]}</span>
+      <span ref={textRef} className={`emoticon-text${shown?.fancy ? ' fancy-face' : ''}${shown && [...shown.face].length > 10 ? ' long-face' : ''}${shown && [...shown.face].length > 18 ? ' longer-face' : ''}`}>{shown ? shown.face : frames[i % frames.length]}</span>
     </div>
   );
 }

@@ -74,6 +74,7 @@ const walk = idx.map(k => Math.abs(ds[k])), mean = walk.reduce((n, x) => n + x, 
 if (process.env.PROBE_DEBUG) { const k0 = idx[5] ?? 0; console.log('sign steps ', ds.slice(k0, k0 + 14).map(x => +x.toFixed(2)).join(' ')); console.log('strip steps', dg.slice(k0, k0 + 14).map(x => +x.toFixed(2)).join(' ')); console.log('dt         ', dts.slice(k0, k0 + 14).map(x => +x.toFixed(0)).join(' ')); }
 // how much the sign slips on the ground it stands on: the change from frame to frame of (sign - strip), on walking frames (0 or 1 px is rounding; more is a layer out of step)
 const rel = idx.map(k => (rows[k + 1][1] - rows[k + 1][2]) - (rows[k][1] - rows[k][2])).map(Math.abs), slip = rel.reduce((n, x) => n + x, 0) / (rel.length || 1);
+const ratio = idx.reduce((n, k) => n + Math.abs(ds[k]), 0) / (idx.reduce((n, k) => n + Math.abs(dg[k]), 0) || 1);
 const phases = i => new Set(rows.map(r => Math.round(((r[i] % 1) + 1) % 1 * 100) / 100)).size;
 const sorted = [...dts].sort((a, b) => a - b);
 console.log(JSON.stringify({
@@ -81,6 +82,7 @@ console.log(JSON.stringify({
   dt_ms: { median: +sorted[sorted.length >> 1].toFixed(1), max: +sorted[sorted.length - 1].toFixed(1) },
   fractional: { sign: share(1), strip: share(2), bobrLeft: share(3), bobrTop: share(4) },
   walking_frames_in_step_with_the_ground: idx.length < 10 ? 'not enough walking' : { inStep: pct(inStep), stripOneFrameBehind: pct(behind), stripOneFrameAhead: pct(ahead) },
+  sign_speed_vs_its_ground_strip: +ratio.toFixed(3),
   sign_slip_px_per_frame: +slip.toFixed(2),
   bobr_distinct_subpixel_positions: { left: phases(3), top: phases(4) },
   stepCV: +cv.toFixed(2),

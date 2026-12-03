@@ -637,10 +637,10 @@ img, svg, canvas { -webkit-user-drag: none; user-drag: none; }
 .scene-sun { box-shadow: 0 0 calc(14 * var(--u)) calc(6 * var(--u)) rgba(255, 214, 90, 0.45); }
 .scene-moon { box-shadow: 0 0 calc(10 * var(--u)) calc(3 * var(--u)) rgba(200, 210, 255, 0.25); }
 .pen-game-sky .scene-sky { height: 100%; }
-.scene-mid .pen-sign { pointer-events: auto; bottom: calc(26 * 6 * var(--u) * 0.5); }   /* its foot is hidden behind the nearest strip */
+.scene-mid .pen-sign { pointer-events: auto; bottom: calc(15 * 6 * var(--u) * 0.4); }   /* its foot is hidden behind the nearest strip (15 source pixels high, 6 units each): it stands 40% of that strip up */
 .scene-mid .spawn.ground { pointer-events: auto; bottom: calc(12 * var(--u)); top: auto; }
 .dash .pen-card .scene-mid .spawn.ground { bottom: calc((1 - var(--g)) * 111.111cqw - 54 * var(--u)); }   /* where they lay beside Bóbr's feet */
-.dash .pen-card .scene-mid .pen-sign { bottom: calc(26 * 6 * 100cqw / 1080 * 0.5); }
+.dash .pen-card .scene-mid .pen-sign { bottom: calc(15 * 6 * 100cqw / 1080 * 0.4); }
 .scene-layer { position: absolute; left: 0; right: 0; bottom: 0; overflow: hidden; }
 .scene-track { display: flex; width: max-content; height: 100%; will-change: transform; }
 .scene-track img { height: 100%; width: auto; flex: none; image-rendering: pixelated; }
@@ -718,7 +718,7 @@ img, svg, canvas { -webkit-user-drag: none; user-drag: none; }
 .emoticon-text.fancy-face { font-size: var(--fs-sm); line-height: 1; }
 .emoticon-text.long-face { font-size: calc(var(--fs-sm) * 0.75); }   /* the longer faces and little scenes shrink to fit the pen */
 .bobr-top .emoticon { max-width: 92vw; }
-.pen .bobr-top .emoticon { pointer-events: auto; cursor: pointer; }   /* tap the bubble: he holds up a few things from the library */
+.pen .bobr-top .emoticon { pointer-events: auto; cursor: pointer; box-sizing: border-box; width: min(calc(var(--fs-sm) * 12.5), calc(100cqw - 112 * var(--u))); min-height: calc(48 * var(--u)); padding: 0 calc(4 * var(--u)); }   /* the box in the pen: a fixed size, so it never changes; the face is fitted to it (see BobrView). Kept clear of the paper plane and chat icons: they take 42 units at each side, plus a gap */   /* tap the bubble: he holds up a few things from the library */
 .emoticon-text.longer-face { font-size: calc(var(--fs-sm) * 0.6); }   /* a flourish keeps the bubble's size */
 
 /* Home: the Planner is the calendar sprite itself at 1x (no frame around it), today's count written on its page */
@@ -873,3 +873,6 @@ img, svg, canvas { -webkit-user-drag: none; user-drag: none; }
 .fold-head.on { color: var(--gold); }
 .fold-head:focus-visible { outline: calc(2 * var(--u)) dashed var(--gold); outline-offset: calc(2 * var(--u)); }
 .fold-body { padding: 0 calc(4 * var(--u)); }
+/* the dashboard's top column: the stat boxes sit closer to the level box, and the pen has room above it for the emoticon box that straddles its top border (so the box does not crowd the stat boxes) */
+.dash .level-card + .stats3 { margin-top: calc(-4 * var(--u)); }
+.dash .stats3 + .pen-card { margin-top: calc(var(--emo-room, 18) * var(--u)); }

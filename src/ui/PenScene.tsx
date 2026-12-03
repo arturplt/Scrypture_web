@@ -1,5 +1,5 @@
 import { Fragment, useEffect, useRef } from 'react';
-import { penView } from './penView';
+import { penView, SIGN_FAR } from './penView';
 import { snap } from '../domain/snap';
 import mountainsUrl from '../assets/mountainrange.png';
 import treesUrl from '../assets/treeline.png';
@@ -18,42 +18,38 @@ import grass4 from '../assets/meadow_04_foreground_seamless.png';
  * ground's speed a strip keeps (the ground and the items on it are 1).
  */
 // `wind`: how fast a strip drifts on its own, in pixels a second, whether he walks or not (the clouds)
-const LAYERS: { src: string; cls: string; far: number; wind: number; plain?: boolean; n?: number; d?: number; flip?: boolean; off?: number; k?: string }[] = [
+type Layer = { src: string; cls: string; far: number; wind: number; plain?: boolean; n?: number; d?: number; flip?: boolean; off?: number; k?: string };
+const SKY_LAYERS: Layer[] = [
   { src: '/assets/Clouds/pixelite-543x181-Cirrus3.png', cls: 'scene-cirrus', far: 0.01, wind: 3 },
   { src: '/assets/Clouds/pixelite-543x181-Stratocumulus2.png', cls: 'scene-strato', far: 0.025, wind: 6 },
   { src: '/assets/Clouds/pixelite-543x181-Cumulus1.png', cls: 'scene-clouds', far: 0.04, wind: 10 },
   { src: mountainsUrl, cls: 'scene-mountains', far: 0.2, wind: 0 },
-  { src: treesUrl, cls: 'scene-trees', far: 0.5, wind: 0 },
-  // the ground is a stack of grass strips in front of the tree line, far to near: `d` is how far down the ground a strip stands (0: the horizon, 1: the bottom edge), `far` how fast it slides (nearer = faster), `n` its height in source pixels, `off` how far along (in pictures) it starts, `flip` mirrored. The distant strip is used several times among the others. They tile on their own: no mirroring needed. The one at Bóbr's own speed (`sign`) carries the items and the Start Here sign.
-  ...[
-    [grass1, 9, -0.06, 0.5, 0, 0.0],
-    [grass1, 9, 0.0, 0.5, 1, 0.37],
-    [grass1, 9, 0.024, 0.52, 0, 0.61],
-    [grass2, 15, 0.048, 0.54, 0, 0.74],
-    [grass1, 9, 0.095, 0.59, 1, 0.11],
-    [grass1, 9, 0.143, 0.63, 0, 0.48],
-    [grass1, 9, 0.19, 0.67, 1, 0.85],
-    [grass2, 15, 0.238, 0.71, 0, 0.22],
-    [grass1, 9, 0.286, 0.76, 1, 0.59],
-    [grass3, 21, 0.333, 0.8, 0, 0.96],
-    [grass2, 15, 0.381, 0.84, 1, 0.33],
-    [grass1, 9, 0.429, 0.89, 0, 0.7],
-    [grass3, 21, 0.476, 0.93, 1, 0.07],
-    [grass2, 15, 0.524, 0.97, 0, 0.44],
-    [grass3, 21, 0.571, 1, 1, 0.81],
-    [grass1, 9, 0.619, 1.06, 0, 0.18],
-    [grass2, 15, 0.667, 1.1, 1, 0.55],
-    [grass3, 21, 0.714, 1.14, 0, 0.92],
-    [grass2, 15, 0.762, 1.19, 1, 0.29],
-    [grass3, 21, 0.81, 1.23, 0, 0.66],
-    [grass4, 26, 0.857, 1.27, 1, 0.03],
-    [grass2, 15, 0.88, 1.29, 0, 0.52],
-    [grass1, 9, 0.893, 1.3, 1, 0.25],
-    [grass3, 21, 0.905, 1.31, 0, 0.4],
-    [grass4, 26, 0.952, 1.36, 1, 0.77],
-    [grass4, 26, 1.0, 1.4, 0, 0.14],
-  ].map(([src, n, d, far, flip, off], i) => ({ src: src as string, cls: `scene-grass${far === 1 ? ' scene-signline' : ''}`, far: far as number, wind: 0, plain: true, n: n as number, d: d as number, flip: !!flip, off: off as number, k: `g${i}` })),
 ];
+
+  // the ground is a stack of grass strips in front of the tree line, far to near: `d` is how far down the ground a strip stands (0: the horizon, 1: the bottom edge), `far` how fast it slides (nearer = faster), `n` its height in source pixels, `off` how far along (in pictures) it starts, `flip` mirrored. The distant strip is used several times among the others. They tile on their own: no mirroring needed. The one at Bóbr's own speed (`sign`) carries the items and the Start Here sign.
+  // fifteen strips, far to near (closest first they are 02, 03, 04, 01, 03, 01, 02, 03, 02, 01, 01, 02, 01, 01, 01); the Start Here sign stands between the last two and moves at the speed of the second from the nearest (SIGN_FAR)
+const GRASS: Layer[] = [
+    [grass1, 9, 0.000, 0.5, 0, 0.0],
+    [grass1, 9, 0.042, 0.54, 1, 0.55],   // (one more distant strip, the last one behind the tree line)
+    [grass1, 9, 0.083, 0.583, 1, 0.37],
+    [grass1, 9, 0.167, 0.667, 0, 0.74],
+    [grass2, 15, 0.208, 0.708, 0, 0.3],   // (a mid strip stuck in among the distant ones)
+    [grass1, 9, 0.250, 0.75, 1, 0.11],
+    [grass2, 15, 0.333, 0.833, 0, 0.48],
+    [grass3, 21, 0.417, 0.917, 1, 0.85],
+    [grass2, 15, 0.500, 1, 0, 0.22],
+    [grass1, 9, 0.583, 1.067, 1, 0.59],
+    [grass3, 21, 0.667, 1.133, 0, 0.96],
+    [grass1, 9, 0.750, 1.2, 1, 0.33],
+    [grass4, 26, 0.833, 1.267, 0, 0.7],
+    [grass3, 21, 0.917, SIGN_FAR, 1, 0.07],   // (the second copy from the nearest: it stays behind the Start Here sign, in the 'over' scene; only the last strip is drawn over the sign)
+    [grass2, 15, 1.000, 1.4, 0, 0.44],
+  ].map(([src, n, d, far, flip, off], i) => ({ src: src as string, cls: `scene-grass${far === SIGN_FAR ? ' scene-signline' : ''}`, far: far as number, wind: 0, plain: true, n: n as number, d: d as number, flip: !!flip, off: off as number, k: `g${i}` }));
+
+/** The tree line stands two strips in: in front of the two farthest grass strips (just the meadow the trees stand in), behind the rest, which cover the feet of the trees. */
+const TREES: Layer = { src: treesUrl, cls: 'scene-trees', far: 0.5, wind: 0 };
+const BEHIND_TREES = 2;   // (the two farthest strips)
+const LAYERS: Layer[] = [...SKY_LAYERS, ...GRASS.slice(0, BEHIND_TREES), TREES, ...GRASS.slice(BEHIND_TREES)];
 
 /** Things that float about: pollen rises and wanders, leaves tumble down. Laid out once; each moves by its own CSS animation. */
 const rnd = (i: number, k: number) => { const x = Math.sin(i * 12.9898 + k * 78.233) * 43758.5453; return x - Math.floor(x); };

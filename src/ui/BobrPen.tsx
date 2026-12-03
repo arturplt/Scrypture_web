@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { newWalker, stepWalker } from '../domain/wander';
 import { frameClock, quantize, snap } from '../domain/snap';
-import { penView } from './penView';
+import { penView, SIGN_FAR } from './penView';
 import { ITEM_SPRITE, MAX_SPAWNED, SPAWN_MAX_MS, SPAWN_MIN_MS, SPAWN_TTL_MS, HOME_ITEMS, type BobrStage, type Emotion, type ItemId } from '../domain';
 import { actions } from '../data/hooks';
 import { BobrView } from './BobrView';
@@ -102,7 +102,7 @@ function usePen(root: React.RefObject<HTMLDivElement>, held: boolean, mood: Emot
         if (sign) {   // it lives in the scenery's own layer (between the grass strips, behind the nearest one), so the scenery's edges clip it: it wraps once it is wholly out of sight on one side, to come in from the other
           const half = dims.signHalf + 8, r = ratio();
           const span = (dims.sceneW || W) + half * 2, lo = -span / 2;   // (measured from the scene's middle, where the sign's box is centred)
-          const x = lo + ((((SIGN_AT - w.pos) * W - lo) % span) + span) % span;   // it slides with the ground (the grass strip at Bóbr's own speed); the wrap is exactly one pen plus the sign's width, so it never jumps on screen
+          const x = lo + ((((SIGN_AT - w.pos) * W * SIGN_FAR - lo) % span) + span) % span;   // it slides with the ground it stands on (the grass strip at SIGN_FAR times Bóbr's own speed); the wrap is exactly one pen plus the sign's width, so it never jumps on screen
           sign.style.transform = `translate3d(${snap(x - dims.signHalf, r)}px, 0, 0)`;   // (whole device pixels, centred by hand: -50% of an odd width is half a pixel)
           penView.signX = x;
         }
