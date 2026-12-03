@@ -8,6 +8,12 @@ import { backdropFrame, frameOr } from './themes';
 import { useLongPress } from './misc';
 import { useState } from 'react';
 
+/** 2200 -> 2.2k, 15000 -> 15k, 1200000 -> 1.2M: counts stay short enough for the slot. */
+export function shortCount(n: number): string {
+  const f = (v: number, u: string) => `${v >= 10 ? Math.round(v) : Math.round(v * 10) / 10}${u}`;
+  return n >= 1e6 ? f(n / 1e6, 'M') : n >= 1000 ? f(n / 1000, 'k') : String(n);
+}
+
 /** One inventory slot: the Android slot sprite with the item in it and its count in the corner. Empty slots show the item dimmed. */
 export function Slot({ id, n, as: Tag = 'span', glow = Tag === 'button', ...rest }: { id: ItemId; n: number; as?: 'span' | 'button'; /** bob and glow: "tap me now" */ glow?: boolean } & React.HTMLAttributes<HTMLElement>) {
   const { px } = useUi();
@@ -17,13 +23,13 @@ export function Slot({ id, n, as: Tag = 'span', glow = Tag === 'button', ...rest
     <Tag className={`slot ${custom ? 'slot-frame' : ''} ${n === 0 ? 'empty' : ''} ${Tag === 'button' ? 'tap' : ''} ${glow ? 'feed' : ''}`} {...rest}>
       {custom && <PixelFrame as="span" theme={backdropFrame(style, 'app')} scale={1} className="slot-bg" aria-hidden />}
       <img className="pixel" src={`/assets/raw/${ITEM_SPRITE[id]}.png`} width={px(32)} height={px(32)} alt={ITEM_LABEL[id]} />
-      <b className="slot-n">{n}</b>
+      <b className="slot-n">{shortCount(n)}</b>
     </Tag>
   );
 }
 
 /** The whole inventory: all item slots (tap hay or a berry to feed him) and the hunger hint. `onStoneHold`: press and hold the stone to start a rock game; `paidAt`: when stone was last paid for one (a "-n" floats off the slot). */
-export function Inventory({ emotion, frame = 'app', onStoneHold, stoneCost = 0, paidAt = 0 }: { emotion: Emotion; frame?: string; onStoneHold?: () => void; stoneCost?: number; paidAt?: number }) {
+export function Inventory({ emotion, frame = 'app', overlay = false, onStoneHold, stoneCost = 0, paidAt = 0 }: { /** laid over the pen's bottom (in its own frame): no hint line */ overlay?: boolean; emotion: Emotion; frame?: string; onStoneHold?: () => void; stoneCost?: number; paidAt?: number }) {
   const t = useT();
   const inv = useAppState(s => s.inventory);
   const [gone, setGone] = useState(0);   // the "-n" float that has finished (so it is not drawn again)
@@ -31,8 +37,7 @@ export function Inventory({ emotion, frame = 'app', onStoneHold, stoneCost = 0, 
   const paid = paidAt > gone ? paidAt : 0;
   const hungry = emotion === 'HUNGRY';
   const hay = inv.hay ?? 0, berry = inv.berry ?? 0;
-  return (
-    <PixelFrame theme={frameOr(frame, 'app')} scale={1} className="card">
+  const body = (<>
       <div className="inv">
         {ITEM_IDS.map(id => id === 'hay' && hungry && hay > 0
           ? <Slot key={id} id={id} n={hay} as="button" onClick={() => actions.feedBobr()} aria-label={t('feedAria')} />
@@ -42,9 +47,9 @@ export function Inventory({ emotion, frame = 'app', onStoneHold, stoneCost = 0, 
           ? <span key={id} className="slot-hold" {...stoneHold} title={t('holdStoneAria')} aria-label={t('holdStoneAria')}><Slot id={id} n={inv[id] ?? 0} />{paid > 0 && <b key={paid} className="slot-cost" aria-hidden onAnimationEnd={() => setGone(paidAt)}>-{stoneCost}</b>}</span>
           : <Slot key={id} id={id} n={inv[id] ?? 0} />)}
       </div>
-      {hungry && <div className="small" style={{ color: 'var(--body)' }}>{hay > 0 ? t('hungryTapHay') : berry > 0 ? t('hungryTapBerry') : t('hungryCollectHay')}</div>}
-    </PixelFrame>
-  );
+      {hungry && !overlay && <div className="small" style={{ color: 'var(--body)' }}>{hay > 0 ? t('hungryTapHay') : berry > 0 ? t('hungryTapBerry') : t('hungryCollectHay')}</div>}
+  </>);
+  return <PixelFrame theme={frameOr(frame, 'app')} scale={1} className={overlay ? 'card inv-overlay' : 'card'}>{body}</PixelFrame>;
 }
 
 type Deal = ReturnType<typeof tradeFor>;

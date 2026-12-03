@@ -150,15 +150,13 @@ export function Dashboard() {
       <div className="col col-a">
         <PixelFrame theme={fr(el.dashLevel)} scale={1} className="card level-card">
           <div className="level-main">
-            <div className="row between">
-              <span>{t('level').toUpperCase()} {lvShown}</span>
-              <span className="muted">{lvShown >= MAX_LEVEL ? t('max') : t('xpToGo', { n: left })}</span>
-            </div>
-            <div ref={levelBar} className="level-bar">
-              <PixelProgressBar value={progressToNextLevel(lvShown, xpShown)} max={1} look={bars.xp} label={t('experiencePoints')} />
-              {rush && <b key={rush.key} className="xp-gain" aria-hidden>+{rush.gain} XP</b>}
-            </div>
-            <div className="muted small xp-total">{t('xpTotal', { n: xpShown })}</div>
+            <button type="button" className="level-tap" aria-label={t('experiencePoints')} onClick={() => { setPop(null); setWhy({ text: lvShown >= MAX_LEVEL ? `${t('max')}\n${t('xpTotal', { n: xpShown })}` : `${t('xpToGo', { n: left })}\n${t('xpTotal', { n: xpShown })}`, key: Date.now() }); }}>
+              <div className="row between"><span>{t('level').toUpperCase()} {lvShown}</span></div>
+              <div ref={levelBar} className="level-bar">
+                <PixelProgressBar value={progressToNextLevel(lvShown, xpShown)} max={1} look={bars.xp} label={t('experiencePoints')} />
+                {rush && <b key={rush.key} className="xp-gain" aria-hidden>+{rush.gain} XP</b>}
+              </div>
+            </button>
           </div>
           <button type="button" className="cal-tile level-trophy" onClick={() => navigate('/achievements')} aria-label={t('trophies')}>
             <Icon name="thropy" size={48} />
@@ -179,6 +177,11 @@ export function Dashboard() {
             <BobrPen stage={bobrStage(stats.level)} emotion={emotion} onBobr={() => { if (trading) setTrading(false); else setStep(v => (v ? null : 'main')); }} bobrLabel={t('trade')} bobrOn={trading || !!step} choice={{ open: !!step && !trading && !game, items: discItems, onClose: () => setStep(null) }} onSign={penSet.sign ? () => navigate('/start') : undefined} signLabel={t('startHere')} />
             {trading ? <TradeSlot emotion={emotion} deal={deal} side="right" /> : <div className="pen-slots" />}
           </div>
+          <div className="pen-needs">
+            <PixelFrame theme={fr(el.dashHunger)} scale={1} className="card"><div className="meter"><span>{t('hunger').toUpperCase()}</span><PixelProgressBar value={hunger} max={1} look={bars.hunger} scale={1} label={t('hunger')} /></div></PixelFrame>
+            <PixelFrame theme={fr(el.dashHappiness)} scale={1} className="card"><div className="meter"><span>{t('happiness').toUpperCase()}</span><PixelProgressBar value={happiness} max={1} look={bars.happiness} scale={1} label={t('happiness')} /></div></PixelFrame>
+          </div>
+          <div className="pen-inv"><Inventory overlay emotion={emotion} frame={el.dashInventory} onStoneHold={playStone} stoneCost={PLAY_COST_STONE} paidAt={paidAt} /></div>
           {trading && willTrade(emotion) && <TradeBar deal={deal} />}
           {game && penCard && <PenGame card={penCard} mode={game} onClose={() => setGame(null)} />}
           {pop && <div key={pop.at} className="mood-pop" role="status">{pop.text}</div>}
@@ -191,11 +194,6 @@ export function Dashboard() {
           {badges['/plan'] && <span className="menu-badge"><Chip color="#b6a432">{badges['/plan']}</Chip></span>}
         </PixelFrame>
 
-        <div className="needs">
-          <PixelFrame theme={fr(el.dashHunger)} scale={1} className="card"><div className="meter"><span>{t('hunger').toUpperCase()}</span><PixelProgressBar value={hunger} max={1} look={bars.hunger} scale={1} label={t('hunger')} /></div></PixelFrame>
-          <PixelFrame theme={fr(el.dashHappiness)} scale={1} className="card"><div className="meter"><span>{t('happiness').toUpperCase()}</span><PixelProgressBar value={happiness} max={1} look={bars.happiness} scale={1} label={t('happiness')} /></div></PixelFrame>
-        </div>
-        <Inventory emotion={emotion} frame={el.dashInventory} onStoneHold={playStone} stoneCost={PLAY_COST_STONE} paidAt={paidAt} />
       </div>
 
       <div className="col col-b">
