@@ -1,6 +1,7 @@
 import { Fragment, useEffect, useRef } from 'react';
 import { penView, SIGN_FAR } from './penView';
 import { snap } from '../domain/snap';
+import { createPenGl, type DrawLayer, type PenGl, type Sway } from './penGl';
 import mountainsUrl from '../assets/mountainrange.png';
 import treesUrl from '../assets/treeline.png';
 import { moonAt, moonPhase, nightness, sunAt, type Body } from '../domain/skybodies';
@@ -18,11 +19,11 @@ import grass4 from '../assets/meadow_04_foreground_seamless.png';
  * ground's speed a strip keeps (the ground and the items on it are 1).
  */
 // `wind`: how fast a strip drifts on its own, in pixels a second, whether he walks or not (the clouds)
-type Layer = { src: string; cls: string; far: number; wind: number; plain?: boolean; n?: number; d?: number; flip?: boolean; off?: number; k?: string };
+type Layer = { src: string; cls: string; far: number; wind: number; plain?: boolean; n?: number; d?: number; flip?: boolean; off?: number; k?: string; /** how the wind moves it (WebGL only, see penGl.ts) */ sway?: Sway };
 const SKY_LAYERS: Layer[] = [
-  { src: '/assets/Clouds/pixelite-543x181-Cirrus3.png', cls: 'scene-cirrus', far: 0.01, wind: 3 },
-  { src: '/assets/Clouds/pixelite-543x181-Stratocumulus2.png', cls: 'scene-strato', far: 0.025, wind: 6 },
-  { src: '/assets/Clouds/pixelite-543x181-Cumulus1.png', cls: 'scene-clouds', far: 0.04, wind: 10 },
+  { src: '/assets/Clouds/pixelite-543x181-Cirrus3.png', cls: 'scene-cirrus', far: 0.01, wind: 3, sway: { kind: 2, amp: 1.4, speed: 0.27, freq: 0.05, cycles: 3, phase: 0.4 } },
+  { src: '/assets/Clouds/pixelite-543x181-Stratocumulus2.png', cls: 'scene-strato', far: 0.025, wind: 6, sway: { kind: 2, amp: 1.8, speed: 0.33, freq: 0.045, cycles: 3, phase: 1.9 } },
+  { src: '/assets/Clouds/pixelite-543x181-Cumulus1.png', cls: 'scene-clouds', far: 0.04, wind: 10, sway: { kind: 2, amp: 2.2, speed: 0.4, freq: 0.04, cycles: 4, phase: 3.1 } },
   { src: mountainsUrl, cls: 'scene-mountains', far: 0.2, wind: 0 },
 ];
 
@@ -44,7 +45,7 @@ const GRASS: Layer[] = [
     [grass4, 26, 0.833, 1.267, 0, 0.7],
     [grass3, 21, 0.917, SIGN_FAR, 1, 0.07],   // (the second copy from the nearest: it stays behind the Start Here sign, in the 'over' scene; only the last strip is drawn over the sign)
     [grass2, 15, 1.000, 1.4, 0, 0.44],
-  ].map(([src, n, d, far, flip, off], i) => ({ src: src as string, cls: `scene-grass${far === SIGN_FAR ? ' scene-signline' : ''}`, far: far as number, wind: 0, plain: true, n: n as number, d: d as number, flip: !!flip, off: off as number, k: `g${i}` }));
+  ].map(([src, n, d, far, flip, off], i) => ({ src: src as string, cls: `scene-grass${far === SIGN_FAR ? ' scene-signline' : ''}`, far: far as number, wind: 0, plain: true, n: n as number, d: d as number, flip: !!flip, off: off as number, k: `g${i}`, sway: { kind: 1 as const, amp: ({ 9: 0.9, 15: 1.3, 21: 1.7, 26: 2.2 } as Record<number, number>)[n as number] ?? 1.2, speed: 1.5 + (i % 3) * 0.12, cycles: 6, phase: i * 1.3 } }));
 
 /** The tree line stands two strips in: in front of the two farthest grass strips (just the meadow the trees stand in), behind the rest, which cover the feet of the trees. */
 const TREES: Layer = { src: treesUrl, cls: 'scene-trees', far: 0.5, wind: 0 };
@@ -162,6 +163,15 @@ export function PenScene() {
     const flyRigs = Array.from(root.current?.parentElement?.querySelectorAll<HTMLElement>(':scope > .ff-rig') ?? []);
     let flyPos = NaN, flySignX = NaN;
     const t0 = performance.now();
+    const still = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    // the pictures: drawn by a shader per container (penGl.ts) when WebGL works, so the grass and clouds can sway; the layers in the page then only give the geometry
+    const geom = new Map<HTMLElement, { top: number; height: number; opacity: number; img: HTMLImageElement | null }>(), scroll = new Map<HTMLElement, number>();
+    const stage: { host: HTMLElement | null; gl: PenGl | null }[] = [root.current, over.current, top.current].map(host => ({ host, gl: null }));
+    const stopGl = () => { stage.forEach(st => { st.gl?.destroy(); st.gl = null; st.host?.removeAttribute('data-gl'); }); };
+    if (typeof WebGLRenderingContext !== 'undefined') {
+      stage.forEach(st => { if (st.host) st.gl = createPenGl(st.host, st.host.querySelector(':scope > .scene-fx'), () => stopGl()); });
+      if (stage.some(st => !st.gl)) stopGl(); else stage.forEach(st => st.host?.setAttribute('data-gl', ''));
+    }
     const ratio = () => (typeof devicePixelRatio === 'number' && devicePixelRatio > 0 ? devicePixelRatio : 1);
     const ro = typeof ResizeObserver === 'function' ? new ResizeObserver(() => { dirty = true; }) : null;
     if (root.current) ro?.observe(root.current);
@@ -171,9 +181,24 @@ export function PenScene() {
     const measure = () => {
       dirty = false; periods.clear(); placed.clear();
       const all = layers();
-      all.forEach(layer => { const L = LAYERS[+layer.dataset.i!], t = layer.firstElementChild as HTMLElement | null; if (L && t) periods.set(layer, t.scrollWidth / (L.plain ? 6 : 3)); });   // (one picture-and-mirror pair; a plain strip: one picture)
+      // a strip's length is exactly its picture's width as drawn (the picture scaled to the strip's height, which is not a whole number of pixels): measuring the page's rounded widths made it a few pixels off, and the ground jumped sideways each time it wrapped round
+      all.forEach(layer => { const L = LAYERS[+layer.dataset.i!], im = layer.querySelector('img'); if (L && im && im.naturalWidth > 0) periods.set(layer, im.naturalWidth * layer.getBoundingClientRect().height / im.naturalHeight * (L.plain ? 1 : 2)); });   // (one picture-and-mirror pair; a plain strip: one picture)
       const host = root.current;
       if (host) { sceneH = host.clientHeight; bases = []; all.forEach(e => { bases[+e.dataset.i!] = (sceneH - e.offsetTop - e.offsetHeight) / (sceneH || 1); }); }
+      geom.clear();
+      all.forEach(e => { const r = e.getBoundingClientRect(), pr = e.parentElement?.getBoundingClientRect(); geom.set(e, { top: r.top - (pr?.top ?? 0), height: r.height, opacity: parseFloat(getComputedStyle(e).opacity) || 1, img: e.querySelector('img') }); });   // (whole-number offsets would not match how the picture is scaled)
+      stage.forEach(st => { if (st.gl && st.host) st.gl.resize(st.host.clientWidth, st.host.clientHeight, ratio()); });
+    };
+    const drawGl = (secs: number) => {
+      stage.forEach(st => {
+        if (!st.gl || !st.host) return;
+        const list: DrawLayer[] = [];
+        st.host.querySelectorAll<HTMLElement>(':scope > .scene-layer').forEach(e => {
+          const L = LAYERS[+e.dataset.i!], g = geom.get(e);
+          if (L && g?.img) list.push({ img: g.img, top: g.top, height: g.height, scroll: scroll.get(e) ?? 0, mirror: !L.plain, flip: !!L.flip, opacity: g.opacity, sway: L.sway });
+        });
+        st.gl.draw(list, secs, !still);
+      });
     };
     const apply = (now: number) => {
       if (dirty) measure();
@@ -183,6 +208,7 @@ export function PenScene() {
         if (!L || !t || !(period > 0)) return;
         const off = (L.off ?? 0) * period;
         const x = snap(-(((penView.pos * penView.width * L.far + secs * L.wind + off) % period) + period) % period, r);   // (whole device pixels: a strip moved by a fraction of a pixel makes the pixel art shimmer)
+        scroll.set(layer, -x);
         if (placed.get(layer) !== x) { placed.set(layer, x); t.style.transform = `translate3d(${x}px, 0, 0)`; }
       });
       if (flyRigs.length && (penView.pos !== flyPos || penView.signX !== flySignX)) {   // (a firefly's place in the world)
@@ -205,6 +231,7 @@ export function PenScene() {
           }
         });
       }
+      drawGl(secs);
     };
     penView.apply = apply;
     const frame = (now: number) => {
@@ -212,7 +239,7 @@ export function PenScene() {
       if (now - penView.drivenAt > 100) apply(now);   // (nobody else is driving: the onboarding)
     };
     raf = requestAnimationFrame(frame);
-    return () => { cancelAnimationFrame(raf); ro?.disconnect(); root.current?.removeEventListener('load', onLoad, true); if (penView.apply === apply) penView.apply = null; };
+    return () => { cancelAnimationFrame(raf); stopGl(); ro?.disconnect(); root.current?.removeEventListener('load', onLoad, true); if (penView.apply === apply) penView.apply = null; };
   }, []);
   return (<>
     <div className="scene" ref={root} aria-hidden>

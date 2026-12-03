@@ -13,6 +13,7 @@
  *   npm run dev            (in another terminal; or set PROBE_URL)
  *   node scripts/pen-jitter-probe.mjs                 PROBE_URL=http://localhost:5199/  PROBE_SECS=15  PROBE_SIZE=400x900
  *   CHROME=/path/to/chrome node scripts/pen-jitter-probe.mjs
+ *   PROBE_GL=1 node scripts/pen-jitter-probe.mjs     (software WebGL: the pen's shader path, where the grass and clouds sway)
  */
 import { spawn, spawnSync } from 'node:child_process';
 import { mkdtempSync, rmSync } from 'node:fs';
@@ -30,7 +31,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
 const chrome = process.env.CHROME ?? ['chromium', 'chromium-browser', 'google-chrome'].map(c => spawnSync('which', [c], { encoding: 'utf8' })).find(r => r.status === 0)?.stdout.trim();
 if (!chrome) { console.error('no Chromium found (set CHROME)'); process.exit(1); }
 const profile = mkdtempSync(join(tmpdir(), 'pen-probe-'));
-const proc = spawn(chrome, ['--headless=new', '--no-sandbox', `--remote-debugging-port=${PORT}`, `--user-data-dir=${profile}`, `--window-size=${W},${H}`, 'about:blank'], { stdio: 'ignore' });
+const proc = spawn(chrome, ['--headless=new', '--no-sandbox', `--remote-debugging-port=${PORT}`, `--user-data-dir=${profile}`, `--window-size=${W},${H}`, ...(process.env.PROBE_GL ? ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] : []), 'about:blank'], { stdio: 'ignore' });
 const done = code => { try { proc.kill('SIGKILL'); } catch { /* gone */ } try { rmSync(profile, { recursive: true, force: true }); } catch { /* left behind */ } process.exit(code); };
 
 let targets;

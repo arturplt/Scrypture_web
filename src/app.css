@@ -882,3 +882,7 @@ img, svg, canvas { -webkit-user-drag: none; user-drag: none; }
 /* a hungry Bóbr who has come to the front shows what he could be fed (hay, berries), above his head: it follows his size and place from the same variables as his sprite */
 .bobr-food { position: absolute; z-index: 3; left: 50%; transform: translateX(-50%); display: none; gap: calc(6 * var(--u)); bottom: calc(var(--zs, 1) * var(--nh, 168) * 100cqw / 1080 - var(--dy, 0px) + 6 * var(--u)); }
 .pen[data-act='beg'] .bobr-food { display: flex; }
+
+/* the pen's pictures are drawn by a shader (penGl.ts) when WebGL works: the layers in the page then only give the geometry */
+.scene-gl { position: absolute; left: 0; top: 0; width: 100%; height: 100%; display: block; pointer-events: none; image-rendering: pixelated; }
+.scene[data-gl] > .scene-layer { visibility: hidden; }
