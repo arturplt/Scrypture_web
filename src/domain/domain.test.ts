@@ -190,8 +190,8 @@ describe('bobr happiness + trades', () => {
   it('no decay during grace, then falls and bottoms at 0', () => {
     expect(happinessNow(v(), HAPPY_GRACE_MS)).toBe(1);
     const after10s = happinessNow(v(), HAPPY_GRACE_MS + 10_000);
-    expect(after10s).toBeLessThan(0.9);
-    expect(after10s).toBeGreaterThan(0.85);
+    expect(after10s).toBeLessThan(0.97);   // (half as fast as before: 1% a second became 0.5%)
+    expect(after10s).toBeGreaterThan(0.92);
     expect(happinessNow(v(), HAPPY_GRACE_MS + 10 * 60_000)).toBe(0);
   });
   it('fresh interaction restarts the grace window', () => {

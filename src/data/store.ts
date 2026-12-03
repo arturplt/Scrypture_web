@@ -1,6 +1,6 @@
 import {
   addXP, cleanCount, initialStats, emotionNow, BERRY_TREAT_MS, happinessNow, hungerAt, tradeFor, willTrade, type ItemId, canRefund, revokeTaskCompletion, UNDO_WINDOW_MS, applyTaskCompletion, calculateXP, checkAchievements, completeHabit as completeHabitRule, cleanTarget, effectiveStreak,
-  MAX_CATEGORIES, setSlotTime, placeInList, withoutGroup, categoryNameFree, cleanCategoryName, isCategoryFrame, DEFAULT_CATEGORY_FRAME, completedToday, moveInList, TASK_CHEER_MS, MISCHIEF_MS, cleanTag, retag, habitReward, QUICK_START_MS, applyReward, applyRound, setWnLevel as setWnLevelSave, applyRhythm, COURSE_PASS_PCT, nextRhythmLevel, type RhythmResult, type RhythmCue, readLesson as readLessonSave, unitResult, finishMind, addChallenge, setChallenge, clearChecked, setFix, type Challenge, revokeReward, type RoundResult, eventReward, cleanEvent, MAX_WORKOUTS, MAX_EXERCISES, PUSHUPS, repBonusPoints, elapsedMs, newExercise, cleanWorkoutName, workoutBodyPoints, REST_CHOICES, type WeightUnit, type PlannedExercise, type Workout, placeEvent, resizeEvent, repeatEvents, seriesFrom, addDays, dayDiff, moveHabit, type HabitPlan, type Span, type RemindLead, MAX_EVENTS, pruneShortlist, shortlistWith, type NewEvent, cleanMapName, MAX_MIND_MAPS, MAX_NOTES, newNote, cleanNoteTitle, cleanNoteBody, type Note, clampNoteSize, isHexColor, normalizeRuns, runsText, type Run, type NoteAlign, cleanAligns, newMindMap, duplicateMap, type MindMap, MAX_LEVELS, MAX_WORLDS, newSavedWorld, type SavedWorld, type Block, statRewards, calculateRewards, recordGame, type RockResult, type Rewards, type Category, type Frequency, type Habit, type Priority, type Task,
+  MAX_CATEGORIES, setSlotTime, placeInList, withoutGroup, categoryNameFree, cleanCategoryName, isCategoryFrame, DEFAULT_CATEGORY_FRAME, completedToday, moveInList, TASK_CHEER_MS, COLLECT_CHEER_MS, GAME_CHEER_MS, MISCHIEF_MS, cleanTag, retag, habitReward, QUICK_START_MS, applyReward, applyRound, setWnLevel as setWnLevelSave, applyRhythm, COURSE_PASS_PCT, nextRhythmLevel, type RhythmResult, type RhythmCue, readLesson as readLessonSave, unitResult, finishMind, addChallenge, setChallenge, clearChecked, setFix, type Challenge, revokeReward, type RoundResult, eventReward, cleanEvent, MAX_WORKOUTS, MAX_EXERCISES, PUSHUPS, repBonusPoints, elapsedMs, newExercise, cleanWorkoutName, workoutBodyPoints, REST_CHOICES, type WeightUnit, type PlannedExercise, type Workout, placeEvent, resizeEvent, repeatEvents, seriesFrom, addDays, dayDiff, moveHabit, type HabitPlan, type Span, type RemindLead, MAX_EVENTS, pruneShortlist, shortlistWith, type NewEvent, cleanMapName, MAX_MIND_MAPS, MAX_NOTES, newNote, cleanNoteTitle, cleanNoteBody, type Note, clampNoteSize, isHexColor, normalizeRuns, runsText, type Run, type NoteAlign, cleanAligns, newMindMap, duplicateMap, type MindMap, MAX_LEVELS, MAX_WORLDS, newSavedWorld, type SavedWorld, type Block, statRewards, calculateRewards, recordGame, type RockResult, type Rewards, type Category, type Frequency, type Habit, type Priority, type Task,
 } from '../domain';
 import type { LakeMapId } from '../domain';
 import type { GenParams } from '../domain/genparams';
@@ -50,7 +50,13 @@ export function createStore(kv: KV | null = browserKV(), clock: () => number = D
     // Bóbr reacts: cheers at a finished task or habit, plays about at a level-up or an achievement (state is saved by the set() that follows)
     const now = clock(), b = state.bobr;
     const cheer = e.some(x => x.type === 'taskComplete'), play = e.some(x => x.type === 'levelUp' || x.type === 'achievement');
-    if (cheer || play) state = { ...state, bobr: { ...b, ...(cheer ? { treatUntil: Math.max(b.treatUntil ?? 0, now + TASK_CHEER_MS) } : {}), ...(play ? { mischiefUntil: now + MISCHIEF_MS } : {}) } };
+    if (cheer || play) state = { ...state, bobr: { ...b, ...(cheer ? { treatUntil: Math.max(b.treatUntil ?? 0, now + TASK_CHEER_MS), happiness: 1, happinessAt: now } : {}), ...(play ? { mischiefUntil: now + MISCHIEF_MS } : {}) } };
+  };
+
+  /** Bóbr is glad (excited for `ms`, and `joy` of happiness back at once, starting his happy time over). Changes `state.bobr` in place, like pushEvents does: the set() that follows saves it. */
+  const cheerBobr = (ms: number, joy: number) => {
+    const now = clock(), b = state.bobr;
+    state = { ...state, bobr: { ...b, treatUntil: Math.max(b.treatUntil ?? 0, now + ms), happiness: Math.min(1, happinessNow(b, now) + joy), happinessAt: now } };
   };
 
   /** Re-evaluate achievements against the given state, record unlock events. */
@@ -207,6 +213,7 @@ export function createStore(kv: KV | null = browserKV(), clock: () => number = D
       set(withAchievements({ ...state, stats: r.stats }));
     },
     addItem(itemId: string, amount = 1) {
+      if (amount > 0) cheerBobr(COLLECT_CHEER_MS, 0.25);   // (picking something up, in the pen or in the world, makes him glad)
       set({ ...state, inventory: { ...state.inventory, [itemId]: cleanCount((state.inventory[itemId] ?? 0) + amount) } });
     },
     /** Tapping a spawned item. */
@@ -246,6 +253,7 @@ export function createStore(kv: KV | null = browserKV(), clock: () => number = D
     },
     /** A rock-throwing game ended: save it, pay the item drops (no XP, no stat points), check achievements. */
     finishRockGame(result: RockResult): { rewards: Rewards; newHighScore: boolean } {
+      cheerBobr(GAME_CHEER_MS, 1);
       const now = clock();
       const rewards = calculateRewards(result.score, result.level, result.targetsHit, result.mode);
       const newHighScore = result.score > 0 && result.score > state.rockGame.stats.highScore;
@@ -346,6 +354,7 @@ export function createStore(kv: KV | null = browserKV(), clock: () => number = D
     finishWorkout(id: string): number {
       const w = state.exercise.workouts.find(x => x.id === id);
       if (!w || w.completed) return 0;
+      cheerBobr(GAME_CHEER_MS, 1);
       const now = clock(), duration = elapsedMs(w, now), points = workoutBodyPoints(w, duration);
       const done: Workout = { ...w, completed: true, endTime: now, duration, pausedAt: undefined, bodyPointsAwarded: points };
       set(withAchievements({ ...state, stats: { ...state.stats, body: state.stats.body + points }, exercise: { ...state.exercise, workouts: state.exercise.workouts.map(x => (x.id === id ? done : x)) } }));
@@ -366,6 +375,7 @@ export function createStore(kv: KV | null = browserKV(), clock: () => number = D
     logPushups(input: { reps: number; deep: number; score: number; ms: number }): number | null {
       const reps = Math.trunc(input.reps);
       if (!(reps > 0) || state.exercise.workouts.length >= MAX_WORKOUTS) return null;
+      cheerBobr(GAME_CHEER_MS, 1);
       const now = clock(), ms = Math.max(0, Math.min(Math.trunc(input.ms) || 0, 24 * 60 * 60_000));
       const ex = newExercise(() => genId(), { name: PUSHUPS, type: 'BODYWEIGHT', sets: 1, reps });
       ex.sets = ex.sets.map(x => ({ ...x, completed: true, completedAt: now, duration: ms || undefined }));
@@ -381,6 +391,7 @@ export function createStore(kv: KV | null = browserKV(), clock: () => number = D
       if (q !== state.quiz) set({ ...state, quiz: q });
     },
     finishQuiz(r: RoundResult): number {
+      cheerBobr(GAME_CHEER_MS, 1);
       const d = new Date(clock()), today = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
       const { save, xp } = applyRound(state.quiz, r, today, new Date(clock()).toISOString().slice(0, 10));
       let stats = state.stats;
@@ -396,6 +407,7 @@ export function createStore(kv: KV | null = browserKV(), clock: () => number = D
     },
     /** A Rhythm & Reflex game ended: fold it into the save, pay XP (capped per day) and Soul points. Returns the XP paid. */
     finishRhythm(r: RhythmResult): number {
+      cheerBobr(GAME_CHEER_MS, 1);
       const d = new Date(clock()), today = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
       const { save, xp } = applyRhythm(state.rhythm, r, today, nextRhythmLevel(r));
       let stats = state.stats;
@@ -430,7 +442,7 @@ export function createStore(kv: KV | null = browserKV(), clock: () => number = D
     /** A course lesson was read (the unit's progress only moves forward). */
     readLesson(unit: string, index: number, total: number) { set(withAchievements({ ...state, quiz: readLessonSave(state.quiz, unit, index, total) })); },
     /** A unit quiz of the course ended: keeps the best result as a percentage. */
-    finishUnit(unit: string, answered: number, correct: number) { set(withAchievements({ ...state, quiz: unitResult(state.quiz, unit, answered, correct) })); },
+    finishUnit(unit: string, answered: number, correct: number) { cheerBobr(GAME_CHEER_MS, 1); set(withAchievements({ ...state, quiz: unitResult(state.quiz, unit, answered, correct) })); },
     /** Dispute a quiz question: kept in a short list to look up and check later; `accept` is an answer to count as right from now on. */
     challengeQuiz(c: Omit<Challenge, 'd' | 's'>, accept?: string) {
       const d = new Date(clock()), today = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;

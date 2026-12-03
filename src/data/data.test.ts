@@ -668,6 +668,16 @@ describe('tags and quick presets', () => {
 });
 
 describe('Bóbr reacts', () => {
+  it('is glad when something is picked up or a game is finished, and it wears off', () => {
+    const { s, t } = make();
+    expect(emotionNow(s.getState().bobr, t.now)).not.toBe('EXCITED');
+    s.actions.collectItem('stick');
+    expect(emotionNow(s.getState().bobr, t.now + 1000)).toBe('EXCITED');
+    expect(emotionNow(s.getState().bobr, t.now + 7000)).not.toBe('EXCITED');
+    s.actions.finishRhythmUnit('rh-x', 0); s.actions.finishUnit('u', 1, 1);
+    expect(emotionNow(s.getState().bobr, t.now + 25_000)).toBe('EXCITED');
+    expect(emotionNow(s.getState().bobr, t.now + 31_000)).not.toBe('EXCITED');
+  });
   it('cheers after a task and a habit, plays about after a level-up, and both wear off', () => {
     const { s, t } = make();
     const task = s.actions.addTask({ title: 'T', category: 'BODY', priority: 'LOW', difficulty: 0 });

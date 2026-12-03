@@ -11,7 +11,7 @@ export const EMOTICONS: Record<Emotion, { frames: string[]; ms: number }> = {
   SAD: { frames: ['(T_T)', '(;_;)', '(T_T)', '(-_-)'], ms: 600 },
 };
 
-export const HUNGER_FULL_MS = 5 * 60 * 1000; // hunger reaches 1.0 five minutes after the last interaction
+export const HUNGER_FULL_MS = 10 * 60 * 1000; // hunger reaches 1.0 ten minutes after the last interaction
 
 export const hungerAt = (lastInteraction: number, now: number) =>
   Math.min(1, Math.max(0, (now - lastInteraction) / HUNGER_FULL_MS));
@@ -21,6 +21,8 @@ export const BERRY_TREAT_MS = 60_000;
 
 /** Bóbr cheers for this long after you finish a task or a habit. */
 export const TASK_CHEER_MS = 20_000;
+/** Bóbr is glad for this long after you pick something up in his pen, and after you finish a game or a workout. */
+export const COLLECT_CHEER_MS = 6_000, GAME_CHEER_MS = 30_000;
 /** After a level-up or an achievement he is playful for this long (when he is fed and content). */
 export const MISCHIEF_MS = 60_000;
 
@@ -38,10 +40,10 @@ export function emotionFor({ hunger, happiness, hour, excited, mischievous }: Em
 }
 
 // ---- happiness (lazy: computed from the last stored value, no timers needed) -------------------
-/** Android decays happiness 1%/s (+0.5%/s * hunger) while Bóbr is not freshly happy. */
+/** Happiness decays 0.5%/s (+0.25%/s * hunger), half as fast as Android's 1%/s while Bóbr is not freshly happy. */
 export const HAPPY_GRACE_MS = 30_000;       // no decay for 30s after feeding/interaction
-export const HAPPINESS_DECAY_PER_S = 0.01;
-export const HUNGER_DECAY_PER_S = 0.005;
+export const HAPPINESS_DECAY_PER_S = 0.005;
+export const HUNGER_DECAY_PER_S = 0.0025;
 
 export interface BobrVitals { happiness: number; happinessAt: number; lastInteraction: number }
 /** Bóbr's mood right now, from what is saved about him (`treatUntil`: excited until then, after a berry). */
@@ -53,7 +55,7 @@ export function happinessNow(b: BobrVitals, now: number): number {
   const start = Math.max(b.happinessAt, b.lastInteraction + HAPPY_GRACE_MS);
   if (now <= start) return clamp01(b.happiness);
   let h = b.happiness;
-  const seconds = Math.min(Math.floor((now - start) / 1000), 200); // empty well before 200s
+  const seconds = Math.min(Math.floor((now - start) / 1000), 400); // empty well before 400s
   for (let i = 0; i < seconds && h > 0; i++) {
     const hunger = hungerAt(b.lastInteraction, start + i * 1000);
     h -= HAPPINESS_DECAY_PER_S + hunger * HUNGER_DECAY_PER_S;

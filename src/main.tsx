@@ -24,6 +24,10 @@ else {   // the saved language (Latin or Polish are separate small chunks) is in
 
 registerServiceWorker();
 
+// a long press (or right click) on a picture must not offer "open image in new tab" or "download": the sprites are part of the game, not content
+document.addEventListener('contextmenu', e => { const t = e.target; if (t instanceof HTMLImageElement || t instanceof HTMLCanvasElement) e.preventDefault(); });
+document.addEventListener('dragstart', e => { if (e.target instanceof HTMLImageElement) e.preventDefault(); });
+
 // the splash sits beside #root so it can fade out: once its intro has had time to play (it starts when the font is ready), fade it away
 requestAnimationFrame(() => requestAnimationFrame(() => {
   window.__splash?.('Bóbr is ready. Slap the tail!', 'first screen drawn');

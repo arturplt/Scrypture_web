@@ -783,6 +783,10 @@ img, svg, canvas { -webkit-user-drag: none; user-drag: none; }
 /* phone: the big Home sprites (planner, trophies) and Bóbr's choices (trade, joystick, arcade, time trial) are half size */
 :root[data-layout='compact'] .menu-grid > .cal-tile .icon { height: calc(var(--px, 32) * .5 * var(--u)); }
 
+/* Things lying on the ground must always be pickable. Two things used to block them: the Start Here sign stands over an item beneath it (items now stand over the sign), and once Bóbr walks forward the whole pen row is lifted over the scenery, and its full-width boxes swallowed the clicks meant for the items and the sign. Now only real buttons and fields in the row, and the emoticon, take clicks; a tap on Bóbr's own picture is found by BobrPen (it checks where he is drawn), so an item under him is still picked first. */
+.scene-mid .spawn.ground { z-index: 3; }
+.pen-card .pen-row, .pen-card .pen, .pen-card .pen-hit { pointer-events: none; }
+.pen-card .pen-row :is(button, a, input, select, textarea, [role='button']:not(.pen-hit), .emoticon, .disc-layer) { pointer-events: auto; }
 .pen-hit { z-index: 0; }   /* (a grid item inside .pen: z-index works without making it a positioned box, which would move the emoticon) */
 .pen-sign { z-index: 1; }   /* (Bóbr is in front of it once he has walked forward past it: see BobrPen) */
 /* the Start Here sign stands in the middle of the meadow (its base at 0.87 of the pen's height; the meadow runs from about 0.62 to the bottom) */

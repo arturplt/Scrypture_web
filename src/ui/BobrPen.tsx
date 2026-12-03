@@ -140,6 +140,21 @@ export function BobrPen({ stage, emotion, onBobr, bobrLabel, bobrOn, onSign, sig
   const { px } = useUi();
   const [signHost, setSignHost] = useState<Element | null>(null);   // the Start Here sign stands in the scenery's own layer, between the grass strips
   useEffect(() => { setSignHost(root.current?.closest('.pen-card')?.querySelector('.scene-mid') ?? null); }, []);
+  // Bóbr's click area: exactly his picture as drawn, wherever he has walked and whatever is drawn over him (the hit box of his picture does not follow him forward). A click on the card inside it, that is not on a button or the emoticon, counts as a tap on him.
+  const onBobrRef = useRef(onBobr); onBobrRef.current = onBobr;
+  useEffect(() => {
+    if (!onBobr) return;
+    const card = root.current?.closest('.pen-card');
+    if (!card) return;
+    const tap = (e: Event) => {
+      const t = e.target as Element | null, img = root.current?.querySelector('.bobr-img'), m = e as MouseEvent;
+      if (!t || !img || t.closest('.pen-hit, button, a, input, select, textarea, [role="button"], .emoticon, .disc-layer, .disc-floor, .pen-inv, .pen-needs')) return;
+      const b = img.getBoundingClientRect();
+      if (m.clientX >= b.left && m.clientX <= b.right && m.clientY >= b.top && m.clientY <= b.bottom) onBobrRef.current?.();
+    };
+    card.addEventListener('click', tap);
+    return () => card.removeEventListener('click', tap);
+  }, [onBobr]);
   const signBtn = onSign && <button type="button" className="pen-sign" aria-label={signLabel} title={signLabel} onClick={onSign}><img className="pixel" src="/assets/raw/starthere.png" width={px(90)} alt="" /></button>;
   return (
     <div className="pen" ref={root} data-act="idle" data-face="1">
