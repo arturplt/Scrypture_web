@@ -12,8 +12,10 @@ describe('Bóbr wandering', () => {
     expect(w.act).toBe('pick');
   });
   it('stops and looks around when nothing calls him', () => {
+    let a = 21;
+    const rnd = () => { a = (a + 0x6d2b79f5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };   // (seeded, so it never depends on luck)
     const w = newWalker(), seen = new Set<string>();
-    for (let i = 0; i < 60 * 40; i++) { stepWalker(w, 1 / 60, []); seen.add(w.act); }
+    for (let i = 0; i < 60 * 120; i++) { stepWalker(w, 1 / 60, [], rnd); seen.add(w.act); }
     expect(seen.has('walk') && seen.has('idle') && seen.has('look')).toBe(true);
   });
   it('celebrates after picking something up', () => {

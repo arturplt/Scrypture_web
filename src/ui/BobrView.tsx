@@ -65,13 +65,6 @@ export function Emoticon({ emotion }: { emotion: Emotion }) {
     const box = root.current, t = textRef.current;
     if (!box || !t || !box.closest('.pen')) return;
     const fit = () => {
-      // the box keeps clear of the paper plane and chat icons in the card's top corners: on a narrow card it is narrower than its usual width
-      box.style.width = '';
-      const card = box.closest('.pen-card')?.getBoundingClientRect(), fly = card?.width ? box.closest('.pen-card')?.querySelector('.pen-fly')?.getBoundingClientRect() : null, chat = box.closest('.pen-card')?.querySelector('.pen-chat')?.getBoundingClientRect();
-      if (card && (fly || chat)) {
-        const reach = Math.max(fly ? fly.right - card.left : 0, chat ? card.right - chat.left : 0), room = card.width - 2 * (reach + 6);
-        if (room < box.getBoundingClientRect().width) box.style.width = `${Math.max(64, Math.floor(room))}px`;
-      }
       t.style.fontSize = '100px';
       const per = t.getBoundingClientRect().width / 100, cs = getComputedStyle(box), inner = box.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
       t.style.fontSize = per > 0 ? `${Math.max(6, Math.min(Math.floor(box.clientHeight * 0.6), Math.floor(inner / per)))}px` : '';

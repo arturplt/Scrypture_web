@@ -1,6 +1,7 @@
 import { bobrNudge, todaySummary, nextSteps, fmtClock, minutesOfDay, bobrStage, completedToday, emotionNow, happinessNow, hungerAt, progressToNextLevel, xpForNextLevel, calculateLevel, startOfDay, bobrSays, saysSlot, PLAY_COST_STONE, MAX_LEVEL } from '../domain';
 import { BobrBubble, XpStars, useXpRush } from '../ui/HomeFx';
 import { PenGame } from '../ui/PenGame';
+import type { PenChoice } from '../ui/PenDisc';
 import { startWorldIntro } from '../ui/worldIntro';
 import { worldTips } from '../ui/worldTips';
 import { enterWorldFromHome } from './worldEntry';
@@ -47,8 +48,8 @@ export function Dashboard() {
   const [pop, setPop] = useState<{ text: string; at: number } | null>(null);   // a pop-up over the pen that fades on its own (he refuses to trade, not enough stone)
   useEffect(() => { if (!pop) return; const id = setTimeout(() => setPop(null), 1800); return () => clearTimeout(id); }, [pop]);
   const [trading, setTrading] = useState(false);   // tapping Bóbr opens / closes the trade (slots, arrow, button)
-  const [step, setStep] = useState<null | 'main' | 'mode'>(null);   // tapping Bóbr first offers trade or play, then (play) which game
-  const lastStep = useRef<'main' | 'mode'>('main');   // what the choices show while they fade out
+  const [step, setStep] = useState<null | 'main' | 'mode' | 'rock'>(null);   // tapping Bóbr first offers trade or play, then (play) which game, then (the rock game) which mode
+  const lastStep = useRef<'main' | 'mode' | 'rock'>('main');   // what the choices show while they fade out
   if (step) lastStep.current = step;
   const [game, setGame] = useState<GameMode | null>(null);   // the rock game, played in the pen
   const [penCard, setPenCard] = useState<HTMLElement | null>(null);
@@ -83,6 +84,26 @@ export function Dashboard() {
     setTrading(false); setGame(mode); setPaidAt(Date.now());
     return true;
   };
+  // Bóbr's disc: tapping him lays it under him, with the choices as icons round its rim; Games opens a second ring (the rock game's stone, the paper plane, and the way back); the stone opens a third (Arcade, Time Trial, back)
+  const discItems: PenChoice[] = (step ?? lastStep.current) === 'main'
+    ? [
+      { icon: 'quiz', label: t('quiz'), onClick: () => { setStep(null); navigate('/apps/quiz'); } },
+      { icon: 'rhythm', label: t('rhythm'), onClick: () => { setStep(null); navigate('/apps/rhythm'); } },
+      { icon: 'joystick', label: t('games'), onClick: () => setStep('mode'), onHold: () => { setStep(null); navigate('/games'); } },
+      { icon: 'trade', label: t('trade'), onClick: () => { setStep(null); if (willTrade(emotion)) setTrading(true); else setPop({ text: t('noTradeMoodPop'), at: Date.now() }); } },
+      { icon: 'chat_bubble_blue', label: t('chatButton'), onClick: () => { setStep(null); navigate('/chat'); } },
+    ]
+    : (step ?? lastStep.current) === 'mode'
+    ? [
+      { icon: 'stone', label: t('rockThrowing'), onClick: () => setStep('rock') },
+      { icon: 'airplane', label: t('world'), onClick: from => { setStep(null); flyNow(from); }, onHold: () => { setStep(null); flyLake(); } },
+      { icon: 'arrow_stone_left', label: t('back'), onClick: () => setStep('main') },
+    ]
+    : [
+      { icon: 'arcade', label: t('arcadeMode'), onClick: () => { playGame('ARCADE'); } },
+      { icon: 'timetrial', label: t('timeTrialMode'), onClick: () => { playGame('TIMETRIAL'); } },
+      { icon: 'arrow_stone_left', label: t('back'), onClick: () => setStep('mode') },
+    ];
   const [paidAt, setPaidAt] = useState(0);   // the stone slot shows "-5" when a game is paid for
   const playStone = () => { playGame('ARCADE'); };   // press and hold the stone: straight into Arcade
   const worlds = useAppState(s => s.worlds.list);
@@ -155,15 +176,7 @@ export function Dashboard() {
           <PenScene />
           <div className="pen-row" ref={penRowRef}>
             {trading ? <TradeSlot emotion={emotion} deal={deal} side="left" /> : <div className="pen-slots" />}
-            <BobrPen stage={bobrStage(stats.level)} emotion={emotion} onBobr={() => { if (trading) setTrading(false); else setStep(v => (v ? null : 'main')); }} bobrLabel={t('trade')} bobrOn={trading || !!step} onChat={() => navigate('/chat')} chatLabel={t('chatButton')} choice={{ open: !!step && !trading && !game,
-              left: (step ?? lastStep.current) === 'main'
-                ? { icon: 'trade', label: t('trade'), onClick: () => { setStep(null); if (willTrade(emotion)) setTrading(true); else setPop({ text: t('noTradeMoodPop'), at: Date.now() }); } }
-                : { icon: 'arcade', label: t('arcadeMode'), text: t('arcadeMode'), onClick: () => { playGame('ARCADE'); } },
-              right: (step ?? lastStep.current) === 'main'
-                ? { icon: 'joystick', label: t('games'), onClick: () => setStep('mode'), onHold: () => { setStep(null); navigate('/games'); } }
-                : { icon: 'timetrial', label: t('timeTrialMode'), text: t('timeTrialMode'), onClick: () => { playGame('TIMETRIAL'); } },
-              top: (step ?? lastStep.current) === 'main' ? { icon: 'quiz', label: t('quiz'), onClick: () => { setStep(null); navigate('/apps/quiz'); } } : undefined,
-              rhythm: (step ?? lastStep.current) === 'main' ? { icon: 'rhythm', label: t('rhythm'), onClick: () => { setStep(null); navigate('/apps/rhythm'); } } : undefined }} onSign={penSet.sign ? () => navigate('/start') : undefined} signLabel={t('startHere')} onFly={flyNow} onFlyHold={flyLake} flyLabel={t('world')} />
+            <BobrPen stage={bobrStage(stats.level)} emotion={emotion} onBobr={() => { if (trading) setTrading(false); else setStep(v => (v ? null : 'main')); }} bobrLabel={t('trade')} bobrOn={trading || !!step} choice={{ open: !!step && !trading && !game, items: discItems, onClose: () => setStep(null) }} onSign={penSet.sign ? () => navigate('/start') : undefined} signLabel={t('startHere')} />
             {trading ? <TradeSlot emotion={emotion} deal={deal} side="right" /> : <div className="pen-slots" />}
           </div>
           {trading && willTrade(emotion) && <TradeBar deal={deal} />}

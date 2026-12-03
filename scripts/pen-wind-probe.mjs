@@ -69,7 +69,7 @@ const check = (name, ok, detail) => { results.push({ name, ok, detail }); consol
 const hourZone = hour => { const n = (hour - new Date().getUTCHours() + 24) % 24; return n === 0 ? 'Etc/GMT' : n <= 14 ? `Etc/GMT-${n}` : `Etc/GMT+${24 - n}`; };
 
 await send('Page.enable');
-await send('Page.addScriptToEvaluateOnNewDocument', { source: 'window.__penPerf = { applyMs: [], frames: 0, stageDraws: 0, layerDraws: 0, contexts: 0 }; if (location.search.includes("nogl")) { const g = HTMLCanvasElement.prototype.getContext; HTMLCanvasElement.prototype.getContext = function (t, ...a) { return String(t).includes("webgl") ? null : g.call(this, t, ...a); }; }' });
+await send('Page.addScriptToEvaluateOnNewDocument', { source: 'window.__penPerf = { applyMs: [], frames: 0, stageDraws: 0, layerDraws: 0, contexts: 0 }; window.IntersectionObserver = undefined; if (location.search.includes("nogl")) { const g = HTMLCanvasElement.prototype.getContext; HTMLCanvasElement.prototype.getContext = function (t, ...a) { return String(t).includes("webgl") ? null : g.call(this, t, ...a); }; }' });
 await send('Emulation.setDeviceMetricsOverride', { width: W, height: H, deviceScaleFactor: 1, mobile: W < 600 });
 await send('Emulation.setTimezoneOverride', { timezoneId: hourZone(12) });   // (midday: the meadow is bright; Bóbr is put to sleep below by the state, not the clock)
 const stateJs = `localStorage.setItem('scrypture:state', JSON.stringify({version:1,user:{name:'Pilot',onboarded:true,tutorialSeen:true}})); 1`;
@@ -100,7 +100,9 @@ await send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-m
 // the browser tells the page about the changed setting a little later (how much later varies): wait until the page itself reports it, then until the strip has stopped, then watch it
 for (let k = 0; k < 40 && !(await run(`matchMedia('(prefers-reduced-motion: reduce)').matches`)); k++) await sleep(250);
 await sleep(800);
-{ let last = await shot({ x: g.x, y: g.y, width: g.width, height: g.height }), calm = 0; for (let k = 0; k < 24 && calm < 4; k++) { await sleep(500); const cur = await shot({ x: g.x, y: g.y, width: g.width, height: g.height }); calm = diffIn(last, cur, g.nearTop, g.nearBottom) === 0 ? calm + 1 : 0; last = cur; } }   // (a calm stretch of two seconds: the wind itself can stand still for a moment, so one equal pair is not enough)
+{ let last = '', calm = 0; for (let k = 0; k < 40 && calm < 4; k++) { await sleep(500); const cur = await run(`JSON.stringify(window.__penPerf.nearWind)`); calm = cur === last ? calm + 1 : 0; last = cur; } }   // (the scene says itself when the wind has stopped: its numbers stand still for two seconds. Capturing pictures slows the page a lot, so the pictures are not used to tell)
+await sleep(1500);   // (and one more drawing of the strip, which may be slow too)
+await shot({ x: g.x, y: g.y, width: g.width, height: g.height }); await sleep(900);   // (the first picture after a pause can still show the compositor's previous frame: it is taken and thrown away)
 const fs2 = await frames(g, 5, 400);
 const stillDiff = fs2.slice(1).reduce((n, f) => n + diffIn(fs2[0], f, g.nearTop, g.nearBottom), 0);
 check('b  reduced motion on: the nearest strip does not move at all', stillDiff === 0, `${stillDiff} pixels differ` + (stillDiff ? '; where: ' + fs2.slice(1).map(f => diffBox(fs2[0], f, g.nearTop, g.nearBottom)).join(' | ') + `; strip rows ${Math.round(g.nearTop)}-${Math.round(g.nearBottom)}` : ''));

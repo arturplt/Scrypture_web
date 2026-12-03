@@ -103,6 +103,9 @@ const FLIES: { z: number; wx: number; top: number; dx: number; dy: number; dur: 
 const ITEM_FLY_COUNT = 9, FLIES_PER_ITEM = 3;
 const ITEM_FLIES = Array.from({ length: ITEM_FLY_COUNT }, (_, i) => ({ dx: (rnd(i, 41) - 0.5) * 0.16, up: 3 + rnd(i, 42) * 9, z: 0.55 + rnd(i, 43) * 0.4, ddx: (rnd(i, 44) - 0.5) * 10, ddy: (rnd(i, 45) - 0.5) * 7, dur: 7 + rnd(i, 46) * 6, delay: -rnd(i, 47) * 14, pulse: 1.6 + rnd(i, 48) * 2.2, pdelay: -rnd(i, 49) * 4 }));
 
+/** Fireflies that keep the Start Here sign company: a few hang about it by night and go with it as the ground slides (`off`: where, in pen widths from the sign; `top`: how high, percent of the pen's height). They are there only while the sign is. */
+const SIGN_FLIES = Array.from({ length: 5 }, (_, i) => { const z = 0.65 + rnd(i, 31) * 0.3; return { z, off: (rnd(i, 32) - 0.5) * 0.24, top: 70 + rnd(i, 33) * 22, dx: (rnd(i, 34) - 0.5) * 14, dy: (rnd(i, 35) - 0.5) * 8, dur: 8 + rnd(i, 36) * 6, delay: -rnd(i, 37) * 14, pulse: 1.6 + rnd(i, 38) * 2.2, pdelay: -rnd(i, 39) * 4 }; });
+
 /** The sun's glow: a small fragment shader (a hot core, a corona and slowly turning rays, orange when the sun is low). Returns a stop function; with no WebGL the CSS glow around the sun is all there is. It draws only while the sun is up and the pen is on screen; with reduced motion it is one still picture, drawn again only when the sun has moved. */
 function startSunGlow(canvas: HTMLCanvasElement, state: { on: boolean; up: number; visible: boolean; still: boolean }): () => void {
   const gl = canvas.getContext('webgl', { premultipliedAlpha: true, alpha: true, antialias: false });
@@ -197,7 +200,8 @@ export function PenScene() {
     const rootEl = root.current, hosts: (HTMLElement | null)[] = [root.current, over.current, top.current];
     if (!rootEl || !hosts[1] || !hosts[2]) return;
     const fx = rootEl.querySelector(':scope > .scene-fx');
-    const flyRigs = Array.from(rootEl.parentElement?.querySelectorAll<HTMLElement>(':scope > .ff-rig:not([data-item])') ?? []);
+    const flyRigs = Array.from(rootEl.parentElement?.querySelectorAll<HTMLElement>(':scope > .ff-rig:not([data-item]):not([data-signfly])') ?? []);
+    const signRigs = Array.from(rootEl.parentElement?.querySelectorAll<HTMLElement>(':scope > .ff-rig[data-signfly]') ?? []);
     const itemRigs = Array.from(rootEl.parentElement?.querySelectorAll<HTMLElement>(':scope > .ff-rig[data-item]') ?? []);
     let flyPos = NaN, flySignX = NaN;
     const t0 = performance.now();
@@ -286,6 +290,17 @@ export function PenScene() {
           // they must not show outside the pen (its edge does not clip them: their light blends with what is under it): they fade out as they come within reach of the edge, by the size of their light and how far they drift
           const z = +rig.dataset.z!, m = 0.078 * (0.45 + 1.1 * z) + 0.12 * (0.5 + z), edge = Math.max(0, Math.min(1, (0.5 - Math.abs(u) - 0.5 * m) / (0.5 * m)));
           rig.style.setProperty('--edge', edge.toFixed(2)); }
+      }
+      // the fireflies about the Start Here sign: with the sign (and the setting that shows it), on its place as the ground slides; away when it is not there
+      if (signRigs.length) {
+        const on = penRef.current.sign && penView.signOn, W = penView.width || 300;
+        for (const rig of signRigs) {
+          if (!on) { if (rig.dataset.on !== '0') { rig.dataset.on = '0'; rig.style.setProperty('--edge', '0'); } continue; }
+          rig.dataset.on = '1';
+          const u = +rig.dataset.off! + penView.signX / W, z = +rig.dataset.z!, m = 0.078 * (0.45 + 1.1 * z) + 0.12 * (0.5 + z);
+          rig.style.left = `${(0.5 + u) * 100}%`;
+          rig.style.setProperty('--edge', Math.max(0, Math.min(1, (0.5 - Math.abs(u) - 0.5 * m) / (0.5 * m))).toFixed(2));
+        }
       }
       // the fireflies round the items: a few for each item lying in the pen, hanging just above where it lies and going with it as the ground slides; the rest are put away
       if (itemRigs.length) {
@@ -385,6 +400,10 @@ export function PenScene() {
     {FLIES.map((f, i) => {
       const st = { ['--z' as string]: f.z.toFixed(2), ['--dx' as string]: `${f.dx}cqw`, ['--dy' as string]: `${f.dy}cqw`, top: `${f.top}%`, animationDuration: `${f.dur}s, ${f.pulse}s`, animationDelay: `${f.delay}s, ${f.pdelay}s` } as React.CSSProperties;
       return <div key={`f${i}`} className={`ff-rig${pen.fireflies ? '' : ' ff-off'}`} data-wx={f.wx} data-z={f.z.toFixed(2)} style={{ left: `${(f.wx / FLY_SPAN) * 100}%`, ['--edge' as string]: 0 }}><i className="ff ff-lit" style={st} /><i className="ff ff-glow" style={st} /><img className="ff ff-body pixel" src={fireflyUrl} alt="" draggable={false} style={st} /></div>;
+    })}
+    {SIGN_FLIES.map((f, i) => {
+      const st = { ['--z' as string]: f.z.toFixed(2), ['--dx' as string]: `${f.dx}cqw`, ['--dy' as string]: `${f.dy}cqw`, top: `${f.top}%`, animationDuration: `${f.dur}s, ${f.pulse}s`, animationDelay: `${f.delay}s, ${f.pdelay}s` } as React.CSSProperties;
+      return <div key={`s${i}`} className={`ff-rig${pen.fireflies ? '' : ' ff-off'}`} data-signfly data-off={f.off.toFixed(3)} data-z={f.z.toFixed(2)} style={{ ['--edge' as string]: 0 }}><i className="ff ff-lit" style={st} /><i className="ff ff-glow" style={st} /><img className="ff ff-body pixel" src={fireflyUrl} alt="" draggable={false} style={st} /></div>;
     })}
     {ITEM_FLIES.map((f, i) => {
       const st = { ['--z' as string]: f.z.toFixed(2), ['--dx' as string]: `${f.ddx}cqw`, ['--dy' as string]: `${f.ddy}cqw`, animationDuration: `${f.dur}s, ${f.pulse}s`, animationDelay: `${f.delay}s, ${f.pdelay}s` } as React.CSSProperties;

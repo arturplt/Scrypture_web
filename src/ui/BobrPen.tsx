@@ -8,8 +8,8 @@ import { actions, useAppState } from '../data/hooks';
 import { useT } from '../i18n/useT';
 import { BobrView } from './BobrView';
 import { Slot } from './Inventory';
+import { PenDisc, type PenChoice } from './PenDisc';
 import { useUi } from './useUi';
-import { useLongPress } from './misc';
 
 /** The Start Here sign stands on the ground and slides with it; it loops once the pen plus the sign's own width has gone by, so it leaves fully out of sight on one side and walks in from the other (no jump on screen). */
 const SIGN_AT = 0.25;
@@ -20,8 +20,7 @@ const DEPTH_STEPS = 16;
 const DEPTH_FAR = 0.55, DEPTH_GROW = 0.95;
 const SIGN_DEPTH = 0.64;   // (the sign's base is at 0.87 of the card's height: see app.css; his feet are at --g, 0.69, and go DEPTH_DROP further down)
 
-/** One of Bóbr's choices: a sprite (`wide`: shown at 2x), its label, and what it does. */
-export interface PenChoice { icon: string; label: string; onClick: () => void; wide?: boolean; text?: string; /** press and hold */ onHold?: () => void }
+export type { PenChoice };
 
 interface Spawned { id: number; itemId: ItemId; x: number; /** which layer of the meadow it lies on (0 the back, 1 the front, as Bóbr's own depth): he picks it up only on that layer */ depth: number }   // x: where it lies, in pen widths along the pen's endless ground
 
@@ -103,13 +102,14 @@ function usePen(root: React.RefObject<HTMLDivElement>, held: boolean, mood: Emot
         // standing still: nothing on the ground has moved, so the sign and the items are not placed again
         const unmoved = (heldRef.current || penView.hold) && lastPos === w.pos && lastW === W && lastN === list.length;
         lastPos = w.pos; lastW = W; lastN = list.length;
+        if (!dims.sign) penView.signOn = false;
         const sign = unmoved ? null : dims.sign;
         if (sign) {   // it lives in the scenery's own layer (between the grass strips, behind the nearest one), so the scenery's edges clip it: it wraps once it is wholly out of sight on one side, to come in from the other
           const half = dims.signHalf + 8, r = ratio();
           const span = (dims.sceneW || W) + half * 2, lo = -span / 2;   // (measured from the scene's middle, where the sign's box is centred)
           const x = lo + ((((SIGN_AT - w.pos) * W * SIGN_FAR - lo) % span) + span) % span;   // it slides with the ground it stands on (the grass strip at SIGN_FAR times Bóbr's own speed); the wrap is exactly one pen plus the sign's width, so it never jumps on screen
           sign.style.transform = `translate3d(${snap(x - dims.signHalf, r)}px, 0, 0)`;   // (whole device pixels, centred by hand: -50% of an odd width is half a pixel)
-          penView.signX = x;
+          penView.signX = x; penView.signOn = true;
         }
         if (!unmoved && list.length) {
           const r = ratio();
@@ -126,46 +126,14 @@ function usePen(root: React.RefObject<HTMLDivElement>, held: boolean, mood: Emot
   return { items, collect, els };
 }
 
-function PenChoiceButton({ side, c, open, lift }: { side: 'left' | 'right' | 'top' | 'rhythm'; c: PenChoice; open: boolean; /** how high Bóbr's head is (the top choice floats above it) */ lift: number }) {
-  const held = useRef(false);
-  const hold = useLongPress(c.onHold && (() => { held.current = true; c.onHold!(); }));
-  return (
-    <button type="button" className={`pen-choice ${side} ${c.wide ? 'wide' : ''} ${open ? '' : 'out'}`} data-icon={c.icon} style={side === 'top' || side === 'rhythm' ? ({ '--quiz-lift': lift } as React.CSSProperties) : undefined} disabled={!open} aria-label={c.label} title={c.label} {...hold}
-      onClick={() => { if (held.current) { held.current = false; return; } c.onClick(); }}>
-      <img className="pixel" src={`/assets/raw/${c.icon}.png`} alt="" />{c.text && <span className="pen-choice-text">{c.text}</span>}
-    </button>
-  );
-}
-
-export function BobrPen({ stage, emotion, onChat, chatLabel, onBobr, bobrLabel, bobrOn, onFly, onFlyHold, flyLabel, onSign, signLabel, choice }: { /** tapping Bóbr offers two things, one each side of him (first trade or play, then which game) */ choice?: { open: boolean; left: PenChoice; right: PenChoice; /** above him: the quiz, offered together with trade and games */ top?: PenChoice; /** above him, to the right of the quiz: the Rhythm drum */ rhythm?: PenChoice }; /** the Start Here sign on the ground */ onSign?: () => void; signLabel?: string; /** a paper plane in the corner: straight back into the flying world */ onFly?: (from: HTMLElement) => void; /** press and hold on the plane: pick a world instead */ onFlyHold?: () => void; flyLabel?: string; /** tapping Bóbr (opens / closes the trade) */ onBobr?: () => void; bobrLabel?: string; bobrOn?: boolean; stage: BobrStage; emotion: Emotion; /** a speech bubble over Bóbr that opens the chat */ onChat?: () => void; chatLabel?: string }) {
-  const flyHeld = useRef(false);
-  const flyHold = useLongPress(onFlyHold && (() => { flyHeld.current = true; onFlyHold(); }));
+export function BobrPen({ stage, emotion, onBobr, bobrLabel, bobrOn, onSign, signLabel, choice }: { /** tapping Bóbr opens his disc: the choices stand round it as icons */ choice?: { open: boolean; items: PenChoice[]; onClose: () => void }; /** the Start Here sign on the ground */ onSign?: () => void; signLabel?: string; /** tapping Bóbr (opens / closes his disc) */ onBobr?: () => void; bobrLabel?: string; bobrOn?: boolean; stage: BobrStage; emotion: Emotion }) {
   const root = useRef<HTMLDivElement>(null);
   const t = useT(), inv = useAppState(s => s.inventory), hay = inv.hay ?? 0, berry = inv.berry ?? 0;   // (a hungry Bóbr who has come to the front shows what he could be fed)
   const { items, collect, els } = usePen(root, !!bobrOn || emotion === 'SLEEPY', emotion, hay > 0 || berry > 0);
   const { px } = useUi();
-  const open = !!choice?.open;
-  // the quiz scroll floats just above Bóbr's head: measured when the choices open (he has stopped by then; where he stands and how big he is depends on how far forward in the meadow he was)
-  const [lift, setLift] = useState(60);
-  useEffect(() => {
-    if (!open) return;
-    const id = requestAnimationFrame(() => requestAnimationFrame(() => {
-      const img = root.current?.querySelector<HTMLElement>('.bobr-img'), pen = root.current;
-      if (!img || !pen) return;
-      const h = (pen.getBoundingClientRect().bottom - img.getBoundingClientRect().top) / px(1);
-      if (h > 0 && Number.isFinite(h)) setLift(Math.round(h) + 2);
-    }));
-    return () => cancelAnimationFrame(id);
-  }, [open, px]);
   const [signHost, setSignHost] = useState<Element | null>(null);   // the Start Here sign stands in the scenery's own layer, between the grass strips
   useEffect(() => { setSignHost(root.current?.closest('.pen-card')?.querySelector('.scene-mid') ?? null); }, []);
   const signBtn = onSign && <button type="button" className="pen-sign" aria-label={signLabel} title={signLabel} onClick={onSign}><img className="pixel" src="/assets/raw/starthere.png" width={px(90)} alt="" /></button>;
-  const [mounted, setMounted] = useState(open);   // the choices stay on while they play their leaving animation
-  useEffect(() => {
-    if (open) { setMounted(true); return; }
-    const id = setTimeout(() => setMounted(false), reducedMotion() ? 0 : 250);
-    return () => clearTimeout(id);
-  }, [open]);
   return (
     <div className="pen" ref={root} data-act="idle" data-face="1">
       {onBobr
@@ -178,9 +146,7 @@ export function BobrPen({ stage, emotion, onChat, chatLabel, onBobr, bobrLabel, 
         </div>
       )}
       {onSign && (signHost ? createPortal(signBtn, signHost) : signBtn)}
-      {choice && mounted && ([['left', choice.left], ['right', choice.right], ...(choice.top ? [['top', choice.top] as const] : []), ...(choice.rhythm ? [['rhythm', choice.rhythm] as const] : [])] as const).map(([side, c]) => <PenChoiceButton key={side} side={side} c={c} open={open} lift={lift} />)}
-      {onFly && <button type="button" className="pen-fly" aria-label={flyLabel} title={flyLabel} {...flyHold} onClick={e => { if (flyHeld.current) { flyHeld.current = false; return; } onFly(e.currentTarget); }}><img className="pixel" src="/assets/raw/airplane.png" width={px(36)} alt="" /></button>}
-      {onChat && <button type="button" className="pen-chat" aria-label={chatLabel} title={chatLabel} onClick={onChat}><img className="pixel" src="/assets/raw/chat_bubble_blue.png" width={px(36)} alt="" /></button>}
+      {choice && <PenDisc open={choice.open} items={choice.items} onClose={choice.onClose} pen={root} />}
       {items.map(it => {
         const btn = (
         <button key={it.id} ref={e => { if (e) els.current.set(it.id, e); else els.current.delete(it.id); }} className="spawn ground" aria-label={`Collect ${it.itemId}`}

@@ -576,16 +576,12 @@ img, svg, canvas { -webkit-user-drag: none; user-drag: none; }
 .stats3 .statbox { padding: 0; }
 .stat-num.pf { min-width: calc(40 * var(--u)); padding: 0 calc(2 * var(--u)); }
 .stat-num .stat-val { margin-top: 0; }
-.pen-chat { position: absolute; top: calc(6 * var(--u)); right: calc(6 * var(--u)); z-index: 3; background: none; border: 0; padding: 0; line-height: 0; cursor: pointer; animation: pen-chat-bob 2s steps(2) infinite; }
-.pen-chat:hover { filter: brightness(1.2); }
-@keyframes pen-chat-bob { 50% { transform: translateY(calc(-3 * var(--u))); } }
-@media (prefers-reduced-motion: reduce) { .pen-chat { animation: none; } }
 
 /* Bóbr's pen: inventory slots stand left and right of him, the trade bar is right below */
 .pen-row { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: calc(4 * var(--u)); padding: calc(4 * var(--u)); min-height: 0; }
 .pen-slots { display: grid; gap: calc(6 * var(--u)); align-content: center; }
 .pen-slots .slot { width: calc(44 * var(--u)); height: calc(44 * var(--u)); }
-.trade-bar { position: absolute; z-index: 4; left: 50%; top: calc(100% + min(var(--bw, 16), 16) * var(--u) * var(--s, 1) / 2); transform: translate(-50%, -50%); }   /* centred on the pen's bottom border */
+.trade-bar { position: absolute; z-index: 8; left: 50%; top: calc(100% + min(var(--bw, 16), 16) * var(--u) * var(--s, 1) / 2); transform: translate(-50%, -50%); }   /* centred on the pen's bottom border */
 .pen-card { position: relative; overflow: visible; }
 .pen-card .pen-row { overflow: hidden; }
 .mood-pop { position: absolute; z-index: 5; left: 50%; bottom: calc(12 * var(--u)); transform: translateX(-50%); width: max-content; max-width: calc(100% - 24 * var(--u)); text-align: center; background: var(--bg-3); color: var(--gold); border: calc(2 * var(--u)) solid var(--gold); padding: calc(6 * var(--u)) calc(10 * var(--u)); font-size: var(--fs-xs); pointer-events: none; animation: mood-fade 1.8s steps(6) forwards; }
@@ -733,9 +729,6 @@ img, svg, canvas { -webkit-user-drag: none; user-drag: none; }
 .cal-tile { margin-bottom: calc(16 * var(--u)); }
 
 /* the plane in the pen's top-left corner: quick start into the last world */
-.pen-fly { position: absolute; top: calc(6 * var(--u)); left: calc(6 * var(--u)); z-index: 3; background: none; border: 0; padding: 0; line-height: 0; cursor: pointer; animation: pen-chat-bob 2.4s steps(2) infinite; }
-.pen-fly:hover { filter: brightness(1.2); }
-@media (prefers-reduced-motion: reduce) { .pen-fly { animation: none; } }
 
 /* the Start Here sign standing in the pen: placed each frame by BobrPen, behind Bóbr */
 .pen-sign { position: absolute; left: 50%; bottom: calc(-26 * var(--u)); z-index: 0; background: none; border: 0; padding: 0; line-height: 0; cursor: pointer; -webkit-tap-highlight-color: transparent; }
@@ -743,23 +736,6 @@ img, svg, canvas { -webkit-user-drag: none; user-drag: none; }
 .pen-sign:focus-visible { outline: calc(2 * var(--u)) dashed var(--gold); }
 
 /* Bóbr's two choices, one each side of him: trade on the left, play (the joystick) on the right */
-.pen-choice { position: absolute; bottom: calc(40 * var(--u)); z-index: 3; background: none; border: 0; padding: 0; line-height: 0; cursor: pointer; -webkit-tap-highlight-color: transparent; animation: pen-choice-in .25s steps(4) both; }
-.pen-choice.left { left: calc(50% - 120 * var(--u)); transform: translateX(-50%); }
-.pen-choice.right { left: calc(50% + 120 * var(--u)); transform: translateX(-50%); }
-.pen-choice.top { left: 50%; bottom: calc(var(--quiz-lift, 60) * var(--u)); transform: translateX(-50%); }   /* the quiz scroll, just above Bóbr's head */
-.pen-choice.rhythm { left: 50%; bottom: calc((var(--quiz-lift, 60) + 148) * var(--u)); transform: translateX(-50%); }   /* the Rhythm drum, straight above the quiz scroll (which is 146 high) */
-.pen-choice[data-icon='rhythm'] img { width: calc(84 * var(--u)); height: auto; }   /* a little smaller than its 106 px, so it clears the emoticon badge at the top of the card */
-.pen-choice:hover { filter: brightness(1.15); }
-.pen-choice:focus-visible { outline: calc(2 * var(--u)) dashed var(--gold); }
-@keyframes pen-choice-in { from { opacity: 0; translate: 0 calc(10 * var(--u)); } }
-@media (prefers-reduced-motion: reduce) { .pen-choice { animation: none; } }
-.pen-choice.wide img { width: calc(146 * var(--u)); height: auto; }
-.pen-choice[data-icon='trade'] img { width: calc(90 * var(--u)); height: auto; }   /* the trade sprite (73 wide) is drawn as wide as the joystick (90), so the two choices match */   /* the trade sprite is 73 wide: shown at 2x */
-.pen-choice { display: flex; flex-direction: column; align-items: center; gap: calc(2 * var(--u)); }
-.pen-choice-text { line-height: 1.2; font-size: var(--fs-xs); color: var(--text); text-shadow: calc(1 * var(--u)) calc(1 * var(--u)) 0 #000; }
-.pen-choice.out { animation: pen-choice-out .25s steps(4) both; pointer-events: none; }
-@keyframes pen-choice-out { to { opacity: 0; translate: 0 calc(10 * var(--u)); } }
-@media (prefers-reduced-motion: reduce) { .pen-choice.out { animation: none; } }
 
 /* playing the rock game in the pen: the field covers the card (see Dashboard), a score line over it, no sliders or throw button */
 /* the game layer fills the pen card just inside its frame, like the pen's own scenery */
@@ -805,12 +781,6 @@ img, svg, canvas { -webkit-user-drag: none; user-drag: none; }
 
 /* phone: the big Home sprites (planner, trophies) and Bóbr's choices (trade, joystick, arcade, time trial) are half size */
 :root[data-layout='compact'] .menu-grid > .cal-tile .icon { height: calc(var(--px, 32) * .5 * var(--u)); }
-:root[data-layout='compact'] .pen-choice img { width: auto; height: auto; zoom: .5; }
-:root[data-layout='compact'] .pen-choice[data-icon='trade'] img { width: 90px; }
-:root[data-layout='compact'] .pen-choice.wide img { width: calc(73 * var(--u)); zoom: 1; }
-:root[data-layout='compact'] .pen-choice.left { left: calc(50% - 70 * var(--u)); }
-:root[data-layout='compact'] .pen-choice.rhythm { left: 50%; bottom: calc((var(--quiz-lift, 60) + 78) * var(--u)); }   /* the scroll is shown at half size here (73 high) */
-:root[data-layout='compact'] .pen-choice.right { left: calc(50% + 70 * var(--u)); }
 
 .pen-hit { z-index: 0; }   /* (a grid item inside .pen: z-index works without making it a positioned box, which would move the emoticon) */
 .pen-sign { z-index: 1; }   /* (Bóbr is in front of it once he has walked forward past it: see BobrPen) */
@@ -893,3 +863,22 @@ img, svg, canvas { -webkit-user-drag: none; user-drag: none; }
 
 /* the fireflies round the items: their height comes from the item they hang over (--ft, a percent of the pen's height, set by PenScene), not from a fixed place */
 .ff-rig[data-item] .ff { top: calc(var(--ft, 70) * 1%); }
+
+/* Bóbr's disc (PenDisc.tsx): a glowing disc lying at a slant under him, slowly turning, with his choices as icons round its rim */
+.disc-floor, .disc-layer { position: absolute; inset: calc(5 * var(--u) - min(var(--bw, 16), 16) * var(--u) * var(--s, 1)); }
+.disc-floor { z-index: 7; background: rgba(6, 16, 8, .38); animation: disc-fade .25s ease-out both; pointer-events: none; }
+.disc-layer { z-index: 9; }   /* the icons: over Bóbr, whose row is lifted to 8 while the disc is up */
+.pen-card[data-disc] .pen-row { z-index: 8; }
+.disc-floor.out { animation: disc-fade-out .25s ease-in both; }
+.disc-layer.out { pointer-events: none; }
+.disc-item { position: absolute; z-index: 1; transform: translate(-50%, -78%); padding: calc(4 * var(--u)); border: 0; background: none; line-height: 0; cursor: pointer; filter: drop-shadow(0 calc(3 * var(--u)) calc(4 * var(--u)) rgba(0, 0, 0, .6)); animation: disc-in .5s cubic-bezier(.2, .9, .3, 1.15) both; -webkit-tap-highlight-color: transparent; }
+.disc-item img { display: block; object-fit: contain; }
+.disc-item:hover { filter: drop-shadow(0 0 calc(6 * var(--u)) rgba(150, 215, 255, .95)) brightness(1.15); }
+.disc-item:focus-visible { outline: calc(2 * var(--u)) dashed var(--gold); outline-offset: calc(2 * var(--u)); }
+.disc-item.out { animation: disc-out .25s ease-in both; }
+@keyframes disc-fade { from { opacity: 0; } }
+@keyframes disc-fade-out { to { opacity: 0; } }
+@keyframes disc-in { from { transform: translate(calc(-50% - var(--ox)), calc(-78% - var(--oy))) rotate(-540deg) scale(.2); opacity: 0; } }
+@keyframes disc-out { to { transform: translate(calc(-50% - var(--ox)), calc(-78% - var(--oy))) scale(.2); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .disc-item, .disc-floor, .disc-floor.out { animation: none; } }
+:root[data-motion='reduce'] .disc-item, :root[data-motion='reduce'] .disc-floor { animation: none; }
