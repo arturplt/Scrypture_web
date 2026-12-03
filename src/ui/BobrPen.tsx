@@ -4,8 +4,10 @@ import { newWalker, stepWalker } from '../domain/wander';
 import { frameClock, quantize, snap } from '../domain/snap';
 import { penView, SIGN_FAR } from './penView';
 import { ITEM_SPRITE, MAX_SPAWNED, SPAWN_MAX_MS, SPAWN_MIN_MS, SPAWN_TTL_MS, HOME_ITEMS, type BobrStage, type Emotion, type ItemId } from '../domain';
-import { actions } from '../data/hooks';
+import { actions, useAppState } from '../data/hooks';
+import { useT } from '../i18n/useT';
 import { BobrView } from './BobrView';
+import { Slot } from './Inventory';
 import { useUi } from './useUi';
 import { useLongPress } from './misc';
 
@@ -14,12 +16,14 @@ const SIGN_AT = 0.25;
 /** Forward in the meadow he is drawn this much lower (of the card's height) and this much bigger at depth 1; the sign stands at SIGN_DEPTH. */
 /** Forward in the meadow he grows in this many clean sizes per whole unit of scale (never in fractions, which make pixel art crawl). */
 const DEPTH_STEPS = 16;
-const DEPTH_DROP = 0.28, DEPTH_GROW = 0.5, SIGN_DEPTH = 0.64;   // (the sign's base is at 0.87 of the card's height: see app.css; his feet are at --g, 0.69, and go DEPTH_DROP further down)
+/** At the back of the meadow he is this big (a share of his full pen size) and at the front he is DEPTH_FAR + DEPTH_GROW as big. */
+const DEPTH_FAR = 0.55, DEPTH_GROW = 0.95;
+const DEPTH_DROP = 0.28, SIGN_DEPTH = 0.64;   // (the sign's base is at 0.87 of the card's height: see app.css; his feet are at --g, 0.69, and go DEPTH_DROP further down)
 
 /** One of Bóbr's choices: a sprite (`wide`: shown at 2x), its label, and what it does. */
 export interface PenChoice { icon: string; label: string; onClick: () => void; wide?: boolean; text?: string; /** press and hold */ onHold?: () => void }
 
-interface Spawned { id: number; itemId: ItemId; x: number }   // x: where it lies, in pen widths along the pen's endless ground
+interface Spawned { id: number; itemId: ItemId; x: number; /** which layer of the meadow it lies on (0 the back, 1 the front, as Bóbr's own depth): he picks it up only on that layer */ depth: number }   // x: where it lies, in pen widths along the pen's endless ground
 
 const reducedMotion = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -27,7 +31,8 @@ const reducedMotion = () => typeof matchMedia === 'function' && matchMedia('(pre
  * Bóbr wanders (see domain/wander.ts) and items appear on the ground ahead of him every 8-15s, gone after 20s unless he reaches
  * them or they are tapped. The scenery follows `penView.pos`; the items slide with the ground, so they come closer as he walks.
  */
-function usePen(root: React.RefObject<HTMLDivElement>, held: boolean, mood: Emotion) {
+function usePen(root: React.RefObject<HTMLDivElement>, held: boolean, mood: Emotion, food: boolean) {
+  const foodRef = useRef(food); foodRef.current = food;
   const moodRef = useRef(mood); moodRef.current = mood;   // (his mood sways what he does while he rests)
   const heldRef = useRef(held); heldRef.current = held;   // Bóbr stands still while he is being asked something, and while he sleeps
   const [items, setItems] = useState<Spawned[]>([]);
@@ -48,7 +53,7 @@ function usePen(root: React.RefObject<HTMLDivElement>, held: boolean, mood: Emot
     const schedule = () => {
       timer = setTimeout(() => {
         const side = Math.random() < 0.7 ? walker.current.dir : -walker.current.dir, away = still ? 0.12 + Math.random() * 0.25 : 0.55 + Math.random() * 0.25;   // just past the edge of the pen, mostly the way he is heading
-        const item: Spawned = { id: counter.current++, itemId: HOME_ITEMS[Math.floor(Math.random() * HOME_ITEMS.length)], x: walker.current.pos + side * away };
+        const item: Spawned = { id: counter.current++, itemId: HOME_ITEMS[Math.floor(Math.random() * HOME_ITEMS.length)], x: walker.current.pos + side * away, depth: Math.round(Math.random() * 9) / 10 };
         setItems(cur => (cur.length >= MAX_SPAWNED ? cur : [...cur, item]));
         const ttl = setTimeout(() => { ttls.delete(ttl); setItems(cur => cur.filter(i => i.id !== item.id)); }, SPAWN_TTL_MS);
         ttls.add(ttl);
@@ -81,12 +86,12 @@ function usePen(root: React.RefObject<HTMLDivElement>, held: boolean, mood: Emot
         const W = dims.W;
         if (heldRef.current && w.act !== 'idle') { w.act = 'idle'; w.t = 0.6; }   // (stops the wiggle too)
         if (!still && !penView.hold && !heldRef.current) {
-          const got = stepWalker(w, dt, list.map(i => i.x), Math.random, moodRef.current);
+          const got = stepWalker(w, dt, list.map(i => ({ x: i.x, depth: i.depth })), Math.random, moodRef.current, foodRef.current);
           if (got >= 0) collect(list[got]);
         }
         penView.pos = w.pos; penView.width = W;
         if (!penView.hold) {   // forward in the meadow: lower and bigger (he is drawn from his feet); in front of the Start Here sign once he is past where it stands
-          const H = dims.H, z = quantize(1 + w.depth * DEPTH_GROW, DEPTH_STEPS), r = ratio();
+          const H = dims.H, z = quantize(DEPTH_FAR + w.depth * DEPTH_GROW, DEPTH_STEPS), r = ratio();
           if (gLine === undefined && card) gLine = parseFloat(getComputedStyle(card).getPropertyValue('--g')) || -1;   // (only the home pen has the ground line)
           penView.feet = gLine && gLine > 0 ? 1 - gLine - w.depth * DEPTH_DROP : -1;
           el.style.setProperty('--dy', `${snap(w.depth * DEPTH_DROP * H, r)}px`); el.style.setProperty('--zs', z.toFixed(4));
@@ -136,7 +141,8 @@ export function BobrPen({ stage, emotion, onChat, chatLabel, onBobr, bobrLabel, 
   const flyHeld = useRef(false);
   const flyHold = useLongPress(onFlyHold && (() => { flyHeld.current = true; onFlyHold(); }));
   const root = useRef<HTMLDivElement>(null);
-  const { items, collect, els } = usePen(root, !!bobrOn || emotion === 'SLEEPY', emotion);
+  const t = useT(), inv = useAppState(s => s.inventory), hay = inv.hay ?? 0, berry = inv.berry ?? 0;   // (a hungry Bóbr who has come to the front shows what he could be fed)
+  const { items, collect, els } = usePen(root, !!bobrOn || emotion === 'SLEEPY', emotion, hay > 0 || berry > 0);
   const { px } = useUi();
   const open = !!choice?.open;
   // the quiz scroll floats just above Bóbr's head: measured when the choices open (he has stopped by then; where he stands and how big he is depends on how far forward in the meadow he was)
@@ -165,6 +171,12 @@ export function BobrPen({ stage, emotion, onChat, chatLabel, onBobr, bobrLabel, 
       {onBobr
         ? <div className="pen-hit" role="button" tabIndex={0} aria-label={bobrLabel} aria-pressed={bobrOn} onClick={onBobr} onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onBobr(); } }}><BobrView stage={stage} emotion={emotion} /></div>
         : <BobrView stage={stage} emotion={emotion} />}
+      {emotion === 'HUNGRY' && (hay > 0 || berry > 0) && (
+        <div className="bobr-food">
+          {hay > 0 && <Slot id="hay" n={hay} as="button" aria-label={t('feedAria')} title={t('feedAria')} onClick={() => actions.feedBobr()} />}
+          {berry > 0 && <Slot id="berry" n={berry} as="button" aria-label={t('feedBerryAria')} title={t('feedBerryAria')} onClick={() => actions.feedBerry()} />}
+        </div>
+      )}
       {onSign && (signHost ? createPortal(signBtn, signHost) : signBtn)}
       {choice && mounted && ([['left', choice.left], ['right', choice.right], ...(choice.top ? [['top', choice.top] as const] : []), ...(choice.rhythm ? [['rhythm', choice.rhythm] as const] : [])] as const).map(([side, c]) => <PenChoiceButton key={side} side={side} c={c} open={open} lift={lift} />)}
       {onFly && <button type="button" className="pen-fly" aria-label={flyLabel} title={flyLabel} {...flyHold} onClick={e => { if (flyHeld.current) { flyHeld.current = false; return; } onFly(e.currentTarget); }}><img className="pixel" src="/assets/raw/airplane.png" width={px(36)} alt="" /></button>}
@@ -172,7 +184,7 @@ export function BobrPen({ stage, emotion, onChat, chatLabel, onBobr, bobrLabel, 
       {items.map(it => {
         const btn = (
         <button key={it.id} ref={e => { if (e) els.current.set(it.id, e); else els.current.delete(it.id); }} className="spawn ground" aria-label={`Collect ${it.itemId}`}
-          style={{ transform: 'translate3d(0, 0, 0)' }} onClick={() => collect(it)}>
+          style={{ transform: 'translate3d(0, 0, 0)', ['--idepth' as string]: it.depth, ['--iz' as string]: quantize(0.65 + 0.75 * it.depth, 8) }} onClick={() => collect(it)}>
           <img className="pixel" src={`/assets/raw/${ITEM_SPRITE[it.itemId]}.png`} width={px(32)} height={px(32)} alt="" />
         </button>);
         return signHost ? createPortal(btn, signHost, String(it.id)) : btn;   // (things on the ground lie in the scenery's own layer, like the sign: over the grass strips, under the nearest)

@@ -639,7 +639,8 @@ img, svg, canvas { -webkit-user-drag: none; user-drag: none; }
 .pen-game-sky .scene-sky { height: 100%; }
 .scene-mid .pen-sign { pointer-events: auto; bottom: calc(15 * 6 * var(--u) * 0.4); }   /* its foot is hidden behind the nearest strip (15 source pixels high, 6 units each): it stands 40% of that strip up */
 .scene-mid .spawn.ground { pointer-events: auto; bottom: calc(12 * var(--u)); top: auto; }
-.dash .pen-card .scene-mid .spawn.ground { bottom: calc((1 - var(--g)) * 111.111cqw - 54 * var(--u)); }   /* where they lay beside Bóbr's feet */
+.dash .pen-card .scene-mid .spawn.ground { bottom: calc((1 - var(--g) - var(--idepth, 0) * 0.28) * 111.111cqw - 8 * var(--u)); }   /* on its own layer: its foot (the slot's 8 units of padding below the picture) on the line Bóbr's feet are on at that depth (0.28 is his DEPTH_DROP) */
+.spawn.ground img { scale: var(--iz, 1); transform-origin: 50% 100%; }   /* where they lay beside Bóbr's feet */
 .dash .pen-card .scene-mid .pen-sign { bottom: calc(15 * 6 * 100cqw / 1080 * 0.4); }
 .scene-layer { position: absolute; left: 0; right: 0; bottom: 0; overflow: hidden; }
 .scene-track { display: flex; width: max-content; height: 100%; will-change: transform; }
@@ -672,6 +673,7 @@ img, svg, canvas { -webkit-user-drag: none; user-drag: none; }
 /* Bóbr: hops while he walks (turned the way he goes), looks left and right when he stops; items lie on the ground and slide with it */
 .pen .bobr-img { scale: var(--face, 1) 1; translate: 0 calc(28 * var(--u)); }   /* standing on the ground line */
 .pen[data-face='-1'] { --face: -1; }
+.pen .bobr-img { transform-origin: 50% 100%; }   /* he grows and moves about his feet */
 /* he never rotates or stretches: a nearest-neighbour sprite turned or scaled by a fraction crawls at its edges. Every act moves him in whole steps (--bs, one chunk of sprite pixels) with stepped timing, so he stays crisp. */
 .pen { --bs: calc(2 * var(--u)); }
 .pen[data-act='walk'] .bobr-img { animation: bobr-bob 0.5s steps(1, end) infinite; }
@@ -876,3 +878,7 @@ img, svg, canvas { -webkit-user-drag: none; user-drag: none; }
 /* the dashboard's top column: the stat boxes sit closer to the level box, and the pen has room above it for the emoticon box that straddles its top border (so the box does not crowd the stat boxes) */
 .dash .level-card + .stats3 { margin-top: calc(-4 * var(--u)); }
 .dash .stats3 + .pen-card { margin-top: calc(var(--emo-room, 18) * var(--u)); }
+
+/* a hungry Bóbr who has come to the front shows what he could be fed (hay, berries), above his head: it follows his size and place from the same variables as his sprite */
+.bobr-food { position: absolute; z-index: 3; left: 50%; transform: translateX(-50%); display: none; gap: calc(6 * var(--u)); bottom: calc(var(--zs, 1) * var(--nh, 168) * 100cqw / 1080 - var(--dy, 0px) + 6 * var(--u)); }
+.pen[data-act='beg'] .bobr-food { display: flex; }

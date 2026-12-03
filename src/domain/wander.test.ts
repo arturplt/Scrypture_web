@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { ACT_TIME, newWalker, REACH, REST_ACTS, restAfterWalk, stepWalker, type Act } from './wander';
+import { ACT_TIME, BEG_DEPTH, PICK_DEPTH, newWalker, REACH, REST_ACTS, restAfterWalk, stepWalker, type Act } from './wander';
 import { ACTIVE_EMOTIONS } from './emoticons';
 
 describe('Bóbr wandering', () => {
@@ -42,5 +42,53 @@ describe('Bóbr wandering', () => {
     const w = newWalker(), seen = new Set<string>();
     for (let i = 0; i < 60 * 600; i++) { stepWalker(w, 1 / 60, [], rnd, i % 2 ? 'SAD' : 'EXCITED'); seen.add(w.act); }
     for (const a of REST_ACTS) expect(seen.has(a)).toBe(true);
+  });
+  it('a hungry Bóbr comes to the front of the meadow and stays there asking until he is fed', () => {
+    let seed = 17;
+    const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+    const w = newWalker(), seen = new Set<string>();
+    for (let i = 0; i < 60 * 30; i++) { stepWalker(w, 1 / 60, [], rnd, 'HUNGRY'); seen.add(w.act); }
+    expect(w.depth).toBeGreaterThanOrEqual(BEG_DEPTH);
+    expect(w.act).toBe('beg');
+    const pos = w.pos;
+    for (let i = 0; i < 60 * 10; i++) stepWalker(w, 1 / 60, [], rnd, 'HUNGRY');
+    expect(w.pos).toBe(pos);   // he stands and asks: he does not wander off
+    for (let i = 0; i < 60 * 30; i++) stepWalker(w, 1 / 60, [], rnd, 'HAPPY');   // fed: he wanders again
+    expect(w.act === 'beg').toBe(false);
+  });
+  it('a Bóbr who is not hungry never begs', () => {
+    let seed = 4;
+    const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+    const w = newWalker();
+    for (let i = 0; i < 60 * 120; i++) { stepWalker(w, 1 / 60, [], rnd, i % 2 ? 'SAD' : 'EXCITED'); expect(w.act).not.toBe('beg'); }
+  });
+  it('only picks an item up on its own layer: walking across it on another layer does nothing', () => {
+    const w = newWalker(); w.act = 'walk'; w.dir = 1; w.t = 5; w.pos = 0.3; w.depth = 0.9; w.depthTo = 0.9;
+    let got = -1;
+    for (let i = 0; i < 60 * 2 && got < 0; i++) got = stepWalker(w, 1 / 60, [{ x: 0.4, depth: 0.5 }], () => 0.99);
+    expect(got).toBe(-1);
+  });
+  it('goes to the item\'s layer and picks it up there, and only there', () => {
+    const w = newWalker(); w.act = 'idle'; w.t = 0; w.depth = 0.9; w.depthTo = 0.9;
+    let got = -1;
+    for (let i = 0; i < 60 * 20 && got < 0; i++) got = stepWalker(w, 1 / 60, [{ x: 0.4, depth: 0.5 }], () => 0.1);   // rnd 0.1: he goes for it
+    expect(got).toBe(0);
+    expect(Math.abs(w.depth - 0.5)).toBeLessThanOrEqual(PICK_DEPTH);
+    expect(Math.abs(w.pos - 0.4)).toBeLessThanOrEqual(REACH + 0.01);
+  });
+  it('waits above the item he is going to until he is on its layer, instead of walking past it', () => {
+    const w = newWalker(); w.act = 'walk'; w.dir = 1; w.t = 9; w.pos = 0.4; w.depth = 0.9; w.depthTo = 0.5; w.goal = { x: 0.4, depth: 0.5 };
+    const x0 = w.pos;
+    for (let i = 0; i < 30; i++) stepWalker(w, 1 / 60, [{ x: 0.4, depth: 0.5 }], () => 0.99);
+    expect(w.pos).toBe(x0);
+  });
+  it('a hungry Bóbr with nothing to be fed does not beg: he goes about the meadow and collects what lies there', () => {
+    const w = newWalker(); w.act = 'idle'; w.t = 0;
+    let got = -1;
+    for (let i = 0; i < 60 * 30 && got < 0; i++) got = stepWalker(w, 1 / 60, [{ x: 0.4, depth: 0.3 }], () => 0.1, 'HUNGRY', false);
+    expect(got).toBe(0);
+    const v = newWalker();
+    for (let i = 0; i < 60 * 30; i++) stepWalker(v, 1 / 60, [], () => 0.5, 'HUNGRY', false);
+    expect(v.act).not.toBe('beg');
   });
 });

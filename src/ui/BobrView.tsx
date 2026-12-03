@@ -104,6 +104,7 @@ export function BobrView({ stage, emotion }: { stage: BobrStage; emotion: Emotio
         const img = e.currentTarget, card = img.closest<HTMLElement>('.pen-card');
         if (!card) return;
         img.style.setProperty('--nw', String(img.naturalWidth));
+        card.style.setProperty('--nh', String(img.naturalHeight));
         card.style.setProperty('--g', String((PEN_STAND_Y + img.naturalHeight / 2) / FIELD_H));
       }} />
     </div>

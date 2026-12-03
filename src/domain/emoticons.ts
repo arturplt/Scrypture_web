@@ -182,6 +182,7 @@ export const ACT_FEELINGS: Record<Act, readonly EmoticonFeeling[] | null> = {
   startle: ['SCARED', 'SURPRISED'],
   ponder: ['CONFUSED', 'HUNGRY', 'MISCHIEVOUS'],
   sulk: ['ANGRY', 'CRYING', 'SAD'],
+  beg: ['HUNGRY', 'SAD', 'SCARED'],
 };
 /** Looking around only sometimes comes with a face, so the bubble is not forever busy. */
 export const ACT_FACE_CHANCE: Partial<Record<Act, number>> = { look: 0.4, sit: 0.7, stretch: 0.8 };
