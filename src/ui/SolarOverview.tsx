@@ -10,6 +10,8 @@ import { MOON_ORBIT, MOON_SOI_R, MOON, PLANET } from '../domain/bodies';
 import { DAY_SECONDS } from '../domain/sky';
 import { ORBIT } from '../domain/orbit';
 import { kepOf, predictNode, stateAfter, stateOf, type Node } from '../domain/nodes';
+import { previewPath, node3Of } from '../domain/nodes3';
+import type { SpaceState } from '../domain/space';
 import { PixelFrame } from './PixelFrame';
 import type { Key } from '../i18n';
 
@@ -18,7 +20,7 @@ const W = 264, H = 220, CX = W / 2, CY = H / 2;
 export interface OverviewState { days: number; spinDays: number; eye: EyeAxes; psi: number; h: number; vh: number; vz: number; fuel: number }
 const ZOOMS = ['nodeZoomOrbit', 'nodeZoomMoon', 'nodeZoomSky'] as const;
 
-export function SolarOverview({ state, nodeRef, onClose, t }: { state: () => OverviewState | null; nodeRef: MutableRefObject<Node | null>; onClose: () => void; t: T }) {
+export function SolarOverview({ state, space, nodeRef, onClose, t }: { state: () => OverviewState | null; space: () => SpaceState | null; nodeRef: MutableRefObject<Node | null>; onClose: () => void; t: T }) {
   const [, tick] = useState(0), [zoom, setZoom] = useState(1), cv = useRef<HTMLCanvasElement>(null);
   useEffect(() => { const id = setInterval(() => tick(n => n + 1), 250); return () => clearInterval(id); }, []);
   useEffect(() => {
@@ -48,7 +50,19 @@ export function SolarOverview({ state, nodeRef, onClose, t }: { state: () => Ove
       for (let i = 0; i <= 120; i++) { const nu = (i / 120) * Math.PI * 2, r = kk.a * (1 - kk.e * kk.e) / (1 + kk.e * Math.cos(nu)), [px, py] = at(r, nu - nu0); if (i) c.lineTo(px, py); else c.moveTo(px, py); }
       c.stroke();
     };
-    if (k) {
+    const sp = space();
+    if (sp && sp.body === 'planet') {   // the real 3D path (orbit, the orbit after the node's burn up to the moon's sphere, where the moon will be then)
+      const node = nodeRef.current, pv = previewPath(sp, node ? node3Of(node) : null), f = R / PLANET.R;
+      const pt = (v: readonly number[]): [number, number] => { const [x, y] = eclipticXY([v[0] * f, v[1] * f, v[2] * f]); return [X(x), Y(y)]; };
+      const line = (raw: readonly (readonly number[])[], col: string) => { c.strokeStyle = col; c.lineWidth = 2; c.beginPath(); raw.forEach((q, i) => { const [px, py] = pt(q); if (i) c.lineTo(px, py); else c.moveTo(px, py); }); c.stroke(); };
+      line(pv.raw.cur, '#4fd0ff'); if (pv.raw.post.length) line(pv.raw.post, pv.event.kind === 'soi-in' ? '#7dff9a' : '#ffb347');
+      if (pv.raw.node) { const [nx, ny] = pt(pv.raw.node); c.fillStyle = '#ffd54f'; c.fillRect(nx - 3, ny - 3, 7, 7); }
+      if (pv.raw.moonAt) {   // where the moon is when the plane reaches its sphere
+        const [qx, qy] = pt(pv.raw.moonAt); c.strokeStyle = '#7dff9a'; c.setLineDash([2, 2]); c.beginPath(); c.arc(qx, qy, Math.max(4, MOON_SOI_R * f * sc), 0, Math.PI * 2); c.stroke(); c.setLineDash([]);
+        c.fillStyle = '#7dff9a'; c.fillRect(qx - 2, qy - 2, 5, 5);
+      }
+      const [px, py] = pt(sp.r); c.fillStyle = '#fff'; c.fillRect(px - 2, py - 2, 5, 5);
+    } else if (k) {
       const me = stateAfter(k, 0); ring(k, me.nu, '#4fd0ff');
       const node = nodeRef.current;
       if (node) {

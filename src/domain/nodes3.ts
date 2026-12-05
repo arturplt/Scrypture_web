@@ -72,25 +72,27 @@ export const node3Of = (n: { t: number; pro: number; rad: number; nrm?: number }
 export interface PathPreview {
   cur: [number, number][]; post: [number, number][]; me: [number, number]; node: [number, number] | null;
   moon: [number, number] | null; moonAt: [number, number] | null; soi: number;
+  /** The same points in 3D (the body's frame, m), for views that draw in another plane. */
+  raw: { cur: V3[]; post: V3[]; node: V3 | null; moonAt: V3 | null };
   event: SpaceEvent; /** Seconds from now to the event on the path after the burn (the node's own time included). */ eventAt: number | null; tilt: number; reach: number;
 }
 export function previewPath(s: SpaceState, n: Node3 | null, horizon = 6000): PathPreview {
   const mu = BODIES[s.body].mu, ex = unit(s.r), nh = unit(cross(s.r, s.v)), ey = cross(nh, ex);
   const P = (p: V3): [number, number] => [dot(p, ex), dot(p, ey)];
-  const lap = (st: SpaceState, cap: number): { pts: [number, number][]; end: number } => {   // the path in 160 steps over one lap (or `cap` seconds, whichever is shorter)
-    const el = elements(st, mu), T = Math.min(cap, el.bound ? el.period : cap), pts: [number, number][] = [];
-    for (let i = 0; i <= 160; i++) pts.push(P(coast(st, (T * i) / 160).r));
-    return { pts, end: T };
+  const lap = (st: SpaceState, cap: number): { pts: [number, number][]; raw: V3[]; end: number } => {   // the path in 160 steps over one lap (or `cap` seconds, whichever is shorter)
+    const el = elements(st, mu), T = Math.min(cap, el.bound ? el.period : cap), pts: [number, number][] = [], raw: V3[] = [];
+    for (let i = 0; i <= 160; i++) { const q = coast(st, (T * i) / 160).r; raw.push(q); pts.push(P(q)); }
+    return { pts, raw, end: T };
   };
-  const cur = lap(s, horizon).pts, out: PathPreview = { cur, post: [], me: P(s.r), node: null, moon: null, moonAt: null, soi: MOON_SOI_R, event: { kind: 'none', dt: 0 }, eventAt: null, tilt: 0, reach: 0 };
+  const l0 = lap(s, horizon), cur = l0.pts, out: PathPreview = { cur, raw: { cur: l0.raw, post: [], node: null, moonAt: null }, post: [], me: P(s.r), node: null, moon: null, moonAt: null, soi: MOON_SOI_R, event: { kind: 'none', dt: 0 }, eventAt: null, tilt: 0, reach: 0 };
   if (s.body === 'planet') out.moon = P(moonState(s.t).r);
   if (n) {
     const p = predictPath(s, n, horizon), tn = Math.max(0, n.t), ev = p.event;
     out.node = P(p.at.r); out.event = ev; out.eventAt = ev.kind === 'none' ? null : tn + ev.dt;
     out.tilt = Math.acos(Math.max(-1, Math.min(1, dot(unit(cross(p.after.r, p.after.v)), nh))));
     const stop = ev.kind === 'none' ? horizon : ev.dt, post = lap(p.after, stop);
-    out.post = post.pts;
-    if (ev.kind === 'soi-in' && s.body === 'planet') out.moonAt = P(moonState(s.t + tn + ev.dt).r);
+    out.post = post.pts; out.raw.post = post.raw; out.raw.node = p.at.r;
+    if (ev.kind === 'soi-in' && s.body === 'planet') { const mr = moonState(s.t + tn + ev.dt).r; out.moonAt = P(mr); out.raw.moonAt = mr; }
   }
   let reach = 0; for (const q of [...out.cur, ...out.post, ...(out.moonAt ? [out.moonAt] : [])]) reach = Math.max(reach, Math.hypot(q[0], q[1]));
   out.reach = reach; return out;
