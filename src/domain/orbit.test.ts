@@ -155,8 +155,8 @@ describe('the way down from a spent orbit, and the edge of space', () => {
 });
 
 describe('time warp', () => {
-  it('steps through 1, 5, 20 and 50 and stops at the ends', () => {
-    expect(nextWarp(1, 1)).toBe(5); expect(nextWarp(5, 1)).toBe(20); expect(nextWarp(50, 1)).toBe(50);
+  it('steps through 1, 5, 20, 50 and on up the rails steps, and stops at the ends', () => {
+    expect(nextWarp(1, 1)).toBe(5); expect(nextWarp(5, 1)).toBe(20); expect(nextWarp(50, 1)).toBe(200); expect(nextWarp(5000, 1)).toBe(5000);
     expect(nextWarp(20, -1)).toBe(5); expect(nextWarp(1, -1)).toBe(1); expect(WARP_STEPS[0]).toBe(1);
   });
   it('is only allowed on a quiet orbit: no rocket, no heat, no stick, nothing flying the plane, thin air', () => {

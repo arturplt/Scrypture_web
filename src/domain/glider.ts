@@ -86,7 +86,7 @@ export interface Glider {
   orbitT: number;                           // seconds the periapsis has been clear of the air
   orbited: boolean;                         // this flight has reached orbit
 }
-export interface GlideControls { pitch: number; roll: number; yaw: number; freeStall?: boolean; aero?: boolean; thrust?: number; rocket?: boolean; attHold?: boolean }   // attHold: in air too thin to lift the stick turns the nose at a rate and the nose stays where it was left (no assist flying); freeStall: the elevator reaches past the stall angle and nothing eases the nose back, so a hard pull really stalls; -1..1; pitch + = pull up, roll + = right, yaw + = right
+export interface GlideControls { pitch: number; roll: number; yaw: number; freeStall?: boolean; aero?: boolean; thrust?: number; rocket?: boolean; attHold?: boolean; space?: boolean }   // attHold: in air too thin to lift the stick turns the nose at a rate and the nose stays where it was left (no assist flying); freeStall: the elevator reaches past the stall angle and nothing eases the nose back, so a hard pull really stalls; -1..1; pitch + = pull up, roll + = right, yaw + = right
 export interface GlideEnv { windX: number; windY: number; ground?: (x: number, y: number) => number;   /* the ground's height under (x, y), in the plane's metres (hills): `z` stays the height above it, so the ground rising under the plane is a climb in the ground, not in the air */  air: (x: number, y: number, t: number) => number; turb?: (x: number, y: number, t: number) => number; heat?: (x: number, y: number, t: number) => number }   // heat: 0..1, how warm and drying the air is here (a thermal, a fire, a wind tunnel)   // turb: 0..1, how rough the air is here (rain): the plane is jolted about its roll and pitch
 
 export function newGlider(x = 0, y = 0, heading = Math.PI / 2, z = THROW_ALT): Glider {
@@ -239,7 +239,7 @@ function step(g: Glider, ctl: GlideControls, env: GlideEnv, dt: number) {
   g.rud = approach(g.rud, ctl.yaw, ctl.yaw === 0 ? 5 : 4, dt);
 
   // the air thins with height above sea level (orbit.ts): the thermals, the ridge lift and the wind fade with it (full strength up to 1000 m)
-  const hAbs = g.z + (g.gnd ?? 0), dens = airDensity(hAbs), thin = thinness(dens), wX = env.windX * dens, wY = env.windY * dens;
+  const hAbs = g.z + (g.gnd ?? 0), dens = ctl.space ? 0 : airDensity(hAbs), thin = thinness(dens), wX = env.windX * dens, wY = env.windY * dens;
   const w = env.air(g.x, g.y, g.t) * dens;
   const rx = g.vx - wX, ry = g.vy - wY, rz = g.vz - w;
   const V = Math.max(0.8, Math.hypot(rx, ry, rz));
@@ -314,13 +314,13 @@ function step(g: Glider, ctl: GlideControls, env: GlideEnv, dt: number) {
     if (g.stalled) g.alpha -= (g.alpha - ALPHA_STALL) * Math.min(1, dt * 6);
   }
   // (a round planet: gravity weakens with height, the curve of the ground falls away under a fast plane (v^2 / r, up), and the horizontal speed shrinks as the plane climbs and grows as it falls)
-  const rr = ORBIT.R + Math.max(0, hAbs), cor = -g.vz / rr, vh2 = g.vx * g.vx + g.vy * g.vy;
-  const fx = (g.nx - cut * hx) * lift - (rx / V) * drag + tx + cor * g.vx, fy = (g.ny - cut * hy) * lift - (ry / V) * drag + ty + cor * g.vy, fz = g.nz * lift - (rz / V) * drag - gravityAt(hAbs) + vh2 / rr + tz - (hAbs > ORBIT.CEILING ? (hAbs - ORBIT.CEILING) * ORBIT.CEILING_K + g.vz * ORBIT.CEILING_DAMP : 0);
+  const rr = ORBIT.R + Math.max(0, hAbs), sp = ctl.space ? 0 : 1, cor = sp * -g.vz / rr, vh2 = sp * (g.vx * g.vx + g.vy * g.vy);   // (space mode, see space.ts: the attitude and the thrust are flown here, the motion is the 3D state's: no gravity, curve or wall)
+  const fx = (g.nx - cut * hx) * lift - (rx / V) * drag + tx + cor * g.vx, fy = (g.ny - cut * hy) * lift - (ry / V) * drag + ty + cor * g.vy, fz = g.nz * lift - (rz / V) * drag - sp * gravityAt(hAbs) + vh2 / rr + tz - (sp && hAbs > ORBIT.CEILING ? (hAbs - ORBIT.CEILING) * ORBIT.CEILING_K + g.vz * ORBIT.CEILING_DAMP : 0);
   const ax = fx + g.wx * side, ay = fy + g.wy * side, az = fz + g.wz * side;
   g.vx += ax * dt; g.vy += ay * dt; g.vz += az * dt;
   // the wing axis goes round with the path as far as lift, drag, gravity and thrust bend it (not the fin's push: that is the path catching up with the nose)
   carry(g, ex, ey, ez, fx * dt / V, fy * dt / V, fz * dt / V);
-  { const tk = trackK(hAbs); g.x += g.vx * dt * tk; g.y += g.vy * dt * tk; g.z += g.vz * dt; }   // (a round planet: the ground track of a plane at height is shorter than its path, so an orbit comes round to where it began)
+  { const tk = ctl.space ? 1 : trackK(hAbs); g.x += g.vx * dt * tk; g.y += g.vy * dt * tk; g.z += g.vz * dt; }   // (a round planet: the ground track of a plane at height is shorter than its path, so an orbit comes round to where it began)
   if (env.ground) { const gr = env.ground(g.x, g.y); g.z -= gr - (g.gnd ?? gr); g.gnd = gr; }   // a hill rising under the plane takes its height away
 
   // roll: ailerons set a roll rate, the dihedral slowly levels the wings, right rudder rolls right, a stall drops a wing.

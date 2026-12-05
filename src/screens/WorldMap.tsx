@@ -50,6 +50,9 @@ import SHEET_URL from '../assets/world-tiles.png';
 import { CLOUD_ASPECT, cirrusSprites, cloudSprites, loadCloudSprites } from './cloudsprites';
 import { newSas, nextSasMode, stepSas, nodeWarpCap, type SasMode } from '../domain/sas';
 import { newAuto } from '../domain/autoorbit';
+import { DAY_SECONDS } from '../domain/sky';
+import { gliderToSpace, spaceToGlider, attitudeOf, gliderFrame, chartTo3, type Att3 } from '../domain/spacechart';
+import { coast, nextEvent, type SpaceState } from '../domain/space';
 import { burnSeconds, nodeDv, type Node as ManoeuvreNode } from '../domain/nodes';
 import { NodePlanner } from '../ui/NodePlanner';
 import { SolarOverview } from '../ui/SolarOverview';
@@ -305,6 +308,7 @@ function WorldView({ id }: { id: string }) {
   const toggleSec = (id: string) => setSecs(m => ({ ...m, [id]: !m[id] }));
   const [pats, setPats] = useState<PatternStore>(loadPatterns);   // flight patterns: chains of steps flown on one button (X)
   const patsRef = useRef(pats); patsRef.current = pats;
+  const spaceRef = useRef<SpaceState | null>(null);   // space mode (space.ts): above the air the plane's motion is a 3D orbit about the planet's centre, mirrored into the chart glider each frame
   const warpRef = useRef(1);   // the time warp on an orbit (1, 5, 20, 50: the plane's physics stepped that many times a frame); it falls back to 1 the moment anything flies the plane
   const man = useRef<Maneuver | null>(null);   // the pattern being flown, null when the pilot has the stick
   const dog = useRef<Dog | null>(null);   // the dogfight tag match, null when there is none
@@ -364,7 +368,7 @@ function WorldView({ id }: { id: string }) {
   const audio = useRef<AudioEngine | null>(null);
   const sfx = useRef({ boost: 0, cd: 0, landed: true, streak: 0, streakAt: -99 });   // last frame's values, to find the moments sounds start
   const inst = useRef<Instruments>(emptyInstruments());
-  useEffect(() => { if (!import.meta.env.DEV) return; const w = window as unknown as Record<string, unknown>; const mine = { sim, inst, warp: warpRef, node: nodeRef, sas: sasRef }; w.__paperplane = mine; return () => { if (w.__paperplane === mine) delete w.__paperplane; }; }, []);   // (dev builds only: headless tests reach the running flight through this)
+  useEffect(() => { if (!import.meta.env.DEV) return; const w = window as unknown as Record<string, unknown>; const mine = { sim, inst, warp: warpRef, node: nodeRef, sas: sasRef, space: spaceRef }; w.__paperplane = mine; return () => { if (w.__paperplane === mine) delete w.__paperplane; }; }, []);   // (dev builds only: headless tests reach the running flight through this)
   const aim = useRef<{ on: boolean; t: number; x0: number | null; dx: number }>({ on: false, t: 0, x0: null, dx: 0 });   // the ground launch: hold to aim and charge, let go to throw
   const wasLanded = useRef(false), floated = useRef(false);   // a crash (the moment it lands) resets the trims and the mouse steering
   const [mouseFly, setMouseFly] = useState(false);   // click the attitude indicator: the mouse flies pitch and roll
@@ -846,7 +850,12 @@ function WorldView({ id }: { id: string }) {
     };
     // A globe from space: the map of the whole world is worked out a few rows a frame, and drawn as a ball over the view once the sky is space (the ground view fades under it).
     const REFC = newCanon();   // (the canon of the plane's place when it is past a cut edge of the cube planet)
-    let windTurn = 0;   // (how far the chart has turned the wind from the natural wind's own direction, after crossings)
+    let windTurn = 0;
+    const spaceHop = (gl: Glider, st: SpaceState, att: Att3) => {   // the 3D state put on the chart; across a cut edge (or a long rails hop) what is tied to the chart's direction is turned with it
+      const ox = gl.x, oy = gl.y, dp = spaceToGlider(st, gl, att);
+      if (dp !== null && Math.hypot(gl.x - ox, gl.y - oy) > 60) { camAng.current += dp; windTurn += dp; const lp = lastPose.current; lastPose.current = { ...lp, x: gl.x, y: -gl.y }; hopDp = dp; }
+    };
+    let hopDp: number | null = null;   // (how far the chart has turned the wind from the natural wind's own direction, after crossings)
     const globeMap = s.world.size && s.world.field ? new GlobeMap(s.world) : null;
     let globeImg: ImageData | null = null, globeFrame = 0;
     const drawGlobe = () => {
@@ -1002,12 +1011,26 @@ function WorldView({ id }: { id: string }) {
         sasRef.current.warp = warpRef.current;
         if (sasOn && !mc && !gl.landed && !aim.current.on) sc = stepSas(sasRef.current, gl, { pitch: L.invertPitch ? -pull : pull, roll, yaw }, simDt, L.throttle / 100, dog.current && dog.current.phase !== 'over' ? dog.current.ai : null); else if (sasOn) sasRef.current.engaged = false;
         const glCtl: GlideControls = mc ? { pitch: mc.pitch, roll: mc.roll, yaw: mc.yaw, aero: mc.aero, thrust: L.throttle / 100, rocket: keys.current.has('r') || rocketTouch.current || pd.down.has(PAD.RT) } : sc ? { pitch: sc.pitch, roll: sc.roll, yaw: Math.max(-1, Math.min(1, sc.yaw + L.trimYaw / 100)), freeStall: L.freeStall, aero: sc.aero ?? L.aero, thrust: L.throttle / 100, rocket: keys.current.has('r') || rocketTouch.current || pd.down.has(PAD.RT) || !!sc.rocket } : { pitch: Math.max(-1, Math.min(1, (L.invertPitch ? -pull : pull) + L.trimPitch / 100)), roll: Math.max(-1, Math.min(1, roll + L.trimRoll / 100)), yaw: Math.max(-1, Math.min(1, yaw + L.trimYaw / 100)), freeStall: L.freeStall, aero: L.aero, thrust: L.throttle / 100, rocket: keys.current.has('r') || rocketTouch.current || pd.down.has(PAD.RT), attHold: true };
-        stepGlider(gl, glCtl, (landEnv = { windX: Math.cos(wd) * wv, windY: Math.sin(wd) * wv, ground: hilly ? (x, y) => s.world.groundZAt(x, -y) : undefined, air: (x, y, t) => { if (L.debugLift) return L.debugLiftV; const r = s.eco.rainAt(x, -y, gLayer()) * paperRain(upRef.current.paper); return airVertical(tenv, x, -y, t) + (hilly ? ridgeLift(x, y, wv * Math.cos(wd), wv * Math.sin(wd), gl.z) : 0) + s.eco.fireHeat(x, -y) * 6 - r * (3.2 + 1.6 * Math.sin(t * 7.3 + x * 0.9) * Math.sin(t * 5.1 + y * 0.7)); }, turb: (x, y) => s.eco.rainAt(x, -y, gLayer()) * paperRain(upRef.current.paper), heat: (x, y) => Math.max(Math.max(0, gl.airLift) / 5, s.eco.fireHeat(x, -y), tunnelAt(s.world.seed, x, -y).k) }), simDt);   // under rain the air sinks and is gusty: the plane is dragged down and jolted
-        if (warpRef.current > 1) {   // time warp: the same step again, as many times over, while the orbit stays quiet (any stick, pattern, SAS or auto orbit, a burn or heat drops it to 1x at once)
+        const spc0 = spaceRef.current, spc = spc0 && !gl.landed ? gliderToSpace(gl, spc0.t) : null, spF = spc ? gliderFrame(gl) : null;   // (the 3D state is read off the glider each step: a throw, a teleport or a landing then needs no care here; the mirror is exact)
+        if (spc0 && !spc) spaceRef.current = null;
+        stepGlider(gl, spc ? { ...glCtl, space: true } : glCtl, (landEnv = { windX: Math.cos(wd) * wv, windY: Math.sin(wd) * wv, ground: hilly ? (x, y) => s.world.groundZAt(x, -y) : undefined, air: (x, y, t) => { if (L.debugLift) return L.debugLiftV; const r = s.eco.rainAt(x, -y, gLayer()) * paperRain(upRef.current.paper); return airVertical(tenv, x, -y, t) + (hilly ? ridgeLift(x, y, wv * Math.cos(wd), wv * Math.sin(wd), gl.z) : 0) + s.eco.fireHeat(x, -y) * 6 - r * (3.2 + 1.6 * Math.sin(t * 7.3 + x * 0.9) * Math.sin(t * 5.1 + y * 0.7)); }, turb: (x, y) => s.eco.rainAt(x, -y, gLayer()) * paperRain(upRef.current.paper), heat: (x, y) => Math.max(Math.max(0, gl.airLift) / 5, s.eco.fireHeat(x, -y), tunnelAt(s.world.seed, x, -y).k) }), simDt);
+        if (spc && spF) {   // space mode: the stage flew the nose and the thrust; the motion is the exact 3D orbit (gravity of the planet only)
+          const att: Att3 = attitudeOf(gl, spF), st = coast({ ...spc, v: chartTo3(spF, gl.vx, gl.vy, gl.vz), nose: chartTo3(spF, gl.fwd[0], gl.fwd[1], gl.fwd[2]) }, simDt);
+          spaceRef.current = st; spaceHop(gl, st, att);
+        } else if (!spc && s.world.size && !moonWorld && !gl.landed && gl.z + (gl.gnd ?? 0) > ORBIT.TOP * 1.02) spaceRef.current = gliderToSpace(gl, s.days * DAY_SECONDS);   // (up through the air: from here the 3D orbit flies it)
+        if (hopDp !== null) { const dth = hopDp; hopDp = null; s.eco.wind = { ...s.eco.wind, dir: s.eco.wind.dir + dth }; L.wind = { ...L.wind, dir: L.wind.dir + dth }; windLive.current = L.wind; s.eco.reframe(); ladder.rung = null; prevP = null; }
+        if (spaceRef.current && gl.z + (gl.gnd ?? 0) < ORBIT.TOP * 0.85) spaceRef.current = null;   // (back down into the air: the flight physics takes over, the velocity unchanged)
+   // under rain the air sinks and is gusty: the plane is dragged down and jolted
+        if (spaceRef.current && warpRef.current > 1) {   // time warp in space: rails (the orbit moved on analytically, stopping short of the air)
+          const nodeCoast = sasRef.current.mode === 'node' && !sasRef.current.burning;
+          warpRef.current = Math.min(warpRef.current, nodeWarpCap(sasRef.current, simDt));
+          if (L.paused || !warpAllowed(gl, Math.max(Math.abs(pull), Math.abs(roll), Math.abs(yaw)), !!mc || (!!sc && !nodeCoast))) warpRef.current = 1;
+          else { const sp = spaceRef.current, T = simDt * (warpRef.current - 1), ev = nextEvent(sp, T), dtA = ev.kind === 'air' ? Math.max(0, ev.dt - 2) : T; if (ev.kind === 'air') warpRef.current = 1; if (dtA > 0) { const f1 = gliderFrame(gl); if (f1) { const att = attitudeOf(gl, f1), st = coast(sp, dtA); spaceRef.current = st; spaceHop(gl, st, att); } } }
+        } else if (warpRef.current > 1) {   // time warp: the same step again, as many times over, while the orbit stays quiet (any stick, pattern, SAS or auto orbit, a burn or heat drops it to 1x at once)
           const nodeCoast = sasRef.current.mode === 'node' && !sasRef.current.burning;   // (waiting for a node: the assist only holds the nose, and time may run fast until the burn is close)
           warpRef.current = Math.min(warpRef.current, nodeWarpCap(sasRef.current, simDt));
           if (L.paused || !warpAllowed(gl, Math.max(Math.abs(pull), Math.abs(roll), Math.abs(yaw)), !!mc || (!!sc && !nodeCoast))) warpRef.current = 1;
-          else for (let k = 1; k < warpRef.current && warpAllowed(gl, 0, false); k++) stepGlider(gl, glCtl, landEnv as GlideEnv, simDt);
+          else for (let k = 1; k < Math.min(50, warpRef.current) && warpAllowed(gl, 0, false); k++) stepGlider(gl, glCtl, landEnv as GlideEnv, simDt);
         }
         if (!gl.landed) floated.current = false;
         else if (wasLanded.current && !floated.current && gl.wet < 1 && s.world.terrainAt(Math.round(f.x), Math.round(f.y)) === WATER) soakPlane(gl);   // standing in water (spawned in it, or it rose under the plane): soaked, whatever the landing was (a float upgrade only saves the touchdown itself)

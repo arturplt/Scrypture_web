@@ -114,7 +114,7 @@ export const spaceFactor = (h: number) => {
  * Time warp on an orbit: the plane's own physics is stepped this many times a frame (the step itself stays the frame's, so the flight is
  * exactly what it would be at 1x, only sooner). One orbit of the small planet takes about 18 minutes at 1x.
  */
-export const WARP_STEPS = [1, 5, 20, 50] as const;
+export const WARP_STEPS = [1, 5, 20, 50, 200, 1000, 5000] as const;   // (above 50 the plane is in space mode and the orbit rides rails: space.ts)
 /** Air thinner than this (about 19 km up) is quiet enough to warp through. */
 export const WARP_RHO = 1e-4;
 /**
