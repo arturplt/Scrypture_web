@@ -63,7 +63,7 @@ export function setPlanetRadius(r: number | null) {
   const k = ORBIT.R / PLANET_R0; SPACE_FROM = 8000 * k; SPACE_TO = 24000 * k;
 }
 /** The moon's surface gravity as a share of the planet's, and the moon's sphere of influence (planet radii) is in celestial.ts. */
-export const MOON_GRAVITY = 0.4;
+export const MOON_GRAVITY = 0.3;
 /** A body other than the planet: a round ball of radius `r` with its own surface gravity and, maybe, no air at all (the moon). Called when its world opens, as `setPlanetRadius` is. */
 export function setBody(r: number, o: { g?: number; airless?: boolean } = {}) {
   setPlanetRadius(r);

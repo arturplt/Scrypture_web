@@ -51,8 +51,9 @@ import { CLOUD_ASPECT, cirrusSprites, cloudSprites, loadCloudSprites } from './c
 import { newSas, nextSasMode, stepSas, nodeWarpCap, type SasMode } from '../domain/sas';
 import { newAuto } from '../domain/autoorbit';
 import { DAY_SECONDS } from '../domain/sky';
-import { moonState } from '../domain/ephemeris';
-import { MOON } from '../domain/bodies';
+import { moonState, toMoonFrame, fromMoonFrame, dirToMoon, dirFromMoon } from '../domain/ephemeris';
+import { MOON, MOON_SOI_R, MOON_ORBIT } from '../domain/bodies';
+import { len as len3, sub as sub3 } from '../domain/kepler';
 import { gliderToSpace, spaceToGlider, attitudeOf, gliderFrame, chartTo3, type Att3 } from '../domain/spacechart';
 import { coast, nextEvent, type SpaceState } from '../domain/space';
 import { burnSeconds, nodeDv, type Node as ManoeuvreNode } from '../domain/nodes';
@@ -64,11 +65,11 @@ import { refuel, type GlideControls } from '../domain/glider';
 import { readPad, pickPad, padEdges, PAD, NO_PAD } from '../domain/gamepad';
 import { rocketFuel, circularSpeed, spaceFactor, airDensity, warpAllowed, nextWarp, ORBIT, setPlanetRadius, setBody, G0, MOON_GRAVITY } from '../domain/orbit';
 import { relicsIn, relicEvents, RELIC_KINDS, RELIC_PICK_RADIUS } from '../domain/relics';
-import { peekHandoff, takeHandoff, setHandoff, moonArrival, returnSpeed } from '../domain/worldHandoff';
+import { peekHandoff, takeHandoff, setHandoff } from '../domain/worldHandoff';
 import { stageStart } from '../ui/worldStage';
 import { newLadder, startLadder, stepLadder } from '../domain/skyway';
 import { extMargin, cubeRadius, canonInto, newCanon, canonChunk, turnVector, applyCanon, FACES, eyeFrame, isCube } from '../domain/cube';
-import { skyReal, moonSkyAt, localHour, shiftToHour, SKY_WARP_MAX, DAYS_PER_SECOND, MOON_DIST, MOON_SOI } from '../domain/celestial';
+import { skyReal, moonSkyAt, localHour, shiftToHour, SKY_WARP_MAX, DAYS_PER_SECOND } from '../domain/celestial';
 import { GlobeMap, renderGlobe } from '../domain/globemap';
 import { HEATSHIELD_K } from '../domain/shop';
 import { ORBIT_BONUS, addOrbit, heightPoints, type SavedOrbit } from '../domain/worldsave';
@@ -244,9 +245,11 @@ function WorldView({ id }: { id: string }) {
     sim.current.beavers.dayNight = true;   // the beavers keep to the sky's clock
     { const g0 = sim.current.glider; g0.z = 0; g0.vx = g0.vy = g0.vz = 0; g0.landed = true; g0.impact = null; }   // every visit starts on the ground (on foot, Throw ready), no touchdown popup
     const hand = peekHandoff(initial.id);   // a flight from the planet to its moon or back: the plane arrives in the air, with the speed and the clock it had
-    if (hand) {
-      const gh = sim.current.glider; sim.current.days = hand.days; throwPlane(gh, initial.plane.x, -initial.plane.y, hand.heading, hand.h, hand.speed, 0);
-      sim.current.flight.mode = 'glide'; sim.current.flight.glideAlt = hand.h; sim.current.flight.glideLanded = false; sim.current.flight.heading = hand.heading;
+    if (hand) {   // a flight from the other body: the plane arrives exactly as the 3D flight had it at the edge of the sphere of influence (the same position, velocity, nose and clock)
+      const gh = sim.current.glider, sf = sim.current.flight; sim.current.days = hand.days;
+      spaceToGlider({ body: initial.moon ? 'moon' : 'planet', r: hand.r, v: hand.v, t: hand.days * DAY_SECONDS, nose: hand.fwd, thrust: 0 }, gh, { fwd: hand.fwd, top: hand.top, wing: hand.wing });
+      gh.landed = false; gh.impact = null; gh.alpha = 0;
+      sf.mode = 'glide'; sf.x = gh.x; sf.y = -gh.y; sf.glideAlt = gh.z; sf.glideLanded = false; sf.heading = gh.psi;
     }
     sim.current.glider.boostCharges = initial.boosts ?? START_BOOSTS;   // the boosts left from last time
     sim.current.glider.dragK = paperDrag(sanitizeUpgrades(initial.shop).paper); refuel(sim.current.glider, rocketFuel(sanitizeUpgrades(initial.shop).rocket)); { const hd = peekHandoff(initial.id); if (hd) sim.current.glider.fuel = hd.fuel; }   // (a hilly world opens with the plane already in the air: its stage is filled now, not when it first lands)   // and the paper bought in the shop
@@ -256,6 +259,7 @@ function WorldView({ id }: { id: string }) {
   useEffect(() => { takeHandoff(initial.id); }, []);   // (read when the world was made; taken now so a reopened world starts on the ground)
   const handRef = useRef(peekHandoff(initial.id));   // the handoff this world was opened with, if any (kept after the box is emptied)
   const relicsFound = useRef(new Set<string>(initial.moon?.relics ?? [])), earthrised = useRef(false);   // the moon's relics picked up (saved with the moon world), and the earthrise seen
+  const moonT0 = useRef<number | null>(handRef.current?.t0 ?? null);   // (a moon visit: when it began; its frame's axes are the planet's direction then, see ephemeris.ts moonBasis)
   const tripRef = useRef(false);
   const moonHoops = (...a: Parameters<typeof hoopsIn>) => (moonWorld ? [] : hoopsIn(...a));   // (no hoops on the moon)   // a flight to the moon or home has begun: the plane waits, the other world is built
   const [full, setFull] = useState(false);
@@ -858,7 +862,23 @@ function WorldView({ id }: { id: string }) {
       const ox = gl.x, oy = gl.y, dp = spaceToGlider(st, gl, att);
       if (dp !== null && Math.hypot(gl.x - ox, gl.y - oy) > 60) { camAng.current += dp; windTurn += dp; const lp = lastPose.current; lastPose.current = { ...lp, x: gl.x, y: -gl.y }; hopDp = dp; }
     };
-    let hopDp: number | null = null;   // (how far the chart has turned the wind from the natural wind's own direction, after crossings)
+    let hopDp: number | null = null;
+    // the edge of the moon's sphere of influence, crossed in either direction: the plane goes on in the other body's world, in the same 3D state (no jump: its position, velocity, nose and the clock are carried over)
+    const soiCross = (gl: Glider, st: SpaceState, att: Att3, paused: boolean) => {
+      if (tripRef.current || paused || !sim.current?.world.size) return;
+      const t = st.t, now = sim.current!;
+      if (!moonWorld) {
+        const m = moonState(t); if (len3(sub3(st.r, m.r)) >= MOON_SOI_R) return;
+        const to = actions.moonOf(id); if (!to) return;
+        const f = toMoonFrame(t, t, st);
+        setHandoff(to, { days: now.days, fuel: gl.fuel, r: f.r, v: f.v, fwd: dirToMoon(t, att.fwd), top: dirToMoon(t, att.top), wing: dirToMoon(t, att.wing), t0: t, from: id });
+        actions.flewOverLake('ev:moon_encounter'); tripRef.current = true; warpRef.current = 1; setPaused(true); stageStart(to, { auto: true, from: `/games/paperplane/play/${id}` });
+      } else if (initial.moon && len3(st.r) > MOON_SOI_R * 1.02) {
+        const t0 = moonT0.current ?? t, f = fromMoonFrame(t0, t, st);
+        setHandoff(initial.moon.parent, { days: now.days, fuel: gl.fuel, r: f.r, v: f.v, fwd: dirFromMoon(t0, att.fwd), top: dirFromMoon(t0, att.top), wing: dirFromMoon(t0, att.wing), t0: t, from: id });
+        actions.flewOverLake('ev:moon_return'); tripRef.current = true; warpRef.current = 1; setPaused(true); stageStart(initial.moon.parent, { auto: true, from: `/games/paperplane/play/${id}` });
+      }
+    };   // (how far the chart has turned the wind from the natural wind's own direction, after crossings)
     const globeMap = s.world.size && s.world.field ? new GlobeMap(s.world) : null;
     let globeImg: ImageData | null = null, globeFrame = 0;
     const drawGlobe = () => {
@@ -951,7 +971,7 @@ function WorldView({ id }: { id: string }) {
       if (climb && f.mode !== 'glide') { const np = Math.max(-45, Math.min(45, f.pitch + climb * 40 * dt)); f.pitch = np; setPitch(Math.round(np * 10) / 10); }
       if (!L.paused && !s.world.size) s.hour = advanceHour(s.hour, dt);
       else if (s.world.size) {   // a planet's clock: days go by at the warp's rate, and the hour is the local solar time under the plane (the planet spins under the sun, so it is not the same everywhere)
-        { const dd = simDt * DAYS_PER_SECOND * (spaceRef.current ? warpRef.current : Math.min(warpRef.current, SKY_WARP_MAX));   // (in space the clock runs at the true warp: the moon moves on rails by it; the sky's SPIN stops there, so a fast clock does not whip the stars round)
+        { const dd = simDt * DAYS_PER_SECOND * (spaceRef.current ? 1 : Math.min(warpRef.current, SKY_WARP_MAX));   // (in space the clock runs at the true warp too, but only by what the rails really cover, added below: the moon and the plane then never part; the sky's SPIN stops there, so a fast clock does not whip the stars round)
           s.days += dd; spinHold.current += dd * Math.max(spaceRef.current ? 1 : 0, spaceFactor(s.glider.z + (s.glider.gnd ?? 0))); }
         const fr = eyeFrame(s.flight.x, s.flight.y); if (fr) s.hour = localHour(s.days, fr.up, s.days - spinHold.current);
       }
@@ -1015,21 +1035,21 @@ function WorldView({ id }: { id: string }) {
         sasRef.current.warp = warpRef.current;
         if (sasOn && !mc && !gl.landed && !aim.current.on) sc = stepSas(sasRef.current, gl, { pitch: L.invertPitch ? -pull : pull, roll, yaw }, simDt, L.throttle / 100, dog.current && dog.current.phase !== 'over' ? dog.current.ai : null); else if (sasOn) sasRef.current.engaged = false;
         const glCtl: GlideControls = mc ? { pitch: mc.pitch, roll: mc.roll, yaw: mc.yaw, aero: mc.aero, thrust: L.throttle / 100, rocket: keys.current.has('r') || rocketTouch.current || pd.down.has(PAD.RT) } : sc ? { pitch: sc.pitch, roll: sc.roll, yaw: Math.max(-1, Math.min(1, sc.yaw + L.trimYaw / 100)), freeStall: L.freeStall, aero: sc.aero ?? L.aero, thrust: L.throttle / 100, rocket: keys.current.has('r') || rocketTouch.current || pd.down.has(PAD.RT) || !!sc.rocket } : { pitch: Math.max(-1, Math.min(1, (L.invertPitch ? -pull : pull) + L.trimPitch / 100)), roll: Math.max(-1, Math.min(1, roll + L.trimRoll / 100)), yaw: Math.max(-1, Math.min(1, yaw + L.trimYaw / 100)), freeStall: L.freeStall, aero: L.aero, thrust: L.throttle / 100, rocket: keys.current.has('r') || rocketTouch.current || pd.down.has(PAD.RT), attHold: true };
-        const spc0 = spaceRef.current, spc = spc0 && !gl.landed ? gliderToSpace(gl, s.days * DAY_SECONDS) : null, spF = spc ? gliderFrame(gl) : null;   // (the 3D state is read off the glider each step: a throw, a teleport or a landing then needs no care here; the mirror is exact)
+        const spc0 = spaceRef.current, spc = spc0 && !gl.landed ? gliderToSpace(gl, s.days * DAY_SECONDS, moonWorld ? 'moon' : 'planet') : null, spF = spc ? gliderFrame(gl) : null;   // (the 3D state is read off the glider each step: a throw, a teleport or a landing then needs no care here; the mirror is exact)
         if (spc0 && !spc) spaceRef.current = null;
         stepGlider(gl, spc ? { ...glCtl, space: true } : glCtl, (landEnv = { windX: Math.cos(wd) * wv, windY: Math.sin(wd) * wv, ground: hilly ? (x, y) => s.world.groundZAt(x, -y) : undefined, air: (x, y, t) => { if (L.debugLift) return L.debugLiftV; const r = s.eco.rainAt(x, -y, gLayer()) * paperRain(upRef.current.paper); return airVertical(tenv, x, -y, t) + (hilly ? ridgeLift(x, y, wv * Math.cos(wd), wv * Math.sin(wd), gl.z) : 0) + s.eco.fireHeat(x, -y) * 6 - r * (3.2 + 1.6 * Math.sin(t * 7.3 + x * 0.9) * Math.sin(t * 5.1 + y * 0.7)); }, turb: (x, y) => s.eco.rainAt(x, -y, gLayer()) * paperRain(upRef.current.paper), heat: (x, y) => Math.max(Math.max(0, gl.airLift) / 5, s.eco.fireHeat(x, -y), tunnelAt(s.world.seed, x, -y).k) }), simDt);
         if (spc && spF) {   // space mode: the stage flew the nose and the thrust; the motion is the exact 3D orbit (gravity of the planet only)
           const att: Att3 = attitudeOf(gl, spF), st = coast({ ...spc, v: chartTo3(spF, gl.vx, gl.vy, gl.vz), nose: chartTo3(spF, gl.fwd[0], gl.fwd[1], gl.fwd[2]) }, simDt);
-          spaceRef.current = st; spaceHop(gl, st, att);
-        } else if (!spc && s.world.size && !moonWorld && !gl.landed && gl.z + (gl.gnd ?? 0) > ORBIT.TOP * 1.02) spaceRef.current = gliderToSpace(gl, s.days * DAY_SECONDS);   // (up through the air: from here the 3D orbit flies it)
+          spaceRef.current = st; spaceHop(gl, st, att); soiCross(gl, st, att, L.paused);
+        } else if (!spc && s.world.size && !gl.landed && gl.z > ORBIT.TOP * 1.02) spaceRef.current = gliderToSpace(gl, s.days * DAY_SECONDS, moonWorld ? 'moon' : 'planet');   // (up through the air: from here the 3D orbit flies it)
         if (hopDp !== null) { const dth = hopDp; hopDp = null; s.eco.wind = { ...s.eco.wind, dir: s.eco.wind.dir + dth }; L.wind = { ...L.wind, dir: L.wind.dir + dth }; windLive.current = L.wind; s.eco.reframe(); ladder.rung = null; prevP = null; }
-        if (spaceRef.current && gl.z + (gl.gnd ?? 0) < ORBIT.TOP * 0.85) spaceRef.current = null;   // (back down into the air: the flight physics takes over, the velocity unchanged)
+        if (spaceRef.current && gl.z + (gl.gnd ?? 0) - (hilly ? s.world.groundZAt(gl.x, -gl.y) : 0) < ORBIT.TOP * 0.85) spaceRef.current = null;   // (back down into the air: the flight physics takes over, the velocity unchanged)
    // under rain the air sinks and is gusty: the plane is dragged down and jolted
         if (spaceRef.current && warpRef.current > 1) {   // time warp in space: rails (the orbit moved on analytically, stopping short of the air)
           const nodeCoast = sasRef.current.mode === 'node' && !sasRef.current.burning;
           warpRef.current = Math.min(warpRef.current, nodeWarpCap(sasRef.current, simDt));
           if (L.paused || !warpAllowed(gl, Math.max(Math.abs(pull), Math.abs(roll), Math.abs(yaw)), !!mc || (!!sc && !nodeCoast))) warpRef.current = 1;
-          else { const sp = spaceRef.current, T = simDt * (warpRef.current - 1), ev = nextEvent(sp, T), dtA = ev.kind === 'air' ? Math.max(0, ev.dt - 2) : T; if (ev.kind === 'air') { warpRef.current = 1; s.days -= (T - dtA) * DAYS_PER_SECOND; spinHold.current -= (T - dtA) * DAYS_PER_SECOND; } if (dtA > 0) { const f1 = gliderFrame(gl); if (f1) { const att = attitudeOf(gl, f1), st = coast(sp, dtA); spaceRef.current = st; spaceHop(gl, st, att); } } }
+          else { const sp = spaceRef.current, T = simDt * (warpRef.current - 1), ev = nextEvent(sp, T), dtA = ev.kind !== 'none' ? Math.max(0, ev.dt - 2) : T; if (ev.kind !== 'none') warpRef.current = 1; if (dtA > 0) { s.days += dtA * DAYS_PER_SECOND; spinHold.current += dtA * DAYS_PER_SECOND; const f1 = gliderFrame(gl); if (f1) { const att = attitudeOf(gl, f1), st = coast(sp, dtA); spaceRef.current = st; spaceHop(gl, st, att); soiCross(gl, st, att, L.paused); } } }
         } else if (warpRef.current > 1) {   // time warp: the same step again, as many times over, while the orbit stays quiet (any stick, pattern, SAS or auto orbit, a burn or heat drops it to 1x at once)
           const nodeCoast = sasRef.current.mode === 'node' && !sasRef.current.burning;   // (waiting for a node: the assist only holds the nose, and time may run fast until the burn is close)
           warpRef.current = Math.min(warpRef.current, nodeWarpCap(sasRef.current, simDt));
@@ -1104,20 +1124,6 @@ function WorldView({ id }: { id: string }) {
           else { gl.x = f.x; gl.y = -f.y; gl.psi = f.heading; gl.landed = true; gl.z = 0; gl.vx = gl.vy = gl.vz = 0; f.glideAlt = 0; f.glideLanded = true; }
           runStat.current = { startZ: gl.z, peakZ: gl.z };
           hoopCount = 0; flown = 0; trickPts = 0; tagPts = 0; orbitPts = 0; runHeat = 0; dogLast.current = { you: 0, ai: 0 }; runTricks.clear(); mowT = 0; mowGain = 0; skimT = 0; skimGain = 0; invT = 0; invGain = 0; combo = newCombo(); resetTricks(tricks, gl); hoopsDone.clear(); ladder = newLadder();
-        }
-        if (!gl.landed && !L.paused && !tripRef.current && s.world.size) {   // the arcade encounter: an orbit that climbs to the moon's sphere of influence is captured by it; one that climbs out of the moon's goes home
-          const r = ORBIT.R + gl.z + (gl.gnd ?? 0), R0 = ORBIT.R, g = 9.81;
-          const out = !moonWorld && gl.vz > 0 && r >= (MOON_DIST - MOON_SOI) * R0, home = moonWorld && initial.moon && gl.vz > 0 && r >= MOON_SOI * R0;
-          if (out || home) {
-            const to = out ? actions.moonOf(id) : initial.moon!.parent;
-            if (to) {
-              tripRef.current = true; warpRef.current = 1;
-              if (out) { const a = moonArrival(R0, g * MOON_GRAVITY, MOON_SOI); setHandoff(to, { days: s.days, fuel: gl.fuel, h: a.h, speed: a.speed, heading: gl.psi, from: id }); }
-              else { const r0 = (MOON_DIST - MOON_SOI) * R0; setHandoff(to, { days: s.days, fuel: gl.fuel, h: r0 - R0, speed: returnSpeed(R0, g, r0, 600), heading: gl.psi, from: id }); }
-              actions.flewOverLake(out ? 'ev:moon_encounter' : 'ev:moon_return');
-              setPaused(true); stageStart(to, { auto: true, from: `/games/paperplane/play/${id}` });
-            }
-          }
         }
         wasLanded.current = gl.landed;
         layer = currentLayer(f);
@@ -2340,7 +2346,7 @@ function WorldView({ id }: { id: string }) {
         </div>)} hidden={shopOpen} power={() => (aim.current.on ? Math.max(launchMinPower(upRef.current.launch), aimPower(aim.current.t)) : null)} onPress={x => startAim(x)} onShop={() => setShopOpen(true)} />}
 
       {overview && mode === 'glide' && !!sim.current?.world.size && <SolarOverview state={() => { const s = sim.current; if (!s || !s.world.size) return null; const fr = eyeFrame(s.flight.x, s.flight.y), g = s.glider; return fr ? { days: s.days, spinDays: s.days - spinHold.current, eye: fr, psi: g.psi, h: g.z + (g.gnd ?? 0), vh: Math.hypot(g.vx, g.vy), vz: g.vz, fuel: g.fuel } : null; }} nodeRef={nodeRef} onClose={() => setOverview(false)} t={t} />}
-      {planner && mode === 'glide' && <NodePlanner glider={() => sim.current?.glider ?? null} nodeRef={nodeRef} sas={() => sasRef.current} moonAlt={sim.current?.world.size ? (MOON_DIST - 1) * ORBIT.R : 0} onFly={flyNode} onAscend={ascend} autoWarp={autoWarp} onAutoWarp={setAutoWarp} onClose={() => setPlanner(false)} t={t} />}
+      {planner && mode === 'glide' && <NodePlanner glider={() => sim.current?.glider ?? null} nodeRef={nodeRef} sas={() => sasRef.current} moonAlt={sim.current?.world.size && !moonWorld ? MOON_ORBIT.a - ORBIT.R : 0} onFly={flyNode} onAscend={ascend} autoWarp={autoWarp} onAutoWarp={setAutoWarp} onClose={() => setPlanner(false)} t={t} />}
       {showEco && <EcoStats eco={ecoOf} beavers={() => sim.current?.beavers ?? null} onClose={() => setShowEco(false)} t={t} />}
 
       {/* the menu: everything else */}

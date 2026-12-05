@@ -21,3 +21,16 @@ describe('the little solar system', () => {
     }
   });
 });
+
+describe('the moon world frame', () => {
+  it('maps a state to the moon frame and back unchanged, and puts the planet on its +x', async () => {
+    const { toMoonFrame, fromMoonFrame } = await import('./ephemeris');
+    const t0 = 1234, t = 1300, m = moonState(t);
+    const s = { r: [m.r[0] + 1000, m.r[1] - 500, m.r[2] + 800] as [number, number, number], v: [m.v[0] + 3, m.v[1] + 4, m.v[2] - 2] as [number, number, number] };
+    const f = toMoonFrame(t0, t, s), b = fromMoonFrame(t0, t, f);
+    expect(len(f.r)).toBeCloseTo(Math.hypot(1000, 500, 800), 6); expect(len(f.v)).toBeCloseTo(Math.hypot(3, 4, 2), 6);
+    expect(len([b.r[0] - s.r[0], b.r[1] - s.r[1], b.r[2] - s.r[2]])).toBeLessThan(1e-6);
+    const p = toMoonFrame(t0, t0, { r: [0, 0, 0], v: moonState(t0).v });   // the planet's centre seen from the moon at t0
+    expect(p.r[0]).toBeGreaterThan(0.99 * MOON_ORBIT.a * 0.98); expect(Math.abs(p.r[1]) + Math.abs(p.r[2])).toBeLessThan(1e-6 * MOON_ORBIT.a);
+  });
+});

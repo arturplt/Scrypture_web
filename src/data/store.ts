@@ -3,6 +3,7 @@ import {
   MAX_CATEGORIES, setSlotTime, placeInList, withoutGroup, categoryNameFree, cleanCategoryName, isCategoryFrame, DEFAULT_CATEGORY_FRAME, completedToday, moveInList, TASK_CHEER_MS, COLLECT_CHEER_MS, GAME_CHEER_MS, MISCHIEF_MS, cleanTag, retag, habitReward, QUICK_START_MS, applyReward, applyRound, setWnLevel as setWnLevelSave, applyRhythm, COURSE_PASS_PCT, nextRhythmLevel, type RhythmResult, type RhythmCue, readLesson as readLessonSave, unitResult, finishMind, addChallenge, setChallenge, clearChecked, setFix, type Challenge, revokeReward, type RoundResult, eventReward, cleanEvent, MAX_WORKOUTS, MAX_EXERCISES, PUSHUPS, repBonusPoints, elapsedMs, newExercise, cleanWorkoutName, workoutBodyPoints, REST_CHOICES, type WeightUnit, type PlannedExercise, type Workout, placeEvent, resizeEvent, repeatEvents, seriesFrom, addDays, dayDiff, moveHabit, type HabitPlan, type Span, type RemindLead, MAX_EVENTS, pruneShortlist, shortlistWith, type NewEvent, cleanMapName, MAX_MIND_MAPS, MAX_NOTES, newNote, cleanNoteTitle, cleanNoteBody, type Note, clampNoteSize, isHexColor, normalizeRuns, runsText, type Run, type NoteAlign, cleanAligns, newMindMap, duplicateMap, type MindMap, MAX_LEVELS, MAX_WORLDS, newSavedWorld, newMoonWorld, type SavedWorld, type Block, statRewards, calculateRewards, recordGame, type RockResult, type Rewards, type Category, type Frequency, type Habit, type Priority, type Task,
 } from '../domain';
 import type { LakeMapId } from '../domain';
+import { MOON_N } from '../domain/cube';
 import type { GenParams } from '../domain/genparams';
 import { noteXp } from './xpWhy';
 import { defaultState, type AppEvent, type AppState, type ChatMessage } from './state';
@@ -596,7 +597,7 @@ export function createStore(kv: KV | null = browserKV(), clock: () => number = D
     },
     /** The moon world linked to a planet world: the one made already, else a new one (it does not count against the limit of worlds, and the world lists leave it out). Null when the planet is gone. */
     moonOf(parentId: string): string | null {
-      const have = state.worlds.list.find(w => w.moon?.parent === parentId);
+      const have = state.worlds.list.find(w => w.moon?.parent === parentId && w.size === MOON_N);   // (a moon made before the small one, a planet's own size, is left behind: the real moon is a third of the planet)
       if (have) return have.id;
       const parent = state.worlds.list.find(w => w.id === parentId);
       if (!parent) return null;
