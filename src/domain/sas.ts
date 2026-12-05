@@ -19,7 +19,7 @@ import { ORBIT, airDensity, thinness } from './orbit';
 import { newAuto, stepAuto, type AutoOrbit } from './autoorbit';
 import { burnVector, burnSeconds, stateOf, type Node } from './nodes';
 
-export type SasMode = 'off' | 'level' | 'hold' | 'acro' | 'target' | 'prograde' | 'retro' | 'entry' | 'auto' | 'node';
+export type SasMode = 'off' | 'level' | 'hold' | 'acro' | 'target' | 'prograde' | 'retro' | 'entry' | 'auto' | 'node' | 'land';
 export const SAS_MODES: readonly SasMode[] = ['off', 'level', 'hold', 'acro', 'target', 'auto', 'prograde', 'retro', 'entry'];
 export const ORBIT_SAS: readonly SasMode[] = ['off', 'prograde', 'retro', 'entry'];
 export const isOrbitSas = (m: SasMode) => m === 'prograde' || m === 'retro' || m === 'entry';   // ('node' is not in the round: the planner window starts it)
@@ -43,7 +43,8 @@ export interface Sas {
 }   // vT: the flight path direction held (acro)
 export const newSas = (mode: SasMode = 'off'): Sas => ({ mode, gammaT: 0, phiT: 0, i: 0, lastGamma: 0, engaged: false, vT: [1, 0, 0], auto: newAuto(), node: null, warp: 1, burning: false, dvLeft: 0, fuel0: 0, v0: [0, 0, 0], finished: null });
 
-export interface SasInput { pitch: number; roll: number; yaw: number }
+/** `agl`: the height over the ground under the plane (m), where the flight loop knows it (the landing assist needs it in space, where `z` is the height over the datum). */
+export interface SasInput { pitch: number; roll: number; yaw: number; agl?: number }
 export interface SasCtl { pitch: number; roll: number; yaw: number; aero?: boolean; rocket?: boolean }   // aero: the aerobatic wing is wanted (acro)
 
 /** How fast the stick moves the targets (rad/s at full stick), and how far they may go. */
@@ -69,6 +70,7 @@ export function stepSas(s: Sas, g: Glider, input: SasInput, dt: number, thrust =
   if (!s.engaged) captureSas(s, g);
   if (isOrbitSas(s.mode)) return stepOrbit(s, g, input);
   if (s.mode === 'node') return stepNode(s, g, input, dt);
+  if (s.mode === 'land') return stepLand(g, input);
   if (s.mode === 'auto') { const c = stepAuto(s.auto, g, dt); return { pitch: c.pitch, roll: c.roll, yaw: input.yaw, rocket: c.rocket }; }
   if (s.mode === 'target' && target && !target.landed) {
     if (Math.abs(input.pitch) > DEAD || Math.abs(input.roll) > DEAD) { s.lastGamma = g.gamma; return { pitch: input.pitch, roll: input.roll, yaw: input.yaw }; }   // the pilot takes the stick: the plane goes where it says, the target waits
@@ -155,6 +157,21 @@ function stepNode(s: Sas, g: Glider, input: SasInput, dt: number): SasCtl {
 }
 /** Which way the wings turn for a burn along the orbit's normal (the glider's bank sign). */
 export const NODE_ROLL_SIGN = -1;
+/**
+ * The landing assist (a world with no air): the nose turns against the flight path and the rocket burns as late as a stop still fits (a suicide burn): the stopping distance at the
+ * stage's deceleration is v^2 / 2a, with a margin, and below a metre a second the plane just falls until it picks up speed again, so the last metres are a string of short pushes. The
+ * wings stay level. The pilot's stick still takes the nose.
+ */
+export const LAND_MARGIN = 1.15, LAND_PAD = 6, LAND_STILL = 1.2;
+export function landBurn(speed: number, agl: number, fuel: number, accel = ORBIT.THRUST * 0.85): boolean {
+  return fuel > 0 && speed > LAND_STILL && agl < (speed * speed) / (2 * accel) * LAND_MARGIN + LAND_PAD;
+}
+function stepLand(g: Glider, input: SasInput): SasCtl {
+  const roll = Math.abs(input.roll) > DEAD ? input.roll : clamp(2.2 * wrapPi(0 - g.phi) - 0.25 * g.rollRate, -1, 1);
+  const pitch = Math.abs(input.pitch) > DEAD ? input.pitch : 1;   // (full back: against the flight path)
+  const agl = input.agl ?? g.z;
+  return { pitch, roll, yaw: input.yaw, rocket: landBurn(Math.hypot(g.vx, g.vy, g.vz), agl, g.fuel) };
+}
 /** Seconds before the burn starts at which warp has come back to 1x. */
 export const NODE_LEAD = 10;
 /**

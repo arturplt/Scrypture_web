@@ -24,8 +24,8 @@ const W = 264, H = 168, CX = W / 2, CY = H / 2;   // (the flat fallback picture)
 const clock = (s: number) => { const m = Math.floor(Math.max(0, s) / 60); return `${m}:${String(Math.floor(Math.max(0, s) % 60)).padStart(2, '0')}`; };
 
 const deg = (psi: number) => (((90 - (psi * 180) / Math.PI) % 360) + 360) % 360, psiOf = (compass: number) => ((90 - compass) * Math.PI) / 180;   // (the chart's heading and the compass's)
-export function NodePlanner({ glider, space, nodeRef, sas, moonAlt, onFly, onWarpTo, autoWarp, onAutoWarp, onAscend, onClose, t }: {
-  glider: () => Glider | null; space: () => SpaceState | null; nodeRef: MutableRefObject<Node | null>; sas: () => Sas; moonAlt: number; onFly: () => void; onWarpTo: (kind: 'ap' | 'pe' | 'soi') => void; autoWarp: boolean; onAutoWarp: (on: boolean) => void;
+export function NodePlanner({ glider, space, nodeRef, sas, moonAlt, onFly, onWarpTo, landing, onLand, autoWarp, onAutoWarp, onAscend, onClose, t }: {
+  glider: () => Glider | null; space: () => SpaceState | null; nodeRef: MutableRefObject<Node | null>; sas: () => Sas; moonAlt: number; onFly: () => void; onWarpTo: (kind: 'ap' | 'pe' | 'soi') => void; landing: () => string | null; onLand: (on: boolean) => void; autoWarp: boolean; onAutoWarp: (on: boolean) => void;
   onAscend: (apo: number, psi: number) => void; onClose: () => void; t: T;
 }) {
   const win3 = useDragWindow('planner'), big = useBigView('planner', [276, 224], [500, 380]), W3 = big.W, H3 = big.H, camRef = useRef<Cam>(defaultCam()), sceneRef = useRef<Scene | null>(null), [focus, setFocus] = useState<Focus>('fit');
@@ -139,6 +139,7 @@ export function NodePlanner({ glider, space, nodeRef, sas, moonAlt, onFly, onWar
         </div>
         {sp && sp.body === 'planet' && <div className="np-btns"><PixelButton size="compact" scale={1} onClick={findWindow}>{t('nodeWindow')}</PixelButton></div>}
         {sp && <div className="np-btns"><PixelButton size="compact" scale={1} onClick={deorbit}>{t('nodeDeorbit')}</PixelButton></div>}
+        {sp && sp.body === 'moon' && (() => { const ph = landing(); return <><div className="np-btns"><PixelButton size="compact" scale={1} variant={ph ? 'green' : 'red'} onClick={() => onLand(!ph)}>{ph ? t('landStop') : t('landStart')}</PixelButton></div>{ph && <div className="np-line np-moon">{t('landAuto')}: {t(`landPhase_${ph}` as Key)}</div>}</>; })()}
         {win === 'none' && <div className="np-line np-warn">{t('nodeNoWindow')}</div>}
         {!sp && transfer && <><div className="np-btns"><PixelButton size="compact" scale={1} onClick={() => { nodeRef.current = transfer.node; tick(x => x + 1); }}>{t('nodeMoonXfer')}</PixelButton></div><div className="np-line">{t('nodeDv')} {Math.round(transfer.dv)} m/s · {t('nodeCoast')} {clock(transfer.coast)}</div></>}
         {sp && <div className="np-btns">

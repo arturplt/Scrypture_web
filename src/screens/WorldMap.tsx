@@ -59,6 +59,7 @@ import { gliderToSpace, spaceToGlider, attitudeOf, gliderFrame, chartTo3, type A
 import { coast, nextEvent, type SpaceState } from '../domain/space';
 import { burnSeconds, nodeDv, type Node as ManoeuvreNode } from '../domain/nodes';
 import { NodePlanner } from '../ui/NodePlanner';
+import { circulariseNode3, deorbitNode3, apsisTime } from '../domain/nodes3';
 import { AltitudeBar } from '../ui/AltitudeBar';
 import { SolarOverview } from '../ui/SolarOverview';
 import { keyById, keyByHotkey, pressPatternKey, runProgress, sanitizeHotkeys, moveFocus, keyAtFocus, FOCUS_START, type KeyRun, type KeyFocus } from '../domain/patternKeys';
@@ -364,6 +365,9 @@ function WorldView({ id }: { id: string }) {
     const el = elements3(st, BODIES[st.body].mu), dt = kind === 'ap' ? el.tApo : kind === 'pe' ? el.tPeri : (() => { const ev = nextEvent(st, 30000); return ev.kind === 'soi-in' || ev.kind === 'soi-out' ? ev.dt : Infinity; })();
     if (Number.isFinite(dt) && dt > NODE_LEAD) { warpToRef.current = st.t + dt - NODE_LEAD; autoWarpRef.current = false; setAutoWarp(false); }
   };
+  const landRef = useRef<{ phase: 'plan' | 'burn' | 'fall' | 'final'; n: number } | null>(null);   // the landing autopilot (moon): plan a capture or a deorbit burn, fly it, warp down, then the landing assist (sas.ts `land`) does the last burn
+  const startLanding = () => { const sm = sim.current; if (!moonWorld || !sm || sm.glider.landed) return; sasRef.current.node = null; nodeRef.current = null; landRef.current = { phase: 'plan', n: 0 }; };
+  const stopLanding = () => { landRef.current = null; warpToRef.current = null; const sr = sasRef.current; if (sr.mode === 'land' || sr.mode === 'node') { sr.mode = 'off'; sr.node = null; sr.burning = false; sr.engaged = false; setSasMode('off'); } };
   const flyNode = () => { const n = nodeRef.current, sr = sasRef.current; if (!n) return; sr.node = n; sr.burning = false; sr.mode = 'node'; sr.engaged = false; setSasMode('node'); };
   const camZoom = useRef({ ...ZOOM_DEFAULT }), camZoomNow = useRef({ ...ZOOM_DEFAULT }), camEffRef = useRef<CamMode>('chase'), poseOkRef = useRef(true);   // (what the wheel has asked for, and where the view has eased to)
   const fpvView = useRef<FpvAtt | null>(null);   // the FPV camera's eased attitude (see fpvEase)
@@ -1061,8 +1065,23 @@ function WorldView({ id }: { id: string }) {
           if (!sp || left <= 0 || L.paused || gl.landed) { warpToRef.current = null; if (left <= 0) warpRef.current = 1; } else if (warpAllowed({ orbited: true, rocketOn: gl.rocketOn, landed: gl.landed, heat: gl.heat, z: gl.z, gnd: gl.gnd }, 0, false)) warpRef.current = Math.max(1, Math.min(5000, Math.floor(left / (4 * simDt))));   // (on rails any path may warp, a falling one too: it stops short of the air)
         }
         if (sasRef.current.finished) { if (nodeRef.current === sasRef.current.finished) nodeRef.current = null; sasRef.current.finished = null; }   // (a burn flown: the node is used up)
+        { const ld = landRef.current;   // (the landing autopilot)
+          if (ld) {
+            const sr = sasRef.current, spn = spaceRef.current, aglL = gl.z + (gl.gnd ?? 0) - (hilly ? s.world.groundZAt(gl.x, -gl.y) : 0);
+            if (gl.landed || !moonWorld) { landRef.current = null; if (sr.mode === 'land') { sr.mode = 'off'; sr.engaged = false; setSasMode('off'); } }
+            else if (ld.phase !== 'final' && ((ld.phase === 'fall' && aglL < 1300) || aglL < 250)) { /* (the last burn starts once the path is a fall to the ground, or when already low; an orbit that is merely low is not one) */ ld.phase = 'final'; sr.node = null; sr.burning = false; sr.mode = 'land'; sr.engaged = false; setSasMode('land'); warpRef.current = 1; warpToRef.current = null; nodeRef.current = null; }
+            else if (ld.phase === 'burn' && sr.mode === 'node' && !sr.node && !sr.burning) ld.phase = 'plan';
+            else if (ld.phase === 'plan' && spn && !L.paused) {
+              const body = BODIES.moon, el = elements3({ r: spn.r, v: spn.v }, body.mu); let n3: ReturnType<typeof deorbitNode3> | null = null;
+              if (!el.bound) { if (el.tPeri > 12) n3 = circulariseNode3(spn, el.tPeri); else { landRef.current = null; } }   // (a path in from outside: first the capture burn at its low point)
+              else if (el.peri > body.R + 250) { let tt = apsisTime(spn, 'ap') ?? 10; if (tt < 15) tt += el.period; n3 = deorbitNode3(spn, tt, body.R + 120); }   // (then the low point goes down to just over the ground)
+              else { ld.phase = 'fall'; warpTo('pe'); }
+              if (n3) { nodeRef.current = { t: n3.t, pro: n3.pro, rad: n3.radial, nrm: n3.normal }; autoWarpRef.current = true; setAutoWarp(true); flyNode(); ld.phase = 'burn'; }
+            } else if (ld.phase === 'fall' && spn && warpRef.current === 1 && warpToRef.current === null && ++ld.n % 60 === 0) warpTo('pe');
+          }
+        }
         sasRef.current.warp = warpRef.current;
-        if (sasOn && !mc && !gl.landed && !aim.current.on) sc = stepSas(sasRef.current, gl, { pitch: L.invertPitch ? -pull : pull, roll, yaw }, simDt, L.throttle / 100, dog.current && dog.current.phase !== 'over' ? dog.current.ai : null); else if (sasOn) sasRef.current.engaged = false;
+        if (sasOn && !mc && !gl.landed && !aim.current.on) sc = stepSas(sasRef.current, gl, { pitch: L.invertPitch ? -pull : pull, roll, yaw, agl: gl.z + (gl.gnd ?? 0) - (hilly ? s.world.groundZAt(gl.x, -gl.y) : 0) }, simDt, L.throttle / 100, dog.current && dog.current.phase !== 'over' ? dog.current.ai : null); else if (sasOn) sasRef.current.engaged = false;
         const glCtl: GlideControls = mc ? { pitch: mc.pitch, roll: mc.roll, yaw: mc.yaw, aero: mc.aero, thrust: L.throttle / 100, rocket: keys.current.has('r') || rocketTouch.current || pd.down.has(PAD.RT) } : sc ? { pitch: sc.pitch, roll: sc.roll, yaw: Math.max(-1, Math.min(1, sc.yaw + L.trimYaw / 100)), freeStall: L.freeStall, aero: sc.aero ?? L.aero, thrust: L.throttle / 100, rocket: keys.current.has('r') || rocketTouch.current || pd.down.has(PAD.RT) || !!sc.rocket } : { pitch: Math.max(-1, Math.min(1, (L.invertPitch ? -pull : pull) + L.trimPitch / 100)), roll: Math.max(-1, Math.min(1, roll + L.trimRoll / 100)), yaw: Math.max(-1, Math.min(1, yaw + L.trimYaw / 100)), freeStall: L.freeStall, aero: L.aero, thrust: L.throttle / 100, rocket: keys.current.has('r') || rocketTouch.current || pd.down.has(PAD.RT), attHold: true };
         const spc0 = spaceRef.current, spc = spc0 && !gl.landed ? gliderToSpace(gl, s.days * DAY_SECONDS, moonWorld ? 'moon' : 'planet') : null, spF = spc ? gliderFrame(gl) : null;   // (the 3D state is read off the glider each step: a throw, a teleport or a landing then needs no care here; the mirror is exact)
         if (spc0 && !spc) spaceRef.current = null;
@@ -2376,7 +2395,7 @@ function WorldView({ id }: { id: string }) {
         </div>)} hidden={shopOpen} power={() => (aim.current.on ? Math.max(launchMinPower(upRef.current.launch), aimPower(aim.current.t)) : null)} onPress={x => startAim(x)} onShop={() => setShopOpen(true)} />}
 
       {overview && mode === 'glide' && !!sim.current?.world.size && <SolarOverview space={() => { const sm = sim.current; if (!sm || !sm.world.size) return null; return spaceRef.current ?? (sm.glider.landed ? null : gliderToSpace(sm.glider, sm.days * DAY_SECONDS, moonWorld ? 'moon' : 'planet')); }} state={() => { const s = sim.current; if (!s || !s.world.size) return null; const fr = eyeFrame(s.flight.x, s.flight.y), g = s.glider; return fr ? { days: s.days, spinDays: s.days - spinHold.current, eye: fr, psi: g.psi, h: g.z + (g.gnd ?? 0), vh: Math.hypot(g.vx, g.vy), vz: g.vz, fuel: g.fuel } : null; }} nodeRef={nodeRef} onClose={() => setOverview(false)} t={t} />}
-      {planner && mode === 'glide' && <NodePlanner glider={() => sim.current?.glider ?? null} space={() => { const sm = sim.current; if (!sm || !sm.world.size) return null; return spaceRef.current ?? (sm.glider.landed ? null : gliderToSpace(sm.glider, sm.days * DAY_SECONDS, moonWorld ? 'moon' : 'planet')); }} nodeRef={nodeRef} sas={() => sasRef.current} moonAlt={sim.current?.world.size && !moonWorld ? MOON_ORBIT.a - ORBIT.R : 0} onFly={flyNode} onWarpTo={warpTo} onAscend={ascend} autoWarp={autoWarp} onAutoWarp={setAutoWarp} onClose={() => setPlanner(false)} t={t} />}
+      {planner && mode === 'glide' && <NodePlanner glider={() => sim.current?.glider ?? null} space={() => { const sm = sim.current; if (!sm || !sm.world.size) return null; return spaceRef.current ?? (sm.glider.landed ? null : gliderToSpace(sm.glider, sm.days * DAY_SECONDS, moonWorld ? 'moon' : 'planet')); }} nodeRef={nodeRef} sas={() => sasRef.current} moonAlt={sim.current?.world.size && !moonWorld ? MOON_ORBIT.a - ORBIT.R : 0} onFly={flyNode} onWarpTo={warpTo} landing={() => landRef.current?.phase ?? null} onLand={on => (on ? startLanding() : stopLanding())} onAscend={ascend} autoWarp={autoWarp} onAutoWarp={setAutoWarp} onClose={() => setPlanner(false)} t={t} />}
       {showEco && <EcoStats eco={ecoOf} beavers={() => sim.current?.beavers ?? null} onClose={() => setShowEco(false)} t={t} />}
 
       {/* the menu: everything else */}

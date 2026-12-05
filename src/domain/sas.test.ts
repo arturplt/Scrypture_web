@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { newGlider, stepGlider, type GlideEnv } from './glider';
 import { refuel } from './glider';
 import { circularSpeed } from './orbit';
-import { captureSas, newSas, nextSasMode, stepSas, type SasInput, type SasMode } from './sas';
+import { landBurn, captureSas, newSas, nextSasMode, stepSas, type SasInput, type SasMode } from './sas';
 
 const still: GlideEnv = { windX: 0, windY: 0, air: () => 0 };
 const settled = (z = 200) => { const g = newGlider(0, 0, 0.4, z); for (let i = 0; i < 240; i++) stepGlider(g, { pitch: 0, roll: 0, yaw: 0 }, still, 1 / 60); return g; };
@@ -171,5 +171,15 @@ describe('warp to a node', () => {
     expect(w).toBe(1); expect(frames).toBeLessThan(60 * 60);   // (it did not crawl: 600 s in under a minute of frames)
     const left = s.node.t - burn / 2; expect(left).toBeGreaterThan(NODE_LEAD - 0.5); expect(left).toBeLessThan(NODE_LEAD + 0.5);
     s.burning = true; expect(nodeWarpCap(s, dt)).toBe(1);
+  });
+});
+
+describe('the landing assist', () => {
+  it('burns only when a stop no longer fits above the ground', () => {
+    expect(landBurn(30, 600, 20)).toBe(false);   // (high above: coast)
+    expect(landBurn(30, 15, 20, 20)).toBe(true);  // (a stop at 20 m/s^2 needs ~28 m: time to burn)
+    expect(landBurn(30, 60, 20, 20)).toBe(false);
+    expect(landBurn(0.5, 3, 20)).toBe(false);    // (nearly still: let it fall a little)
+    expect(landBurn(30, 10, 0)).toBe(false);     // (no fuel)
   });
 });
