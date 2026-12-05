@@ -538,6 +538,10 @@
 .np-line { font-size: var(--fs-xs); color: #f2ead6; line-height: 1.4; }
 .np-after { color: #ffb347; } .np-warn { color: #ffb4a3; } .np-moon { color: #8ff0a4; }
 .np-row { grid-template-columns: calc(70 * var(--u)) minmax(0, 1fr) calc(54 * var(--u)); }
+.np-sep { height: 2px; background: #2a3350; margin: calc(4 * var(--u)) 0; }
 .np-btns { display: flex; gap: calc(6 * var(--u)); flex-wrap: wrap; }
 .so-win { right: calc(316 * var(--u)); }   /* (beside the planner window when both are open) */
 @media (max-width: 760px) { .so-win { right: calc(8 * var(--u)); top: calc(140 * var(--u)); } }
+.wui-orbitnode { color: #ffd54f; }
+.np-btns > button, .np-btns > .pixel-btn { flex: 1 1 calc(33% - 6px); min-width: 0; white-space: nowrap; font-size: 0.78em; }
+.np-btns { gap: calc(4 * var(--u)); }

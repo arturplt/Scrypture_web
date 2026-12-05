@@ -30,3 +30,25 @@ describe('auto orbit', () => {
     const { g } = fly(fromGround(3)); expect(g.fuel * ORBIT.THRUST).toBeGreaterThan(100);
   });
 });
+
+describe('a chosen ascent (height and heading)', () => {
+  const flyTo = (g: Glider, target: { apo: number; psi: number }, secs = 600) => {
+    const a = newAuto(target); let t = 0, headingAtTop = NaN;
+    while (t < secs && !g.landed) { const c = stepAuto(a, g, DT); stepGlider(g, { pitch: c.pitch, roll: c.roll, yaw: c.yaw, rocket: c.rocket }, still, DT); t += DT; if (Number.isNaN(headingAtTop) && g.z > 9000 * ORBIT.S) headingAtTop = g.psi; }
+    return { g, a, headingAtTop };
+  };
+  const wrap = (x: number) => Math.atan2(Math.sin(x), Math.cos(x));
+  it('on the endless planet: turns to the heading in the air, climbs and circularises near the chosen height', () => {
+    const target = { apo: 52000, psi: 2.0 }, { g, a, headingAtTop } = flyTo(fromLakeStart(3), target);
+    expect(a.phase).toBe('done'); expect(g.orbited).toBe(true);
+    expect(Math.abs(wrap(headingAtTop - target.psi))).toBeLessThan(0.35);
+    expect(g.apo).toBeGreaterThan(target.apo * 0.85); expect(g.apo).toBeLessThan(target.apo * 1.25); expect(g.peri).toBeGreaterThan(target.apo * 0.85);
+  });
+  it('on the small cube planet too, and the other way round', async () => {
+    const o = await import('./orbit'); o.setPlanetRadius(2139);
+    const target = { apo: 15000, psi: -1.2 }, { g, a, headingAtTop } = flyTo(fromLakeStart(3), target);
+    expect(a.phase, `phase ${a.phase}`).toBe('done'); expect(Math.abs(wrap(headingAtTop - target.psi))).toBeLessThan(0.4);
+    expect(g.apo).toBeGreaterThan(target.apo * 0.85); expect(g.apo).toBeLessThan(target.apo * 1.3); expect(g.peri).toBeGreaterThan(target.apo * 0.85);
+    o.setPlanetRadius(null);
+  });
+});

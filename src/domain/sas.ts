@@ -38,8 +38,10 @@ export interface Sas {
   mode: SasMode; gammaT: number; phiT: number; i: number; lastGamma: number; engaged: boolean; vT: [number, number, number]; auto: AutoOrbit;
   /** The manoeuvre node being flown (`node` mode): its `t` counts down in the plane's own time (the sas.warp factor makes it run faster under time warp), then the burn runs until its delta-v is spent and the node is cleared. */
   node: Node | null; warp: number; burning: boolean; dvLeft: number; fuel0: number;
+  /** The node whose burn has just been flown (the planner clears it from its own slot). */
+  finished: Node | null;
 }   // vT: the flight path direction held (acro)
-export const newSas = (mode: SasMode = 'off'): Sas => ({ mode, gammaT: 0, phiT: 0, i: 0, lastGamma: 0, engaged: false, vT: [1, 0, 0], auto: newAuto(), node: null, warp: 1, burning: false, dvLeft: 0, fuel0: 0 });
+export const newSas = (mode: SasMode = 'off'): Sas => ({ mode, gammaT: 0, phiT: 0, i: 0, lastGamma: 0, engaged: false, vT: [1, 0, 0], auto: newAuto(), node: null, warp: 1, burning: false, dvLeft: 0, fuel0: 0, finished: null });
 
 export interface SasInput { pitch: number; roll: number; yaw: number }
 export interface SasCtl { pitch: number; roll: number; yaw: number; aero?: boolean; rocket?: boolean }   // aero: the aerobatic wing is wanted (acro)
@@ -59,7 +61,7 @@ const clamp = (v: number, a = -1, b = 1) => Math.max(a, Math.min(b, v));
 export function captureSas(s: Sas, g: Glider) {
   s.gammaT = clamp(g.gamma, -SAS_MAX_DIVE, SAS_MAX_CLIMB); s.phiT = s.mode === 'level' ? 0 : clamp(g.phi, -SAS_MAX_BANK, SAS_MAX_BANK); s.i = 0; s.lastGamma = g.gamma; s.engaged = true;
   if (s.mode === 'acro') { s.phiT = g.phi; s.vT = unit(g); }
-  s.auto = newAuto();
+  s.auto = newAuto(s.auto?.target);   // (a chosen ascent keeps its target)
 }
 
 /** One frame. `thrust` 0..1 is passed so the assist can lean against it before the path has moved. */
@@ -67,7 +69,7 @@ export function stepSas(s: Sas, g: Glider, input: SasInput, dt: number, thrust =
   if (!s.engaged) captureSas(s, g);
   if (isOrbitSas(s.mode)) return stepOrbit(s, g, input);
   if (s.mode === 'node') return stepNode(s, g, input, dt);
-  if (s.mode === 'auto') { const c = stepAuto(s.auto, g); return { pitch: c.pitch, roll: c.roll, yaw: input.yaw, rocket: c.rocket }; }
+  if (s.mode === 'auto') { const c = stepAuto(s.auto, g, dt); return { pitch: c.pitch, roll: c.roll, yaw: input.yaw, rocket: c.rocket }; }
   if (s.mode === 'target' && target && !target.landed) {
     if (Math.abs(input.pitch) > DEAD || Math.abs(input.roll) > DEAD) { s.lastGamma = g.gamma; return { pitch: input.pitch, roll: input.roll, yaw: input.yaw }; }   // the pilot takes the stick: the plane goes where it says, the target waits
     aimAt(s, g, target);
@@ -144,15 +146,20 @@ function stepNode(s: Sas, g: Glider, input: SasInput, dt: number): SasCtl {
     if (n.t <= burnSeconds(bv.dv) / 2 && g.fuel > 0) { s.burning = true; s.dvLeft = bv.dv; s.fuel0 = g.fuel; }
   } else {
     s.dvLeft = bv.dv - ORBIT.THRUST * (s.fuel0 - g.fuel);   // (what is left of the burn's size)
-    if (s.dvLeft <= 0 || g.fuel <= 0) { s.node = null; s.burning = false; return { pitch: 0, roll, yaw: input.yaw }; }
+    if (s.dvLeft <= 0 || g.fuel <= 0) { s.finished = s.node; s.node = null; s.burning = false; return { pitch: 0, roll, yaw: input.yaw }; }
   }
   const pitch = Math.abs(input.pitch) > DEAD ? input.pitch : clamp(bv.angle / Math.PI, -1, 1) * thin;
   return { pitch, roll, yaw: input.yaw, rocket: s.burning };
 }
-/** How fast time may run while a node is coming (time warp is cut well before the burn so the start is not missed): 50x far off, 5x inside a minute, 1x inside twenty seconds. */
-export function nodeWarpCap(s: Sas): number {
+/** Seconds before the burn starts at which warp has come back to 1x. */
+export const NODE_LEAD = 10;
+/**
+ * How fast time may run while a node is armed: as fast as the sim can go, but never so fast that one frame covers more than a quarter of what is left before the burn's lead (NODE_LEAD
+ * seconds before it starts), so the warp winds down by itself and is back at 1x NODE_LEAD seconds before the burn. During the burn, 1x.
+ */
+export function nodeWarpCap(s: Sas, dt = 1 / 60): number {
   if (s.mode !== 'node' || !s.node) return 50;
   if (s.burning) return 1;
-  const left = s.node.t - burnSeconds(Math.hypot(s.node.pro, s.node.rad)) / 2;
-  return left > 90 ? 50 : left > 40 ? 20 : left > 20 ? 5 : 1;
+  const left = s.node.t - burnSeconds(Math.hypot(s.node.pro, s.node.rad)) / 2 - NODE_LEAD;
+  return left <= 0 ? 1 : Math.max(1, Math.min(50, Math.floor(left / (4 * dt))));
 }

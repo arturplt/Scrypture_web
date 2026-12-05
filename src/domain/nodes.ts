@@ -87,3 +87,38 @@ export function orbitPoints(k: Kep, count = 96): [number, number][] {
   for (let i = 0; i < count; i++) { const E = eccentric((i / count) * TAU, k.e), x = k.a * (Math.cos(E) - k.e), y = k.a * Math.sqrt(1 - k.e * k.e) * Math.sin(E); out.push([x, y]); }
   return out;
 }
+
+// ---- helpers the planner's buttons use -------------------------------------------------------------------------------------------------------
+
+/** The time (s from now) of the next periapsis or apoapsis of an orbit, at least a few seconds ahead so a burn can still be set up. */
+export function nodeAtApsis(el: OrbitElements, which: 'ap' | 'pe'): number {
+  const t = which === 'ap' ? el.tApo : el.tPeri;
+  return Number.isFinite(t) ? Math.max(5, t) : 30;
+}
+
+/**
+ * The burn that makes the orbit circular from a state: the speed along the ground becomes the circular speed at that radius and the climb goes to nothing. `pro` is along the velocity
+ * and `rad` along the line from the planet's centre (see `afterBurn`), so the wanted change (-vr, vc - vt) in (up, along) is split into the two. At an apsis (vr = 0) it is just vc - vt.
+ */
+export function circulariseNode(s: OrbState, t = 0): Node {
+  const vc = Math.sqrt(MU / s.r), v = Math.hypot(s.vr, s.vt) || 1, pro = ((vc - s.vt) * v) / Math.max(1e-6, s.vt), rad = -s.vr - (pro * s.vr) / v;
+  return { t, pro, rad };
+}
+/** The circularising node at the next apsis of the orbit the plane is on (null on an escape path). */
+export function circulariseAt(now: OrbState, which: 'ap' | 'pe'): Node | null {
+  const k = kepOf(now); if (!k) return null;
+  const t = nodeAtApsis(elementsOfState(now), which);
+  return circulariseNode(stateAfter(k, t), t);
+}
+
+/**
+ * The transfer to the moon: a Hohmann departure burn at the next periapsis (prograde) that lifts the far side of the orbit to the moon's distance (`moonAlt`: height above sea level of the
+ * moon's path, taken a little short of it). Returns the node, its delta-v and the time to coast out. Null when the orbit is not bound or already reaches that far.
+ */
+export function moonTransferNode(now: OrbState, moonAlt: number): { node: Node; dv: number; coast: number } | null {
+  const k = kepOf(now); if (!k) return null;
+  const t = nodeAtApsis(elementsOfState(now), 'pe'), at = stateAfter(k, t), rp = at.r, ra = ORBIT.R + moonAlt * 0.95;
+  if (!(ra > rp + 50)) return null;
+  const vp = Math.sqrt((2 * MU * ra) / (rp * (ra + rp))), pro = vp - at.vt, a = (rp + ra) / 2;
+  return { node: { t, pro, rad: -at.vr }, dv: Math.hypot(pro, at.vr), coast: Math.PI * Math.sqrt((a * a * a) / MU) };
+}

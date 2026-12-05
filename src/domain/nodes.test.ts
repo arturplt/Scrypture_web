@@ -55,3 +55,28 @@ describe('manoeuvre nodes', () => {
   });
 });
 setPlanetRadius(null);
+
+import { nodeAtApsis, circulariseNode, circulariseAt, moonTransferNode } from './nodes';
+describe('the planner helpers', () => {
+  const ellipse = () => { setPlanetRadius(2139); const h = ORBIT.TOP + 3000, v = circularSpeed(h) * 1.12; return { h, v, s: stateOf(h, v, 0) }; };
+  it('puts a node at the next apsis, and circularising there makes the orbit round', () => {
+    const { s } = ellipse(), el = elementsOfState(s);
+    for (const which of ['ap', 'pe'] as const) {
+      expect(nodeAtApsis(el, which)).toBeGreaterThanOrEqual(5);
+      const n = circulariseAt(s, which)!, p = predictNode(s, n, 99);
+      expect(p.after!.apo - p.after!.peri, which).toBeLessThan(Math.max(30, 0.01 * (p.after!.apo + ORBIT.R)));
+    }
+    setPlanetRadius(null);
+  });
+  it('circularising from any state (climbing too) gives zero climb and the circular speed', () => {
+    setPlanetRadius(2139);
+    const s = stateOf(ORBIT.TOP + 4000, circularSpeed(ORBIT.TOP + 4000) * 0.9, 12), n = circulariseNode(s), post = afterBurn(s, n.pro, n.rad);
+    expect(post.vr).toBeCloseTo(0, 6); expect(post.vt).toBeCloseTo(Math.sqrt(MU / s.r), 6); setPlanetRadius(null);
+  });
+  it('the moon transfer is a prograde burn at periapsis that lifts the apoapsis to the moon', () => {
+    const { s } = ellipse(), moonAlt = 20 * ORBIT.R - ORBIT.R, tr = moonTransferNode(s, moonAlt)!;
+    expect(tr.node.pro).toBeGreaterThan(0); expect(tr.coast).toBeGreaterThan(300);
+    const p = predictNode(s, tr.node, 99); expect(p.after!.apo).toBeGreaterThan(moonAlt * 0.9); expect(p.after!.apo).toBeLessThan(moonAlt);
+    expect(moonTransferNode(stateOf(moonAlt, circularSpeed(moonAlt), 0), moonAlt)).toBeNull();   // (already out there) setPlanetRadius(null);
+  });
+});
