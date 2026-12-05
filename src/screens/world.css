@@ -537,11 +537,15 @@
 .np-cv { width: 100%; height: auto; image-rendering: pixelated; background: #0a1020; border: 2px solid #2a3350; box-sizing: border-box; }
 .np-line { font-size: var(--fs-xs); color: #f2ead6; line-height: 1.4; }
 .np-after { color: #ffb347; } .np-warn { color: #ffb4a3; } .np-moon { color: #8ff0a4; }
-.np-row { grid-template-columns: calc(70 * var(--u)) minmax(0, 1fr) calc(54 * var(--u)); }
+.np-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: calc(2 * var(--u)) calc(8 * var(--u)); align-items: center; font-size: var(--fs-xs); }
+.np-row .slider { grid-column: 1 / -1; }
+.np-row b { font-weight: normal; text-align: right; white-space: nowrap; }
+.np-win, .np-win * { word-break: keep-all; overflow-wrap: normal; hyphens: none; }   /* (a word is never split: a line breaks between words, or the label gets a line of its own) */
 .np-sep { height: 2px; background: #2a3350; margin: calc(4 * var(--u)) 0; }
 .np-btns { display: flex; gap: calc(6 * var(--u)); flex-wrap: wrap; }
 .so-win { right: calc(316 * var(--u)); }   /* (beside the planner window when both are open) */
 @media (max-width: 760px) { .so-win { right: calc(8 * var(--u)); top: calc(140 * var(--u)); } }
 .wui-orbitnode { color: #ffd54f; }
-.np-btns > button, .np-btns > .pixel-btn { flex: 1 1 calc(33% - 6px); min-width: 0; white-space: nowrap; font-size: 0.78em; }
+.np-btns > * { flex: 1 1 auto; min-width: 0; white-space: nowrap; font-size: 0.88em; }
+.np-btns .pf { padding-left: calc(3 * var(--u)); padding-right: calc(3 * var(--u)); }
 .np-btns { gap: calc(4 * var(--u)); }

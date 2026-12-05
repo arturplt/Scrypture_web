@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { afterBurn3, burnVector3, node3Dv, predictPath, transferWindow, newNode3 } from './nodes3';
+import { afterBurn3, burnVector3, node3Dv, predictPath, previewPath, transferWindow, newNode3, node3Of } from './nodes3';
 import { newSpace, coast } from './space';
 import { PLANET } from './bodies';
 import { moonState } from './ephemeris';
@@ -34,5 +34,25 @@ describe('transfer window', () => {
   });
   it('has no window from an orbit about the moon', () => {
     expect(transferWindow(newSpace('moon', [800, 0, 0], [0, 20, 0], 0))).toBeNull();
+  });
+});
+
+describe('path preview', () => {
+  it('draws the orbit as a closed ring and the burn\'s plane change', () => {
+    const s = circ(12000), pv = previewPath(s, { ...newNode3(30), normal: 30 }, 4000);
+    expect(pv.cur.length).toBe(161);
+    expect(Math.hypot(...pv.cur[0]) / (PLANET.R + 12000)).toBeCloseTo(1, 3);
+    expect(pv.tilt).toBeCloseTo(Math.atan2(30, len(s.v)), 5);
+    expect(pv.moon).not.toBeNull();
+  });
+  it('shows where the moon will be when the transfer arrives', () => {
+    const s = circ(12000), w = transferWindow(s, 3000, 4000)!, pv = previewPath(s, w.node, 4000);
+    expect(pv.event.kind).toBe('soi-in');
+    expect(pv.eventAt).toBeCloseTo(w.arrive, 3);
+    const end = pv.post[pv.post.length - 1], m = pv.moonAt!;
+    expect(Math.hypot(end[0] - m[0], end[1] - m[1])).toBeLessThan(6000);
+  });
+  it('a planar node maps to the 3D one', () => {
+    expect(node3Of({ t: 5, pro: 1, rad: 2, nrm: 3 })).toEqual({ t: 5, pro: 1, normal: 3, radial: 2 });
   });
 });

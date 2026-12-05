@@ -10,8 +10,9 @@ const TAU = Math.PI * 2;
 
 /** The plane's state about the planet's centre: r from the centre (ORBIT.R + height), vr up and vt along the ground. */
 export interface OrbState { r: number; vr: number; vt: number }
-export interface Node { t: number; pro: number; rad: number }
-export const newNode = (t = 60): Node => ({ t, pro: 0, rad: 0 });
+/** `nrm` is the burn out of the orbit's plane (positive: towards the orbit's normal, the way the angular momentum points); left out it is 0. */
+export interface Node { t: number; pro: number; rad: number; nrm?: number }
+export const newNode = (t = 60): Node => ({ t, pro: 0, rad: 0, nrm: 0 });
 
 /** The state from a glider's height above sea level, horizontal speed and climb. */
 export const stateOf = (h: number, vh: number, vz: number): OrbState => ({ r: ORBIT.R + Math.max(0, h), vr: vz, vt: Math.abs(vh) });
@@ -43,9 +44,9 @@ export function stateAfter(k: Kep, t: number): OrbState & { nu: number } {
 }
 
 /** The state after a burn: `pro` along the velocity, `rad` straight up from the planet (both m/s, either sign). */
-export function afterBurn(s: OrbState, pro: number, rad: number): OrbState {
+export function afterBurn(s: OrbState, pro: number, rad: number, nrm = 0): OrbState {
   const v = Math.hypot(s.vr, s.vt) || 1;
-  return { r: s.r, vr: s.vr + pro * (s.vr / v) + rad, vt: Math.max(1e-6, s.vt + pro * (s.vt / v)) };
+  return { r: s.r, vr: s.vr + pro * (s.vr / v) + rad, vt: Math.max(1e-6, Math.hypot(s.vt + pro * (s.vt / v), nrm)) };   // (a sideways burn turns the orbit's plane: the speed along the ground gains its size, the shape of the orbit follows)
 }
 
 /**
@@ -53,10 +54,13 @@ export function afterBurn(s: OrbState, pro: number, rad: number): OrbState {
  * retrograde, positive nose up). `pro` is along the velocity and `rad` along the line from the planet's centre, so the two are not at right angles unless the plane is level: with `s` (the
  * state at the burn) the vector is worked out exactly; without it the plane is taken as level.
  */
-export function burnVector(n: Node, s?: OrbState): { dv: number; angle: number } {
-  const c = s ? s.vr / (Math.hypot(s.vr, s.vt) || 1) : 0;   // r-hat . v-hat
-  const along = n.pro + n.rad * c, across = n.rad * Math.sqrt(Math.max(0, 1 - c * c));
-  return { dv: Math.hypot(along, across), angle: Math.atan2(across, along) };
+export function burnVector(n: Node, s?: OrbState): { dv: number; angle: number; roll: number } {
+  const c = s ? s.vr / (Math.hypot(s.vr, s.vt) || 1) : 0, nrm = n.nrm ?? 0;   // r-hat . v-hat
+  const along = n.pro + n.rad * c, up = n.rad * Math.sqrt(Math.max(0, 1 - c * c));
+  if (Math.abs(nrm) < 1e-9) return { dv: Math.hypot(along, up), angle: Math.atan2(up, along), roll: 0 };   // (in the vertical plane: the nose goes up or down, the wings stay level)
+  // (out of the plane: the wings turn about the flight path by `roll` (0 = up, +-pi/2 = along the normal) and the nose goes `angle` off the path towards what is then the wings' up)
+  const across = Math.hypot(up, nrm);
+  return { dv: Math.hypot(along, across), angle: Math.atan2(across, along), roll: Math.atan2(nrm, up) };
 }
 /** The total delta-v of a node (m/s). */
 export const nodeDv = (n: Node, s?: OrbState): number => burnVector(n, s).dv;
@@ -77,7 +81,7 @@ export interface NodePrediction {
 export function predictNode(now: OrbState, node: Node, fuel: number): NodePrediction {
   const k = kepOf(now);
   if (!k) { const burn = burnSeconds(nodeDv(node, now)); return { at: null, before: elementsOfState(now), after: null, burn, enough: burn <= fuel, apo: Infinity }; }
-  const at = stateAfter(k, node.t), burn = burnSeconds(nodeDv(node, at)), post = afterBurn(at, node.pro, node.rad), after = elementsOfState(post);
+  const at = stateAfter(k, node.t), burn = burnSeconds(nodeDv(node, at)), post = afterBurn(at, node.pro, node.rad, node.nrm ?? 0), after = elementsOfState(post);
   return { at, before: elementsOfState(now), after, burn, enough: burn <= fuel + 1e-9, apo: after.apo };
 }
 

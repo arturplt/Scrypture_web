@@ -137,10 +137,10 @@ function stepAcro(s: Sas, g: Glider, input: SasInput, dt: number, thrust: number
  * cleared and the nose goes back to the flight path. The pilot's stick takes the nose while it is moved, but the burn goes on.
  */
 function stepNode(s: Sas, g: Glider, input: SasInput, dt: number): SasCtl {
-  const roll = Math.abs(input.roll) > DEAD ? input.roll : clamp(2.2 * wrapPi(0 - g.phi) - 0.25 * g.rollRate, -1, 1);
   const thin = thinness(airDensity(g.z + (g.gnd ?? 0))), n = s.node;
-  if (!n) return { pitch: Math.abs(input.pitch) > DEAD ? input.pitch : 0, roll, yaw: input.yaw };
-  const st = stateOf(g.z + (g.gnd ?? 0), Math.hypot(g.vx, g.vy), g.vz), bv = burnVector(n, st);
+  const rollTo = (want: number) => Math.abs(input.roll) > DEAD ? input.roll : clamp(2.2 * wrapPi(want - g.phi) - 0.25 * g.rollRate, -1, 1);
+  if (!n) return { pitch: Math.abs(input.pitch) > DEAD ? input.pitch : 0, roll: rollTo(0), yaw: input.yaw };
+  const st = stateOf(g.z + (g.gnd ?? 0), Math.hypot(g.vx, g.vy), g.vz), bv = burnVector(n, st), roll = rollTo(bv.roll * thin * NODE_ROLL_SIGN);   // (a burn out of the plane turns the wings first: in the air they stay level)
   if (!s.burning) {
     n.t -= dt * Math.max(1, s.warp);
     if (n.t <= burnSeconds(bv.dv) / 2 && g.fuel > 0) { s.burning = true; s.dvLeft = bv.dv; s.fuel0 = g.fuel; }
@@ -148,9 +148,12 @@ function stepNode(s: Sas, g: Glider, input: SasInput, dt: number): SasCtl {
     s.dvLeft = bv.dv - ORBIT.THRUST * (s.fuel0 - g.fuel);   // (what is left of the burn's size)
     if (s.dvLeft <= 0 || g.fuel <= 0) { s.finished = s.node; s.node = null; s.burning = false; return { pitch: 0, roll, yaw: input.yaw }; }
   }
-  const pitch = Math.abs(input.pitch) > DEAD ? input.pitch : clamp(bv.angle / Math.PI, -1, 1) * thin;
-  return { pitch, roll, yaw: input.yaw, rocket: s.burning };
+  const lag = bv.roll === 0 ? 1 : Math.max(0, Math.cos(wrapPi(bv.roll * thin * NODE_ROLL_SIGN - g.phi)));   // (the nose waits for the wings to come round)
+  const pitch = Math.abs(input.pitch) > DEAD ? input.pitch : clamp(bv.angle / Math.PI, -1, 1) * thin * lag;
+  return { pitch, roll, yaw: input.yaw, rocket: s.burning && lag > 0.9 };
 }
+/** Which way the wings turn for a burn along the orbit's normal (the glider's bank sign). */
+export const NODE_ROLL_SIGN = -1;
 /** Seconds before the burn starts at which warp has come back to 1x. */
 export const NODE_LEAD = 10;
 /**
@@ -162,6 +165,6 @@ const WARP_MAX = 5000;
 export function nodeWarpCap(s: Sas, dt = 1 / 60): number {
   if (s.mode !== 'node' || !s.node) return WARP_MAX;
   if (s.burning) return 1;
-  const left = s.node.t - burnSeconds(Math.hypot(s.node.pro, s.node.rad)) / 2 - NODE_LEAD;
+  const left = s.node.t - burnSeconds(Math.hypot(s.node.pro, s.node.rad, s.node.nrm ?? 0)) / 2 - NODE_LEAD;
   return left <= 0 ? 1 : Math.max(1, Math.min(WARP_MAX, Math.floor(left / (4 * dt))));
 }

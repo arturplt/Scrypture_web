@@ -3,8 +3,9 @@
  * now. `predictPath` coasts the state, applies the burn and reports what the path then does (air, encounter with the moon, escape); `transferWindow` searches for the burn that
  * puts the plane into the moon's sphere of influence soonest.
  */
-import { BODIES } from './bodies';
-import { add, mul, unit, len, type V3 } from './kepler';
+import { BODIES, MOON_SOI_R } from './bodies';
+import { moonState } from './ephemeris';
+import { add, mul, unit, len, dot, cross, elements, type V3 } from './kepler';
 import { coast, nextEvent, orbitFrame, type SpaceState, type SpaceEvent } from './space';
 
 export interface Node3 { t: number; pro: number; normal: number; radial: number }
@@ -58,4 +59,39 @@ export function transferWindow(s: SpaceState, span = 3000, horizon = 3000): { no
     if (best) break;
   }
   return best;
+}
+
+/** The planar node (nodes.ts) as a 3D one. */
+export const node3Of = (n: { t: number; pro: number; rad: number; nrm?: number }): Node3 => ({ t: n.t, pro: n.pro, normal: n.nrm ?? 0, radial: n.rad });
+
+/**
+ * What the planner draws: the path ahead seen from above the plane of the orbit the plane is on now (x towards where the plane is, y a quarter turn on along its motion), as points
+ * in metres from the body's centre. `post` is the path after the node's burn, as far as the first event (the moon's sphere of influence, the air) or one lap; `moon` is the moon now (not counted in `reach`)
+ * and `moonAt` where it will be when the plane gets to its sphere (planet frame only); `tilt` is the angle between the planes of the two orbits (rad).
+ */
+export interface PathPreview {
+  cur: [number, number][]; post: [number, number][]; me: [number, number]; node: [number, number] | null;
+  moon: [number, number] | null; moonAt: [number, number] | null; soi: number;
+  event: SpaceEvent; /** Seconds from now to the event on the path after the burn (the node's own time included). */ eventAt: number | null; tilt: number; reach: number;
+}
+export function previewPath(s: SpaceState, n: Node3 | null, horizon = 6000): PathPreview {
+  const mu = BODIES[s.body].mu, ex = unit(s.r), nh = unit(cross(s.r, s.v)), ey = cross(nh, ex);
+  const P = (p: V3): [number, number] => [dot(p, ex), dot(p, ey)];
+  const lap = (st: SpaceState, cap: number): { pts: [number, number][]; end: number } => {   // the path in 160 steps over one lap (or `cap` seconds, whichever is shorter)
+    const el = elements(st, mu), T = Math.min(cap, el.bound ? el.period : cap), pts: [number, number][] = [];
+    for (let i = 0; i <= 160; i++) pts.push(P(coast(st, (T * i) / 160).r));
+    return { pts, end: T };
+  };
+  const cur = lap(s, horizon).pts, out: PathPreview = { cur, post: [], me: P(s.r), node: null, moon: null, moonAt: null, soi: MOON_SOI_R, event: { kind: 'none', dt: 0 }, eventAt: null, tilt: 0, reach: 0 };
+  if (s.body === 'planet') out.moon = P(moonState(s.t).r);
+  if (n) {
+    const p = predictPath(s, n, horizon), tn = Math.max(0, n.t), ev = p.event;
+    out.node = P(p.at.r); out.event = ev; out.eventAt = ev.kind === 'none' ? null : tn + ev.dt;
+    out.tilt = Math.acos(Math.max(-1, Math.min(1, dot(unit(cross(p.after.r, p.after.v)), nh))));
+    const stop = ev.kind === 'none' ? horizon : ev.dt, post = lap(p.after, stop);
+    out.post = post.pts;
+    if (ev.kind === 'soi-in' && s.body === 'planet') out.moonAt = P(moonState(s.t + tn + ev.dt).r);
+  }
+  let reach = 0; for (const q of [...out.cur, ...out.post, ...(out.moonAt ? [out.moonAt] : [])]) reach = Math.max(reach, Math.hypot(q[0], q[1]));
+  out.reach = reach; return out;
 }
