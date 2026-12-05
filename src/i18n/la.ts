@@ -1429,7 +1429,7 @@ export const la: Record<Key, string> = {
   "nodeEncounterIn": "post",
   "nodeWarpPe": "Celer ad PE",
   "nodeWarpAp": "Celer ad AP",
-  "nodeWarpSoi": "Celer ad lunam",
+  "nodeWarpSoi": "Celer ad sphaeram lunae",
   "nodeDeorbit": "Descensus",
   "altBar": "ALT",
   "altSpace": "SPATIUM",

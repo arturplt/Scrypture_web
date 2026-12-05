@@ -1429,7 +1429,7 @@ export const pl: Record<Key, string> = {
   "nodeEncounterIn": "za",
   "nodeWarpPe": "Przyspiesz do PE",
   "nodeWarpAp": "Przyspiesz do AP",
-  "nodeWarpSoi": "Przyspiesz do Księżyca",
+  "nodeWarpSoi": "Przyspiesz do sfery Księżyca",
   "nodeDeorbit": "Zejście z orbity",
   "altBar": "WYS",
   "altSpace": "KOSMOS",

@@ -117,7 +117,7 @@ export const spaceFactor = (h: number) => {
  * Time warp on an orbit: the plane's own physics is stepped this many times a frame (the step itself stays the frame's, so the flight is
  * exactly what it would be at 1x, only sooner). One orbit of the small planet takes about 18 minutes at 1x.
  */
-export const WARP_STEPS = [1, 5, 20, 50, 200, 1000, 5000] as const;   // (above 50 the plane is in space mode and the orbit rides rails: space.ts)
+export const WARP_STEPS = [1, 2, 3, 5, 10, 20, 50, 200, 1000, 5000] as const;   // (above 50 the plane is in space mode and the orbit rides rails: space.ts)
 /** Air thinner than this (about 19 km up) is quiet enough to warp through. */
 export const WARP_RHO = 1e-4;
 /**
@@ -127,6 +127,10 @@ export const WARP_RHO = 1e-4;
 export function warpAllowed(g: { orbited: boolean; rocketOn: boolean; landed: boolean; heat: number; z: number; gnd?: number }, steering: number, flown: boolean): boolean {
   return g.orbited && !g.rocketOn && !g.landed && g.heat < 0.01 && !flown && steering < 0.05 && airDensity(g.z + (g.gnd ?? 0)) < WARP_RHO;
 }
+/** The fastest warp while climbing to orbit (the rocket burning, the assists or the auto ascent flying): the plane's own steps run again, so a few times is as far as the pilot can still follow it. */
+export const ASCENT_WARP_MAX = 5;
+/** Whether the gentle warp of a climb is allowed: in the air or out of it, not landed, the paper cool, no stick; `flownOk` says nothing is flying the plane that cannot be sped up (a pattern can't, the assists and the auto ascent can). */
+export const ascentWarpOk = (g: { landed: boolean; heat: number }, steering: number, flownOk: boolean): boolean => !g.landed && g.heat < 0.3 && steering < 0.05 && flownOk;
 /** The next warp step up (+1) or down (-1) from `w`, kept to WARP_STEPS. */
 export function nextWarp(w: number, dir: 1 | -1): number {
   const i = Math.max(0, WARP_STEPS.findIndex(s => s >= w));

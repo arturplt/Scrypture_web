@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { newGlider, launchPlane, refuel, stepGlider, type Glider, type GlideEnv, type GlideControls } from './glider';
-import { SPACE_FROM, SPACE_TO, spaceFactor, ORBIT, MU, G0, airDensity, gravityAt, orbitElements, circularSpeed, rocketFuel, thinness, heatRate, clearsAir, warpAllowed, nextWarp, WARP_STEPS } from './orbit';
+import { ascentWarpOk, ASCENT_WARP_MAX, SPACE_FROM, SPACE_TO, spaceFactor, ORBIT, MU, G0, airDensity, gravityAt, orbitElements, circularSpeed, rocketFuel, thinness, heatRate, clearsAir, warpAllowed, nextWarp, WARP_STEPS } from './orbit';
 
 const still: GlideEnv = { windX: 0, windY: 0, air: () => 0 };
 const DT = 1 / 60;
@@ -156,8 +156,8 @@ describe('the way down from a spent orbit, and the edge of space', () => {
 
 describe('time warp', () => {
   it('steps through 1, 5, 20, 50 and on up the rails steps, and stops at the ends', () => {
-    expect(nextWarp(1, 1)).toBe(5); expect(nextWarp(5, 1)).toBe(20); expect(nextWarp(50, 1)).toBe(200); expect(nextWarp(5000, 1)).toBe(5000);
-    expect(nextWarp(20, -1)).toBe(5); expect(nextWarp(1, -1)).toBe(1); expect(WARP_STEPS[0]).toBe(1);
+    expect(nextWarp(1, 1)).toBe(2); expect(nextWarp(2, 1)).toBe(3); expect(nextWarp(3, 1)).toBe(5); expect(nextWarp(5, 1)).toBe(10); expect(nextWarp(50, 1)).toBe(200); expect(nextWarp(5000, 1)).toBe(5000);
+    expect(nextWarp(20, -1)).toBe(10); expect(nextWarp(5, -1)).toBe(3); expect(nextWarp(1, -1)).toBe(1); expect(WARP_STEPS[0]).toBe(1);
   });
   it('is only allowed on a quiet orbit: no rocket, no heat, no stick, nothing flying the plane, thin air', () => {
     const o = { orbited: true, rocketOn: false, landed: false, heat: 0, z: 30000 };
@@ -193,5 +193,16 @@ describe('the moon as a body', () => {
     expect(o.circularSpeed(2000)).toBeCloseTo(vPlanet, 9); expect(o.airDensity(500)).toBe(rho); expect(o.ORBIT.CEILING).toBe(ceil); expect(o.spaceFactor(0)).toBe(0);
     expect(o.ORBIT.CEILING).toBeGreaterThanOrEqual(20 * R);   // a planet's wall of space is out beyond its moon
     o.setPlanetRadius(null);
+  });
+});
+
+describe('the gentle warp of a climb', () => {
+  it('is allowed while climbing, not on the ground, hot or with the stick moved', () => {
+    expect(ascentWarpOk({ landed: false, heat: 0 }, 0, true)).toBe(true);
+    expect(ascentWarpOk({ landed: true, heat: 0 }, 0, true)).toBe(false);
+    expect(ascentWarpOk({ landed: false, heat: 0.5 }, 0, true)).toBe(false);
+    expect(ascentWarpOk({ landed: false, heat: 0 }, 0.4, true)).toBe(false);
+    expect(ascentWarpOk({ landed: false, heat: 0 }, 0, false)).toBe(false);
+    expect(ASCENT_WARP_MAX).toBeLessThan(10);
   });
 });

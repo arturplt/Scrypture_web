@@ -1428,7 +1428,7 @@ export const en = {
   "nodeEncounterIn": "in",
   "nodeWarpPe": "Warp to PE",
   "nodeWarpAp": "Warp to AP",
-  "nodeWarpSoi": "Warp to moon",
+  "nodeWarpSoi": "Warp to moon's sphere",
   "nodeDeorbit": "Deorbit",
   "altBar": "ALT",
   "altSpace": "SPACE",

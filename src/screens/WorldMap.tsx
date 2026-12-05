@@ -59,14 +59,14 @@ import { gliderToSpace, spaceToGlider, attitudeOf, gliderFrame, chartTo3, type A
 import { coast, nextEvent, type SpaceState } from '../domain/space';
 import { burnSeconds, nodeDv, type Node as ManoeuvreNode } from '../domain/nodes';
 import { NodePlanner } from '../ui/NodePlanner';
-import { circulariseNode3, deorbitNode3, apsisTime } from '../domain/nodes3';
+import { circulariseNode3, deorbitNode3, apsisTime, node3Of, previewPath } from '../domain/nodes3';
 import { AltitudeBar } from '../ui/AltitudeBar';
 import { SolarOverview } from '../ui/SolarOverview';
 import { keyById, keyByHotkey, pressPatternKey, runProgress, sanitizeHotkeys, moveFocus, keyAtFocus, FOCUS_START, type KeyRun, type KeyFocus } from '../domain/patternKeys';
 import { PatternKeyboard, HotkeyEditor } from '../ui/PatternKeyboard';
 import { refuel, type GlideControls } from '../domain/glider';
 import { readPad, pickPad, padEdges, PAD, NO_PAD } from '../domain/gamepad';
-import { rocketFuel, circularSpeed, spaceFactor, airDensity, warpAllowed, nextWarp, ORBIT, setPlanetRadius, setBody, G0, MOON_GRAVITY } from '../domain/orbit';
+import { rocketFuel, circularSpeed, spaceFactor, airDensity, warpAllowed, ascentWarpOk, ASCENT_WARP_MAX, nextWarp, ORBIT, setPlanetRadius, setBody, G0, MOON_GRAVITY } from '../domain/orbit';
 import { relicsIn, relicEvents, RELIC_KINDS, RELIC_PICK_RADIUS } from '../domain/relics';
 import { peekHandoff, takeHandoff, setHandoff } from '../domain/worldHandoff';
 import { stageStart, stageSwap, stageClear, getStage } from '../ui/worldStage';
@@ -360,10 +360,15 @@ function WorldView({ id }: { id: string }) {
   };
   const uiRef = useRef({ planner: false, overview: false }); uiRef.current = { planner, overview };   // (the open windows, read where a world crossing hands the pilot's settings on)
   const warpToRef = useRef<number | null>(null);   // time warp to a moment (the orbit's clock, s): the planner's "warp to apoapsis / periapsis / the moon's sphere" winds time up and back down by itself, 10 s short
+  const soiAfterNode = useRef(false);   // "warp to the moon" with a burn still to fly: warp to the burn, fly it, then warp on to the moon's sphere
   const warpTo = (kind: 'ap' | 'pe' | 'soi') => {
     const sm = sim.current, st = spaceRef.current ?? (sm && !sm.glider.landed ? gliderToSpace(sm.glider, sm.days * DAY_SECONDS, moonWorld ? 'moon' : 'planet') : null); if (!st) return;
     const el = elements3(st, BODIES[st.body].mu), dt = kind === 'ap' ? el.tApo : kind === 'pe' ? el.tPeri : (() => { const ev = nextEvent(st, 30000); return ev.kind === 'soi-in' || ev.kind === 'soi-out' ? ev.dt : Infinity; })();
-    if (Number.isFinite(dt) && dt > NODE_LEAD) { warpToRef.current = st.t + dt - NODE_LEAD; autoWarpRef.current = false; setAutoWarp(false); }
+    if (Number.isFinite(dt) && dt > NODE_LEAD) { warpToRef.current = st.t + dt - NODE_LEAD; autoWarpRef.current = false; setAutoWarp(false); return; }
+    if (kind === 'soi' && nodeRef.current && !moonWorld) {   // (the path as it is does not reach the moon, the one after the planned burn does: warp to the burn first)
+      const pv = previewPath(st, node3Of(nodeRef.current), 30000);
+      if (pv.event.kind === 'soi-in') { soiAfterNode.current = true; const sr = sasRef.current; if (sr.mode !== 'node' || !sr.node) flyNode(); autoWarpRef.current = true; setAutoWarp(true); }
+    }
   };
   const landRef = useRef<{ phase: 'plan' | 'burn' | 'fall' | 'final'; n: number } | null>(null);   // the landing autopilot (moon): plan a capture or a deorbit burn, fly it, warp down, then the landing assist (sas.ts `land`) does the last burn
   const startLanding = () => { const sm = sim.current; if (!moonWorld || !sm || sm.glider.landed) return; sasRef.current.node = null; nodeRef.current = null; landRef.current = { phase: 'plan', n: 0 }; };
@@ -1064,7 +1069,7 @@ function WorldView({ id }: { id: string }) {
           const sp = spaceRef.current, left = sp ? warpToRef.current - sp.t : 0;
           if (!sp || left <= 0 || L.paused || gl.landed) { warpToRef.current = null; if (left <= 0) warpRef.current = 1; } else if (warpAllowed({ orbited: true, rocketOn: gl.rocketOn, landed: gl.landed, heat: gl.heat, z: gl.z, gnd: gl.gnd }, 0, false)) warpRef.current = Math.max(1, Math.min(5000, Math.floor(left / (4 * simDt))));   // (on rails any path may warp, a falling one too: it stops short of the air)
         }
-        if (sasRef.current.finished) { if (nodeRef.current === sasRef.current.finished) nodeRef.current = null; sasRef.current.finished = null; }   // (a burn flown: the node is used up)
+        if (sasRef.current.finished) { if (nodeRef.current === sasRef.current.finished) nodeRef.current = null; sasRef.current.finished = null; if (soiAfterNode.current) { soiAfterNode.current = false; warpTo('soi'); } }   // (a burn flown: the node is used up)
         { const ld = landRef.current;   // (the landing autopilot)
           if (ld) {
             const sr = sasRef.current, spn = spaceRef.current, aglL = gl.z + (gl.gnd ?? 0) - (hilly ? s.world.groundZAt(gl.x, -gl.y) : 0);
@@ -1101,8 +1106,10 @@ function WorldView({ id }: { id: string }) {
         } else if (warpRef.current > 1) {   // time warp: the same step again, as many times over, while the orbit stays quiet (any stick, pattern, SAS or auto orbit, a burn or heat drops it to 1x at once)
           const nodeCoast = sasRef.current.mode === 'node' && !sasRef.current.burning;   // (waiting for a node: the assist only holds the nose, and time may run fast until the burn is close)
           warpRef.current = Math.min(warpRef.current, nodeWarpCap(sasRef.current, simDt));
-          if (L.paused || !warpAllowed(gl, Math.max(Math.abs(pull), Math.abs(roll), Math.abs(yaw)), !!mc || (!!sc && !nodeCoast))) warpRef.current = 1;
-          else for (let k = 1; k < Math.min(50, warpRef.current) && warpAllowed(gl, 0, false); k++) stepGlider(gl, glCtl, landEnv as GlideEnv, simDt);
+          const steer = Math.max(Math.abs(pull), Math.abs(roll), Math.abs(yaw)), full = warpAllowed(gl, steer, !!mc || (!!sc && !nodeCoast));
+          const slow = !full && ascentWarpOk(gl, steer, !mc && (!sc || sasRef.current.mode !== 'target')) && (gl.rocketOn || sasRef.current.mode !== 'off' || gl.z > ORBIT.TOP * 0.3);   // (a climb: a few times faster, with the rocket burning or an assist or the auto ascent flying)
+          if (L.paused || (!full && !slow)) warpRef.current = 1;
+          else { if (slow) warpRef.current = Math.min(warpRef.current, ASCENT_WARP_MAX); for (let k = 1; k < Math.min(50, warpRef.current) && (full ? warpAllowed(gl, 0, false) : ascentWarpOk(gl, 0, true)); k++) stepGlider(gl, glCtl, landEnv as GlideEnv, simDt); }
         }
         if (!gl.landed) floated.current = false;
         else if (wasLanded.current && !floated.current && gl.wet < 1 && s.world.terrainAt(Math.round(f.x), Math.round(f.y)) === WATER) soakPlane(gl);   // standing in water (spawned in it, or it rose under the plane): soaked, whatever the landing was (a float upgrade only saves the touchdown itself)
@@ -2630,11 +2637,11 @@ function OrbitReadout({ inst, t, hud, onWarp, node }: { inst: MutableRefObject<I
       <span>{t('worldApo')} {km(d.apo)} <small>{tm(d.tApo)}</small></span>
       <span>{t('worldPeri')} {km(d.peri)} <small>{tm(d.tPeri)}</small></span>
       {d.heat > 0.05 && <span className="wui-orbitheat" data-hot={d.heat > 0.6 ? 'true' : 'false'}>{t('worldPaperHeat')} {Math.round(Math.min(1, d.heat) * 100)}%</span>}
-      {d.orbited && (   // time warp: only on a quiet orbit (the loop drops it back to 1x the moment anything flies the plane)
+      {(d.orbited || d.show) && (   // time warp: on a quiet orbit, and a few times over on the way up (the loop drops it back to 1x the moment anything flies the plane)
         <span className="wui-orbitwarp" role="group" aria-label={t('worldWarp')}>
           <button type="button" aria-label={`${t('worldWarp')} -`} title={`${t('worldWarp')} - (,)`} disabled={d.warp <= 1} onPointerDown={e => { e.stopPropagation(); onWarp(-1); }}>-</button>
           <b>{t('worldWarp')} x{d.warp}</b>
-          <button type="button" aria-label={`${t('worldWarp')} +`} title={`${t('worldWarp')} + (.)`} disabled={d.warp >= 50} onPointerDown={e => { e.stopPropagation(); onWarp(1); }}>+</button>
+          <button type="button" aria-label={`${t('worldWarp')} +`} title={`${t('worldWarp')} + (.)`} disabled={d.warp >= 5000} onPointerDown={e => { e.stopPropagation(); onWarp(1); }}>+</button>
         </span>
       )}
     </div>}
