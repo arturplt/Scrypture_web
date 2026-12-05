@@ -960,6 +960,20 @@ export function terraceChunkMesh(e: Float32Array, cx: number, cy: number, waterT
     idx[tn++] = a; idx[tn++] = b; idx[tn++] = c;
   };
   for (let j = 0; j < G; j++) for (let i = 0; i < G; i++) vert(x0 + i * st, y0 + j * st, meshH(e[j * G + i]), 0, 0, -1);
+  // the slope of the elevation at each grid point (central differences, one-sided at the chunk's edge), blended between the points: a wall's two ends take their facing from it, so a run of wall pieces
+  // (one for each triangle, each with its own flat gradient) shades as one smooth curved cliff and not as a row of facets with a vertical stripe between them
+  const gX = new Float32Array(G * G), gY = new Float32Array(G * G);
+  for (let j = 0; j < G; j++) for (let i = 0; i < G; i++) {
+    const i0 = Math.max(0, i - 1), i1 = Math.min(G - 1, i + 1), j0 = Math.max(0, j - 1), j1 = Math.min(G - 1, j + 1);
+    gX[j * G + i] = (e[j * G + i1] - e[j * G + i0]) / ((i1 - i0) * st); gY[j * G + i] = (e[j1 * G + i] - e[j0 * G + i]) / ((j1 - j0) * st);
+  }
+  /** The unit horizontal direction a cliff faces (downhill) at a point, from the blended slope; `fx, fy` when it is flat there. */
+  const facing = (x: number, y: number, fx: number, fy: number): [number, number] => {
+    const u = Math.max(0, Math.min(G - 1 - 1e-6, (x - x0) / st)), v = Math.max(0, Math.min(G - 1 - 1e-6, (y - y0) / st)), i = Math.floor(u), j = Math.floor(v), tx = u - i, ty = v - j, k = j * G + i;
+    const bl = (a: Float32Array) => (a[k] * (1 - tx) + a[k + 1] * tx) * (1 - ty) + (a[k + G] * (1 - tx) + a[k + G + 1] * tx) * ty;
+    const sx = -bl(gX), sy = -bl(gY), l = Math.hypot(sx, sy);
+    return l < 1e-6 ? [fx, fy] : [sx / l, sy / l];
+  };
   // the sheets of inland water (a lake, a beck, a tarn, a pond): over each piece of ground that lies under water (the callback says, at the piece's middle, the layer of the surface there, or -1),
   // a copy at each layer from just over the piece up to the surface, so the water is flush with the ground beside it and, being see-through, shows the bed and the foot of the walls; the more
   // layers (the deeper the bed), the darker it is. The sheets are cut from the same pieces as the ground, so their edge is the smooth curve of the bed's own wall.
@@ -1046,7 +1060,8 @@ export function terraceChunkMesh(e: Float32Array, cx: number, cy: number, waterT
       if (q.length < 4 || Math.hypot(q[0] - q[2], q[1] - q[3]) < 1e-6) continue;
       const top = TERRACE_STEP * t, bot = TERRACE_STEP * (t - 1);
       const wv = waterTop ? waterTop((q[0] + q[2]) / 2, (q[1] + q[3]) / 2) : -1, wl = wv < 0 ? (t <= 0 ? 0 : -1) : Math.floor(wv + 1e-9), wd = wl >= t ? depthOf(wl, t - 1) : 0;   // (a wall standing in water, up to its top at the surface or under it, carries the depth of its foot)
-      const a = vert(q[0], q[1], bot, wx, wy, 0, wd), b = vert(q[2], q[3], bot, wx, wy, 0, wd), c = vert(q[2], q[3], top, wx, wy, 0, wd), d = vert(q[0], q[1], top, wx, wy, 0, wd);
+      const [n0x, n0y] = facing(q[0], q[1], wx, wy), [n1x, n1y] = facing(q[2], q[3], wx, wy);   // (the same at both ends of every piece that meets there, so the shading runs on across them)
+      const a = vert(q[0], q[1], bot, n0x, n0y, 0, wd), b = vert(q[2], q[3], bot, n1x, n1y, 0, wd), c = vert(q[2], q[3], top, n1x, n1y, 0, wd), d = vert(q[0], q[1], top, n0x, n0y, 0, wd);
       tri(a, b, c); tri(a, c, d);
     }
   };

@@ -2,6 +2,7 @@
  * Manoeuvre tricks, read from the glider's motion: a full roll, a loop, an Immelman (half loop up, then roll upright) and a split S
  * (inverted, half loop down). Each is paid once when it is completed.
  */
+import { airDensity } from './orbit';
 import type { Glider } from './glider';
 
 export type TrickName = 'roll' | 'loop' | 'immelman' | 'splitS' | 'slalom' | 'stallHang' | 'thermal' | 'turn90' | 'uTurn';
@@ -35,7 +36,7 @@ const wrap = (a: number) => Math.atan2(Math.sin(a), Math.cos(a));
 /** Call once per frame while flying; returns the tricks completed in this frame. */
 export function stepTricks(t: TrickState, g: Glider, dt: number, ctx?: TrickCtx): TrickName[] {
   const done: TrickName[] = [];
-  if (g.landed || !(dt > 0)) { resetTricks(t, g); return done; }
+  if (g.landed || !(dt > 0) || airDensity(g.z + (g.gnd ?? 0)) < 0.3) { resetTricks(t, g); return done; }   // (no tricks on the ground, or in air too thin for the wing: in an orbit the heading turns with the planet and the nose points where the stick left it, and that is not a U-turn)
   const dpsi = wrap(g.psi - t.prevPsi);
   const dphi = g.rollRate * dt; t.prevPhi = g.phi; t.prevPsi = g.psi;             // the roll about the flight path itself (the bank read-out turns over at the top of a loop: that is not a roll)
   // a deliberate turn, rolled out of: about a quarter turn (90) or half a turn (U-turn); a long circle pays neither, so circling is not a way to farm points

@@ -2,8 +2,8 @@ import { bobrNudge, todaySummary, nextSteps, fmtClock, minutesOfDay, bobrStage, 
 import { BobrBubble, XpStars, useXpRush } from '../ui/HomeFx';
 import { PenGame } from '../ui/PenGame';
 import type { PenChoice } from '../ui/PenDisc';
-import { startWorldIntro } from '../ui/worldIntro';
-import { worldTips } from '../ui/worldTips';
+import { playWorldOut } from '../ui/worldIntro';
+import { stageStart, stageGo, useStage } from '../ui/worldStage';
 import { enterWorldFromHome } from './worldEntry';
 import { useAppState, useEvents, actions } from '../data/hooks';
 import { useNow } from '../hooks';
@@ -107,12 +107,15 @@ export function Dashboard() {
   const [paidAt, setPaidAt] = useState(0);   // the stone slot shows "-5" when a game is paid for
   const playStone = () => { playGame('ARCADE'); };   // press and hold the stone: straight into Arcade
   const worlds = useAppState(s => s.worlds.list);
-  const flyNow = (btn: HTMLElement) => {   // the world played last, else the list of worlds
+  const stg = useStage();
+  const flyNow = (_btn?: HTMLElement) => {   // the world played last, else the list of worlds
     const last = worlds.reduce<(typeof worlds)[number] | null>((b, w) => (!b || w.playedAt > b.playedAt ? w : b), null);
     enterWorldFromHome(true);
-    const to = last ? `/games/paperplane/play/${last.id}` : '/games/paperplane';
-    if (last) void startWorldIntro({ from: btn.closest('.pen-card'), go: () => navigate(to), preload: () => import('./WorldMap').then(m => m.preloadWorld()), label: t('worldLoadingGround'), tips: worldTips(t) }).then(ok => { if (!ok) navigate(to); }); else navigate(to);
+    if (!last) { navigate('/games/paperplane'); return; }
+    void import('./WorldMap').then(m => m.preloadWorld());
+    stageStart(last.id);   // (the world is built hidden: Bobr says how far it is, a FLY! button shows when it is ready)
   };
+  const flyGo = () => { const id = stg.id; if (!id) return; void playWorldOut().then(() => { stageGo(); navigate(`/games/paperplane/play/${id}`); }); };   // (the pixel transition covers the screen, then the world is shown under it)
   const flyLake = () => {   // press and hold on the plane: the Lake District (the one played last, else a new one)
     const lakes = worlds.filter(w => w.kind === 'lakedistrict');
     const last = lakes.reduce<(typeof lakes)[number] | null>((b, w) => (!b || w.playedAt > b.playedAt ? w : b), null);
@@ -185,7 +188,9 @@ export function Dashboard() {
           {trading && willTrade(emotion) && <TradeBar deal={deal} />}
           {game && penCard && <PenGame card={penCard} mode={game} onClose={() => setGame(null)} />}
           {pop && <div key={pop.at} className="mood-pop" role="status">{pop.text}</div>}
-          {why && !pop && !trading && !step && !game ? <BobrBubble key={`xp${why.key}`} text={why.text} label={t('chatButton')} onClick={() => navigate('/chat')} /> : line && !pop && !trading && !step && !game && <BobrBubble key={say.slot} text={t(line.key as Parameters<typeof t>[0], { name: userName || t('saysFriend'), n: line.n ?? 0 })} label={t('chatButton')} onClick={() => navigate('/chat')} />}
+          {stg.id && !stg.go && !game ? <BobrBubble key="stage" live text={stg.ready ? t('penFly') : t('penLoading', { n: Math.round(stg.progress * 100) })} label={t('world')} onClick={() => { if (stg.ready) flyGo(); }} />
+            : why && !pop && !trading && !step && !game ? <BobrBubble key={`xp${why.key}`} text={why.text} label={t('chatButton')} onClick={() => navigate('/chat')} /> : line && !pop && !trading && !step && !game && <BobrBubble key={say.slot} text={t(line.key as Parameters<typeof t>[0], { name: userName || t('saysFriend'), n: line.n ?? 0 })} label={t('chatButton')} onClick={() => navigate('/chat')} />}
+          {stg.id && !stg.go && stg.ready && !game && <PixelFrame as="button" theme="green_ornate" scale={1} className="pen-fly" onClick={flyGo} aria-label={t('penFly')}>{t('penFly')}</PixelFrame>}
           {rush && <XpStars key={rush.key} gain={rush.gain} from={penCard} to={levelBar.current} />}
         </PixelFrame>
         <PixelFrame as="button" theme={fr(el.dashNudge)} scale={1} className="card nudge" onClick={() => navigate('/plan')} aria-label={t('planner')}>

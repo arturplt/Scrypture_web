@@ -55,7 +55,7 @@
 .world-sheet { top: 50%; bottom: auto; transform: translateY(-50%); max-height: calc(100% - 380 * var(--u)); }   /* centred up and down, as tall as its content, and never tall enough to reach the buttons in the top left corner */
 .world-sheet .pb { --bw: 6; min-height: calc(26 * var(--u)); padding: calc(1 * var(--u)) calc(5 * var(--u)); font-size: var(--fs-xs); }   /* small buttons in the menu */
 .world-sheet .small { line-height: 1.15; }
-.world-slider { display: grid; grid-template-columns: calc(64 * var(--u)) minmax(0, 1fr) calc(36 * var(--u)); gap: calc(6 * var(--u)); align-items: center; font-size: var(--fs-xs); }
+.world-slider { display: grid; grid-template-columns: calc(84 * var(--u)) minmax(0, 1fr) calc(36 * var(--u)); gap: calc(6 * var(--u)); align-items: center; font-size: var(--fs-xs); }
 .world-slider b { font-weight: normal; text-align: right; }
 .world-item { gap: calc(8 * var(--u)); flex-wrap: wrap; }
 
@@ -334,7 +334,7 @@
 @keyframes wui-pick-plus { from { transform: translateY(6px) scale(1.4); opacity: 0; } 30% { opacity: 1; } to { transform: translateY(-14px) scale(1); opacity: 0; } }
 
 /* ---- the ecosystem stats window (EcoStats.tsx) ---------------------------------------------------------------------------- */
-.eco-win { position: absolute; z-index: 19; left: calc(8 * var(--u)); top: calc(70 * var(--u) + env(safe-area-inset-top, 0px)); width: min(calc(356 * var(--u)), calc(100% - 16px)); max-height: calc(100% - 200 * var(--u)); padding: calc(1 * var(--u)) calc(1 * var(--u)) calc(2 * var(--u)); display: flex; flex-direction: column; overflow: hidden; background-color: #1d2533ee; color: #f2ead6; font-size: var(--fs-xs); line-height: 1.35; box-sizing: border-box; }
+.eco-win { position: absolute; z-index: 19; right: calc(8 * var(--u)); top: calc(70 * var(--u) + env(safe-area-inset-top, 0px)); width: min(calc(356 * var(--u)), calc(100% - 16px)); max-height: calc(100% - 200 * var(--u)); padding: calc(1 * var(--u)) calc(1 * var(--u)) calc(2 * var(--u)); display: flex; flex-direction: column; overflow: hidden; background-color: #1d2533ee; color: #f2ead6; font-size: var(--fs-xs); line-height: 1.35; box-sizing: border-box; }
 .eco-head { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding-bottom: calc(2 * var(--u)); }
 .eco-head h2 { margin: 0; font-size: var(--fs-sm); color: #ffe7a3; }
 .eco-x { font: inherit; font-size: var(--fs-sm); background: none; border: 0; color: #ffb4a3; cursor: pointer; min-width: 28px; min-height: 28px; }
@@ -401,6 +401,8 @@
 .wui-pattern { position: absolute; right: 100%; bottom: calc(6 * var(--u) + 58px); margin-right: calc(10 * var(--u)); pointer-events: auto; }
 .wui-sas { position: absolute; right: 100%; bottom: calc(6 * var(--u) + 116px); margin-right: calc(10 * var(--u)); pointer-events: auto; }
 .wui-patbtn { position: relative; box-sizing: border-box; width: 48px; height: 48px; padding: 0; display: grid; place-items: center; grid-template: minmax(0, 1fr) / minmax(0, 1fr); color: #fff; cursor: pointer; touch-action: none; font: inherit; }
+.wui-patbtn { background-color: #14110acc; }   /* (a dark plate under the frame: the olive buttons sank into a dark sky) */
+.wui-patname { color: #fff; text-shadow: 0 1px 0 #000, 0 0 3px #000, 0 0 3px #000; font-size: 7px; }
 .wui-patbtn svg { position: absolute; left: 50%; top: 40%; width: 20px; height: 20px; transform: translate(-50%, -50%); pointer-events: none; filter: drop-shadow(0 1px 0 #000); }
 .wui-patname { position: absolute; left: 0; right: 0; bottom: 4px; text-align: center; font-size: 6px; line-height: 1; white-space: nowrap; overflow: hidden; text-shadow: 0 1px 0 #000; pointer-events: none; }
 .wui-patbtn[data-run='true'] { filter: hue-rotate(80deg) brightness(1.3); color: #ffd54f; }

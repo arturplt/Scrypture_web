@@ -126,4 +126,23 @@ describe('orbit assists', () => {
   it('in the air the orbit assists leave the wing alone', () => {
     const g = settled(), s = newSas('retro'); captureSas(s, g); expect(stepSas(s, g, { pitch: 0, roll: 0, yaw: 0 }, 1 / 60).pitch).toBe(0);
   });
+  it('with the rocket burning, level and hold do not push the nose down against the climb', () => {
+    for (const mode of ['level', 'hold'] as const) {
+      const g = settled(); refuel(g, 10); const s = newSas(mode); captureSas(s, g); g.rocketOn = true; g.gamma = 0.9;
+      const c = stepSas(s, g, { pitch: 0, roll: 0, yaw: 0 }, 1 / 60, 0);
+      expect(c.pitch, mode).toBe(0);
+    }
+  });
+  it('in space the nose stays where the stick left it (it no longer swings back to the flight path)', () => {
+    const g = newGlider(0, 0, 0.4, 40000); g.vx = 400; g.vy = 100; g.vz = 0;
+    const run = (pitch: number, secs: number) => { for (let i = 0; i < secs * 60; i++) stepGlider(g, { pitch, roll: 0, yaw: 0, attHold: true }, still, 1 / 60); };
+    run(0, 2); run(-1, 1.6); run(0, 3); const a0 = g.alpha; run(0, 6);
+    expect(Math.abs(a0)).toBeGreaterThan(0.5); expect(Math.abs(g.alpha - a0)).toBeLessThan(0.15);
+  });
+  it('a nose left high in thin air comes back to trim in thicker air: no stall on the way down', () => {
+    const g = newGlider(0, 0, 0.4, 25000); g.vx = 60; g.vy = 0; g.vz = -20; g.alphaSet = 1.4; g.alpha = 1.4;
+    let stalledFor = 0;
+    for (let i = 0; i < 60 * 90 && !g.landed; i++) { stepGlider(g, { pitch: 0, roll: 0, yaw: 0, attHold: true }, still, 1 / 60); if (g.stalled && g.z < 5000) stalledFor += 1 / 60; }
+    expect(stalledFor).toBeLessThan(3);
+  });
 });

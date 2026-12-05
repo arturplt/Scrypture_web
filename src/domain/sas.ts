@@ -68,6 +68,11 @@ export function stepSas(s: Sas, g: Glider, input: SasInput, dt: number, thrust =
   } else if (s.mode === 'target') { if (target === null && Math.abs(input.pitch) > DEAD) s.gammaT = clamp(s.gammaT + input.pitch * SAS_PITCH_RATE * dt, -SAS_MAX_DIVE, SAS_MAX_CLIMB); }
   if (s.mode === 'acro') return stepAcro(s, g, input, dt, thrust);
   const gammaRate = dt > 0 ? (g.gamma - s.lastGamma) / dt : 0; s.lastGamma = g.gamma;
+  if (g.rocketOn && (s.mode === 'level' || s.mode === 'hold')) {   // the rocket burns: it bends the path up on purpose, so holding the old climb angle would push the nose down (a dive). The target follows the path, the stick steers, and the wings are kept level (or at their bank)
+    s.gammaT = g.gamma; s.i = 0;
+    if (Math.abs(input.roll) > DEAD) s.phiT = clamp(s.phiT + input.roll * SAS_ROLL_RATE * dt, -SAS_MAX_BANK, SAS_MAX_BANK); else if (s.mode === 'level') s.phiT += (0 - s.phiT) * Math.min(1, dt * 2.5);
+    return { pitch: input.pitch, roll: clamp(2.2 * (s.phiT - g.phi) - 0.25 * g.rollRate, -1, 1), yaw: input.yaw };
+  }
   // the stick moves the targets; letting go leaves them where they got to (hold: the bank where it is, level: wings level)
   if (Math.abs(input.pitch) > DEAD) s.gammaT = clamp(s.gammaT + input.pitch * SAS_PITCH_RATE * dt, -SAS_MAX_DIVE, SAS_MAX_CLIMB);
   if (g.airspeed < SAS_MIN_SPEED) s.gammaT = Math.min(s.gammaT, g.gamma);   // (too slow: the nose comes down to pick up speed rather than stalling)

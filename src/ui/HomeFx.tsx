@@ -55,6 +55,6 @@ export function XpStars({ gain, from, to }: { gain: number; from: HTMLElement | 
 }
 
 /** Bóbr's speech bubble over the pen: a short line every half minute; tapping it opens the chat. */
-export function BobrBubble({ text, onClick, label }: { text: string; onClick: () => void; label: string }) {
-  return <button type="button" className="bobr-say" role="status" aria-label={`${label}: ${text}`} onClick={onClick}><span>{text}</span></button>;
+export function BobrBubble({ text, onClick, label, live }: { text: string; onClick: () => void; label: string; live?: boolean }) {
+  return <button type="button" className={live ? 'bobr-say bobr-say-live' : 'bobr-say'} role="status" aria-label={`${label}: ${text}`} onClick={onClick}><span>{text}</span></button>;
 }

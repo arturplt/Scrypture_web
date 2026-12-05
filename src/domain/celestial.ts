@@ -7,7 +7,9 @@
  *  - It goes round the sun in the plane at right angles to P, once per YEAR_DAYS. `sunInertial` is the direction of the sun from the planet.
  *  - The moon goes round the planet once per MONTH_DAYS counted from new moon to new moon (so the phases repeat every month): its elongation from the sun is 2pi t / MONTH_DAYS. Its path is a great
  *    circle tilted MOON_INCL from the ecliptic, and the tilt is held on the sun (the nodes follow the sun round, as if they precessed once a year), so at new moon it is always MOON_INCL away from the sun
- *    (no eclipse: they are not asked for) and at full moon MOON_INCL from the antisun.
+ *    MOON_INCL away from the sun, and at full moon MOON_INCL from the antisun. The tilt itself breathes between 0 and MOON_INCL once every ECLIPSE_DAYS (see `moonIncl`): at its zero the new moon
+ *    lies in front of the sun, an eclipse, and near it a partial one. The moon's crossing is slowed (`moonElongation`) so that it lasts a minute or two, not a few seconds.
+ *  - The moon is close (MOON_DIST planet radii), so from a place on the ground it is shifted against the sun by its parallax: the eclipse is seen along a path over the ground, the moon's shadow (see `eclipseCover`).
  *
  * Everything here is pure. The renderer takes unit directions in the EYE frame (x east, y south, z down, the chart the plane flies in: `eyeFrame` of cube.ts), so `toLocal` turns an inertial direction into
  * one, for the eye's `{ up, east, south }` (which are fixed to the planet).
@@ -22,6 +24,12 @@ export const YEAR_DAYS = 24;
 export const MONTH_DAYS = 4;
 /** The moon's path is this far (rad) off the sun at new moon, and off the antisun at full moon. */
 export const MOON_INCL = (5 * Math.PI) / 180;
+/** The tilt falls to nothing, and the new moon covers the sun, once in this many days (three months); the months between give partial eclipses. */
+export const ECLIPSE_DAYS = 12;
+/** How far off the moon is, in planet radii (worldgl.ts takes it for the shaders). Its shadow is a patch about 0.4 radii across; nearer would be smaller and quicker, as the ground turns under it in a minute. */
+export const MOON_DIST = 20;
+/** The sun's and the moon's radius in the sky (rad): the moon is the bigger, so a total eclipse has some margin. */
+export const SUN_RAD = 0.04, MOON_RAD = 0.062;
 /** The sky follows time warp at most this many times faster than real time (x50 would put a whole day between two frames of a slow screen). */
 export const SKY_WARP_MAX = 50;
 /** Days per second of play. */
@@ -48,7 +56,12 @@ export const spinAngle = (days: number): number => TAU * days * (1 + 1 / YEAR_DA
 /** The sun's ecliptic longitude (rad): the direction of the sun from the planet is cos L E1 + sin L E2. */
 export const sunLongitude = (days: number): number => (TAU * days) / YEAR_DAYS;
 /** Where the moon is on its way round the sun-fixed frame: elongation from the sun (0 new, pi full). */
-export const moonElongation = (days: number): number => (TAU * days) / MONTH_DAYS;
+export const moonElongation = (days: number): number => {
+  const a = (TAU * days) / MONTH_DAYS, w = a - TAU * Math.round(a / TAU), t = Math.max(0, Math.min(1, (Math.abs(w) - 0.9) / 1.5)), s = t * t * (3 - 2 * t);
+  return a - w + w * (0.1 + 0.9 * s);   // (near new moon the moon creeps, a tenth as fast, so that passing the sun takes a minute or so; by 2.4 rad on it is on its old time again)
+};
+/** The tilt of the moon's path now: 0 at each ECLIPSE_DAYS, most half way between. */
+export const moonIncl = (days: number): number => MOON_INCL * (0.5 - 0.5 * Math.cos((TAU * days) / ECLIPSE_DAYS));
 
 /** The direction of the sun from the planet, in the inertial frame. */
 export function sunInertial(days: number): Vec3 {
@@ -57,7 +70,7 @@ export function sunInertial(days: number): Vec3 {
 }
 /** The direction of the moon from the planet, in the inertial frame: in the frame of the sun (S, P x S, P) it is (cos a cos i, sin a, -cos a sin i), a = the elongation, i = the tilt. */
 export function moonInertial(days: number): Vec3 {
-  const S = sunInertial(days), T = cross(POLE, S), a = moonElongation(days), x = Math.cos(a) * Math.cos(MOON_INCL), y = Math.sin(a), z = -Math.cos(a) * Math.sin(MOON_INCL);
+  const S = sunInertial(days), T = cross(POLE, S), a = moonElongation(days), inc = moonIncl(days), x = Math.cos(a) * Math.cos(inc), y = Math.sin(a), z = -Math.cos(a) * Math.sin(inc);
   return [x * S[0] + y * T[0] + z * POLE[0], x * S[1] + y * T[1] + z * POLE[1], x * S[2] + y * T[2] + z * POLE[2]];
 }
 /** The lit part of the moon's face (0 new .. 1 full). */
@@ -101,4 +114,17 @@ export function skyAt(days: number, eye: EyeAxes): SkyState {
   const sun = toLocal(sunInertial(days), days, eye), moon = toLocal(moonInertial(days), days, eye), pole = toLocal(POLE, days, eye);
   const k = dot(pole, moon), up = unit([pole[0] - moon[0] * k, pole[1] - moon[1] * k, pole[2] - moon[2] * k]);
   return { sun, moon, moonUp: up, moonRt: unit(cross(up, moon)), moonK: moonLit(days) };
+}
+
+/**
+ * How much of the sun the moon hides (0 clear .. 1 covered) at a place `p` (a vector from the planet's centre in planet radii: the unit up of the ground, longer by the height) when the sun is in direction `sun`
+ * and the moon in direction `moon` from the centre (all in one frame). The moon is MOON_DIST away, so seen from `p` it stands off its centre-of-planet place: where the sun and that moon line up is the shadow.
+ * Linear from the discs touching (0) to the sun wholly behind the moon (1). 0 where the sun is below the horizon.
+ */
+export function eclipseCover(sun: ArrayLike<number>, moon: ArrayLike<number>, p: ArrayLike<number>): number {
+  if (dot(sun, p) <= 0) return 0;
+  const m = unit([moon[0] * MOON_DIST - p[0], moon[1] * MOON_DIST - p[1], moon[2] * MOON_DIST - p[2]]);
+  const sep = Math.acos(Math.max(-1, Math.min(1, dot(m, sun))));
+  const touch = SUN_RAD + MOON_RAD, full = MOON_RAD - SUN_RAD;
+  return Math.max(0, Math.min(1, (touch - sep) / (touch - full)));
 }

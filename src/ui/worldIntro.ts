@@ -1,5 +1,6 @@
 import mountainsUrl from '../assets/mountainrange.png';
 import treesUrl from '../assets/treeline.png';
+import meadowUrl from '../assets/pen-meadow.png';   // the pen's four meadow layers stacked into one strip (the old raw meadow picture is gone)
 import './loadCard.css';
 import './worldIntro.css';
 
@@ -17,6 +18,7 @@ import './worldIntro.css';
 
 const HORIZON = 0.55;                 // where the world's horizon sits on screen (fraction of its height)
 const OPEN_MS = 800, OUT_MS = 1400;   // the zoom open, the dissolve out
+const FLY_MS = 900;                   // a moment at 100% before the way out
 const HOLD_MS = 1500;                 // the loading act plays at least this long after the open, so it reads even when the ground is quick
 const FAILSAFE_MS = 90000;            // never keep the player behind a cover that nothing will lift
 
@@ -31,6 +33,8 @@ export interface IntroOpts {
   hint?: string;
   /** Tips shown under the bar, one at a time, in a shuffled rotation (they are not tied to what is loading). */
   tips?: string[];
+  /** No loading act: the world is already there (built behind Home), the picture only plays the way out: the pixel transition into it. */
+  outNow?: boolean;
 }
 
 const VERT = `#version 300 es
@@ -63,6 +67,9 @@ vec4 strip(sampler2D t, float x, float ly, float yb, float hF, float asp, float 
 
 void main() {
   vec2 fc = vec2(gl_FragCoord.x, uRes.y - gl_FragCoord.y);
+  float gp = uOut, gs = sin(3.14159265 * gp);
+  float gpx = exp2(floor(log2(1. + 15. * pow(gs, 1.3))));        // the way out: the picture goes chunky, 1 > 2 > 4 > 8 > 16 pixels and back
+  vec2 gcell = floor(fc / gpx); fc = (gcell + .5) * gpx;
   vec2 p = fc / uRes * uView;                                   // this pixel, in css px on screen
   vec2 hzP = vec2(uView.x * .5, uHzS * uView.y);
   vec2 q = hzP + (p - hzP) / (1. + uOut * 0.9);                 // on the way out the picture swells past the camera, from the horizon
@@ -106,13 +113,21 @@ void main() {
     col = col * (1. - g.a) + g.rgb;
     col = mix(col, vec3(.62, .70, .60), pow(1. - tt, 5.) * .55 * uWarp);   // haze where the ground meets the sky
   }
-  // the way out: dissolve from the horizon outwards, in pixel blocks
-  float sy = p.y / uView.y;
-  col += vec3(1., .9, .6) * smoothstep(.10, 0., abs(sy - uHzS)) * uOut * (1. - uOut) * 1.2;
-  float dist = abs(sy - uHzS) / max(uHzS, 1. - uHzS);
-  float n = h21(floor(p / 9.));
-  float rev = uOut * 1.55 - dist * .9 - n * .2;
-  float a = 1. - floor(smoothstep(0., .14, rev) * 4. + .5) / 4.;
+  // the way out: a diamond portal opens from the middle, a dithered edge with two green rings, the picture crunched to few colours as it goes; what is left of the picture is cut away to the live world
+  col += vec3(1., .9, .6) * smoothstep(.10, 0., abs(p.y / uView.y - uHzS)) * uOut * (1. - uOut) * 1.2;
+  vec2 gq = p / uView, gd = (gq - .5) * vec2(uView.x / uView.y, 1.);
+  float gdist = abs(gd.x) + abs(gd.y);
+  float gon = smoothstep(0., .08, gp) * (1. - smoothstep(.9, 1., gp));
+  ivec2 bi = ivec2(mod(gcell, 4.));
+  const float bm[16] = float[16](0., 8., 2., 10., 12., 4., 14., 6., 3., 11., 1., 9., 15., 7., 13., 5.);
+  float th = gdist + (bm[bi.x + bi.y * 4] / 16. - .5) * .2 * gon;
+  float gR = 2.4 * smoothstep(.06, .95, gp), gw = .05 * gon;
+  float gm = step(th, gR) * step(.001, gp);
+  float ring1 = step(th, gR + gw) - gm, ring2 = step(th, gR + 2. * gw) - step(th, gR + gw);
+  float lv = mix(256., 5., gs); col = floor(col * lv + .5) / lv;
+  col = mix(col, vec3(.24, .86, .42), ring1);
+  col = mix(col, vec3(.26, .9, .85), ring2 * .75);
+  float a = max(1. - gm, max(ring1, ring2 * .75));
   o = vec4(col * a, a);
 }`;
 
@@ -123,7 +138,7 @@ const loadImg = (src: string) => {
   if (!p) { p = new Promise<Tex>((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = src; }); imgCache.set(src, p); p.catch(() => imgCache.delete(src)); }
   return p;
 };
-const SRC = { mnt: mountainsUrl, tree: treesUrl, mead: '/assets/raw/meadow.png', cloud: '/assets/Clouds/pixelite-543x181-Cumulus1.png' };
+const SRC = { mnt: mountainsUrl, tree: treesUrl, mead: meadowUrl, cloud: '/assets/Clouds/pixelite-543x181-Cumulus1.png' };
 
 const ease = (t: number) => (t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
 
@@ -236,7 +251,7 @@ export async function startWorldIntro(o: IntroOpts): Promise<boolean> {
 
     let raf = 0, dead = false;
     const t0 = performance.now();
-    let last = t0, shown = 0, openedAt = grow ? 0 : t0, outAt = 0, wentOn = !grow, boxShown = false;
+    let readyAt = o.outNow ? t0 - FLY_MS - 1 : 0, last = t0, shown = o.outNow ? 1 : 0, openedAt = grow ? 0 : t0, outAt = 0, wentOn = !grow, boxShown = false;
     const stop = (instant = false) => {
       if (dead) return;
       dead = true; cancelAnimationFrame(raf); clearTimeout(failsafe); clearInterval(tipTimer); lastStage = '';
@@ -244,7 +259,7 @@ export async function startWorldIntro(o: IntroOpts): Promise<boolean> {
       const done = () => { root.remove(); gl.getExtension('WEBGL_lose_context')?.loseContext(); };
       if (instant) done(); else { root.style.transition = 'opacity .2s'; root.style.opacity = '0'; setTimeout(done, 250); }
     };
-    const L: Live = { root, bar, pct, hint, target: 0, endAsked: false, stop };
+    const L: Live = { root, bar, pct, hint, target: o.outNow ? 1 : 0, endAsked: !!o.outNow, stop };
     live = L;
     const failsafe = window.setTimeout(() => stop(), FAILSAFE_MS);
 
@@ -262,14 +277,15 @@ export async function startWorldIntro(o: IntroOpts): Promise<boolean> {
         if (k >= 1 && !wentOn && now - t0 > OPEN_MS + 30) { wentOn = true; o.go?.(); }
       }
       const opened = openedAt > 0;
-      if (opened && !boxShown) { boxShown = true; box.classList.add('on'); }
+      if (opened && !boxShown) { boxShown = true; if (!o.outNow) box.classList.add('on'); }
       // act 2: load. The shown percentage eases towards the real one
       shown += (L.target - shown) * Math.min(1, dt * 2.5);
       if (shown > 0.995 && L.target >= 1) shown = 1;
       bar.style.width = `${Math.round(shown * 100)}%`; pct.textContent = `${Math.round(shown * 100)}%`;
       // act 3: out, once the ground is all there and the loading act has been seen
       let out = 0;
-      if (!outAt && L.endAsked && shown >= 1 && opened && now - openedAt > HOLD_MS) { outAt = now; box.classList.remove('on'); }
+      if (L.endAsked && shown >= 1 && !readyAt) readyAt = now;   // (ready: Bobr shouts FLY! for a moment before the portal opens)
+      if (!outAt && readyAt && opened && (o.outNow || now - openedAt > HOLD_MS) && now - readyAt > FLY_MS) { outAt = now; box.classList.remove('on'); }
       if (outAt) { const k = Math.min(1, (now - outAt) / OUT_MS); out = ease(k); if (k >= 1) { stop(true); return; } }
       gl.uniform2f(uView, vw, vh); gl.uniform2f(uRes, cv.width, cv.height);
       gl.uniform4f(uRect, r.left, r.top, r.width, r.height);
@@ -289,3 +305,6 @@ export async function startWorldIntro(o: IntroOpts): Promise<boolean> {
     return false;
   } finally { starting = false; }
 }
+
+/** The pilot pressed FLY!: the pen's picture covers the screen and dissolves at once, in pixels, from the middle, into the game that is already there. Resolves when the picture is up (go on then). */
+export const playWorldOut = (): Promise<boolean> => startWorldIntro({ label: '', outNow: true });

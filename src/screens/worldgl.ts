@@ -17,7 +17,7 @@
 import type { TerraceMesh } from '../domain/terrace';
 import { shaderTables, eyeFrame, faceOverHorizon, netToDir } from '../domain/cube';
 import { tiledIndices, tileCaps, tileShown, gridTileBounds, ringTileShown, chunkShown } from '../domain/facetiles';
-import type { SkyState } from '../domain/celestial';
+import { eclipseCover, MOON_DIST, type SkyState } from '../domain/celestial';
 import { TILE_PX, sunElevation } from '../domain';
 import { bandGlsl, ttgGlsl } from '../domain/terrace';
 import { dbgBits, dbgOn } from '../domain/dbg';
@@ -59,7 +59,8 @@ uniform float uFar, uFarSm, uHole, uBand, uTerrace, uSink; uniform vec2 uFarUv; 
 uniform mat4 uVP; uniform vec3 uEye; uniform float uCurveC, uPlanet, uCurveK, uCubeN; uniform vec3 uGS, uGE, uGSo, uFC[6], uFA[6], uFB[6]; uniform vec2 uFCell[6], uXT[24]; uniform vec4 uXA[24];   // uCurveC: the planet's curve high up (tiles of drop per tile squared of distance from the eye; 0 low down). A cube-planet world is a true ball instead: uPlanet its radius in tiles (0 = no ball), uCurveK how far the ground has been bent onto it (0 flat .. 1), uCubeN a face's width in tiles; uFC/uFA/uFB/uFCell the six faces (centre, net-x axis, net-y axis, net cell), uXA/uXT the 24 extensions past a face's side (see cube.ts), uGS/uGE/uGSo the eye's up, east and south on the ball
 out vec2 vUv; out vec4 vCol; out vec3 vPos, vW; out float vSD; out vec3 vSl;   // vW: where the point is in the plane's own space once it is wrapped onto the ball (vPos is its place on the net, which for another face is thousands of tiles from the eye)
    // vSl: (a far level of smooth ground) the height's slope east and south at the vertex, and the height's plane at the origin, see the fragment shader   // vSD: the distance over the ball from the point under the eye (a cube planet), what the far levels' hole and bands are measured in
-int faceAt(vec2 q) { vec2 c = floor(q / uCubeN + 0.5); for (int i = 0; i < 6; i++) if (uFCell[i] == c) return i; return -1; }
+int faceAt(vec2 q) { vec2 a = q / uCubeN; vec2 c = sign(a) * ceil(abs(a) - 0.5);   // (a point exactly on an edge belongs to the cell nearer the middle, as cube.ts cellIdx)
+   for (int i = 0; i < 6; i++) if (uFCell[i] == c) return i; return -1; }
 // the direction of a net point that is inside a face's rect (w is 0 where it is not)
 vec4 faceDir(vec2 q) {
   int f = faceAt(q); if (f < 0) return vec4(0.0);
@@ -72,7 +73,7 @@ vec4 chartDir(vec2 q) {
   if (f < 0) {
     float best = 1501.0; int bi = -1;
     for (int i = 0; i < 6; i++) { vec2 uv = q - uFCell[i] * uCubeN; float eu = abs(uv.x) - uCubeN * 0.5, ev = abs(uv.y) - uCubeN * 0.5;
-      if (eu > 0.0 && ev <= 0.0 && eu < best) { best = eu; bi = i * 4 + (uv.x > 0.0 ? 0 : 1); } else if (ev > 0.0 && eu <= 0.0 && ev < best) { best = ev; bi = i * 4 + (uv.y > 0.0 ? 2 : 3); } }
+      if (eu >= 0.0 && ev <= 0.0 && eu < best) { best = eu; bi = i * 4 + (uv.x > 0.0 ? 0 : 1); } else if (ev >= 0.0 && eu <= 0.0 && ev < best) { best = ev; bi = i * 4 + (uv.y > 0.0 ? 2 : 3); } }
     if (bi < 0) return vec4(0.0);
     vec4 A = uXA[bi]; q = vec2(A.x * q.x + A.y * q.y + uXT[bi].x, A.z * q.x + A.w * q.y + uXT[bi].y); f = faceAt(q);
     if (f < 0) return vec4(0.0);
@@ -109,6 +110,13 @@ float vnoise(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 *
 float isWater(vec3 c) { return smoothstep(0.05, 0.10, c.b - c.g) * smoothstep(0.18, 0.28, c.g - c.r); }
 ${bandGlsl()}
 ${ttgGlsl()}   // (the terraced world's grass tint ramp, written from terrace.ts so the shader, the maps and the far mesh share one table)
+// the eclipse (celestial.ts eclipseCover): the moon is MOON_DIST planet radii off, so from a place whose unit up (times its height, in planet radii) is p it stands off the sun by its parallax; 0 clear .. 1 covered
+const float ECL_DM = ${MOON_DIST.toFixed(1)};
+float eclipseAt(vec3 sun, vec3 moon, vec3 p) {
+  if (dot(sun, p) <= 0.0) return 0.0;
+  vec3 m = normalize(moon * ECL_DM - p);
+  return clamp((0.102 - acos(clamp(dot(m, sun), -1.0, 1.0))) / 0.080, 0.0, 1.0);
+}
 float waterAt(vec2 uv, vec2 dx, vec2 dy) { vec4 s = textureGrad(uTex, uv, dx, dy); return isWater(mix(uBase.rgb, s.rgb, s.a)); }
 void main() {
   // The rings of detail hand over to each other in a band, not along a line: in the band both layers are drawn, each in the pixels the screen's noise gives it (the two patterns are exact opposites, so there is no gap and no double
@@ -123,7 +131,7 @@ void main() {
   if (uFar > 0.5) {          // a far level: from uHole (where it starts to show through the finer one) to uHoleMax (where it has given way to the next, coarser, one)
     float fd = uCubeN > 0.0 ? vSD : distance(vPos.xy, uEye.xy), lo = uHole, bn = uBand;
     if (uCubeN > 0.0 && uHoleMax > 1e8) {   // a face of the planet: near a cube corner it is drawn at every distance. The plane's chart is a cone unrolled there (a quarter turn short), so some ground near the corner is in none of the rings' squares however wide they are, and the rings alone leave a hole to the sky; the face fills it, and where a ring is drawn too the ring is in front (it is the finer one, see drawFar)
-      vec2 fc = floor(vPos.xy / uCubeN + 0.5), fuv = vPos.xy - fc * uCubeN;
+      vec2 fa = vPos.xy / uCubeN, fc = sign(fa) * ceil(abs(fa) - 0.5), fuv = vPos.xy - fc * uCubeN;
       if (length(0.5 * uCubeN - abs(fuv)) < 7000.0) { lo = -1.0; bn = 1.0; }
     }
     if (fd < lo || fd > uHoleMax) discard;
@@ -324,6 +332,10 @@ void main() {
     vec3 tt = TAU_R + TAU_M;
     c.rgb = mix(c.rgb, 1.0 - exp(-inscatter(amG, dot(V, uSun), eF, 0.0)), (1.0 - exp(-dot(tt, vec3(0.3333)) * amG)) * uSpaceK);
   }
+  if (uMoonK >= 0.0 && uCubeN > 0.0 && uPlanet > 0.0) {   // the moon's shadow: the ground it falls on goes dark and cold, with a soft edge, and the shadow moves over the land as the moon creeps by
+    float ec = eclipseAt(uSun, uMoonD, normalize(vW - vec3(uEye.xy, uPlanet)));
+    if (ec > 0.0) c.rgb = mix(c.rgb, c.rgb * vec3(0.28, 0.34, 0.55), smoothstep(0.35, 1.0, ec) * (1.0 - uSpaceK * 0.4));
+  }
   if (lit < 0.5) c.rgb = mix(c.rgb, nCol, nA);                  // night: the same tint the flat map lays over everything, done here
   c.rgb += moon;                                                             // (the moon's path on the water stays bright)
   o = c;
@@ -338,7 +350,7 @@ const SKY_FS = `#version 300 es
 precision highp float;
 in vec2 vN;
 uniform vec3 uF, uR, uU, uHor, uZen, uSun, uMoonD, uMoonR, uMoonU; uniform float uMoonK; uniform vec3 uAtm; uniform vec2 uTan, uPos; uniform vec4 uNight; uniform float uDay, uNoon, uHasStars, uHasMoon, uSpin, uTime, uFx, uSpace, uHigh, uDip;   // uSpace: 0 in the air .. 1 in space (the sky goes black, the stars come out and the layers fade)
-uniform sampler2D uMoon, uStars, uCirrus, uStrato, uCumulus, uMount, uTrees; uniform vec4 uHas, uDrop; uniform float uHasT, uSea;   // uDrop: how far (degrees) the mountains, then the far, middle and near tree lines have sunk, the higher the eye   // uHas: which of cirrus, strato, cumulus, mountains are loaded; uHasT: the tree line
+uniform sampler2D uMoon, uStars, uCirrus, uStrato, uCumulus, uMount, uTrees; uniform vec4 uHas, uDrop; uniform float uHasT, uSea, uAltM, uEclP; float wobK = 1.0;   // uDrop: how far (degrees) the mountains, then the far, middle and near tree lines have sunk, the higher the eye   // uHas: which of cirrus, strato, cumulus, mountains are loaded; uHasT: the tree line
 out vec4 o;
 ${SCATTER_GLSL}
 float mh3(vec3 p) { return fract(sin(dot(p, vec3(127.1, 311.7, 74.7))) * 43758.5453); }
@@ -363,12 +375,27 @@ vec4 band(sampler2D tex, float az, float elDeg, float span, float hDeg, float vb
   // the clouds slowly shear and wobble as they drift, so they seem to change shape instead of sliding by like pictures
   float u = az / 6.2831853 * (360.0 / span) + drift;
   if (far > 0.0) u += (uPos.x * sin(az) - uPos.y * cos(az)) / far / 6.2831853 * (360.0 / span);   // parallax: a layer far tiles away slides against the mountains as the camera moves across the world
-  u += 0.0035 * sin(elDeg * 0.45 + uTime * 0.11 + az * 3.0) + 0.0020 * sin(elDeg * 1.3 - uTime * 0.07);
-  v += 0.0045 * sin(az * 6.0 + uTime * 0.09 + elDeg * 0.2);
+  u += wobK * (0.0035 * sin(elDeg * 0.45 + uTime * 0.11 + az * 3.0) + 0.0020 * sin(elDeg * 1.3 - uTime * 0.07));   // (wobK 0: the mountains stand still; the wind moves clouds and the tree line)
+  v += wobK * 0.0045 * sin(az * 6.0 + uTime * 0.09 + elDeg * 0.2);
   return texture(tex, vec2(u, clamp(v, 0.0, 1.0)));
+}
+// the eclipse (celestial.ts eclipseCover): the moon is MOON_DIST planet radii off, so from a place whose unit up (times its height, in planet radii) is p it stands off the sun by its parallax; 0 clear .. 1 covered
+const float ECL_DM = ${MOON_DIST.toFixed(1)};
+float eclipseAt(vec3 sun, vec3 moon, vec3 p) {
+  if (dot(sun, p) <= 0.0) return 0.0;
+  vec3 m = normalize(moon * ECL_DM - p);
+  return clamp((0.102 - acos(clamp(dot(m, sun), -1.0, 1.0))) / 0.080, 0.0, 1.0);
 }
 void main() {
   vec3 ray = normalize(uF + uR * (vN.x * uTan.x) + uU * (vN.y * uTan.y));
+  // the moon as THIS eye sees it (off its centre-of-planet place by its parallax), its picture frame turned with it, and how much of the sun it hides
+  vec3 moonA = uMoonD, moonU2 = uMoonU, moonR2 = uMoonR; float ecv = 0.0;
+  if (uMoonK >= 0.0 && uEclP > 0.0) {
+    vec3 pe = vec3(0.0, 0.0, -uEclP);   // (the eye: up, at its height over the planet's centre in radii)
+    moonA = normalize(uMoonD * ECL_DM - pe);
+    moonU2 = normalize(uMoonU - moonA * dot(uMoonU, moonA)); moonR2 = normalize(cross(moonU2, moonA));
+    ecv = eclipseAt(uSun, uMoonD, pe);
+  }
   float e = clamp(-ray.z + uDip, 0.0, 1.0);                                   // height of the ray over the horizon (z is down). High up the horizon is the planet's rim, uDip below level: the whole sky (its colours, the stars' dome, the picture bands) stands on the rim, or the rays between the rim and level would all sample one row of it and streak
   float d = dot(ray, uSun), se = clamp(-uSun.z + uDip, -1.0, 1.0);   // (se: the sun's height over the rim, which is the horizon of the sky)
   vec3 c = uFx > 0.5 ? scatter(e, d, se) : mix(uHor, uZen, pow(e, 0.5));   // (with the shaders on, the sky is the air scattering the sun's light)
@@ -386,14 +413,21 @@ void main() {
   c = mix(c, vec3(0.004, 0.006, 0.016), uSpace * smoothstep(-0.1, 0.5, e + 0.35 * uSpace));           // space: black above, the air's blue left only low down
   if (uFx > 0.5) {
     c += shell * uSpace;   // (the shell of air round the planet, from space)
-    c += vec3(1.0, 0.78, 0.45) * 0.25 * pow(max(d, 0.0), 120.0) * uDay;   // the sun's own glow (the wider glow is the haze scattering forward, above)
+    c += vec3(1.0, 0.78, 0.45) * 0.25 * pow(max(d, 0.0), 120.0) * uDay * (1.0 - 0.92 * ecv);   // the sun's own glow (the moon takes it away) (the wider glow is the haze scattering forward, above)
   } else {
     c += vec3(0.20, 0.45, 1.0) * uSpace * (0.35 + 0.65 * uDay) * exp(-abs(-ray.z + uDip) * 22.0);      // and a thin blue limb of air along the rim
-    c += vec3(1.0, 0.78, 0.45) * (0.30 * pow(max(d, 0.0), 14.0) + 0.25 * pow(max(d, 0.0), 120.0)) * uDay;   // the sun's glow
+    c += vec3(1.0, 0.78, 0.45) * (0.30 * pow(max(d, 0.0), 14.0) + 0.25 * pow(max(d, 0.0), 120.0)) * uDay * (1.0 - 0.92 * ecv);   // the sun's glow
   }
   float sunMask = smoothstep(0.9990, 0.9994, d) * uDay;
-  vec3 S = vec3(1.0, 0.96, 0.8) * (1.0 + 3.0 * uFx) * sunMask; c *= 1.0 - sunMask;   // the sun's disc (brighter than white when the glow pass is on, so it blooms) goes in the layer that everything in front dims: stars and moon behind it too
-  float m = dot(ray, uMoonD);
+  vec3 S = vec3(1.0, 0.96, 0.8) * (1.0 + 3.0 * uFx * (1.0 - 0.8 * ecv)) * sunMask;   // (a covered sun does not bloom) c *= 1.0 - sunMask;   // the sun's disc (brighter than white when the glow pass is on, so it blooms) goes in the layer that everything in front dims: stars and moon behind it too
+  float m = dot(ray, moonA);
+  { // an eclipse: the sky darkens, the stars come out, and at totality the sun's corona streams round the black moon
+    float tot = smoothstep(0.55, 1.0, ecv), a2 = acos(clamp(d, -1.0, 1.0)), dmn = acos(clamp(dot(ray, moonA), -1.0, 1.0));
+    c *= 1.0 - 0.80 * ecv * ecv;
+    float cor = (0.9 * exp(-max(a2 - 0.05, 0.0) * 14.0) + 0.18 * exp(-a2 * 4.0)) * smoothstep(0.056, 0.066, dmn) * tot * (1.0 - uSpace);
+    c += vec3(0.86, 0.92, 1.0) * cor * (1.0 + 2.0 * uFx);
+    nk = max(nk, 0.85 * tot);
+  }
   c = mix(c, uNight.rgb, uNight.a);
   vec3 q = floor(ray * 150.0);
   float h = fract(sin(dot(q, vec3(12.9898, 78.233, 37.719))) * 43758.5453);
@@ -404,7 +438,7 @@ void main() {
     S += texture(uStars, suv).rgb * 1.15 * nk * mix(smoothstep(0.04, 0.35, e), 1.0, uSpace) * (1.0 + uFx * 0.25 * sin(uTime * 2.3 + h * 60.0));   // (they twinkle)
   }                                         // stars, only up high at night
   if (uMoonK >= 0.0) {   // a planet's moon is a ball of the same chunky cube-sphere cells as the planet, lit by the sun: each phase has its own natural terminator, and the one face always looks at the planet
-    vec3 md = uMoonD, up2 = uMoonU, rt = uMoonR;
+    vec3 md = moonA, up2 = moonU2, rt = moonR2;
     vec2 q = vec2(dot(ray, rt), dot(ray, up2)) / 0.062;
     float r2 = dot(q, q);
     if (dot(ray, md) > 0.0 && r2 < 1.0) {
@@ -416,10 +450,11 @@ void main() {
       float lit = smoothstep(-0.04, 0.28, dot(nw, uSun));
       vec3 mc = alb * (vec3(0.07, 0.09, 0.14) + lit * vec3(1.06, 1.03, 0.98));   // (the dark side keeps a faint earthshine)
       float vis = mix(0.55, 1.0, nk);                                            // (it shows in the daytime sky too, paler)
+      vis = mix(vis, 1.0, smoothstep(0.0, 0.3, ecv));                            // (over the sun it is a solid black disc)
       S = S * (1.0 - vis) + mc * vis;                                            // (in the layer behind the air, with the sun and the stars: seen through the haze, dimmed by clouds, not painted over them)
     }
   } else if (uHasMoon > 0.5) {                                                                               // the moon opposite the sun (worlds that are not a planet), in front of the stars and the Milky Way: its picture laid across the sky, about seven degrees wide
-    vec3 md = uMoonD, up2 = uMoonU, rt = uMoonR;
+    vec3 md = moonA, up2 = moonU2, rt = moonR2;
     vec2 q = vec2(dot(ray, rt), dot(ray, up2)) / 0.062;
     if (dot(ray, md) > 0.0 && abs(q.x) < 1.0 && abs(q.y) < 1.0) {
       vec4 mt = texture(uMoon, vec2(0.5 + 0.5 * q.x, 0.5 - 0.5 * q.y));
@@ -450,7 +485,10 @@ void main() {
       S *= 1.0 - t.a * (i == 0 ? 0.85 : 0.97);   // a cloud blocks the stars behind it
     }
     if (uHas.w > 0.5) {   // the mountain range: its peaks stand about nine degrees up
-      vec4 t = band(uMount, az, el + uDrop.x, 60.0, 20.0, 0.90, 0.0, 0.0, 12000.0);   // (the higher the eye, the lower they stand against the horizon, instead of vanishing)
+      wobK = 0.0;
+      vec4 t = band(uMount, az, el + uDrop.x, 60.0, 20.0, 0.90, 0.0, 0.0, 12000.0);
+      wobK = 1.0;
+      t.a *= 1.0 - smoothstep(20.0, 30.0, uAltM);   // gone for good at 30 m up   // (the higher the eye, the lower they stand against the horizon, instead of vanishing)
       t.a *= 1.0 - uSpace;
       if (t.a > 0.01) {
         float lum = dot(t.rgb, vec3(0.3, 0.59, 0.11));
@@ -473,7 +511,7 @@ void main() {
         float dr = i == 0 ? uDrop.y : (i == 1 ? uDrop.z : uDrop.w);
         float shift = i == 0 ? 0.37 : (i == 1 ? 0.71 : 0.0);                // a different stretch of forest in each, so the trees do not line up
         vec4 t = band(uTrees, az + shift * 6.2831853 / (360.0 / (20.0 * sc)), el + dr, 20.0 * sc, 6.6667 * sc, 0.80, -0.7 * sc, 0.0, i == 0 ? 4500.0 : (i == 1 ? 1800.0 : 700.0));   // (360 / span stays whole: 36, 24, 18)
-        t.a *= 1.0 - uSpace;
+        t.a *= (1.0 - uSpace) * (1.0 - smoothstep(10.0, 15.0, uAltM)) * (uSea > 0.5 ? 0.0 : 1.0);   // (not where the horizon is water, and gone by 15 m up)
         if (t.a < 0.01) continue;
         vec3 col = mix(t.rgb, t.rgb * vec3(0.9, 1.0, 1.0) + 0.04, uNoon * 0.3) * mix(vec3(1.0), slope, 0.7);
         col = mix(col, mix(col, uHor * 0.8, 0.5), i == 0 ? 0.55 : (i == 1 ? 0.28 : 0.0));   // distance haze
@@ -770,7 +808,7 @@ export class WorldGL {
       const pp = this.postProg = { bright: link(POST_VS, BRIGHT_FS), blur: link(POST_VS, BLUR_FS), comp: link(POST_VS, COMP_FS) };
       for (const [k, p, names] of [['bright', pp.bright, ['uTex', 'uPx', 'uThr']], ['blur', pp.blur, ['uTex', 'uDir']], ['comp', pp.comp, ['uScene', 'uBloom', 'uSunPos', 'uRays', 'uBloomK', 'uVig', 'uCrt', 'uSceneSz']]] as [string, WebGLProgram, string[]][]) for (const n of names) this.postLoc[k + '.' + n] = gl.getUniformLocation(p, n);
     } catch (e) { console.warn('3D glow pass unavailable:', e); this.postProg = null; }
-    for (const n of ['uF', 'uR', 'uU', 'uHor', 'uZen', 'uSun', 'uMoonD', 'uMoonR', 'uMoonU', 'uMoonK', 'uAtm', 'uTan', 'uNight', 'uDay', 'uNoon', 'uHasStars', 'uHasMoon', 'uMoon', 'uPos', 'uSpin', 'uSpace', 'uHigh', 'uDip', 'uStars', 'uTime', 'uCirrus', 'uStrato', 'uCumulus', 'uMount', 'uTrees', 'uHas', 'uDrop', 'uHasT', 'uSea', 'uFx']) this.skyLoc[n] = gl.getUniformLocation(sp, n);
+    for (const n of ['uF', 'uR', 'uU', 'uHor', 'uZen', 'uSun', 'uMoonD', 'uMoonR', 'uMoonU', 'uMoonK', 'uAtm', 'uTan', 'uNight', 'uDay', 'uNoon', 'uAltM', 'uEclP', 'uHasStars', 'uHasMoon', 'uMoon', 'uPos', 'uSpin', 'uSpace', 'uHigh', 'uDip', 'uStars', 'uTime', 'uCirrus', 'uStrato', 'uCumulus', 'uMount', 'uTrees', 'uHas', 'uDrop', 'uHasT', 'uSea', 'uFx']) this.skyLoc[n] = gl.getUniformLocation(sp, n);
     for (const n of ['uVP', 'uEye', 'uCurveC', 'uPlanet', 'uCurveK', 'uCubeN', 'uGS', 'uGE', 'uGSo', 'uFC', 'uFA', 'uFB', 'uFCell', 'uXA', 'uXT', 'uTex', 'uCut', 'uFog', 'uFogRange', 'uBase', 'uNight', 'uFx', 'uTime', 'uDay', 'uTileUv', 'uTerr', 'uFar', 'uHole', 'uHoleMax', 'uBand', 'uBandOut', 'uTerrace', 'uSurf', 'uSun', 'uMoonD', 'uMoonK', 'uSpaceK', 'uZen', 'uLight', 'uDbg', 'uFarSm', 'uFarUv', 'uSink', 'uFarM']) this.loc[n] = gl.getUniformLocation(prog, n);
     this.vbo = gl.createBuffer()!; this.ibo = gl.createBuffer()!;
     const idx = new Uint16Array(MAX_QUADS * 6);
@@ -1054,6 +1092,11 @@ export class WorldGL {
     this.sunDir = sky.sun; this.moonD = sky.moon; this.moonR = sky.moonRt; this.moonU = sky.moonUp; this.moonK = sky.moonK;
     this.applySun(-sky.sun[2], hour);
   }
+  /** How much of the sun the moon hides from the eye now (0 clear .. 1 total), on a planet with a moon; 0 elsewhere. See celestial.ts eclipseCover. */
+  eclipseNow(): number {
+    if (this.moonK < 0 || !(this.planet > 0)) return 0;
+    return eclipseCover(this.sunDir, this.moonD, [0, 0, -(1 + Math.max(0, -this.eye[2]) / this.planet)]);
+  }
   /** What follows from the sun's height `e` (sine of its elevation, -1 .. 1): day and noon light, the warmth at dawn and dusk, and the colours of the sky. */
   private applySun(e: number, hour: number) {
     this.dayK = Math.max(0, Math.min(1, (e + 0.1) / 0.2));
@@ -1136,7 +1179,7 @@ export class WorldGL {
     if (at && seen.day > 0) {
       su = at[0] / this.W; sv = 1 - at[1] / this.H;
       const out = Math.max(0, -su, su - 1, -sv, sv - 1);
-      rays = this.fx ? seen.day * (1 - this.night[3] * (1 - seen.high)) * 0.55 * Math.max(0, 1 - out / 0.5) : 0;
+      rays = this.fx ? seen.day * (1 - this.night[3] * (1 - seen.high)) * 0.55 * Math.max(0, 1 - out / 0.5) * (1 - 0.9 * this.eclipseNow()) : 0;
     }
     gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, p.w, p.h); gl.useProgram(pp.comp);
     gl.bindTexture(gl.TEXTURE_2D, p.scene.tex); gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, p.a.tex); gl.activeTexture(gl.TEXTURE0);
@@ -1174,6 +1217,8 @@ export class WorldGL {
       {   // the higher the eye (metres above sea level), the lower the layers stand: the angle a layer's base lies below the eye, for how far off it is (mountains far, the near trees close). A flat map's camera height is no altitude
         const m = this.terrain ? Math.max(0, -this.eye[2] / 0.18) : 0, dg = (d: number) => Math.atan(m / d) * 180 / Math.PI;
         gl.uniform4f(L.uDrop, dg(2500), dg(1800), dg(1100), dg(650));
+        gl.uniform1f(L.uAltM, m);
+        gl.uniform1f(L.uEclP, this.moonK >= 0 && this.planet > 0 ? 1 + Math.max(0, -this.eye[2]) / this.planet : 0);
       } gl.uniform1f(L.uSea, this.terrain ? 1 : 0);
       lt.forEach((t, i) => { gl.activeTexture(gl.TEXTURE3 + i); gl.bindTexture(gl.TEXTURE_2D, t); gl.uniform1i(L[names[i]], 3 + i); });   // (units 3..7)
       gl.activeTexture(gl.TEXTURE0);
@@ -1233,9 +1278,10 @@ export class WorldGL {
     }
     gl.bindVertexArray(null);   // (a chunk made just now has its vertex array bound: the far mesh must not rewrite it)
     const farUnder = this.farOn && !!this.farMesh && !!this.terrain;
-    if (this.farOn && this.farMesh) { this.drawFar();
+    const farLast = this.farLast && farUnder;   // (the far ground after the chunks, only where they left the stencil clear: nothing is shaded twice)
+    if (this.farOn && this.farMesh) { if (farLast) this.prepHole(); else this.drawFar();
       // The far ground is the underlay. Its depth is dropped before the real chunks so that wherever a chunk is drawn it is on top (the coarse ground can rise over a terrace, in a valley or on a steep slope, and used to win the depth test there); the chunks mark their pixels in the stencil, and after them the far ground's depth is put back where no chunk was drawn, so mountains still hide the clouds behind them.
-      if (farUnder) { gl.depthMask(true); gl.clear(gl.DEPTH_BUFFER_BIT); gl.enable(gl.STENCIL_TEST); gl.stencilFunc(gl.ALWAYS, 1, 0xFF); gl.stencilOp(gl.KEEP, gl.KEEP, gl.REPLACE); }
+      if (farUnder) { gl.depthMask(true); if (!farLast) gl.clear(gl.DEPTH_BUFFER_BIT); gl.enable(gl.STENCIL_TEST); gl.stencilFunc(gl.ALWAYS, 1, 0xFF); gl.stencilOp(gl.KEEP, gl.KEEP, gl.REPLACE); }
       gl.uniform1f(this.loc.uHole, this.holeNom); gl.uniform1f(this.loc.uBand, this.nearBand); gl.uniform1f(this.loc.uHoleMax, 1); } else gl.uniform1f(this.loc.uHoleMax, 0);
     gl.uniform1f(this.loc.uCut, 0.5); gl.depthMask(true); gl.uniform1f(this.loc.uTileUv, 1 / chunkTiles);
     gl.uniform4f(this.loc.uBase, 0.26, 0.58, 0.95, 1);   // the flat map's water colour, under every ground tile
@@ -1278,7 +1324,9 @@ export class WorldGL {
       gl.uniform1f(this.loc.uSurf, 0); gl.depthMask(true);
       gl.bindVertexArray(null); this.endTerrain();
     }
-    if (farUnder) {   // the far ground's depth, back where no chunk was drawn (no colour: it is already there)
+    if (farLast) {   // the far ground, in colour and depth, wherever no chunk was drawn (the stencil is 1 where one was): a ground the chunks cover costs the far mesh nothing
+      gl.stencilFunc(gl.NOTEQUAL, 1, 0xFF); gl.stencilOp(gl.KEEP, gl.KEEP, gl.KEEP); gl.depthMask(true); this.drawFar(false, true); gl.disable(gl.STENCIL_TEST);
+    } else if (farUnder) {   // the far ground's depth, back where no chunk was drawn (no colour: it is already there)
       gl.stencilFunc(gl.NOTEQUAL, 1, 0xFF); gl.stencilOp(gl.KEEP, gl.KEEP, gl.KEEP); gl.colorMask(false, false, false, false); gl.depthMask(true);
       gl.uniform1i(this.loc.uDbg, dbgBits() | 4096); this.drawFar(true); gl.uniform1i(this.loc.uDbg, dbgBits());
       gl.colorMask(true, true, true, true); gl.disable(gl.STENCIL_TEST);
@@ -1366,6 +1414,8 @@ export class WorldGL {
   }
   /** Real chunks drawn and skipped (out of the view or over the horizon) in the last ground pass, for the readout. */
   nearDrawn = 0; nearCulled = 0;
+  /** Draw the far ground after the real chunks, only where they left the stencil clear (off: the old order, far first and drawn under them). */
+  farLast = true;
   /** Turn the real-chunk view test off (for interleaved A/B runs from a benchmark script; `?dbg=nonearcull` does the same for a whole session). */
   nearCull = true;
   /**
@@ -1448,14 +1498,19 @@ export class WorldGL {
     gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ibo); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, m.idx, gl.STATIC_DRAW);
     return { vbo, ibo, n: m.idx.length, bytes: v.byteLength, shared: false, smooth: !!m.aux };
   }
-  private drawFar(depthOnly = false) {   // (depthOnly: the second pass, with the colour off, only puts the far ground's depth back: the hole and bands are those the first pass worked out)
-    const gl = this.gl, stride = FLOATS * 4;
-    const want = Math.min(this.nearReach, this.cover, this.undrawn);
-    if (!depthOnly) this.coverSm = this.coverSm > want || !isFinite(this.coverSm) ? want : Math.min(want, this.coverSm + 4);   // (a chunk missing close by closes the hole at once; it opens again a few tiles a frame as the chunks arrive)
-    // The far ground is no longer held back inside the chunks that happen to be built: it is drawn all the way in, sunk deep under the real ground (see the vertex shader), so a chunk that is missing shows it, and a chunk that is built is never hidden by it. The chunks' own edge is where they are meant to reach (nearReach), not where the nearest gap is.
+  /** Work out the hole the real chunks leave in the far ground and the band they hand over in (once a frame, before either is drawn). */
+  private prepHole(update = true) {
+    const gl = this.gl, want = Math.min(this.nearReach, this.cover, this.undrawn);
+    if (update) this.coverSm = this.coverSm > want || !isFinite(this.coverSm) ? want : Math.min(want, this.coverSm + 4);   // (a chunk missing close by closes the hole at once; it opens again a few tiles a frame as the chunks arrive)
     const nom = this.nearReach > 0 ? this.nearReach : this.coverSm, hole = nom * 0.9;
     this.nearBand = Math.max(1, Math.min(40, nom * 0.1)); this.holeNom = hole;
-    gl.uniform1f(this.loc.uSink, hole + this.nearBand);   
+    gl.uniform1f(this.loc.uSink, hole + this.nearBand);
+  }
+  private drawFar(depthOnly = false, prepped = false) {   // (depthOnly: a pass with the colour off that only puts the far ground's depth; prepped: the hole and bands were worked out for this frame already)
+    const gl = this.gl, stride = FLOATS * 4;
+    if (!prepped) this.prepHole(!depthOnly);
+    // The far ground is no longer held back inside the chunks that happen to be built: it is drawn all the way in, sunk deep under the real ground (see the vertex shader), so a chunk that is missing shows it, and a chunk that is built is never hidden by it. The chunks' own edge is where they are meant to reach (nearReach), not where the nearest gap is.
+    const hole = this.holeNom;
     gl.uniform1f(this.loc.uCut, 0.5); gl.depthMask(true); gl.uniform4f(this.loc.uBase, 0, 0, 0, 0); gl.uniform1f(this.loc.uTerr, 0);
     gl.uniform1f(this.loc.uFar, 1); gl.uniform2f(this.loc.uFarUv, (this.cells.dot.u0 + this.cells.dot.u1) / 2, (this.cells.dot.v0 + this.cells.dot.v1) / 2); gl.uniform1f(this.loc.uTerrace, this.terraceStep);   // (the far hills of a terraced world draw their layer contours)
     gl.bindTexture(gl.TEXTURE_2D, this.atlasTex);

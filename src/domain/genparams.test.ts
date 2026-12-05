@@ -72,21 +72,22 @@ export function terrainSignature(seed: number, cube: boolean): [string, string] 
     for (const [cx, cy] of cube ? CHUNKS_CUBE : CHUNKS_PLANE) {
       const g = f.grid(cx, cy), mesh = terraceChunkMesh(g.e, cx, cy);
       h.arr(g.e, true);
-      h.arr(mesh.pos, true); h.arr(mesh.nrm, true); h.arr(mesh.idx, false); h.arr(mesh.sub, false);
+      h.arr(mesh.pos, true); h.arr(mesh.idx, false);   // (not the normals: they are only the lighting of the walls, see the cliff shading test; the shapes are what must not change)
+       h.arr(mesh.sub, false);
       h.arr(mesh.wpos, true); h.arr(mesh.widx, false); h.arr(mesh.wkind, false);
     }
   } finally { setCubeSize(keep); }
   return h.out;
 }
 
-/** Captured on untouched code (before any GenParams change): `seed:mode` -> [portable, raw]. */
+/** Captured on untouched code (before any GenParams change), then taken again without the wall normals when their shading was smoothed (the old and the new code gave the same, so the shapes did not change); the three cube-planet hashes were taken again when the one-tile trench along every cut edge was fixed (the plane's did not move): `seed:mode` -> [portable, raw]. */
 const EXPECTED: Record<string, [string, string]> = {
-  '1:plane': ['6570d0d1', 'ee834a05'],
-  '1:cube': ['3e964d87', 'a9219764'],
-  '7:plane': ['bda7d11f', 'bca58825'],
-  '7:cube': ['c984e777', 'd77383e2'],
-  '42:plane': ['34abd51b', 'ae433a53'],
-  '42:cube': ['a92ef4a8', '2a34434e'],
+  '1:plane': ['f75da222', 'a7296bed'],
+  '1:cube': ['144a980c', 'ed7cea4d'],
+  '7:plane': ['300b8405', '93e94ff5'],
+  '7:cube': ['f81cea1a', '13a96e43'],
+  '42:plane': ['134ead01', '503130b5'],
+  '42:cube': ['c8b7f599', '938a4a31'],
 };
 
 describe('terrain signature', () => {

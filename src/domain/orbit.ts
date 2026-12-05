@@ -71,13 +71,17 @@ export const gravityAt = (h: number) => G0 * (ORBIT.R / (ORBIT.R + Math.max(0, h
 /** 0 in air that steers the wing, 1 where the stick turns the nose freely. */
 export const thinness = (rho: number) => { const [a, b] = ORBIT.GIMBAL_THIN; const t = Math.max(0, Math.min(1, (rho - a) / (b - a))); return 1 - t * t * (3 - 2 * t); };
 
-export interface OrbitElements { apo: number; peri: number; period: number; speed: number; bound: boolean }
+export interface OrbitElements { apo: number; peri: number; period: number; speed: number; bound: boolean; tApo: number; tPeri: number }   // tApo, tPeri: seconds until the plane is next at its highest and lowest point (Infinity on an escape path)
 /** The orbit the plane would fly with the controls and the air left alone: from its height above sea level, horizontal speed and climb speed. Heights are above sea level. */
 export function orbitElements(h: number, vh: number, vz: number): OrbitElements {
   const r = ORBIT.R + Math.max(0, h), L = r * Math.abs(vh), eps = (vh * vh + vz * vz) / 2 - MU / r;
-  if (eps >= 0) return { apo: Infinity, peri: -ORBIT.R, period: Infinity, speed: Math.hypot(vh, vz), bound: false };
+  if (eps >= 0) return { apo: Infinity, peri: -ORBIT.R, period: Infinity, speed: Math.hypot(vh, vz), bound: false, tApo: Infinity, tPeri: Infinity };
   const a = -MU / (2 * eps), e = Math.sqrt(Math.max(0, 1 + (2 * eps * L * L) / (MU * MU)));
-  return { apo: a * (1 + e) - ORBIT.R, peri: a * (1 - e) - ORBIT.R, period: 2 * Math.PI * Math.sqrt((a * a * a) / MU), speed: Math.hypot(vh, vz), bound: true };
+  const n = Math.sqrt(MU / (a * a * a)), period = (2 * Math.PI) / n;
+  // Kepler: the eccentric anomaly from the radius, the mean anomaly from that (climbing = between periapsis and apoapsis, falling = past apoapsis)
+  const E0 = Math.acos(Math.max(-1, Math.min(1, e < 1e-6 ? 1 : (1 - r / a) / e))), M0 = E0 - e * Math.sin(E0), M = vz >= 0 ? M0 : 2 * Math.PI - M0;
+  const wrap = (x: number) => ((x % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI);
+  return { apo: a * (1 + e) - ORBIT.R, peri: a * (1 - e) - ORBIT.R, period, speed: Math.hypot(vh, vz), bound: true, tApo: wrap(Math.PI - M) / n, tPeri: wrap(-M) / n };
 }
 /** Is this a stable orbit: bound, and its lowest point clear of the air. */
 export const clearsAir = (el: OrbitElements) => el.bound && el.peri >= ORBIT.TOP;

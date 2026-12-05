@@ -327,3 +327,21 @@ describe('sculpting (C5)', () => {
     expect(sanitizeRelief([[1, 2, 0], [1, 2, 3], [1, 2, 4], [5, 5, RELIEF_MAX + 1], [6, 6, 1.5], 'x'])).toEqual([[1, 2, 3]]);
   });
 });
+
+describe('cliff shading', () => {
+  it('two wall pieces that meet at a point face the same way there: a cliff shades as one curve, with no stripe between the pieces', () => {
+    const G = TERRACE_G, e = new Float32Array(G * G);
+    for (let j = 0; j < G; j++) for (let i = 0; i < G; i++) e[j * G + i] = 6 + 5 * Math.sin(i * 0.37) * Math.cos(j * 0.29) + 0.4 * i;   // a rolling, steep slope: many contours
+    const m = terraceChunkMesh(e, 0, 0);
+    const at = new Map<string, [number, number][]>();
+    for (let k = 0; k < m.pos.length / 3; k++) {
+      if (Math.abs(m.nrm[k * 3 + 2]) > 0.5) continue;   // (walls only: their normals lie flat)
+      const key = `${m.pos[k * 3].toFixed(4)},${m.pos[k * 3 + 1].toFixed(4)}`;
+      (at.get(key) ?? at.set(key, []).get(key)!).push([m.nrm[k * 3], m.nrm[k * 3 + 1]]);
+    }
+    let shared = 0, worst = 0;
+    for (const list of at.values()) if (list.length > 1) { shared++; for (const n of list) worst = Math.max(worst, Math.hypot(n[0] - list[0][0], n[1] - list[0][1])); }
+    expect(shared).toBeGreaterThan(50);
+    expect(worst).toBeLessThan(1e-4);
+  });
+});

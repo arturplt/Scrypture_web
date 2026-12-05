@@ -31,7 +31,7 @@ export const pinchBy = (m: CamMode, cur: number, ratio: number) => clampZoom(m, 
 
 export interface Vec3h { x: number; y: number; h: number }
 export const MIN_EYE_H = 0.4;                 // tiles: the camera never goes into the ground
-export const FREE_TILT_RANGE: readonly [number, number] = [0.05, 1.75];   // rad from straight down: 0 looks down on the plane, pi/2 is level with it, more looks up at it
+export const FREE_TILT_RANGE: readonly [number, number] = [0.05, 2.85];   // rad from straight down: 0 looks down on the plane, pi/2 is level with it, more looks up at it (2.85: from almost under it, up at the sky: the sun, the moon, an eclipse)
 
 /** The orbit's eye: `radius` from the target, looking along the ground direction (dirX, dirY), `tilt` radians from straight down. */
 export function orbitEye(t: Vec3h, dirX: number, dirY: number, tilt: number, radius: number, minH = MIN_EYE_H): Vec3h {

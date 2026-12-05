@@ -1,14 +1,15 @@
 import { moveFill, NO_LAYER, type BigMapFill } from './bigmapfill';
 import { useEffect, useRef, useState, type ReactNode, type CSSProperties, type MutableRefObject, type PointerEvent as RPointerEvent } from 'react';
 import { worldTips } from '../ui/worldTips';
+import { getStage, stageProgress, stageReady } from '../ui/worldStage';
 import { endWorldIntro, setWorldIntroProgress, setWorldIntroStatus, startWorldIntro, worldIntroActive } from '../ui/worldIntro';
 import { worldExitPath } from './worldEntry';
 import { loadLakeDistrict, lakeOverview } from './lakeLoader';
 import { createPortal } from 'react-dom';
-import { hopOffset, ledgeStep, TERRACE_SUB, TERRACE_STEP, TERRACE_LAYER_M, TERRACE_FAR_LODS, TERRACE_FAR_LODS_HILLS, FAR_LEVEL_FROM_HILLS, HILLS_NEAR, farLevelFor, terraceFarMesh, farIndices, terraceChunkMesh, terracePlaneSpawn, bandTint, layerOf, TERRACE_G, type TerraceField, type TerraceFarMesh, type TerraceMesh } from '../domain';
+import { hopOffset, ledgeStep, TERRACE_SUB, TERRACE_STEP, TERRACE_LAYER_M, TERRACE_FAR_LODS, TERRACE_FAR_LODS_HILLS, FAR_LEVEL_FROM_HILLS, HILLS_NEAR, farLevelFor, terraceFarMesh, farIndices, terraceChunkMesh, terracePlaneSpawn, bandTint, type TerraceFarMesh, type TerraceMesh } from '../domain';
 import { lakeReady, lakeFarLods, tilesToKm, lakeOnMap, lakeSpawnFor, lakeWatersFrom, lakeWaterAt, lakeRoadAt, M6, lakePlaceLabels, lakeData, LAKE_LAND, LAKE_WATER, compass } from '../domain';
 import {
-  BILLBOARD_MAX_DISTANCE, soakPlane, HULL_DIP, SOFT_SINK, SOFT_BANK, hull, projectLandingSteps, type LandingProjection, type GlideEnv, tunnelInCell, TUNNEL_CELL, TUNNEL_HALF_WIDTH, TUNNEL_HALF_LENGTH, sticksIn, stonesIn, STICK_PICK_RADIUS, tunnelAt, stepTricks, newTrickState, resetTricks, TRICK_POINTS, newCombo, comboAward, comboStep, comboMult, type TreeRef, naturalWind, addRunScore, landingScore, runPoints, coinsFor, HEIGHT_POINTS, BOOST_PRICE, MAX_BOOSTS, type RunScore, buy as shopBuy, offer as shopOffer, sanitizeUpgrades, launchHeight, launchMinPower, paperDrag, paperRain, TIERS, type Upgrades, type ShopId, CHUNK, DEFAULT_CAMERA_DISTANCE, tiltAltitudeFactor, Ecosystem, billboardLean, GRASS, SAND, SHEET, TILE_PX, WATER, World, advanceHour, chunkOf, clockText, currentLayer, darkness, decodeChanges, encodeChanges,
+  soakPlane, HULL_DIP, SOFT_SINK, SOFT_BANK, hull, projectLandingSteps, type LandingProjection, type GlideEnv, tunnelInCell, TUNNEL_CELL, TUNNEL_HALF_WIDTH, TUNNEL_HALF_LENGTH, sticksIn, stonesIn, STICK_PICK_RADIUS, tunnelAt, stepTricks, newTrickState, resetTricks, TRICK_POINTS, newCombo, comboAward, comboStep, comboMult, type TreeRef, naturalWind, addRunScore, landingScore, runPoints, coinsFor, HEIGHT_POINTS, BOOST_PRICE, MAX_BOOSTS, type RunScore, buy as shopBuy, offer as shopOffer, sanitizeUpgrades, launchHeight, launchMinPower, paperDrag, paperRain, TIERS, type Upgrades, type ShopId, CHUNK, DEFAULT_CAMERA_DISTANCE, tiltAltitudeFactor, Ecosystem, GRASS, SAND, SHEET, TILE_PX, WATER, World, advanceHour, chunkOf, clockText, currentLayer, darkness, decodeChanges, encodeChanges,
   hash01, keyX, keyY, layerScale, newFlight, parallax, stepFlight, sunElevation, tileKey, valueNoise01, type Cell, type Flight, type FlightMode, type Terrain,
   BASE_TEMPERATURE, STALL_SPEED, boostPlane, BOOST_COOLDOWN, START_BOOSTS, GROUND_ALT, launchPlane, hoopBoost, insertOrbit, hoopsIn, passedHoop, TRIM_SPEED, groundEffect, airVertical, newGlider, stepGlider, reframeGlider, thermalsIn, throwPlane, soundParams, SILENT, type Glider, type ThermalEnv,
 } from '../domain';
@@ -38,7 +39,7 @@ import { GlProfile, summarize } from './glprofile';
 import { PerfPanel, toText, tone, v, type Section, type Row, type Part } from './perfpanel';
 import { EcoStats } from './EcoStats';
 import { FLAME_ASPECT, BOLT_ASPECT, BOLT_TIP, flameSprites, boltSprite, loadFireSprites } from './firesprites';
-import { flammability, SCORCH_COOLDOWN, WET_TIME, RAIN_SCALE, rainRadius } from '../domain/ecosystem';
+import { flammability, SCORCH_COOLDOWN, WET_TIME, RAIN_SCALE } from '../domain/ecosystem';
 import { BeaversManager, MAX_TRUST, isHome, type Haul } from '../domain/beavers';
 import { BerryPatch } from '../domain/berries';
 import maleIdleUrl from '../assets/male_idle.png';
@@ -46,15 +47,15 @@ import femaleIdleUrl from '../assets/female_idle.png';
 import { BEAVER_ASPECT, beaverLook, beaverSprites, loadBeaverSprites } from './beaversprites';
 import { fpvAttitude, fpvBasis, fpvEase, type FpvAtt, MIN_EYE_H, duelLine, duelPose, ZOOM_DEFAULT, ZOOM_RANGE, clampZoom, FREE_TILT_RANGE, flybyStep, newFlyby, orbitEye, pinchBy, zoomBy, type CamMode } from '../domain/cameraman';
 import SHEET_URL from '../assets/world-tiles.png';
-import { CLOUD_ASPECT, cirrusSprites, cloudSprites, cloudPick, shadowOf, loadCloudSprites } from './cloudsprites';
+import { CLOUD_ASPECT, cirrusSprites, cloudSprites, loadCloudSprites } from './cloudsprites';
 import { newSas, nextSasMode, stepSas, type SasMode } from '../domain/sas';
 import { keyById, keyByHotkey, pressPatternKey, runProgress, sanitizeHotkeys, moveFocus, keyAtFocus, FOCUS_START, type KeyRun, type KeyFocus } from '../domain/patternKeys';
 import { PatternKeyboard, HotkeyEditor } from '../ui/PatternKeyboard';
 import { refuel, type GlideControls } from '../domain/glider';
 import { readPad, pickPad, padEdges, PAD, NO_PAD } from '../domain/gamepad';
-import { rocketFuel, spaceFactor, airDensity, warpAllowed, nextWarp, ORBIT, setPlanetRadius } from '../domain/orbit';
+import { rocketFuel, circularSpeed, spaceFactor, airDensity, warpAllowed, nextWarp, ORBIT, setPlanetRadius } from '../domain/orbit';
 import { newLadder, startLadder, stepLadder } from '../domain/skyway';
-import { EXT_MARGIN, cubeRadius, canonInto, newCanon, canonChunk, turnVector, applyCanon, FACES, eyeFrame } from '../domain/cube';
+import { EXT_MARGIN, cubeRadius, canonInto, newCanon, canonChunk, turnVector, applyCanon, FACES, eyeFrame, isCube } from '../domain/cube';
 import { skyAt, localHour, shiftToHour, SKY_WARP_MAX, DAYS_PER_SECOND } from '../domain/celestial';
 import { GlobeMap, renderGlobe } from '../domain/globemap';
 import { HEATSHIELD_K } from '../domain/shop';
@@ -67,9 +68,6 @@ interface Deco { x: number; y: number; cell: Cell; scale: number }
 /** A built chunk: its ground as raw pixels (the 3D view uploads them as they are; the flat view makes a canvas from them the first time it draws the chunk), and its trees, bushes and rocks. */
 interface ChunkImg { src: ChunkPx; cv?: HTMLCanvasElement; decos: Deco[]; stale?: boolean; mesh?: TerraceMesh; at?: number; sig?: number }   // (at: when the worker's picture was stored; sig: a fingerprint of its mesh, kept after the renderer has taken the arrays)   // (mesh: the hill mesh the chunk worker cut, until WorldGL has taken it)
 interface Hud { landed: boolean; hour: number; temp: number; weather: 'heat' | 'cold' | null; x: number; y: number; layer: number; clouds: number; water: number; fps: number; ms: number; biome: string }
-type Tool = 'fly' | 'paint';
-/** What the paint tool lays: a tile, or (terraced worlds) a layer raised or dug away. */
-type Brush = Terrain | 'up' | 'down';
 
 const TILT_RAD = 1.1;   // radians of tipping per unit of tilt (slider step / 10): the top step, 0.8, is about 50 degrees
 /** The slider's 0..16 as a tilt unit (x TILT_RAD radians): steps 1-8 are tenths (up to about 50 degrees), 9-16 go on to about 62 degrees. */
@@ -108,7 +106,6 @@ const DECO_LAYERS = [
 /** The plane layer (1 high .. 10 low) each deco layer floats at: the plane is under it while its own layer number is smaller. */
 /** Over this height above the ground (m) a hilly world draws only its far mesh. */
 const LOD_ONLY_ALT = 200;
-const DECO_ALTITUDE = [8.5, 6.5, 4.5, 2.5];
 
 export function WorldMap({ id }: { id: string }) {
   const w0 = useAppState(s => { const w = s.worlds.list.find(x => x.id === id); return w ? (w.kind === 'terraced' && w.map ? 'terraced-real' : (w.kind ?? 'procedural')) : ''; });   // (a primitive: saves and cloud sync must not re-render the whole world screen)
@@ -141,7 +138,7 @@ const loadGfx = (): Gfx => { try { const r = JSON.parse(localStorage.getItem(GFX
 
 /** Every setting in the menu that is a choice of the pilot's (not the world's and not a debug aid), kept in this browser and brought back on the next visit. */
 const PREFS_KEY = 'scrypture:worldPrefs';
-const PREF_DEFAULTS = { invertPitch: false, aero: false, freeStall: false, showEco: false, showFps: false, showInst: true, miniHoops: true, miniHeat: true, showMini: true, showArrows: true, hints: true, showRivers: false, billboards: false, milkyway: true, skyClouds: true, skyMount: true, skyTrees: true, gl3d: true, windAuto: true, muted: false, tilt: 16, walkDist: 100, mapUiSize: 50, instSize: 50, miniScale: 2, miniSize: 2, camMode: 'chase' as CamMode, kbOpen: false, kbPos: null as { l: number; t: number } | null, keyHotkeys: {} as Record<string, string>, secs: { debug: true } as Record<string, boolean> };
+const PREF_DEFAULTS = { invertPitch: false, aero: false, freeStall: false, showEco: false, showFps: false, showInst: true, miniHoops: true, miniHeat: true, showMini: true, showArrows: true, hints: true, showRivers: false, milkyway: true, skyClouds: true, skyMount: true, skyTrees: true, windAuto: true, muted: false, tilt: 16, walkDist: 100, mapUiSize: 50, instSize: 50, miniScale: 2, miniSize: 2, camMode: 'chase' as CamMode, kbOpen: false, kbPos: null as { l: number; t: number } | null, keyHotkeys: {} as Record<string, string>, secs: { debug: true } as Record<string, boolean> };
 type Prefs = typeof PREF_DEFAULTS;
 const PREF_RANGE: Partial<Record<keyof Prefs, [number, number]>> = { tilt: [0, 16], walkDist: [25, 200], mapUiSize: [50, 160], instSize: [50, 160], miniScale: [0.5, 64], miniSize: [2, 3] };
 function loadPrefs(): Prefs {
@@ -149,6 +146,7 @@ function loadPrefs(): Prefs {
   try {
     const r = JSON.parse(localStorage.getItem(PREFS_KEY) ?? 'null');
     if (!r || typeof r !== 'object') return out;
+    if (localStorage.getItem('scrypture:mw-on') !== '1') { r.milkyway = true; localStorage.setItem('scrypture:mw-on', '1'); }   // (once: the Milky Way is on by default again, whatever an old save says; the button is the pilot's from then on)
     for (const k of Object.keys(PREF_DEFAULTS) as (keyof Prefs)[]) {
       const v = r[k], d = PREF_DEFAULTS[k];
       if (k === 'camMode') { if (v === 'chase' || v === 'free' || v === 'flyby' || v === 'fpv') out.camMode = v; }   // (the duel view belongs to a match: it is not brought back)
@@ -217,7 +215,7 @@ function WorldView({ id }: { id: string }) {
   const holdRocket = useRef((on: boolean) => { rocketTouch.current = on; }).current, rocketFuelNow = useRef(() => { const fl = sim.current?.glider.fuel ?? 0; return { left: fl, max: Math.max(fl, rocketFuel(upRef.current.rocket)) }; }).current;
   const runStat = useRef({ startZ: 40, peakZ: 40 });   // where this run's flight began and the highest it got: the climb scores
   const [shopOpen, setShopOpen] = useState(false);   // the boost shop (from the result popup or the button beside Throw)
-  const [burnPop, setBurnPop] = useState<{ n: number; key: number } | null>(null), burnedRef = useRef(initial.burned ?? 0), deadRef = useRef(false), respawnReq = useRef(false);   // fire or lightning got the plane: GAME OVER with how many times it has burned
+  const [burnPop, setBurnPop] = useState<{ n: number; key: number } | null>(null), burnedRef = useRef(initial.burned ?? 0), deadRef = useRef(false), respawnReq = useRef(false), spawnRef = useRef<{ x: number; y: number; heading: number } | null>(loadSpawn(id)), [spawnSet, setSpawnSet] = useState(() => !!spawnRef.current);   // fire or lightning got the plane: GAME OVER with how many times it has burned
   const [runResult, setRunResult] = useState<{ hoops: number; metres: number; height: number; bonus: number; soft: boolean; water: boolean; saved: 'insurance' | 'float' | null; dbl: number; coins: number; key: number; trick: number; tag?: { pts: number; you: number; ai: number }; tricks: { name: string; n: number; pts: number }[] } | null>(null);   // the popup after a run: how it ended and what it scored
   const sim = useRef<{ world: World; eco: Ecosystem; beavers: BeaversManager; berries: BerryPatch; flight: Flight; glider: Glider; hour: number; days: number; explored: Set<number> } | null>(null);
   if (!sim.current) {
@@ -257,6 +255,7 @@ function WorldView({ id }: { id: string }) {
   // The loading screen is the shader intro (ui/worldIntro.ts): started by Home as it zooms out of the pen, or here when the world is opened directly. The plain box below is only its fallback.
   useEffect(() => {
     let cancelled = false;
+    if (getStage().id === id && !getStage().go) { if (loadEl.current) loadEl.current.style.display = 'none'; return; }   // (built behind the Home screen: Bobr tells the progress there, and the FLY! button starts it)
     void (async () => {
       const ok = worldIntroActive() || await startWorldIntro({ label: t('worldLoadingGround'), tips: worldTips(t) });
       if (ok && !cancelled && loadEl.current) loadEl.current.style.display = 'none';
@@ -316,6 +315,9 @@ function WorldView({ id }: { id: string }) {
   const instStick = useRef<{ cx: number; cy: number; r: number; x: number; y: number; id: number } | null>(null);   // free view: a finger on the attitude indicator flies pitch and roll, only while it is down
   useEffect(() => { const up = (e: PointerEvent) => { if (instStick.current?.id === e.pointerId) instStick.current = null; }; window.addEventListener('pointerup', up); window.addEventListener('pointercancel', up); return () => { window.removeEventListener('pointerup', up); window.removeEventListener('pointercancel', up); }; }, []);
   const lookFly = camMode === 'free' && mode === 'glide', lookYaw = useRef(0), freeTilt = useRef(1.1);   // free view: dragging the view turns the camera round the plane (and tips it) instead of steering; the keys still fly
+  const [lockBody, setLockBodyState] = useState<'off' | 'sun' | 'moon'>('off'), lockRef = useRef<'off' | 'sun' | 'moon'>('off'), skyDirRef = useRef<{ sun: readonly number[]; moon: readonly number[] } | null>(null);   // camera lock: the eye sits on the far side of the plane from the sun or the moon, so the body is seen over the plane
+  const cycleLock = () => { const n = lockRef.current === 'off' ? 'sun' : lockRef.current === 'sun' ? 'moon' : 'off'; lockRef.current = n; setLockBodyState(n); };
+  const cycleLockRef = useRef(cycleLock); cycleLockRef.current = cycleLock;
   const camZoom = useRef({ ...ZOOM_DEFAULT }), camZoomNow = useRef({ ...ZOOM_DEFAULT }), camEffRef = useRef<CamMode>('chase'), poseOkRef = useRef(true);   // (what the wheel has asked for, and where the view has eased to)
   const fpvView = useRef<FpvAtt | null>(null);   // the FPV camera's eased attitude (see fpvEase)
   const duelAng = useRef<number | null>(null), duelTilt = useRef(0.85), flyby = useRef(newFlyby()), poseK = useRef(0), lastPose = useRef({ x: 0, y: 0, h: 10 }), pinch = useRef({ pts: new Map<number, { x: number; y: number }>(), d: 0 });
@@ -382,11 +384,9 @@ function WorldView({ id }: { id: string }) {
   const lastTap = useRef(0);
   const [decoClouds, setDecoClouds] = useState(gfx0.clouds);
   const [showRivers, setShowRivers] = useState(prefs0.showRivers);
-  const [billboards, setBillboards] = useState(prefs0.billboards);
   const [skyClouds, setSkyClouds] = useState(prefs0.skyClouds), [skyMount, setSkyMount] = useState(prefs0.skyMount), [skyTrees, setSkyTrees] = useState(prefs0.skyTrees);   // the skybox's cloud bands, mountain range and tree line (the menu shows them only when landed)
   const [milkyway, setMilkyway] = useState(prefs0.milkyway);   // the Milky Way's picture in the night sky (off: only the scattered stars)
   const [camDist] = useState(DEFAULT_CAMERA_DISTANCE);
-  const [gl3d, setGl3d] = useState(prefs0.gl3d);   // the 3D view (a real camera: tilt, behind the plane, free, flyby, FPV); off = the flat north-up canvas, which has no tilt and no turn
   const [shaders, setShaders] = useState(gfx0.shaders);   // the 3D view's extras: living water, sunlight, glow and sun rays
   const gfxNow: Gfx = { res: resScale, auto: resAuto, cap: fpsCap, density: decoDensity, shaders, clouds: decoClouds, draw: drawDist, crt };
   const gfxPreset = gfxPresetOf(gfxNow);
@@ -403,20 +403,17 @@ function WorldView({ id }: { id: string }) {
   const [kbPos, setKbPos] = useState(prefs0.kbPos);   // where its panel was dragged to (set when a drag ends)
   const [keyHotkeys, setKeyHotkeys] = useState<Record<string, string>>(prefs0.keyHotkeys), keyHotkeysRef = useRef(keyHotkeys); keyHotkeysRef.current = keyHotkeys;   // the player's own keys for it (the menu's list)
   const kbFocus = useRef<KeyFocus>(FOCUS_START), padSeen = useRef(false);   // a gamepad's highlight on it (the d-pad moves it, A presses it), shown once a pad has been used
-  useEffect(() => { savePrefs({ invertPitch, aero, freeStall, showEco, showFps, showInst, showMini, showArrows, miniHoops, miniHeat, hints, showRivers, billboards, milkyway, skyClouds, skyMount, skyTrees, gl3d, windAuto, muted, tilt, walkDist, mapUiSize, instSize, miniScale, miniSize, camMode, secs, kbOpen, kbPos, keyHotkeys }); }, [invertPitch, aero, freeStall, showEco, showFps, showInst, showMini, showArrows, miniHoops, miniHeat, hints, showRivers, billboards, milkyway, skyClouds, skyMount, skyTrees, gl3d, windAuto, muted, tilt, walkDist, mapUiSize, instSize, miniScale, miniSize, camMode, secs, kbOpen, kbPos, keyHotkeys]);   // every choice in the menu is remembered
+  useEffect(() => { savePrefs({ invertPitch, aero, freeStall, showEco, showFps, showInst, showMini, showArrows, miniHoops, miniHeat, hints, showRivers, milkyway, skyClouds, skyMount, skyTrees, windAuto, muted, tilt, walkDist, mapUiSize, instSize, miniScale, miniSize, camMode, secs, kbOpen, kbPos, keyHotkeys }); }, [invertPitch, aero, freeStall, showEco, showFps, showInst, showMini, showArrows, miniHoops, miniHeat, hints, showRivers, milkyway, skyClouds, skyMount, skyTrees, windAuto, muted, tilt, walkDist, mapUiSize, instSize, miniScale, miniSize, camMode, secs, kbOpen, kbPos, keyHotkeys]);   // every choice in the menu is remembered
   const camZRef = useRef<number | null>(null);   // the height above the ground the camera works from: eased on hills, or the view would breathe with every bump
   const camPos = useRef({ x: initial.plane.x, y: initial.plane.y });
   const [paused, setPaused] = useState(false);
   const [ecoPaused, setEcoPaused] = useState(false);   // the living world (weather, water, beavers, bushes) stands still while the plane goes on flying: its own button, apart from pausing time (not kept between visits)
-  const [tool, setTool] = useState<Tool>('fly');
-  const [brush, setBrush] = useState<Brush>(WATER);
-  const [radius, setRadius] = useState(1);
   // numbers on screen live in a ref and are read by tiny components on a timer, so the 4-times-a-second update never re-renders this whole screen
   const hudRef = useRef<Hud>({ landed: false, hour: initial.hour, temp: 20, weather: null, x: 0, y: 0, layer: 5, clouds: 0, water: 0, fps: 0, ms: 0, biome: '' });
   const knobEl = useRef<HTMLImageElement>(null);
   const setKnob = (k: { x: number; y: number }) => { if (knobEl.current) knobEl.current.style.transform = `translate(${k.x * Number(knobEl.current.dataset.travel ?? 45)}%, ${k.y * Number(knobEl.current.dataset.travel ?? 45)}%)`; };
-  const live = useRef({ mouseFly, invertPitch, freeStall, aero, debugLift, debugLiftV, throttle, drawDist, walkDist, camMode, trimPitch, trimRoll, trimYaw, hideUi: hideUi || lookUi, lookUi, resScale, resAuto, crt, milkyway, skyClouds, skyMount, skyTrees, ecoPaused, fpsCap, decoDensity, lookFly, showInst, windAuto, aimText: t('worldAim'), turbText: t('worldTurb'), geText: t('worldGroundEffect'), mowerText: t('worldTrickMower'), invertedText: t('worldTrickInverted'), skimText: t('worldTrickSkim'), comboText: t('worldCombo'), slalomTrick: t('worldTrickSlalom'), stallTrick: t('worldTrickStall'), thermalTrick: t('worldTrickThermal'), rollTrick: t('worldTrickRoll'), loopTrick: t('worldTrickLoop'), immelmanTrick: t('worldTrickImmelman'), splitSTrick: t('worldTrickSplitS'), turn90Trick: t('worldTrickTurn90'), uTurnTrick: t('worldTrickUTurn'), miniHoops, miniHeat, hints, glideKeys: t('worldGlideKeys'), boostText: t('worldBoost'), hoopsText: t('worldHoops'), bestText: t('worldBest'), hoopText: t('worldHoop'), skyText: t('worldSky'), gateText: t('worldGate'), rungText: (n: number) => t('worldRung', { n }), landedText: t('worldLanded'), stallText: t('worldStall'), wetText: t('worldWet'), liftText: (n: string) => t('worldLift', { n }), miniScale, mode, speed, pitch, wind, decoClouds, showRivers, billboards, camDist, tilt, gl3d, shaders, paused, tool, brush, radius, volume: muted ? 0 : volume });
-  live.current = { mouseFly, invertPitch, freeStall, aero, debugLift, debugLiftV, throttle, drawDist, walkDist, camMode, trimPitch, trimRoll, trimYaw, hideUi: hideUi || lookUi, lookUi, resScale, resAuto, crt, milkyway, skyClouds, skyMount, skyTrees, ecoPaused, fpsCap, decoDensity, lookFly, showInst, windAuto, aimText: t('worldAim'), turbText: t('worldTurb'), geText: t('worldGroundEffect'), mowerText: t('worldTrickMower'), invertedText: t('worldTrickInverted'), skimText: t('worldTrickSkim'), comboText: t('worldCombo'), slalomTrick: t('worldTrickSlalom'), stallTrick: t('worldTrickStall'), thermalTrick: t('worldTrickThermal'), rollTrick: t('worldTrickRoll'), loopTrick: t('worldTrickLoop'), immelmanTrick: t('worldTrickImmelman'), splitSTrick: t('worldTrickSplitS'), turn90Trick: t('worldTrickTurn90'), uTurnTrick: t('worldTrickUTurn'), miniHoops, miniHeat, hints, glideKeys: t('worldGlideKeys'), boostText: t('worldBoost'), hoopsText: t('worldHoops'), bestText: t('worldBest'), hoopText: t('worldHoop'), skyText: t('worldSky'), gateText: t('worldGate'), rungText: (n: number) => t('worldRung', { n }), landedText: t('worldLanded'), stallText: t('worldStall'), wetText: t('worldWet'), liftText: (n: string) => t('worldLift', { n }), miniScale, mode, speed, pitch, wind: windLive.current, decoClouds, showRivers, billboards, camDist, tilt, gl3d, shaders, paused, tool, brush, radius, volume: muted ? 0 : volume };
+  const live = useRef({ mouseFly, invertPitch, freeStall, aero, debugLift, debugLiftV, throttle, drawDist, walkDist, camMode, trimPitch, trimRoll, trimYaw, hideUi: hideUi || lookUi, lookUi, resScale, resAuto, crt, milkyway, skyClouds, skyMount, skyTrees, ecoPaused, fpsCap, decoDensity, lookFly, showInst, windAuto, aimText: t('worldAim'), turbText: t('worldTurb'), geText: t('worldGroundEffect'), mowerText: t('worldTrickMower'), invertedText: t('worldTrickInverted'), skimText: t('worldTrickSkim'), comboText: t('worldCombo'), slalomTrick: t('worldTrickSlalom'), stallTrick: t('worldTrickStall'), thermalTrick: t('worldTrickThermal'), rollTrick: t('worldTrickRoll'), loopTrick: t('worldTrickLoop'), immelmanTrick: t('worldTrickImmelman'), splitSTrick: t('worldTrickSplitS'), turn90Trick: t('worldTrickTurn90'), uTurnTrick: t('worldTrickUTurn'), miniHoops, miniHeat, hints, glideKeys: t('worldGlideKeys'), boostText: t('worldBoost'), hoopsText: t('worldHoops'), bestText: t('worldBest'), hoopText: t('worldHoop'), skyText: t('worldSky'), gateText: t('worldGate'), rungText: (n: number) => t('worldRung', { n }), landedText: t('worldLanded'), stallText: t('worldStall'), wetText: t('worldWet'), liftText: (n: string) => t('worldLift', { n }), miniScale, mode, speed, pitch, wind, decoClouds, showRivers, camDist, tilt, shaders, paused, volume: muted ? 0 : volume });
+  live.current = { mouseFly, invertPitch, freeStall, aero, debugLift, debugLiftV, throttle, drawDist, walkDist, camMode, trimPitch, trimRoll, trimYaw, hideUi: hideUi || lookUi, lookUi, resScale, resAuto, crt, milkyway, skyClouds, skyMount, skyTrees, ecoPaused, fpsCap, decoDensity, lookFly, showInst, windAuto, aimText: t('worldAim'), turbText: t('worldTurb'), geText: t('worldGroundEffect'), mowerText: t('worldTrickMower'), invertedText: t('worldTrickInverted'), skimText: t('worldTrickSkim'), comboText: t('worldCombo'), slalomTrick: t('worldTrickSlalom'), stallTrick: t('worldTrickStall'), thermalTrick: t('worldTrickThermal'), rollTrick: t('worldTrickRoll'), loopTrick: t('worldTrickLoop'), immelmanTrick: t('worldTrickImmelman'), splitSTrick: t('worldTrickSplitS'), turn90Trick: t('worldTrickTurn90'), uTurnTrick: t('worldTrickUTurn'), miniHoops, miniHeat, hints, glideKeys: t('worldGlideKeys'), boostText: t('worldBoost'), hoopsText: t('worldHoops'), bestText: t('worldBest'), hoopText: t('worldHoop'), skyText: t('worldSky'), gateText: t('worldGate'), rungText: (n: number) => t('worldRung', { n }), landedText: t('worldLanded'), stallText: t('worldStall'), wetText: t('worldWet'), liftText: (n: string) => t('worldLift', { n }), miniScale, mode, speed, pitch, wind: windLive.current, decoClouds, showRivers, camDist, tilt, shaders, paused, volume: muted ? 0 : volume };
 
   useEffect(() => { const s = sim.current!; s.flight.mode = mode; s.flight.speed = speed; s.flight.pitch = pitch; }, [mode, speed, pitch]);
   const startedLanded = useRef(false);
@@ -545,11 +542,11 @@ function WorldView({ id }: { id: string }) {
       const r = stage.current?.getBoundingClientRect();
       if (e.pointerType === 'touch' && live.current.lookFly && stage.current?.contains(e.target as Node)) { pinch.current.pts.set(e.pointerId, { x: e.clientX, y: e.clientY }); pinch.current.d = 0; }
       if (e.pointerType === 'mouse' && e.button === 0 && live.current.mouseFly && !live.current.lookFly && live.current.mode === 'glide' && stage.current?.contains(e.target as Node)) { throwRef.current(e.clientX); return; }   // flying with the mouse: a click is the boost (on the ground it starts the aim)
-      if ((e.pointerType === 'touch' || (e.pointerType === 'mouse' && e.button === 0 && live.current.tool !== 'paint')) && live.current.mode === 'glide' && stage.current?.contains(e.target as Node)) {   // a double tap (or double click) on the view is the boost (on the ground it starts the aim)
+      if ((e.pointerType === 'touch' || (e.pointerType === 'mouse' && e.button === 0)) && live.current.mode === 'glide' && stage.current?.contains(e.target as Node)) {   // a double tap (or double click) on the view is the boost (on the ground it starts the aim)
         const lt = lastTap2.current, x = e.clientX, y = e.clientY;
         if (lt && e.timeStamp - lt.t < 320 && Math.hypot(x - lt.x, y - lt.y) < 60) { lastTap2.current = null; throwRef.current(x); } else lastTap2.current = { t: e.timeStamp, x, y };
       }
-      const lookingNow = lookCam.current.on && !!sim.current?.glider.landed && !aim.current.on, grab = !lookingNow && !live.current.lookFly && (e.pointerType === 'touch' || (e.pointerType === 'mouse' && e.button === 0 && !live.current.mouseFly && live.current.tool !== 'paint'));   // a finger, or the mouse button, grabs the stick wherever it lands
+      const lookingNow = lookCam.current.on && !!sim.current?.glider.landed && !aim.current.on, grab = !lookingNow && !live.current.lookFly && (e.pointerType === 'touch' || (e.pointerType === 'mouse' && e.button === 0 && !live.current.mouseFly));   // a finger, or the mouse button, grabs the stick wherever it lands
       if (r && e.pointerType === 'touch' && live.current.aero && live.current.mode === 'glide' && !lookingNow && !live.current.lookFly && stage.current!.contains(e.target as Node)) {   // acro: the left half of the view is the yaw stick, the right half the pitch and roll stick, each where the finger lands
         const x = e.clientX - r.left, y = e.clientY - r.top, side = x < r.width / 2 ? 'L' : 'R';
         if (![...dual.current.values()].some(d => d.side === side)) dual.current.set(e.pointerId, { side, x0: x, y0: y, x, y });
@@ -559,7 +556,7 @@ function WorldView({ id }: { id: string }) {
     };
     const lift = (e: PointerEvent) => { lookLast.current = null; pinch.current.pts.delete(e.pointerId); pinch.current.d = 0; releaseAim(); if (touchStick.current?.id === e.pointerId) touchStick.current = null; dual.current.delete(e.pointerId); const r = stage.current?.getBoundingClientRect(); if (r && e.pointerType === 'touch') mouse.current = { x: r.width / 2, y: r.height / 2 }; };   // finger up: the stick springs back to the middle, so the plane levels itself
     const wheel = (e: WheelEvent) => {   // the wheel zooms whichever camera is on: up is always closer to the plane
-      if (live.current.tool !== 'fly' || !stage.current?.contains(e.target as Node)) return;
+      if (!stage.current?.contains(e.target as Node)) return;
       e.preventDefault();
       const m = camEffRef.current; camZoom.current[m] = zoomBy(m, camZoom.current[m], e.deltaY * (e.deltaMode === 1 ? 33 : 1));
     };
@@ -603,6 +600,7 @@ function WorldView({ id }: { id: string }) {
       else if (k === 'x' && !e.repeat && !e.ctrlKey && !e.metaKey) patternRef.current();
       else if (k === 'g' && !e.repeat && !e.ctrlKey && !e.metaKey) dogToggleRef.current();
       else if (k === 't' && !e.repeat && !e.ctrlKey && !e.metaKey) cycleSasRef.current();
+      else if (k === 'l' && !e.repeat && !e.ctrlKey && !e.metaKey) cycleLockRef.current();
       else if (k === 'o' && !e.repeat && !e.ctrlKey && !e.metaKey && !e.altKey) toggleAutoRef.current();
       else if (k === 'k' && !e.repeat && !e.ctrlKey && !e.metaKey && !e.altKey) setKbOpen(v => !v);
       else if ((k === '.' || k === ',') && !e.repeat && !e.ctrlKey && !e.metaKey && !e.altKey && !kbOpenRef.current) warpRef.current = nextWarp(warpRef.current, k === '.' ? 1 : -1);   // time warp up / down (it only holds on a quiet orbit: see the loop)
@@ -647,6 +645,7 @@ function WorldView({ id }: { id: string }) {
     let lodOnly = false;   // high above the ground (over 200 m): no detailed terrain, trees or sprites, only the far mesh (LOD)
     let runHeat = 0, orbitPts = 0;   // the hottest the paper got this run (a heat shield is used up by it), and the orbit bonus once this run has reached orbit
     let landJob: Generator<void, LandingProjection, void> | null = null;   // the landing prediction under way (see projectLandingSteps)
+    const scanAt = { x: NaN, y: NaN, r: 0 };   // (where the wide scan of the map was last made, and how wide)
     let landEnv: GlideEnv | null = null, landT = 0, landAt: { x: number; y: number; kind: 'crash' | 'splash' | 'soft' | 'skim' | 'far' } | null = null, landShow: { x: number; y: number } | null = null, lakeTick = 0, trickPts = 0, mowT = 0, mowGain = 0, skimT = 0, skimGain = 0, invT = 0, invGain = 0, combo = newCombo(), splash: { x: number; y: number; h: number; vx: number; vy: number; vh: number; life: number }[] = [], tricks = newTrickState(), trickMsg = '', trickMsgT = 0, hoopCount = 0, hoopMsg = '', ladder = newLadder(), flown = 0, bestHoops = Math.max(0, ...scoresRef.current.map(r => r.hoops)), bestFlown = Math.max(0, ...scoresRef.current.map(r => r.metres)), hoopFlash = 0, prevP: { x: number; y: number; h: number } | null = null;
     // The stage's real size, never 0: if layout has not settled (or the observer missed a change) fall back to the box around it or the window.
     const measure = () => {
@@ -700,11 +699,6 @@ function WorldView({ id }: { id: string }) {
     const pxPool: Uint8ClampedArray<ArrayBuffer>[] = [];   // pixel arrays of dropped chunks, used again (256 KB each)
     const freeChunk = (ch: ChunkImg | undefined) => { if (ch && pxPool.length < 24) pxPool.push(ch.src.px); };
     const dropChunk = (key: number) => { freeChunk(chunks.current.get(key)); chunks.current.delete(key); };
-    /** The flat view's canvas for a chunk, made from its pixels the first time it is drawn. */
-    const chunkCanvas = (ch: ChunkImg, cx: number, cy: number) => {
-      if (!ch.cv) { const c = document.createElement('canvas'); c.width = c.height = CPX; c.getContext('2d')!.putImageData(new ImageData(s.world.field ? terraceTinted(ch.src.px, s.world.field, cx, cy) : ch.src.px, CPX, CPX), 0, 0); ch.cv = c; }
-      return ch.cv;
-    };
     function* buildChunkGen(cx: number, cy: number): Generator<void, ChunkImg> {   // (the same builder the worker runs: domain/chunkbuild.ts)
       const px = pxPool.pop() ?? new Uint8ClampedArray(CPX * CPX * 4);
       const decos = yield* chunkPixels(s.world, tileBlock, s.world.realMap || s.world.realTerrain ? (x, y) => !!lakeRoadAt(x, y) : null, cx, cy, px);
@@ -864,11 +858,11 @@ function WorldView({ id }: { id: string }) {
         if (mapWasOpen) { mapWasOpen = false; bigFill = null; miniDirty.current = true; uploadBoost = 90; } }
       const simDt = L.paused ? 0 : dt;   // the world's own clock: everything that lives in it (the plane, the beavers, the weather, the score) runs on this; the camera and the menus go on with the real one
       // the 3D view (WebGL) takes over while tilt or the behind-plane view is on; the flat canvas stays for everything else
-      const camEff: CamMode = L.mode === 'glide' && !glFailed && L.tool === 'fly' ? L.camMode : 'chase';   // (the free view and the flyby are for the glider, in the 3D view)
+      const camEff: CamMode = L.mode === 'glide' && !glFailed ? (lockRef.current !== 'off' && skyDirRef.current && L.camMode !== 'fpv' && L.camMode !== 'duel' ? 'free' : L.camMode) : 'chase';   // (the free view and the flyby are for the glider, in the 3D view)
       camEffRef.current = camEff; poseOkRef.current = !glFailed;
       for (const m of ['chase', 'free', 'flyby', 'duel', 'fpv'] as const) camZoomNow.current[m] += (camZoom.current[m] - camZoomNow.current[m]) * (1 - Math.exp(-12 * dt));
-      const wantGL = (L.gl3d || camEff !== 'chase') && !glFailed && L.tool === 'fly';
-      if (wantGL && !glr && sheet.current && shadowSprite.current) { glr = WorldGL.create(glCv, sheet.current, shadowSprite.current, [...cloudSprites, ...cirrusSprites], [stickImg.current, ...leafImgs.current, stoneImg.current, berryImg.current], { flames: flameSprites, bolt: boltSprite.current }, beaverSprites); if (!glr) glFailed = true; else { if (planeModel.current) glr.setModel(planeModel.current); if (s.world.hilly) { glr.terrain = (x, y) => s.world.heightAt(x, y); glr.terrainSoft = s.world.field ? (x, y) => s.world.field!.softHeightAt(x, y) : null; glr.terrainSub = s.world.field ? TERRACE_SUB : 1; if (s.world.field) { const fld = s.world.field; glr.terraceMesh = (cx, cy) => terraceChunkMesh(fld.grid(cx, cy).e, cx, cy, (x, y) => fld.waterSheetAt(x, y), (x, y) => fld.heightAt(x, y)); } glr.terraceStep = s.world.field ? TERRACE_STEP : 0; } glr.setFar(s.world.realMap ? lakeFarLods() : null); } }
+      const wantGL = !glFailed;   // (the world is always the 3D view)
+      if (wantGL && !glr && sheet.current && shadowSprite.current) { glr = WorldGL.create(glCv, sheet.current, shadowSprite.current, [...cloudSprites, ...cirrusSprites], [stickImg.current, ...leafImgs.current, stoneImg.current, berryImg.current], { flames: flameSprites, bolt: boltSprite.current }, beaverSprites); if (!glr) { glFailed = true; setFailed(true); } else { if (planeModel.current) glr.setModel(planeModel.current); if (s.world.hilly) { glr.terrain = (x, y) => s.world.heightAt(x, y); glr.terrainSoft = s.world.field ? (x, y) => s.world.field!.softHeightAt(x, y) : null; glr.terrainSub = s.world.field ? TERRACE_SUB : 1; if (s.world.field) { const fld = s.world.field; glr.terraceMesh = (cx, cy) => terraceChunkMesh(fld.grid(cx, cy).e, cx, cy, (x, y) => fld.waterSheetAt(x, y), (x, y) => fld.heightAt(x, y)); } glr.terraceStep = s.world.field ? TERRACE_STEP : 0; } glr.setFar(s.world.realMap ? lakeFarLods() : null); } }
       const useGL = wantGL && !!glr;
       if (import.meta.env.DEV && glr) (window as unknown as Record<string, unknown>).__wgl = glr;   // (dev builds only: for headless tests that starve the chunk uploads)
       if (glr) { glr.drawK = L.drawDist / 100 * (L.resAuto && s.world.field ? autoDraw : 1); glr.walkK = L.walkDist / 100; if (s.world.field && !s.world.realTerrain) { glr.nearCap = Math.max(NEAR_ALL, HILLS_NEAR * Math.max(0.5, glr.drawK)); glr.farRing = [90, 260, 820, 2600, 8000]; } else { glr.nearCap = Infinity; glr.farRing = null; } }
@@ -876,7 +870,7 @@ function WorldView({ id }: { id: string }) {
       // a throw is a landing played backwards: the eye starts at the plane's nose (it is held at the eye), and as the plane climbs the eye slides back behind it, then the chase view takes over. No special launch camera.
       const poseOn = camEff !== 'chase' && camEff !== 'fpv' && useGL && f.mode === 'glide' && !footRef.current;   // the free view or the flyby: the camera stands where the cameraman puts it
       const chasePoseOn = camEff === 'chase' && useGL && f.mode === 'glide' && !footRef.current;   // the chase view in 3D is an orbit round the plane itself (like the free view, always behind it), not a ground point scaled by the 2D map's zoom
-      const viewChase = L.tool === 'fly';   // (the 3D camera turns to the plane's heading, eased along the shortest way round; the flat canvas always stays north-up)
+      const viewChase = true;   // (the 3D camera turns to the plane's heading, eased along the shortest way round; the flat canvas always stays north-up)
       f.course = f.mode === 'glide' ? (s.glider.landed ? s.glider.psi : s.glider.course) : f.heading;   // the way the view looks: the heading, but for a glider it holds through loops and rolls (see glider.ts)
       if (viewChase) { let d = (f.course - Math.PI / 2 - camAng.current) % (Math.PI * 2); if (d > Math.PI) d -= Math.PI * 2; else if (d < -Math.PI) d += Math.PI * 2; camAng.current += d * (1 - Math.exp(-(poseOn ? 14 : 5) * dt)); } else camAng.current = 0;
       anim += simDt; frames++; fpsAcc += dt; const warming = performance.now() - startedAt < 2500;   // (the first couple of seconds fill the screen quickly. `frames` is the fps count, reset every second: it used to stand in for this, and so it held at the start's budgets for good)   // (the scenery clouds are time and stop with it; the skybox is drawn by the shader on the real clock and keeps moving)
@@ -974,7 +968,7 @@ function WorldView({ id }: { id: string }) {
         let sc: { pitch: number; roll: number; yaw: number; aero?: boolean; rocket?: boolean } | null = null;   // the stability assist flies the stick's changes (not while a pattern flies, or on the ground: it takes the plane's attitude again afterwards)
         const sasOn = sasRef.current.mode !== 'off';
         if (sasOn && !mc && !gl.landed && !aim.current.on) sc = stepSas(sasRef.current, gl, { pitch: L.invertPitch ? -pull : pull, roll, yaw }, simDt, L.throttle / 100, dog.current && dog.current.phase !== 'over' ? dog.current.ai : null); else if (sasOn) sasRef.current.engaged = false;
-        const glCtl: GlideControls = mc ? { pitch: mc.pitch, roll: mc.roll, yaw: mc.yaw, aero: mc.aero, thrust: L.throttle / 100, rocket: keys.current.has('r') || rocketTouch.current || pd.down.has(PAD.RT) } : sc ? { pitch: sc.pitch, roll: sc.roll, yaw: Math.max(-1, Math.min(1, sc.yaw + L.trimYaw / 100)), freeStall: L.freeStall, aero: sc.aero ?? L.aero, thrust: L.throttle / 100, rocket: keys.current.has('r') || rocketTouch.current || pd.down.has(PAD.RT) || !!sc.rocket } : { pitch: Math.max(-1, Math.min(1, (L.invertPitch ? -pull : pull) + L.trimPitch / 100)), roll: Math.max(-1, Math.min(1, roll + L.trimRoll / 100)), yaw: Math.max(-1, Math.min(1, yaw + L.trimYaw / 100)), freeStall: L.freeStall, aero: L.aero, thrust: L.throttle / 100, rocket: keys.current.has('r') || rocketTouch.current || pd.down.has(PAD.RT) };
+        const glCtl: GlideControls = mc ? { pitch: mc.pitch, roll: mc.roll, yaw: mc.yaw, aero: mc.aero, thrust: L.throttle / 100, rocket: keys.current.has('r') || rocketTouch.current || pd.down.has(PAD.RT) } : sc ? { pitch: sc.pitch, roll: sc.roll, yaw: Math.max(-1, Math.min(1, sc.yaw + L.trimYaw / 100)), freeStall: L.freeStall, aero: sc.aero ?? L.aero, thrust: L.throttle / 100, rocket: keys.current.has('r') || rocketTouch.current || pd.down.has(PAD.RT) || !!sc.rocket } : { pitch: Math.max(-1, Math.min(1, (L.invertPitch ? -pull : pull) + L.trimPitch / 100)), roll: Math.max(-1, Math.min(1, roll + L.trimRoll / 100)), yaw: Math.max(-1, Math.min(1, yaw + L.trimYaw / 100)), freeStall: L.freeStall, aero: L.aero, thrust: L.throttle / 100, rocket: keys.current.has('r') || rocketTouch.current || pd.down.has(PAD.RT), attHold: true };
         stepGlider(gl, glCtl, (landEnv = { windX: Math.cos(wd) * wv, windY: Math.sin(wd) * wv, ground: hilly ? (x, y) => s.world.groundZAt(x, -y) : undefined, air: (x, y, t) => { if (L.debugLift) return L.debugLiftV; const r = s.eco.rainAt(x, -y, gLayer()) * paperRain(upRef.current.paper); return airVertical(tenv, x, -y, t) + (hilly ? ridgeLift(x, y, wv * Math.cos(wd), wv * Math.sin(wd), gl.z) : 0) + s.eco.fireHeat(x, -y) * 6 - r * (3.2 + 1.6 * Math.sin(t * 7.3 + x * 0.9) * Math.sin(t * 5.1 + y * 0.7)); }, turb: (x, y) => s.eco.rainAt(x, -y, gLayer()) * paperRain(upRef.current.paper), heat: (x, y) => Math.max(Math.max(0, gl.airLift) / 5, s.eco.fireHeat(x, -y), tunnelAt(s.world.seed, x, -y).k) }), simDt);   // under rain the air sinks and is gusty: the plane is dragged down and jolted
         if (warpRef.current > 1) {   // time warp: the same step again, as many times over, while the orbit stays quiet (any stick, pattern, SAS or auto orbit, a burn or heat drops it to 1x at once)
           if (L.paused || !warpAllowed(gl, Math.max(Math.abs(pull), Math.abs(roll), Math.abs(yaw)), !!mc || !!sc)) warpRef.current = 1;
@@ -1037,11 +1031,11 @@ function WorldView({ id }: { id: string }) {
           hoopCount = 0; flown = 0; trickPts = 0; tagPts = 0; orbitPts = 0; runHeat = 0; dogLast.current = { you: 0, ai: 0 }; runTricks.clear(); mowT = 0; mowGain = 0; skimT = 0; skimGain = 0; invT = 0; invGain = 0; combo = newCombo(); resetTricks(tricks, gl); hoopsDone.clear(); ladder = newLadder(); }   // (the boosts in hand carry over to the next run)
         if (gl.landed) { refuel(gl, rocketFuel(upRef.current.rocket)); gl.heatK = upRef.current.heatshield > 0 ? HEATSHIELD_K : 1; }   // on the ground the stage is filled and the shield fitted for the next throw
         if (f.mode === 'glide' && !L.paused && !deadRef.current && ((!gl.landed && gl.heat >= 1) || (gl.z < 8 && s.eco.fireHeat(f.x, f.y) > (gl.landed ? 0.3 : 0.5)) || s.eco.strikes.some(b => b.age < 0.8 && Math.hypot(b.x - f.x, b.y - f.y) < 1.5))) {   // in the flames, or struck by a bolt: the screen is swallowed by fire, GAME OVER; the Respawn button brings it back to the very start
-          deadRef.current = true; burnedRef.current++; actions.saveWorld(id, { burned: burnedRef.current }); setBurnPop({ n: burnedRef.current, key: Date.now() }); setPaused(true); audio.current?.play('crash', 1);
+          deadRef.current = true; burnedRef.current++; actions.saveWorld(id, { burned: burnedRef.current }); actions.flewOverLake('ev:burned'); setBurnPop({ n: burnedRef.current, key: Date.now() }); setPaused(true); audio.current?.play('crash', 1);
         }
         if (respawnReq.current) {   // Respawn pressed
           respawnReq.current = false; deadRef.current = false;
-          const o = s.world.kind === 'lakedistrict' || s.world.realTerrain ? lakeSpawnFor(initial.map ?? 'lakes') : s.world.field ? terracePlaneSpawn(s.world.seed) : { x: 0, y: 0, heading: Math.PI / 2, pitch: 0 };
+          const o = spawnRef.current ?? (s.world.kind === 'lakedistrict' || s.world.realTerrain ? lakeSpawnFor(initial.map ?? 'lakes') : s.world.field ? terracePlaneSpawn(s.world.seed) : { x: 0, y: 0, heading: Math.PI / 2, pitch: 0 });   // (a spawn set from the Debug menu wins)
           f.x = o.x; f.y = o.y; f.heading = o.heading; f.course = o.heading; gl.wet = 0; gl.boost = 0; gl.impact = null;
           if (s.world.kind === 'lakedistrict' || s.world.field) { throwPlane(gl, f.x, -f.y, f.heading, LAKE_START_ALT, LAKE_START_SPEED, 0); refuel(gl, rocketFuel(upRef.current.rocket)); f.glideAlt = LAKE_START_ALT; f.glideLanded = false; }
           else { gl.x = f.x; gl.y = -f.y; gl.psi = f.heading; gl.landed = true; gl.z = 0; gl.vx = gl.vy = gl.vz = 0; f.glideAlt = 0; f.glideLanded = true; }
@@ -1053,7 +1047,7 @@ function WorldView({ id }: { id: string }) {
         dx = 0; dy = 0;
         const i = inst.current;
         i.airspeed = gl.landed ? 0 : gl.airspeed; i.stallSpeed = STALL_SPEED; i.bestGlide = TRIM_SPEED; i.altitude = gl.z + (gl.gnd ?? 0); i.vsi = gl.vsi; i.energyRate = gl.energyRate;
-        i.heading = (((90 - (gl.psi * 180) / Math.PI) % 360) + 360) % 360; i.pitch = gl.pitch; i.gamma = gl.gamma; i.bank = gl.phi; i.turnRate = gl.turnRate; i.slip = -gl.rud; i.stalled = gl.stalled && !gl.landed; i.load = gl.load; i.landed = gl.landed; i.fuel = gl.fuel; i.fuelMax = Math.max(gl.fuel, rocketFuel(upRef.current.rocket)); i.apo = gl.apo; i.peri = gl.peri; i.heat = gl.heat; i.orbited = gl.orbited; i.warp = warpRef.current; i.rocketOn = gl.rocketOn; i.auto = sasRef.current.mode === 'auto' && !gl.landed ? sasRef.current.auto.phase : ''; i.mouse = L.mouseFly;
+        i.heading = (((90 - (gl.psi * 180) / Math.PI) % 360) + 360) % 360; i.pitch = gl.pitch; i.gamma = gl.gamma; i.bank = gl.phi; i.turnRate = gl.turnRate; i.slip = -gl.rud; i.stalled = gl.stalled && !gl.landed; i.load = gl.load; i.landed = gl.landed; i.fuel = gl.fuel; i.fuelMax = Math.max(gl.fuel, rocketFuel(upRef.current.rocket)); i.apo = gl.apo; i.tApo = gl.tApo; i.tPeri = gl.tPeri; i.peri = gl.peri; i.heat = gl.heat; i.orbited = gl.orbited; i.warp = warpRef.current; i.rocketOn = gl.rocketOn; i.auto = sasRef.current.mode === 'auto' && !gl.landed ? sasRef.current.auto.phase : ''; i.mouse = L.mouseFly;
         { const D = dog.current; if (D && D.phase !== 'over' && !gl.landed) { const b = foeBearing(gl, D.ai); i.foe = { theta: b.theta, phi: b.phi, dist: b.dist, hunter: D.role === 'flee', lock: D.cooldown > 0 ? 0 : Math.min(1, D.lock / (D.role === 'chase' ? 1 : 1.4)) }; } else i.foe = null; }   // the dogfight opponent on the instrument
         {   // sound: wind in two ears, the stall whistle, rain (nothing while paused)
           const rainHere = s.eco.rainAt(f.x, f.y, layer) * paperRain(upRef.current.paper);
@@ -1077,7 +1071,7 @@ function WorldView({ id }: { id: string }) {
       const camZ = (camZRef.current = !s.world.hilly || gl.landed || camZRef.current === null || Math.abs(gl.z - camZRef.current) > 150 ? gl.z : camZRef.current + (gl.z - camZRef.current) * (1 - Math.exp(-dt / 1.5)));
       const altK = f.mode === 'glide' ? (s.world.hilly ? 0.8 : tiltAltitudeFactor(camZ)) : 1;   // (over the fells the view keeps most of its tilt: looking straight down, the hills read as flat ground)
       // (the view no longer follows the plane's pitch or speed: the tilt is the slider's value (fading with height) and nothing looks ahead, so the picture, and the ground it needs, stay the same)
-      const tiltSet = tiltPin.current ?? L.tilt, tiltNow = L.tool === 'fly' ? (tiltPin.current !== null ? tiltPin.current : L.tilt * altK) : 0;
+      const tiltSet = tiltPin.current ?? L.tilt, tiltNow = tiltPin.current !== null ? tiltPin.current : L.tilt * altK;
       tiltEff.current = chasePoseOn ? L.tilt : tiltNow;   // (in the 3D chase view the tilt is the camera's angle behind the plane and does not fade with height)
       { const foot = f.mode === 'glide' && useGL && gl.landed && !aim.current.on; if (foot !== footRef.current) { footRef.current = foot; setOnFoot(foot); if (!foot) setFullUi(false); } }
       const lookingFly = L.lookFly && f.mode === 'glide' && !gl.landed && useGL;
@@ -1096,7 +1090,7 @@ function WorldView({ id }: { id: string }) {
       camPos.current = { x: camX, y: camY };
 
       // the tilt the slider sets (and the plane's pitch moves: nose up tips the ground further away, nose down brings the view over the top of it) is the 3D camera's angle; the flat canvas is never tipped or turned
-      const sliderOn = L.tool === 'fly' && tiltSet > 0, taBase = sliderOn ? tiltUnit(tiltNow) : 0, taMaxV = sliderOn ? Math.min(TILT_CAP, tiltUnit(tiltSet) + PITCH_TILT) : 0;
+      const sliderOn = tiltSet > 0, taBase = sliderOn ? tiltUnit(tiltNow) : 0, taMaxV = sliderOn ? Math.min(TILT_CAP, tiltUnit(tiltSet) + PITCH_TILT) : 0;
       const taTarget = sliderOn ? Math.max(Math.min(0.03, taBase), Math.min(taMaxV, taBase)) : 0;
       camTilt.current = sliderOn ? camTilt.current + (taTarget - camTilt.current) * (1 - Math.exp(-4 * dt)) : 0;
       const ta = camTilt.current, th = ta * TILT_RAD;   // (the 3D camera tips by th)
@@ -1117,7 +1111,6 @@ function WorldView({ id }: { id: string }) {
       const Tn = TILE_PX * zoom * fitK * altZoom.current / camC;
       // after a throw the camera starts close behind the plane and backs off to the normal distance (and from a flat look down the line of flight to the normal tilt)
       const T = Tn, tiltNow2 = th;
-      const ox = CX - camX * T, oy = CY - camY * T;
       let Tv = T;   // pixels a tile at the plane, as the camera in use sees it (the free view and the flyby set their own)
       let cx0 = 0, cx1 = 0, cy0 = 0, cy1 = 0;
       let chunkVis: (cx: number, cy: number) => boolean = () => true;
@@ -1148,7 +1141,9 @@ function WorldView({ id }: { id: string }) {
             const lenP = 2.4 * planeK, zc = Math.min(camZoomNow.current.chase, chaseCap), radC = Math.max(CHASE_MIN_LENGTHS * lenP, CHASE_DEFAULT_LENGTHS * lenP * ZOOM_DEFAULT.chase / zc), angC = rimCap(Math.max(0.05, Math.min(1.45, tiltUnit(L.tilt) * TILT_RAD + lookCam.current.pitch * 0.9)));
             const e = orbitEye(pt, upX, upY, angC, radC, MIN_EYE_H * camK);
             lastPose.current = { ...e, h: Math.max(MIN_EYE_H * camK, e.h + s.world.heightAt(pt.x, pt.y) - s.world.heightAt(e.x, e.y)) };
-          } else if (poseWant && camEff === 'free') { const e = orbitEye(pt, upX, upY, freeTilt.current, camZoomNow.current.free * camK * Math.min(1, CHASE_DEFAULT_LENGTHS * 2.4 * planeK / (ZOOM_DEFAULT.free * camK)), MIN_EYE_H * camK); lastPose.current = { ...e, h: Math.max(MIN_EYE_H * camK, e.h + s.world.heightAt(pt.x, pt.y) - s.world.heightAt(e.x, e.y)) }; }   // (hills: the eye's height is above the ground under the eye, so it is the plane's own height plus the orbit's rise, whatever the ground does between them: the camera stays put in the air, not riding up and down the slopes)
+          } else if (poseWant && camEff === 'free') { const rad = camZoomNow.current.free * camK * Math.min(1, CHASE_DEFAULT_LENGTHS * 2.4 * planeK / (ZOOM_DEFAULT.free * camK)), sd = lockRef.current !== 'off' ? skyDirRef.current : null, lk = sd ? (lockRef.current === 'sun' ? sd.sun : sd.moon) : null;
+            const e = lk ? { x: pt.x - lk[0] * rad, y: pt.y - lk[1] * rad, h: pt.h + lk[2] * rad } : orbitEye(pt, upX, upY, freeTilt.current, rad, MIN_EYE_H * camK);   // (locked: the eye is on the far side of the plane from the body, so the body is behind it in the view; z is down in the sky's frame)
+            lastPose.current = { ...e, h: Math.max(MIN_EYE_H * camK, e.h + s.world.heightAt(pt.x, pt.y) - s.world.heightAt(e.x, e.y)) }; }   // (hills: the eye's height is above the ground under the eye, so it is the plane's own height plus the orbit's rise, whatever the ground does between them: the camera stays put in the air, not riding up and down the slopes)
           else if (poseWant) { const fb = flyby.current; if (flybyStep(fb, pt, gl.vx, -gl.vy, Math.cos(f.heading), -Math.sin(f.heading), camZoomNow.current.flyby * camK, camK)) fb.h = Math.max(MIN_EYE_H * camK, fb.h + s.world.heightAt(pt.x, pt.y) - s.world.heightAt(fb.x, fb.y)); lastPose.current = { x: fb.x, y: fb.y, h: fb.h }; }
           if (camEff !== 'duel') duelAng.current = null;
           const pe = lastPose.current, k = sstep(poseK.current, 0, 1), Dstd = (H / 2) / (T * Math.tan(0.36)), sT = Math.sin(tiltV), cT = Math.cos(tiltV);
@@ -1208,8 +1203,6 @@ function WorldView({ id }: { id: string }) {
         if (key !== actKey.current) { actKey.current = key; const a: Act = { dam: n, bush, beaver: bv ? { id: bv.id, sex: bv.sex, full: bv.full > 0, trust } : null }; actRef.current = a; setAct(a); }
       }
       mark('before'); s.eco.profOn = perf.on; if (!L.ecoPaused) { s.eco.step(simDt); s.eco.easeClouds(simDt); } mark('eco');                                                              // the world keeps living while you fly
-      for (const key of reliefDirty.current) miniCache.lay.delete(key);   // (sculpted chunks: their layers changed too, which nothing else ever changes)
-      reliefDirty.current.clear();
       // What the weather changes (rain wets and floods tiles, ponds and becks fill and dry, fire scorches) is redrawn only on the ground: a flight keeps the pictures it has, and every chunk changed meanwhile is redrawn
       // once the plane has landed (the sets keep filling), instead of a chunk or a mesh being rebuilt every few seconds of rain, which was the stutter.
       const airborne = f.mode === 'manual' || (f.mode === 'glide' && !s.glider.landed);
@@ -1225,6 +1218,13 @@ function WorldView({ id }: { id: string }) {
       }
       flashK = Math.max(0, flashK - dt * 3.5);
       for (let cy = cy0; cy <= cy1; cy++) for (let cx = cx0; cx <= cx1; cx++) if (cx >= cx0 + 1 && cx <= cx1 - 1 && cy >= cy0 + 1 && cy <= cy1 - 1) s.explored.add(exKey(cx, cy));
+      {   // the higher the plane, the wider the ground it sees: a disc of chunks round it is scanned into the map (about 2.5 chunks over a kilometre, 40 at the edge of space), once for each chunk it crosses
+        const hA = f.mode === 'glide' && !s.glider.landed ? s.glider.z + (s.glider.gnd ?? 0) : 0, rr = Math.min(40, Math.floor(Math.sqrt(Math.max(0, hA - 150)) * 0.45)), pcx = chunkOf(f.x), pcy = chunkOf(f.y);
+        if (rr > 3 && (pcx !== scanAt.x || pcy !== scanAt.y || rr !== scanAt.r)) {
+          scanAt.x = pcx; scanAt.y = pcy; scanAt.r = rr;
+          for (let dy = -rr; dy <= rr; dy++) for (let dx = -rr; dx <= rr; dx++) if (dx * dx + dy * dy <= rr * rr) s.explored.add(exKey(pcx + dx, pcy + dy));
+        }
+      }
 
       if (useGL) { ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, W, H); }   // this canvas is only the overlay now: night, text, the wind dial
       else {
@@ -1269,9 +1269,10 @@ function WorldView({ id }: { id: string }) {
         const timedOut = performance.now() - loadT0 > 60000 || performance.now() - loadMoved > 10000;   // (gives up when nothing has arrived for 10 s, or after a minute: slow machines load for a long time, but a stuck one must not hold the player)
         if (loadBar.current) loadBar.current.style.width = `${Math.round(Math.min(1, pct) * 100)}%`;
         if (loadPct.current) loadPct.current.textContent = `${Math.round(Math.min(1, pct) * 100)}%`;
-        setWorldIntroProgress(pct);
+        setWorldIntroProgress(pct); stageProgress(Math.min(1, pct));
         setWorldIntroStatus(wantGL && !glr ? 'starting the 3D view' : have.length < need.length ? `building ground tiles ${have.length}/${need.length}` : up < need.length ? `uploading tiles ${up}/${need.length}` : !farOk ? `far terrain ${farBuilt}/${farTotal}` : 'ready');
-        if (timedOut || (glOk && have.length === need.length && up === need.length && farOk)) {
+        if ((timedOut || (glOk && have.length === need.length && up === need.length && farOk)) && getStage().id === id && !getStage().go) stageReady();   // (all there, hidden: it waits for FLY!)
+        else if (timedOut || (glOk && have.length === need.length && up === need.length && farOk)) {
           loading = false;
           endWorldIntro();   // 100%: the picture flies past and dissolves into the world
           const el = loadEl.current; if (el) { el.classList.add('done'); setTimeout(() => { el.style.display = 'none'; }, 500); }
@@ -1346,7 +1347,7 @@ function WorldView({ id }: { id: string }) {
       for (let cy = cy0; cy <= cy1; cy++) for (let cx = cx0; cx <= cx1; cx++) {
         if (lodOnly || !chunkVis(cx, cy)) continue;
         const ch = chunks.current.get(tileKey(cx, cy));
-        if (ch) { if (useGL) glChunks.push({ key: tileKey(cx, cy), cx, cy, src: ch.src, meshBox: ch }); else g.drawImage(chunkCanvas(ch, cx, cy), ox + cx * CHUNK * T, oy + cy * CHUNK * T, CHUNK * T, CHUNK * T); for (const d of ch.decos) decos.push(d); }
+        if (ch) { if (useGL) glChunks.push({ key: tileKey(cx, cy), cx, cy, src: ch.src, meshBox: ch }); for (const d of ch.decos) decos.push(d); }
       }
       if (chunks.current.size > (cx1 - cx0 + 1) * (cy1 - cy0 + 1) * 3) {                // drop the far chunks; they rebuild exactly from the seed
         for (const key of chunks.current.keys()) { const x = keyX(key), y = keyY(key); if (x < Math.min(cx0, chunkOf(f.x) - 6) - 3 || x > Math.max(cx1, chunkOf(f.x) + 6) + 3 || y < Math.min(cy0, chunkOf(f.y) - 6) - 3 || y > Math.max(cy1, chunkOf(f.y) + 6) + 3) dropChunk(key); }
@@ -1504,8 +1505,8 @@ function WorldView({ id }: { id: string }) {
         const eyeH = -G.eye[2], nearFade = (x: number, y: number, h: number) => Math.max(0, Math.min(1, (Math.hypot(x - ex, y - ey, h - eyeH) - 3) / 8));   // (a cloud the camera is passing through thins out instead of filling the screen)
         { const rc = L.resScale / 100; glScale = L.resAuto ? Math.min(glScale, rc) : rc; }   // (the resolution setting is the ceiling; with auto on it still drops by itself when frames are slow)
         if (L.crt) { G.crt = true; G.renderScale = glScale; G.resize(W, H, dpr, glCv); } else { G.crt = false; G.renderScale = 1; G.resize(W, H, dpr * glScale, glCv); }   // (the CRT look draws the scene small into a texture and stretches it over a canvas of the screen's own size)
-        { let sunE = sunElevation(s.hour); { const fz = s.world.size ? eyeFrame(G.eye[0], G.eye[1]) : null; if (fz) { const sk = skyAt(s.days, fz); G.setCelestial(sk, s.hour); sunE = -sk.sun[2]; } else G.setHour(s.hour); } /* (a planet's sun and moon stand where its spin, year and month put them over the eye; any other world has the old sun on its one great circle) */ G.space = f.mode === 'glide' ? spaceFactor(s.glider.z + (s.glider.gnd ?? 0)) : 0; { const hA = f.mode === 'glide' ? s.glider.z + (s.glider.gnd ?? 0) : 0, kR = ORBIT.R / 15000, k = Math.max(0, Math.min(1, (hA - 2000 * kR) / (6000 * kR))); G.curveC = k * k * (3 - 2 * k) * 0.18 / (2 * ORBIT.R); G.planet = s.world.size ? ORBIT.R : 0; G.cubeN = s.world.size; G.curveK = k * k * (3 - 2 * k); } /* the small planet's curve, eased in from 2 to 8 km up (a sim metre is a tile across and 0.18 of one up) */ const dk = darkness(sunE); G.night = dk > 0 ? [6 / 255, 10 / 255, 36 / 255, dk] : [0, 0, 0, 0]; }   // (the night tint is done on the GPU in this view)
-        G.fx = L.shaders; { const fly = s.flight.mode === 'glide' && !s.glider.landed; G.milkyway = L.milkyway && !fly; G.skyClouds = L.skyClouds && !fly; G.skyMount = L.skyMount && !fly; G.skyTrees = L.skyTrees && !fly; }   // (the skybox layers are drawn only when landed, not while flying)
+        { let sunE = sunElevation(s.hour); { const fz = s.world.size ? eyeFrame(G.eye[0], G.eye[1]) : null; if (fz) { const sk = skyAt(s.days, fz); G.setCelestial(sk, s.hour); skyDirRef.current = sk; sunE = -sk.sun[2]; if (f.mode === 'glide' && !s.glider.landed) { const ec = G.eclipseNow(); if (ec > 0.97 && !ECL_SEEN.tot) { ECL_SEEN.tot = true; actions.flewOverLake('ev:eclipse'); } if (ec > 0.97 && G.milkyway && !ECL_SEEN.mw) { ECL_SEEN.mw = true; actions.flewOverLake('ev:eclipse_mw'); } } } else G.setHour(s.hour); } /* (a planet's sun and moon stand where its spin, year and month put them over the eye; any other world has the old sun on its one great circle) */ G.space = f.mode === 'glide' ? spaceFactor(s.glider.z + (s.glider.gnd ?? 0)) : 0; { const hA = f.mode === 'glide' ? s.glider.z + (s.glider.gnd ?? 0) : 0, kR = ORBIT.R / 15000, k = Math.max(0, Math.min(1, (hA - 2000 * kR) / (6000 * kR))); const kc = s.world.size ? 1 : k * k * (3 - 2 * k); G.curveC = kc * 0.18 / (2 * ORBIT.R); G.planet = s.world.size ? ORBIT.R : 0; G.cubeN = s.world.size; G.curveK = kc; }   /* (a cube planet is a ball at every height: the ground is bent by its true curve from the first metre, so climbing does not fold a flat chart up into a sphere) */ /* the small planet's curve, eased in from 2 to 8 km up (a sim metre is a tile across and 0.18 of one up) */ const dk = darkness(sunE); G.night = dk > 0 ? [6 / 255, 10 / 255, 36 / 255, dk] : [0, 0, 0, 0]; }   // (the night tint is done on the GPU in this view)
+        G.fx = L.shaders; { const fly = s.flight.mode === 'glide' && !s.glider.landed; G.milkyway = L.milkyway; G.skyClouds = L.skyClouds && !fly; G.skyMount = L.skyMount && !fly; G.skyTrees = L.skyTrees && !fly; }   // (the skybox layers are drawn only when landed, not while flying)
         if (perf.on && !prof) prof = new GlProfile(G.gl);
         prof?.frameBegin();
         G.begin();
@@ -1537,12 +1538,10 @@ function WorldView({ id }: { id: string }) {
         mark('gl-setup');
         if (Tv >= 9) for (const st of stonesIn(s.world.seed, ffp.minX, ffp.minY, ffp.maxX, ffp.maxY)) {   // stones stand up like banners, facing the camera (a sprite that lies flat would show only its edge)
           if (pickedStones.has(st.key) || far(st.x, st.y) || !ffp.inside(st.x, st.y, 1) || !chunks.current.has(tileKey(chunkOf(st.x), chunkOf(st.y))) || s.world.terrainAt(Math.round(st.x), Math.round(st.y)) === WATER) continue;   // (only on ground that is built: past it the far mesh has no stones, and asking for the terrain there would generate whole chunks every frame)
-          if (L.billboards) G.flat('decal', st.x, st.y - 0.04, 0.015, 0.4, 0.14, 0, -1, at.shadow, 0, 0, 0, 0.22);
           G.board('solid', st.x, st.y, -(stoneImg.current ? itemBottomPad(stoneImg.current) : 0) * 0.55, 0.55, 0.55, true, at.stone);   // (sunk by the empty rows under the stone, so it sits on the ground)
         }
         if (Tv >= 9) for (const st of sticksIn(s.world.seed, ffp.minX, ffp.minY, ffp.maxX, ffp.maxY)) {   // sticks lying on the ground (gone once picked up)
           if (pickedSticks.has(st.key) || far(st.x, st.y) || !ffp.inside(st.x, st.y, 1) || !chunks.current.has(tileKey(chunkOf(st.x), chunkOf(st.y))) || s.world.terrainAt(Math.round(st.x), Math.round(st.y)) === WATER) continue;
-          if (L.billboards) G.flat('decal', st.x, st.y - 0.04, 0.015, 0.5, 0.16, 0, -1, at.shadow, 0, 0, 0, 0.22);
           G.board('solid', st.x, st.y, -(stickImg.current ? itemBottomPad(stickImg.current) : 0) * 1.1, 1.1, 1.1, true, at.stick);   // the stick item's own picture, standing up like a banner facing the camera (lying flat it showed only an edge from low down)
         }
         if (Tv >= 9) {   // the beavers' works: the burrow is a heap of sticks with a stone on it, a dam is its sticks laid across the water with its stones on top (stand-ins until their own pictures come)
@@ -1568,7 +1567,6 @@ function WorldView({ id }: { id: string }) {
             if (b.inside || far(b.x, b.y) || !ffp.inside(b.x, b.y, 2)) continue;
             const look = beaverLook(b), cell = at.beavers[look.cell], side = b.hx * G.R[0] + b.hy * G.R[1] >= 0 ? 1 : -1, uv = side > 0 ? cell : { u0: cell.u1, v0: cell.v0, u1: cell.u0, v1: cell.v1 };   // the pictures look to their right: mirrored when the beaver is headed to the left of the screen (which way that is in the world depends on where the camera looks)
             const swim = s.world.terrainAt(Math.round(b.x), Math.round(b.y)) === WATER, hop = b.eat > 0 ? Math.abs(Math.sin(b.eat * 14)) * 0.07 : b.state === 'gnaw' ? Math.abs(Math.sin(b.timer * 12)) * 0.06 : look.hops && b.moving && !swim ? Math.abs(Math.sin(b.phase * 9)) * 0.12 * look.size : 0, bw = 1.5 * look.size, bh = bw * BEAVER_ASPECT;   // (eating: it nods over the berry)
-            if (L.billboards && !swim) G.flat('decal', b.x, b.y - 0.04, 0.015, 1.1, 0.3, 0, -1, at.shadow, 0, 0, 0, 0.22);
             G.board('solid', b.x, b.y, hop - (swim ? bh * 0.3 : 0), bw, bh, true, uv);                 // (swimming: sunk to the shoulders)
             if (b.eat > 0) { const dx = ex - b.x, dy = ey - b.y, dl = Math.hypot(dx, dy) || 1; G.board('solid', b.x + (dx / dl) * 0.06 + G.R[0] * side * 0.45, b.y + (dy / dl) * 0.06 + G.R[1] * side * 0.45, swim ? 0 : bh * 0.2, 0.4, 0.4, true, at.berry); }   // the berry it was handed
             else if (b.carry) { const dx = ex - b.x, dy = ey - b.y, dl = Math.hypot(dx, dy) || 1; G.board('solid', b.x + (dx / dl) * 0.06 + G.R[0] * side * 0.45, b.y + (dy / dl) * 0.06 + G.R[1] * side * 0.45, hop + (swim ? 0 : bh * 0.25), 0.6, 0.6, true, b.carry === 'stick' ? at.stick : at.stone); }   // what it carries, held out in front
@@ -1579,7 +1577,6 @@ function WorldView({ id }: { id: string }) {
           const wx = d.x + 0.5, wy = d.y + 1, ds = d.scale * decoK * (d.cell === SHEET.conifer || d.cell === SHEET.deciduous ? 1 : d.cell === SHEET.bush ? BUSH_K : ROCK_K);   // (bushes and rocks are a fraction of a tree)
           if (hash01(d.x, d.y, 5) * 100 >= dens) continue;   // (the density setting thins the trees, bushes and rocks out, the same ones each time)
           if (far(wx, wy) || !ffp.inside(wx, wy, ds) || (s.world.kind === 'lakedistrict' && (wx - px0) * (wx - px0) + (wy - py0) * (wy - py0) > DECO_VIEW * DECO_VIEW)) continue;   // (on the hilly world trees, bushes and rocks are only built to 100 tiles: past that they are a pixel or two)
-          if (L.billboards) G.flat('decal', wx, wy - 0.04, 0.015, ds * 0.64, ds * 0.2, 0, -1, at.shadow, 0, 0, 0, 0.22);
           G.board('solid', wx, wy, -bottomPad(img, d.cell) * ds, ds, ds, true, G.cell(d.cell[0], d.cell[1]));   // (sunk by the empty rows under the art, so a bush or rock sits on the ground instead of hovering)
           if (d.cell === SHEET.bush && s.berries.ripeBush(d.x, d.y)) {   // ripe berries hang on the bush, a touch nearer the eye than its leaves
             const dx = ex - wx, dy = ey - wy, dl = Math.hypot(dx, dy) || 1, nx = dx / dl, ny = dy / dl;
@@ -1760,217 +1757,6 @@ function WorldView({ id }: { id: string }) {
         prof?.frameEnd();
         mark('hoops-model-end'); if (perf.on && perf.gpuWait) { perf.f.gpu = G.gpuWaitMs(); perf.gpu = Math.max(perf.gpu, perf.f.gpu); mark('gpuwait'); }   // (it makes the frame wait for the GPU, so the readout itself slows things down a little; ?perf=nogpu leaves it out)
         pp = G.projectAgl(f.x, f.y, hP) ?? pp; pg = G.projectAgl(shx, shy, 0) ?? pg; planeY.current = pp[1];
-      } else {
-      // the river lines the clouds are drawn to (a debug view in Android, a toggle here)
-      if (L.showRivers) {
-        g.fillStyle = 'rgba(130,230,255,0.45)';
-        for (const rk of s.eco.riverTiles) {
-          const rx = ox + keyX(rk) * T, ry = oy + keyY(rk) * T;
-          if (rx < -T || ry < -T || rx > VW || ry > VH) continue;
-          g.fillRect(rx + T * 0.25, ry + T * 0.25, T * 0.5, T * 0.5);
-        }
-      }
-
-      // cloud shadows on the ground
-      g.globalAlpha = 0.22;
-      for (const c of s.eco.clouds) {
-        const size = T * 2 * c.size, sx = ox + (c.rx ?? c.x) * T + c.layer * 1.4 * zoom, sy = oy + (c.ry ?? c.y) * T + c.layer * 2.4 * zoom;   // the sun stays put in the world, so the shadow turns with the ground (as in the 3D view)
-        if (sx < -size || sy < -size || sx > VW + size || sy > VH + size) continue;
-        if (cloudSprites.length) { const w = size * 1.7, h = w * CLOUD_ASPECT; g.save(); g.translate(sx, sy); g.drawImage(shadowOf(cloudPick(c.id)), -w / 2, -h / 2, w, h); g.restore(); }   // like a billboard's shadow: its spot turns with the ground, its shape stays upright like the cloud
-      }
-      g.globalAlpha = 1;
-
-      // trees, bushes and rocks (they overlap their neighbours, so they are drawn by row)
-      decos.sort((a, b) => a.y - b.y);
-      for (const d of decos) {
-        const sz = T * d.scale, sx = ox + (d.x + 0.5) * T, sy = oy + (d.y + 1 + bottomPad(img, d.cell) * d.scale) * T;
-        if (sx < -sz || sx > VW + sz || sy < 0 || sy > VH + sz * 2) continue;
-        if (L.billboards) {                                                   // billboards: lean away from the middle of the view, from the base
-          const ddx = sx - CX, ddy = sy - CY;                                 // (in the screen's frame: the world may be turned)
-          const lean = billboardLean(ddx, ddy, layer, BILLBOARD_MAX_DISTANCE * (zoom / 2));
-          const w = sz * lean.scale;
-          g.fillStyle = 'rgba(0,0,0,0.22)';                                 // the shadow stays on the ground (on the tile) while the tree leans off it
-          g.beginPath(); g.ellipse(sx, sy - w * 0.04, w * 0.32, w * 0.1, 0, 0, Math.PI * 2); g.fill();
-          g.save();
-          g.translate(sx, sy);                               // upright on the screen
-          g.transform(1, 0, -lean.shear, lean.stretch, 0, 0);               // x' = x - shear * y (y is negative above the base)
-          g.drawImage(img, d.cell[0] * TILE_PX, d.cell[1] * TILE_PX, TILE_PX, TILE_PX, -w / 2, -w, w, w);
-          g.restore();
-        }
-        else g.drawImage(img, d.cell[0] * TILE_PX, d.cell[1] * TILE_PX, TILE_PX, TILE_PX, sx - sz / 2, sy - sz, sz, sz);   // grows up from the tile's bottom edge
-        if (T >= 9 && d.cell === SHEET.bush && berryImg.current && s.berries.ripeBush(d.x, d.y)) {   // ripe berries on the bush
-          const bs = sz * 0.2, base = sy - bottomPad(img, d.cell) * sz;
-          for (const o of BERRY_SPOTS) g.drawImage(berryImg.current, sx + o[0] * sz - bs / 2, base - o[1] * sz - bs, bs, bs);
-        }
-      }
-
-      // hoops, seen from straight above: a standing disc is a line across its facing
-      for (const hp of hoopsIn(s.world.seed, camX - CX / T - 5, camY - CY / T - 5, camX + (VW - CX) / T + 5, camY + (VH - CY) / T + 5)) {
-        const hx = ox + hp.x * T, hy = oy + hp.y * T;
-        const tx = -Math.sin(hp.angle) * hp.r * T, ty = Math.cos(hp.angle) * hp.r * T, done = hoopsDone.has(hp.key);
-        g.strokeStyle = done ? 'rgba(120,255,140,0.5)' : '#ffc233'; g.lineWidth = 4 * zoom / 2; g.lineCap = 'round';
-        g.beginPath(); g.moveTo(hx - tx, hy - ty); g.lineTo(hx + tx, hy + ty); g.stroke();
-        hoopLabels.push({ x: hx, y: hy, text: `${realAlt(hp.h / 0.18 + s.world.groundZAt(hp.x, hp.y))} m`, size: 13, done });   // (canvas pixels for now; turned into stage pixels below)
-      }
-      if (ladder.on && ladder.rung) {   // the sky ladder's rung, from above
-        const rg = ladder.rung, hx = ox + rg.x * T, hy = oy + rg.y * T, tx = -Math.sin(rg.angle) * rg.r * T, ty = Math.cos(rg.angle) * rg.r * T;
-        g.strokeStyle = rg.gate ? '#ff66e6' : '#4de1ff'; g.lineWidth = 4 * zoom / 2; g.lineCap = 'round';
-        g.beginPath(); g.moveTo(hx - tx, hy - ty); g.lineTo(hx + tx, hy + ty); g.stroke();
-        hoopLabels.push({ x: hx, y: hy, text: altText(rg.h, s.glider.gnd ?? 0), size: 13, done: false });
-      }
-
-      // thermals: a warm haze over the hot ground with dust rising in it; the stronger the lift, the redder and busier
-      for (const th of thermals) {
-        const cxp = ox + th.x * T, cyp = oy + th.y * T, rr = th.r * T, k = Math.min(1, th.w / 4);
-        const gr = g.createRadialGradient(cxp, cyp, 0, cxp, cyp, rr);
-        gr.addColorStop(0, `rgba(255,150,40,${0.34 * k})`); gr.addColorStop(0.6, `rgba(255,190,80,${0.14 * k})`); gr.addColorStop(1, 'rgba(255,200,100,0)');
-        g.fillStyle = gr; g.fillRect(cxp - rr, cyp - rr, rr * 2, rr * 2);
-        g.fillStyle = 'rgba(255,240,200,0.8)';
-        for (let i = 0; i < 16; i++) {                                                     // motes rising and drifting inwards
-          const ph = (anim * (0.22 + 0.2 * k) + hash01(i, th.x | 0, th.y | 0, 5)) % 1, a = hash01(i, th.x | 0, th.y | 0, 6) * Math.PI * 2, d = Math.sqrt(hash01(i, th.x | 0, th.y | 0, 7)) * rr * 0.55 * (1 - ph * 0.3);
-          g.globalAlpha = Math.sin(ph * Math.PI) * 0.9;
-          g.fillRect(cxp + Math.cos(a) * d + Math.sin(anim * 2 + i) * 2, cyp + Math.sin(a) * d * 0.7 - ph * rr * 0.9, 2 * zoom, 2 * zoom);
-        }
-        g.globalAlpha = 1;
-      }
-
-      // optional decorative clouds (off by default, like Android)
-      // each deco layer sits at a plane layer (nearest sky layer = high altitude); the ones below the plane go under it, the rest over it
-      // the sky slides with the wind (speed and direction); with no wind it keeps its slow eastward drift. Integrated per frame so changing the wind never makes it jump
-      const decoBelow = (li: number) => layer < DECO_ALTITUDE[li];
-      if (L.decoClouds) drawDecoClouds(g, s.world.seed, f.x, f.y, 2 * CX, 2 * CY, T, zoom, anim, skyOff, li => decoBelow(li));
-
-      // the clouds of the water cycle, then the rain under them; clouds higher than the plane (lower layer number) are drawn after it
-      const drawWater = (above: boolean) => {
-      const dirX = Math.cos(L.wind.dir), dirY = -Math.sin(L.wind.dir), reach = L.wind.enabled ? L.wind.strength : 0;
-      for (const c of s.eco.clouds) {
-        if ((c.layer < layer) !== above) continue;
-        const size = T * 2 * c.size, lo = [0, -c.layer * 2 * zoom], sx = ox + (c.rx ?? c.x) * T + lo[0], sy = oy + (c.ry ?? c.y) * T + lo[1];
-        if (sx < -size || sy < -size || sx > VW + size || sy > VH + size * 3) continue;
-        g.globalAlpha = Math.min(1, 0.45 + c.layer * 0.06 + Math.min(0.3, c.water * 0.3));
-        if (cloudSprites.length) {
-          const sp = cloudPick(c.id), w = size * 1.7, h = w * CLOUD_ASPECT;
-          g.drawImage(sp, sx - w / 2, sy - h / 2, w, h);
-        }
-        if (c.raining) {
-          const rx = ox + ((c.rx ?? c.x) + dirX * reach) * T, ry = oy + ((c.ry ?? c.y) + dirY * reach) * T, spread = rainRadius(c.rain) * T;
-          g.globalAlpha = 0.9;
-          for (let i = 0; i < 16; i++) {
-            const a = hash01(c.id, i, 1) * Math.PI * 2, r = Math.sqrt(hash01(c.id, i, 2)) * spread, fall = (anim * 1.4 + hash01(c.id, i, 3)) % 1;
-            const fo = [0, -(1 - fall) * T * 2.5], px = rx - dirX * reach * T * (1 - fall) + Math.cos(a) * r + fo[0], py = ry - dirY * reach * T * (1 - fall) + Math.sin(a) * r + fo[1];
-            g.drawImage(img, SHEET.drop[0] * TILE_PX, SHEET.drop[1] * TILE_PX, TILE_PX, TILE_PX, px - T / 2, py - T / 2, T, T);
-          }
-        }
-      }
-      g.globalAlpha = 1;
-      };
-      // fire and lightning (flat view): a flame standing on each burning tile, the bolt with its tip on the struck tile
-      for (const [k, t0] of s.eco.scorched) {                                         // charred ground, fading as it recovers
-        const sx = ox + keyX(k) * T, sy = oy + keyY(k) * T;
-        if (sx < -T || sy < -T || sx > VW || sy > VH) continue;
-        g.fillStyle = `rgba(18,13,10,${(0.62 * Math.max(0, 1 - (s.eco.now - t0) / SCORCH_COOLDOWN)).toFixed(3)})`; g.fillRect(sx, sy, T + 0.5, T + 0.5);
-      }
-      if (flameSprites.length) for (const fr of s.eco.fires.values()) {
-        const fx = ox + (fr.x + 0.5) * T, fy = oy + (fr.y + 0.9) * T;
-        if (fx < -T * 2 || fy < -T * 2 || fx > VW + T * 2 || fy > VH + T * 3) continue;
-        const k = Math.min(1, fr.age * 3, 0.35 + fr.fuel * 0.6) * (0.9 + Math.min(0.9, fr.total * 0.09)), w = T * 1.25 * k, h = w * FLAME_ASPECT;
-        g.save(); g.translate(fx, fy);
-        g.globalAlpha = 0.35; g.fillStyle = '#ff9a28'; g.beginPath(); g.ellipse(0, -T * 0.25, w * 0.9, w * 0.55, 0, 0, Math.PI * 2); g.fill(); g.globalAlpha = 1;
-        g.drawImage(flameSprites[Math.abs(Math.floor(anim * 9) + fr.x * 3 + fr.y * 5) % flameSprites.length], -w / 2, -h, w, h); g.restore();
-      }
-      drawWater(false);
-      if (boltSprite.current) for (const b of s.eco.strikes) {
-        if (b.age > 0.12 && Math.floor(b.age * 30) % 2 === 0) continue;
-        const bx = ox + b.x * T, by = oy + b.y * T, w = T * 7, h = w * BOLT_ASPECT;
-        g.save(); g.translate(bx, by); g.drawImage(boltSprite.current, -w * BOLT_TIP, -h, w, h); g.restore();
-      }
-
-      // the paper plane, always in the middle of the view
-      // nose tips up or down while the altitude changes (layers per second -> -1..1, smoothed); in glide it is the real pitch
-      const px = ox + f.x * T, py = oy + f.y * T + (glide ? -alt * 0.35 * zoom : (layer - 5.5) * 8);   // where it really is (behind the middle in 3rd person)
-      if (glide) {                                                                          // its shadow falls straight below it, so height and bank show on the ground
-        g.save(); g.translate(px + alt * 0.12 * zoom, oy + f.y * T); g.rotate(Math.PI / 2 - f.heading);
-        const sps = ps * (1 - Math.min(0.35, alt / 300)); g.globalAlpha = Math.max(0.12, 0.34 - alt / 500); g.scale(Math.max(0.35, Math.cos(gl.phi)), 1);
-        g.drawImage(shadowSprite.current!, -sps / 2, -sps / 2, sps, sps); g.restore();
-      }
-      for (const pf of pickFx) {   // the picked-up stick pops up, spins and fades
-        const im = stickImg.current; if ((!im && !pf.stone) || pf.berry || pf.age < 0) continue;
-        const u = pf.age / 0.7, e = 1 - (1 - u) * (1 - u), sz = T * (pf.stone ? 1 + 0.4 * e : 1.3 + 0.5 * e);
-        if (pf.stone) { const si = stoneImg.current; if (si) { g.globalAlpha = 1 - u * u; g.drawImage(si, ox + pf.x * T - sz / 2, oy + pf.y * T - e * T * 1.2 - sz, sz, sz); } continue; }
-        g.globalAlpha = 1 - u * u; g.save(); g.translate(ox + pf.x * T, oy + pf.y * T - e * T * 1.2); g.rotate(pf.a + u * 9); if (im) g.drawImage(im, -sz / 2, -sz / 2, sz, sz); g.restore();
-      }
-      g.globalAlpha = 1;
-      for (const m of motes) {   // drifting leaves and pollen
-        const im = leafImgs.current[m.kind]; if (!im) continue;
-        const a = Math.min(1, m.age * 1.5, (m.life - m.age) * 0.8) * (m.kind === 2 ? 0.9 : 1), sz = T * (m.kind === 2 ? 0.34 : 0.7);
-        g.globalAlpha = m.grounded > 0 ? Math.min(1, 1.5 - m.grounded) : a;
-        g.save(); g.translate(ox + m.x * T, oy + m.y * T - m.h * 10 * zoom);
-        if (m.kind !== 2) { g.rotate(m.rot); g.scale(1, 0.6 + 0.4 * Math.abs(Math.cos(m.age * 3 + m.ph))); }
-        g.drawImage(im, -sz / 2, -sz / 2, sz, sz); g.restore();
-      }
-      g.globalAlpha = 1;
-      if (T >= 9 && stoneImg.current) for (const st of stonesIn(s.world.seed, camX - CX / T - 1, camY - CY / T - 1, camX + (VW - CX) / T + 1, camY + (VH - CY) / T + 1)) {   // stones stand upright
-        if (pickedStones.has(st.key) || s.world.terrainAt(Math.round(st.x), Math.round(st.y)) === WATER) continue;
-        g.drawImage(stoneImg.current, ox + st.x * T - T * 0.45, oy + st.y * T - T * 0.9 + itemBottomPad(stoneImg.current) * T * 0.9, T * 0.9, T * 0.9);
-      }
-      if (T >= 9) for (const st of sticksIn(s.world.seed, camX - CX / T - 1, camY - CY / T - 1, camX + (VW - CX) / T + 1, camY + (VH - CY) / T + 1)) {   // sticks on the ground
-        if (pickedSticks.has(st.key) || s.world.terrainAt(Math.round(st.x), Math.round(st.y)) === WATER) continue;
-        const img2 = stickImg.current; if (!img2) continue;
-        g.save(); g.translate(ox + st.x * T, oy + st.y * T); g.rotate(st.angle); g.drawImage(img2, -T * 0.65, -T * 0.65, T * 1.3, T * 1.3); g.restore();
-      }
-      if (T >= 9) {   // the beavers and what they built (see the 3D view for what stands in for what)
-        const si = stickImg.current, sn = stoneImg.current;
-        const stickAt = (x: number, y: number, a: number, k: number) => { if (!si) return; g.save(); g.translate(ox + x * T, oy + y * T); g.rotate(a); g.drawImage(si, -T * k / 2, -T * k / 2, T * k, T * k); g.restore(); };
-        for (const c of s.beavers.colonies.values()) {
-          if (c.bsticks < 1) { g.fillStyle = 'rgba(50,36,20,0.7)'; g.beginPath(); g.ellipse(ox + c.bx * T, oy + (c.by + 0.2) * T, T * 0.8, T * 0.55, 0, 0, Math.PI * 2); g.fill(); }   // a bare spot
-          for (let i = 0; i < c.bsticks; i++) { const a = i * 0.8 + hash01(c.bx, c.by, i, 411) * 0.5; stickAt(c.bx + Math.cos(a * 2.1) * 0.25, c.by + Math.sin(a * 1.7) * 0.25, a, 1.5); }
-          if (sn && isHome(c)) g.drawImage(sn, ox + c.bx * T - T * 0.45, oy + c.by * T - T * 0.7, T * 0.9, T * 0.9);
-        }
-        for (const d of s.beavers.damTiles()) {
-          for (let i = 0; i < d.sticks; i++) stickAt(d.x + (hash01(d.x, d.y, i, 413) - 0.5) * 0.4, d.y + (hash01(d.x, d.y, i, 414) - 0.5) * 0.4, hash01(d.x, d.y, i, 412) * Math.PI, 1.5);
-          if (sn) for (let i = 0; i < d.stones; i++) g.drawImage(sn, ox + (d.x + (hash01(d.x, d.y, i, 415) - 0.5) * 0.5) * T - T * 0.4, oy + d.y * T - T * 0.5, T * 0.8, T * 0.8);
-        }
-        if (beaverSprites.length) for (const b of s.beavers.beavers) {
-          if (b.inside) continue;
-          const look = beaverLook(b), im = beaverSprites[look.cell], bw = T * 1.5 * look.size, bh = bw * BEAVER_ASPECT;
-          const hop = b.state === 'gnaw' ? Math.abs(Math.sin(b.timer * 12)) * 0.06 * T : look.hops && b.moving ? Math.abs(Math.sin(b.phase * 9)) * 0.12 * look.size * T : 0;
-          g.save(); g.translate(ox + b.x * T, oy + b.y * T - hop); g.scale(b.face, 1); g.drawImage(im, -bw / 2, -bh, bw, bh);
-          const ci = b.carry === 'stick' ? si : b.carry === 'stone' ? sn : null; if (ci) g.drawImage(ci, bw * 0.15, -bh * 0.75, T * 0.6, T * 0.6);
-          g.restore();
-        }
-      }
-      for (const q of splash) { const sz = T * 0.32; g.globalAlpha = Math.min(0.9, q.life * 1.5); g.drawImage(img, SHEET.drop[0] * TILE_PX, SHEET.drop[1] * TILE_PX, TILE_PX, TILE_PX, ox + q.x * T - sz / 2, oy + q.y * T - q.h * 8 * zoom - sz / 2, sz, sz); }   // the spray of a water skim
-      g.globalAlpha = 1;
-      {
-        g.save();
-        g.translate(px, py); g.rotate(Math.PI / 2 - f.heading);          // the sprite points up (north)
-        if (!glide) { g.globalAlpha = 0.25; g.drawImage(shadowSprite.current!, -ps / 2 + 6 * zoom, -ps / 2 + 14 * zoom, ps, ps); }   // its shadow on the ground
-        const len = 1 - Math.abs(tilt) * 0.3;                                  // foreshortened along its length: nose up or down, seen from above
-        g.globalAlpha = 1; g.scale((1 + Math.abs(tilt) * 0.06) * (glide ? Math.max(0.4, Math.abs(Math.cos(gl.phi))) : 1), len);
-        g.drawImage(img, SHEET.plane[0] * TILE_PX, SHEET.plane[1] * TILE_PX, TILE_PX, TILE_PX, -ps / 2, -ps / 2, ps, ps);
-        g.restore();
-      }
-
-      // clouds above the plane drift over it, so it reads as flying between them
-      if (L.decoClouds) drawDecoClouds(g, s.world.seed, f.x, f.y, 2 * CX, 2 * CY, T, zoom, anim, skyOff, li => !decoBelow(li));
-      drawWater(true);
-
-      // small cumulus on top of the strong thermals: look up for them
-      for (const th of thermals) {
-        if (th.w < 1.6 || th.age < 0.12 || th.age > 0.92) continue;
-        const sz = T * (1.3 + th.w * 0.22), co = [0, -(100 * 0.35 + 10) * zoom], cxp = ox + th.x * T + co[0], cyp = oy + th.y * T + co[1];
-        g.globalAlpha = Math.min(0.85, (th.w - 1.4) * 0.35);
-        g.save(); g.translate(cxp, cyp);                       // facing the screen
-        if (cloudSprites.length) { const w = sz * 2.2, h = w * CLOUD_ASPECT; g.drawImage(cloudPick(Math.round(th.x * 7 + th.y * 13)), -w / 2, -h / 2, w, h); }
-        g.restore();
-        g.globalAlpha = 1;
-      }
-
-      // text and the dial are laid out in the stage's own frame: on the (bigger, maybe turned) canvas that is a translate and a counter-rotation
-      const toStage = (x: number, y: number): [number, number] => [x, y];   // (the canvas is the stage)
-      pp = toStage(px, py); pg = toStage(px + alt * 0.12 * zoom, oy + f.y * T);
-      for (const hl of hoopLabels) { const [lx, ly] = toStage(hl.x, hl.y); hl.x = lx; hl.y = ly; }
-      for (const pl of placeLabels) { const [lx, ly] = toStage(pl.x, pl.y); pl.x = lx; pl.y = ly; }
       }
       // night
       const dark = darkness(sunElevation(s.hour));
@@ -2088,13 +1874,6 @@ function WorldView({ id }: { id: string }) {
       }
 
       ctx.restore();
-
-      // paint-tool preview
-      if (L.tool === 'paint' && hoverTile.current) {
-        const { x, y } = hoverTile.current;
-        ctx.strokeStyle = '#ffd54f'; ctx.lineWidth = 2;
-        ctx.strokeRect(ox + (x - L.radius + 1) * T, oy + (y - L.radius + 1) * T, (L.radius * 2 - 1) * T, (L.radius * 2 - 1) * T);
-      }
 
       // the arrow to the nearest rising air: relative to the nose (up = straight ahead), with the distance; gone when no lift is near or the plane is in it
       if (liftHint.current) {
@@ -2245,33 +2024,6 @@ function WorldView({ id }: { id: string }) {
     return () => { holdSync(false); removeEventListener('keydown', unlock); removeEventListener('pointerdown', unlock); removeEventListener('click', blip); eng?.dispose(); prof?.dispose(); perf.panel?.dispose(); audio.current = null; cancelAnimationFrame(raf); cw?.terminate(); far?.terminate(); s.world.record(null); ro.disconnect(); removeEventListener('resize', fit); removeEventListener('pagehide', onHide); persist(); };
   }, [ready, id]);
 
-  // paint tool
-  const hoverTile = useRef<{ x: number; y: number } | null>(null);
-  const painting = useRef(false);
-  const tileUnder = (e: { clientX: number; clientY: number }) => {
-    const r = stage.current!.getBoundingClientRect(), c = camPos.current, T = TILE_PX * camZoomNow.current.chase * altZoom.current;
-    return { x: Math.floor((e.clientX - r.left - r.width / 2) / T + c.x), y: Math.floor((e.clientY - r.top - r.height / 2) / T + c.y) };
-  };
-  const reliefDirty = useRef(new Set<number>());   // chunks whose layers sculpting changed, for the minimap (its copies are made in the frame loop)
-  const sculpted = useRef(new Set<number>());   // the tiles this stroke has already raised or lowered: dragging over a tile moves it one layer, not one a frame
-  const paintAt = (x: number, y: number) => {
-    const { brush: b, radius: rad } = live.current, s = sim.current!;
-    if (b === 'up' || b === 'down') {
-      const tiles: [number, number][] = [];
-      for (let j = -(rad - 1); j <= rad - 1; j++) for (let i = -(rad - 1); i <= rad - 1; i++) { const k = tileKey(x + i, y + j); if (!sculpted.current.has(k)) { sculpted.current.add(k); tiles.push([x + i, y + j]); } }
-      for (const key of s.world.sculpt(tiles, b === 'up' ? 1 : -1)) { s.eco.dirty.add(key); reliefDirty.current.add(key); }   // (the chunk pictures and the minimap's copies are made again; the 3D meshes follow the field's own dirty list)
-      return;
-    }
-    for (let j = -(rad - 1); j <= rad - 1; j++) for (let i = -(rad - 1); i <= rad - 1; i++) if (s.world.terrainAt(x + i, y + j) !== b) s.eco.paint(x + i, y + j, b);
-  };
-  const onStageDown = (e: RPointerEvent) => { if (live.current.tool !== 'paint') return; painting.current = true; sculpted.current.clear(); (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId); const p = tileUnder(e); hoverTile.current = p; paintAt(p.x, p.y); };
-  const onStageMove = (e: RPointerEvent) => { if (live.current.tool !== 'paint') return; const p = tileUnder(e); hoverTile.current = p; if (painting.current) paintAt(p.x, p.y); };
-  const onStageUp = () => {
-    painting.current = false;
-    const f = sim.current?.world.field;
-    if (sculpted.current.size && f) { sculpted.current.clear(); actions.saveWorld(id, { relief: f.reliefList() }); }   // a stroke of sculpting is saved when it ends
-  };
-
   // joystick
   const joy = useRef<HTMLDivElement>(null);
   const joyActive = useRef(false);
@@ -2315,22 +2067,17 @@ function WorldView({ id }: { id: string }) {
     for (const c of s.eco.clouds) { const d = Math.hypot(c.x - bx, c.y - by); if (d < bd) { bd = d; from = c; } }
     s.eco.strike(bx + 0.5, by + 0.5, from, true);
   };
-  const pickBrush = (tt: Brush) => {
-    if (tool === 'paint' && brush === tt) setRadius(r => (r >= 4 ? 1 : r + 1));   // tapping the chosen tile again grows the brush
-    setBrush(tt); setTool('paint');
-  };
-  const TILE_CELL: Record<Terrain, readonly [number, number]> = { 0: SHEET.water, 1: SHEET.sand, 2: SHEET.grass };
 
   const perfWhy = useRef<Record<string, unknown>>({});   // (?perf: which state made this screen render again)
   useEffect(() => {
     if (!/perf/.test(location.href)) return;
-    const now: Record<string, unknown> = { scores, coins, act, pickToast, up, mode, trimPitch, trimRoll, trimYaw, pitch, wind, onFoot, fullUi, burnPop, runResult, paused, camMode, hideUi, instSize, shopOpen, miniScale, aero, armed, bigScale, billboards, brush, camDist, debugLift, debugLiftV, decoClouds, decoDensity, dogOn, dogShot, drawDist, failed, fpsCap, freeStall, full, gl3d, hints, invertPitch, kbOpen, mapUiSize, miniHeat, miniHoops, miniSize, mouseFly, muted, orbitPop, panelOpen, pats, planeSizeI, radius, ready, resAuto, resScale, secs, shaders, showArrows, showEco, showFps, showInfo, showInst, showMini, showRivers, speed, throttle, tilt, tool, walkDist, watersOpen, windAuto };   // (every state of this screen: the readout's `why` names whichever changed)
+    const now: Record<string, unknown> = { scores, coins, act, pickToast, up, mode, trimPitch, trimRoll, trimYaw, pitch, wind, onFoot, fullUi, burnPop, runResult, paused, camMode, hideUi, instSize, shopOpen, miniScale, aero, armed, bigScale, camDist, debugLift, debugLiftV, decoClouds, decoDensity, dogOn, dogShot, drawDist, failed, fpsCap, freeStall, full, hints, invertPitch, kbOpen, mapUiSize, miniHeat, miniHoops, miniSize, mouseFly, muted, orbitPop, panelOpen, pats, planeSizeI, ready, resAuto, resScale, secs, shaders, showArrows, showEco, showFps, showInfo, showInst, showMini, showRivers, speed, throttle, tilt, walkDist, watersOpen, windAuto };   // (every state of this screen: the readout's `why` names whichever changed)
     const ch = Object.keys(now).filter(k => perfWhy.current[k] !== undefined && perfWhy.current[k] !== now[k]);
     perfWhy.current = now; if (ch.length) perfStat.why = [...new Set([...perfStat.why.split(','), ...ch])].filter(Boolean).join(',');
   });
   return (
     <div ref={root} onDragStart={e => e.preventDefault()} className={`screen world ${panelOpen ? 'open' : ''} ${hideUi || lookUi ? 'hideui' : ''} ${lookUi ? 'lookui' : ''}`} data-arrows={showArrows ? 'on' : 'off'} style={{ '--sheet-img': `url(${SHEET_URL})`, '--mz': miniSize } as CSSProperties}>
-      <div ref={stage} className={`world-stage ${tool === 'paint' ? 'paint' : ''}`} onPointerDown={onStageDown} onPointerMove={onStageMove} onPointerUp={onStageUp} onPointerCancel={onStageUp}>
+      <div ref={stage} className="world-stage">
         <canvas ref={glCanvas} className="world-gl" aria-hidden="true" style={{ display: 'none' }} />
         <canvas ref={canvas} role="img" aria-label={t('world')} />
         <canvas ref={globeCv} className="world-globe" aria-hidden="true" style={{ display: 'none', pointerEvents: 'none' }} />
@@ -2354,20 +2101,21 @@ function WorldView({ id }: { id: string }) {
       {(act.beaver || act.bush || act.dam.stick || act.dam.stone || act.dam.brk) && (
         <ActPanel act={act} sticks={stickRef.current} stones={stoneRef.current} berries={berryRef.current} primary={primaryAct(act)} onGive={giveToDam} onBreak={breakDam} onPick={pickBush} onFeed={feedBeaver} t={t} />
       )}
-      {mode === 'glide' && !onFoot && <OrbitReadout inst={inst} t={t} hud={camMode === 'fpv' && tool === 'fly' && !hideUi} onWarp={dir => { warpRef.current = nextWarp(warpRef.current, dir); }} />}   {/* (in the FPV camera the numbers are on its head-up display: only the reentry glow stays) */}
+      {mode === 'glide' && !onFoot && <OrbitReadout inst={inst} t={t} hud={camMode === 'fpv' && !hideUi} onWarp={dir => { warpRef.current = nextWarp(warpRef.current, dir); }} />}   {/* (in the FPV camera the numbers are on its head-up display: only the reentry glow stays) */}
       {mode === 'glide' && !onFoot && (up.rocket > 0 || skyOn) && !lookFly && <RocketButton label={t('worldRocket')} hold={holdRocket} fuel={rocketFuelNow} autoLabel={t('worldAuto')} auto={autoOn} onAuto={() => toggleAutoRef.current()} />}   {/* (the free view has it in its right-hand corner group, over the joystick) */}
       {orbitPop && <OrbitPopup key={orbitPop.key} pop={orbitPop} t={t} onDone={() => setOrbitPop(p => (p && p.key === orbitPop.key ? null : p))} />}
       {pickToast && <PickToast key={pickToast.at} item={pickToast.item} from={pickToast.from} to={pickToast.to} onDone={() => setPickToast(p => (p && p.at === pickToast.at ? null : p))} />}
 
       {/* the FPV camera's head-up display: laid over the view from the plane's nose */}
-      {mode === 'glide' && !onFoot && camMode === 'fpv' && tool === 'fly' && !hideUi && <FpvHud data={inst} label={t('worldCamFpv')} />}
+      {mode === 'glide' && !onFoot && camMode === 'fpv' && !hideUi && <FpvHud data={inst} label={t('worldCamFpv')} />}
 
       {/* the eye: hides every control, label and instrument so only the view is left; tap again to bring them back */}
       <div className="wui wui-hide"><PixelFrame as="button" theme="bronze" scale={1} className="wui-btn" aria-pressed={hideUi} aria-label={t('worldHideUi')} title={t('worldHideUi')} onClick={() => (lookUi ? setFullUi(true) : onFoot && fullUi ? setFullUi(false) : setHideUi(v => !v))}><Icon name="symbol_eye" size={24} alt="" /></PixelFrame>
+        {mode === 'glide' && !onFoot && !!sim.current?.world.size && <PixelFrame as="button" theme="bronze" scale={1} className="wui-btn wui-lookbtn" aria-pressed={lockBody !== 'off'} aria-label={t('worldLockTip')} title={`${t('worldLockTip')} (L)`} onClick={cycleLock}><span>{t(lockBody === 'off' ? 'worldLockOff' : lockBody === 'sun' ? 'worldLockSun' : 'worldLockMoon')}</span></PixelFrame>}
         {mode === 'glide' && !onFoot && <PixelFrame as="button" theme="bronze" scale={1} className="wui-btn wui-lookbtn" aria-pressed={camMode !== 'chase'} aria-label={t('worldCamTip')} title={t('worldCamTip')} onClick={cycleCam}><span>{t(camMode === 'chase' ? 'worldCamChase' : camMode === 'free' ? 'worldCamFree' : camMode === 'duel' ? 'worldCamDuel' : camMode === 'fpv' ? 'worldCamFpv' : 'worldCamFlyby')}</span></PixelFrame>}
         <div className="wui-camsl">
           {camMode !== 'fpv' && <PolledSlider cls="wui-zoom" color="red" label={t('worldCamZoom')} read={zoomNow} write={setZoomTo} />}
-          {mode === 'glide' && !onFoot && (gl3d || camMode !== 'chase') && camMode !== 'flyby' && camMode !== 'fpv' && <PolledSlider cls="wui-zoom wui-tiltsl" color="green" label={t('worldTilt')} read={tiltPosNow} write={setTiltTo} />}
+          {mode === 'glide' && !onFoot && camMode !== 'flyby' && camMode !== 'fpv' && <PolledSlider cls="wui-zoom wui-tiltsl" color="green" label={t('worldTilt')} read={tiltPosNow} write={setTiltTo} />}
         </div></div>
 
       {/* top left: close */}
@@ -2411,23 +2159,8 @@ function WorldView({ id }: { id: string }) {
         </PixelFrame>
       </div>
 
-      {/* bottom left: the menu with the sky clouds, zoom out and draw buttons beside it, the fps box; the tile buttons above while drawing */}
+      {/* bottom left: the menu, the fps box */}
       <div className="wui wui-bl">
-        {tool === 'paint' && (
-          <div className="wui-row wui-tools">
-            {([WATER, SAND, GRASS] as Terrain[]).map(tt => (
-              <PixelFrame key={tt} as="button" theme={tool === 'paint' && brush === tt ? 'green_ornate' : 'bronze'} scale={1} className="wui-btn wui-tile" aria-pressed={tool === 'paint' && brush === tt}
-                aria-label={`${t(tt === WATER ? 'worldWater' : tt === SAND ? 'worldSand' : 'worldGrass')} ${radius}`} onClick={() => pickBrush(tt)}
-                style={{ '--cx': TILE_CELL[tt][0], '--cy': TILE_CELL[tt][1], '--sheet': `url(${SHEET_URL})` } as CSSProperties}><i /><b>{radius}</b></PixelFrame>
-            ))}
-            {initial.kind === 'terraced' && (['up', 'down'] as const).map(d => (
-              <PixelFrame key={d} as="button" theme={brush === d ? 'green_ornate' : 'bronze'} scale={1} className="wui-btn wui-sculpt" aria-pressed={brush === d}
-                aria-label={`${t(d === 'up' ? 'worldRaise' : 'worldLower')} ${radius}`} title={t(d === 'up' ? 'worldRaise' : 'worldLower')} onClick={() => pickBrush(d)}>
-                <Icon name={d === 'up' ? 'arrow_stone_up' : 'arrow_stone_down'} size={16} /><b>{radius}</b>
-              </PixelFrame>
-            ))}
-          </div>
-        )}
         <div className="wui-row">
         {showFps && !(lookFly && mode === 'glide' && !onFoot) && <PixelFrame theme="green_ornate" scale={1} className="wui-count" aria-label={t('worldFps')}><HudText hud={hudRef} pick={h => String(h.fps)} /></PixelFrame>}   {/* (the free view's left joystick covers this corner: there it heads the left-hand group) */}
         </div>
@@ -2549,7 +2282,7 @@ function WorldView({ id }: { id: string }) {
               <div className="row">{(['chase', 'free', 'fpv', 'flyby', 'duel'] as const).map(m => <PixelButton key={m} size="compact" scale={1} variant={camMode === m ? 'green' : 'red'} aria-pressed={camMode === m} onClick={() => setCamMode(m)}>{t(m === 'chase' ? 'worldCamChase' : m === 'free' ? 'worldCamFree' : m === 'duel' ? 'worldCamDuel' : m === 'fpv' ? 'worldCamFpv' : 'worldCamFlyby')}</PixelButton>)}</div>
               <div className="world-slider"><span>{t('worldPlaneSize')}</span><PixelSlider min={0} max={PLANE_SIZES.length - 1} step={1} value={planeSizeI} onChange={v => { setPlaneSizeI(v); try { localStorage.setItem('scrypture.planeSize', String(v)); } catch { /* private window: the choice just is not kept */ } }} label={t('worldPlaneSize')} valueText={`${PLANE_SIZES[planeSizeI]} m`} /><b>{PLANE_SIZES[planeSizeI]} m</b></div>
               {initial.kind === 'lakedistrict' && <div className="world-slider"><span>{t('worldWalkDist')}</span><PixelSlider min={25} max={200} step={25} value={walkDist} onChange={setWalkDist} label={t('worldWalkDist')} valueText={`${walkDist}%`} /><b>{walkDist}</b></div>}
-              {(gl3d || camMode !== 'chase') && <div className="world-slider"><span>{t('worldTilt')}</span><PixelSlider min={0} max={16} step={1} value={tilt} onChange={v => { tiltPin.current = null; setTilt(v); }} label={t('worldTilt')} valueText={String(tilt)} /><b>{tilt}</b></div>}
+              {<div className="world-slider"><span>{t('worldTilt')}</span><PixelSlider min={0} max={16} step={1} value={tilt} onChange={v => { tiltPin.current = null; setTilt(v); }} label={t('worldTilt')} valueText={String(tilt)} /><b>{tilt}</b></div>}
               {showInfo && <div className="muted small">{t('worldCamTip')}</div>}
             </Sec>
             <Sec id="graphics" title={t('worldSecGraphics')} open={!!secs["graphics"]} onToggle={toggleSec}>
@@ -2566,19 +2299,18 @@ function WorldView({ id }: { id: string }) {
                 <PixelButton size="compact" scale={1} variant={shaders ? 'green' : 'red'} aria-pressed={shaders} onClick={() => setShaders(v => !v)}>{t('worldShaders')}</PixelButton>
                 <PixelButton size="compact" scale={1} variant={decoClouds ? 'green' : 'red'} aria-pressed={decoClouds} onClick={() => setDecoClouds(c => !c)}>{t('worldClouds')}</PixelButton>
               </div>
-              {onFoot && <Sec id="skybox" nested title={t('worldSkybox')} open={!!secs["skybox"]} onToggle={toggleSec}>
+              <Sec id="skybox" nested title={t('worldSkybox')} open={!!secs["skybox"]} onToggle={toggleSec}>
                 <div className="row world-tools">
                   <PixelButton size="compact" scale={1} variant={skyMount ? 'green' : 'red'} aria-pressed={skyMount} onClick={() => setSkyMount(v => !v)}>{t('worldSkyMountains')}</PixelButton>
                   <PixelButton size="compact" scale={1} variant={skyTrees ? 'green' : 'red'} aria-pressed={skyTrees} onClick={() => setSkyTrees(v => !v)}>{t('worldSkyTrees')}</PixelButton>
                   <PixelButton size="compact" scale={1} variant={skyClouds ? 'green' : 'red'} aria-pressed={skyClouds} onClick={() => setSkyClouds(v => !v)}>{t('worldSkyClouds')}</PixelButton>
                   <PixelButton size="compact" scale={1} variant={milkyway ? 'green' : 'red'} aria-pressed={milkyway} onClick={() => setMilkyway(v => !v)}>{t('worldMilkyway')}</PixelButton>
                 </div>
-              </Sec>}
+              </Sec>
             </Sec>
             <Sec id="display" title={t('worldSecDisplay')} open={!!secs["display"]} onToggle={toggleSec}>
               <div className="row world-tools">
-              <PixelButton size="compact" scale={1} variant={gl3d ? 'green' : 'red'} aria-pressed={gl3d} onClick={() => setGl3d(v => !v)}>{t('worldGl3d')}</PixelButton>
-              <PixelButton size="compact" scale={1} variant={billboards ? 'green' : 'red'} aria-pressed={billboards} onClick={() => setBillboards(v => !v)}>{t('worldBillboards')}</PixelButton>
+              
                 <PixelButton size="compact" scale={1} variant={showInst ? 'green' : 'red'} aria-pressed={showInst} onClick={() => setShowInst(v => !v)}>{t('worldInstruments')}</PixelButton>
                 <PixelButton size="compact" scale={1} variant={hints ? 'green' : 'red'} aria-pressed={hints} onClick={() => setHints(v => !v)}>{t('worldThermalHints')}</PixelButton>
                 <PixelButton size="compact" scale={1} variant={showMini ? 'green' : 'red'} aria-pressed={showMini} onClick={() => setShowMini(v => !v)}>{t('worldShowMini')}</PixelButton>
@@ -2592,11 +2324,8 @@ function WorldView({ id }: { id: string }) {
             <Sec id="world" title={t('worldSecWorld')} open={!!secs["world"]} onToggle={toggleSec}>
               <TimeSlider hud={hudRef} label={t('worldTime')} onSet={h => { const s = sim.current; if (s) { const fr = s.world.size ? eyeFrame(s.flight.x, s.flight.y) : null; if (fr) s.days = shiftToHour(s.days, fr.up, h); s.hour = h; hudRef.current = { ...hudRef.current, hour: h }; } }} />
               <div className="row world-tools">
-              <PixelButton size="compact" scale={1} variant={tool === 'paint' ? 'green' : 'red'} aria-pressed={tool === 'paint'} onClick={() => setTool(x => (x === 'paint' ? 'fly' : 'paint'))}>{t('worldPaint')}</PixelButton>
               <PixelButton size="compact" scale={1} onClick={strikeNow}>{t('worldStrike')}</PixelButton>
               </div>
-              <div className="world-slider"><span>{t('worldRadius')}</span><PixelSlider min={1} max={4} step={1} value={radius} onChange={setRadius} label={t('worldRadius')} valueText={String(radius)} /><b>{radius}</b></div>
-              {showInfo && <div className="muted small">{t('worldPaintHint')}</div>}
               <div className="muted small">{t('worldLayer', { n: Math.round(layer * 10) / 10, p: Math.round(parallax(layer) * 100) })}</div>
             </Sec>
             <Sec id="wind" title={t('worldWind')} open={!!secs["wind"]} onToggle={toggleSec}>
@@ -2608,16 +2337,26 @@ function WorldView({ id }: { id: string }) {
             <Sec id="debug" title={t('worldSecDebug')} open={!!secs["debug"]} onToggle={toggleSec}>
               <div className="row world-tools">
                 <PixelButton size="compact" scale={1} variant={debugLift ? 'green' : 'red'} aria-pressed={debugLift} onClick={() => setDebugLift(v => !v)}>{t('worldDebugLift')}</PixelButton>
+                <PixelButton size="compact" scale={1} variant={spawnSet ? 'green' : 'red'} onClick={() => { const s = sim.current; if (!s) return; spawnRef.current = { x: s.flight.x, y: s.flight.y, heading: s.flight.heading }; saveSpawn(id, spawnRef.current); setSpawnSet(true); }}>{t('worldDbgSetSpawn')}</PixelButton>
+                <PixelButton size="compact" scale={1} onClick={() => { respawnReq.current = true; }}>{t('worldDbgGoSpawn')}</PixelButton>
+                <PixelButton size="compact" scale={1} onClick={() => {   // a circular orbit from where the plane is, along its heading, clear of the air; the stage is full for the way down
+                  const s = sim.current; if (!s || s.flight.mode !== 'glide') return;
+                  const g = s.glider, h = ORBIT.TOP + 4000 * ORBIT.S, v = circularSpeed(h), hd = g.landed ? s.flight.heading : g.psi;
+                  throwPlane(g, g.x, g.y, hd, h - (g.gnd ?? 0), v, 0); refuel(g, rocketFuel(upRef.current.rocket)); g.heat = 0; g.landed = false; warpRef.current = 1;
+                  s.flight.glideLanded = false; s.flight.glideAlt = h; setPaused(false);
+                }}>{t('worldDbgOrbit')}</PixelButton>
                 <PixelButton size="compact" scale={1} variant={freeStall ? 'green' : 'red'} aria-pressed={freeStall} onClick={() => setFreeStall(v => !v)}>{t('worldFreeStall')}</PixelButton>
                 <PixelButton size="compact" scale={1} variant={showRivers ? 'green' : 'red'} aria-pressed={showRivers} onClick={() => setShowRivers(r => !r)}>{t('worldRivers')}</PixelButton>
                 <PixelButton size="compact" scale={1} variant={showFps ? 'green' : 'red'} aria-pressed={showFps} onClick={() => setShowFps(v => !v)}>{t('worldFps')}</PixelButton>
                 <PixelButton size="compact" scale={1} variant={showEco ? 'green' : 'red'} aria-pressed={showEco} onClick={() => setShowEco(v => !v)}>{t('worldEcoButton')}</PixelButton>
               </div>
+              {(DBG_FLAGS.some(f => dbgOn(f)) || /[?&]dbg/.test(location.search)) && <>
               <div className="muted small">Render switches for finding what flickers (kept in this browser). Each one turns a feature or a speed-up OFF, so for playing leave them all off: a red button is a switch that is ON and slows or changes the game. nopond applies to water made after the change; msaa needs the glow pass and is slow.</div>
               <div className="row world-tools" data-tick={dbgTick}>
                 <PixelButton size="compact" scale={1} variant="green" disabled={!DBG_FLAGS.some(f => dbgOn(f))} onClick={() => { for (const f of DBG_FLAGS) setDbg(f, false); setDbgTick(n => n + 1); }}>All off</PixelButton>
                 {DBG_FLAGS.map((f: DbgFlag) => <PixelButton key={f} size="compact" scale={1} variant={dbgOn(f) ? 'red' : 'green'} aria-pressed={dbgOn(f)} onClick={() => { setDbg(f, !dbgOn(f)); setDbgTick(n => n + 1); }}>{dbgOn(f) ? `● ${f}` : f}</PixelButton>)}
               </div>
+              </>}
               <div className="world-slider"><span>{t('worldDebugLiftV')}</span><PixelSlider min={-5} max={15} step={0.1} value={debugLiftV} onChange={v => setDebugLiftV(Math.round(v * 10) / 10)} label={t('worldDebugLiftV')} valueText={`${debugLiftV} m/s`} /><b>{debugLiftV}</b></div>
               <div className="world-slider"><span>{t('worldThrottle')}</span><PixelSlider min={0} max={initial.kind === 'lakedistrict' ? LAKE_THROTTLE_MAX : 100} step={initial.kind === 'lakedistrict' ? 1 : 5} value={throttle} onChange={setThrottle} label={t('worldThrottle')} valueText={`${throttle}%`} /><b>{throttle}</b></div>
               <div className="muted small"><HudText hud={hudRef} pick={h => `${h.x}, ${h.y} - ${t('worldStats', { clouds: h.clouds, water: h.water })} - ${h.fps} fps, ${h.ms} ms, ${canvas.current?.width ?? 0}x${canvas.current?.height ?? 0}px`} /></div>
@@ -2717,15 +2456,16 @@ function RocketButton({ label, hold, fuel, autoLabel, auto, onAuto, cls = 'wui w
 
 /** The orbit readout: fuel, the orbit it is on (apoapsis and periapsis above sea level), and the heat, once there is a rocket aboard or the plane is high. */
 function OrbitReadout({ inst, t, hud, onWarp }: { inst: MutableRefObject<Instruments>; t: TFn; hud: boolean; onWarp: (dir: 1 | -1) => void }) {
-  const [d, setD] = useState<{ show: boolean; fuel: number; apo: number; peri: number; heat: number; orbited: boolean; burn: boolean; auto: string; warp: number }>({ show: false, fuel: 0, apo: 0, peri: 0, heat: 0, orbited: false, burn: false, auto: '', warp: 1 });
+  const [d, setD] = useState<{ show: boolean; fuel: number; apo: number; peri: number; tApo: number; tPeri: number; heat: number; orbited: boolean; burn: boolean; auto: string; warp: number }>({ show: false, fuel: 0, apo: 0, peri: 0, tApo: Infinity, tPeri: Infinity, heat: 0, orbited: false, burn: false, auto: '', warp: 1 });
   useEffect(() => {
     const id = setInterval(() => setD(p => {
-      const i = inst.current, show = !i.landed && (i.fuelMax > 0 || i.altitude > 2500), n = { show, fuel: Math.round(i.fuel * 10) / 10, apo: Number.isFinite(i.apo) ? Math.round(i.apo) : Infinity, peri: Math.round(i.peri), heat: Math.round(i.heat * 20) / 20, orbited: i.orbited, burn: i.rocketOn, auto: i.auto, warp: i.warp };
-      return n.show === p.show && n.fuel === p.fuel && n.apo === p.apo && n.peri === p.peri && n.heat === p.heat && n.orbited === p.orbited && n.burn === p.burn && n.auto === p.auto && n.warp === p.warp ? p : n;
+      const i = inst.current, show = !i.landed && (i.fuelMax > 0 || i.altitude > 2500), n = { show, fuel: Math.round(i.fuel * 10) / 10, apo: Number.isFinite(i.apo) ? Math.round(i.apo) : Infinity, peri: Math.round(i.peri), tApo: Number.isFinite(i.tApo) ? Math.round(i.tApo) : Infinity, tPeri: Number.isFinite(i.tPeri) ? Math.round(i.tPeri) : Infinity, heat: Math.round(i.heat * 20) / 20, orbited: i.orbited, burn: i.rocketOn, auto: i.auto, warp: i.warp };
+      return n.show === p.show && n.fuel === p.fuel && n.apo === p.apo && n.peri === p.peri && n.tApo === p.tApo && n.tPeri === p.tPeri && n.heat === p.heat && n.orbited === p.orbited && n.burn === p.burn && n.auto === p.auto && n.warp === p.warp ? p : n;
     }), 150);
     return () => clearInterval(id);
   }, [inst]);
   if (!d.show) return null;
+  const tm = (s: number) => (s === Infinity ? '' : `T-${s >= 60 ? `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}` : `${s}s`}`);
   const km = (m: number) => (m === Infinity ? '--' : Math.abs(m) >= 10000 ? `${(m / 1000).toFixed(1)}K` : String(m));
   return (
     <>
@@ -2734,8 +2474,8 @@ function OrbitReadout({ inst, t, hud, onWarp }: { inst: MutableRefObject<Instrum
       {d.orbited && <b className="wui-orbitbadge">{t('worldOrbit')}</b>}
       {d.auto && <b className="wui-orbitauto">{t('worldAuto')} {t(`worldAuto${d.auto[0].toUpperCase()}${d.auto.slice(1)}` as Key)}</b>}
       <span>{t('worldFuel')} {d.fuel.toFixed(1)}{d.burn ? ' >>' : ''}</span>
-      <span>{t('worldApo')} {km(d.apo)}</span>
-      <span>{t('worldPeri')} {km(d.peri)}</span>
+      <span>{t('worldApo')} {km(d.apo)} <small>{tm(d.tApo)}</small></span>
+      <span>{t('worldPeri')} {km(d.peri)} <small>{tm(d.tPeri)}</small></span>
       {d.heat > 0.05 && <span className="wui-orbitheat" data-hot={d.heat > 0.6 ? 'true' : 'false'}>{t('worldPaperHeat')} {Math.round(Math.min(1, d.heat) * 100)}%</span>}
       {d.orbited && (   // time warp: only on a quiet orbit (the loop drops it back to 1x the moment anything flies the plane)
         <span className="wui-orbitwarp" role="group" aria-label={t('worldWarp')}>
@@ -3120,7 +2860,6 @@ function bottomPad(img: HTMLImageElement, cell: readonly [number, number]): numb
 
 // the decorative sky: low-frequency noise picks the cloud banks, a share of the cells inside a bank hold one whole cloud picture (bigger toward the core).
 // Drift shifts the noise field itself, so the sky is endless and fills in from every edge. The 3D view and the flat canvas share these numbers.
-const DECO_KEEP = 0.3, DECO_W0 = 2.6, DECO_W1 = 1.6;
 
 const calm0 = (wv: number) => wv < 0.02;
 /** The 3D sky: three kinds of cloud, each in its own band of heights (tiles above the ground), generated inside a sphere of SKY_R tiles round the plane
@@ -3152,35 +2891,6 @@ function emitSkyClouds(emit: (x: number, y: number, z: number, w: number, sprite
       }
     }
   });
-}
-
-/** The decorative sky on the flat canvas. */
-function drawDecoClouds(ctx: CanvasRenderingContext2D, seed: number, fx: number, fy: number, W: number, H: number, T: number, zoom: number, anim: number, skyOff: { x: number; y: number }[], include: (li: number) => boolean) {
-  if (!cloudSprites.length) return;
-  const CELL = T * 3;                                                            // one cell = 3 ground tiles
-  DECO_LAYERS.forEach((cfg, li) => {
-    if (!include(li)) return;
-    const px = fx * T * cfg.parallax, py = fy * T * cfg.parallax;               // higher parallax = nearer = slides faster under you
-    const shift = skyOff[li].x, whole = Math.floor(shift / CELL), frac = shift - whole * CELL;
-    const shiftY = skyOff[li].y, wholeY = Math.floor(shiftY / CELL), fracY = shiftY - wholeY * CELL;
-    const reach = T * (2.4 + 1.6 * cfg.size);                                    // a cloud spills this far out of its cell
-    const u0 = Math.floor((px - W / 2 - reach - frac) / CELL), u1 = Math.ceil((px + W / 2 + reach - frac) / CELL);
-    const v0 = Math.floor((py - H / 2 - reach - fracY) / CELL), v1 = Math.ceil((py + H / 2 + reach - fracY) / CELL);
-    for (let v = v0; v <= v1; v++) for (let u = u0; u <= u1; u++) {
-      const nu = u - whole, nv = v - wholeY;                                                      // field coordinate: moves right as time passes
-      const bank = valueNoise01((nu + cfg.offset) * 0.18, (nv + cfg.offset) * 0.18, seed);
-      if (bank < 0.58 || hash01(nu, nv, seed, 50 + li) > DECO_KEEP) continue;      // banks only, and only some cells of a bank
-      const mass = Math.min(1, (bank - 0.58) / 0.25);                           // 0 at the edge of a bank .. 1 at its core
-      const cx = u * CELL + frac - px + W / 2 + CELL / 2;
-      const sway = Math.sin(anim * (0.05 + li * 0.02) * 2 * Math.PI + hash01(nu, nv, li, 9) * 10) * cfg.sway * 0.12 * zoom;
-      const cy = v * CELL + fracY - py + H / 2 + CELL / 2 + sway;
-      if (cx < -reach || cx > W + reach || cy < -reach || cy > H + reach) continue;   // a cloud wholly off the screen is never drawn
-      const w = T * cfg.size * (DECO_W0 + mass * DECO_W1), h = w * CLOUD_ASPECT, sp = cloudPick(hash01(nu, nv, li, 91) * 1000);
-      ctx.globalAlpha = cfg.opacity;
-      ctx.drawImage(sp, cx - w / 2, cy - h / 2, w, h);
-    }
-  });
-  ctx.globalAlpha = 1;
 }
 
 /** 100x100 minimap, 2 tiles per pixel: explored land is drawn dim, the part near the plane bright, the rest stays black (Android's two-pass minimap). */
@@ -3231,27 +2941,6 @@ class MiniCache {
     return t;
   }
 }
-/**
- * A terraced chunk's pixels for the flat 2D view, which has no shader: a copy with the band tint of each pixel's layer multiplied into the grass, and a dark contour one art pixel wide
- * wherever a pixel's layer differs from its neighbour's to the west or north. The layer comes from the height grid's elevation, bilinear at 16 px a tile (a grid point every 8 px).
- */
-function terraceTinted(src: Uint8ClampedArray, field: TerraceField, cx: number, cy: number): Uint8ClampedArray<ArrayBuffer> {
-  const e = field.grid(cx, cy).e, N = CHUNK * TILE_PX, G = TERRACE_G, step = (CHUNK * TERRACE_SUB) / N, out = new Uint8ClampedArray(src), lay = new Int16Array(N * N);
-  for (let j = 0; j < N; j++) {
-    const gy = j * step, iy = Math.min(G - 2, Math.floor(gy)), ty = gy - iy;
-    for (let i = 0; i < N; i++) {
-      const gx = i * step, ix = Math.min(G - 2, Math.floor(gx)), tx = gx - ix, k = iy * G + ix;
-      lay[j * N + i] = layerOf((e[k] + (e[k + 1] - e[k]) * tx) * (1 - ty) + (e[k + G] + (e[k + G + 1] - e[k + G]) * tx) * ty);
-    }
-  }
-  for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {
-    const l = lay[j * N + i], o = (j * N + i) * 4;
-    if (l < 0) continue;   // (the sea keeps its colour)
-    if (out[o + 1] - out[o] > 5) { const bt = BAND_TINT[Math.min(63, l)]; out[o] *= bt[0]; out[o + 1] *= bt[1]; out[o + 2] *= bt[2]; }
-    if ((i > 0 && lay[j * N + i - 1] !== l) || (j > 0 && lay[(j - 1) * N + i] !== l)) { out[o] *= 0.7; out[o + 1] *= 0.7; out[o + 2] *= 0.7; }
-  }
-  return out;
-}
 /** A terraced map pixel (written into d at o): the band colour of its layer, lit from the north-west by the steps to its left and above it, so the map reads as contours. */
 const BAND_TINT = Array.from({ length: 64 }, (_, i) => bandTint(i));
 function terracePixel(d: Uint8ClampedArray, o: number, t: Terrain, l: number, left: number, up: number, k: number, scale = 1) {
@@ -3272,12 +2961,20 @@ const HUD_C = newCanon();   // (the readout shows the canonical place: on a glob
 /** The key an explored chunk is kept under: on a globe its canonical chunk's (a place seen on one lap is seen on every lap, and past a pole). */
 const exKey = (cx: number, cy: number): number => { const [a, b] = canonChunk(cx, cy); return tileKey(a, b); };
 /** The plane as it is saved: at its canonical place (the net coordinates of the face it is over; a point just past a cut edge is moved onto the neighbour face and the heading turned with it). */
+/** The spawn point set from the Debug menu, kept in this browser for each world. */
+const spawnKey = (id: string) => `scrypture:spawn:${id}`;
+function loadSpawn(id: string): { x: number; y: number; heading: number } | null {
+  try { const r = JSON.parse(localStorage.getItem(spawnKey(id)) ?? 'null'); return r && Number.isFinite(r.x) && Number.isFinite(r.y) && Number.isFinite(r.heading) ? { x: r.x, y: r.y, heading: r.heading } : null; } catch { return null; }
+}
+function saveSpawn(id: string, p: { x: number; y: number; heading: number }) { try { localStorage.setItem(spawnKey(id), JSON.stringify(p)); } catch { /* private mode */ } }
 function savedPlane(x: number, y: number, heading: number, pitch: number, landed: boolean) {
   const c = canonInto(x, y, newCanon());
   let h = heading;
   if (c.moved) { const [dx, dy] = turnVector(Math.cos(heading), -Math.sin(heading), c); h = Math.atan2(-dy, dx); }
   return { x: c.x, y: c.y, heading: h, pitch, ...(landed ? { landed: true } : {}) };
 }
+const ECL_SEEN = { tot: false, mw: false };   // (an eclipse seen in total this visit: the achievement is asked once, not every frame)
+const MINI_CN = newCanon();
 const MINI_ROW = new Int16Array(100);   // (a map pixel with no layer: unexplored; the minimap's last row of layers)
 const MINI_NEW_MAX = 24;   // chunks read per draw at most (a big jump of the map fills in over a few draws, not one long frame)
 const MINI_NEW_MS = 2;   // ...and for at most this long
@@ -3304,8 +3001,11 @@ function drawMinimap(cv: HTMLCanvasElement, cache: MiniCache, world: World, expl
   const direct = scale >= CHUNK / 2;   // (zoomed far out a chunk is a pixel or two: read those tiles straight, reading whole chunks would be far more work)
   let made = 0, left = false, lastKey = NaN, seen = false, terr: Uint8Array | null | undefined = null, near = false, bx = 0, by = 0, lay: Int8Array | undefined, prevL = NO_LAYER;
   const hills = !!world.field, rowL = MINI_ROW.fill(NO_LAYER);
-  for (let j = 0; j < 100; j++) { const y = Math.floor(fy + (j - 50) * scale), cy = chunkOf(y); prevL = NO_LAYER; for (let i = 0; i < 100; i++) {
-    const x = Math.floor(fx + (i - 50) * scale), cx = chunkOf(x), key = tileKey(cx, cy), o = (j * 100 + i) * 4;
+  const globe = isCube();
+  for (let j = 0; j < 100; j++) { const y0 = Math.floor(fy + (j - 50) * scale); prevL = NO_LAYER; for (let i = 0; i < 100; i++) {
+    let x = Math.floor(fx + (i - 50) * scale), y = y0;
+    if (globe) { canonInto(x, y0, MINI_CN); x = Math.floor(MINI_CN.x); y = Math.floor(MINI_CN.y); }   // (a pixel in a void of the unrolled cube is the place the globe has there: the map reads as one surface over the edges)
+    const cx = chunkOf(x), cy = chunkOf(y), key = tileKey(cx, cy), o = (j * 100 + i) * 4;
     if (key !== lastKey) {   // (the same chunk for many pixels in a row: looked up once)
       lastKey = key; bx = cx * CHUNK; by = cy * CHUNK; seen = explored.has(exKey(cx, cy)); terr = null;
       if (seen && !direct) {
@@ -3319,7 +3019,11 @@ function drawMinimap(cv: HTMLCanvasElement, cache: MiniCache, world: World, expl
       near = cx >= cx0 && cx <= cx1 && cy >= cy0 && cy <= cy1;
       lay = terr && hills ? cache.lay.get(key) : undefined;
     }
-    if (!seen) { d[o] = d[o + 1] = d[o + 2] = 10; d[o + 3] = 255; rowL[i] = prevL = NO_LAYER; continue; }
+    if (!seen) {   // not scanned yet: the biome there, dark (the ground is a guess until the plane has been over it)
+      if (hills) { const l = world.mapLayer(x, y), tt = world.mapSample(x, y, l); terracePixel(d, o, tt, l, l, l, 0.32, scale); }
+      else { const c = MINI_RGB[world.mapSample(x, y)]; d[o] = c[0] * 0.32; d[o + 1] = c[1] * 0.32; d[o + 2] = c[2] * 0.32; }
+      d[o + 3] = 255; rowL[i] = prevL = NO_LAYER; continue;
+    }
     const ti = (y - by) * CHUNK + (x - bx), k = near ? 1 : 0.55;
     if (hills) {
       const l = lay ? lay[ti] : world.mapLayer(x, y), tt = terr ? terr[ti] as Terrain : world.mapSample(x, y, l);

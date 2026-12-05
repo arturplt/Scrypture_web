@@ -54,6 +54,8 @@ export let GN = 0;
 export function setCubeSize(size: number | null | undefined) { N = size && size > 0 ? size : 0; GN = N; }
 /** The face size now in use (0 = endless). */
 export const cubeSize = (): number => N;
+/** The cell of the net a coordinate lies in: the faces' rects are closed, so a point exactly on an edge belongs to the cell nearer the middle of the net (Math.round would send +N/2 one cell out, into a void, and the tile row on that edge became a trench of sea). */
+const cellIdx = (v: number): number => { const a = v / N; return a < 0 ? -Math.ceil(-a - 0.5) : Math.ceil(a - 0.5); };
 export const isCube = (): boolean => N > 0;
 
 // ---- the sphere ----------------------------------------------------------------------------------------------------------------------
@@ -61,7 +63,7 @@ export const isCube = (): boolean => N > 0;
 /** The face under a net point that lies inside a face's rect (-1 in the net's voids). */
 export function faceOf(x: number, y: number): number {
   if (N === 0) return -1;
-  const ix = Math.round(x / N), iy = Math.round(y / N);
+  const ix = cellIdx(x), iy = cellIdx(y);
   return cellFace(ix, iy);
 }
 /** The direction (unit vector) of a net point that lies inside a face's rect, written into `out`; false in the net's voids. */
@@ -126,14 +128,14 @@ const setId = (o: Canon, x: number, y: number) => { o.x = x; o.y = y; o.a = 1; o
 export function canonInto(x: number, y: number, out: Canon): Canon {
   if (N === 0) { setId(out, x, y); return out; }
   ensureExt();
-  if (cellFace(Math.round(x / N), Math.round(y / N)) >= 0) { setId(out, x, y); return out; }
+  if (cellFace(cellIdx(x), cellIdx(y)) >= 0) { setId(out, x, y); return out; }
   // a void of the net: the nearest face it is just past a side of (within the margin)
   let bf = -1, bside = 0, bd = EXT_MARGIN + 1, nearest = 0, nd = Infinity;
   for (let f = 0; f < 6; f++) {
     const F = FACES[f], u = x - F.ix * N, v = y - F.iy * N, eu = Math.abs(u) - N / 2, ev = Math.abs(v) - N / 2;
     const worst = Math.max(eu, ev); if (worst < nd) { nd = worst; nearest = f; }
-    if (eu > 0 && ev <= 0 && eu < bd) { bd = eu; bf = f; bside = u > 0 ? 0 : 1; }
-    else if (ev > 0 && eu <= 0 && ev < bd) { bd = ev; bf = f; bside = v > 0 ? 2 : 3; }
+    if (eu >= 0 && ev <= 0 && eu < bd) { bd = eu; bf = f; bside = u > 0 ? 0 : 1; }   // (>=: a point exactly on a face's edge, which the cell rounding puts in the void beyond it, is just past it by nothing: it was sent to the sea cap, a trench one tile wide along every cut edge)
+    else if (ev >= 0 && eu <= 0 && ev < bd) { bd = ev; bf = f; bside = v > 0 ? 2 : 3; }
   }
   if (bf < 0) {   // past a corner or too far: the nearest face's nearest corner (the cap)
     const F = FACES[nearest], cu = Math.max(-N / 2, Math.min(N / 2 - 1e-6, x - F.ix * N)), cv = Math.max(-N / 2, Math.min(N / 2 - 1e-6, y - F.iy * N));
@@ -180,7 +182,7 @@ export function turnVector(vx: number, vy: number, c: Canon): [number, number] {
 /** How far into the corner cap a canonical net point is: 0 away from every corner, 1 on the flat sheet (a smooth ease between). */
 export function capAt(x: number, y: number): number {
   if (N === 0) return 0;
-  const f = cellFace(Math.round(x / N), Math.round(y / N)); if (f < 0) return 1;
+  const f = cellFace(cellIdx(x), cellIdx(y)); if (f < 0) return 1;
   const F = FACES[f], u = Math.abs(x - F.ix * N), v = Math.abs(y - F.iy * N), d = Math.hypot(N / 2 - u, N / 2 - v);   // tiles from the nearest corner of the face
   if (d >= CAP_FLAT + CAP_FADE) return 0;
   if (d <= CAP_FLAT) return 1;
@@ -190,7 +192,7 @@ export function capAt(x: number, y: number): number {
 /** Is a canonical net point inside its face's rect, at least `margin` tiles from every edge (features keep off the edges: they would be cut by them)? */
 export function insideFace(x: number, y: number, margin = 0): boolean {
   if (N === 0) return true;
-  const f = cellFace(Math.round(x / N), Math.round(y / N)); if (f < 0) return false;
+  const f = cellFace(cellIdx(x), cellIdx(y)); if (f < 0) return false;
   const F = FACES[f];
   return Math.abs(x - F.ix * N) <= N / 2 - margin && Math.abs(y - F.iy * N) <= N / 2 - margin;
 }

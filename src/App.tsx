@@ -1,4 +1,5 @@
 import { useRoute, navigate } from './router';
+import { useStage, getStage, stageClear } from './ui/worldStage';
 import { Chip, Icon } from './ui/misc';
 import { PixelFrame } from './ui/PixelFrame';
 import { Dashboard } from './screens/Dashboard';
@@ -130,7 +131,7 @@ function Screen({ route }: { route: string }) {
   if (route.startsWith('/apps/notes/')) return <Notes id={route.slice('/apps/notes/'.length)} />;
   if (route === '/games/paperplane') return <Worlds />;
   if (route === '/games/paperplane/generate') return <WorldGen />;
-  if (route.startsWith('/games/paperplane/play/')) return <WorldMap id={route.slice('/games/paperplane/play/'.length)} />;
+  if (route.startsWith('/games/paperplane/play/')) { const id = route.slice('/games/paperplane/play/'.length); return getStage().id === id ? null : <WorldMap id={id} />; }   // (a world staged behind Home is already mounted by App: it is only shown)
   if (route.startsWith('/apps/pixelite/frame/')) return <FrameEditor name={route.slice('/apps/pixelite/frame/'.length)} />;
   if (route === '/settings') return <Settings />;
   if (route === '/settings/pen') return <Settings key="pen" openFold="pen" />;
@@ -154,6 +155,8 @@ export function App() {
   const route = useRoute();
   const playing = route.startsWith('/games/play/') || route.startsWith('/games/paperplane/play/') || route === '/games/paperplane/generate' || route.startsWith('/apps/mindmap/') || route === '/apps/exercise/pushups' || route === '/apps/quiz' || route === '/apps/rhythm';   // the game wants the whole screen: no bottom bar
   const { t, lang } = useI18n();
+  const stage = useStage(), stagePlay = stage.id ? `/games/paperplane/play/${stage.id}` : '', stageOn = !!stage.id && route === stagePlay;
+  useEffect(() => { const st = getStage(); if (st.id && route !== '/' && route !== `/games/paperplane/play/${st.id}`) stageClear(); else if (st.id && st.go && route !== `/games/paperplane/play/${st.id}`) stageClear(); }, [route, stage.go]);   // (left Home before it was ready, or closed the game: the hidden world goes)
   const textScale = useAppState(s => s.settings.textScale);
   const navRef = useRef<HTMLElement>(null);
   const [navHidden, setNavHidden] = useState(() => { try { return localStorage.getItem('navHidden') === '1'; } catch { return false; } });
@@ -315,6 +318,7 @@ export function App() {
     <div className={`app ${playing ? 'playing' : ''}`}>
       {banner}
       {device ? <DeviceShell title={title} level={level} resetKey={route} nav={<FrameDensity.Provider value="slim">{navEl}</FrameDensity.Provider>}>{page}</DeviceShell> : <>{page}{navEl}</>}
+      {stage.id && <div className="home-stage" data-on={stageOn ? 'true' : 'false'}><Suspense fallback={null}><WorldMap key={stage.id} id={stage.id} /></Suspense></div>}
       <EventHost />
       <UndoBar />
       <SaveIcon />

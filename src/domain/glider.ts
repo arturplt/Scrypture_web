@@ -53,6 +53,7 @@ export interface Glider {
   course: number;                           // rad: the way a camera behind the plane should look. It follows the heading in ordinary flight but holds through loops and rolls
   courseSwing: number;                      // -1 / 0 / 1: which way round the course is turning while it is more than 150 degrees off (so it never dithers)
   invT: number;                             // seconds flown level and upside down (after a while the course follows anyway)
+  alphaSet: number;                         // the nose angle off the flight path held in space (rad), moved by the stick, see attHold
   elev: number; ail: number; rud: number;   // smoothed control surfaces, -1..1 (elev + = pull up, ail + = roll right, rud + = yaw right)
   psi: number;                              // heading, rad, 0 east, pi/2 north (the way it flies through the air; over the top of a loop it turns round by pi, and the bank with it)
   gamma: number;                            // climb angle of the flight path through the air
@@ -80,18 +81,19 @@ export interface Glider {
   fair: number;                             // 1 while the stage burns (the paper rides in its nose cone, which cuts drag and heat), easing back to 0 over ORBIT.FAIR_OFF seconds after burnout
   heat: number;                             // 0..1: how hot the paper is from fast flight in thick air; at 1 it burns
   heatK: number;                            // 1 = bare paper; below 1 = a heat shield
+  tApo: number; tPeri: number;              // seconds to the next apoapsis and periapsis
   apo: number; peri: number;                // the orbit it is on now (heights above sea level, m; apo is Infinity on an escape path)
   orbitT: number;                           // seconds the periapsis has been clear of the air
   orbited: boolean;                         // this flight has reached orbit
 }
-export interface GlideControls { pitch: number; roll: number; yaw: number; freeStall?: boolean; aero?: boolean; thrust?: number; rocket?: boolean }   // freeStall: the elevator reaches past the stall angle and nothing eases the nose back, so a hard pull really stalls; -1..1; pitch + = pull up, roll + = right, yaw + = right
+export interface GlideControls { pitch: number; roll: number; yaw: number; freeStall?: boolean; aero?: boolean; thrust?: number; rocket?: boolean; attHold?: boolean }   // attHold: in air too thin to lift the stick turns the nose at a rate and the nose stays where it was left (no assist flying); freeStall: the elevator reaches past the stall angle and nothing eases the nose back, so a hard pull really stalls; -1..1; pitch + = pull up, roll + = right, yaw + = right
 export interface GlideEnv { windX: number; windY: number; ground?: (x: number, y: number) => number;   /* the ground's height under (x, y), in the plane's metres (hills): `z` stays the height above it, so the ground rising under the plane is a climb in the ground, not in the air */  air: (x: number, y: number, t: number) => number; turb?: (x: number, y: number, t: number) => number; heat?: (x: number, y: number, t: number) => number }   // heat: 0..1, how warm and drying the air is here (a thermal, a fire, a wind tunnel)   // turb: 0..1, how rough the air is here (rain): the plane is jolted about its roll and pitch
 
 export function newGlider(x = 0, y = 0, heading = Math.PI / 2, z = THROW_ALT): Glider {
   const g: Glider = {
-    x, y, z, vx: 0, vy: 0, vz: 0, alpha: ALPHA_TRIM, phi: 0, wx: Math.sin(heading), wy: -Math.cos(heading), wz: 0, nx: 0, ny: 0, nz: 1, fwd: [1, 0, 0], top: [0, 0, 1], rollRate: 0, course: heading, courseSwing: 0, invT: 0, elev: 0, ail: 0, rud: 0, psi: heading, gamma: 0, airspeed: TRIM_SPEED, load: 1, stalled: false, landed: false, t: 0,
+    x, y, z, vx: 0, vy: 0, vz: 0, alpha: ALPHA_TRIM, phi: 0, wx: Math.sin(heading), wy: -Math.cos(heading), wz: 0, nx: 0, ny: 0, nz: 1, fwd: [1, 0, 0], top: [0, 0, 1], rollRate: 0, course: heading, courseSwing: 0, invT: 0, alphaSet: 0, elev: 0, ail: 0, rud: 0, psi: heading, gamma: 0, airspeed: TRIM_SPEED, load: 1, stalled: false, landed: false, t: 0,
     pitch: 0, turnRate: 0, vsi: 0, energyRate: 0, airLift: 0, boost: 0, boostCd: 0, boostEase: 0, boostCharges: START_BOOSTS, impact: null, dragK: 1, wet: 0,
-    fuel: 0, rocketOn: false, fair: 0, heat: 0, heatK: 1, apo: 0, peri: 0, orbitT: 0, orbited: false,
+    fuel: 0, rocketOn: false, fair: 0, heat: 0, heatK: 1, apo: 0, peri: 0, tApo: Infinity, tPeri: Infinity, orbitT: 0, orbited: false,
   };
   throwPlane(g, x, y, heading, z);
   return g;
@@ -124,7 +126,7 @@ export function throwPlane(g: Glider, x: number, y: number, heading: number, z =
 }
 
 /** A new flight: cool paper, no orbit yet (the rocket's fuel is the shop's: see `refuel`). */
-function resetOrbit(g: Glider) { g.heat = 0; g.rocketOn = false; g.fair = 0; g.orbitT = 0; g.orbited = false; g.apo = g.peri = 0; }
+function resetOrbit(g: Glider) { g.heat = 0; g.rocketOn = false; g.fair = 0; g.orbitT = 0; g.orbited = false; g.apo = g.peri = 0; g.tApo = g.tPeri = Infinity; }
 /** Fill the rocket stage for a flight (seconds of burn, from the rocket tier). */
 export const refuel = (g: Glider, seconds: number) => { g.fuel = Math.max(0, seconds); };
 
@@ -276,7 +278,13 @@ function step(g: Glider, ctl: GlideControls, env: GlideEnv, dt: number) {
   }
   // in thin air the wing does nothing and the stick turns the whole nose (a gimbal): full back is a retrograde burn, hands off holds the path (prograde)
   // (and a burning stage steers its thrust in the thick air too, over a smaller range: its fairing keeps the wing out of it)
-  { const wgt = Math.max(thin, g.fair), span = Math.PI * (thin + (1 - thin) * 0.3); if (wgt > 0) aCmd += wgt * (Math.max(-span, Math.min(span, g.elev * span)) - aCmd); }
+  { const wgt = Math.max(thin, g.fair), span = Math.PI * (thin + (1 - thin) * 0.3); let tgt = Math.max(-span, Math.min(span, g.elev * span));
+    if (ctl.attHold && thin > 0.3) {
+      const back = 1 - Math.max(0, Math.min(1, (thin - 0.3) / 0.6));   // (as the air thickens the wing takes the nose back to its trim: a nose left high would stall the plane on the way down)
+      g.alphaSet = Math.max(-span, Math.min(span, g.alphaSet * Math.exp(-3 * back * dt) + g.elev * 1.3 * dt)); tgt = g.alphaSet;
+    }   // (in space the stick turns the nose and the nose STAYS: it no longer swings back to the flight path when let go)
+    else g.alphaSet = g.alpha;
+    if (wgt > 0) aCmd += wgt * (tgt - aCmd); }
   if (g.stalled) aCmd -= (g.alpha - ALPHA_STALL) * 1.6;            // the nose falls through
   g.alpha += (aCmd - g.alpha) * (1 - Math.exp(-dt / (0.28 + 0.5 * thin)));
   const cl = liftCoeff(g.alpha);
@@ -346,7 +354,7 @@ function step(g: Glider, ctl: GlideControls, env: GlideEnv, dt: number) {
   g.energyRate = energyRateFilter(g, energy, dt);
   g.airLift = w;
   g.heat = Math.max(0, Math.min(1.5, g.heat + (heatRate(dens, V) * g.heatK * fairK - ORBIT.HEAT_COOL) * dt));
-  { const el = orbitElements(g.z + (g.gnd ?? 0), Math.hypot(g.vx, g.vy), g.vz); g.apo = el.apo; g.peri = el.peri; g.orbitT = clearsAir(el) ? g.orbitT + dt : 0; if (g.orbitT >= ORBIT.HOLD) g.orbited = true; }
+  { const el = orbitElements(g.z + (g.gnd ?? 0), Math.hypot(g.vx, g.vy), g.vz); g.apo = el.apo; g.peri = el.peri; g.tApo = el.tApo; g.tPeri = el.tPeri; g.orbitT = clearsAir(el) ? g.orbitT + dt : 0; if (g.orbitT >= ORBIT.HOLD) g.orbited = true; }
   if (g.z <= 0 || (g.vz <= 0 && g.z <= hullDipM(g.phi, g.pitch))) { g.impact = { sink: Math.max(0, -g.vz), speed: Math.hypot(g.vx, g.vy), bank: Math.abs(g.phi) }; g.z = 0; g.landed = true; g.vx = g.vy = g.vz = 0; }
 }
 

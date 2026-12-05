@@ -1001,3 +1001,10 @@ img, svg, canvas { -webkit-user-drag: none; user-drag: none; }
   :root[data-layout] .dash .pen-card .scene-mid .spawn.ground { bottom: calc((1 - var(--g) - var(--idepth, 0) * 0.28) * 1.11111 * var(--cw) - 8 * var(--u)); }
   :root[data-layout] .dash .pen-card { width: calc(100dvw - 16 * var(--u)); margin-left: calc(50% - 50dvw + 8 * var(--u)); height: calc(100dvh - 44 * var(--u)); }   /* (wider than its box, which only sets the scale) */   /* (the pen is as wide as its container, which sets how the whole scene is scaled: the screen's height, at the shape it is drawn in) */
 }
+
+/* the world is built behind the Home screen: Bobr says how far it is, and a square FLY! button shows when it is ready */
+.bobr-say-live > span { animation: none; clip-path: none; }
+.pen-fly { position: absolute; z-index: 9; left: 50%; bottom: calc(18 * var(--u)); transform: translateX(-50%); width: calc(86 * var(--u)); height: calc(86 * var(--u)); padding: 0; display: grid; place-items: center; color: #fff; font: inherit; font-size: calc(14 * var(--u)); text-shadow: 0 2px 0 #0008; cursor: pointer; animation: pen-fly-pop .6s steps(4) infinite alternate; }
+@keyframes pen-fly-pop { from { transform: translateX(-50%) scale(1); } to { transform: translateX(-50%) scale(1.08); } }
+.home-stage { position: fixed; inset: 0; z-index: 1000; }
+.home-stage[data-on='false'] { visibility: hidden; pointer-events: none; }

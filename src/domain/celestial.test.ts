@@ -1,5 +1,5 @@
 import { describe, it, expect, afterEach } from 'vitest';
-import { YEAR_DAYS, MONTH_DAYS, MOON_INCL, spinAngle, sunInertial, moonInertial, moonLit, toLocal, localHour, shiftToHour, skyAt, POLE } from './celestial';
+import { YEAR_DAYS, MONTH_DAYS, MOON_INCL, moonElongation, ECLIPSE_DAYS, eclipseCover, MOON_DIST, spinAngle, sunInertial, moonInertial, moonLit, toLocal, localHour, shiftToHour, skyAt, POLE } from './celestial';
 import { CUBE_N, FACES, eyeFrame, setCubeSize } from './cube';
 
 afterEach(() => setCubeSize(null));
@@ -77,16 +77,17 @@ describe('the moon', () => {
   it('is new at day 0, full two days on, and back to new after a month', () => {
     expect(moonLit(0)).toBeLessThan(0.01);
     expect(moonLit(MONTH_DAYS / 2)).toBeGreaterThan(0.99);
-    expect(moonLit(MONTH_DAYS)).toBeCloseTo(moonLit(0), 9);
-    expect(moonLit(MONTH_DAYS / 4)).toBeCloseTo(0.5, 1);   // a quarter moon
+    expect(moonLit(MONTH_DAYS)).toBeLessThan(0.01);   // (new again; the tilt of the path has moved on, so not to the last digit)
+    expect(moonLit(MONTH_DAYS / 4)).toBeLessThan(0.3);   // (the crescent lingers: the moon creeps past the sun, see moonElongation)
+    expect(moonLit(MONTH_DAYS * 0.4)).toBeCloseTo(0.5, 0);
     for (let t = 0; t < 40; t += 0.37) { const k = moonLit(t); expect(k).toBeGreaterThanOrEqual(0); expect(k).toBeLessThanOrEqual(1); }
   });
-  it('keeps off the sun at new moon (no eclipse) in every month of the year', () => {
+  it('covers the sun at the new moon every ECLIPSE_DAYS, and only partly (or not) in the months between', () => {
+    for (let k = 0; k < 6; k++) { const t = k * ECLIPSE_DAYS; expect(angle(sunInertial(t), moonInertial(t)), `day ${t}`).toBeLessThan(1e-6); }
+    for (let k = 0; k < 6; k++) { const t = k * ECLIPSE_DAYS + MONTH_DAYS; const g = angle(sunInertial(t), moonInertial(t)); expect(g).toBeGreaterThan(0.03); expect(g).toBeLessThanOrEqual(MOON_INCL + 1e-9); }
     for (let m = 0; m < YEAR_DAYS / MONTH_DAYS * 4; m++) {
-      const t = m * MONTH_DAYS, s = sunInertial(t), q = moonInertial(t);
-      expect(angle(s, q)).toBeCloseTo(MOON_INCL, 6);
-      const u = t + MONTH_DAYS / 2, away = angle(sunInertial(u), moonInertial(u));
-      expect(Math.PI - away).toBeCloseTo(MOON_INCL, 6);
+      const u = m * MONTH_DAYS + MONTH_DAYS / 2, away = angle(sunInertial(u), moonInertial(u));
+      expect(Math.PI - away).toBeLessThanOrEqual(MOON_INCL + 1e-9);
     }
     for (const t of [0.1, 5.5, 13.2]) { const q = moonInertial(t); expect(Math.hypot(q[0], q[1], q[2])).toBeCloseTo(1, 12); }
   });
@@ -106,3 +107,23 @@ describe('the moon', () => {
     }
   });
 });
+
+describe('the eclipse', () => {
+  it('the moon creeps past the sun: a total eclipse lasts a good while, a partial one longer', () => {
+    // a place on the sun's side under the umbra: the one where the moon (seen from there) lines up with the sun at day 0
+    const sun = sunInertial(0), moon = moonInertial(0);
+    const p: [number, number, number] = [sun[0], sun[1], sun[2]];   // (the sub-solar point)
+    let total = 0, partial = 0;
+    for (let t = -MONTH_DAYS / 2; t < MONTH_DAYS / 2; t += 0.001) { const c = eclipseCover(sunInertial(t), moonInertial(t), p); if (c > 0.999) total += 0.001; if (c > 0) partial += 0.001; }
+    expect(moonElongation(0)).toBe(0);
+    expect(total * 60).toBeGreaterThan(8); expect(partial * 60).toBeGreaterThan(30); expect(partial * 60).toBeLessThan(150);
+    expect(eclipseCover(sun, moon, [-sun[0], -sun[1], -sun[2]])).toBe(0);   // the night side sees none
+  });
+  it('is a shadow: weaker the further from the sub-solar point, none past the terminator', () => {
+    const sun = sunInertial(0), moon = moonInertial(0), side = cross3(sun, [0, 0, 1]), l = Math.hypot(...side), p: [number, number, number] = [side[0] / l * 0.9 + sun[0] * 0.3, side[1] / l * 0.9 + sun[1] * 0.3, side[2] / l * 0.9 + sun[2] * 0.3];
+    expect(eclipseCover(sun, moon, p)).toBeLessThan(eclipseCover(sun, moon, sun as never));
+    expect(eclipseCover(sun, moon, [-sun[0], -sun[1], -sun[2]])).toBe(0);
+    expect(MOON_DIST).toBeGreaterThan(1);
+  });
+});
+const cross3 = (a: ArrayLike<number>, b: ArrayLike<number>): [number, number, number] => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];

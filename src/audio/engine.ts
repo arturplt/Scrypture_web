@@ -97,7 +97,13 @@ export function createAudioEngine(): AudioEngine | null {
     // the throw charging: a tone that climbs with the power
     const hGain = c.createGain(); hGain.gain.value = 0; const hOsc = c.createOscillator(); hOsc.type = 'triangle'; hOsc.frequency.value = 220; hOsc.connect(hGain); hGain.connect(master); hOsc.start();
 
-    return { master, muffle, sGain, s1, s2, treD, fGain, fDepth, fLfo, cGain, cDepth, hGain, hOsc, L, R, o1, o2, wGain, wBand, vib, vibDepth, rGain };
+    // the rocket: a roar of noise through a low-pass (bright in the air, a dull rumble through the hull in space), with a rough flutter
+    const kSrc = start(white, 0.2, 0.6), kLp = c.createBiquadFilter(); kLp.type = 'lowpass'; kLp.frequency.value = 1500; kLp.Q.value = 0.7;
+    const kGain = c.createGain(); kGain.gain.value = 0;
+    const kLfo = c.createOscillator(); kLfo.frequency.value = 23; const kDepth = c.createGain(); kDepth.gain.value = 0;   // (the roughness only while it burns: an LFO on a gain of 0 would hiss all the time) kLfo.connect(kDepth); kDepth.connect(kGain.gain); kLfo.start();
+    kSrc.connect(kLp); kLp.connect(kGain); kGain.connect(master);
+
+    return { kLp, kGain, kDepth, master, muffle, sGain, s1, s2, treD, fGain, fDepth, fLfo, cGain, cDepth, hGain, hOsc, L, R, o1, o2, wGain, wBand, vib, vibDepth, rGain };
   }
 
   let nextChirp = 0, nextCricket = 0, vol = 0;
@@ -140,6 +146,7 @@ export function createAudioEngine(): AudioEngine | null {
       set(n.o1.frequency, q.whistleHz); set(n.o2.frequency, q.whistleHz * 2); set(n.wBand.frequency, q.whistleHz);
       set(n.vibDepth.gain, 15 + q.warble * 160, 0.1); set(n.vib.frequency, 6 + q.warble * 4, 0.2);
       set(n.rGain.gain, q.rain * 0.22, 0.3);
+      set(n.kGain.gain, q.rocket * 0.5, 0.15); set(n.kDepth.gain, q.rocket * 0.12, 0.15); set(n.kLp.frequency, 220 + 1800 * q.rocketK * q.rocketK, 0.2);
       set(n.muffle.frequency, 16000 - 12500 * q.muffle, 0.3);
       set(n.sGain.gain, q.lift * 0.05, 0.4); set(n.treD.gain, q.lift * 0.03, 0.4); set(n.s1.frequency, 392 + 90 * q.lift, 0.5); set(n.s2.frequency, 588 + 135 * q.lift, 0.5);
       set(n.fGain.gain, q.flutter * 0.03, 0.1); set(n.fDepth.gain, q.flutter * 0.03, 0.1); set(n.fLfo.frequency, 14 + Math.random() * 14, 0.05);

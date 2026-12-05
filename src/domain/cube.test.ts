@@ -113,3 +113,15 @@ describe('the cube: past the edges', () => {
     expect(eyeFrame(N, N)).toBeNull();
   });
 });
+
+describe('a point exactly on a face edge', () => {
+  it('is on the planet, not in the sea cap: no trench one tile wide along a cut edge', () => {
+    setCubeSize(CUBE_N);
+    const half = CUBE_N / 2;
+    for (const [x, y] of [[2314, half], [half, 2314], [0, half], [half, 0], [1000, half], [half, 1000], [-half, 1000], [1000, -half]] as const) {
+      const c = canonInto(x, y, newCanon());
+      expect(c.cap, `${x},${y}`).toBe(false);
+      expect(capAt(c.x, c.y), `${x},${y} -> ${c.x},${c.y}`).toBeLessThan(0.5);
+    }
+  });
+});

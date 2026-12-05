@@ -36,6 +36,9 @@ const DEFS: Def[] = [
   // Paperplane: the rocket stage
   ['orbit_first', 'Low Orbit', 'Reach orbit with the paper plane', 'SPECIAL', 'RARE'],
   ['orbit_10', 'Frequent Orbiter', 'Reach orbit 10 times', 'SPECIAL', 'EPIC'],
+  ['eclipse_total', 'Totality', 'Fly through the total shadow of the moon in a solar eclipse', 'SPECIAL', 'RARE'],
+  ['eclipse_stars', 'Stars at Noon', 'See a total eclipse with the Milky Way showing in the daytime sky', 'SPECIAL', 'EPIC'],
+  ['burn_first', 'Toasted Paper', 'Burn up in fire, lightning or on re-entry', 'SPECIAL', 'COMMON'],
   // Mind Arcade
   ['quiz_first', 'Quiz Beaver', 'Finish your first Mind Arcade round', 'SPECIAL', 'COMMON'],
   ['quiz_100', 'Sharp Mind', 'Answer 100 Mind Arcade questions right', 'SPECIAL', 'UNCOMMON'],
@@ -94,7 +97,7 @@ export interface AchievementContext {
 }
 
 /** The flown-over list holds lakes and roads (the M6): only the waters count towards the lake achievements. */
-const waterCount = (places: string[]) => places.filter(n => n !== 'M6').length;
+const waterCount = (places: string[]) => places.filter(n => n !== 'M6' && !n.startsWith('ev:')).length;   // (names starting 'ev:' are things that happened in flight, kept in the same list)
 
 /** Same rules as Android AchievementViewModel.checkAndUnlockAchievements (level checks use total XP). */
 export function isConditionMet(condition: string, { stats, maxHabitStreak, rock = emptyRockStats(), lakes = [], orbits = 0, quiz, rhythm }: AchievementContext): boolean {
@@ -126,6 +129,9 @@ export function isConditionMet(condition: string, { stats, maxHabitStreak, rock 
     case 'lake_coniston': return lakes.includes('Coniston Water');
     case 'orbit_first': return orbits >= 1;
     case 'orbit_10': return orbits >= 10;
+    case 'eclipse_total': return lakes.includes('ev:eclipse');
+    case 'eclipse_stars': return lakes.includes('ev:eclipse_mw');
+    case 'burn_first': return lakes.includes('ev:burned');
     case 'quiz_first': return (quiz?.played ?? 0) >= 1;
     case 'quiz_100': return (quiz?.correct ?? 0) >= 100;
     case 'quiz_daily_3': return (quiz?.streak ?? 0) >= 3;
