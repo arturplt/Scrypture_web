@@ -20,11 +20,17 @@ export const CUBE_N = 3360;
 /** The size the planet's fixed distances (the giant's ring, ...) were tuned for: a planet of another size scales them. */
 export const CUBE_N_FIRST = 10080;
 /** The sizes a saved world may have (anything else is read as an endless world). */
-export const CUBE_SIZES: readonly number[] = [CUBE_N];
+/** The moon's cube: N = 1120 faces (R = 2N/pi = 713 m, a third of the planet's); a multiple of 32 so a face edge lies on a chunk edge. */
+export const MOON_N = 1120;
+export const CUBE_SIZES: readonly number[] = [CUBE_N, MOON_N];
 /** The planet's radius (m) for faces N tiles wide. */
 export const cubeRadius = (n: number): number => (2 * n) / Math.PI;
 /** How far past a cut edge the ground is still the neighbour's (tiles): wider than anything the view builds round the plane. */
 export const EXT_MARGIN = 1500;
+/** How far past a cut edge the chart reaches on the neighbour face for the cube now set: EXT_MARGIN on the planet and larger cubes; on a small cube it must stay well inside one face width (the unfolding is only exact there): 0.4 N. */
+export const extMargin = (): number => (N >= CUBE_N ? EXT_MARGIN : Math.max(64, Math.round(0.4 * N)));
+/** The corner cap's size scales with a small cube (the planet's is the reference): 1 for N >= CUBE_N. */
+const capK = (): number => (N >= CUBE_N ? 1 : N / CUBE_N);
 /** The corner cap: dead flat inside CAP_FLAT tiles of a cube corner, easing in from CAP_FLAT + CAP_FADE out. */
 export const CAP_FLAT = 270, CAP_FADE = 400;
 /** The layer (elevation) of the cap's sheet: well below the sea, so every cube corner is open ocean (the land eases down to it over CAP_FADE tiles). */
@@ -130,7 +136,7 @@ export function canonInto(x: number, y: number, out: Canon): Canon {
   ensureExt();
   if (cellFace(cellIdx(x), cellIdx(y)) >= 0) { setId(out, x, y); return out; }
   // a void of the net: the nearest face it is just past a side of (within the margin)
-  let bf = -1, bside = 0, bd = EXT_MARGIN + 1, nearest = 0, nd = Infinity;
+  let bf = -1, bside = 0, bd = extMargin() + 1, nearest = 0, nd = Infinity;
   for (let f = 0; f < 6; f++) {
     const F = FACES[f], u = x - F.ix * N, v = y - F.iy * N, eu = Math.abs(u) - N / 2, ev = Math.abs(v) - N / 2;
     const worst = Math.max(eu, ev); if (worst < nd) { nd = worst; nearest = f; }
@@ -184,9 +190,10 @@ export function capAt(x: number, y: number): number {
   if (N === 0) return 0;
   const f = cellFace(cellIdx(x), cellIdx(y)); if (f < 0) return 1;
   const F = FACES[f], u = Math.abs(x - F.ix * N), v = Math.abs(y - F.iy * N), d = Math.hypot(N / 2 - u, N / 2 - v);   // tiles from the nearest corner of the face
-  if (d >= CAP_FLAT + CAP_FADE) return 0;
-  if (d <= CAP_FLAT) return 1;
-  const t = (CAP_FLAT + CAP_FADE - d) / CAP_FADE;
+  const flat = CAP_FLAT * capK(), fade = CAP_FADE * capK();
+  if (d >= flat + fade) return 0;
+  if (d <= flat) return 1;
+  const t = (flat + fade - d) / fade;
   return t * t * (3 - 2 * t);
 }
 /** Is a canonical net point inside its face's rect, at least `margin` tiles from every edge (features keep off the edges: they would be cut by them)? */

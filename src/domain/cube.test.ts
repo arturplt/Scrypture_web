@@ -1,5 +1,5 @@
 import { describe, it, expect, afterEach } from 'vitest';
-import { CUBE_N, FACES, setCubeSize, cubeRadius, faceOf, netToDir, dirToNet, canonInto, canonPoint, canonTile, canonChunk, newCanon, uncanon, turnVector, capAt, insideFace, eyeFrame, EXT_MARGIN, CAP_FLAT, CAP_FADE } from './cube';
+import { CUBE_N, FACES, setCubeSize, cubeRadius, faceOf, netToDir, dirToNet, canonInto, canonPoint, canonTile, canonChunk, newCanon, uncanon, turnVector, capAt, insideFace, eyeFrame, EXT_MARGIN, CAP_FLAT, CAP_FADE, MOON_N, extMargin } from './cube';
 
 const N = CUBE_N, R = cubeRadius(N), Q = N / 10080;   // (Q: the test points were chosen on the first, bigger planet)
 afterEach(() => setCubeSize(null));
@@ -123,5 +123,24 @@ describe('a point exactly on a face edge', () => {
       expect(c.cap, `${x},${y}`).toBe(false);
       expect(capAt(c.x, c.y), `${x},${y} -> ${c.x},${c.y}`).toBeLessThan(0.5);
     }
+  });
+});
+
+describe('the small cube (the moon, N = 1120)', () => {
+  it('is a third of the planet, and points a tile apart stay a tile apart on the ball across every cut edge', () => {
+    const M = MOON_N; setCubeSize(M);
+    expect(cubeRadius(M)).toBeCloseTo((2 * M) / Math.PI, 2);
+    const a = [0, 0, 0], b = [0, 0, 0], Rm = cubeRadius(M);
+    let worst = 0, n = 0;
+    for (const [x, y] of [[M / 2 - 0.5, 0], [-M / 2 - 0.5, 100], [0, -M / 2 - 0.5], [0, M / 2 - 0.5], [M * 1.5 - 0.5, -50], [M / 2 + 40, M / 2 - 0.5], [30, M / 2 + 30]]) {
+      for (const [dx, dy] of [[1, 0], [0, 1]]) {
+        const [ax, ay] = canonPoint(x, y), [bx, by] = canonPoint(x + dx, y + dy);
+        if (!netToDir(ax, ay, a) || !netToDir(bx, by, b)) continue;
+        worst = Math.max(worst, ang(a, b) * Rm); n++;
+      }
+    }
+    expect(n).toBeGreaterThan(8);
+    expect(worst).toBeLessThan(2.2);   // metres (a tile is 0.71-1.0 m, skewed near corners)
+    expect(extMargin()).toBeLessThan(M / 2);
   });
 });

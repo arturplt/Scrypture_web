@@ -4,7 +4,7 @@ import { lakeSpawnFor, type LakeMapId } from './lakedistrict';
 import { terraceSpawn, setRealTerrain, withGen, MAX_RELIEF, RELIEF_MAX } from './terrace';
 import { defaultWind, type Wind } from './ecosystem';
 import { sanitizeGen, isDefaultGen, type GenParams } from './genparams';
-import { CUBE_N, CUBE_N_FIRST, CUBE_SIZES, setCubeSize, cubeSize } from './cube';
+import { CUBE_N, CUBE_N_FIRST, CUBE_SIZES, MOON_N, setCubeSize, cubeSize } from './cube';
 import { sanitizeBerries, type SavedBerry } from './berries';
 
 export const MAX_WORLDS = 12;
@@ -145,11 +145,11 @@ export const terracePlaneSpawn = (seed: number, size = 0, gen?: GenParams | null
 export const MOON_GEN: GenParams = sanitizeGen({ sea: -0.4, moisture: -0.3, hills: 0.7, peaks: 0.8, cold: 0 });
 /** A moon world for a planet: the same cube size, its own seed, the dry ground, linked back to its planet. */
 export const newMoonWorld = (id: string, parent: SavedWorld, now: number): SavedWorld => ({
-  ...newSavedWorld(id, 'Moon', (parent.seed ^ 0x6d6f6f6e) >>> 0, now, 'terraced', 'lakes', MOON_GEN), moon: { parent: parent.id, relics: [] },
+  ...newSavedWorld(id, 'Moon', (parent.seed ^ 0x6d6f6f6e) >>> 0, now, 'terraced', 'lakes', MOON_GEN, MOON_N), moon: { parent: parent.id, relics: [] },
 });
-export const newSavedWorld = (id: string, name: string, seed: number, now: number, kind: 'procedural' | 'lakedistrict' | 'terraced' = 'procedural', map: LakeMapId = 'lakes', gen?: GenParams | null): SavedWorld => ({
-  ...(kind === 'lakedistrict' ? { kind, ...(map !== 'lakes' ? { map } : {}) } : kind === 'terraced' ? { kind, ...(map !== 'lakes' ? { map } : { size: CUBE_N, ...(gen && !isDefaultGen(gen) ? { gen: sanitizeGen(gen) } : {}) }) } : {}), id, name: name.trim().slice(0, 40) || 'World', seed: seed >>> 0, createdAt: now, playedAt: now, changes: [],
-  hour: 12, wind: defaultWind(), plane: kind === 'lakedistrict' || (kind === 'terraced' && map !== 'lakes') ? lakeSpawnFor(map) : kind === 'terraced' ? terracePlaneSpawn(seed >>> 0, CUBE_N, gen) : { x: 0, y: 0, heading: Math.PI / 2, pitch: 0 }, explored: [],   // (the Lake District starts over the Old Man of Coniston, heading east down to Coniston Water)
+export const newSavedWorld = (id: string, name: string, seed: number, now: number, kind: 'procedural' | 'lakedistrict' | 'terraced' = 'procedural', map: LakeMapId = 'lakes', gen?: GenParams | null, cube = CUBE_N): SavedWorld => ({
+  ...(kind === 'lakedistrict' ? { kind, ...(map !== 'lakes' ? { map } : {}) } : kind === 'terraced' ? { kind, ...(map !== 'lakes' ? { map } : { size: cube, ...(gen && !isDefaultGen(gen) ? { gen: sanitizeGen(gen) } : {}) }) } : {}), id, name: name.trim().slice(0, 40) || 'World', seed: seed >>> 0, createdAt: now, playedAt: now, changes: [],
+  hour: 12, wind: defaultWind(), plane: kind === 'lakedistrict' || (kind === 'terraced' && map !== 'lakes') ? lakeSpawnFor(map) : kind === 'terraced' ? terracePlaneSpawn(seed >>> 0, cube, gen) : { x: 0, y: 0, heading: Math.PI / 2, pitch: 0 }, explored: [],   // (the Lake District starts over the Old Man of Coniston, heading east down to Coniston Water)
 });
 
 export const encodeChanges = (m: Map<number, TileState>): SavedTile[] =>

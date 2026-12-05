@@ -15,7 +15,7 @@
  * All sprites come from one atlas: the sheet plus a few extra cells (shadow, a white dot, a haze gradient, the cloud pictures).
  */
 import type { TerraceMesh } from '../domain/terrace';
-import { shaderTables, eyeFrame, faceOverHorizon, netToDir } from '../domain/cube';
+import { shaderTables, eyeFrame, faceOverHorizon, netToDir, extMargin, cubeSize } from '../domain/cube';
 import { tiledIndices, tileCaps, tileShown, gridTileBounds, ringTileShown, chunkShown } from '../domain/facetiles';
 import { eclipseCover, MOON_DIST, type SkyState } from '../domain/celestial';
 import { TILE_PX, sunElevation } from '../domain';
@@ -71,7 +71,7 @@ vec4 faceDir(vec2 q) {
 vec4 chartDir(vec2 q) {
   int f = faceAt(q);
   if (f < 0) {
-    float best = 1501.0; int bi = -1;
+    float best = uExtM + 1.0; int bi = -1;   // (uExtM: how far past a cut edge the chart reaches, cube.ts extMargin)
     for (int i = 0; i < 6; i++) { vec2 uv = q - uFCell[i] * uCubeN; float eu = abs(uv.x) - uCubeN * 0.5, ev = abs(uv.y) - uCubeN * 0.5;
       if (eu >= 0.0 && ev <= 0.0 && eu < best) { best = eu; bi = i * 4 + (uv.x > 0.0 ? 0 : 1); } else if (ev >= 0.0 && eu <= 0.0 && ev < best) { best = ev; bi = i * 4 + (uv.y > 0.0 ? 2 : 3); } }
     if (bi < 0) return vec4(0.0);
@@ -100,7 +100,7 @@ void main() { vec3 p = aPos; vec2 d = p.xy - uEye.xy; vSD = 0.0;
 const FS = `#version 300 es
 precision highp float; precision highp sampler2D; precision highp int;
 in vec2 vUv; in vec4 vCol; in vec3 vPos, vW; in float vSD; in vec3 vSl;
-uniform float uCubeN, uFarSm, uPlanet, uSpaceK, uGrey;   // uGrey: 1 on a moon (no air: the ground is grey and nothing hazes it)
+uniform float uCubeN, uFarSm, uPlanet, uSpaceK, uGrey, uExtM;   // uGrey: 1 on a moon (no air: the ground is grey and nothing hazes it)
    // uSpaceK: 0 in the air .. 1 in space
 ${SCATTER_GLSL}uniform vec3 uEye; uniform sampler2D uTex; uniform float uCut; uniform vec3 uFog; uniform vec2 uFogRange; uniform vec4 uBase; uniform vec4 uNight;   // uBase: the water colour (rgb) to put under see-through ground, when a > 0.5
 uniform int uDbg; uniform float uFarM; uniform float uFx, uTime, uDay, uTileUv, uTerr, uFar, uHole, uHoleMax, uBand, uBandOut, uTerrace, uSurf; uniform vec3 uSun, uZen, uLight, uMoonD; uniform float uMoonK;   // uMoonD: the moon's direction, uMoonK its lit part (-1: no phases, a full moon). uFx: the pretty extras on or off; uTileUv: one tile in the ground texture; uLight: the sunlight's tint
@@ -660,7 +660,7 @@ export class WorldGL {
   private eyeFr: { up: readonly [number, number, number]; east: readonly [number, number, number]; south: readonly [number, number, number] } | null = null;
   /** For the ?perf readout: planet faces skipped as over the horizon in the last far draw. */
   facesCulled = 0; tilesCulled = 0; tilesDrawn = 0;
-  private cubeT: ReturnType<typeof shaderTables> | null = null;
+  private cubeT: ReturnType<typeof shaderTables> | null = null; private cubeTN = -1;   // (the tables belong to one cube size: a body swap makes them again)
   /** The sine of how far the planet's rim has sunk below level for this eye: the tangent from the eye to the curved ground (z = curveC d^2) falls at 2 sqrt(curveC H). */
   dipSin() {
     const H = Math.max(0, -this.eye[2]);
@@ -815,7 +815,7 @@ export class WorldGL {
       for (const [k, p, names] of [['bright', pp.bright, ['uTex', 'uPx', 'uThr']], ['blur', pp.blur, ['uTex', 'uDir']], ['comp', pp.comp, ['uScene', 'uBloom', 'uSunPos', 'uRays', 'uBloomK', 'uVig', 'uCrt', 'uSceneSz']]] as [string, WebGLProgram, string[]][]) for (const n of names) this.postLoc[k + '.' + n] = gl.getUniformLocation(p, n);
     } catch (e) { console.warn('3D glow pass unavailable:', e); this.postProg = null; }
     for (const n of ['uF', 'uR', 'uU', 'uHor', 'uZen', 'uSun', 'uMoonD', 'uMoonR', 'uMoonU', 'uMoonK', 'uAtm', 'uTan', 'uNight', 'uDay', 'uNoon', 'uAltM', 'uEclP', 'uBodyPal', 'uHasStars', 'uHasMoon', 'uMoon', 'uPos', 'uSpin', 'uSpace', 'uHigh', 'uDip', 'uStars', 'uTime', 'uCirrus', 'uStrato', 'uCumulus', 'uMount', 'uTrees', 'uHas', 'uDrop', 'uHasT', 'uSea', 'uFx']) this.skyLoc[n] = gl.getUniformLocation(sp, n);
-    for (const n of ['uVP', 'uEye', 'uCurveC', 'uPlanet', 'uCurveK', 'uCubeN', 'uGS', 'uGE', 'uGSo', 'uFC', 'uFA', 'uFB', 'uFCell', 'uXA', 'uXT', 'uTex', 'uCut', 'uFog', 'uFogRange', 'uBase', 'uNight', 'uFx', 'uTime', 'uDay', 'uTileUv', 'uTerr', 'uFar', 'uHole', 'uHoleMax', 'uBand', 'uBandOut', 'uTerrace', 'uSurf', 'uGrey', 'uSun', 'uMoonD', 'uMoonK', 'uSpaceK', 'uZen', 'uLight', 'uDbg', 'uFarSm', 'uFarUv', 'uSink', 'uFarM']) this.loc[n] = gl.getUniformLocation(prog, n);
+    for (const n of ['uVP', 'uEye', 'uCurveC', 'uPlanet', 'uCurveK', 'uCubeN', 'uGS', 'uGE', 'uGSo', 'uFC', 'uFA', 'uFB', 'uFCell', 'uXA', 'uXT', 'uTex', 'uCut', 'uFog', 'uFogRange', 'uBase', 'uNight', 'uFx', 'uTime', 'uDay', 'uTileUv', 'uTerr', 'uFar', 'uHole', 'uHoleMax', 'uBand', 'uBandOut', 'uTerrace', 'uSurf', 'uGrey', 'uExtM', 'uSun', 'uMoonD', 'uMoonK', 'uSpaceK', 'uZen', 'uLight', 'uDbg', 'uFarSm', 'uFarUv', 'uSink', 'uFarM']) this.loc[n] = gl.getUniformLocation(prog, n);
     this.vbo = gl.createBuffer()!; this.ibo = gl.createBuffer()!;
     const idx = new Uint16Array(MAX_QUADS * 6);
     for (let q = 0; q < MAX_QUADS; q++) { const v = q * 4; idx.set([v, v + 1, v + 2, v, v + 2, v + 3], q * 6); }
@@ -1234,7 +1234,7 @@ export class WorldGL {
     gl.uniformMatrix4fv(this.loc.uVP, false, this.vp);
     gl.uniform3f(this.loc.uEye, this.eye[0], this.eye[1], this.eye[2]); gl.uniform1f(this.loc.uCurveC, this.curveC); gl.uniform1f(this.loc.uPlanet, this.planet); gl.uniform1f(this.loc.uCurveK, this.curveK);
     if (this.planet > 0 && this.cubeN > 0) {   // (the cube planet: its faces and extensions, and the eye's frame on the ball: up, east and south at its place)
-      const T = (this.cubeT ??= shaderTables()), fr = eyeFrame(this.eye[0], this.eye[1]);
+      if (!this.cubeT || this.cubeTN !== cubeSize()) { this.cubeT = shaderTables(); this.cubeTN = cubeSize(); } const T = this.cubeT, fr = eyeFrame(this.eye[0], this.eye[1]);
       gl.uniform1f(this.loc.uCubeN, this.cubeN); gl.uniform3fv(this.loc.uFC, T.c); gl.uniform3fv(this.loc.uFA, T.a); gl.uniform3fv(this.loc.uFB, T.b); gl.uniform2fv(this.loc.uFCell, T.cell); gl.uniform4fv(this.loc.uXA, T.xa); gl.uniform2fv(this.loc.uXT, T.xt);
       this.eyeUp = fr ? fr.up : null; this.eyeFr = fr;
       if (fr) { gl.uniform3f(this.loc.uGS, fr.up[0], fr.up[1], fr.up[2]); gl.uniform3f(this.loc.uGE, fr.east[0], fr.east[1], fr.east[2]); gl.uniform3f(this.loc.uGSo, fr.south[0], fr.south[1], fr.south[2]); }
@@ -1245,7 +1245,7 @@ export class WorldGL {
     gl.uniform1i(this.loc.uTex, 0);
     gl.uniform4f(this.loc.uNight, nt[0], nt[1], nt[2], nt[3]);
     gl.uniform1f(this.loc.uFx, this.fx ? 1 : 0); gl.uniform1f(this.loc.uTime, (performance.now() / 1000) % 3600); gl.uniform1f(this.loc.uDay, this.dayK);
-    gl.uniform1f(this.loc.uGrey, this.airless ? 1 : 0);
+    gl.uniform1f(this.loc.uGrey, this.airless ? 1 : 0); gl.uniform1f(this.loc.uExtM, extMargin());
     gl.uniform3f(this.loc.uSun, this.sunDir[0], this.sunDir[1], this.sunDir[2]); gl.uniform3f(this.loc.uMoonD, this.moonD[0], this.moonD[1], this.moonD[2]); gl.uniform1f(this.loc.uMoonK, this.moonK); gl.uniform1f(this.loc.uSpaceK, this.space); gl.uniform3f(this.loc.uZen, this.zenith[0], this.zenith[1], this.zenith[2]);
     gl.uniform3f(this.loc.uLight, this.light[0], this.light[1], this.light[2]);
     gl.bindBuffer(gl.ARRAY_BUFFER, this.vbo); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, this.ibo);
