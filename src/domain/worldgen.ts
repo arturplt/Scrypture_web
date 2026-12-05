@@ -340,6 +340,12 @@ export class World {
     this.mapField = this.field ? new TerraceField(seed, 40, this.field.relief) : null;
     if (changes) for (const [k, s] of changes) this.changes.set(k, s);
   }
+  /** Make this world the one the generators and the cube geometry read (they are module globals: one world at a time). A screen with two worlds alive (one being built behind the other) calls it at the start of each world's frame. */
+  activate() {
+    setCubeSize(this.size);
+    if (this.kind === 'terraced') setRealTerrain(this.map ? lakeData() : null);
+    setGenParams(this.settings);
+  }
   /** The key a tile's change is kept under: on a cube-sphere, of its canonical tile (a lake dug on one side of a cut edge is there on the other). */
   ck(x: number, y: number): number { return this.size ? canonTileKey(x, y) : (x + 1048576) * 2097152 + (y + 1048576); }
   /** Start telling `sink` of every change made from now on (the chunk worker's mirror). Changes made through the constructor are not told: they are the starting state. */

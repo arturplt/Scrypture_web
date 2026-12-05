@@ -14,6 +14,8 @@ export interface Handoff {
   r: V3; v: V3; fwd: V3; top: V3; wing: V3;
   /** The time (s) the visit to the moon began: the moon frame's axes are the planet's direction then (ephemeris.ts moonBasis). The moon world keeps it for the way back. */
   t0: number;
+  /** How far the sky's spin is held back (WorldMap spinHold), so the stars do not jump. */
+  spinHold: number;
   /** The world the plane comes from. */
   from: string;
 }

@@ -1,5 +1,5 @@
 import { useRoute, navigate } from './router';
-import { useStage, getStage, stageClear, stageGo } from './ui/worldStage';
+import { useStage, getStage, stageClear, stageGo, stagePromote, liveClear, isMounted } from './ui/worldStage';
 import { playWorldOut } from './ui/worldIntro';
 import { Chip, Icon } from './ui/misc';
 import { PixelFrame } from './ui/PixelFrame';
@@ -132,7 +132,7 @@ function Screen({ route }: { route: string }) {
   if (route.startsWith('/apps/notes/')) return <Notes id={route.slice('/apps/notes/'.length)} />;
   if (route === '/games/paperplane') return <Worlds />;
   if (route === '/games/paperplane/generate') return <WorldGen />;
-  if (route.startsWith('/games/paperplane/play/')) { const id = route.slice('/games/paperplane/play/'.length); return getStage().id === id ? null : <WorldMap id={id} />; }   // (a world staged behind Home is already mounted by App: it is only shown)
+  if (route.startsWith('/games/paperplane/play/')) { const id = route.slice('/games/paperplane/play/'.length); return isMounted(id) ? null : <WorldMap id={id} />; }   // (a world staged behind Home is already mounted by App: it is only shown)
   if (route.startsWith('/apps/pixelite/frame/')) return <FrameEditor name={route.slice('/apps/pixelite/frame/'.length)} />;
   if (route === '/settings') return <Settings />;
   if (route === '/settings/pen') return <Settings key="pen" openFold="pen" />;
@@ -156,8 +156,10 @@ export function App() {
   const route = useRoute();
   const playing = route.startsWith('/games/play/') || route.startsWith('/games/paperplane/play/') || route === '/games/paperplane/generate' || route.startsWith('/apps/mindmap/') || route === '/apps/exercise/pushups' || route === '/apps/quiz' || route === '/apps/rhythm';   // the game wants the whole screen: no bottom bar
   const { t, lang } = useI18n();
-  const stage = useStage(), stagePlay = stage.id ? `/games/paperplane/play/${stage.id}` : '', stageOn = !!stage.id && route === stagePlay;
+  const stage = useStage(), mountedIds = [stage.live, stage.id].filter((x, i, a): x is string => !!x && a.indexOf(x) === i);
   useEffect(() => { const st = getStage(); if (st.id && route !== '/' && route !== st.from && route !== `/games/paperplane/play/${st.id}`) stageClear(); else if (st.id && st.go && route !== `/games/paperplane/play/${st.id}`) stageClear(); }, [route, stage.go]);
+  useEffect(() => { if (stage.id && stage.go && route === `/games/paperplane/play/${stage.id}`) stagePromote(); }, [route, stage.id, stage.go]);   // (it is on the screen: from now it is the live world, and the next one is built beside it)
+  useEffect(() => { const st = getStage(); if (st.live && !route.startsWith('/games/paperplane/play/')) liveClear(); }, [route, stage.live]);   // (left the game: the live world goes)
   const autoGo = useRef(false);
   useEffect(() => {   // a flight to the moon or home: when the other world is built, the pixel transition runs and it opens by itself
     if (!stage.id || !stage.auto || !stage.ready || stage.go || autoGo.current) return;
@@ -325,7 +327,7 @@ export function App() {
     <div className={`app ${playing ? 'playing' : ''}`}>
       {banner}
       {device ? <DeviceShell title={title} level={level} resetKey={route} nav={<FrameDensity.Provider value="slim">{navEl}</FrameDensity.Provider>}>{page}</DeviceShell> : <>{page}{navEl}</>}
-      {stage.id && <div className="home-stage" data-on={stageOn ? 'true' : 'false'}><Suspense fallback={null}><WorldMap key={stage.id} id={stage.id} /></Suspense></div>}
+      {mountedIds.map(mid => <div key={mid} className="home-stage" data-on={route === `/games/paperplane/play/${mid}` ? 'true' : 'false'}><Suspense fallback={null}><WorldMap id={mid} /></Suspense></div>)}
       <EventHost />
       <UndoBar />
       <SaveIcon />

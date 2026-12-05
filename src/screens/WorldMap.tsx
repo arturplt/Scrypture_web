@@ -1,7 +1,7 @@
 import { moveFill, NO_LAYER, type BigMapFill } from './bigmapfill';
 import { useEffect, useRef, useState, type ReactNode, type CSSProperties, type MutableRefObject, type PointerEvent as RPointerEvent } from 'react';
 import { worldTips } from '../ui/worldTips';
-import { getStage, stageProgress, stageReady } from '../ui/worldStage';
+import { stageProgress, stageReady } from '../ui/worldStage';
 import { endWorldIntro, setWorldIntroProgress, setWorldIntroStatus, startWorldIntro, worldIntroActive } from '../ui/worldIntro';
 import { worldExitPath } from './worldEntry';
 import { loadLakeDistrict, lakeOverview } from './lakeLoader';
@@ -53,7 +53,7 @@ import { newAuto } from '../domain/autoorbit';
 import { DAY_SECONDS } from '../domain/sky';
 import { moonState, toMoonFrame, fromMoonFrame, dirToMoon, dirFromMoon } from '../domain/ephemeris';
 import { MOON, MOON_SOI_R, MOON_ORBIT } from '../domain/bodies';
-import { len as len3, sub as sub3 } from '../domain/kepler';
+import { len as len3, sub as sub3, type V3 } from '../domain/kepler';
 import { gliderToSpace, spaceToGlider, attitudeOf, gliderFrame, chartTo3, type Att3 } from '../domain/spacechart';
 import { coast, nextEvent, type SpaceState } from '../domain/space';
 import { burnSeconds, nodeDv, type Node as ManoeuvreNode } from '../domain/nodes';
@@ -66,7 +66,7 @@ import { readPad, pickPad, padEdges, PAD, NO_PAD } from '../domain/gamepad';
 import { rocketFuel, circularSpeed, spaceFactor, airDensity, warpAllowed, nextWarp, ORBIT, setPlanetRadius, setBody, G0, MOON_GRAVITY } from '../domain/orbit';
 import { relicsIn, relicEvents, RELIC_KINDS, RELIC_PICK_RADIUS } from '../domain/relics';
 import { peekHandoff, takeHandoff, setHandoff } from '../domain/worldHandoff';
-import { stageStart } from '../ui/worldStage';
+import { stageStart, stageSwap, stageClear, getStage } from '../ui/worldStage';
 import { newLadder, startLadder, stepLadder } from '../domain/skyway';
 import { extMargin, cubeRadius, canonInto, newCanon, canonChunk, turnVector, applyCanon, FACES, eyeFrame, isCube } from '../domain/cube';
 import { skyReal, moonSkyAt, localHour, shiftToHour, SKY_WARP_MAX, DAYS_PER_SECOND } from '../domain/celestial';
@@ -260,7 +260,7 @@ function WorldView({ id }: { id: string }) {
   const handRef = useRef(peekHandoff(initial.id));   // the handoff this world was opened with, if any (kept after the box is emptied)
   const relicsFound = useRef(new Set<string>(initial.moon?.relics ?? [])), earthrised = useRef(false);   // the moon's relics picked up (saved with the moon world), and the earthrise seen
   const moonT0 = useRef<number | null>(handRef.current?.t0 ?? null);   // (a moon visit: when it began; its frame's axes are the planet's direction then, see ephemeris.ts moonBasis)
-  const tripRef = useRef(false);
+  const tripRef = useRef(false), stageTick = useRef(0), stageQuiet = useRef(0), arrived = useRef(!!handRef.current);
   const moonHoops = (...a: Parameters<typeof hoopsIn>) => (moonWorld ? [] : hoopsIn(...a));   // (no hoops on the moon)   // a flight to the moon or home has begun: the plane waits, the other world is built
   const [full, setFull] = useState(false);
   const autoFull = useAppState(st => st.settings.fullscreen);   // the app's own setting: go full screen on the first tap (also in Settings)
@@ -314,6 +314,7 @@ function WorldView({ id }: { id: string }) {
   const toggleSec = (id: string) => setSecs(m => ({ ...m, [id]: !m[id] }));
   const [pats, setPats] = useState<PatternStore>(loadPatterns);   // flight patterns: chains of steps flown on one button (X)
   const patsRef = useRef(pats); patsRef.current = pats;
+  const hookRef = useRef<unknown>(null);
   const spaceRef = useRef<SpaceState | null>(null);   // space mode (space.ts): above the air the plane's motion is a 3D orbit about the planet's centre, mirrored into the chart glider each frame
   const spinHold = useRef(0);   // days of the planet's spin the sky has not turned: it stands still in space (the spin is only a picture; the moon and the orbit are fixed to the ground's frame), so the clock the sky spins by is `days - spinHold`
   const warpRef = useRef(1);   // the time warp on an orbit (1, 5, 20, 50: the plane's physics stepped that many times a frame); it falls back to 1 the moment anything flies the plane
@@ -375,7 +376,7 @@ function WorldView({ id }: { id: string }) {
   const audio = useRef<AudioEngine | null>(null);
   const sfx = useRef({ boost: 0, cd: 0, landed: true, streak: 0, streakAt: -99 });   // last frame's values, to find the moments sounds start
   const inst = useRef<Instruments>(emptyInstruments());
-  useEffect(() => { if (!import.meta.env.DEV) return; const w = window as unknown as Record<string, unknown>; const mine = { sim, inst, warp: warpRef, node: nodeRef, sas: sasRef, space: spaceRef }; w.__paperplane = mine; return () => { if (w.__paperplane === mine) delete w.__paperplane; }; }, []);   // (dev builds only: headless tests reach the running flight through this)
+  useEffect(() => { if (!import.meta.env.DEV) return; const w = window as unknown as Record<string, unknown>; const mine = { sim, inst, warp: warpRef, node: nodeRef, sas: sasRef, space: spaceRef }; hookRef.current = mine; if (!(getStage().id === id && w.__paperplane)) w.__paperplane = mine; return () => { if (w.__paperplane === mine) delete w.__paperplane; }; }, []);   // (a world built beside the flown one does not take the hook: it takes it when the plane arrives)   // (dev builds only: headless tests reach the running flight through this)
   const aim = useRef<{ on: boolean; t: number; x0: number | null; dx: number }>({ on: false, t: 0, x0: null, dx: 0 });   // the ground launch: hold to aim and charge, let go to throw
   const wasLanded = useRef(false), floated = useRef(false);   // a crash (the moment it lands) resets the trims and the mouse steering
   const [mouseFly, setMouseFly] = useState(false);   // click the attitude indicator: the mouse flies pitch and roll
@@ -866,18 +867,21 @@ function WorldView({ id }: { id: string }) {
     // the edge of the moon's sphere of influence, crossed in either direction: the plane goes on in the other body's world, in the same 3D state (no jump: its position, velocity, nose and the clock are carried over)
     const soiCross = (gl: Glider, st: SpaceState, att: Att3, paused: boolean) => {
       if (tripRef.current || paused || !sim.current?.world.size) return;
-      const t = st.t, now = sim.current!;
-      if (!moonWorld) {
-        const m = moonState(t); if (len3(sub3(st.r, m.r)) >= MOON_SOI_R) return;
-        const to = actions.moonOf(id); if (!to) return;
-        const f = toMoonFrame(t, t, st);
-        setHandoff(to, { days: now.days, fuel: gl.fuel, r: f.r, v: f.v, fwd: dirToMoon(t, att.fwd), top: dirToMoon(t, att.top), wing: dirToMoon(t, att.wing), t0: t, from: id });
-        actions.flewOverLake('ev:moon_encounter'); tripRef.current = true; warpRef.current = 1; setPaused(true); stageStart(to, { auto: true, from: `/games/paperplane/play/${id}` });
-      } else if (initial.moon && len3(st.r) > MOON_SOI_R * 1.02) {
-        const t0 = moonT0.current ?? t, f = fromMoonFrame(t0, t, st);
-        setHandoff(initial.moon.parent, { days: now.days, fuel: gl.fuel, r: f.r, v: f.v, fwd: dirFromMoon(t0, att.fwd), top: dirFromMoon(t0, att.top), wing: dirFromMoon(t0, att.wing), t0: t, from: id });
-        actions.flewOverLake('ev:moon_return'); tripRef.current = true; warpRef.current = 1; setPaused(true); stageStart(initial.moon.parent, { auto: true, from: `/games/paperplane/play/${id}` });
+      const t = st.t, now = sim.current!, here = `/games/paperplane/play/${id}`;
+      const inside = moonWorld ? len3(st.r) <= MOON_SOI_R * 1.02 : len3(sub3(st.r, moonState(t).r)) < MOON_SOI_R, crossing = moonWorld ? !inside : inside;
+      // the other body's world is built beside this one as soon as the path is going to cross (or has crossed) the edge, so the crossing is a change of which is shown, not a load
+      if (++stageTick.current % 40 === 0) {
+        const wanted = crossing || nextEvent(st, 6000).kind === (moonWorld ? 'soi-out' : 'soi-in'), sg = getStage();
+        if (wanted) { stageQuiet.current = 0; const to = moonWorld ? initial.moon?.parent ?? null : actions.moonOf(id); if (to && sg.id !== to && sg.live !== to) stageStart(to, { from: here }); }
+        else if (++stageQuiet.current > 8 && sg.id && sg.from === here && !sg.go) stageClear();   // (the path no longer goes there: the hidden world goes)
       }
+      if (!crossing) return;
+      const to = moonWorld ? initial.moon?.parent ?? null : actions.moonOf(id), sg = getStage();
+      if (!to || sg.id !== to || !sg.ready) return;   // (not built yet: the flight goes on)
+      const t0 = moonWorld ? moonT0.current ?? t : t, f = moonWorld ? fromMoonFrame(t0, t, st) : toMoonFrame(t, t, st), rot = moonWorld ? (v: V3) => dirFromMoon(t0, v) : (v: V3) => dirToMoon(t, v);
+      setHandoff(to, { days: now.days, fuel: gl.fuel, r: f.r, v: f.v, fwd: rot(att.fwd), top: rot(att.top), wing: rot(att.wing), t0: moonWorld ? t : t, spinHold: spinHold.current, from: id });
+      actions.flewOverLake(moonWorld ? 'ev:moon_return' : 'ev:moon_encounter'); tripRef.current = true; warpRef.current = 1;
+      stageSwap(); navigate(`/games/paperplane/play/${to}`);   // (the world built beside this one takes the screen: the plane is put in it as it starts to run)
     };   // (how far the chart has turned the wind from the natural wind's own direction, after crossings)
     const globeMap = s.world.size && s.world.field ? new GlobeMap(s.world) : null;
     let globeImg: ImageData | null = null, globeFrame = 0;
@@ -899,6 +903,7 @@ function WorldView({ id }: { id: string }) {
     const frame = (now: number) => {
       raf = requestAnimationFrame(frame);
       { const cap = live.current.fpsCap; if (cap > 0 && now - lastRunAt < 1000 / cap - 2) return; lastRunAt = now; }   // (the frame cap: a steady 30 feels smoother than a 22-40 that keeps jumping)
+      { const sw = sim.current; if (sw) { sw.world.activate(); if (moonWorld && sw.world.size) setBody(cubeRadius(sw.world.size), { g: G0 * MOON_GRAVITY, airless: true }); else setPlanetRadius(sw.world.size ? cubeRadius(sw.world.size) : null); } }   // (a flight to the other body builds its world beside this one: the module globals the ground and the orbit read belong to the world whose frame this is)
       const w0 = performance.now();
       if (perf.on) {
         const gp = perf.lastNow ? now - perf.lastNow : 0;
@@ -976,6 +981,16 @@ function WorldView({ id }: { id: string }) {
         const fr = eyeFrame(s.flight.x, s.flight.y); if (fr) s.hour = localHour(s.days, fr.up, s.days - spinHold.current);
       }
       const gl = s.glider;
+      if (!arrived.current) {   // the plane comes in from the other body (this world was built beside the old one): put it as the 3D flight had it, and go on
+        const h = peekHandoff(id);
+        if (h) {
+          takeHandoff(id); arrived.current = true; handRef.current = h; moonT0.current = h.t0; spinHold.current = h.spinHold; s.days = h.days;
+          spaceToGlider({ body: moonWorld ? 'moon' : 'planet', r: h.r, v: h.v, t: h.days * DAY_SECONDS, nose: h.fwd, thrust: 0 }, gl, { fwd: h.fwd, top: h.top, wing: h.wing });
+          gl.landed = false; gl.impact = null; gl.alpha = 0; gl.fuel = h.fuel; gl.heat = 0; spaceRef.current = null; wasLanded.current = false;
+          s.flight.mode = 'glide'; s.flight.x = gl.x; s.flight.y = -gl.y; s.flight.glideAlt = gl.z; s.flight.glideLanded = false; s.flight.heading = gl.psi; setMode('glide'); setPaused(false);
+          if (import.meta.env.DEV && hookRef.current) (window as unknown as Record<string, unknown>).__paperplane = hookRef.current;
+        }
+      }
       const tenv = thermalEnv();
       let layer: number, walking = false;
       if (f.mode === 'glide') {
