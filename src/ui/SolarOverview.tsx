@@ -3,8 +3,8 @@
  * its dashed path with its sphere of influence ringed, the sun is an arrow at the edge, and the plane's own orbit (and the one a planned node would leave it on) is drawn in its true
  * plane, turned as the game's inertial frame has it (celestial.ts toInertial). Click the picture to change how far out it looks: the plane's orbit, the way to the moon, the whole sky.
  */
-import { useEffect, useRef, useState, type MutableRefObject } from 'react';
-import { eclipticXY, sunLongitude, spinAngle, type EyeAxes } from '../domain/celestial';
+import { useCallback, useEffect, useRef, useState, type MutableRefObject } from 'react';
+import { eclipticXY, sunLongitude, spinAngle, sunInPlanetFrame, type EyeAxes } from '../domain/celestial';
 import { moonState } from '../domain/ephemeris';
 import { MOON_ORBIT, MOON_SOI_R, MOON, PLANET } from '../domain/bodies';
 import { DAY_SECONDS } from '../domain/sky';
@@ -13,19 +13,30 @@ import { kepOf, predictNode, stateAfter, stateOf, type Node } from '../domain/no
 import { previewPath, node3Of } from '../domain/nodes3';
 import type { SpaceState } from '../domain/space';
 import { useDragWindow } from './useDragWindow';
+import { defaultCam, drawScene, useBigView, useCamControls, type Cam, type Scene } from './view3d';
+import { buildOrbitScene, type Focus } from './orbitScene';
+import { PixelButton } from './PixelButton';
 import { PixelFrame } from './PixelFrame';
 import type { Key } from '../i18n';
 
 type T = (k: Key, p?: Record<string, string | number>) => string;
 const W = 264, H = 220, CX = W / 2, CY = H / 2;
+const FOCI: Focus[] = ['orbit', 'moon', 'sky'];
 export interface OverviewState { days: number; spinDays: number; eye: EyeAxes; psi: number; h: number; vh: number; vz: number; fuel: number }
 const ZOOMS = ['nodeZoomOrbit', 'nodeZoomMoon', 'nodeZoomSky'] as const;
 
 export function SolarOverview({ state, space, nodeRef, onClose, t }: { state: () => OverviewState | null; space: () => SpaceState | null; nodeRef: MutableRefObject<Node | null>; onClose: () => void; t: T }) {
-  const win3 = useDragWindow('overview'), [, tick] = useState(0), [zoom, setZoom] = useState(1), cv = useRef<HTMLCanvasElement>(null);
+  const win3 = useDragWindow('overview'), big = useBigView('overview', [276, 250], [500, 400]), W3 = big.W, H3 = big.H, [, tick] = useState(0), [zoom, setZoom] = useState(1), cv = useRef<HTMLCanvasElement>(null), camRef = useRef<Cam>(defaultCam()), sceneRef = useRef<Scene | null>(null);
+  const paint = useCallback(() => { const c = cv.current?.getContext('2d'); if (c && sceneRef.current) drawScene(c, sceneRef.current, camRef.current); }, []);
+  const camCtl = useCamControls(cv, camRef, paint, () => setZoom(1)), sp0 = space();
   useEffect(() => { const id = setInterval(() => tick(n => n + 1), 250); return () => clearInterval(id); }, []);
   useEffect(() => {
     const c = cv.current?.getContext('2d'), s = state(); if (!c || !s) return;
+    const sp = space();
+    if (sp) {   // in space the picture is the interactive 3D one (view3d.ts): the real orbit, the burn's path, the moon and where it will be
+      const node = nodeRef.current, pv = previewPath(sp, node ? node3Of(node) : null);
+      sceneRef.current = buildOrbitScene(sp, pv, { W: W3, H: H3, focus: FOCI[zoom], sun: sunInPlanetFrame(s.days, s.spinDays) }); paint(); return;
+    }
     c.imageSmoothingEnabled = false; c.fillStyle = '#070b18'; c.fillRect(0, 0, W, H);
     const R = ORBIT.R, moonR = MOON_ORBIT.a * (R / PLANET.R), k = kepOf(stateOf(s.h, s.vh, s.vz));
     const reach = zoom === 0 ? Math.max(R * 1.5, k ? k.a * (1 + k.e) * 1.1 : R * 3) : zoom === 1 ? moonR * 1.25 : moonR * 3;
@@ -51,19 +62,7 @@ export function SolarOverview({ state, space, nodeRef, onClose, t }: { state: ()
       for (let i = 0; i <= 120; i++) { const nu = (i / 120) * Math.PI * 2, r = kk.a * (1 - kk.e * kk.e) / (1 + kk.e * Math.cos(nu)), [px, py] = at(r, nu - nu0); if (i) c.lineTo(px, py); else c.moveTo(px, py); }
       c.stroke();
     };
-    const sp = space();
-    if (sp && sp.body === 'planet') {   // the real 3D path (orbit, the orbit after the node's burn up to the moon's sphere, where the moon will be then)
-      const node = nodeRef.current, pv = previewPath(sp, node ? node3Of(node) : null), f = R / PLANET.R;
-      const pt = (v: readonly number[]): [number, number] => { const [x, y] = eclipticXY([v[0] * f, v[1] * f, v[2] * f]); return [X(x), Y(y)]; };
-      const line = (raw: readonly (readonly number[])[], col: string) => { c.strokeStyle = col; c.lineWidth = 2; c.beginPath(); raw.forEach((q, i) => { const [px, py] = pt(q); if (i) c.lineTo(px, py); else c.moveTo(px, py); }); c.stroke(); };
-      line(pv.raw.cur, '#4fd0ff'); if (pv.raw.post.length) line(pv.raw.post, pv.event.kind === 'soi-in' ? '#7dff9a' : '#ffb347');
-      if (pv.raw.node) { const [nx, ny] = pt(pv.raw.node); c.fillStyle = '#ffd54f'; c.fillRect(nx - 3, ny - 3, 7, 7); }
-      if (pv.raw.moonAt) {   // where the moon is when the plane reaches its sphere
-        const [qx, qy] = pt(pv.raw.moonAt); c.strokeStyle = '#7dff9a'; c.setLineDash([2, 2]); c.beginPath(); c.arc(qx, qy, Math.max(4, MOON_SOI_R * f * sc), 0, Math.PI * 2); c.stroke(); c.setLineDash([]);
-        c.fillStyle = '#7dff9a'; c.fillRect(qx - 2, qy - 2, 5, 5);
-      }
-      const [px, py] = pt(sp.r); c.fillStyle = '#fff'; c.fillRect(px - 2, py - 2, 5, 5);
-    } else if (k) {
+    if (k) {
       const me = stateAfter(k, 0); ring(k, me.nu, '#4fd0ff');
       const node = nodeRef.current;
       if (node) {
@@ -78,11 +77,18 @@ export function SolarOverview({ state, space, nodeRef, onClose, t }: { state: ()
     } else { c.fillStyle = '#ffb4a3'; c.font = '8px "Press Start 2P", monospace'; c.fillText(t('nodeEscape'), 8, 14); }
   });
   return (
-    <PixelFrame ref={win3.ref} style={win3.style} theme="bevelled_stone_and_gold_pixel_frame" scale={1} className="eco-win np-win so-win" role="dialog" aria-label={t('sysTitle')}>
+    <PixelFrame ref={win3.ref} style={win3.style} theme="bevelled_stone_and_gold_pixel_frame" scale={1} className={`eco-win np-win so-win ${big.on ? 'np-big' : ''}`} role="dialog" aria-label={t('sysTitle')}>
       <div {...win3.head} onDoubleClick={win3.reset}><h2>{t('sysTitle')}</h2><button type="button" className="eco-x" onClick={onClose} aria-label={t('close')}>x</button></div>
       <div className="eco-body">
-        <canvas ref={cv} width={W} height={H} className="np-cv" onClick={() => setZoom(z => (z + 1) % ZOOMS.length)} role="img" aria-label={t(ZOOMS[zoom])} />
-        <div className="np-line">{t(ZOOMS[zoom])} · {t('sysHint')}</div>
+        <canvas ref={cv} width={sp0 ? W3 : W} height={sp0 ? H3 : H} className="np-cv" {...(sp0 ? camCtl : { onClick: () => setZoom(z => (z + 1) % ZOOMS.length) })} role="img" aria-label={t(ZOOMS[zoom])} />
+        {sp0 && <div className="np-btns">
+          {(['viewOrbit', 'viewMoon', 'viewSky'] as const).map((z, i) => <PixelButton key={z} size="compact" scale={1} variant={zoom === i ? 'green' : 'red'} onClick={() => setZoom(i)}>{t(z)}</PixelButton>)}
+          <PixelButton size="compact" scale={1} onClick={() => { camRef.current.pitch = Math.PI / 2; camRef.current.yaw = 0; paint(); }}>{t('viewTop')}</PixelButton>
+          <PixelButton size="compact" scale={1} onClick={() => { camRef.current.zoom = Math.min(8, camRef.current.zoom * 1.4); paint(); }}>+</PixelButton>
+          <PixelButton size="compact" scale={1} onClick={() => { camRef.current.zoom = Math.max(0.3, camRef.current.zoom / 1.4); paint(); }}>-</PixelButton>
+          <PixelButton size="compact" scale={1} variant={big.on ? 'green' : 'red'} onClick={big.toggle}>{t('viewSize')}</PixelButton>
+        </div>}
+        <div className="np-line">{sp0 ? t('viewHint') : `${t(ZOOMS[zoom])} · ${t('sysHint')}`}</div>
       </div>
     </PixelFrame>
   );

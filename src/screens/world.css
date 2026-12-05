@@ -561,3 +561,5 @@
 /* the floating windows move by their title bar (useDragWindow); a double tap puts one back */
 .eco-drag { cursor: grab; touch-action: none; user-select: none; }
 .eco-drag:active { cursor: grabbing; }
+.np-win.np-big { width: min(calc(540 * var(--u)), calc(100% - 16px)); max-height: calc(100% - 100 * var(--u)); }   /* (the 3D pictures can be made big) */
+.np-win.np-big .np-cv { image-rendering: auto; }

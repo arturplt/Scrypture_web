@@ -2,7 +2,7 @@
  * The manoeuvre planner window: the orbit the plane is on, a node on it (when, how much prograde and radial delta-v), the orbit the burn would leave it on, and the buttons that
  * fly it (the `node` SAS mode, sas.ts). All the maths is in domain/nodes.ts; this reads the glider a few times a second and draws a small pixel diagram.
  */
-import { useEffect, useRef, useState, type MutableRefObject } from 'react';
+import { useCallback, useEffect, useRef, useState, type MutableRefObject } from 'react';
 import type { Glider } from '../domain/glider';
 import { ORBIT, circularSpeed, orbitElements } from '../domain/orbit';
 import { burnSeconds, circulariseAt, circulariseNode, kepOf, moonTransferNode, newNode, nodeAtApsis, nodeDv, orbitPoints, predictNode, stateAfter, stateOf, type Node } from '../domain/nodes';
@@ -12,13 +12,15 @@ import { elements as elements3 } from '../domain/kepler';
 import { deorbitNode3, circulariseNode3, apsisTime, node3Dv, node3Of, previewPath, transferWindow } from '../domain/nodes3';
 import type { SpaceState } from '../domain/space';
 import { useDragWindow } from './useDragWindow';
+import { defaultCam, drawScene, useBigView, useCamControls, type Cam, type Scene } from './view3d';
+import { buildOrbitScene, type Focus } from './orbitScene';
 import { PixelFrame } from './PixelFrame';
 import { PixelButton } from './PixelButton';
 import { PixelSlider } from './PixelSlider';
 import type { Key } from '../i18n';
 
 type T = (k: Key, p?: Record<string, string | number>) => string;
-const W = 264, H = 168, CX = W / 2, CY = H / 2;
+const W = 264, H = 168, CX = W / 2, CY = H / 2;   // (the flat fallback picture)
 const clock = (s: number) => { const m = Math.floor(Math.max(0, s) / 60); return `${m}:${String(Math.floor(Math.max(0, s) % 60)).padStart(2, '0')}`; };
 
 const deg = (psi: number) => (((90 - (psi * 180) / Math.PI) % 360) + 360) % 360, psiOf = (compass: number) => ((90 - compass) * Math.PI) / 180;   // (the chart's heading and the compass's)
@@ -26,7 +28,7 @@ export function NodePlanner({ glider, space, nodeRef, sas, moonAlt, onFly, onWar
   glider: () => Glider | null; space: () => SpaceState | null; nodeRef: MutableRefObject<Node | null>; sas: () => Sas; moonAlt: number; onFly: () => void; onWarpTo: (kind: 'ap' | 'pe' | 'soi') => void; autoWarp: boolean; onAutoWarp: (on: boolean) => void;
   onAscend: (apo: number, psi: number) => void; onClose: () => void; t: T;
 }) {
-  const win3 = useDragWindow('planner');
+  const win3 = useDragWindow('planner'), big = useBigView('planner', [276, 224], [500, 380]), W3 = big.W, H3 = big.H, camRef = useRef<Cam>(defaultCam()), sceneRef = useRef<Scene | null>(null), [focus, setFocus] = useState<Focus>('fit');
   const [asc, setAsc] = useState<{ h: number; hd: number } | null>(null);   // the ascent's height and compass heading being chosen
   const [, tick] = useState(0), cv = useRef<HTMLCanvasElement>(null), [win, setWin] = useState<'none' | null>(null);   // (`none`: the last search for a moon window found nothing)
   useEffect(() => { const id = setInterval(() => tick(n => n + 1), 200); return () => clearInterval(id); }, []);
@@ -38,29 +40,15 @@ export function NodePlanner({ glider, space, nodeRef, sas, moonAlt, onFly, onWar
   const sp = space(), pv = sp ? previewPath(sp, node ? node3Of(node) : null) : null;
   const dv3 = node && sp ? node3Dv(node3Of(node)) : 0, enough3 = burnSeconds(dv3) <= fuel + 1e-9;   // (in 3D the burn's size and the fuel check do not need the planar orbit: a hyperbola has none)
   const e3 = sp ? elements3({ r: sp.r, v: sp.v }, BODIES[sp.body].mu) : null, bR = sp ? BODIES[sp.body].R : 0;   // (the numbers about the body the plane is at, heights above its ground)
+  const paint = useCallback(() => { const c = cv.current?.getContext('2d'); if (c && sceneRef.current) drawScene(c, sceneRef.current, camRef.current); }, []);
+  const camCtl = useCamControls(cv, camRef, paint, () => setFocus('fit'));
   const burning = s.mode === 'node' && s.burning, armed = s.mode === 'node' && !!s.node;
 
   useEffect(() => {   // the diagram
     const c = cv.current?.getContext('2d'); if (!c) return;
-    c.clearRect(0, 0, W, H); c.imageSmoothingEnabled = false;
-    c.fillStyle = '#0a1020'; c.fillRect(0, 0, W, H);
-    const sp = space();
-    if (sp) {   // the path in 3D as seen from above the orbit's plane: the orbit, the burn's new orbit, the moon and where it will be at the encounter
-      const pv = previewPath(sp, node ? node3Of(node) : null), body = BODIES[sp.body], reach = Math.max(pv.reach, body.R * 1.4) * 1.05;
-      const sc = (Math.min(W, H) / 2 - 8) / reach, X = (x: number) => Math.round(CX + x * sc), Y = (y: number) => Math.round(CY - y * sc);
-      c.fillStyle = sp.body === 'moon' ? '#8d8d99' : '#2e7d3a'; c.beginPath(); c.arc(CX, CY, Math.max(4, body.R * sc), 0, Math.PI * 2); c.fill();
-      const path = (pts: [number, number][], col: string) => { c.strokeStyle = col; c.lineWidth = 2; c.beginPath(); pts.forEach(([x, y], i) => { if (i) c.lineTo(X(x), Y(y)); else c.moveTo(X(x), Y(y)); }); c.stroke(); };
-      const m = pv.moonAt ?? pv.moon;
-      if (m && Math.hypot(m[0], m[1]) <= reach) {   // (the moon with its sphere of influence: where it will be at the encounter, else where it is now)
-        c.strokeStyle = '#4a5a80'; c.lineWidth = 1; c.setLineDash([3, 3]); c.beginPath(); c.arc(X(m[0]), Y(m[1]), Math.max(3, pv.soi * sc), 0, Math.PI * 2); c.stroke(); c.setLineDash([]);
-        c.fillStyle = '#d8d8e8'; c.beginPath(); c.arc(X(m[0]), Y(m[1]), Math.max(2, BODIES.moon.R * sc), 0, Math.PI * 2); c.fill();
-      }
-      path(pv.cur, '#4fd0ff'); if (pv.post.length) path(pv.post, pv.event.kind === 'soi-in' ? '#7dff9a' : '#ffb347');
-      if (pv.node) { c.fillStyle = '#ffd54f'; c.fillRect(X(pv.node[0]) - 3, Y(pv.node[1]) - 3, 7, 7); }
-      if (pv.event.kind === 'soi-in' && pv.post.length) { const e = pv.post[pv.post.length - 1]; c.fillStyle = '#7dff9a'; c.fillRect(X(e[0]) - 2, Y(e[1]) - 2, 5, 5); }
-      c.fillStyle = '#fff'; c.fillRect(X(pv.me[0]) - 2, Y(pv.me[1]) - 2, 5, 5);
-      return;
-    }
+    if (!(sp && pv)) { c.clearRect(0, 0, W, H); c.imageSmoothingEnabled = false; }
+    if (!(sp && pv)) { c.fillStyle = '#0a1020'; c.fillRect(0, 0, W, H); }
+    if (sp && pv) { sceneRef.current = buildOrbitScene(sp, pv, { W: W3, H: H3, focus }); paint(); return; }   // (in space the picture is the interactive 3D one: view3d.ts)
     const kk = kepOf(stateOf(h, vh, vz)); if (!kk) { c.fillStyle = '#ffb4a3'; c.font = '8px "Press Start 2P", monospace'; c.fillText(t('nodeEscape'), 8, 20); return; }
     const p = node ? predictNode(stateOf(h, vh, vz), node, fuel) : null, after = p?.after && Number.isFinite(p.after.apo) ? p.after.apo + ORBIT.R : p?.after || (p && !p.after) ? (moonAlt > 0 ? moonAlt + ORBIT.R : ORBIT.R * 4) : 0, reach = Math.max(kk.a * (1 + kk.e), after, ORBIT.R * 1.4);   // (an escape path: the view reaches out to the moon's distance)
     const sc = (Math.min(W, H) / 2 - 8) / reach, X = (x: number) => Math.round(CX + x * sc), Y = (y: number) => Math.round(CY - y * sc);
@@ -103,10 +91,18 @@ export function NodePlanner({ glider, space, nodeRef, sas, moonAlt, onFly, onWar
     <div className="np-row"><span className="np-lab">{label}</span><b>{text}</b><PixelSlider min={min} max={max} step={step} value={Math.max(min, Math.min(max, value))} onChange={on} label={label} valueText={text} /></div>
   );
   return (
-    <PixelFrame ref={win3.ref} style={win3.style} theme="bevelled_stone_and_gold_pixel_frame" scale={1} className="eco-win np-win" role="dialog" aria-label={t('nodeTitle')}>
+    <PixelFrame ref={win3.ref} style={win3.style} theme="bevelled_stone_and_gold_pixel_frame" scale={1} className={`eco-win np-win ${big.on ? 'np-big' : ''}`} role="dialog" aria-label={t('nodeTitle')}>
       <div {...win3.head} onDoubleClick={win3.reset}><h2>{t('nodeTitle')}</h2><button type="button" className="eco-x" onClick={onClose} aria-label={t('close')}>x</button></div>
       <div className="eco-body">
-        <canvas ref={cv} width={W} height={H} className="np-cv" aria-hidden="true" />
+        <canvas ref={cv} width={sp ? W3 : W} height={sp ? H3 : H} className="np-cv" aria-hidden="true" {...(sp ? camCtl : {})} />
+        {sp && <div className="np-btns">
+          {([['fit', 'viewFit'], ['orbit', 'viewOrbit'], ['moon', 'viewMoon']] as const).map(([f, k2]) => <PixelButton key={f} size="compact" scale={1} variant={focus === f ? 'green' : 'red'} onClick={() => setFocus(f)}>{t(k2)}</PixelButton>)}
+          <PixelButton size="compact" scale={1} onClick={() => { camRef.current.pitch = Math.PI / 2; camRef.current.yaw = 0; paint(); }}>{t('viewTop')}</PixelButton>
+          <PixelButton size="compact" scale={1} onClick={() => { camRef.current.zoom = Math.min(8, camRef.current.zoom * 1.4); paint(); }}>+</PixelButton>
+          <PixelButton size="compact" scale={1} onClick={() => { camRef.current.zoom = Math.max(0.3, camRef.current.zoom / 1.4); paint(); }}>-</PixelButton>
+          <PixelButton size="compact" scale={1} variant={big.on ? 'green' : 'red'} onClick={big.toggle}>{t('viewSize')}</PixelButton>
+        </div>}
+        {sp && <div className="np-line">{t('viewHint')}</div>}
         <div className="np-line">{t('worldApo')} {(e3 ? e3.apo : el.apo) === Infinity ? '--' : Math.round(e3 ? e3.apo - bR : el.apo)} / {t('worldPeri')} {Math.round(e3 ? e3.peri - bR : el.peri)}</div>
         {(k || e3) && <div className="np-line">{t('worldApo')} {e3 ? (Number.isFinite(e3.tApo) ? clock(e3.tApo) : '--') : clock(el.tApo)} · {t('worldPeri')} {e3 ? (e3.tPeri > 0 ? clock(e3.tPeri) : '--') : clock(el.tPeri)}</div>}
         {!node && <PixelButton size="compact" scale={1} onClick={place} disabled={!k && !sp}>{t('nodePlace')}</PixelButton>}
