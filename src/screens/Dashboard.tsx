@@ -109,7 +109,7 @@ export function Dashboard() {
   const worlds = useAppState(s => s.worlds.list);
   const stg = useStage();
   const flyNow = (_btn?: HTMLElement) => {   // the world played last, else the list of worlds
-    const last = worlds.reduce<(typeof worlds)[number] | null>((b, w) => (!b || w.playedAt > b.playedAt ? w : b), null);
+    const last = worlds.reduce<(typeof worlds)[number] | null>((b, w) => (w.moon ? b : !b || w.playedAt > b.playedAt ? w : b), null);   // (a moon world is only ever reached from its planet)
     enterWorldFromHome(true);
     if (!last) { navigate('/games/paperplane'); return; }
     void import('./WorldMap').then(m => m.preloadWorld());

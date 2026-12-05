@@ -38,6 +38,15 @@ const DEFS: Def[] = [
   ['orbit_10', 'Frequent Orbiter', 'Reach orbit 10 times', 'SPECIAL', 'EPIC'],
   ['eclipse_total', 'Totality', 'Fly through the total shadow of the moon in a solar eclipse', 'SPECIAL', 'RARE'],
   ['eclipse_stars', 'Stars at Noon', 'See a total eclipse with the Milky Way showing in the daytime sky', 'SPECIAL', 'EPIC'],
+  ['moon_encounter', 'Captured', "Climb out to the moon's pull and be caught by it", 'SPECIAL', 'RARE'],
+  ['moon_orbit', 'Lunar Orbit', 'Settle into a steady orbit round the moon', 'SPECIAL', 'RARE'],
+  ['moon_landing', 'One Small Hop', 'Land on the moon', 'SPECIAL', 'EPIC'],
+  ['moon_soft', 'Soft Touch', 'Land on the moon without a bump', 'SPECIAL', 'EPIC'],
+  ['moon_return', 'Free Return', 'Come home from the moon', 'SPECIAL', 'RARE'],
+  ['moon_relic_1', 'Moon Collector', 'Pick up a relic on the moon', 'SPECIAL', 'RARE'],
+  ['moon_relic_5', 'Moon Hoarder', 'Pick up five relics on the moon', 'SPECIAL', 'EPIC'],
+  ['moon_relic_all', 'Lunar Curator', 'Find one of every kind of moon relic', 'SPECIAL', 'LEGENDARY'],
+  ['earthrise', 'Earthrise', 'See your planet rise over the moon from the ground', 'SPECIAL', 'RARE'],
   ['burn_first', 'Toasted Paper', 'Burn up in fire, lightning or on re-entry', 'SPECIAL', 'COMMON'],
   // Mind Arcade
   ['quiz_first', 'Quiz Beaver', 'Finish your first Mind Arcade round', 'SPECIAL', 'COMMON'],
@@ -131,6 +140,15 @@ export function isConditionMet(condition: string, { stats, maxHabitStreak, rock 
     case 'orbit_10': return orbits >= 10;
     case 'eclipse_total': return lakes.includes('ev:eclipse');
     case 'eclipse_stars': return lakes.includes('ev:eclipse_mw');
+    case 'moon_encounter': return lakes.includes('ev:moon_encounter');
+    case 'moon_orbit': return lakes.includes('ev:moon_orbit');
+    case 'moon_landing': return lakes.includes('ev:moon_landing');
+    case 'moon_soft': return lakes.includes('ev:moon_soft');
+    case 'moon_return': return lakes.includes('ev:moon_return');
+    case 'moon_relic_1': return lakes.includes('ev:moon_relic_1');
+    case 'moon_relic_5': return lakes.includes('ev:moon_relic_5');
+    case 'moon_relic_all': return lakes.includes('ev:moon_relic_all');
+    case 'earthrise': return lakes.includes('ev:earthrise');
     case 'burn_first': return lakes.includes('ev:burned');
     case 'quiz_first': return (quiz?.played ?? 0) >= 1;
     case 'quiz_100': return (quiz?.correct ?? 0) >= 100;

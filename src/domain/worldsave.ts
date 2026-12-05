@@ -84,6 +84,7 @@ export interface SavedWorld {
   stones?: string[];              // and of the stones
   berries?: SavedBerry[];         // berry bushes picked and not yet ripe again (see berries.ts)
   beavers?: SavedBeavers;         // the beavers' dams (see beavers.ts); the beavers and burrows themselves come back from the seed
+  moon?: { parent: string; relics: string[] };   // a moon world linked to a planet world: the id of the planet it circles, and the relics (see relics.ts) picked up on it; none = an ordinary world
   coins?: number;                 // legacy: coins used to be kept here; they now live in the inventory (BCOIN) and any left here are moved there when the world opens
 }
 /** One dam tile: [x, y, sticks laid, stones laid]. */
@@ -140,6 +141,12 @@ export const emptyWorlds = (): WorldsSave => ({ list: [] });
 
 /** Where a seeded terraced world starts (see terraceSpawn): on a low shelf, in the middle of its tile. The ground is the seeded hills while it is looked for, whatever world was open before. */
 export const terracePlaneSpawn = (seed: number, size = 0, gen?: GenParams | null) => { const was = cubeSize(); setRealTerrain(null); setCubeSize(size); const p = withGen(gen, () => terraceSpawn(seed)); setCubeSize(was); return { x: p.x, y: p.y, heading: Math.PI / 2, pitch: 0 }; };   // (on a globe the ground, and so the spawn, is the globe's)
+/** The moon's ground: dry (the lowest sea, no moisture) and low; the renderer draws it grey. */
+export const MOON_GEN: GenParams = sanitizeGen({ sea: -0.4, moisture: -0.3, hills: 0.7, peaks: 0.8, cold: 0 });
+/** A moon world for a planet: the same cube size, its own seed, the dry ground, linked back to its planet. */
+export const newMoonWorld = (id: string, parent: SavedWorld, now: number): SavedWorld => ({
+  ...newSavedWorld(id, 'Moon', (parent.seed ^ 0x6d6f6f6e) >>> 0, now, 'terraced', 'lakes', MOON_GEN), moon: { parent: parent.id, relics: [] },
+});
 export const newSavedWorld = (id: string, name: string, seed: number, now: number, kind: 'procedural' | 'lakedistrict' | 'terraced' = 'procedural', map: LakeMapId = 'lakes', gen?: GenParams | null): SavedWorld => ({
   ...(kind === 'lakedistrict' ? { kind, ...(map !== 'lakes' ? { map } : {}) } : kind === 'terraced' ? { kind, ...(map !== 'lakes' ? { map } : { size: CUBE_N, ...(gen && !isDefaultGen(gen) ? { gen: sanitizeGen(gen) } : {}) }) } : {}), id, name: name.trim().slice(0, 40) || 'World', seed: seed >>> 0, createdAt: now, playedAt: now, changes: [],
   hour: 12, wind: defaultWind(), plane: kind === 'lakedistrict' || (kind === 'terraced' && map !== 'lakes') ? lakeSpawnFor(map) : kind === 'terraced' ? terracePlaneSpawn(seed >>> 0, CUBE_N, gen) : { x: 0, y: 0, heading: Math.PI / 2, pitch: 0 }, explored: [],   // (the Lake District starts over the Old Man of Coniston, heading east down to Coniston Water)
@@ -206,6 +213,7 @@ export function sanitizeWorlds(raw: unknown): WorldsSave {
       sticks: (Array.isArray(w.sticks) ? w.sticks : []).filter((k: unknown): k is string => typeof k === 'string' && k.length < 24).slice(0, 5000),
       stones: (Array.isArray(w.stones) ? w.stones : []).filter((k: unknown): k is string => typeof k === 'string' && k.length < 24).slice(0, 5000),
       beavers: sanitizeBeavers(w.beavers), berries: sanitizeBerries(w.berries),
+      ...(typeof w.moon === 'object' && w.moon !== null && typeof w.moon.parent === 'string' && w.moon.parent.length < 40 ? { moon: { parent: w.moon.parent, relics: (Array.isArray(w.moon.relics) ? w.moon.relics : []).filter((k: unknown): k is string => typeof k === 'string' && k.length < 24).slice(0, 400) } } : {}),
       explored: (Array.isArray(w.explored) ? w.explored : []).filter((k: unknown) => typeof k === 'number' && Number.isFinite(k)).slice(0, 20000),
     });
     if (out.list.length >= MAX_WORLDS) break;

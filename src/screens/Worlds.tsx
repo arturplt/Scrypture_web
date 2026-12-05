@@ -52,9 +52,9 @@ export function Worlds() {
         {note && <div role="status" className="muted small">{note}</div>}
       </PixelFrame>
       <PixelFrame theme="gold_thick" scale={1} className="card">
-        <h2 className="subtitle">{t('worldList')} ({worlds.length}/{MAX_WORLDS})</h2>
+        <h2 className="subtitle">{t('worldList')} ({worlds.filter(w => !w.moon).length}/{MAX_WORLDS})</h2>
         {worlds.length === 0 && <div className="muted small">{t('worldNone')}</div>}
-        {[...worlds].sort((a, b) => b.playedAt - a.playedAt).map(w => (
+        {[...worlds].filter(w => !w.moon).sort((a, b) => b.playedAt - a.playedAt).map(w => (
           <div key={w.id} className="row between world-item">
             <div className="row"><Icon name="home" size={32} alt="" /><div><strong>{w.name}</strong>{w.kind === 'terraced' && <span className="muted small"> [{t(w.map ? 'worldKindLakeTerraced' : 'worldKindHills')}]</span>}{w.kind === 'lakedistrict' && <span className="muted small"> [{t('worldKindLake')}]</span>}
               <div className="muted small">{t('worldSeedIs', { seed: w.seed })} - {t('worldChanges', { n: w.changes.length })} - {new Date(w.playedAt).toLocaleDateString(lang === 'PL' ? 'pl-PL' : 'en-GB')}</div></div></div>

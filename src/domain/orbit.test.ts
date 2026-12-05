@@ -181,3 +181,17 @@ describe('time warp', () => {
     expect((apo0 - g.apo) / apo0).toBeLessThan(0.02);
   });
 });
+
+describe('the moon as a body', () => {
+  it('has a gentler pull, no air and a black sky at every height, and the planet comes back whole', async () => {
+    const o = await import('./orbit'), R = 2139;
+    o.setPlanetRadius(R); const vPlanet = o.circularSpeed(2000), rho = o.airDensity(500), ceil = o.ORBIT.CEILING;
+    o.setBody(R, { g: o.G0 * o.MOON_GRAVITY, airless: true });
+    expect(o.circularSpeed(2000)).toBeCloseTo(vPlanet * Math.sqrt(o.MOON_GRAVITY), 6);
+    expect(o.airDensity(0)).toBe(0); expect(o.spaceFactor(0)).toBe(1); expect(o.gravityAt(0)).toBeCloseTo(o.G0 * o.MOON_GRAVITY, 6);
+    o.setPlanetRadius(R);
+    expect(o.circularSpeed(2000)).toBeCloseTo(vPlanet, 9); expect(o.airDensity(500)).toBe(rho); expect(o.ORBIT.CEILING).toBe(ceil); expect(o.spaceFactor(0)).toBe(0);
+    expect(o.ORBIT.CEILING).toBeGreaterThanOrEqual(20 * R);   // a planet's wall of space is out beyond its moon
+    o.setPlanetRadius(null);
+  });
+});

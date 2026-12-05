@@ -56,10 +56,13 @@ import { keyById, keyByHotkey, pressPatternKey, runProgress, sanitizeHotkeys, mo
 import { PatternKeyboard, HotkeyEditor } from '../ui/PatternKeyboard';
 import { refuel, type GlideControls } from '../domain/glider';
 import { readPad, pickPad, padEdges, PAD, NO_PAD } from '../domain/gamepad';
-import { rocketFuel, circularSpeed, spaceFactor, airDensity, warpAllowed, nextWarp, ORBIT, setPlanetRadius } from '../domain/orbit';
+import { rocketFuel, circularSpeed, spaceFactor, airDensity, warpAllowed, nextWarp, ORBIT, setPlanetRadius, setBody, G0, MOON_GRAVITY } from '../domain/orbit';
+import { relicsIn, relicEvents, RELIC_KINDS, RELIC_PICK_RADIUS } from '../domain/relics';
+import { peekHandoff, takeHandoff, setHandoff, moonArrival, returnSpeed } from '../domain/worldHandoff';
+import { stageStart } from '../ui/worldStage';
 import { newLadder, startLadder, stepLadder } from '../domain/skyway';
 import { EXT_MARGIN, cubeRadius, canonInto, newCanon, canonChunk, turnVector, applyCanon, FACES, eyeFrame, isCube } from '../domain/cube';
-import { skyAt, localHour, shiftToHour, SKY_WARP_MAX, DAYS_PER_SECOND, MOON_DIST } from '../domain/celestial';
+import { skyAt, moonSkyAt, localHour, shiftToHour, SKY_WARP_MAX, DAYS_PER_SECOND, MOON_DIST, MOON_SOI } from '../domain/celestial';
 import { GlobeMap, renderGlobe } from '../domain/globemap';
 import { HEATSHIELD_K } from '../domain/shop';
 import { ORBIT_BONUS, addOrbit, heightPoints, type SavedOrbit } from '../domain/worldsave';
@@ -223,7 +226,8 @@ function WorldView({ id }: { id: string }) {
   const sim = useRef<{ world: World; eco: Ecosystem; beavers: BeaversManager; berries: BerryPatch; flight: Flight; glider: Glider; hour: number; days: number; explored: Set<number> } | null>(null);
   if (!sim.current) {
     const world = new World(initial.seed, decodeChanges(initial.changes), initial.kind ?? 'procedural', initial.kind === 'terraced' ? initial.map : null, initial.size ?? 0, initial.gen);
-    setPlanetRadius(world.size ? cubeRadius(world.size) : null);   // (a cube-sphere is a small round planet of its own: R = 2N / pi)
+    if (initial.moon && world.size) setBody(cubeRadius(world.size), { g: G0 * MOON_GRAVITY, airless: true });   // (a moon: a gentler pull and no air at all)
+    else setPlanetRadius(world.size ? cubeRadius(world.size) : null);   // (a cube-sphere is a small round planet of its own: R = 2N / pi)
     setHudUnits(world);
     if (initial.relief) world.loadRelief(initial.relief);   // (before anything builds a chunk from the ground)
     const flight = newFlight(initial.plane.x, initial.plane.y);
@@ -233,11 +237,21 @@ function WorldView({ id }: { id: string }) {
     sim.current = { world, eco, beavers: new BeaversManager(world, eco, Math.random, picked, initial.beavers), berries: new BerryPatch(world, initial.berries), flight, glider: newGlider(initial.plane.x, -initial.plane.y, initial.plane.heading), hour: initial.hour, days: initial.days ?? (world.size ? shiftToHour(0, eyeFrame(initial.plane.x, initial.plane.y)?.up ?? [1, 0, 0], initial.hour, true) : 0), explored: new Set(initial.explored) };
     sim.current.beavers.dayNight = true;   // the beavers keep to the sky's clock
     { const g0 = sim.current.glider; g0.z = 0; g0.vx = g0.vy = g0.vz = 0; g0.landed = true; g0.impact = null; }   // every visit starts on the ground (on foot, Throw ready), no touchdown popup
+    const hand = peekHandoff(initial.id);   // a flight from the planet to its moon or back: the plane arrives in the air, with the speed and the clock it had
+    if (hand) {
+      const gh = sim.current.glider; sim.current.days = hand.days; throwPlane(gh, initial.plane.x, -initial.plane.y, hand.heading, hand.h, hand.speed, 0);
+      sim.current.flight.mode = 'glide'; sim.current.flight.glideAlt = hand.h; sim.current.flight.glideLanded = false; sim.current.flight.heading = hand.heading;
+    }
     sim.current.glider.boostCharges = initial.boosts ?? START_BOOSTS;   // the boosts left from last time
-    sim.current.glider.dragK = paperDrag(sanitizeUpgrades(initial.shop).paper); refuel(sim.current.glider, rocketFuel(sanitizeUpgrades(initial.shop).rocket));   // (a hilly world opens with the plane already in the air: its stage is filled now, not when it first lands)   // and the paper bought in the shop
+    sim.current.glider.dragK = paperDrag(sanitizeUpgrades(initial.shop).paper); refuel(sim.current.glider, rocketFuel(sanitizeUpgrades(initial.shop).rocket)); { const hd = peekHandoff(initial.id); if (hd) sim.current.glider.fuel = hd.fuel; }   // (a hilly world opens with the plane already in the air: its stage is filled now, not when it first lands)   // and the paper bought in the shop
   }
   const root = useRef<HTMLDivElement>(null);
   const viaApi = useRef(false);
+  useEffect(() => { takeHandoff(initial.id); }, []);   // (read when the world was made; taken now so a reopened world starts on the ground)
+  const handRef = useRef(peekHandoff(initial.id));   // the handoff this world was opened with, if any (kept after the box is emptied)
+  const relicsFound = useRef(new Set<string>(initial.moon?.relics ?? [])), earthrised = useRef(false);   // the moon's relics picked up (saved with the moon world), and the earthrise seen
+  const tripRef = useRef(false);
+  const moonHoops = (...a: Parameters<typeof hoopsIn>) => (moonWorld ? [] : hoopsIn(...a));   // (no hoops on the moon)   // a flight to the moon or home has begun: the plane waits, the other world is built
   const [full, setFull] = useState(false);
   const autoFull = useAppState(st => st.settings.fullscreen);   // the app's own setting: go full screen on the first tap (also in Settings)
   const [panelOpen, setPanelOpen] = useState(false);
@@ -343,7 +357,7 @@ function WorldView({ id }: { id: string }) {
   const audio = useRef<AudioEngine | null>(null);
   const sfx = useRef({ boost: 0, cd: 0, landed: true, streak: 0, streakAt: -99 });   // last frame's values, to find the moments sounds start
   const inst = useRef<Instruments>(emptyInstruments());
-  useEffect(() => { if (!import.meta.env.DEV) return; const w = window as unknown as Record<string, unknown>; w.__paperplane = { sim, inst, warp: warpRef, node: nodeRef, sas: sasRef }; return () => { delete w.__paperplane; }; }, []);   // (dev builds only: headless tests reach the running flight through this)
+  useEffect(() => { if (!import.meta.env.DEV) return; const w = window as unknown as Record<string, unknown>; const mine = { sim, inst, warp: warpRef, node: nodeRef, sas: sasRef }; w.__paperplane = mine; return () => { if (w.__paperplane === mine) delete w.__paperplane; }; }, []);   // (dev builds only: headless tests reach the running flight through this)
   const aim = useRef<{ on: boolean; t: number; x0: number | null; dx: number }>({ on: false, t: 0, x0: null, dx: 0 });   // the ground launch: hold to aim and charge, let go to throw
   const wasLanded = useRef(false), floated = useRef(false);   // a crash (the moment it lands) resets the trims and the mouse steering
   const [mouseFly, setMouseFly] = useState(false);   // click the attitude indicator: the mouse flies pitch and roll
@@ -412,7 +426,8 @@ function WorldView({ id }: { id: string }) {
   const camZRef = useRef<number | null>(null);   // the height above the ground the camera works from: eased on hills, or the view would breathe with every bump
   const camPos = useRef({ x: initial.plane.x, y: initial.plane.y });
   const [paused, setPaused] = useState(false);
-  const [ecoPaused, setEcoPaused] = useState(false);   // the living world (weather, water, beavers, bushes) stands still while the plane goes on flying: its own button, apart from pausing time (not kept between visits)
+  const moonWorld = !!initial.moon;   // a moon: no weather, beavers, bushes, sticks or stones, grey ground, no air
+  const [ecoPaused, setEcoPaused] = useState(moonWorld);   // the living world (weather, water, beavers, bushes) stands still while the plane goes on flying: its own button, apart from pausing time (not kept between visits)
   // numbers on screen live in a ref and are read by tiny components on a timer, so the 4-times-a-second update never re-renders this whole screen
   const hudRef = useRef<Hud>({ landed: false, hour: initial.hour, temp: 20, weather: null, x: 0, y: 0, layer: 5, clouds: 0, water: 0, fps: 0, ms: 0, biome: '' });
   const knobEl = useRef<HTMLImageElement>(null);
@@ -426,7 +441,8 @@ function WorldView({ id }: { id: string }) {
     const s = sim.current!;
     if (mode === 'glide' && !startedLanded.current) {   // (opening the world: no throw, the plane starts landed, Throw ready)
       startedLanded.current = true;
-      if ((s.world.kind === 'lakedistrict' || s.world.field) && !initial.plane.landed) { throwPlane(s.glider, s.flight.x, -s.flight.y, s.flight.heading, LAKE_START_ALT, LAKE_START_SPEED, 0); s.flight.glideAlt = LAKE_START_ALT; s.flight.glideLanded = false; }   // the Lake District and the terraced hills open in the air: 50 m up, 7 m/s, level, so the first view shows the terraces from above (unless it was saved on the ground: then it stays there, on foot)
+      if (handRef.current) { /* (a flight from the other body: the plane is already in the air, as the handoff made it) */ }
+      else if ((s.world.kind === 'lakedistrict' || s.world.field) && !initial.plane.landed) { throwPlane(s.glider, s.flight.x, -s.flight.y, s.flight.heading, LAKE_START_ALT, LAKE_START_SPEED, 0); s.flight.glideAlt = LAKE_START_ALT; s.flight.glideLanded = false; }   // the Lake District and the terraced hills open in the air: 50 m up, 7 m/s, level, so the first view shows the terraces from above (unless it was saved on the ground: then it stays there, on foot)
       else { s.glider.landed = true; s.glider.z = 0; s.glider.vx = s.glider.vy = s.glider.vz = 0; s.glider.impact = null; s.flight.glideAlt = 0; s.flight.glideLanded = true; }
       runStat.current = { startZ: s.glider.z, peakZ: s.glider.z };
     } else if (mode === 'glide') { throwPlane(s.glider, s.flight.x, -s.flight.y, s.flight.heading); s.flight.glideAlt = s.glider.z; s.flight.glideLanded = false; runStat.current = { startZ: s.glider.z, peakZ: s.glider.z }; }
@@ -1009,12 +1025,13 @@ function WorldView({ id }: { id: string }) {
         if (!gl.landed) {
           runHeat = Math.max(runHeat, gl.heat);
           if (gl.orbited && !orbitPts) {   // the periapsis has cleared the air and stayed clear: orbit
-            orbitPts = ORBIT_BONUS; const o = addOrbit(orbitRef.current, gl.apo, gl.peri, Date.now()); orbitRef.current = o; actions.saveWorld(id, { orbit: o }); actions.reachedOrbit(); setOrbitPop({ key: Date.now(), o, apo: gl.apo, peri: gl.peri }); audio.current?.play('ready');
+            orbitPts = ORBIT_BONUS; const o = addOrbit(orbitRef.current, gl.apo, gl.peri, Date.now()); orbitRef.current = o; actions.saveWorld(id, { orbit: o }); if (moonWorld) actions.flewOverLake('ev:moon_orbit'); else actions.reachedOrbit(); setOrbitPop({ key: Date.now(), o, apo: gl.apo, peri: gl.peri }); audio.current?.play('ready');
           }
         }
         if (gl.landed && !wasLanded.current) { if (perf.on) perf.f.ev += ' LAND'; setTrimPitch(0); setTrimRoll(0); setTrimYaw(0); setMouseFly(false);
           {
-            const ls = landingScore(gl.impact, s.world.terrainAt(Math.round(f.x), Math.round(f.y)) === WATER), now = Date.now();   // a soft landing earns points, a hard one costs them
+            const ls = landingScore(gl.impact, s.world.terrainAt(Math.round(f.x), Math.round(f.y)) === WATER), now = Date.now();
+            if (moonWorld) { actions.flewOverLake('ev:moon_landing'); if (ls.soft) actions.flewOverLake('ev:moon_soft'); }   // (the moon: landing at all, and without a bump)   // a soft landing earns points, a hard one costs them
             let u = upRef.current, bonus = ls.bonus, saved: 'insurance' | 'float' | null = null;
             if (bonus < 0) {                                                     // what was bought in the shop softens a bad landing (water: the float first)
               if (ls.water && u.float > 0) { bonus = 0; saved = 'float'; u = { ...u, float: u.float - 1 }; }
@@ -1051,6 +1068,20 @@ function WorldView({ id }: { id: string }) {
           else { gl.x = f.x; gl.y = -f.y; gl.psi = f.heading; gl.landed = true; gl.z = 0; gl.vx = gl.vy = gl.vz = 0; f.glideAlt = 0; f.glideLanded = true; }
           runStat.current = { startZ: gl.z, peakZ: gl.z };
           hoopCount = 0; flown = 0; trickPts = 0; tagPts = 0; orbitPts = 0; runHeat = 0; dogLast.current = { you: 0, ai: 0 }; runTricks.clear(); mowT = 0; mowGain = 0; skimT = 0; skimGain = 0; invT = 0; invGain = 0; combo = newCombo(); resetTricks(tricks, gl); hoopsDone.clear(); ladder = newLadder();
+        }
+        if (!gl.landed && !L.paused && !tripRef.current && s.world.size) {   // the arcade encounter: an orbit that climbs to the moon's sphere of influence is captured by it; one that climbs out of the moon's goes home
+          const r = ORBIT.R + gl.z + (gl.gnd ?? 0), R0 = ORBIT.R, g = 9.81;
+          const out = !moonWorld && gl.vz > 0 && r >= (MOON_DIST - MOON_SOI) * R0, home = moonWorld && initial.moon && gl.vz > 0 && r >= MOON_SOI * R0;
+          if (out || home) {
+            const to = out ? actions.moonOf(id) : initial.moon!.parent;
+            if (to) {
+              tripRef.current = true; warpRef.current = 1;
+              if (out) { const a = moonArrival(R0, g * MOON_GRAVITY, MOON_SOI); setHandoff(to, { days: s.days, fuel: gl.fuel, h: a.h, speed: a.speed, heading: gl.psi, from: id }); }
+              else { const r0 = (MOON_DIST - MOON_SOI) * R0; setHandoff(to, { days: s.days, fuel: gl.fuel, h: r0 - R0, speed: returnSpeed(R0, g, r0, 600), heading: gl.psi, from: id }); }
+              actions.flewOverLake(out ? 'ev:moon_encounter' : 'ev:moon_return');
+              setPaused(true); stageStart(to, { auto: true, from: `/games/paperplane/play/${id}` });
+            }
+          }
         }
         wasLanded.current = gl.landed;
         layer = currentLayer(f);
@@ -1208,7 +1239,7 @@ function WorldView({ id }: { id: string }) {
       if (!L.ecoPaused) s.berries.step(simDt);                                                                                // picked bushes ripen again
       if (s.berries.dirty) { s.berries.dirty = false; actions.saveWorld(id, { berries: s.berries.toSaved() }); }
       {   // what the player on foot stands by (told to the panel only when it changes)
-        const n = walking ? s.beavers.needsAt(f.x, f.y) : NO_NEED, bush = walking ? s.berries.near(f.x, f.y) : null, bv = walking ? s.beavers.beaverNear(f.x, f.y) : null, trust = bv ? s.beavers.colonies.get(bv.colony)?.trust ?? 0 : 0;
+        const n = walking ? s.beavers.needsAt(f.x, f.y) : NO_NEED, bush = walking && !moonWorld ? s.berries.near(f.x, f.y) : null, bv = walking ? s.beavers.beaverNear(f.x, f.y) : null, trust = bv ? s.beavers.colonies.get(bv.colony)?.trust ?? 0 : 0;
         const key = `${n.stick ? 1 : 0}${n.stone ? 1 : 0}${n.brk ? 1 : 0}|${bush ? `${bush.x},${bush.y}` : ''}|${bv ? `${bv.id}:${bv.full > 0 ? 1 : 0}:${trust}` : ''}`;
         if (key !== actKey.current) { actKey.current = key; const a: Act = { dam: n, bush, beaver: bv ? { id: bv.id, sex: bv.sex, full: bv.full > 0, trust } : null }; actRef.current = a; setAct(a); }
       }
@@ -1357,7 +1388,7 @@ function WorldView({ id }: { id: string }) {
       for (let cy = cy0; cy <= cy1; cy++) for (let cx = cx0; cx <= cx1; cx++) {
         if (lodOnly || !chunkVis(cx, cy)) continue;
         const ch = chunks.current.get(tileKey(cx, cy));
-        if (ch) { if (useGL) glChunks.push({ key: tileKey(cx, cy), cx, cy, src: ch.src, meshBox: ch }); for (const d of ch.decos) decos.push(d); }
+        if (ch) { if (useGL) glChunks.push({ key: tileKey(cx, cy), cx, cy, src: ch.src, meshBox: ch }); if (!moonWorld) for (const d of ch.decos) decos.push(d); }
       }
       if (chunks.current.size > (cx1 - cx0 + 1) * (cy1 - cy0 + 1) * 3) {                // drop the far chunks; they rebuild exactly from the seed
         for (const key of chunks.current.keys()) { const x = keyX(key), y = keyY(key); if (x < Math.min(cx0, chunkOf(f.x) - 6) - 3 || x > Math.max(cx1, chunkOf(f.x) + 6) + 3 || y < Math.min(cy0, chunkOf(f.y) - 6) - 3 || y > Math.max(cy1, chunkOf(f.y) + 6) + 3) dropChunk(key); }
@@ -1398,7 +1429,7 @@ function WorldView({ id }: { id: string }) {
         if (import.meta.env.DEV) (window as unknown as Record<string, unknown>).__ladder = ladder;   // (dev builds: headless tests read the sky ladder)
         if (pv && !(glide && gl.landed) && Math.hypot(f.x - pv.x, f.y - pv.y) < 4) {          // (a throw or a jump is not a flight through anything)
           flown += Math.hypot(f.x - pv.x, f.y - pv.y);                                      // the distance flown, in tiles (= metres)
-          for (const hp of hoopsIn(s.world.seed, Math.min(pv.x, f.x) - 5, Math.min(pv.y, f.y) - 5, Math.max(pv.x, f.x) + 5, Math.max(pv.y, f.y) + 5)) {
+          for (const hp of moonHoops(s.world.seed, Math.min(pv.x, f.x) - 5, Math.min(pv.y, f.y) - 5, Math.max(pv.x, f.x) + 5, Math.max(pv.y, f.y) + 5)) {
             if (hoopsDone.has(hp.key) || !passedHoop(hp, pv.x, pv.y, pv.h, f.x, f.y, hl)) continue;
             hoopsDone.add(hp.key); hoopCount++; hoopFlash = 1.4; miniDirty.current = true;
             { const sf = sfx.current; sf.streak = anim - sf.streakAt < 8 ? Math.min(12, sf.streak + 1) : 0; sf.streakAt = anim; audio.current?.play('hoop', sf.streak / 12); }   // a chime that climbs with hoops flown in quick succession
@@ -1463,13 +1494,20 @@ function WorldView({ id }: { id: string }) {
         if (newFx.current.length) pickFx.push(...newFx.current.splice(0));
         for (let i = pickFx.length - 1; i >= 0; i--) { pickFx[i].age += dt; if (pickFx[i].age > 0.7) pickFx.splice(i, 1); }
         if (walking) {   // sticks lying about: walk over one to pick it up
-          for (const st of sticksIn(s.world.seed, f.x - 1, f.y - 1, f.x + 1, f.y + 1)) {
+          if (moonWorld && initial.moon) for (const r of relicsIn(s.world.seed, f.x - 2, f.y - 2, f.x + 2, f.y + 2)) {   // relics lying about on the moon: walk over one to take it
+            if (relicsFound.current.has(r.id) || Math.hypot(r.x - f.x, r.y - f.y) > RELIC_PICK_RADIUS) continue;
+            relicsFound.current.add(r.id); const list = [...relicsFound.current];
+            actions.saveWorld(id, { moon: { parent: initial.moon.parent, relics: list } });
+            for (const e of relicEvents(list)) actions.flewOverLake(e);
+            pickFx.push({ x: r.x, y: r.y, a: 0, age: 0, stone: false }); trickMsg = `${RELIC_KINDS[r.kind].name}  ${list.length}`; trickMsgT = 3.2; audio.current?.play('hoop', 0.7);
+          }
+          if (!moonWorld) for (const st of sticksIn(s.world.seed, f.x - 1, f.y - 1, f.x + 1, f.y + 1)) {
             if (pickedSticks.has(st.key) || Math.hypot(st.x - f.x, st.y - f.y) > STICK_PICK_RADIUS || s.world.terrainAt(Math.round(st.x), Math.round(st.y)) === WATER) continue;
             pickedSticks.add(st.key); pickFx.push({ x: st.x, y: st.y, a: st.angle, age: 0, stone: false }); actions.addItem('stick', 1); actions.saveWorld(id, { sticks: [...pickedSticks] }); setPickToast(prev => { const fresh = !!prev && prev.item === 'stick' && Date.now() - prev.at < 2200, from = fresh ? prev!.to : stickRef.current; return { item: 'stick', from, to: from + 1, at: Date.now() }; }); audio.current?.play('ready');
           }
         }
         if (walking) {   // stones stand about too
-          for (const st of stonesIn(s.world.seed, f.x - 1, f.y - 1, f.x + 1, f.y + 1)) {
+          if (!moonWorld) for (const st of stonesIn(s.world.seed, f.x - 1, f.y - 1, f.x + 1, f.y + 1)) {
             if (pickedStones.has(st.key) || Math.hypot(st.x - f.x, st.y - f.y) > STICK_PICK_RADIUS || s.world.terrainAt(Math.round(st.x), Math.round(st.y)) === WATER) continue;
             pickedStones.add(st.key); pickFx.push({ x: st.x, y: st.y, a: 0, age: 0, stone: true }); actions.addItem('stone', 1); actions.saveWorld(id, { stones: [...pickedStones] });
             setPickToast(prev => { const fresh = !!prev && prev.item === 'stone' && Date.now() - prev.at < 2200, from = fresh ? prev!.to : stoneRef.current; return { item: 'stone', from, to: from + 1, at: Date.now() }; }); audio.current?.play('ready');
@@ -1515,8 +1553,8 @@ function WorldView({ id }: { id: string }) {
         const eyeH = -G.eye[2], nearFade = (x: number, y: number, h: number) => Math.max(0, Math.min(1, (Math.hypot(x - ex, y - ey, h - eyeH) - 3) / 8));   // (a cloud the camera is passing through thins out instead of filling the screen)
         { const rc = L.resScale / 100; glScale = L.resAuto ? Math.min(glScale, rc) : rc; }   // (the resolution setting is the ceiling; with auto on it still drops by itself when frames are slow)
         if (L.crt) { G.crt = true; G.renderScale = glScale; G.resize(W, H, dpr, glCv); } else { G.crt = false; G.renderScale = 1; G.resize(W, H, dpr * glScale, glCv); }   // (the CRT look draws the scene small into a texture and stretches it over a canvas of the screen's own size)
-        { let sunE = sunElevation(s.hour); { const fz = s.world.size ? eyeFrame(G.eye[0], G.eye[1]) : null; if (fz) { const sk = skyAt(s.days, fz); G.setCelestial(sk, s.hour); skyDirRef.current = sk; sunE = -sk.sun[2]; if (f.mode === 'glide' && !s.glider.landed) { const ec = G.eclipseNow(); if (ec > 0.97 && !ECL_SEEN.tot) { ECL_SEEN.tot = true; actions.flewOverLake('ev:eclipse'); } if (ec > 0.97 && G.milkyway && !ECL_SEEN.mw) { ECL_SEEN.mw = true; actions.flewOverLake('ev:eclipse_mw'); } } } else G.setHour(s.hour); } /* (a planet's sun and moon stand where its spin, year and month put them over the eye; any other world has the old sun on its one great circle) */ G.space = f.mode === 'glide' ? spaceFactor(s.glider.z + (s.glider.gnd ?? 0)) : 0; { const hA = f.mode === 'glide' ? s.glider.z + (s.glider.gnd ?? 0) : 0, kR = ORBIT.R / 15000, k = Math.max(0, Math.min(1, (hA - 2000 * kR) / (6000 * kR))); const kc = s.world.size ? 1 : k * k * (3 - 2 * k); G.curveC = kc * 0.18 / (2 * ORBIT.R); G.planet = s.world.size ? ORBIT.R : 0; G.cubeN = s.world.size; G.curveK = kc; }   /* (a cube planet is a ball at every height: the ground is bent by its true curve from the first metre, so climbing does not fold a flat chart up into a sphere) */ /* the small planet's curve, eased in from 2 to 8 km up (a sim metre is a tile across and 0.18 of one up) */ const dk = darkness(sunE); G.night = dk > 0 ? [6 / 255, 10 / 255, 36 / 255, dk] : [0, 0, 0, 0]; }   // (the night tint is done on the GPU in this view)
-        G.fx = L.shaders; { const fly = s.flight.mode === 'glide' && !s.glider.landed; G.milkyway = L.milkyway; G.skyClouds = L.skyClouds && !fly; G.skyMount = L.skyMount && !fly; G.skyTrees = L.skyTrees && !fly; }   // (the skybox layers are drawn only when landed, not while flying)
+        { let sunE = sunElevation(s.hour); { const fz = s.world.size ? eyeFrame(G.eye[0], G.eye[1]) : null; if (fz) { const sk = moonWorld ? moonSkyAt(s.days, fz) : skyAt(s.days, fz); G.airless = moonWorld; G.setCelestial(sk, s.hour); if (moonWorld && !earthrised.current && s.glider.landed && -sk.moon[2] > 0.15 && sk.moonK > 0.1) { earthrised.current = true; actions.flewOverLake('ev:earthrise'); } skyDirRef.current = sk; sunE = -sk.sun[2]; if (f.mode === 'glide' && !s.glider.landed && !moonWorld) { const ec = G.eclipseNow(); if (ec > 0.97 && !ECL_SEEN.tot) { ECL_SEEN.tot = true; actions.flewOverLake('ev:eclipse'); } if (ec > 0.97 && G.milkyway && !ECL_SEEN.mw) { ECL_SEEN.mw = true; actions.flewOverLake('ev:eclipse_mw'); } } } else G.setHour(s.hour); } /* (a planet's sun and moon stand where its spin, year and month put them over the eye; any other world has the old sun on its one great circle) */ G.space = f.mode === 'glide' ? spaceFactor(s.glider.z + (s.glider.gnd ?? 0)) : 0; { const hA = f.mode === 'glide' ? s.glider.z + (s.glider.gnd ?? 0) : 0, kR = ORBIT.R / 15000, k = Math.max(0, Math.min(1, (hA - 2000 * kR) / (6000 * kR))); const kc = s.world.size ? 1 : k * k * (3 - 2 * k); G.curveC = kc * 0.18 / (2 * ORBIT.R); G.planet = s.world.size ? ORBIT.R : 0; G.cubeN = s.world.size; G.curveK = kc; }   /* (a cube planet is a ball at every height: the ground is bent by its true curve from the first metre, so climbing does not fold a flat chart up into a sphere) */ /* the small planet's curve, eased in from 2 to 8 km up (a sim metre is a tile across and 0.18 of one up) */ const dk = darkness(sunE); G.night = dk > 0 ? [6 / 255, 10 / 255, 36 / 255, dk] : [0, 0, 0, 0]; }   // (the night tint is done on the GPU in this view)
+        G.fx = L.shaders; { const fly = s.flight.mode === 'glide' && !s.glider.landed; G.milkyway = L.milkyway; G.skyClouds = L.skyClouds && !fly && !moonWorld; G.skyMount = L.skyMount && !fly && !moonWorld; G.skyTrees = L.skyTrees && !fly && !moonWorld; /* (the moon has no clouds, and the planet's mountain and forest pictures are not its skyline) */ }   // (the skybox layers are drawn only when landed, not while flying)
         if (perf.on && !prof) prof = new GlProfile(G.gl);
         prof?.frameBegin();
         G.begin();
@@ -1527,7 +1565,7 @@ function WorldView({ id }: { id: string }) {
         if (perf.on) perf.holeMin = Math.min(perf.holeMin, G.holeInfo.hole);   // (?perf: the nearest the far mesh came to the eye: under the chunks' reach, its coarse triangles show up close)
 
         if (L.showRivers) for (const rk of s.eco.riverTiles) { const rx = keyX(rk) + 0.5, ry = keyY(rk) + 0.5; if (far(rx, ry) || !ffp.inside(rx, ry, 1)) continue; G.flat('decal', rx, ry, 0.02, 0.5, 0.5, 0, -1, at.dot, 0.51, 0.9, 1, 0.45); }
-        for (const c of s.eco.clouds) {                                               // cloud shadows on the ground
+        for (const c of moonWorld ? [] : s.eco.clouds) {                                               // cloud shadows on the ground
           const hh = cloudH(c.rl ?? c.layer), sx = (c.rx ?? c.x) + hh * 0.25, sy = (c.ry ?? c.y) + hh * 0.4, size = 2 * c.size;
           if (far(sx, sy) || !ffp.inside(sx, sy, size)) continue;
           if (cells.length) G.flat('decal', sx, sy, 0.01, size * 1.7, size * 1.7 * CLOUD_ASPECT, 0, -1, at.cloudShadows[Math.abs(Math.floor(c.id)) % cells.length], 0, 0, 0, 0.22 * (c.fade ?? 1));   // (the shadow of the very picture that is up there)
@@ -1546,11 +1584,17 @@ function WorldView({ id }: { id: string }) {
           else G.flat('blend', m.x, m.y, m.h, 0.7, 0.7, Math.cos(m.rot), Math.sin(m.rot), m.kind === 1 ? at.maple : at.leaf, 1, 1, 1, a, Math.sin(m.age * 3 + m.ph) * 0.9, Math.cos(m.age * 2.3 + m.ph) * 0.6);
         }
         mark('gl-setup');
-        if (Tv >= 9) for (const st of stonesIn(s.world.seed, ffp.minX, ffp.minY, ffp.maxX, ffp.maxY)) {   // stones stand up like banners, facing the camera (a sprite that lies flat would show only its edge)
+        if (Tv >= 9 && moonWorld) for (const r of relicsIn(s.world.seed, ffp.minX, ffp.minY, ffp.maxX, ffp.maxY)) {   // the moon's relics: a tinted stone with a glint ring that breathes
+          if (relicsFound.current.has(r.id) || far(r.x, r.y) || !ffp.inside(r.x, r.y, 1) || !chunks.current.has(tileKey(chunkOf(r.x), chunkOf(r.y)))) continue;
+          const tn = RELIC_KINDS[r.kind].tint, pu = 0.75 + 0.25 * Math.sin(performance.now() / 260 + r.kind);
+          G.board('solid', r.x, r.y, -0.05, 0.9, 0.9, true, at.stone, tn[0] * pu, tn[1] * pu, tn[2] * pu);
+          G.flat('decal', r.x, r.y, 0.02, 1.5, 1.5, 0, -1, at.shadow, tn[0], tn[1], tn[2], 0.3 * pu);
+        }
+        if (Tv >= 9 && !moonWorld) for (const st of stonesIn(s.world.seed, ffp.minX, ffp.minY, ffp.maxX, ffp.maxY)) {   // stones stand up like banners, facing the camera (a sprite that lies flat would show only its edge)
           if (pickedStones.has(st.key) || far(st.x, st.y) || !ffp.inside(st.x, st.y, 1) || !chunks.current.has(tileKey(chunkOf(st.x), chunkOf(st.y))) || s.world.terrainAt(Math.round(st.x), Math.round(st.y)) === WATER) continue;   // (only on ground that is built: past it the far mesh has no stones, and asking for the terrain there would generate whole chunks every frame)
           G.board('solid', st.x, st.y, -(stoneImg.current ? itemBottomPad(stoneImg.current) : 0) * 0.55, 0.55, 0.55, true, at.stone);   // (sunk by the empty rows under the stone, so it sits on the ground)
         }
-        if (Tv >= 9) for (const st of sticksIn(s.world.seed, ffp.minX, ffp.minY, ffp.maxX, ffp.maxY)) {   // sticks lying on the ground (gone once picked up)
+        if (Tv >= 9 && !moonWorld) for (const st of sticksIn(s.world.seed, ffp.minX, ffp.minY, ffp.maxX, ffp.maxY)) {   // sticks lying on the ground (gone once picked up)
           if (pickedSticks.has(st.key) || far(st.x, st.y) || !ffp.inside(st.x, st.y, 1) || !chunks.current.has(tileKey(chunkOf(st.x), chunkOf(st.y))) || s.world.terrainAt(Math.round(st.x), Math.round(st.y)) === WATER) continue;
           G.board('solid', st.x, st.y, -(stickImg.current ? itemBottomPad(stickImg.current) : 0) * 1.1, 1.1, 1.1, true, at.stick);   // the stick item's own picture, standing up like a banner facing the camera (lying flat it showed only an edge from low down)
         }
@@ -1673,7 +1717,7 @@ function WorldView({ id }: { id: string }) {
         G.skyMode = true;
         {
           const dirX = Math.cos(L.wind.dir), dirY = -Math.sin(L.wind.dir), reach = L.wind.enabled ? L.wind.strength : 0;
-          for (const c of s.eco.clouds) {
+          for (const c of moonWorld ? [] : s.eco.clouds) {
             const size = 2 * c.size, rl = c.rl ?? c.layer, hh = cloudH(rl), fd = c.fade ?? 1;
             if (far((c.rx ?? c.x), (c.ry ?? c.y)) || !ffp.inside((c.rx ?? c.x), (c.ry ?? c.y), size + reach + 3) || Math.hypot((c.rx ?? c.x) - px0, (c.ry ?? c.y) - py0) > HOOP_VIEW) continue;   // (clouds and their rain are seen to 100 tiles, like hoops)
             if (cells.length) G.board('blend', (c.rx ?? c.x), (c.ry ?? c.y), hh, size * 1.7, size * 1.7 * CLOUD_ASPECT, false, pickCell(c.id), 1, 1, 1, Math.min(1, 0.45 + rl * 0.06 + Math.min(0.3, c.water * 0.3)) * fd * nearFade((c.rx ?? c.x), (c.ry ?? c.y), hh));
@@ -1736,7 +1780,7 @@ function WorldView({ id }: { id: string }) {
         G.skyMode = false;
         // hoops: upright discs standing in the air, gold until the plane has flown through, then a faint green; a shadow on the ground shows where
         mark('beavers-clouds');
-        for (const hp of hoopsIn(s.world.seed, ffp.minX - 5, ffp.minY - 5, ffp.maxX + 5, ffp.maxY + 5)) {
+        for (const hp of moonHoops(s.world.seed, ffp.minX - 5, ffp.minY - 5, ffp.maxX + 5, ffp.maxY + 5)) {
           if (far(hp.x, hp.y) || !ffp.inside(hp.x, hp.y, hp.r + 2) || !nearFx(hp.x, hp.y, hp.h + G.groundH(hp.x, hp.y))) continue;   // (hoops are seen within NEAR_FX_M metres, however far the ground is drawn)
           const done = hoopsDone.has(hp.key), tx = -Math.sin(hp.angle), ty = Math.cos(hp.angle);
           G.quad('blend', hp.x, hp.y, -hp.h - G.groundH(hp.x, hp.y), tx * hp.r, ty * hp.r, 0, 0, 0, -hp.r, at.ring, done ? 0.4 : 1, done ? 1 : 0.78, done ? 0.5 : 0.15, done ? 0.45 : 0.85 + 0.15 * Math.sin(anim * 3 + hp.x));
@@ -1906,7 +1950,7 @@ function WorldView({ id }: { id: string }) {
       }
       if (hoopHint.current) {                                                            // the arrow to the nearest hoop still to fly (any flight mode)
         hoopAcc += dt;
-        if (hoopAcc > 0.3) { hoopAcc = 0; hoopBest = null; let bd = 1e9, fd = 1e9, fall: { x: number; y: number; d: number } | null = null; for (const hp of hoopsIn(s.world.seed, f.x - 150, f.y - 150, f.x + 150, f.y + 150)) { if (hoopsDone.has(hp.key)) continue; const d = Math.hypot(hp.x - f.x, hp.y - f.y); if (inCone(f, hp.x, hp.y) && d < bd) { bd = d; hoopBest = { x: hp.x, y: hp.y, d }; } if (d < fd) { fd = d; fall = { x: hp.x, y: hp.y, d }; } } hoopBest = hoopBest ?? fall; }
+        if (hoopAcc > 0.3) { hoopAcc = 0; hoopBest = null; let bd = 1e9, fd = 1e9, fall: { x: number; y: number; d: number } | null = null; for (const hp of moonHoops(s.world.seed, f.x - 150, f.y - 150, f.x + 150, f.y + 150)) { if (hoopsDone.has(hp.key)) continue; const d = Math.hypot(hp.x - f.x, hp.y - f.y); if (inCone(f, hp.x, hp.y) && d < bd) { bd = d; hoopBest = { x: hp.x, y: hp.y, d }; } if (d < fd) { fd = d; fall = { x: hp.x, y: hp.y, d }; } } hoopBest = hoopBest ?? fall; }
         if (glide && ladder.on && ladder.rung) hoopBest = { x: ladder.rung.x, y: ladder.rung.y, d: 0 };   // (the sky ladder's rung is the one to fly to)
         const hb = hoopBest, ok = !!hb && !(glide && gl.landed);
         if (ok) { const bearing = Math.atan2(-(hb!.y - f.y), hb!.x - f.x), d = Math.hypot(hb!.x - f.x, hb!.y - f.y); hoopArrow.current!.style.transform = `rotate(${(Math.atan2(Math.sin(f.course - bearing), Math.cos(f.course - bearing)) * 180) / Math.PI}deg)`; hoopDist.current!.textContent = `${realDist(d)} m`; }
@@ -1933,7 +1977,8 @@ function WorldView({ id }: { id: string }) {
       if (mini.current && (highFast ? miniAcc > 1 : (miniAcc > 1 || built === 0 && (!useGL || !glr || glr.lastMade === 0)) && (miniDirty.current || miniAcc > 0.15 && Math.abs(Math.atan2(Math.sin(f.course - lastMiniH), Math.cos(f.course - lastMiniH))) > 0.12 || miniAcc > 0.4 && (Math.hypot(f.x - lastMini.x, f.y - lastMini.y) >= 4 || miniAcc > 2)))) {   // at most 2.5 times a second (once a second when fast and high)
          miniDirty.current = false; miniAcc = 0; lastMini = { x: f.x, y: f.y }; lastMiniH = f.course; {
           const span = 52 * L.miniScale, marks: MiniMark[] = [];   // the hoops (gold, green once flown) and, in the glider, the thermals (hot air, orange) that are on the little map
-          if (L.miniHoops) for (const hp of hoopsIn(s.world.seed, f.x - span, f.y - span, f.x + span, f.y + span)) marks.push({ x: hp.x, y: hp.y, kind: hoopsDone.has(hp.key) ? 'done' : 'hoop', r: hp.r });
+          if (L.miniHoops) for (const hp of moonHoops(s.world.seed, f.x - span, f.y - span, f.x + span, f.y + span)) marks.push({ x: hp.x, y: hp.y, kind: hoopsDone.has(hp.key) ? 'done' : 'hoop', r: hp.r });
+          if (moonWorld) for (const r of relicsIn(s.world.seed, f.x - span, f.y - span, f.x + span, f.y + span)) if (!relicsFound.current.has(r.id)) marks.push({ x: r.x, y: r.y, kind: 'relic', r: 1 });   // (the moon's relics show on the map as small cyan marks)
           if (L.miniHoops && ladder.on && ladder.rung) marks.push({ x: ladder.rung.x, y: ladder.rung.y, kind: 'hoop', r: ladder.rung.r });
           if (glide && L.hints && L.miniHeat) for (const th of thermalsIn(thermalEnv(), f.x - span, f.y - span, f.x + span, f.y + span, gl.t, 0)) if (th.w > 0.3) marks.push({ x: th.x, y: th.y, kind: 'heat', r: th.r });
           const m0 = performance.now(); if (drawMinimap(mini.current, miniCache, s.world, s.explored, f, cx0, cx1, cy0, cy1, L.miniScale, marks, highFast)) miniDirty.current = true;   // (true: some chunks were left for the next draw)
@@ -2942,7 +2987,7 @@ const PXF = "'Press Start 2P', ui-monospace, monospace";
 const CONE = (80 * Math.PI) / 180;
 const inCone = (f: Flight, x: number, y: number) => Math.abs(Math.atan2(Math.sin(Math.atan2(-(y - f.y), x - f.x) - f.course), Math.cos(Math.atan2(-(y - f.y), x - f.x) - f.course))) <= CONE;
 
-interface MiniMark { x: number; y: number; kind: 'hoop' | 'done' | 'heat'; r: number }
+interface MiniMark { x: number; y: number; kind: 'hoop' | 'done' | 'heat' | 'relic'; r: number }
 /** The minimap's memory: each explored chunk's 16 x 16 terrain, read once (the eco marks a changed chunk and it is read again), and one image reused for every draw. */
 class MiniCache {
   terr = new Map<number, Uint8Array>(); img: ImageData | null = null;
@@ -3050,7 +3095,8 @@ function drawMinimap(cv: HTMLCanvasElement, cache: MiniCache, world: World, expl
   for (const m of marks) {
     const i = (m.x - f.x) / scale + 50, j = (m.y - f.y) / scale + 50;
     if (i < -4 || i > 104 || j < -4 || j > 104) continue;
-    if (m.kind === 'heat') { const rr = Math.max(2.5, Math.min(7, m.r / scale)); g.fillStyle = 'rgba(255,140,40,0.45)'; g.fillRect(Math.round(i - rr), Math.round(j - rr / 2), Math.round(rr * 2), Math.round(rr)); g.fillStyle = 'rgba(255,200,90,0.9)'; g.fillRect(Math.round(i) - 1, Math.round(j) - 1, 3, 3); }
+    if (m.kind === 'relic') { g.fillStyle = '#7ff0ff'; g.fillRect(Math.round(i) - 1, Math.round(j) - 1, 3, 3); g.fillStyle = '#0a3a44'; g.fillRect(Math.round(i), Math.round(j), 1, 1); }
+    else if (m.kind === 'heat') { const rr = Math.max(2.5, Math.min(7, m.r / scale)); g.fillStyle = 'rgba(255,140,40,0.45)'; g.fillRect(Math.round(i - rr), Math.round(j - rr / 2), Math.round(rr * 2), Math.round(rr)); g.fillStyle = 'rgba(255,200,90,0.9)'; g.fillRect(Math.round(i) - 1, Math.round(j) - 1, 3, 3); }
     else { g.fillStyle = m.kind === 'done' ? 'rgba(140,255,140,0.7)' : '#ffd54f'; g.fillRect(Math.round(i) - 2, Math.round(j) - 1, 5, 3); g.fillStyle = m.kind === 'done' ? 'rgba(20,80,20,0.9)' : '#7a4a00'; g.fillRect(Math.round(i) - 1, Math.round(j), 3, 1); }
   }
   const dx = Math.cos(f.heading), dy = -Math.sin(f.heading), px = -dy, py = dx;   // the plane: an arrow pointing the way it flies (north is up)

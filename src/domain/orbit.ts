@@ -7,6 +7,7 @@
  * Every tunable lives in ORBIT; `orbit.test.ts` flies a scripted ascent and checks the top tier gets there and the lower ones cannot.
  * Units: metres, seconds, m/s, as in glider.ts. Heights here are above SEA LEVEL.
  */
+import { MOON_DIST } from './celestial';
 export const G0 = 9.81;
 export const ORBIT = {
   R: 15000,                 // m: the planet's radius
@@ -36,6 +37,9 @@ export const PLANET_R0 = 15000;
 export const REF_R = 6417.127;
 const BASE = { TOP: 25000, CEILING: 70000, H: 2000, HOLD: 3, CONE_DROP_V: 80, CEILING_K: 0.02, CEILING_DAMP: 0.03, HEAT_ONSET: 2.5e5, HEAT_SCALE: 2e6 };
 const FUEL_BIG = [0, 6, 12, 22], FUEL_SMALL = [0, 4, 8, 15];
+/** The body's own surface gravity and whether it has air (a moon: neither the planet's pull nor its atmosphere; `setBody`). The planet is G0 and has air. */
+export let GSURF = G0;
+export let AIRLESS = false;
 export let MU = G0 * ORBIT.R * ORBIT.R;
 /** Is the planet a real one (a cube-sphere world: its radius is 2N / pi for faces N tiles wide)? Then the ground track of the plane at height follows the curve (see `trackK`). */
 export let PLANET_ROUND = false;
@@ -44,7 +48,8 @@ export let PLANET_ROUND = false;
  * horizon, and the space it looks like, nearer: the sky's band scales with the radius.
  */
 export function setPlanetRadius(r: number | null) {
-  ORBIT.R = r && r > 0 ? r : PLANET_R0; PLANET_ROUND = !!(r && r > 0); MU = G0 * ORBIT.R * ORBIT.R;
+  GSURF = G0; AIRLESS = false;
+  ORBIT.R = r && r > 0 ? r : PLANET_R0; PLANET_ROUND = !!(r && r > 0); MU = GSURF * ORBIT.R * ORBIT.R;
   // A round planet is the reference cube planet (radius REF_R, the numbers above) made smaller or larger by s = R / REF_R, by similarity: every height (the top of the air, its thinning, the ceiling) scales with s, speeds and times
   // with sqrt(s) (a circular orbit is sqrt(G R) fast), accelerations (gravity, thrust) stay, and so does a burn's delta-v per second of fuel, so the tiers' burns get shorter by sqrt(s). At s = 1 nothing changes.
   const s = PLANET_ROUND ? ORBIT.R / REF_R : 1, q = Math.sqrt(s);
@@ -54,7 +59,16 @@ export function setPlanetRadius(r: number | null) {
   ORBIT.CEILING_K = BASE.CEILING_K / s; ORBIT.CEILING_DAMP = BASE.CEILING_DAMP / q;
   ORBIT.HEAT_ONSET = BASE.HEAT_ONSET * s ** 1.5; ORBIT.HEAT_SCALE = BASE.HEAT_SCALE * s ** 1.5;
   ORBIT.FUEL = (PLANET_ROUND ? FUEL_SMALL : FUEL_BIG).map(f => f * q ** 1.25);   // (a little steeper than sqrt(s): the air and the gravity near the ground do not scale, and the burn that just orbits fell from 8.5 s to 4.5 s, a third of the planet, flown by a scripted ascent in worldcube.test)   // (a small planet takes less to leave: the tiers keep their meaning, only the top one orbits)
+  if (PLANET_ROUND) ORBIT.CEILING = Math.max(ORBIT.CEILING, MOON_DIST * ORBIT.R);   // (a planet's wall of space is out beyond its moon: the way there is open)
   const k = ORBIT.R / PLANET_R0; SPACE_FROM = 8000 * k; SPACE_TO = 24000 * k;
+}
+/** The moon's surface gravity as a share of the planet's, and the moon's sphere of influence (planet radii) is in celestial.ts. */
+export const MOON_GRAVITY = 0.4;
+/** A body other than the planet: a round ball of radius `r` with its own surface gravity and, maybe, no air at all (the moon). Called when its world opens, as `setPlanetRadius` is. */
+export function setBody(r: number, o: { g?: number; airless?: boolean } = {}) {
+  setPlanetRadius(r);
+  GSURF = o.g ?? G0; AIRLESS = !!o.airless; MU = GSURF * ORBIT.R * ORBIT.R;
+  if (AIRLESS) { ORBIT.CEILING = BASE.CEILING * ORBIT.S; ORBIT.TOP = 600 * ORBIT.S; }   // (no air to clear: an orbit counts once its low point is over the mountains)   // (the moon has no moon: its soft wall is the old one; the sphere of influence hands the plane back long before)
 }
 /** How much of its speed the plane's ground track covers at this height above sea level: on a round planet a circle of radius R + h is covered at v, the ground under it at v R / (R + h), so an orbit goes round the world exactly once. Low flying (to FLAT_H) is untouched, eased in over the next kilometre, and the endless plane has no curve to follow. */
 export const trackK = (h: number): number => {
@@ -65,9 +79,9 @@ export const trackK = (h: number): number => {
 export const rocketFuel = (tier: number) => ORBIT.FUEL[Math.max(0, Math.min(ORBIT.FUEL.length - 1, Math.round(tier)))];
 
 /** Air density against sea level at a height above sea level: 1 up to FLAT_H, then thinning exponentially. */
-export const airDensity = (h: number) => (h <= ORBIT.FLAT_H ? 1 : Math.exp(-(h - ORBIT.FLAT_H) / ORBIT.H));
+export const airDensity = (h: number) => (AIRLESS ? 0 : h <= ORBIT.FLAT_H ? 1 : Math.exp(-(h - ORBIT.FLAT_H) / ORBIT.H));
 /** Gravity at a height above sea level. */
-export const gravityAt = (h: number) => G0 * (ORBIT.R / (ORBIT.R + Math.max(0, h - 300 * Math.max(0, 1 - ORBIT.S) * Math.max(0, 1 - h / 2000)))) ** 2;   // (a small planet weakens gravity faster: the first few hundred metres, where the hoops are, keep more of the pull so low flying feels as on a big one; above 2 km it is exactly Kepler's)
+export const gravityAt = (h: number) => GSURF * (ORBIT.R / (ORBIT.R + Math.max(0, h - 300 * Math.max(0, 1 - ORBIT.S) * Math.max(0, 1 - h / 2000)))) ** 2;   // (a small planet weakens gravity faster: the first few hundred metres, where the hoops are, keep more of the pull so low flying feels as on a big one; above 2 km it is exactly Kepler's)
 /** 0 in air that steers the wing, 1 where the stick turns the nose freely. */
 export const thinness = (rho: number) => { const [a, b] = ORBIT.GIMBAL_THIN; const t = Math.max(0, Math.min(1, (rho - a) / (b - a))); return 1 - t * t * (3 - 2 * t); };
 
@@ -91,7 +105,10 @@ export const circularSpeed = (h: number) => Math.sqrt(MU / (ORBIT.R + Math.max(0
 export const heatRate = (rho: number, v: number) => Math.max(0, Math.sqrt(rho) * v * v * v - ORBIT.HEAT_ONSET) / ORBIT.HEAT_SCALE;   // (sqrt(rho) v^3, as the heat flux of a blunt body goes: a fast dive at sea level is not a reentry)
 /** How much like space the sky looks at this height above sea level: 0 below SPACE_FROM, 1 above SPACE_TO, smooth between. */
 export let SPACE_FROM = 8000, SPACE_TO = 24000;
-export const spaceFactor = (h: number) => { const t = Math.max(0, Math.min(1, (h - SPACE_FROM) / (SPACE_TO - SPACE_FROM))); return t * t * (3 - 2 * t); };
+export const spaceFactor = (h: number) => {
+  if (AIRLESS) return 1;   // (no air: black sky and stars from the ground up)
+  const t = Math.max(0, Math.min(1, (h - SPACE_FROM) / (SPACE_TO - SPACE_FROM))); return t * t * (3 - 2 * t);
+};
 
 /**
  * Time warp on an orbit: the plane's own physics is stepped this many times a frame (the step itself stays the frame's, so the flight is

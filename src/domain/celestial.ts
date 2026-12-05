@@ -138,3 +138,15 @@ export function eclipseCover(sun: ArrayLike<number>, moon: ArrayLike<number>, p:
   const touch = SUN_RAD + MOON_RAD, full = MOON_RAD - SUN_RAD;
   return Math.max(0, Math.min(1, (touch - sep) / (touch - full)));
 }
+
+/**
+ * The sky seen from the moon (the moon is tidally locked): the planet stands still in the sky at the place the eye's frame gives it (one face of the moon looks at it, the far side never
+ * does), lit as the sun lights it; the sun goes round once a month. Directions in the eye frame, like `skyAt`; `moon` is the PLANET here (the renderer draws that ball).
+ */
+export function moonSkyAt(days: number, eye: EyeAxes): SkyState {
+  const P: Vec3 = [1, 0, 0], phi = (TAU * days) / MONTH_DAYS, S: Vec3 = [Math.cos(phi), Math.sin(phi), 0];
+  const loc = (w: ArrayLike<number>): Vec3 => [dot(w, eye.east), dot(w, eye.south), -dot(w, eye.up)];
+  const sun = loc(S), planet = loc(P), pole = loc([0, 0, 1]);
+  const k = dot(pole, planet), up = unit([pole[0] - planet[0] * k, pole[1] - planet[1] * k, pole[2] - planet[2] * k]);
+  return { sun, moon: planet, moonUp: up, moonRt: unit(cross(up, planet)), moonK: (1 - dot(S, P)) / 2 };
+}

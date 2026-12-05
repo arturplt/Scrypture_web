@@ -73,8 +73,8 @@ describe('progress + achievements', () => {
   });
   it('seed has 65 unique achievements', () => {
     const s = seedAchievements();
-    expect(s).toHaveLength(65);
-    expect(new Set(s.map(a => a.id)).size).toBe(65);
+    expect(s).toHaveLength(74);
+    expect(new Set(s.map(a => a.id)).size).toBe(74);
   });
   it('unlocks once and reports new ones', () => {
     const stats = { ...initialStats(), totalTasksCompleted: 10, totalExperiencePoints: 700, body: 100 };

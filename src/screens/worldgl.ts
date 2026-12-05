@@ -100,7 +100,8 @@ void main() { vec3 p = aPos; vec2 d = p.xy - uEye.xy; vSD = 0.0;
 const FS = `#version 300 es
 precision highp float; precision highp sampler2D; precision highp int;
 in vec2 vUv; in vec4 vCol; in vec3 vPos, vW; in float vSD; in vec3 vSl;
-uniform float uCubeN, uFarSm, uPlanet, uSpaceK;   // uSpaceK: 0 in the air .. 1 in space
+uniform float uCubeN, uFarSm, uPlanet, uSpaceK, uGrey;   // uGrey: 1 on a moon (no air: the ground is grey and nothing hazes it)
+   // uSpaceK: 0 in the air .. 1 in space
 ${SCATTER_GLSL}uniform vec3 uEye; uniform sampler2D uTex; uniform float uCut; uniform vec3 uFog; uniform vec2 uFogRange; uniform vec4 uBase; uniform vec4 uNight;   // uBase: the water colour (rgb) to put under see-through ground, when a > 0.5
 uniform int uDbg; uniform float uFarM; uniform float uFx, uTime, uDay, uTileUv, uTerr, uFar, uHole, uHoleMax, uBand, uBandOut, uTerrace, uSurf; uniform vec3 uSun, uZen, uLight, uMoonD; uniform float uMoonK;   // uMoonD: the moon's direction, uMoonK its lit part (-1: no phases, a full moon). uFx: the pretty extras on or off; uTileUv: one tile in the ground texture; uLight: the sunlight's tint
 out vec4 o;
@@ -326,8 +327,9 @@ void main() {
     if (lit < 0.5) c.rgb *= uLight;                                                           // warm light when the sun is low
     if (!onGround) fog = scatter(0.04, dot(normalize(vec3(V.xy, -0.04)), uSun), eF) * (1.0 - 0.45 * uSpaceK);   // far ground and what stands on it fades into the colour of the air at the horizon in its direction: the same as the sky's there (blue away from the sun, golden and glowing towards it, red at sunset)
   }
+  if (uGrey > 0.5) fog = vec3(0.012, 0.012, 0.018);   // (no air to fade into)
   c.rgb = mix(c.rgb, fog, clamp((vDist - uFogRange.x) / (uFogRange.y - uFogRange.x), 0.0, 1.0));
-  if (uFx > 0.5 && uSpaceK > 0.0 && uCubeN > 0.0 && uPlanet > 0.0 && lit < 0.5) {   // seen from above the air, the ground is behind a column of it that is longer the more slanting the view: towards the planet's edge it fades into the scattered light (blue by day, red at the terminator)
+  if (uGrey < 0.5 && uFx > 0.5 && uSpaceK > 0.0 && uCubeN > 0.0 && uPlanet > 0.0 && lit < 0.5) {   // seen from above the air, the ground is behind a column of it that is longer the more slanting the view: towards the planet's edge it fades into the scattered light (blue by day, red at the terminator)
     float amG = airmass(max(dot(normalize(vW - vec3(uEye.xy, uPlanet)), -V), 0.0));
     vec3 tt = TAU_R + TAU_M;
     c.rgb = mix(c.rgb, 1.0 - exp(-inscatter(amG, dot(V, uSun), eF, 0.0)), (1.0 - exp(-dot(tt, vec3(0.3333)) * amG)) * uSpaceK);
@@ -337,6 +339,7 @@ void main() {
     if (ec > 0.0) c.rgb = mix(c.rgb, c.rgb * vec3(0.28, 0.34, 0.55), smoothstep(0.35, 1.0, ec) * (1.0 - uSpaceK * 0.4));
   }
   if (lit < 0.5) c.rgb = mix(c.rgb, nCol, nA);                  // night: the same tint the flat map lays over everything, done here
+  if (uGrey > 0.5) { float lm = dot(c.rgb, vec3(0.30, 0.59, 0.11)); c.rgb = vec3(lm * 0.97, lm * 0.95, lm * 0.92); }   // a moon: regolith, grey
   c.rgb += moon;                                                             // (the moon's path on the water stays bright)
   o = c;
   if (uSurf > 0.5) o.a = (uDbg & 16) != 0 && abs(vPos.z) < 1e-4 ? 1.0 : mix(0.45, 0.92, cur);   // a sheet of inland water: see-through (several lie over a deep bed, so it darkens with the depth)
@@ -350,7 +353,7 @@ const SKY_FS = `#version 300 es
 precision highp float;
 in vec2 vN;
 uniform vec3 uF, uR, uU, uHor, uZen, uSun, uMoonD, uMoonR, uMoonU; uniform float uMoonK; uniform vec3 uAtm; uniform vec2 uTan, uPos; uniform vec4 uNight; uniform float uDay, uNoon, uHasStars, uHasMoon, uSpin, uTime, uFx, uSpace, uHigh, uDip;   // uSpace: 0 in the air .. 1 in space (the sky goes black, the stars come out and the layers fade)
-uniform sampler2D uMoon, uStars, uCirrus, uStrato, uCumulus, uMount, uTrees; uniform vec4 uHas, uDrop; uniform float uHasT, uSea, uAltM, uEclP; float wobK = 1.0;   // uDrop: how far (degrees) the mountains, then the far, middle and near tree lines have sunk, the higher the eye   // uHas: which of cirrus, strato, cumulus, mountains are loaded; uHasT: the tree line
+uniform sampler2D uMoon, uStars, uCirrus, uStrato, uCumulus, uMount, uTrees; uniform vec4 uHas, uDrop; uniform float uHasT, uSea, uAltM, uEclP, uBodyPal; float wobK = 1.0;   // uDrop: how far (degrees) the mountains, then the far, middle and near tree lines have sunk, the higher the eye   // uHas: which of cirrus, strato, cumulus, mountains are loaded; uHasT: the tree line
 out vec4 o;
 ${SCATTER_GLSL}
 float mh3(vec3 p) { return fract(sin(dot(p, vec3(127.1, 311.7, 74.7))) * 43758.5453); }
@@ -446,6 +449,7 @@ void main() {
       vec3 nw = rt * cc.x + up2 * cc.y - md * cc.z;                              // its normal in the sky: the whole cell is lit alike, so the terminator steps along the cells
       float mare = smoothstep(0.50, 0.60, mvn3(cc * 2.3 + 1.7) * 0.7 + mvn3(cc * 5.1 + 9.2) * 0.3);   // dark seas and pale highlands
       vec3 alb = mix(vec3(0.86, 0.84, 0.90), vec3(0.46, 0.47, 0.60), mare);
+      if (uBodyPal > 0.5) alb = mix(vec3(0.30, 0.58, 0.28), vec3(0.16, 0.38, 0.85), mare);   // the planet: green land, blue sea
       alb *= 1.0 - 0.30 * step(0.955, mh3(floor(cc * 31.0))) + 0.10 * step(0.97, mh3(floor(cc * 17.0) + 5.0));   // a few darker and brighter cells for craters
       float lit = smoothstep(-0.04, 0.28, dot(nw, uSun));
       vec3 mc = alb * (vec3(0.07, 0.09, 0.14) + lit * vec3(1.06, 1.03, 0.98));   // (the dark side keeps a faint earthshine)
@@ -645,6 +649,8 @@ export class WorldGL {
   curveC = 0;
   /** A globe world's planet: its radius in tiles (0 = none, the paraboloid above) and how far the ground is bent onto it (0 flat low down .. 1 a ball, from the height up). */
   planet = 0; curveK = 0;
+  /** A moon: no air (no atmosphere shell round the ball, grey ground, no haze) and, in the sky, the planet instead of a moon. */
+  airless = false;
   /** A cube planet's face width in tiles (0 = none): the chart is wrapped onto the ball face by face (see the vertex shader). */
   cubeN = 0;
   /** A cube planet's far levels: the first `ringCount` are rings round the eye, the rest are whole faces (index ringCount + face), drawn behind the last ring wherever they are on the ball. */
@@ -808,8 +814,8 @@ export class WorldGL {
       const pp = this.postProg = { bright: link(POST_VS, BRIGHT_FS), blur: link(POST_VS, BLUR_FS), comp: link(POST_VS, COMP_FS) };
       for (const [k, p, names] of [['bright', pp.bright, ['uTex', 'uPx', 'uThr']], ['blur', pp.blur, ['uTex', 'uDir']], ['comp', pp.comp, ['uScene', 'uBloom', 'uSunPos', 'uRays', 'uBloomK', 'uVig', 'uCrt', 'uSceneSz']]] as [string, WebGLProgram, string[]][]) for (const n of names) this.postLoc[k + '.' + n] = gl.getUniformLocation(p, n);
     } catch (e) { console.warn('3D glow pass unavailable:', e); this.postProg = null; }
-    for (const n of ['uF', 'uR', 'uU', 'uHor', 'uZen', 'uSun', 'uMoonD', 'uMoonR', 'uMoonU', 'uMoonK', 'uAtm', 'uTan', 'uNight', 'uDay', 'uNoon', 'uAltM', 'uEclP', 'uHasStars', 'uHasMoon', 'uMoon', 'uPos', 'uSpin', 'uSpace', 'uHigh', 'uDip', 'uStars', 'uTime', 'uCirrus', 'uStrato', 'uCumulus', 'uMount', 'uTrees', 'uHas', 'uDrop', 'uHasT', 'uSea', 'uFx']) this.skyLoc[n] = gl.getUniformLocation(sp, n);
-    for (const n of ['uVP', 'uEye', 'uCurveC', 'uPlanet', 'uCurveK', 'uCubeN', 'uGS', 'uGE', 'uGSo', 'uFC', 'uFA', 'uFB', 'uFCell', 'uXA', 'uXT', 'uTex', 'uCut', 'uFog', 'uFogRange', 'uBase', 'uNight', 'uFx', 'uTime', 'uDay', 'uTileUv', 'uTerr', 'uFar', 'uHole', 'uHoleMax', 'uBand', 'uBandOut', 'uTerrace', 'uSurf', 'uSun', 'uMoonD', 'uMoonK', 'uSpaceK', 'uZen', 'uLight', 'uDbg', 'uFarSm', 'uFarUv', 'uSink', 'uFarM']) this.loc[n] = gl.getUniformLocation(prog, n);
+    for (const n of ['uF', 'uR', 'uU', 'uHor', 'uZen', 'uSun', 'uMoonD', 'uMoonR', 'uMoonU', 'uMoonK', 'uAtm', 'uTan', 'uNight', 'uDay', 'uNoon', 'uAltM', 'uEclP', 'uBodyPal', 'uHasStars', 'uHasMoon', 'uMoon', 'uPos', 'uSpin', 'uSpace', 'uHigh', 'uDip', 'uStars', 'uTime', 'uCirrus', 'uStrato', 'uCumulus', 'uMount', 'uTrees', 'uHas', 'uDrop', 'uHasT', 'uSea', 'uFx']) this.skyLoc[n] = gl.getUniformLocation(sp, n);
+    for (const n of ['uVP', 'uEye', 'uCurveC', 'uPlanet', 'uCurveK', 'uCubeN', 'uGS', 'uGE', 'uGSo', 'uFC', 'uFA', 'uFB', 'uFCell', 'uXA', 'uXT', 'uTex', 'uCut', 'uFog', 'uFogRange', 'uBase', 'uNight', 'uFx', 'uTime', 'uDay', 'uTileUv', 'uTerr', 'uFar', 'uHole', 'uHoleMax', 'uBand', 'uBandOut', 'uTerrace', 'uSurf', 'uGrey', 'uSun', 'uMoonD', 'uMoonK', 'uSpaceK', 'uZen', 'uLight', 'uDbg', 'uFarSm', 'uFarUv', 'uSink', 'uFarM']) this.loc[n] = gl.getUniformLocation(prog, n);
     this.vbo = gl.createBuffer()!; this.ibo = gl.createBuffer()!;
     const idx = new Uint16Array(MAX_QUADS * 6);
     for (let q = 0; q < MAX_QUADS; q++) { const v = q * 4; idx.set([v, v + 1, v + 2, v, v + 2, v + 3], q * 6); }
@@ -1205,7 +1211,7 @@ export class WorldGL {
       gl.uniform3f(L.uHor, this.sky[0], this.sky[1], this.sky[2]); gl.uniform3f(L.uZen, this.zenith[0], this.zenith[1], this.zenith[2]);
       gl.uniform3f(L.uSun, this.sunDir[0], this.sunDir[1], this.sunDir[2]); gl.uniform2f(L.uTan, this.tanX, this.tanY);
       gl.uniform3f(L.uMoonD, this.moonD[0], this.moonD[1], this.moonD[2]); gl.uniform3f(L.uMoonR, this.moonR[0], this.moonR[1], this.moonR[2]); gl.uniform3f(L.uMoonU, this.moonU[0], this.moonU[1], this.moonU[2]); gl.uniform1f(L.uMoonK, this.moonK);
-      { const R = this.planet, ok = R > 0 && this.curveK > 0, H = Math.max(0, -this.eye[2]); gl.uniform3f(L.uAtm, ok ? R : 0, R + H, 0.06 * Math.max(R, 1)); }   // (the shell of air: scale height 6 % of the radius)
+      { const R = this.planet, ok = R > 0 && this.curveK > 0 && !this.airless, H = Math.max(0, -this.eye[2]); gl.uniform3f(L.uAtm, ok ? R : 0, R + H, 0.06 * Math.max(R, 1)); }   // (the shell of air: scale height 6 % of the radius)
       gl.uniform4f(L.uNight, nt[0], nt[1], nt[2], nt[3]); gl.uniform1f(L.uDay, this.seenDay().day); gl.uniform1f(L.uNoon, this.noonK); gl.uniform1f(L.uTime, performance.now() / 1000);
       gl.uniform1f(L.uSpace, this.space); gl.uniform1f(L.uHigh, this.highK()); gl.uniform1f(L.uDip, this.dipSin()); gl.uniform1f(L.uFx, this.fx ? 1 : 0); gl.uniform1f(L.uHasStars, this.starsTex && this.milkyway ? 1 : 0); gl.uniform1f(L.uSpin, this.spin);
       gl.uniform2f(L.uPos, Math.tanh(this.eye[0] / 400) * 400, Math.tanh(this.eye[1] / 400) * 400);   // (the position is squashed to +-400 tiles: the shift changes with the azimuth, so a big shift would squeeze and stretch the clouds; this keeps every layer within about 9% of its width)
@@ -1217,7 +1223,7 @@ export class WorldGL {
       {   // the higher the eye (metres above sea level), the lower the layers stand: the angle a layer's base lies below the eye, for how far off it is (mountains far, the near trees close). A flat map's camera height is no altitude
         const m = this.terrain ? Math.max(0, -this.eye[2] / 0.18) : 0, dg = (d: number) => Math.atan(m / d) * 180 / Math.PI;
         gl.uniform4f(L.uDrop, dg(2500), dg(1800), dg(1100), dg(650));
-        gl.uniform1f(L.uAltM, m);
+        gl.uniform1f(L.uAltM, m); gl.uniform1f(L.uBodyPal, this.airless ? 1 : 0);
         gl.uniform1f(L.uEclP, this.moonK >= 0 && this.planet > 0 ? 1 + Math.max(0, -this.eye[2]) / this.planet : 0);
       } gl.uniform1f(L.uSea, this.terrain ? 1 : 0);
       lt.forEach((t, i) => { gl.activeTexture(gl.TEXTURE3 + i); gl.bindTexture(gl.TEXTURE_2D, t); gl.uniform1i(L[names[i]], 3 + i); });   // (units 3..7)
@@ -1239,6 +1245,7 @@ export class WorldGL {
     gl.uniform1i(this.loc.uTex, 0);
     gl.uniform4f(this.loc.uNight, nt[0], nt[1], nt[2], nt[3]);
     gl.uniform1f(this.loc.uFx, this.fx ? 1 : 0); gl.uniform1f(this.loc.uTime, (performance.now() / 1000) % 3600); gl.uniform1f(this.loc.uDay, this.dayK);
+    gl.uniform1f(this.loc.uGrey, this.airless ? 1 : 0);
     gl.uniform3f(this.loc.uSun, this.sunDir[0], this.sunDir[1], this.sunDir[2]); gl.uniform3f(this.loc.uMoonD, this.moonD[0], this.moonD[1], this.moonD[2]); gl.uniform1f(this.loc.uMoonK, this.moonK); gl.uniform1f(this.loc.uSpaceK, this.space); gl.uniform3f(this.loc.uZen, this.zenith[0], this.zenith[1], this.zenith[2]);
     gl.uniform3f(this.loc.uLight, this.light[0], this.light[1], this.light[2]);
     gl.bindBuffer(gl.ARRAY_BUFFER, this.vbo); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, this.ibo);

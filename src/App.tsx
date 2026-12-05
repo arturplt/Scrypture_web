@@ -1,5 +1,6 @@
 import { useRoute, navigate } from './router';
-import { useStage, getStage, stageClear } from './ui/worldStage';
+import { useStage, getStage, stageClear, stageGo } from './ui/worldStage';
+import { playWorldOut } from './ui/worldIntro';
 import { Chip, Icon } from './ui/misc';
 import { PixelFrame } from './ui/PixelFrame';
 import { Dashboard } from './screens/Dashboard';
@@ -156,7 +157,13 @@ export function App() {
   const playing = route.startsWith('/games/play/') || route.startsWith('/games/paperplane/play/') || route === '/games/paperplane/generate' || route.startsWith('/apps/mindmap/') || route === '/apps/exercise/pushups' || route === '/apps/quiz' || route === '/apps/rhythm';   // the game wants the whole screen: no bottom bar
   const { t, lang } = useI18n();
   const stage = useStage(), stagePlay = stage.id ? `/games/paperplane/play/${stage.id}` : '', stageOn = !!stage.id && route === stagePlay;
-  useEffect(() => { const st = getStage(); if (st.id && route !== '/' && route !== `/games/paperplane/play/${st.id}`) stageClear(); else if (st.id && st.go && route !== `/games/paperplane/play/${st.id}`) stageClear(); }, [route, stage.go]);   // (left Home before it was ready, or closed the game: the hidden world goes)
+  useEffect(() => { const st = getStage(); if (st.id && route !== '/' && route !== st.from && route !== `/games/paperplane/play/${st.id}`) stageClear(); else if (st.id && st.go && route !== `/games/paperplane/play/${st.id}`) stageClear(); }, [route, stage.go]);
+  const autoGo = useRef(false);
+  useEffect(() => {   // a flight to the moon or home: when the other world is built, the pixel transition runs and it opens by itself
+    if (!stage.id || !stage.auto || !stage.ready || stage.go || autoGo.current) return;
+    autoGo.current = true; const id = stage.id;
+    void playWorldOut().then(() => { stageGo(); navigate(`/games/paperplane/play/${id}`); autoGo.current = false; });
+  }, [stage.id, stage.auto, stage.ready, stage.go]);   // (left Home before it was ready, or closed the game: the hidden world goes)
   const textScale = useAppState(s => s.settings.textScale);
   const navRef = useRef<HTMLElement>(null);
   const [navHidden, setNavHidden] = useState(() => { try { return localStorage.getItem('navHidden') === '1'; } catch { return false; } });
