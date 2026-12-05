@@ -139,3 +139,21 @@ describe('the sky frames', () => {
     const [mx, my] = eclipticXY(moonInertial(5)); expect(Math.hypot(mx, my)).toBeGreaterThan(0.99);
   });
 });
+
+describe('the real moon sky', () => {
+  it('a small moon nine radii out covers the sun from straight under it (total), and shows a partial and then none as you step aside', async () => {
+    const { eclipseCoverReal, SUN_ANG } = await import('./celestial');
+    const sun: [number, number, number] = [0, 0, 1], moonPos: [number, number, number] = [0, 0, 9], rad = 0.333;
+    expect(eclipseCoverReal(sun, moonPos, rad, [0, 0, 1])).toBe(1);   // (0.0416 rad across the moon's radius: more than the sun's 0.03)
+    expect(Math.asin(rad / 8)).toBeGreaterThan(SUN_ANG);
+    const p = (x: number): [number, number, number] => [x, 0, Math.sqrt(1 - x * x)];
+    expect(eclipseCoverReal(sun, moonPos, rad, p(0.3))).toBeLessThan(1);
+    expect(eclipseCoverReal(sun, moonPos, rad, p(0.9))).toBe(0);
+    expect(eclipseCoverReal(sun, moonPos, rad, [0, 0, -1])).toBe(0);   // (the night side sees none)
+  });
+  it('is annular when the moon is far enough that it looks smaller than the sun', async () => {
+    const { eclipseCoverReal, SUN_ANG } = await import('./celestial');
+    const far = 14; expect(Math.asin(0.333 / (far - 1))).toBeLessThan(SUN_ANG);
+    expect(eclipseCoverReal([0, 0, 1], [0, 0, far], 0.333, [0, 0, 1])).toBeLessThan(1);
+  });
+});

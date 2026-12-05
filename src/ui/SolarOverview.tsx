@@ -4,7 +4,10 @@
  * plane, turned as the game's inertial frame has it (celestial.ts toInertial). Click the picture to change how far out it looks: the plane's orbit, the way to the moon, the whole sky.
  */
 import { useEffect, useRef, useState, type MutableRefObject } from 'react';
-import { MOON_DIST, MOON_SOI, eclipticXY, moonInertial, sunInertial, toInertial, type EyeAxes } from '../domain/celestial';
+import { eclipticXY, sunLongitude, spinAngle, type EyeAxes } from '../domain/celestial';
+import { moonState } from '../domain/ephemeris';
+import { MOON_ORBIT, MOON_SOI_R, MOON, PLANET } from '../domain/bodies';
+import { DAY_SECONDS } from '../domain/sky';
 import { ORBIT } from '../domain/orbit';
 import { kepOf, predictNode, stateAfter, stateOf, type Node } from '../domain/nodes';
 import { PixelFrame } from './PixelFrame';
@@ -12,7 +15,7 @@ import type { Key } from '../i18n';
 
 type T = (k: Key, p?: Record<string, string | number>) => string;
 const W = 264, H = 220, CX = W / 2, CY = H / 2;
-export interface OverviewState { days: number; eye: EyeAxes; psi: number; h: number; vh: number; vz: number; fuel: number }
+export interface OverviewState { days: number; spinDays: number; eye: EyeAxes; psi: number; h: number; vh: number; vz: number; fuel: number }
 const ZOOMS = ['nodeZoomOrbit', 'nodeZoomMoon', 'nodeZoomSky'] as const;
 
 export function SolarOverview({ state, nodeRef, onClose, t }: { state: () => OverviewState | null; nodeRef: MutableRefObject<Node | null>; onClose: () => void; t: T }) {
@@ -21,10 +24,10 @@ export function SolarOverview({ state, nodeRef, onClose, t }: { state: () => Ove
   useEffect(() => {
     const c = cv.current?.getContext('2d'), s = state(); if (!c || !s) return;
     c.imageSmoothingEnabled = false; c.fillStyle = '#070b18'; c.fillRect(0, 0, W, H);
-    const R = ORBIT.R, moonR = MOON_DIST * R, k = kepOf(stateOf(s.h, s.vh, s.vz));
+    const R = ORBIT.R, moonR = MOON_ORBIT.a * (R / PLANET.R), k = kepOf(stateOf(s.h, s.vh, s.vz));
     const reach = zoom === 0 ? Math.max(R * 1.5, k ? k.a * (1 + k.e) * 1.1 : R * 3) : zoom === 1 ? moonR * 1.25 : moonR * 3;
     const sc = (Math.min(W, H) / 2 - 10) / reach, X = (x: number) => Math.round(CX + x * sc), Y = (y: number) => Math.round(CY - y * sc);
-    const sun = eclipticXY(sunInertial(s.days)), moon = moonInertial(s.days), [mx, my] = eclipticXY(moon);
+    const sunL = sunLongitude(s.days) - spinAngle(s.spinDays), sun: [number, number] = [Math.cos(sunL), Math.sin(sunL)], mm = moonState(s.days * DAY_SECONDS).r, [mx, my] = eclipticXY(mm.map(c => c / MOON_ORBIT.a));   // (all in the planet-fixed frame the orbits are flown in: the sun goes round it once a day, the moon on its Kepler orbit)
     // the sun: an arrow from the edge, and the planet's lit side
     const sl = Math.hypot(sun[0], sun[1]) || 1, ux = sun[0] / sl, uy = sun[1] / sl;
     c.strokeStyle = '#ffd54f'; c.lineWidth = 2; c.beginPath(); c.moveTo(CX + ux * (H / 2 - 4), CY - uy * (H / 2 - 4)); c.lineTo(CX + ux * (H / 2 - 22), CY - uy * (H / 2 - 22)); c.stroke();
@@ -35,10 +38,10 @@ export function SolarOverview({ state, nodeRef, onClose, t }: { state: () => Ove
     // the moon's path, its sphere of influence and the moon
     c.strokeStyle = '#2a3350'; c.lineWidth = 1; c.setLineDash([3, 3]); c.beginPath(); c.arc(CX, CY, moonR * sc, 0, Math.PI * 2); c.stroke(); c.setLineDash([]);
     const moX = X(mx * moonR), moY = Y(my * moonR);
-    c.strokeStyle = '#4a5a80'; c.beginPath(); c.arc(moX, moY, Math.max(3, MOON_SOI * R * sc * 0.5), 0, Math.PI * 2); c.stroke();
-    c.fillStyle = '#d8d8e8'; c.beginPath(); c.arc(moX, moY, Math.max(2, R * sc * 0.5), 0, Math.PI * 2); c.fill();
+    c.strokeStyle = '#4a5a80'; c.beginPath(); c.arc(moX, moY, Math.max(3, MOON_SOI_R * (R / PLANET.R) * sc), 0, Math.PI * 2); c.stroke();
+    c.fillStyle = '#d8d8e8'; c.beginPath(); c.arc(moX, moY, Math.max(2, MOON.R * (R / PLANET.R) * sc), 0, Math.PI * 2); c.fill();
     // the plane's orbit in its own plane, and a node's
-    const up = toInertial([0, 0, -1], s.days, s.eye), tv = toInertial([Math.cos(s.psi), -Math.sin(s.psi), 0], s.days, s.eye);
+    const up = s.eye.up, tv = [0, 1, 2].map(i => s.eye.east[i] * Math.cos(s.psi) - s.eye.south[i] * Math.sin(s.psi));   // (the planet-fixed frame: the ground is the physics' inertial frame)
     const at = (r: number, th: number): [number, number] => { const [x, y] = eclipticXY([r * (Math.cos(th) * up[0] + Math.sin(th) * tv[0]), r * (Math.cos(th) * up[1] + Math.sin(th) * tv[1]), 0]); return [X(x), Y(y)]; };
     const ring = (kk: NonNullable<ReturnType<typeof kepOf>>, nu0: number, col: string) => {
       c.strokeStyle = col; c.lineWidth = 2; c.beginPath();

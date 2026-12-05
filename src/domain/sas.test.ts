@@ -165,7 +165,7 @@ describe('warp to a node', () => {
   it('runs fast far from the node and is back at 1x NODE_LEAD seconds before the burn starts', async () => {
     const { nodeWarpCap, NODE_LEAD } = await import('./sas'), { burnSeconds } = await import('./nodes');
     const s = newSas('node'); s.node = { t: 600, pro: 20, rad: 0 }; const dt = 1 / 60, burn = burnSeconds(20);
-    expect(nodeWarpCap(s, dt)).toBe(50);
+    expect(nodeWarpCap(s, dt)).toBe(5000);
     let w = 50, frames = 0;
     for (; frames < 60 * 600; frames++) { w = nodeWarpCap(s, dt); if (w === 1) break; s.node.t -= dt * w; }
     expect(w).toBe(1); expect(frames).toBeLessThan(60 * 60);   // (it did not crawl: 600 s in under a minute of frames)

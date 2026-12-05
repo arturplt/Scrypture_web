@@ -30,6 +30,8 @@ export const ECLIPSE_DAYS = 12;
 export const MOON_DIST = 20;
 /** The sun's and the moon's radius in the sky (rad): the moon is the bigger, so a total eclipse has some margin. */
 export const SUN_RAD = 0.04, MOON_RAD = 0.062;
+/** The sun's disc as the real moon's sky has it (rad): small enough that the little moon, 0.037 rad from nine radii out, covers it in a total eclipse. */
+export const SUN_ANG = 0.03;
 /** The sky follows time warp at most this many times faster than real time (x50 would put a whole day between two frames of a slow screen). */
 export const SKY_WARP_MAX = 50;
 /** Days per second of play. */
@@ -93,8 +95,8 @@ export const eclipticXY = (w: ArrayLike<number>): [number, number] => [dot(w, E1
 export const MOON_SOI = 4;
 
 /** The local solar time (0..24 h) of the place whose planet-fixed up is `up`: 12 when the sun stands over its meridian, 6 at sunrise, 18 at sunset. */
-export function localHour(days: number, up: ArrayLike<number>): number {
-  const p = spin(up, spinAngle(days)), lp = Math.atan2(dot(p, E2), dot(p, E1)), ls = sunLongitude(days);
+export function localHour(days: number, up: ArrayLike<number>, spinDays = days): number {
+  const p = spin(up, spinAngle(spinDays)), lp = Math.atan2(dot(p, E2), dot(p, E1)), ls = sunLongitude(days);
   const h = 12 + ((lp - ls) / TAU) * 24;
   return ((h % 24) + 24) % 24;
 }
@@ -112,6 +114,8 @@ export function shiftToHour(days: number, up: ArrayLike<number>, hour: number, f
 
 /** What the renderer is given: unit directions in the eye frame. */
 export interface SkyState {
+  /** The moon's distance from the planet's centre and its radius, in planet radii (the arcade moon's are MOON_DIST and its picture's 0.062 rad). */
+  moonDist?: number; moonRad?: number;
   sun: Vec3;
   moon: Vec3;
   /** The moon's picture: unit vectors at right angles to `moon` and to each other, `moonUp` towards the ecliptic's north. */
@@ -149,4 +153,26 @@ export function moonSkyAt(days: number, eye: EyeAxes): SkyState {
   const sun = loc(S), planet = loc(P), pole = loc([0, 0, 1]);
   const k = dot(pole, planet), up = unit([pole[0] - planet[0] * k, pole[1] - planet[1] * k, pole[2] - planet[2] * k]);
   return { sun, moon: planet, moonUp: up, moonRt: unit(cross(up, planet)), moonK: (1 - dot(S, P)) / 2 };
+}
+
+/** A vector given along the ecliptic's axes (x along E1, y along E2, z along the pole) as the planet-fixed (cube) frame has it: the moon's orbit (ephemeris.ts) is written this way. */
+export const eclipticToCube = (x: number, y: number, z: number): Vec3 => [E1[0] * x + E2[0] * y + POLE[0] * z, E1[1] * x + E2[1] * y + POLE[1] * z, E1[2] * x + E2[2] * y + POLE[2] * z];
+
+/**
+ * The sky with the REAL moon: its place is a position in the planet-fixed frame (planet radii from the centre; the ephemeris's), its size is real, so from low orbit it grows and from its own
+ * orbit the planet's shadow... `spinDays` is the sky's spin clock (it stands still in space, see WorldMap): the sun, which goes round the planet-fixed frame once a day, is turned by it.
+ */
+export function skyReal(days: number, spinDays: number, eye: EyeAxes, moonPos: ArrayLike<number>, moonRad: number): SkyState {
+  const sun = toLocal(sunInertial(days), spinDays, eye), pole = toLocal(POLE, spinDays, eye);
+  const dist = Math.hypot(moonPos[0], moonPos[1], moonPos[2]) || 1, w: Vec3 = [moonPos[0] / dist, moonPos[1] / dist, moonPos[2] / dist];
+  const moon: Vec3 = [dot(w, eye.east), dot(w, eye.south), -dot(w, eye.up)];
+  const k = dot(pole, moon), up = unit([pole[0] - moon[0] * k, pole[1] - moon[1] * k, pole[2] - moon[2] * k]);
+  return { sun, moon, moonUp: up, moonRt: unit(cross(up, moon)), moonK: (1 - dot(moon, sun)) / 2, moonDist: dist, moonRad };
+}
+/** How much of the sun a moon (centre `moonPos`, radius `rad`, planet radii) hides from a place `p` (planet radii from the centre) when the sun is in direction `sun`: 0 clear .. 1 covered, linear. */
+export function eclipseCoverReal(sun: ArrayLike<number>, moonPos: ArrayLike<number>, rad: number, p: ArrayLike<number>): number {
+  if (dot(sun, p) <= 0) return 0;
+  const m: Vec3 = [moonPos[0] - p[0], moonPos[1] - p[1], moonPos[2] - p[2]], d = Math.hypot(m[0], m[1], m[2]), mr = Math.asin(Math.min(1, rad / d));
+  const sep = Math.acos(Math.max(-1, Math.min(1, dot(m, sun) / d)));
+  return Math.max(0, Math.min(1, (SUN_ANG + mr - sep) / (2 * SUN_ANG)));
 }

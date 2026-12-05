@@ -157,9 +157,11 @@ export const NODE_LEAD = 10;
  * How fast time may run while a node is armed: as fast as the sim can go, but never so fast that one frame covers more than a quarter of what is left before the burn's lead (NODE_LEAD
  * seconds before it starts), so the warp winds down by itself and is back at 1x NODE_LEAD seconds before the burn. During the burn, 1x.
  */
+/** The top time warp (rails in space: see orbit.ts WARP_STEPS). */
+const WARP_MAX = 5000;
 export function nodeWarpCap(s: Sas, dt = 1 / 60): number {
-  if (s.mode !== 'node' || !s.node) return 50;
+  if (s.mode !== 'node' || !s.node) return WARP_MAX;
   if (s.burning) return 1;
   const left = s.node.t - burnSeconds(Math.hypot(s.node.pro, s.node.rad)) / 2 - NODE_LEAD;
-  return left <= 0 ? 1 : Math.max(1, Math.min(50, Math.floor(left / (4 * dt))));
+  return left <= 0 ? 1 : Math.max(1, Math.min(WARP_MAX, Math.floor(left / (4 * dt))));
 }
