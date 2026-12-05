@@ -50,3 +50,15 @@ describe('kepler: elements', () => {
     const el = elements(cases[3][1], MU); expect(el.bound).toBe(false); expect(el.apo).toBe(Infinity); expect(el.e).toBeGreaterThan(1);
   });
 });
+
+describe('kepler: a fast hyperbola in small hops (a rocket leaving the moon)', () => {
+  it('stays on its path: the speed far out matches energy, and nothing runs away', () => {
+    const mu = 0.3 * 9.81 * 713 * 713;
+    let s: State3 = { r: [228.7, -688.2, 362.2], v: [22.4, -71.8, 37.9] };
+    const e0 = dot(s.v, s.v) / 2 - mu / len(s.r);
+    for (let i = 0; i < 1200; i++) { s = propagate(s, mu, 0.05); expect(Number.isFinite(len(s.r))).toBe(true); }
+    expect(len(s.r)).toBeGreaterThan(3000); expect(len(s.r)).toBeLessThan(10000);
+    expect(Math.abs(dot(s.v, s.v) / 2 - mu / len(s.r) - e0)).toBeLessThan(1e-6 * Math.abs(e0));
+    for (const dt of [1e-4, 0.05, 3, 50, -0.05, -20]) { const p = propagate({ r: [813, 0, 0], v: [0, 84, 0] }, mu, dt); expect(Number.isFinite(len(p.r))).toBe(true); }
+  });
+});

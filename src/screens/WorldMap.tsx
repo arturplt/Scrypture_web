@@ -1101,7 +1101,7 @@ function WorldView({ id }: { id: string }) {
         }
         if (gl.landed && !wasLanded.current) { if (perf.on) perf.f.ev += ' LAND'; setTrimPitch(0); setTrimRoll(0); setTrimYaw(0); setMouseFly(false);
           {
-            const ls = landingScore(gl.impact, s.world.terrainAt(Math.round(f.x), Math.round(f.y)) === WATER), now = Date.now();
+            const ls = landingScore(moonWorld && gl.impact ? { ...gl.impact, bank: 0 } : gl.impact, s.world.terrainAt(Math.round(f.x), Math.round(f.y)) === WATER), now = Date.now();
             if (moonWorld) { actions.flewOverLake('ev:moon_landing'); if (ls.soft) actions.flewOverLake('ev:moon_soft'); }   // (the moon: landing at all, and without a bump)   // a soft landing earns points, a hard one costs them
             let u = upRef.current, bonus = ls.bonus, saved: 'insurance' | 'float' | null = null;
             if (bonus < 0) {                                                     // what was bought in the shop softens a bad landing (water: the float first)

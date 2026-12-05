@@ -36,6 +36,7 @@ export const PLANET_R0 = 15000;
 /** The radius the numbers of ORBIT were tuned for on a cube planet (10080 tiles a face: 2N / pi); a planet of another size scales them (see setPlanetRadius). */
 export const REF_R = 6417.127;
 const BASE = { TOP: 25000, CEILING: 70000, H: 2000, HOLD: 3, CONE_DROP_V: 80, CEILING_K: 0.02, CEILING_DAMP: 0.03, HEAT_ONSET: 2.5e5, HEAT_SCALE: 2e6 };
+const BASE_THRUST = 40;
 const FUEL_BIG = [0, 6, 12, 22], FUEL_SMALL = [0, 4, 8, 15];
 /** The body's own surface gravity and whether it has air (a moon: neither the planet's pull nor its atmosphere; `setBody`). The planet is G0 and has air. */
 export let GSURF = G0;
@@ -52,6 +53,7 @@ export function setPlanetRadius(r: number | null) {
   ORBIT.R = r && r > 0 ? r : PLANET_R0; PLANET_ROUND = !!(r && r > 0); MU = GSURF * ORBIT.R * ORBIT.R;
   // A round planet is the reference cube planet (radius REF_R, the numbers above) made smaller or larger by s = R / REF_R, by similarity: every height (the top of the air, its thinning, the ceiling) scales with s, speeds and times
   // with sqrt(s) (a circular orbit is sqrt(G R) fast), accelerations (gravity, thrust) stay, and so does a burn's delta-v per second of fuel, so the tiers' burns get shorter by sqrt(s). At s = 1 nothing changes.
+  ORBIT.THRUST = BASE_THRUST;
   const s = PLANET_ROUND ? ORBIT.R / REF_R : 1, q = Math.sqrt(s);
   ORBIT.S = s;
   ORBIT.TOP = BASE.TOP * s; ORBIT.CEILING = BASE.CEILING * s; ORBIT.H = BASE.H * s;
@@ -68,6 +70,7 @@ export const MOON_GRAVITY = 0.3;
 export function setBody(r: number, o: { g?: number; airless?: boolean } = {}) {
   setPlanetRadius(r);
   GSURF = o.g ?? G0; AIRLESS = !!o.airless; MU = GSURF * ORBIT.R * ORBIT.R;
+  ORBIT.THRUST = BASE_THRUST * Math.sqrt(GSURF / G0);   // (the stage is the same, but a landing on a third of the pull with 4 g of thrust is a hover on a knife edge: it pushes with the square root of the pull, 2.2 g there)
   if (AIRLESS) { ORBIT.CEILING = BASE.CEILING * ORBIT.S; ORBIT.TOP = 600 * ORBIT.S; }   // (no air to clear: an orbit counts once its low point is over the mountains)   // (the moon has no moon: its soft wall is the old one; the sphere of influence hands the plane back long before)
 }
 /** How much of its speed the plane's ground track covers at this height above sea level: on a round planet a circle of radius R + h is covered at v, the ground under it at v R / (R + h), so an orbit goes round the world exactly once. Low flying (to FLAT_H) is untouched, eased in over the next kilometre, and the endless plane has no curve to follow. */

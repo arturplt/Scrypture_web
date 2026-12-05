@@ -24,17 +24,18 @@ function stumpff(z: number): [number, number] {
 export function propagate(st: State3, mu: number, dt: number): State3 {
   if (dt === 0) return { r: [...st.r], v: [...st.v] };
   const r0 = len(st.r), sm = Math.sqrt(mu), vr0 = dot(st.r, st.v) / r0, alpha = 2 / r0 - dot(st.v, st.v) / mu;   // 1/a
-  let x: number;
-  if (alpha > 1e-12) x = sm * dt * alpha;
-  else if (alpha < -1e-12) { const a = 1 / alpha; x = Math.sign(dt) * Math.sqrt(-a) * Math.log((-2 * mu * alpha * dt) / (dot(st.r, st.v) + Math.sign(dt) * Math.sqrt(-mu * a) * (1 - r0 * alpha))); }
-  else x = sm * dt / r0;
-  if (!Number.isFinite(x)) x = sm * dt / r0;
+  // dt(x) is increasing in the universal anomaly x, so the root is bracketed and Newton's steps that leave the bracket are bisected (a bare Newton from the usual first guess runs away on a fast hyperbola)
+  const Fx = (x: number): number => { const z = alpha * x * x, [c2, c3] = stumpff(z), x2 = x * x; return (r0 * vr0 / sm) * x2 * c2 + (1 - alpha * r0) * x2 * x * c3 + r0 * x - sm * dt; };
+  const dFx = (x: number): number => { const z = alpha * x * x, [c2, c3] = stumpff(z), x2 = x * x; return (r0 * vr0 / sm) * x * (1 - z * c3) + (1 - alpha * r0) * x2 * c2 + r0; };
+  let x = sm * dt / r0, lo: number, hi: number;
+  if (dt > 0) { lo = 0; hi = Math.max(x, 1e-9); for (let k = 0; k < 200 && Fx(hi) < 0; k++) { lo = hi; hi *= 2; } }
+  else { hi = 0; lo = Math.min(x, -1e-9); for (let k = 0; k < 200 && Fx(lo) > 0; k++) { hi = lo; lo *= 2; } }
+  x = (lo + hi) / 2;
   for (let i = 0; i < 100; i++) {
-    const z = alpha * x * x, [c2, c3] = stumpff(z), x2 = x * x;
-    const F = (r0 * vr0 / sm) * x2 * c2 + (1 - alpha * r0) * x2 * x * c3 + r0 * x - sm * dt;
-    const dF = (r0 * vr0 / sm) * x * (1 - z * c3) + (1 - alpha * r0) * x2 * c2 + r0;
-    const d = F / dF; x -= d;
-    if (Math.abs(d) < 1e-12 * Math.max(1, Math.abs(x))) break;
+    const F = Fx(x); if (F < 0) lo = x; else hi = x;
+    let xn = x - F / dFx(x); if (!(xn > lo && xn < hi)) xn = (lo + hi) / 2;
+    if (Math.abs(xn - x) < 1e-13 * Math.max(1, Math.abs(x))) { x = xn; break; }
+    x = xn;
   }
   const z = alpha * x * x, [c2, c3] = stumpff(z), x2 = x * x;
   const f = 1 - (x2 / r0) * c2, g = dt - (x2 * x / sm) * c3;
