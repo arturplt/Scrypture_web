@@ -146,3 +146,17 @@ describe('orbit assists', () => {
     expect(stalledFor).toBeLessThan(3);
   });
 });
+
+describe('flying a manoeuvre node', () => {
+  it('turns to the burn, waits for the node, burns the planned delta-v and clears the node', async () => {
+    const { ORBIT: O, circularSpeed: cs, orbitElements: oe } = await import('./orbit');
+    const h = O.TOP + 4000, g = newGlider(0, 0, 0.3, h); g.vx = Math.cos(0.3) * cs(h); g.vy = Math.sin(0.3) * cs(h); g.vz = 0; refuel(g, 6);
+    const s = newSas('node'); captureSas(s, g); s.node = { t: 40, pro: 20, rad: 0 };
+    const before = oe(h, cs(h), 0);
+    for (let i = 0; i < 60 * 80 && s.node; i++) { const c = stepSas(s, g, { pitch: 0, roll: 0, yaw: 0 }, 1 / 60); stepGlider(g, { ...c, thrust: 0, attHold: false }, still, 1 / 60); }
+    expect(s.node).toBeNull(); expect(g.fuel).toBeLessThan(6);
+    const after = oe(g.z + (g.gnd ?? 0), Math.hypot(g.vx, g.vy), g.vz);
+    expect(after.apo).toBeGreaterThan(before.apo + 300);   // 20 m/s prograde at this height lifts the far side by hundreds of metres
+    expect(6 - g.fuel).toBeCloseTo(20 / O.THRUST, 0);       // the burn used the planned delta-v's worth of fuel
+  });
+});

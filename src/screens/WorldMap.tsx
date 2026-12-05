@@ -48,7 +48,10 @@ import { BEAVER_ASPECT, beaverLook, beaverSprites, loadBeaverSprites } from './b
 import { fpvAttitude, fpvBasis, fpvEase, type FpvAtt, MIN_EYE_H, duelLine, duelPose, ZOOM_DEFAULT, ZOOM_RANGE, clampZoom, FREE_TILT_RANGE, flybyStep, newFlyby, orbitEye, pinchBy, zoomBy, type CamMode } from '../domain/cameraman';
 import SHEET_URL from '../assets/world-tiles.png';
 import { CLOUD_ASPECT, cirrusSprites, cloudSprites, loadCloudSprites } from './cloudsprites';
-import { newSas, nextSasMode, stepSas, type SasMode } from '../domain/sas';
+import { newSas, nextSasMode, stepSas, nodeWarpCap, type SasMode } from '../domain/sas';
+import type { Node as ManoeuvreNode } from '../domain/nodes';
+import { NodePlanner } from '../ui/NodePlanner';
+import { SolarOverview } from '../ui/SolarOverview';
 import { keyById, keyByHotkey, pressPatternKey, runProgress, sanitizeHotkeys, moveFocus, keyAtFocus, FOCUS_START, type KeyRun, type KeyFocus } from '../domain/patternKeys';
 import { PatternKeyboard, HotkeyEditor } from '../ui/PatternKeyboard';
 import { refuel, type GlideControls } from '../domain/glider';
@@ -56,7 +59,7 @@ import { readPad, pickPad, padEdges, PAD, NO_PAD } from '../domain/gamepad';
 import { rocketFuel, circularSpeed, spaceFactor, airDensity, warpAllowed, nextWarp, ORBIT, setPlanetRadius } from '../domain/orbit';
 import { newLadder, startLadder, stepLadder } from '../domain/skyway';
 import { EXT_MARGIN, cubeRadius, canonInto, newCanon, canonChunk, turnVector, applyCanon, FACES, eyeFrame, isCube } from '../domain/cube';
-import { skyAt, localHour, shiftToHour, SKY_WARP_MAX, DAYS_PER_SECOND } from '../domain/celestial';
+import { skyAt, localHour, shiftToHour, SKY_WARP_MAX, DAYS_PER_SECOND, MOON_DIST } from '../domain/celestial';
 import { GlobeMap, renderGlobe } from '../domain/globemap';
 import { HEATSHIELD_K } from '../domain/shop';
 import { ORBIT_BONUS, addOrbit, heightPoints, type SavedOrbit } from '../domain/worldsave';
@@ -318,6 +321,8 @@ function WorldView({ id }: { id: string }) {
   const [lockBody, setLockBodyState] = useState<'off' | 'sun' | 'moon'>('off'), lockRef = useRef<'off' | 'sun' | 'moon'>('off'), skyDirRef = useRef<{ sun: readonly number[]; moon: readonly number[] } | null>(null);   // camera lock: the eye sits on the far side of the plane from the sun or the moon, so the body is seen over the plane
   const cycleLock = () => { const n = lockRef.current === 'off' ? 'sun' : lockRef.current === 'sun' ? 'moon' : 'off'; lockRef.current = n; setLockBodyState(n); };
   const cycleLockRef = useRef(cycleLock); cycleLockRef.current = cycleLock;
+  const [overview, setOverview] = useState(false), [planner, setPlanner] = useState(false), nodeRef = useRef<ManoeuvreNode | null>(null);   // the manoeuvre planner window and the node it edits (flown by the `node` SAS mode)
+  const flyNode = () => { const n = nodeRef.current, sr = sasRef.current; if (!n) return; sr.node = n; sr.burning = false; sr.mode = 'node'; sr.engaged = false; setSasMode('node'); };
   const camZoom = useRef({ ...ZOOM_DEFAULT }), camZoomNow = useRef({ ...ZOOM_DEFAULT }), camEffRef = useRef<CamMode>('chase'), poseOkRef = useRef(true);   // (what the wheel has asked for, and where the view has eased to)
   const fpvView = useRef<FpvAtt | null>(null);   // the FPV camera's eased attitude (see fpvEase)
   const duelAng = useRef<number | null>(null), duelTilt = useRef(0.85), flyby = useRef(newFlyby()), poseK = useRef(0), lastPose = useRef({ x: 0, y: 0, h: 10 }), pinch = useRef({ pts: new Map<number, { x: number; y: number }>(), d: 0 });
@@ -338,7 +343,7 @@ function WorldView({ id }: { id: string }) {
   const audio = useRef<AudioEngine | null>(null);
   const sfx = useRef({ boost: 0, cd: 0, landed: true, streak: 0, streakAt: -99 });   // last frame's values, to find the moments sounds start
   const inst = useRef<Instruments>(emptyInstruments());
-  useEffect(() => { if (!import.meta.env.DEV) return; const w = window as unknown as Record<string, unknown>; w.__paperplane = { sim, inst, warp: warpRef }; return () => { delete w.__paperplane; }; }, []);   // (dev builds only: headless tests reach the running flight through this)
+  useEffect(() => { if (!import.meta.env.DEV) return; const w = window as unknown as Record<string, unknown>; w.__paperplane = { sim, inst, warp: warpRef, node: nodeRef, sas: sasRef }; return () => { delete w.__paperplane; }; }, []);   // (dev builds only: headless tests reach the running flight through this)
   const aim = useRef<{ on: boolean; t: number; x0: number | null; dx: number }>({ on: false, t: 0, x0: null, dx: 0 });   // the ground launch: hold to aim and charge, let go to throw
   const wasLanded = useRef(false), floated = useRef(false);   // a crash (the moment it lands) resets the trims and the mouse steering
   const [mouseFly, setMouseFly] = useState(false);   // click the attitude indicator: the mouse flies pitch and roll
@@ -601,6 +606,8 @@ function WorldView({ id }: { id: string }) {
       else if (k === 'g' && !e.repeat && !e.ctrlKey && !e.metaKey) dogToggleRef.current();
       else if (k === 't' && !e.repeat && !e.ctrlKey && !e.metaKey) cycleSasRef.current();
       else if (k === 'l' && !e.repeat && !e.ctrlKey && !e.metaKey) cycleLockRef.current();
+      else if (k === 'm' && !e.repeat && !e.ctrlKey && !e.metaKey && !e.altKey) setPlanner(v => !v);
+      else if (k === 'y' && !e.repeat && !e.ctrlKey && !e.metaKey && !e.altKey) setOverview(v => !v);
       else if (k === 'o' && !e.repeat && !e.ctrlKey && !e.metaKey && !e.altKey) toggleAutoRef.current();
       else if (k === 'k' && !e.repeat && !e.ctrlKey && !e.metaKey && !e.altKey) setKbOpen(v => !v);
       else if ((k === '.' || k === ',') && !e.repeat && !e.ctrlKey && !e.metaKey && !e.altKey && !kbOpenRef.current) warpRef.current = nextWarp(warpRef.current, k === '.' ? 1 : -1);   // time warp up / down (it only holds on a quiet orbit: see the loop)
@@ -967,11 +974,14 @@ function WorldView({ id }: { id: string }) {
         if (man.current) { if (gl.landed || aim.current.on || Math.max(Math.abs(pull), Math.abs(roll), Math.abs(yaw)) > 0.6) man.current = null; else { mc = stepManeuver(man.current, gl, simDt); if (!mc) man.current = null; } }
         let sc: { pitch: number; roll: number; yaw: number; aero?: boolean; rocket?: boolean } | null = null;   // the stability assist flies the stick's changes (not while a pattern flies, or on the ground: it takes the plane's attitude again afterwards)
         const sasOn = sasRef.current.mode !== 'off';
+        sasRef.current.warp = warpRef.current;
         if (sasOn && !mc && !gl.landed && !aim.current.on) sc = stepSas(sasRef.current, gl, { pitch: L.invertPitch ? -pull : pull, roll, yaw }, simDt, L.throttle / 100, dog.current && dog.current.phase !== 'over' ? dog.current.ai : null); else if (sasOn) sasRef.current.engaged = false;
         const glCtl: GlideControls = mc ? { pitch: mc.pitch, roll: mc.roll, yaw: mc.yaw, aero: mc.aero, thrust: L.throttle / 100, rocket: keys.current.has('r') || rocketTouch.current || pd.down.has(PAD.RT) } : sc ? { pitch: sc.pitch, roll: sc.roll, yaw: Math.max(-1, Math.min(1, sc.yaw + L.trimYaw / 100)), freeStall: L.freeStall, aero: sc.aero ?? L.aero, thrust: L.throttle / 100, rocket: keys.current.has('r') || rocketTouch.current || pd.down.has(PAD.RT) || !!sc.rocket } : { pitch: Math.max(-1, Math.min(1, (L.invertPitch ? -pull : pull) + L.trimPitch / 100)), roll: Math.max(-1, Math.min(1, roll + L.trimRoll / 100)), yaw: Math.max(-1, Math.min(1, yaw + L.trimYaw / 100)), freeStall: L.freeStall, aero: L.aero, thrust: L.throttle / 100, rocket: keys.current.has('r') || rocketTouch.current || pd.down.has(PAD.RT), attHold: true };
         stepGlider(gl, glCtl, (landEnv = { windX: Math.cos(wd) * wv, windY: Math.sin(wd) * wv, ground: hilly ? (x, y) => s.world.groundZAt(x, -y) : undefined, air: (x, y, t) => { if (L.debugLift) return L.debugLiftV; const r = s.eco.rainAt(x, -y, gLayer()) * paperRain(upRef.current.paper); return airVertical(tenv, x, -y, t) + (hilly ? ridgeLift(x, y, wv * Math.cos(wd), wv * Math.sin(wd), gl.z) : 0) + s.eco.fireHeat(x, -y) * 6 - r * (3.2 + 1.6 * Math.sin(t * 7.3 + x * 0.9) * Math.sin(t * 5.1 + y * 0.7)); }, turb: (x, y) => s.eco.rainAt(x, -y, gLayer()) * paperRain(upRef.current.paper), heat: (x, y) => Math.max(Math.max(0, gl.airLift) / 5, s.eco.fireHeat(x, -y), tunnelAt(s.world.seed, x, -y).k) }), simDt);   // under rain the air sinks and is gusty: the plane is dragged down and jolted
         if (warpRef.current > 1) {   // time warp: the same step again, as many times over, while the orbit stays quiet (any stick, pattern, SAS or auto orbit, a burn or heat drops it to 1x at once)
-          if (L.paused || !warpAllowed(gl, Math.max(Math.abs(pull), Math.abs(roll), Math.abs(yaw)), !!mc || !!sc)) warpRef.current = 1;
+          const nodeCoast = sasRef.current.mode === 'node' && !sasRef.current.burning;   // (waiting for a node: the assist only holds the nose, and time may run fast until the burn is close)
+          warpRef.current = Math.min(warpRef.current, nodeWarpCap(sasRef.current));
+          if (L.paused || !warpAllowed(gl, Math.max(Math.abs(pull), Math.abs(roll), Math.abs(yaw)), !!mc || (!!sc && !nodeCoast))) warpRef.current = 1;
           else for (let k = 1; k < warpRef.current && warpAllowed(gl, 0, false); k++) stepGlider(gl, glCtl, landEnv as GlideEnv, simDt);
         }
         if (!gl.landed) floated.current = false;
@@ -2111,6 +2121,8 @@ function WorldView({ id }: { id: string }) {
 
       {/* the eye: hides every control, label and instrument so only the view is left; tap again to bring them back */}
       <div className="wui wui-hide"><PixelFrame as="button" theme="bronze" scale={1} className="wui-btn" aria-pressed={hideUi} aria-label={t('worldHideUi')} title={t('worldHideUi')} onClick={() => (lookUi ? setFullUi(true) : onFoot && fullUi ? setFullUi(false) : setHideUi(v => !v))}><Icon name="symbol_eye" size={24} alt="" /></PixelFrame>
+        {mode === 'glide' && !onFoot && (up.rocket > 0 || skyOn) && !!sim.current?.world.size && <PixelFrame as="button" theme="bronze" scale={1} className="wui-btn wui-lookbtn" aria-pressed={overview} aria-label={t('sysTip')} title={t('sysTip')} onClick={() => setOverview(v => !v)}><span>{t('sysBtn')}</span></PixelFrame>}
+        {mode === 'glide' && !onFoot && (up.rocket > 0 || skyOn) && <PixelFrame as="button" theme="bronze" scale={1} className="wui-btn wui-lookbtn" aria-pressed={planner} aria-label={t('nodeTip')} title={`${t('nodeTip')}`} onClick={() => setPlanner(v => !v)}><span>{t('nodeBtn')}</span></PixelFrame>}
         {mode === 'glide' && !onFoot && !!sim.current?.world.size && <PixelFrame as="button" theme="bronze" scale={1} className="wui-btn wui-lookbtn" aria-pressed={lockBody !== 'off'} aria-label={t('worldLockTip')} title={`${t('worldLockTip')} (L)`} onClick={cycleLock}><span>{t(lockBody === 'off' ? 'worldLockOff' : lockBody === 'sun' ? 'worldLockSun' : 'worldLockMoon')}</span></PixelFrame>}
         {mode === 'glide' && !onFoot && <PixelFrame as="button" theme="bronze" scale={1} className="wui-btn wui-lookbtn" aria-pressed={camMode !== 'chase'} aria-label={t('worldCamTip')} title={t('worldCamTip')} onClick={cycleCam}><span>{t(camMode === 'chase' ? 'worldCamChase' : camMode === 'free' ? 'worldCamFree' : camMode === 'duel' ? 'worldCamDuel' : camMode === 'fpv' ? 'worldCamFpv' : 'worldCamFlyby')}</span></PixelFrame>}
         <div className="wui-camsl">
@@ -2246,6 +2258,8 @@ function WorldView({ id }: { id: string }) {
           <img ref={knobEl} className="world-knob" data-travel="20" src={rawUrl('joystick_knob')} alt="" draggable={false} />
         </div>)} hidden={shopOpen} power={() => (aim.current.on ? Math.max(launchMinPower(upRef.current.launch), aimPower(aim.current.t)) : null)} onPress={x => startAim(x)} onShop={() => setShopOpen(true)} />}
 
+      {overview && mode === 'glide' && !!sim.current?.world.size && <SolarOverview state={() => { const s = sim.current; if (!s || !s.world.size) return null; const fr = eyeFrame(s.flight.x, s.flight.y), g = s.glider; return fr ? { days: s.days, eye: fr, psi: g.psi, h: g.z + (g.gnd ?? 0), vh: Math.hypot(g.vx, g.vy), vz: g.vz, fuel: g.fuel } : null; }} nodeRef={nodeRef} onClose={() => setOverview(false)} t={t} />}
+      {planner && mode === 'glide' && <NodePlanner glider={() => sim.current?.glider ?? null} nodeRef={nodeRef} sas={() => sasRef.current} moonAlt={sim.current?.world.size ? (MOON_DIST - 1) * ORBIT.R : 0} onFly={flyNode} onClose={() => setPlanner(false)} t={t} />}
       {showEco && <EcoStats eco={ecoOf} beavers={() => sim.current?.beavers ?? null} onClose={() => setShowEco(false)} t={t} />}
 
       {/* the menu: everything else */}

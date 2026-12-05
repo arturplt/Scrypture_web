@@ -82,6 +82,16 @@ export function toLocal(w: ArrayLike<number>, days: number, eye: EyeAxes): Vec3 
   return [dot(u, eye.east), dot(u, eye.south), -dot(u, eye.up)];
 }
 
+/** The inverse of `toLocal`: a direction in the eye frame (x east, y south, z down) as the inertial frame has it (the ecliptic is E1, E2 and the pole POLE). */
+export function toInertial(l: ArrayLike<number>, days: number, eye: EyeAxes): Vec3 {
+  const u: Vec3 = [eye.east[0] * l[0] + eye.south[0] * l[1] - eye.up[0] * l[2], eye.east[1] * l[0] + eye.south[1] * l[1] - eye.up[1] * l[2], eye.east[2] * l[0] + eye.south[2] * l[1] - eye.up[2] * l[2]];
+  return spin(u, spinAngle(days));
+}
+/** The ecliptic's own axes, for drawing the sky from above: x along E1, y along E2 (the planet turns anticlockwise seen from POLE, as does the sun). */
+export const eclipticXY = (w: ArrayLike<number>): [number, number] => [dot(w, E1), dot(w, E2)];
+/** How far the moon's pull takes over, in planet radii from the planet's centre (the arcade encounter: an orbit that climbs this far out is the moon's). */
+export const MOON_SOI = 4;
+
 /** The local solar time (0..24 h) of the place whose planet-fixed up is `up`: 12 when the sun stands over its meridian, 6 at sunrise, 18 at sunset. */
 export function localHour(days: number, up: ArrayLike<number>): number {
   const p = spin(up, spinAngle(days)), lp = Math.atan2(dot(p, E2), dot(p, E1)), ls = sunLongitude(days);

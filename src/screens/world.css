@@ -531,3 +531,13 @@
 .world-loading-title { font-size: var(--fs-md); color: var(--gold); line-height: 1.5; }
 .world-loading-bar { height: calc(12 * var(--u)); background: #0007; border: calc(2 * var(--u)) solid var(--gold); padding: calc(2 * var(--u)); box-sizing: border-box; }
 .world-loading-bar > i { display: block; height: 100%; width: 0; background: repeating-linear-gradient(90deg, #7bbf4a 0 calc(6 * var(--u)), #5f9a38 calc(6 * var(--u)) calc(8 * var(--u))); }
+
+/* ---- the manoeuvre planner (ui/NodePlanner.tsx) -------------------------------------------------------------------------- */
+.np-win { top: calc(70 * var(--u) + env(safe-area-inset-top, 0px)); width: min(calc(300 * var(--u)), calc(100% - 16px)); }
+.np-cv { width: 100%; height: auto; image-rendering: pixelated; background: #0a1020; border: 2px solid #2a3350; box-sizing: border-box; }
+.np-line { font-size: var(--fs-xs); color: #f2ead6; line-height: 1.4; }
+.np-after { color: #ffb347; } .np-warn { color: #ffb4a3; } .np-moon { color: #8ff0a4; }
+.np-row { grid-template-columns: calc(70 * var(--u)) minmax(0, 1fr) calc(54 * var(--u)); }
+.np-btns { display: flex; gap: calc(6 * var(--u)); flex-wrap: wrap; }
+.so-win { right: calc(316 * var(--u)); }   /* (beside the planner window when both are open) */
+@media (max-width: 760px) { .so-win { right: calc(8 * var(--u)); top: calc(140 * var(--u)); } }

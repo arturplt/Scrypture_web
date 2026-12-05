@@ -15,13 +15,14 @@
  * Pure: `stepSas` turns the pilot's stick and the glider's state into the controls for `stepGlider`.
  */
 import type { Glider } from './glider';
-import { airDensity, thinness } from './orbit';
+import { ORBIT, airDensity, thinness } from './orbit';
 import { newAuto, stepAuto, type AutoOrbit } from './autoorbit';
+import { burnVector, burnSeconds, stateOf, type Node } from './nodes';
 
-export type SasMode = 'off' | 'level' | 'hold' | 'acro' | 'target' | 'prograde' | 'retro' | 'entry' | 'auto';
+export type SasMode = 'off' | 'level' | 'hold' | 'acro' | 'target' | 'prograde' | 'retro' | 'entry' | 'auto' | 'node';
 export const SAS_MODES: readonly SasMode[] = ['off', 'level', 'hold', 'acro', 'target', 'auto', 'prograde', 'retro', 'entry'];
 export const ORBIT_SAS: readonly SasMode[] = ['off', 'prograde', 'retro', 'entry'];
-export const isOrbitSas = (m: SasMode) => m === 'prograde' || m === 'retro' || m === 'entry';
+export const isOrbitSas = (m: SasMode) => m === 'prograde' || m === 'retro' || m === 'entry';   // ('node' is not in the round: the planner window starts it)
 /** The next mode round. `target` is skipped when there is nothing to target and `auto` when there is no rocket. In space (air too thin for the wing) the round is the orbit one: off, prograde, retro, entry. */
 export const nextSasMode = (m: SasMode, hasTarget = false, space = false, hasRocket = false): SasMode => {
   if (space) { const i = ORBIT_SAS.indexOf(m); return i < 0 ? 'prograde' : ORBIT_SAS[(i + 1) % ORBIT_SAS.length]; }
@@ -33,8 +34,12 @@ export const nextSasMode = (m: SasMode, hasTarget = false, space = false, hasRoc
   return 'off';
 };
 
-export interface Sas { mode: SasMode; gammaT: number; phiT: number; i: number; lastGamma: number; engaged: boolean; vT: [number, number, number]; auto: AutoOrbit }   // vT: the flight path direction held (acro)
-export const newSas = (mode: SasMode = 'off'): Sas => ({ mode, gammaT: 0, phiT: 0, i: 0, lastGamma: 0, engaged: false, vT: [1, 0, 0], auto: newAuto() });
+export interface Sas {
+  mode: SasMode; gammaT: number; phiT: number; i: number; lastGamma: number; engaged: boolean; vT: [number, number, number]; auto: AutoOrbit;
+  /** The manoeuvre node being flown (`node` mode): its `t` counts down in the plane's own time (the sas.warp factor makes it run faster under time warp), then the burn runs until its delta-v is spent and the node is cleared. */
+  node: Node | null; warp: number; burning: boolean; dvLeft: number; fuel0: number;
+}   // vT: the flight path direction held (acro)
+export const newSas = (mode: SasMode = 'off'): Sas => ({ mode, gammaT: 0, phiT: 0, i: 0, lastGamma: 0, engaged: false, vT: [1, 0, 0], auto: newAuto(), node: null, warp: 1, burning: false, dvLeft: 0, fuel0: 0 });
 
 export interface SasInput { pitch: number; roll: number; yaw: number }
 export interface SasCtl { pitch: number; roll: number; yaw: number; aero?: boolean; rocket?: boolean }   // aero: the aerobatic wing is wanted (acro)
@@ -61,6 +66,7 @@ export function captureSas(s: Sas, g: Glider) {
 export function stepSas(s: Sas, g: Glider, input: SasInput, dt: number, thrust = 0, target: Glider | null = null): SasCtl {
   if (!s.engaged) captureSas(s, g);
   if (isOrbitSas(s.mode)) return stepOrbit(s, g, input);
+  if (s.mode === 'node') return stepNode(s, g, input, dt);
   if (s.mode === 'auto') { const c = stepAuto(s.auto, g); return { pitch: c.pitch, roll: c.roll, yaw: input.yaw, rocket: c.rocket }; }
   if (s.mode === 'target' && target && !target.landed) {
     if (Math.abs(input.pitch) > DEAD || Math.abs(input.roll) > DEAD) { s.lastGamma = g.gamma; return { pitch: input.pitch, roll: input.roll, yaw: input.yaw }; }   // the pilot takes the stick: the plane goes where it says, the target waits
@@ -121,4 +127,32 @@ function stepAcro(s: Sas, g: Glider, input: SasInput, dt: number, thrust: number
   if (Math.abs(input.roll) > DEAD) { roll = input.roll; s.phiT = g.phi; }                              // rolling: as fast as the stick says, round and round if it is held
   else roll = clamp(2.2 * wrapPi(s.phiT - g.phi) - 0.25 * g.rollRate, -1, 1);
   return { pitch, roll, yaw: input.yaw, aero: true };
+}
+
+/**
+ * Fly a manoeuvre node (see nodes.ts): coast, with the nose turned towards the burn's direction (the thin-air steering: nose angle off the flight path = pitch * pi), start the rocket
+ * half a burn before the node's time and run it until the node's delta-v is spent (the stage gives ORBIT.THRUST m/s^2, so delta-v = THRUST * seconds of fuel used). Then the node is
+ * cleared and the nose goes back to the flight path. The pilot's stick takes the nose while it is moved, but the burn goes on.
+ */
+function stepNode(s: Sas, g: Glider, input: SasInput, dt: number): SasCtl {
+  const roll = Math.abs(input.roll) > DEAD ? input.roll : clamp(2.2 * wrapPi(0 - g.phi) - 0.25 * g.rollRate, -1, 1);
+  const thin = thinness(airDensity(g.z + (g.gnd ?? 0))), n = s.node;
+  if (!n) return { pitch: Math.abs(input.pitch) > DEAD ? input.pitch : 0, roll, yaw: input.yaw };
+  const st = stateOf(g.z + (g.gnd ?? 0), Math.hypot(g.vx, g.vy), g.vz), bv = burnVector(n, st);
+  if (!s.burning) {
+    n.t -= dt * Math.max(1, s.warp);
+    if (n.t <= burnSeconds(bv.dv) / 2 && g.fuel > 0) { s.burning = true; s.dvLeft = bv.dv; s.fuel0 = g.fuel; }
+  } else {
+    s.dvLeft = bv.dv - ORBIT.THRUST * (s.fuel0 - g.fuel);   // (what is left of the burn's size)
+    if (s.dvLeft <= 0 || g.fuel <= 0) { s.node = null; s.burning = false; return { pitch: 0, roll, yaw: input.yaw }; }
+  }
+  const pitch = Math.abs(input.pitch) > DEAD ? input.pitch : clamp(bv.angle / Math.PI, -1, 1) * thin;
+  return { pitch, roll, yaw: input.yaw, rocket: s.burning };
+}
+/** How fast time may run while a node is coming (time warp is cut well before the burn so the start is not missed): 50x far off, 5x inside a minute, 1x inside twenty seconds. */
+export function nodeWarpCap(s: Sas): number {
+  if (s.mode !== 'node' || !s.node) return 50;
+  if (s.burning) return 1;
+  const left = s.node.t - burnSeconds(Math.hypot(s.node.pro, s.node.rad)) / 2;
+  return left > 90 ? 50 : left > 40 ? 20 : left > 20 ? 5 : 1;
 }

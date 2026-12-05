@@ -1,5 +1,5 @@
 import { describe, it, expect, afterEach } from 'vitest';
-import { YEAR_DAYS, MONTH_DAYS, MOON_INCL, moonElongation, ECLIPSE_DAYS, eclipseCover, MOON_DIST, spinAngle, sunInertial, moonInertial, moonLit, toLocal, localHour, shiftToHour, skyAt, POLE } from './celestial';
+import { YEAR_DAYS, MONTH_DAYS, MOON_INCL, toInertial, eclipticXY, moonElongation, ECLIPSE_DAYS, eclipseCover, MOON_DIST, spinAngle, sunInertial, moonInertial, moonLit, toLocal, localHour, shiftToHour, skyAt, POLE } from './celestial';
 import { CUBE_N, FACES, eyeFrame, setCubeSize } from './cube';
 
 afterEach(() => setCubeSize(null));
@@ -127,3 +127,15 @@ describe('the eclipse', () => {
   });
 });
 const cross3 = (a: ArrayLike<number>, b: ArrayLike<number>): [number, number, number] => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+
+describe('the sky frames', () => {
+  it('toInertial undoes toLocal at every hour, and the ecliptic axes read the sun and moon', () => {
+    const eye = faceEye(0);
+    for (const days of [0, 0.37, 3.9, 11.2]) for (const w of [[1, 0, 0], [0.3, -0.5, 0.81]] as const) {
+      const n = Math.hypot(...w), v: [number, number, number] = [w[0] / n, w[1] / n, w[2] / n], back = toInertial(toLocal(v, days, eye), days, eye);
+      for (let i = 0; i < 3; i++) expect(back[i]).toBeCloseTo(v[i], 9);
+    }
+    const [sx, sy] = eclipticXY(sunInertial(5)); expect(Math.hypot(sx, sy)).toBeCloseTo(1, 9);
+    const [mx, my] = eclipticXY(moonInertial(5)); expect(Math.hypot(mx, my)).toBeGreaterThan(0.99);
+  });
+});
