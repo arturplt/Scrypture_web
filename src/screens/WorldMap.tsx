@@ -3079,20 +3079,21 @@ function drawMinimap(cv: HTMLCanvasElement, cache: MiniCache, world: World, expl
     const cx = chunkOf(x), cy = chunkOf(y), key = tileKey(cx, cy), o = (j * 100 + i) * 4;
     if (key !== lastKey) {   // (the same chunk for many pixels in a row: looked up once)
       lastKey = key; bx = cx * CHUNK; by = cy * CHUNK; seen = explored.has(exKey(cx, cy)); terr = null;
-      if (seen && !direct) {
+      if (!direct) {   // (a chunk's ground is read once and kept, scanned or not: the dim picture of what has not been scanned costs one read a chunk, never a noise sample a pixel, which stalled the frame every second)
         terr = cache.terr.get(key);
-        if (!terr) {
-          if (noNew) seen = false;
-          else if (made < MINI_NEW_MAX && (made === 0 || performance.now() - t0 < MINI_NEW_MS)) { made++; terr = cache.read(world, cx, cy); }
-          else { left = true; seen = false; }
+        if (!terr && !noNew) {
+          if (made < MINI_NEW_MAX && (made === 0 || performance.now() - t0 < MINI_NEW_MS)) { made++; terr = cache.read(world, cx, cy); }
+          else left = true;
         }
       }
       near = cx >= cx0 && cx <= cx1 && cy >= cy0 && cy <= cy1;
       lay = terr && hills ? cache.lay.get(key) : undefined;
     }
+    if (!terr && !(direct && seen)) { d[o] = d[o + 1] = d[o + 2] = 10; d[o + 3] = 255; rowL[i] = prevL = NO_LAYER; continue; }   // (nothing read for it yet)
     if (!seen) {   // not scanned yet: the biome there, dark (the ground is a guess until the plane has been over it)
-      if (hills) { const l = world.mapLayer(x, y), tt = world.mapSample(x, y, l); terracePixel(d, o, tt, l, l, l, 0.32, scale); }
-      else { const c = MINI_RGB[world.mapSample(x, y)]; d[o] = c[0] * 0.32; d[o + 1] = c[1] * 0.32; d[o + 2] = c[2] * 0.32; }
+      const ti = (y - by) * CHUNK + (x - bx);
+      if (hills) { const l = lay ? lay[ti] : 0; terracePixel(d, o, terr![ti] as Terrain, l, l, l, 0.32, scale); }
+      else { const c = MINI_RGB[terr![ti] as Terrain]; d[o] = c[0] * 0.32; d[o + 1] = c[1] * 0.32; d[o + 2] = c[2] * 0.32; }
       d[o + 3] = 255; rowL[i] = prevL = NO_LAYER; continue;
     }
     const ti = (y - by) * CHUNK + (x - bx), k = near ? 1 : 0.55;
