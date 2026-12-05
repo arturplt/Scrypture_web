@@ -5,7 +5,7 @@
  */
 import { BODIES, MOON, MOON_SOI_R, PLANET, flightRadius, type Body, type BodyId } from './bodies';
 import { moonState } from './ephemeris';
-import { propagate, add, sub, mul, len, dot, unit, cross, type V3 } from './kepler';
+import { propagate, add, sub, mul, len, unit, cross, type V3 } from './kepler';
 
 export interface SpaceState { body: BodyId; r: V3; v: V3; t: number; nose: V3; thrust: number }
 export const newSpace = (body: BodyId, r: V3, v: V3, t: number, nose?: V3): SpaceState => ({ body, r, v, t, nose: nose ?? unit(v), thrust: 0 });
@@ -51,7 +51,7 @@ function margins(s: SpaceState, dt: number): { air: number; soi: number } {
  * leaving it. The path is sampled finely and the crossing found by bisection.
  */
 export function nextEvent(s: SpaceState, tMax: number): SpaceEvent {
-  const b = BODIES[s.body], speed = len(s.v) || 1, step = Math.max(0.5, Math.min(20, (MOON.R * 0.5) / speed, tMax / 4000));
+  const speed = len(s.v) || 1, step = Math.max(0.5, Math.min(20, (MOON.R * 0.5) / speed, tMax / 4000));
   const n0 = margins(s, 0);
   let prev = n0, tp = 0;
   for (let t = step; t <= tMax + step; t += step) {
@@ -64,14 +64,12 @@ export function nextEvent(s: SpaceState, tMax: number): SpaceEvent {
     }
     prev = m; tp = tt; if (tt >= tMax) break;
   }
-  void b;
   return { kind: 'none', dt: tMax };
 }
 
 /** The orbit's normal, prograde and radial unit vectors (for the burn directions and SAS modes). */
 export function orbitFrame(s: SpaceState): { pro: V3; normal: V3; radial: V3 } {
   const normal = unit(cross(s.r, s.v)), radial = unit(s.r), pro = unit(s.v);
-  void dot;
   return { pro, normal, radial };
 }
 export { PLANET, MOON };
