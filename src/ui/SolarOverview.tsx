@@ -12,6 +12,7 @@ import { ORBIT } from '../domain/orbit';
 import { kepOf, predictNode, stateAfter, stateOf, type Node } from '../domain/nodes';
 import { previewPath, node3Of } from '../domain/nodes3';
 import type { SpaceState } from '../domain/space';
+import { useDragWindow } from './useDragWindow';
 import { PixelFrame } from './PixelFrame';
 import type { Key } from '../i18n';
 
@@ -21,7 +22,7 @@ export interface OverviewState { days: number; spinDays: number; eye: EyeAxes; p
 const ZOOMS = ['nodeZoomOrbit', 'nodeZoomMoon', 'nodeZoomSky'] as const;
 
 export function SolarOverview({ state, space, nodeRef, onClose, t }: { state: () => OverviewState | null; space: () => SpaceState | null; nodeRef: MutableRefObject<Node | null>; onClose: () => void; t: T }) {
-  const [, tick] = useState(0), [zoom, setZoom] = useState(1), cv = useRef<HTMLCanvasElement>(null);
+  const win3 = useDragWindow('overview'), [, tick] = useState(0), [zoom, setZoom] = useState(1), cv = useRef<HTMLCanvasElement>(null);
   useEffect(() => { const id = setInterval(() => tick(n => n + 1), 250); return () => clearInterval(id); }, []);
   useEffect(() => {
     const c = cv.current?.getContext('2d'), s = state(); if (!c || !s) return;
@@ -77,8 +78,8 @@ export function SolarOverview({ state, space, nodeRef, onClose, t }: { state: ()
     } else { c.fillStyle = '#ffb4a3'; c.font = '8px "Press Start 2P", monospace'; c.fillText(t('nodeEscape'), 8, 14); }
   });
   return (
-    <PixelFrame theme="bevelled_stone_and_gold_pixel_frame" scale={1} className="eco-win np-win so-win" role="dialog" aria-label={t('sysTitle')}>
-      <div className="eco-head"><h2>{t('sysTitle')}</h2><button type="button" className="eco-x" onClick={onClose} aria-label={t('close')}>x</button></div>
+    <PixelFrame ref={win3.ref} style={win3.style} theme="bevelled_stone_and_gold_pixel_frame" scale={1} className="eco-win np-win so-win" role="dialog" aria-label={t('sysTitle')}>
+      <div {...win3.head} onDoubleClick={win3.reset}><h2>{t('sysTitle')}</h2><button type="button" className="eco-x" onClick={onClose} aria-label={t('close')}>x</button></div>
       <div className="eco-body">
         <canvas ref={cv} width={W} height={H} className="np-cv" onClick={() => setZoom(z => (z + 1) % ZOOMS.length)} role="img" aria-label={t(ZOOMS[zoom])} />
         <div className="np-line">{t(ZOOMS[zoom])} · {t('sysHint')}</div>

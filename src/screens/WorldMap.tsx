@@ -52,13 +52,14 @@ import { newSas, nextSasMode, stepSas, nodeWarpCap, NODE_LEAD, type SasMode } fr
 import { newAuto } from '../domain/autoorbit';
 import { DAY_SECONDS } from '../domain/sky';
 import { moonState, toMoonFrame, fromMoonFrame, dirToMoon, dirFromMoon } from '../domain/ephemeris';
-import { MOON, MOON_SOI_R, MOON_ORBIT } from '../domain/bodies';
+import { MOON, MOON_SOI_R, MOON_ORBIT, PLANET } from '../domain/bodies';
 import { len as len3, sub as sub3, elements as elements3, type V3 } from '../domain/kepler';
 import { BODIES } from '../domain/bodies';
 import { gliderToSpace, spaceToGlider, attitudeOf, gliderFrame, chartTo3, type Att3 } from '../domain/spacechart';
 import { coast, nextEvent, type SpaceState } from '../domain/space';
 import { burnSeconds, nodeDv, type Node as ManoeuvreNode } from '../domain/nodes';
 import { NodePlanner } from '../ui/NodePlanner';
+import { AltitudeBar } from '../ui/AltitudeBar';
 import { SolarOverview } from '../ui/SolarOverview';
 import { keyById, keyByHotkey, pressPatternKey, runProgress, sanitizeHotkeys, moveFocus, keyAtFocus, FOCUS_START, type KeyRun, type KeyFocus } from '../domain/patternKeys';
 import { PatternKeyboard, HotkeyEditor } from '../ui/PatternKeyboard';
@@ -70,7 +71,7 @@ import { peekHandoff, takeHandoff, setHandoff } from '../domain/worldHandoff';
 import { stageStart, stageSwap, stageClear, getStage } from '../ui/worldStage';
 import { newLadder, startLadder, stepLadder } from '../domain/skyway';
 import { extMargin, cubeRadius, canonInto, newCanon, canonChunk, turnVector, applyCanon, FACES, eyeFrame, isCube } from '../domain/cube';
-import { skyReal, moonSkyAt, localHour, shiftToHour, SKY_WARP_MAX, DAYS_PER_SECOND } from '../domain/celestial';
+import { skyReal, moonSkyReal, sunInPlanetFrame, localHour, shiftToHour, SKY_WARP_MAX, DAYS_PER_SECOND } from '../domain/celestial';
 import { GlobeMap, renderGlobe } from '../domain/globemap';
 import { HEATSHIELD_K } from '../domain/shop';
 import { ORBIT_BONUS, addOrbit, heightPoints, type SavedOrbit } from '../domain/worldsave';
@@ -356,6 +357,7 @@ function WorldView({ id }: { id: string }) {
     if (gl.landed) { throwPlane(gl, gl.x, gl.y, psi, LAKE_START_ALT, LAKE_START_SPEED * 1.6, 0); refuel(gl, rocketFuel(upRef.current.rocket)); s.flight.glideAlt = LAKE_START_ALT; s.flight.glideLanded = false; s.flight.heading = psi; }
     sr.auto = newAuto({ apo, psi }); sr.mode = 'auto'; sr.engaged = false; setSasMode('auto'); setPaused(false);
   };
+  const uiRef = useRef({ planner: false, overview: false }); uiRef.current = { planner, overview };   // (the open windows, read where a world crossing hands the pilot's settings on)
   const warpToRef = useRef<number | null>(null);   // time warp to a moment (the orbit's clock, s): the planner's "warp to apoapsis / periapsis / the moon's sphere" winds time up and back down by itself, 10 s short
   const warpTo = (kind: 'ap' | 'pe' | 'soi') => {
     const sm = sim.current, st = spaceRef.current ?? (sm && !sm.glider.landed ? gliderToSpace(sm.glider, sm.days * DAY_SECONDS, moonWorld ? 'moon' : 'planet') : null); if (!st) return;
@@ -886,7 +888,7 @@ function WorldView({ id }: { id: string }) {
       const to = moonWorld ? initial.moon?.parent ?? null : actions.moonOf(id), sg = getStage();
       if (!to || sg.id !== to || !sg.ready) return;   // (not built yet: the flight goes on)
       const t0 = moonWorld ? moonT0.current ?? t : t, f = moonWorld ? fromMoonFrame(t0, t, st) : toMoonFrame(t, t, st), rot = moonWorld ? (v: V3) => dirFromMoon(t0, v) : (v: V3) => dirToMoon(t, v);
-      setHandoff(to, { days: now.days, fuel: gl.fuel, r: f.r, v: f.v, fwd: rot(att.fwd), top: rot(att.top), wing: rot(att.wing), t0: moonWorld ? t : t, spinHold: spinHold.current, from: id });
+      setHandoff(to, { days: now.days, fuel: gl.fuel, r: f.r, v: f.v, fwd: rot(att.fwd), top: rot(att.top), wing: rot(att.wing), t0: moonWorld ? t : t, spinHold: spinHold.current, from: id, ui: { sas: sasRef.current.mode === 'node' || sasRef.current.mode === 'auto' ? 'off' : sasRef.current.mode, planner: uiRef.current.planner, overview: uiRef.current.overview, autoWarp: autoWarpRef.current } });
       actions.flewOverLake(moonWorld ? 'ev:moon_return' : 'ev:moon_encounter'); tripRef.current = true; warpRef.current = 1;
       stageSwap(); navigate(`/games/paperplane/play/${to}`);   // (the world built beside this one takes the screen: the plane is put in it as it starts to run)
     };   // (how far the chart has turned the wind from the natural wind's own direction, after crossings)
@@ -995,6 +997,7 @@ function WorldView({ id }: { id: string }) {
           spaceToGlider({ body: moonWorld ? 'moon' : 'planet', r: h.r, v: h.v, t: h.days * DAY_SECONDS, nose: h.fwd, thrust: 0 }, gl, { fwd: h.fwd, top: h.top, wing: h.wing });
           gl.landed = false; gl.impact = null; gl.alpha = 0; gl.fuel = h.fuel; gl.heat = 0; spaceRef.current = null; wasLanded.current = false;
           s.flight.mode = 'glide'; s.flight.x = gl.x; s.flight.y = -gl.y; s.flight.glideAlt = gl.z; s.flight.glideLanded = false; s.flight.heading = gl.psi; setMode('glide'); setPaused(false);
+          if (h.ui) { const m = h.ui.sas as SasMode; sasRef.current.mode = m; sasRef.current.engaged = false; setSasMode(m); setPlanner(h.ui.planner); setOverview(h.ui.overview); autoWarpRef.current = h.ui.autoWarp; setAutoWarp(h.ui.autoWarp); }   // (the pilot's settings go on across the crossing)
           if (import.meta.env.DEV && hookRef.current) (window as unknown as Record<string, unknown>).__paperplane = hookRef.current;
         }
       }
@@ -1055,7 +1058,7 @@ function WorldView({ id }: { id: string }) {
         { const sr = sasRef.current; if (autoWarpRef.current && sr.mode === 'node' && sr.node && !sr.burning && !L.paused && !gl.landed && warpAllowed(gl, 0, false)) warpRef.current = nodeWarpCap(sr, simDt); }   // (armed: the warp follows the node)
         if (warpToRef.current !== null) {   // (warping to a moment: as fast as a quarter of what is left per frame, back to 1x on arrival or when the plane is no longer on rails)
           const sp = spaceRef.current, left = sp ? warpToRef.current - sp.t : 0;
-          if (!sp || left <= 0 || L.paused || gl.landed) { warpToRef.current = null; if (left <= 0) warpRef.current = 1; } else if (warpAllowed(gl, 0, false)) warpRef.current = Math.max(1, Math.min(5000, Math.floor(left / (4 * simDt))));
+          if (!sp || left <= 0 || L.paused || gl.landed) { warpToRef.current = null; if (left <= 0) warpRef.current = 1; } else if (warpAllowed({ orbited: true, rocketOn: gl.rocketOn, landed: gl.landed, heat: gl.heat, z: gl.z, gnd: gl.gnd }, 0, false)) warpRef.current = Math.max(1, Math.min(5000, Math.floor(left / (4 * simDt))));   // (on rails any path may warp, a falling one too: it stops short of the air)
         }
         if (sasRef.current.finished) { if (nodeRef.current === sasRef.current.finished) nodeRef.current = null; sasRef.current.finished = null; }   // (a burn flown: the node is used up)
         sasRef.current.warp = warpRef.current;
@@ -1074,8 +1077,8 @@ function WorldView({ id }: { id: string }) {
         if (spaceRef.current && warpRef.current > 1) {   // time warp in space: rails (the orbit moved on analytically, stopping short of the air)
           const nodeCoast = sasRef.current.mode === 'node' && !sasRef.current.burning;
           warpRef.current = Math.min(warpRef.current, nodeWarpCap(sasRef.current, simDt));
-          if (L.paused || !warpAllowed(gl, Math.max(Math.abs(pull), Math.abs(roll), Math.abs(yaw)), !!mc || (!!sc && !nodeCoast))) warpRef.current = 1;
-          else { const sp = spaceRef.current, T = simDt * (warpRef.current - 1), ev = nextEvent(sp, T), dtA = ev.kind !== 'none' ? Math.max(0, ev.dt - 2) : T; if (ev.kind !== 'none') warpRef.current = 1; if (dtA > 0) { s.days += dtA * DAYS_PER_SECOND; spinHold.current += dtA * DAYS_PER_SECOND; const f1 = gliderFrame(gl); if (f1) { const att = attitudeOf(gl, f1), st = coast(sp, dtA); spaceRef.current = st; spaceHop(gl, st, att); soiCross(gl, st, att, L.paused); } } }
+          if (L.paused || !warpAllowed({ orbited: true, rocketOn: gl.rocketOn, landed: gl.landed, heat: gl.heat, z: gl.z, gnd: gl.gnd }, Math.max(Math.abs(pull), Math.abs(roll), Math.abs(yaw)), !!mc || (!!sc && !nodeCoast))) warpRef.current = 1;
+          else { const sp = spaceRef.current, T = simDt * (warpRef.current - 1), ev = nextEvent(sp, T), dtA = ev.kind !== 'none' ? Math.max(0, ev.dt - 2) : T; if (ev.kind !== 'none') { warpRef.current = 1; warpToRef.current = null; } if (dtA > 0) { s.days += dtA * DAYS_PER_SECOND; spinHold.current += dtA * DAYS_PER_SECOND; const f1 = gliderFrame(gl); if (f1) { const att = attitudeOf(gl, f1), st = coast(sp, dtA); spaceRef.current = st; spaceHop(gl, st, att); soiCross(gl, st, att, L.paused); } } }
         } else if (warpRef.current > 1) {   // time warp: the same step again, as many times over, while the orbit stays quiet (any stick, pattern, SAS or auto orbit, a burn or heat drops it to 1x at once)
           const nodeCoast = sasRef.current.mode === 'node' && !sasRef.current.burning;   // (waiting for a node: the assist only holds the nose, and time may run fast until the burn is close)
           warpRef.current = Math.min(warpRef.current, nodeWarpCap(sasRef.current, simDt));
@@ -1621,7 +1624,7 @@ function WorldView({ id }: { id: string }) {
         const eyeH = -G.eye[2], nearFade = (x: number, y: number, h: number) => Math.max(0, Math.min(1, (Math.hypot(x - ex, y - ey, h - eyeH) - 3) / 8));   // (a cloud the camera is passing through thins out instead of filling the screen)
         { const rc = L.resScale / 100; glScale = L.resAuto ? Math.min(glScale, rc) : rc; }   // (the resolution setting is the ceiling; with auto on it still drops by itself when frames are slow)
         if (L.crt) { G.crt = true; G.renderScale = glScale; G.resize(W, H, dpr, glCv); } else { G.crt = false; G.renderScale = 1; G.resize(W, H, dpr * glScale, glCv); }   // (the CRT look draws the scene small into a texture and stretches it over a canvas of the screen's own size)
-        { let sunE = sunElevation(s.hour); { const fz = s.world.size ? eyeFrame(G.eye[0], G.eye[1]) : null; if (fz) { const sk = moonWorld ? moonSkyAt(s.days, fz) : skyReal(s.days, s.days - spinHold.current, fz, ((m, R) => [m[0] / R, m[1] / R, m[2] / R] as [number, number, number])(moonState(s.days * DAY_SECONDS).r, cubeRadius(s.world.size)), MOON.R / cubeRadius(s.world.size)); G.airless = moonWorld; G.setCelestial(sk, s.hour); if (moonWorld && !earthrised.current && s.glider.landed && -sk.moon[2] > 0.15 && sk.moonK > 0.1) { earthrised.current = true; actions.flewOverLake('ev:earthrise'); } skyDirRef.current = sk; sunE = -sk.sun[2]; if (f.mode === 'glide' && !s.glider.landed && !moonWorld) { const ec = G.eclipseNow(); if (ec > 0.97 && !ECL_SEEN.tot) { ECL_SEEN.tot = true; actions.flewOverLake('ev:eclipse'); } if (ec > 0.97 && G.milkyway && !ECL_SEEN.mw) { ECL_SEEN.mw = true; actions.flewOverLake('ev:eclipse_mw'); } } } else G.setHour(s.hour); } /* (a planet's sun and moon stand where its spin, year and month put them over the eye; any other world has the old sun on its one great circle) */ G.space = f.mode === 'glide' ? spaceFactor(s.glider.z + (s.glider.gnd ?? 0)) : 0; { const hA = f.mode === 'glide' ? s.glider.z + (s.glider.gnd ?? 0) : 0, kR = ORBIT.R / 15000, k = Math.max(0, Math.min(1, (hA - 2000 * kR) / (6000 * kR))); const kc = s.world.size ? 1 : k * k * (3 - 2 * k); G.curveC = kc * 0.18 / (2 * ORBIT.R); G.planet = s.world.size ? ORBIT.R : 0; G.cubeN = s.world.size; G.curveK = kc; }   /* (a cube planet is a ball at every height: the ground is bent by its true curve from the first metre, so climbing does not fold a flat chart up into a sphere) */ /* the small planet's curve, eased in from 2 to 8 km up (a sim metre is a tile across and 0.18 of one up) */ const dk = darkness(sunE); G.night = dk > 0 ? [6 / 255, 10 / 255, 36 / 255, dk] : [0, 0, 0, 0]; }   // (the night tint is done on the GPU in this view)
+        { let sunE = sunElevation(s.hour); { const fz = s.world.size ? eyeFrame(G.eye[0], G.eye[1]) : null; if (fz) { const sk = moonWorld ? (() => { const t = s.days * DAY_SECONDS, t0 = moonT0.current ?? t, pr = moonState(t).r, pl = len3(pr) || 1; return moonSkyReal(dirToMoon(t0, [-pr[0] / pl, -pr[1] / pl, -pr[2] / pl]), dirToMoon(t0, sunInPlanetFrame(s.days, s.days - spinHold.current)), fz, pl / MOON.R, PLANET.R / MOON.R); })() : skyReal(s.days, s.days - spinHold.current, fz, ((m, R) => [m[0] / R, m[1] / R, m[2] / R] as [number, number, number])(moonState(s.days * DAY_SECONDS).r, cubeRadius(s.world.size)), MOON.R / cubeRadius(s.world.size)); G.airless = moonWorld; G.setCelestial(sk, s.hour); if (moonWorld && !earthrised.current && s.glider.landed && -sk.moon[2] > 0.15 && sk.moonK > 0.1) { earthrised.current = true; actions.flewOverLake('ev:earthrise'); } skyDirRef.current = sk; sunE = -sk.sun[2]; if (f.mode === 'glide' && !s.glider.landed && !moonWorld) { const ec = G.eclipseNow(); if (ec > 0.97 && !ECL_SEEN.tot) { ECL_SEEN.tot = true; actions.flewOverLake('ev:eclipse'); } if (ec > 0.97 && G.milkyway && !ECL_SEEN.mw) { ECL_SEEN.mw = true; actions.flewOverLake('ev:eclipse_mw'); } } } else G.setHour(s.hour); } /* (a planet's sun and moon stand where its spin, year and month put them over the eye; any other world has the old sun on its one great circle) */ G.space = f.mode === 'glide' ? spaceFactor(s.glider.z + (s.glider.gnd ?? 0)) : 0; { const hA = f.mode === 'glide' ? s.glider.z + (s.glider.gnd ?? 0) : 0, kR = ORBIT.R / 15000, k = Math.max(0, Math.min(1, (hA - 2000 * kR) / (6000 * kR))); const kc = s.world.size ? 1 : k * k * (3 - 2 * k); G.curveC = kc * 0.18 / (2 * ORBIT.R); G.planet = s.world.size ? ORBIT.R : 0; G.cubeN = s.world.size; G.curveK = kc; }   /* (a cube planet is a ball at every height: the ground is bent by its true curve from the first metre, so climbing does not fold a flat chart up into a sphere) */ /* the small planet's curve, eased in from 2 to 8 km up (a sim metre is a tile across and 0.18 of one up) */ const dk = darkness(sunE); G.night = dk > 0 ? [6 / 255, 10 / 255, 36 / 255, dk] : [0, 0, 0, 0]; }   // (the night tint is done on the GPU in this view)
         G.fx = L.shaders; { const fly = s.flight.mode === 'glide' && !s.glider.landed; G.milkyway = L.milkyway; G.skyClouds = L.skyClouds && !fly && !moonWorld; G.skyMount = L.skyMount && !fly && !moonWorld; G.skyTrees = L.skyTrees && !fly && !moonWorld; /* (the moon has no clouds, and the planet's mountain and forest pictures are not its skyline) */ }   // (the skybox layers are drawn only when landed, not while flying)
         if (perf.on && !prof) prof = new GlProfile(G.gl);
         prof?.frameBegin();
@@ -2225,6 +2228,7 @@ function WorldView({ id }: { id: string }) {
         <ActPanel act={act} sticks={stickRef.current} stones={stoneRef.current} berries={berryRef.current} primary={primaryAct(act)} onGive={giveToDam} onBreak={breakDam} onPick={pickBush} onFeed={feedBeaver} t={t} />
       )}
       {mode === 'glide' && !onFoot && <OrbitReadout inst={inst} t={t} hud={camMode === 'fpv' && !hideUi} node={() => { const n = nodeRef.current; if (!n) return null; const sr = sasRef.current, b = burnSeconds(nodeDv(n)); return { t: n.t - b / 2, dv: nodeDv(n), armed: sr.mode === 'node' && sr.node === n, burning: sr.mode === 'node' && sr.burning }; }} onWarp={dir => { warpRef.current = nextWarp(warpRef.current, dir); }} />}   {/* (in the FPV camera the numbers are on its head-up display: only the reentry glow stays) */}
+      {mode === 'glide' && !onFoot && !!sim.current?.world.size && <AltitudeBar alt={() => inst.current.altitude} show={() => !inst.current.landed && inst.current.altitude > 40} t={t} />}   {/* (the air's height, with the plane on it) */}
       {mode === 'glide' && !onFoot && (up.rocket > 0 || skyOn) && !lookFly && <RocketButton label={t('worldRocket')} hold={holdRocket} fuel={rocketFuelNow} autoLabel={t('worldAuto')} auto={autoOn} onAuto={() => toggleAutoRef.current()} />}   {/* (the free view has it in its right-hand corner group, over the joystick) */}
       {orbitPop && <OrbitPopup key={orbitPop.key} pop={orbitPop} t={t} onDone={() => setOrbitPop(p => (p && p.key === orbitPop.key ? null : p))} />}
       {pickToast && <PickToast key={pickToast.at} item={pickToast.item} from={pickToast.from} to={pickToast.to} onDone={() => setPickToast(p => (p && p.at === pickToast.at ? null : p))} />}

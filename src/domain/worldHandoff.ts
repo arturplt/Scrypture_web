@@ -18,6 +18,8 @@ export interface Handoff {
   spinHold: number;
   /** The world the plane comes from. */
   from: string;
+  /** What the pilot had set, so the crossing does not undo it (the assist mode, the open windows, the auto-warp switch). */
+  ui?: { sas: string; planner: boolean; overview: boolean; autoWarp: boolean };
 }
 let box = new Map<string, Handoff>();
 export const setHandoff = (worldId: string, h: Handoff) => { box.set(worldId, h); };

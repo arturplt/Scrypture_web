@@ -549,3 +549,15 @@
 .np-btns > * { flex: 1 1 auto; min-width: 0; white-space: nowrap; font-size: 0.88em; }
 .np-btns .pf { padding-left: calc(3 * var(--u)); padding-right: calc(3 * var(--u)); }
 .np-btns { gap: calc(4 * var(--u)); }
+/* the altitude bar: the air's height on a strip shaded by its density, the plane's height as a pointer */
+.wui-altbar { right: calc(12 * var(--u)); top: 14.5%; display: grid; justify-items: end; gap: calc(3 * var(--u)); font-size: calc(7 * var(--u)); line-height: 1.2; color: #cfeaff; text-shadow: calc(1 * var(--u)) calc(1 * var(--u)) 0 rgba(0, 10, 30, 0.9); pointer-events: none; }
+.wui-alttrack { position: relative; width: calc(14 * var(--u)); height: calc(120 * var(--u)); border: calc(2 * var(--u)) solid #cfeaff; box-shadow: 0 0 0 calc(1 * var(--u)) rgba(0, 10, 30, 0.8); }
+.wui-altedge { position: absolute; left: calc(-4 * var(--u)); right: calc(-4 * var(--u)); height: 0; border-top: calc(1 * var(--u)) dashed #ffd54a; }
+.wui-altedge small { position: absolute; right: calc(14 * var(--u)); top: calc(-8 * var(--u)); font-size: calc(5 * var(--u)); color: #ffd54a; }
+.wui-altptr { position: absolute; left: calc(-12 * var(--u)); width: 0; height: 0; margin-bottom: calc(-3 * var(--u)); border-top: calc(4 * var(--u)) solid transparent; border-bottom: calc(4 * var(--u)) solid transparent; border-left: calc(8 * var(--u)) solid #7dff72; }
+.wui-altptr[data-over='true'] { border-left-color: #ffd54a; animation: wui-orbit-blink 0.5s steps(2) infinite; }
+.wui-altval { color: #7dff72; }
+.wui-altair, .wui-altlab { color: #9fc4e0; }
+/* the floating windows move by their title bar (useDragWindow); a double tap puts one back */
+.eco-drag { cursor: grab; touch-action: none; user-select: none; }
+.eco-drag:active { cursor: grabbing; }

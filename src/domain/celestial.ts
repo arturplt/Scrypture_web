@@ -143,16 +143,17 @@ export function eclipseCover(sun: ArrayLike<number>, moon: ArrayLike<number>, p:
   return Math.max(0, Math.min(1, (touch - sep) / (touch - full)));
 }
 
+/** The sun's direction in the planet-fixed (cube) frame: the inertial one turned back by the planet's spin (`spinDays` is the sky's spin clock, see WorldMap). */
+export const sunInPlanetFrame = (days: number, spinDays: number): Vec3 => spin(sunInertial(days), -spinAngle(spinDays));
 /**
- * The sky seen from the moon (the moon is tidally locked): the planet stands still in the sky at the place the eye's frame gives it (one face of the moon looks at it, the far side never
- * does), lit as the sun lights it; the sun goes round once a month. Directions in the eye frame, like `skyAt`; `moon` is the PLANET here (the renderer draws that ball).
+ * The sky from the moon with the REAL planet: `planetDir` (towards the planet) and `sun` are unit vectors in the moon's own frame (ephemeris.ts moonBasis: the frame the eye's axes are
+ * in), `dist` the planet's distance and `rad` its radius in moon radii (so its disc is as big as it really is: about 6 degrees across). `moon` is the PLANET here (the renderer draws that ball).
  */
-export function moonSkyAt(days: number, eye: EyeAxes): SkyState {
-  const P: Vec3 = [1, 0, 0], phi = (TAU * days) / MONTH_DAYS, S: Vec3 = [Math.cos(phi), Math.sin(phi), 0];
+export function moonSkyReal(planetDir: ArrayLike<number>, sun: ArrayLike<number>, eye: EyeAxes, dist: number, rad: number): SkyState {
   const loc = (w: ArrayLike<number>): Vec3 => [dot(w, eye.east), dot(w, eye.south), -dot(w, eye.up)];
-  const sun = loc(S), planet = loc(P), pole = loc([0, 0, 1]);
+  const planet = loc(planetDir), sunL = loc(sun), pole = loc([0, 0, 1]);
   const k = dot(pole, planet), up = unit([pole[0] - planet[0] * k, pole[1] - planet[1] * k, pole[2] - planet[2] * k]);
-  return { sun, moon: planet, moonUp: up, moonRt: unit(cross(up, planet)), moonK: (1 - dot(S, P)) / 2 };
+  return { sun: sunL, moon: planet, moonUp: up, moonRt: unit(cross(up, planet)), moonK: (1 - dot(sun, planetDir)) / 2, moonDist: dist, moonRad: rad };
 }
 
 /** A vector given along the ecliptic's axes (x along E1, y along E2, z along the pole) as the planet-fixed (cube) frame has it: the moon's orbit (ephemeris.ts) is written this way. */

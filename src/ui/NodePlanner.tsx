@@ -8,8 +8,10 @@ import { ORBIT, circularSpeed, orbitElements } from '../domain/orbit';
 import { burnSeconds, circulariseAt, circulariseNode, kepOf, moonTransferNode, newNode, nodeAtApsis, nodeDv, orbitPoints, predictNode, stateAfter, stateOf, type Node } from '../domain/nodes';
 import type { Sas } from '../domain/sas';
 import { BODIES } from '../domain/bodies';
-import { node3Of, previewPath, transferWindow } from '../domain/nodes3';
+import { elements as elements3 } from '../domain/kepler';
+import { deorbitNode3, circulariseNode3, apsisTime, node3Dv, node3Of, previewPath, transferWindow } from '../domain/nodes3';
 import type { SpaceState } from '../domain/space';
+import { useDragWindow } from './useDragWindow';
 import { PixelFrame } from './PixelFrame';
 import { PixelButton } from './PixelButton';
 import { PixelSlider } from './PixelSlider';
@@ -24,6 +26,7 @@ export function NodePlanner({ glider, space, nodeRef, sas, moonAlt, onFly, onWar
   glider: () => Glider | null; space: () => SpaceState | null; nodeRef: MutableRefObject<Node | null>; sas: () => Sas; moonAlt: number; onFly: () => void; onWarpTo: (kind: 'ap' | 'pe' | 'soi') => void; autoWarp: boolean; onAutoWarp: (on: boolean) => void;
   onAscend: (apo: number, psi: number) => void; onClose: () => void; t: T;
 }) {
+  const win3 = useDragWindow('planner');
   const [asc, setAsc] = useState<{ h: number; hd: number } | null>(null);   // the ascent's height and compass heading being chosen
   const [, tick] = useState(0), cv = useRef<HTMLCanvasElement>(null), [win, setWin] = useState<'none' | null>(null);   // (`none`: the last search for a moon window found nothing)
   useEffect(() => { const id = setInterval(() => tick(n => n + 1), 200); return () => clearInterval(id); }, []);
@@ -33,6 +36,8 @@ export function NodePlanner({ glider, space, nodeRef, sas, moonAlt, onFly, onWar
   const pred = node && k ? predictNode(now, node, fuel) : null;
   const dvMax = Math.max(40, Math.round(ORBIT.THRUST * Math.max(fuel, 3)));
   const sp = space(), pv = sp ? previewPath(sp, node ? node3Of(node) : null) : null;
+  const dv3 = node && sp ? node3Dv(node3Of(node)) : 0, enough3 = burnSeconds(dv3) <= fuel + 1e-9;   // (in 3D the burn's size and the fuel check do not need the planar orbit: a hyperbola has none)
+  const e3 = sp ? elements3({ r: sp.r, v: sp.v }, BODIES[sp.body].mu) : null, bR = sp ? BODIES[sp.body].R : 0;   // (the numbers about the body the plane is at, heights above its ground)
   const burning = s.mode === 'node' && s.burning, armed = s.mode === 'node' && !!s.node;
 
   useEffect(() => {   // the diagram
@@ -43,7 +48,7 @@ export function NodePlanner({ glider, space, nodeRef, sas, moonAlt, onFly, onWar
     if (sp) {   // the path in 3D as seen from above the orbit's plane: the orbit, the burn's new orbit, the moon and where it will be at the encounter
       const pv = previewPath(sp, node ? node3Of(node) : null), body = BODIES[sp.body], reach = Math.max(pv.reach, body.R * 1.4) * 1.05;
       const sc = (Math.min(W, H) / 2 - 8) / reach, X = (x: number) => Math.round(CX + x * sc), Y = (y: number) => Math.round(CY - y * sc);
-      c.fillStyle = '#2e7d3a'; c.beginPath(); c.arc(CX, CY, Math.max(4, body.R * sc), 0, Math.PI * 2); c.fill();
+      c.fillStyle = sp.body === 'moon' ? '#8d8d99' : '#2e7d3a'; c.beginPath(); c.arc(CX, CY, Math.max(4, body.R * sc), 0, Math.PI * 2); c.fill();
       const path = (pts: [number, number][], col: string) => { c.strokeStyle = col; c.lineWidth = 2; c.beginPath(); pts.forEach(([x, y], i) => { if (i) c.lineTo(X(x), Y(y)); else c.moveTo(X(x), Y(y)); }); c.stroke(); };
       const m = pv.moonAt ?? pv.moon;
       if (m && Math.hypot(m[0], m[1]) <= reach) {   // (the moon with its sphere of influence: where it will be at the encounter, else where it is now)
@@ -76,67 +81,75 @@ export function NodePlanner({ glider, space, nodeRef, sas, moonAlt, onFly, onWar
 
   const setAt = (secs: number) => { nodeRef.current = { ...(nodeRef.current ?? newNode()), t: secs }; tick(n => n + 1); };
   const nudge = (d: number) => { const n = nodeRef.current; if (n) { n.t = Math.max(1, n.t + d); tick(n2 => n2 + 1); } };
-  const circ = (which: 'ap' | 'pe' | 'now') => { const n = which === 'now' ? circulariseNode(now, 5) : circulariseAt(now, which); if (n) { nodeRef.current = n; tick(x => x + 1); } };
+  const circ = (which: 'ap' | 'pe' | 'now') => {
+    if (sp) { const tt = which === 'now' ? 5 : apsisTime(sp, which); if (tt === null) return; const c = circulariseNode3(sp, tt); nodeRef.current = { t: tt, pro: c.pro, rad: c.radial, nrm: c.normal }; tick(x => x + 1); return; }   // (in 3D: about any body, and on a hyperbola's periapsis too: that is the capture burn)
+    const n = which === 'now' ? circulariseNode(now, 5) : circulariseAt(now, which); if (n) { nodeRef.current = n; tick(x => x + 1); }
+  };
   const transfer = moonAlt > 0 && k ? moonTransferNode(now, moonAlt) : null;
   const ascentH = asc?.h ?? Math.round(Math.min(ORBIT.CEILING * 0.5, ORBIT.TOP * 1.8)), ascentHd = asc?.hd ?? Math.round(deg(g?.psi ?? 0));
   const ascentDv = circularSpeed(ascentH) * 1.3, ascentOk = ORBIT.THRUST * Math.max(fuel, 0) >= ascentDv;   // (a rough budget: the circular speed and what the climb loses on the way)
   const place = () => { nodeRef.current = newNode(Math.max(20, Math.min(60, (el.period || 120) / 6))); tick(n => n + 1); };
   const reachesMoon = pv ? pv.event.kind === 'soi-in' : !!pred?.after && moonAlt > 0 && pred.apo >= moonAlt * 0.92;
+  const deorbit = () => {   // the low end of the orbit goes down to just above the ground (the moon) or into the air (the planet): burn at the next high point
+    if (!sp) return; const body = BODIES[sp.body], tt = apsisTime(sp, 'ap') ?? 10, d = deorbitNode3(sp, tt, body.R + (sp.body === 'moon' ? 120 : -300));
+    nodeRef.current = { t: tt, pro: d.pro, rad: 0, nrm: 0 }; tick(x => x + 1);
+  };
   const findWindow = () => {   // the soonest burn from this orbit that meets the moon (a real search: the moon's place and the orbit's phase both count)
     if (!sp) return; const w = transferWindow(sp, Math.max(600, Math.min(6000, (el.period || 600) * 1.5)), 5000);
     if (!w) { setWin('none'); return; }
-    setWin(null); nodeRef.current = { t: Math.max(5, w.node.t), pro: w.node.pro, rad: 0, nrm: 0 }; tick(x => x + 1);
+    setWin(null); nodeRef.current = { t: Math.max(5, w.node.t), pro: w.node.pro, rad: 0, nrm: w.node.normal }; tick(x => x + 1);
   };
   const row = (label: string, value: number, min: number, max: number, step: number, text: string, on: (v: number) => void) => (
     <div className="np-row"><span className="np-lab">{label}</span><b>{text}</b><PixelSlider min={min} max={max} step={step} value={Math.max(min, Math.min(max, value))} onChange={on} label={label} valueText={text} /></div>
   );
   return (
-    <PixelFrame theme="bevelled_stone_and_gold_pixel_frame" scale={1} className="eco-win np-win" role="dialog" aria-label={t('nodeTitle')}>
-      <div className="eco-head"><h2>{t('nodeTitle')}</h2><button type="button" className="eco-x" onClick={onClose} aria-label={t('close')}>x</button></div>
+    <PixelFrame ref={win3.ref} style={win3.style} theme="bevelled_stone_and_gold_pixel_frame" scale={1} className="eco-win np-win" role="dialog" aria-label={t('nodeTitle')}>
+      <div {...win3.head} onDoubleClick={win3.reset}><h2>{t('nodeTitle')}</h2><button type="button" className="eco-x" onClick={onClose} aria-label={t('close')}>x</button></div>
       <div className="eco-body">
         <canvas ref={cv} width={W} height={H} className="np-cv" aria-hidden="true" />
-        <div className="np-line">{t('worldApo')} {el.apo === Infinity ? '--' : Math.round(el.apo)} / {t('worldPeri')} {Math.round(el.peri)}</div>
-        {k && <div className="np-line">{t('worldApo')} {clock(el.tApo)} · {t('worldPeri')} {clock(el.tPeri)}</div>}
-        <div className="np-btns">
-          <PixelButton size="compact" scale={1} onClick={() => setAt(nodeAtApsis(el, 'pe'))} disabled={!k}>{t('nodeAtPe')}</PixelButton>
-          <PixelButton size="compact" scale={1} onClick={() => setAt(nodeAtApsis(el, 'ap'))} disabled={!k}>{t('nodeAtAp')}</PixelButton>
-        </div>
-        <div className="np-btns">
-          <PixelButton size="compact" scale={1} onClick={() => circ('pe')} disabled={!k}>{t('nodeCircPe')}</PixelButton>
-          <PixelButton size="compact" scale={1} onClick={() => circ('ap')} disabled={!k}>{t('nodeCircAp')}</PixelButton>
-          <PixelButton size="compact" scale={1} onClick={() => circ('now')} disabled={!k}>{t('nodeCircNow')}</PixelButton>
-        </div>
-        {sp && sp.body === 'planet' && <div className="np-btns"><PixelButton size="compact" scale={1} onClick={findWindow}>{t('nodeWindow')}</PixelButton></div>}
-        {win === 'none' && <div className="np-line np-warn">{t('nodeNoWindow')}</div>}
-        {!sp && transfer && <><div className="np-btns"><PixelButton size="compact" scale={1} onClick={() => { nodeRef.current = transfer.node; tick(x => x + 1); }}>{t('nodeMoonXfer')}</PixelButton></div><div className="np-line">{t('nodeDv')} {Math.round(transfer.dv)} m/s · {t('nodeCoast')} {clock(transfer.coast)}</div></>}
-        {sp && <div className="np-btns">
-          <PixelButton size="compact" scale={1} onClick={() => onWarpTo('pe')} disabled={!k}>{t('nodeWarpPe')}</PixelButton>
-          <PixelButton size="compact" scale={1} onClick={() => onWarpTo('ap')} disabled={!k}>{t('nodeWarpAp')}</PixelButton>
-          <PixelButton size="compact" scale={1} onClick={() => onWarpTo('soi')}>{t('nodeWarpSoi')}</PixelButton>
-        </div>}
-        {!node && <PixelButton size="compact" scale={1} onClick={place} disabled={!k}>{t('nodePlace')}</PixelButton>}
+        <div className="np-line">{t('worldApo')} {(e3 ? e3.apo : el.apo) === Infinity ? '--' : Math.round(e3 ? e3.apo - bR : el.apo)} / {t('worldPeri')} {Math.round(e3 ? e3.peri - bR : el.peri)}</div>
+        {(k || e3) && <div className="np-line">{t('worldApo')} {e3 ? (Number.isFinite(e3.tApo) ? clock(e3.tApo) : '--') : clock(el.tApo)} · {t('worldPeri')} {e3 ? (e3.tPeri > 0 ? clock(e3.tPeri) : '--') : clock(el.tPeri)}</div>}
+        {!node && <PixelButton size="compact" scale={1} onClick={place} disabled={!k && !sp}>{t('nodePlace')}</PixelButton>}
         {node && <>
           {row(t('nodeTime'), node.t, 5, Math.max(60, Math.round(el.period || 600)), 1, `T-${clock(node.t)}`, v => { node.t = v; tick(n => n + 1); })}
           {row(t('nodePro'), node.pro, -dvMax, dvMax, 1, `${node.pro > 0 ? '+' : ''}${Math.round(node.pro)}`, v => { node.pro = v; tick(n => n + 1); })}
           {row(t('nodeNrm'), node.nrm ?? 0, -dvMax, dvMax, 1, `${(node.nrm ?? 0) > 0 ? '+' : ''}${Math.round(node.nrm ?? 0)}`, v => { node.nrm = v; tick(n => n + 1); })}
           {row(t('nodeRad'), node.rad, -dvMax, dvMax, 1, `${node.rad > 0 ? '+' : ''}${Math.round(node.rad)}`, v => { node.rad = v; tick(n => n + 1); })}
-          <div className="np-line">{t('nodeDv')} {Math.round(nodeDv(node, pred?.at ?? now))} m/s · {t('nodeBurn')} {burnSeconds(nodeDv(node, pred?.at ?? now)).toFixed(1)} s / {t('worldFuel')} {fuel.toFixed(1)}{pred && !pred.enough ? ' !' : ''}</div>
-          {pred?.after && <div className="np-line np-after">{t('nodeAfter')}: {t('worldApo')} {pred.apo === Infinity ? '--' : Math.round(pred.apo)} / {t('worldPeri')} {Math.round(pred.after.peri)}</div>}
-          {pred && !pred.after && <div className="np-line np-warn">{t('nodeEscape')}</div>}
+          <div className="np-line">{t('nodeDv')} {Math.round(sp ? dv3 : nodeDv(node, pred?.at ?? now))} m/s · {t('nodeBurn')} {burnSeconds(sp ? dv3 : nodeDv(node, pred?.at ?? now)).toFixed(1)} s / {t('worldFuel')} {fuel.toFixed(1)}{(sp ? !enough3 : pred && !pred.enough) ? ' !' : ''}</div>
+          {(pv?.afterEl ?? (pred?.after ? { apo: pred.apo, peri: pred.after.peri, bound: true } : null)) && (() => { const a = pv?.afterEl ?? { apo: pred!.apo, peri: pred!.after!.peri, bound: true }; return a.bound ? <div className="np-line np-after">{t('nodeAfter')}: {t('worldApo')} {a.apo === Infinity ? '--' : Math.round(a.apo)} / {t('worldPeri')} {Math.round(a.peri)}</div> : <div className="np-line np-warn">{t('nodeEscape')} · {t('worldPeri')} {Math.round(a.peri)}</div>; })()}
+          {!pv && pred && !pred.after && <div className="np-line np-warn">{t('nodeEscape')}</div>}
           {pv && pv.tilt > 0.002 && <div className="np-line">{t('nodeTilt')} {(pv.tilt * 180 / Math.PI).toFixed(1)}°</div>}
           {reachesMoon && <div className="np-line np-moon">{t('nodeMoon')}{pv?.eventAt != null ? ` · ${t('nodeEncounterIn')} ${clock(pv.eventAt)}` : ''}</div>}
           <div className="np-btns">
             {([-10, -1, 1, 10] as const).map(d => <PixelButton key={d} size="compact" scale={1} onClick={() => nudge(d)}>{d > 0 ? `+${d}` : d}s</PixelButton>)}
           </div>
-          <div className="np-line">{t('nodeBurnIn')} {clock(node.t - burnSeconds(nodeDv(node, pred?.at ?? now)) / 2)}</div>
+          <div className="np-line">{t('nodeBurnIn')} {clock(node.t - burnSeconds(sp ? dv3 : nodeDv(node, pred?.at ?? now)) / 2)}</div>
           <div className="np-btns">
             <PixelButton size="compact" scale={1} variant={autoWarp ? 'green' : 'red'} aria-pressed={autoWarp} onClick={() => onAutoWarp(!autoWarp)}>{t('nodeAutoWarp')}</PixelButton>
           </div>
           <div className="np-btns">
-            <PixelButton size="compact" scale={1} variant={armed ? 'green' : 'red'} onClick={onFly} disabled={!pred || !pred.enough}>{burning ? t('nodeBurning') : armed ? t('nodeArmed') : t('nodeFly')}</PixelButton>
+            <PixelButton size="compact" scale={1} variant={armed ? 'green' : 'red'} onClick={onFly} disabled={sp ? !enough3 : !pred || !pred.enough}>{burning ? t('nodeBurning') : armed ? t('nodeArmed') : t('nodeFly')}</PixelButton>
             <PixelButton size="compact" scale={1} onClick={() => { nodeRef.current = null; if (s.mode === 'node') { s.node = null; s.burning = false; } tick(n => n + 1); }}>{t('nodeClear')}</PixelButton>
           </div>
         </>}
+        <div className="np-btns">
+          <PixelButton size="compact" scale={1} onClick={() => setAt(sp ? apsisTime(sp, 'pe') ?? 30 : nodeAtApsis(el, 'pe'))} disabled={!k && !sp}>{t('nodeAtPe')}</PixelButton>
+          <PixelButton size="compact" scale={1} onClick={() => setAt(sp ? apsisTime(sp, 'ap') ?? 30 : nodeAtApsis(el, 'ap'))} disabled={!k && !sp}>{t('nodeAtAp')}</PixelButton>
+        </div>
+        <div className="np-btns">
+          <PixelButton size="compact" scale={1} onClick={() => circ('pe')} disabled={!k && !sp}>{t('nodeCircPe')}</PixelButton>
+          <PixelButton size="compact" scale={1} onClick={() => circ('ap')} disabled={!k && !sp}>{t('nodeCircAp')}</PixelButton>
+          <PixelButton size="compact" scale={1} onClick={() => circ('now')} disabled={!k && !sp}>{t('nodeCircNow')}</PixelButton>
+        </div>
+        {sp && sp.body === 'planet' && <div className="np-btns"><PixelButton size="compact" scale={1} onClick={findWindow}>{t('nodeWindow')}</PixelButton></div>}
+        {sp && <div className="np-btns"><PixelButton size="compact" scale={1} onClick={deorbit}>{t('nodeDeorbit')}</PixelButton></div>}
+        {win === 'none' && <div className="np-line np-warn">{t('nodeNoWindow')}</div>}
+        {!sp && transfer && <><div className="np-btns"><PixelButton size="compact" scale={1} onClick={() => { nodeRef.current = transfer.node; tick(x => x + 1); }}>{t('nodeMoonXfer')}</PixelButton></div><div className="np-line">{t('nodeDv')} {Math.round(transfer.dv)} m/s · {t('nodeCoast')} {clock(transfer.coast)}</div></>}
+        {sp && <div className="np-btns">
+          <PixelButton size="compact" scale={1} onClick={() => onWarpTo('pe')}>{t('nodeWarpPe')}</PixelButton>
+          <PixelButton size="compact" scale={1} onClick={() => onWarpTo('ap')}>{t('nodeWarpAp')}</PixelButton>
+          <PixelButton size="compact" scale={1} onClick={() => onWarpTo('soi')}>{t('nodeWarpSoi')}</PixelButton>
+        </div>}
         <div className="np-sep" />
         <div className="np-line np-after">{t('nodeAscend')}</div>
         {row(t('nodeAscHeight'), ascentH, Math.round(ORBIT.TOP * 1.15), Math.round(ORBIT.CEILING * 0.8), 100, `${ascentH}`, v => setAsc({ h: v, hd: ascentHd }))}

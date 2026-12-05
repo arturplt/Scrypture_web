@@ -104,7 +104,7 @@ describe('persistence', () => {
   it('normalize fills missing fields, adds new seeded achievements, rejects bad input', () => {
     const st = normalize({ version: 1, tasks: [], achievements: [{ id: 'first_task', unlocked: true }] });
     expect(st.stats.level).toBe(1);
-    expect(st.achievements).toHaveLength(62);
+    expect(st.achievements).toHaveLength(seedAchievements().length);
     expect(st.achievements[0].unlocked).toBe(true);
     expect(() => normalize({ tasks: 'nope' })).toThrow();
     expect(() => normalize({ version: CURRENT_VERSION + 1 })).toThrow(/newer/);
@@ -116,7 +116,7 @@ describe('persistence', () => {
   });
 });
 
-import { cleanTag, quickPresets, tagCounts, viewTasks } from '../domain';
+import { cleanTag, quickPresets, seedAchievements, tagCounts, viewTasks } from '../domain';
 import { BERRY_TREAT_MS, HUNGER_FULL_MS, SHORTLIST_MAX, emotionNow, habitSlot, tradeFor } from '../domain';
 describe('bobr life', () => {
   it('feeding needs hunger and hay; resets hunger, refills happiness', () => {

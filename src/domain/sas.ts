@@ -37,11 +37,11 @@ export const nextSasMode = (m: SasMode, hasTarget = false, space = false, hasRoc
 export interface Sas {
   mode: SasMode; gammaT: number; phiT: number; i: number; lastGamma: number; engaged: boolean; vT: [number, number, number]; auto: AutoOrbit;
   /** The manoeuvre node being flown (`node` mode): its `t` counts down in the plane's own time (the sas.warp factor makes it run faster under time warp), then the burn runs until its delta-v is spent and the node is cleared. */
-  node: Node | null; warp: number; burning: boolean; dvLeft: number; fuel0: number;
+  node: Node | null; warp: number; burning: boolean; dvLeft: number; fuel0: number; v0: [number, number, number];
   /** The node whose burn has just been flown (the planner clears it from its own slot). */
   finished: Node | null;
 }   // vT: the flight path direction held (acro)
-export const newSas = (mode: SasMode = 'off'): Sas => ({ mode, gammaT: 0, phiT: 0, i: 0, lastGamma: 0, engaged: false, vT: [1, 0, 0], auto: newAuto(), node: null, warp: 1, burning: false, dvLeft: 0, fuel0: 0, finished: null });
+export const newSas = (mode: SasMode = 'off'): Sas => ({ mode, gammaT: 0, phiT: 0, i: 0, lastGamma: 0, engaged: false, vT: [1, 0, 0], auto: newAuto(), node: null, warp: 1, burning: false, dvLeft: 0, fuel0: 0, v0: [0, 0, 0], finished: null });
 
 export interface SasInput { pitch: number; roll: number; yaw: number }
 export interface SasCtl { pitch: number; roll: number; yaw: number; aero?: boolean; rocket?: boolean }   // aero: the aerobatic wing is wanted (acro)
@@ -143,9 +143,10 @@ function stepNode(s: Sas, g: Glider, input: SasInput, dt: number): SasCtl {
   const st = stateOf(g.z + (g.gnd ?? 0), Math.hypot(g.vx, g.vy), g.vz), bv = burnVector(n, st), roll = rollTo(bv.roll * thin * NODE_ROLL_SIGN);   // (a burn out of the plane turns the wings first: in the air they stay level)
   if (!s.burning) {
     n.t -= dt * Math.max(1, s.warp);
-    if (n.t <= burnSeconds(bv.dv) / 2 && g.fuel > 0) { s.burning = true; s.dvLeft = bv.dv; s.fuel0 = g.fuel; }
+    if (n.t <= burnSeconds(bv.dv) / 2 && g.fuel > 0) { s.burning = true; s.dvLeft = bv.dv; s.fuel0 = g.fuel; s.v0 = [Math.hypot(g.vx, g.vy, g.vz), 0, 0]; }
   } else {
-    s.dvLeft = bv.dv - ORBIT.THRUST * (s.fuel0 - g.fuel);   // (what is left of the burn's size)
+    const along = Math.abs(Math.sin(bv.angle)) < 0.2, gained = Math.abs(Math.hypot(g.vx, g.vy, g.vz) - s.v0[0]), spent = ORBIT.THRUST * (s.fuel0 - g.fuel);   // (the speed, not the velocity's components: the chart's axes turn under a plane flying round a small moon)
+    s.dvLeft = bv.dv - (thin > 0.9 && along ? gained : spent);   // (what is left of the burn's size: in vacuum, for a burn along the path, the speed really gained, which is what the orbit feels; in air the rocket's own count)
     if (s.dvLeft <= 0 || g.fuel <= 0) { s.finished = s.node; s.node = null; s.burning = false; return { pitch: 0, roll, yaw: input.yaw }; }
   }
   const lag = bv.roll === 0 ? 1 : Math.max(0, Math.cos(wrapPi(bv.roll * thin * NODE_ROLL_SIGN - g.phi)));   // (the nose waits for the wings to come round)
