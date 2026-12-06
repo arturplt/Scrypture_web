@@ -2353,7 +2353,7 @@ function WorldView({ id }: { id: string }) {
         {mode === 'glide' && !onFoot && !!sim.current?.world.size && <PixelFrame as="button" theme="bronze" scale={1} className="wui-btn wui-lookbtn" data-lay="lock" aria-pressed={lockBody !== 'off'} aria-label={t('worldLockTip')} title={`${t('worldLockTip')} (L)`} onClick={cycleLock}><span>{t(lockBody === 'off' ? 'worldLockOff' : lockBody === 'sun' ? 'worldLockSun' : 'worldLockMoon')}</span></PixelFrame>}
         {mode === 'glide' && !onFoot && <PixelFrame as="button" theme="bronze" scale={1} className="wui-btn wui-lookbtn" data-lay="chase" aria-pressed={camMode !== 'chase'} aria-label={t('worldCamTip')} title={t('worldCamTip')} onClick={cycleCam}><span>{t(camMode === 'chase' ? 'worldCamChase' : camMode === 'free' ? 'worldCamFree' : camMode === 'duel' ? 'worldCamDuel' : camMode === 'fpv' ? 'worldCamFpv' : 'worldCamFlyby')}</span></PixelFrame>}
         {mode === 'glide' && !onFoot && !editLay && <PixelFrame as="button" theme="bronze" scale={1} className="wui-btn wui-lookbtn wui-presetbtn" aria-label={`${t('layQuick')}: ${t(PRESET_KEY[layout.active])}`} title={`${t('layQuick')}: ${t(PRESET_KEY[layout.active])}`} onClick={() => setLayout(l => setActive(l, nextPreset(l.active)))}><span>{t(PRESET_KEY[layout.active]).slice(0, 3).toUpperCase()}</span></PixelFrame>}
-        {mode === 'glide' && !editLay && <PixelFrame as="button" theme="bronze" scale={1} className="wui-btn wui-lookbtn wui-photobtn" data-lay="photo" aria-label={t('photoTip')} title={t('photoTip')} onClick={startPhoto}><span>{t('photoBtn')}</span></PixelFrame>}
+        {mode === 'glide' && <PhotoBtn can={() => { const g = sim.current?.glider; return editLay || (!!g && (g.landed || spaceRef.current !== null)); }} label={t('photoBtn')} tip={t('photoTip')} onClick={startPhoto} />}   {/* (photos are for the ground and for space: landed, in orbit or above the air) */}
         <div className="wui-camsl">
           {camMode !== 'fpv' && <PolledSlider cls="wui-zoom" color="red" label={t('worldCamZoom')} read={zoomNow} write={setZoomTo} />}
           {mode === 'glide' && !onFoot && camMode !== 'flyby' && camMode !== 'fpv' && <PolledSlider cls="wui-zoom wui-tiltsl" color="green" label={t('worldTilt')} read={tiltPosNow} write={setTiltTo} />}
@@ -2792,6 +2792,14 @@ function Sec({ id, title, open, onToggle, children, nested }: { id: string; titl
 }
 
 /** The pattern button: flies the selected flight pattern (X); pressing it again hands the stick back. Lit while a pattern runs (written straight to the DOM, no re-render). */
+/** The PHOTO button: there only while the plane is landed, in orbit or above the air (it asks `can` a few times a second), and in the layout editor so it can be moved. */
+function PhotoBtn({ can, label, tip, onClick }: { can: () => boolean; label: string; tip: string; onClick: () => void }) {
+  const [on, setOn] = useState(false), ask = useRef(can); ask.current = can;
+  useEffect(() => { const id = setInterval(() => setOn(ask.current()), 250); setOn(ask.current()); return () => clearInterval(id); }, []);
+  if (!on) return null;
+  return <PixelFrame as="button" theme="bronze" scale={1} className="wui-btn wui-lookbtn wui-photobtn" data-lay="photo" aria-label={tip} title={tip} onClick={onClick}><span>{label}</span></PixelFrame>;
+}
+
 function PatternButton({ cls, label, name, running, onPress, hint = 'X', icon }: { cls: string; label: string; name: () => string; running: () => boolean; onPress: () => void; hint?: string; icon?: string }) {
   const el = useRef<HTMLButtonElement>(null), txt = useRef<HTMLSpanElement>(null);
   useEffect(() => {
