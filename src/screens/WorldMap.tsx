@@ -61,6 +61,9 @@ import { burnSeconds, nodeDv, type Node as ManoeuvreNode } from '../domain/nodes
 import { NodePlanner } from '../ui/NodePlanner';
 import { circulariseNode3, deorbitNode3, apsisTime, node3Of, previewPath } from '../domain/nodes3';
 import { AltitudeBar } from '../ui/AltitudeBar';
+import { useHudLayout } from '../ui/useHudLayout';
+import { LayoutEditor, PRESET_KEY } from '../ui/LayoutEditor';
+import { defaultLayoutPrefs, sanitizeLayoutPrefs, nextPreset, setActive } from '../domain/hudlayout';
 import { phoneLayout } from '../ui/usePhone';
 import { AscentGuide } from '../ui/AscentGuide';
 import { SolarOverview } from '../ui/SolarOverview';
@@ -156,7 +159,7 @@ const loadGfx = (): Gfx => { try { const r = JSON.parse(localStorage.getItem(GFX
 
 /** Every setting in the menu that is a choice of the pilot's (not the world's and not a debug aid), kept in this browser and brought back on the next visit. */
 const PREFS_KEY = 'scrypture:worldPrefs';
-const PREF_DEFAULTS = { invertPitch: false, aero: false, freeStall: false, showEco: false, showFps: false, showInst: true, miniHoops: true, miniHeat: true, showMini: true, showArrows: true, hints: true, showRivers: false, milkyway: true, skyClouds: true, skyMount: true, skyTrees: true, windAuto: true, muted: false, tilt: 16, walkDist: 100, mapUiSize: 50, instSize: 50, miniScale: 2, miniSize: 2, camMode: 'chase' as CamMode, kbOpen: false, kbPos: null as { l: number; t: number } | null, keyHotkeys: {} as Record<string, string>, secs: { debug: true } as Record<string, boolean> };
+const PREF_DEFAULTS = { invertPitch: false, aero: false, freeStall: false, showEco: false, showFps: false, showInst: true, miniHoops: true, miniHeat: true, showMini: true, showArrows: true, hints: true, fadeHigh: true, layout: defaultLayoutPrefs(), showRivers: false, milkyway: true, skyClouds: true, skyMount: true, skyTrees: true, windAuto: true, muted: false, tilt: 16, walkDist: 100, mapUiSize: 50, instSize: 50, miniScale: 2, miniSize: 2, camMode: 'chase' as CamMode, kbOpen: false, kbPos: null as { l: number; t: number } | null, keyHotkeys: {} as Record<string, string>, secs: { debug: true } as Record<string, boolean> };
 type Prefs = typeof PREF_DEFAULTS;
 const PREF_RANGE: Partial<Record<keyof Prefs, [number, number]>> = { tilt: [0, 16], walkDist: [25, 200], mapUiSize: [50, 160], instSize: [50, 160], miniScale: [0.5, 64], miniSize: [2, 3] };
 function loadPrefs(): Prefs {
@@ -171,6 +174,7 @@ function loadPrefs(): Prefs {
       else if (k === 'secs') { if (v && typeof v === 'object') out.secs = Object.fromEntries(Object.entries(v).filter(([, x]) => typeof x === 'boolean').slice(0, 20)) as Record<string, boolean>; }
       else if (k === 'kbPos') { if (v && typeof v === 'object' && Number.isFinite(v.l) && Number.isFinite(v.t)) out.kbPos = { l: Math.max(0, v.l), t: Math.max(0, v.t) }; }   // (kept on the screen when the panel opens)
       else if (k === 'keyHotkeys') out.keyHotkeys = sanitizeHotkeys(v);
+      else if (k === 'layout') out.layout = sanitizeLayoutPrefs(v);
       else if (typeof d === 'boolean') { if (typeof v === 'boolean') (out as Record<string, unknown>)[k] = v; }
       else if (typeof d === 'number') { const [lo, hi] = PREF_RANGE[k] ?? [-1e9, 1e9]; if (typeof v === 'number' && Number.isFinite(v)) (out as Record<string, unknown>)[k] = Math.max(lo, Math.min(hi, v)); }
     }
@@ -394,7 +398,11 @@ function WorldView({ id }: { id: string }) {
   const posToZoom = (m: CamMode, v: number) => { const [a, b] = ZOOM_RANGE[m], k = m === 'chase' ? v : 1 - v; return clampZoom(m, a * Math.pow(b / a, k)); };
   const lookLast = useRef<{ x: number; y: number; id: number } | null>(null);
   lookCam.current.on = lookUi;
-  const [hints, setHints] = useState(prefs0.hints);
+  const [hints, setHints] = useState(prefs0.hints), [fadeHigh, setFadeHigh] = useState(prefs0.fadeHigh), [layout, setLayout] = useState(prefs0.layout);   // fadeHigh: above 100 m the hoops and the hot-air pockets fade out; layout: which HUD controls are shown and where, per preset (domain/hudlayout.ts)
+  const [editLay, setEditLay] = useState(false), pausedBeforeEdit = useRef(false);
+  const startEdit = () => { setPanelOpen(false); pausedBeforeEdit.current = paused; setPaused(true); setEditLay(true); };
+  const endEdit = () => { setEditLay(false); setPaused(pausedBeforeEdit.current); };
+  useHudLayout(root, layout);   // (which HUD controls are shown and where: the preset and the player's edits)
   const volume = useAppState(s => s.settings.volume);   // 0 = sound off (Settings); the menu button mutes just this world
   const [muted, setMuted] = useState(prefs0.muted);
   const audio = useRef<AudioEngine | null>(null);
@@ -465,7 +473,7 @@ function WorldView({ id }: { id: string }) {
   const [kbPos, setKbPos] = useState(prefs0.kbPos);   // where its panel was dragged to (set when a drag ends)
   const [keyHotkeys, setKeyHotkeys] = useState<Record<string, string>>(prefs0.keyHotkeys), keyHotkeysRef = useRef(keyHotkeys); keyHotkeysRef.current = keyHotkeys;   // the player's own keys for it (the menu's list)
   const kbFocus = useRef<KeyFocus>(FOCUS_START), padSeen = useRef(false);   // a gamepad's highlight on it (the d-pad moves it, A presses it), shown once a pad has been used
-  useEffect(() => { savePrefs({ invertPitch, aero, freeStall, showEco, showFps, showInst, showMini, showArrows, miniHoops, miniHeat, hints, showRivers, milkyway, skyClouds, skyMount, skyTrees, windAuto, muted, tilt, walkDist, mapUiSize, instSize, miniScale, miniSize, camMode, secs, kbOpen, kbPos, keyHotkeys }); }, [invertPitch, aero, freeStall, showEco, showFps, showInst, showMini, showArrows, miniHoops, miniHeat, hints, showRivers, milkyway, skyClouds, skyMount, skyTrees, windAuto, muted, tilt, walkDist, mapUiSize, instSize, miniScale, miniSize, camMode, secs, kbOpen, kbPos, keyHotkeys]);   // every choice in the menu is remembered
+  useEffect(() => { savePrefs({ invertPitch, aero, freeStall, showEco, showFps, showInst, showMini, showArrows, miniHoops, miniHeat, hints, fadeHigh, layout, showRivers, milkyway, skyClouds, skyMount, skyTrees, windAuto, muted, tilt, walkDist, mapUiSize, instSize, miniScale, miniSize, camMode, secs, kbOpen, kbPos, keyHotkeys }); }, [invertPitch, aero, freeStall, showEco, showFps, showInst, showMini, showArrows, miniHoops, miniHeat, hints, fadeHigh, layout, showRivers, milkyway, skyClouds, skyMount, skyTrees, windAuto, muted, tilt, walkDist, mapUiSize, instSize, miniScale, miniSize, camMode, secs, kbOpen, kbPos, keyHotkeys]);   // every choice in the menu is remembered
   const camZRef = useRef<number | null>(null);   // the height above the ground the camera works from: eased on hills, or the view would breathe with every bump
   const camPos = useRef({ x: initial.plane.x, y: initial.plane.y });
   const [paused, setPaused] = useState(false);
@@ -475,8 +483,8 @@ function WorldView({ id }: { id: string }) {
   const hudRef = useRef<Hud>({ landed: false, hour: initial.hour, temp: 20, weather: null, x: 0, y: 0, layer: 5, clouds: 0, water: 0, fps: 0, ms: 0, biome: '' });
   const knobEl = useRef<HTMLImageElement>(null);
   const setKnob = (k: { x: number; y: number }) => { if (knobEl.current) knobEl.current.style.transform = `translate(${k.x * Number(knobEl.current.dataset.travel ?? 45)}%, ${k.y * Number(knobEl.current.dataset.travel ?? 45)}%)`; };
-  const live = useRef({ mouseFly, invertPitch, freeStall, aero, debugLift, debugLiftV, throttle, drawDist, walkDist, camMode, trimPitch, trimRoll, trimYaw, hideUi: hideUi || lookUi, lookUi, resScale, resAuto, crt, milkyway, skyClouds, skyMount, skyTrees, ecoPaused, fpsCap, decoDensity, lookFly, showInst, windAuto, aimText: t('worldAim'), turbText: t('worldTurb'), geText: t('worldGroundEffect'), mowerText: t('worldTrickMower'), invertedText: t('worldTrickInverted'), skimText: t('worldTrickSkim'), comboText: t('worldCombo'), slalomTrick: t('worldTrickSlalom'), stallTrick: t('worldTrickStall'), thermalTrick: t('worldTrickThermal'), rollTrick: t('worldTrickRoll'), loopTrick: t('worldTrickLoop'), immelmanTrick: t('worldTrickImmelman'), splitSTrick: t('worldTrickSplitS'), turn90Trick: t('worldTrickTurn90'), uTurnTrick: t('worldTrickUTurn'), miniHoops, miniHeat, hints, glideKeys: t('worldGlideKeys'), boostText: t('worldBoost'), hoopsText: t('worldHoops'), bestText: t('worldBest'), hoopText: t('worldHoop'), skyText: t('worldSky'), gateText: t('worldGate'), rungText: (n: number) => t('worldRung', { n }), landedText: t('worldLanded'), stallText: t('worldStall'), wetText: t('worldWet'), liftText: (n: string) => t('worldLift', { n }), miniScale, mode, speed, pitch, wind, decoClouds, showRivers, camDist, tilt, shaders, paused, volume: muted ? 0 : volume });
-  live.current = { mouseFly, invertPitch, freeStall, aero, debugLift, debugLiftV, throttle, drawDist, walkDist, camMode, trimPitch, trimRoll, trimYaw, hideUi: hideUi || lookUi, lookUi, resScale, resAuto, crt, milkyway, skyClouds, skyMount, skyTrees, ecoPaused, fpsCap, decoDensity, lookFly, showInst, windAuto, aimText: t('worldAim'), turbText: t('worldTurb'), geText: t('worldGroundEffect'), mowerText: t('worldTrickMower'), invertedText: t('worldTrickInverted'), skimText: t('worldTrickSkim'), comboText: t('worldCombo'), slalomTrick: t('worldTrickSlalom'), stallTrick: t('worldTrickStall'), thermalTrick: t('worldTrickThermal'), rollTrick: t('worldTrickRoll'), loopTrick: t('worldTrickLoop'), immelmanTrick: t('worldTrickImmelman'), splitSTrick: t('worldTrickSplitS'), turn90Trick: t('worldTrickTurn90'), uTurnTrick: t('worldTrickUTurn'), miniHoops, miniHeat, hints, glideKeys: t('worldGlideKeys'), boostText: t('worldBoost'), hoopsText: t('worldHoops'), bestText: t('worldBest'), hoopText: t('worldHoop'), skyText: t('worldSky'), gateText: t('worldGate'), rungText: (n: number) => t('worldRung', { n }), landedText: t('worldLanded'), stallText: t('worldStall'), wetText: t('worldWet'), liftText: (n: string) => t('worldLift', { n }), miniScale, mode, speed, pitch, wind: windLive.current, decoClouds, showRivers, camDist, tilt, shaders, paused, volume: muted ? 0 : volume };
+  const live = useRef({ mouseFly, invertPitch, freeStall, aero, debugLift, debugLiftV, throttle, drawDist, walkDist, camMode, trimPitch, trimRoll, trimYaw, hideUi: hideUi || lookUi, lookUi, resScale, resAuto, crt, milkyway, skyClouds, skyMount, skyTrees, ecoPaused, fpsCap, decoDensity, lookFly, showInst, windAuto, aimText: t('worldAim'), turbText: t('worldTurb'), geText: t('worldGroundEffect'), mowerText: t('worldTrickMower'), invertedText: t('worldTrickInverted'), skimText: t('worldTrickSkim'), comboText: t('worldCombo'), slalomTrick: t('worldTrickSlalom'), stallTrick: t('worldTrickStall'), thermalTrick: t('worldTrickThermal'), rollTrick: t('worldTrickRoll'), loopTrick: t('worldTrickLoop'), immelmanTrick: t('worldTrickImmelman'), splitSTrick: t('worldTrickSplitS'), turn90Trick: t('worldTrickTurn90'), uTurnTrick: t('worldTrickUTurn'), miniHoops, miniHeat, hints, fadeHigh, glideKeys: t('worldGlideKeys'), boostText: t('worldBoost'), hoopsText: t('worldHoops'), bestText: t('worldBest'), hoopText: t('worldHoop'), skyText: t('worldSky'), gateText: t('worldGate'), rungText: (n: number) => t('worldRung', { n }), landedText: t('worldLanded'), stallText: t('worldStall'), wetText: t('worldWet'), liftText: (n: string) => t('worldLift', { n }), miniScale, mode, speed, pitch, wind, decoClouds, showRivers, camDist, tilt, shaders, paused, volume: muted ? 0 : volume });
+  live.current = { mouseFly, invertPitch, freeStall, aero, debugLift, debugLiftV, throttle, drawDist, walkDist, camMode, trimPitch, trimRoll, trimYaw, hideUi: hideUi || lookUi, lookUi, resScale, resAuto, crt, milkyway, skyClouds, skyMount, skyTrees, ecoPaused, fpsCap, decoDensity, lookFly, showInst, windAuto, aimText: t('worldAim'), turbText: t('worldTurb'), geText: t('worldGroundEffect'), mowerText: t('worldTrickMower'), invertedText: t('worldTrickInverted'), skimText: t('worldTrickSkim'), comboText: t('worldCombo'), slalomTrick: t('worldTrickSlalom'), stallTrick: t('worldTrickStall'), thermalTrick: t('worldTrickThermal'), rollTrick: t('worldTrickRoll'), loopTrick: t('worldTrickLoop'), immelmanTrick: t('worldTrickImmelman'), splitSTrick: t('worldTrickSplitS'), turn90Trick: t('worldTrickTurn90'), uTurnTrick: t('worldTrickUTurn'), miniHoops, miniHeat, hints, fadeHigh, glideKeys: t('worldGlideKeys'), boostText: t('worldBoost'), hoopsText: t('worldHoops'), bestText: t('worldBest'), hoopText: t('worldHoop'), skyText: t('worldSky'), gateText: t('worldGate'), rungText: (n: number) => t('worldRung', { n }), landedText: t('worldLanded'), stallText: t('worldStall'), wetText: t('worldWet'), liftText: (n: string) => t('worldLift', { n }), miniScale, mode, speed, pitch, wind: windLive.current, decoClouds, showRivers, camDist, tilt, shaders, paused, volume: muted ? 0 : volume };
 
   useEffect(() => { const s = sim.current!; s.flight.mode = mode; s.flight.speed = speed; s.flight.pitch = pitch; }, [mode, speed, pitch]);
   const startedLanded = useRef(false);
@@ -1513,11 +1521,12 @@ function WorldView({ id }: { id: string }) {
       // shared by both views: the plane's state, thermals, the sky's drift
       const glide = f.mode === 'glide';
       const alt = glide ? gl.z : 0;
+      const fadeK = glide && L.fadeHigh ? 1 - ((u: number) => u * u * (3 - 2 * u))(Math.max(0, Math.min(1, (gl.z - 80) / 40))) : 1;   // (above 100 m the hoops and the hot-air pockets fade out: 1 below 80 m, 0 above 120 m; the sky ladder's rung is not one of them)
       const ps = T * 2 * layerScale(layer);
       const skyT = useGL ? TILE_PX * 2 : T, skyZoom = useGL ? 2 : zoom;   // (in the 3D view the sky is laid out in the world, not on the screen: zooming the camera must not slide or squash it)
       const vLayer = dt > 0 ? (layer - lastLayer) / dt : 0; lastLayer = layer;
       tilt += ((glide ? Math.max(-1, Math.min(1, gl.pitch / 0.5)) : Math.max(-1, Math.min(1, -vLayer / 3))) - tilt) * Math.min(1, dt * 6);
-      const thermals = glide && L.hints ? (useGL ? thermalsIn(tenv, Math.max(fp!.minX, camX - 40), Math.max(fp!.minY, camY - 40), Math.min(fp!.maxX, camX + 40), Math.min(fp!.maxY, camY + 40), gl.t, 20) : thermalsIn(tenv, camX - CX / T, camY - CY / T, camX + (VW - CX) / T, camY + (VH - CY) / T, gl.t, 20)) : [];
+      const thermals = glide && L.hints && fadeK > 0 ? (useGL ? thermalsIn(tenv, Math.max(fp!.minX, camX - 40), Math.max(fp!.minY, camY - 40), Math.min(fp!.maxX, camX + 40), Math.min(fp!.maxY, camY + 40), gl.t, 20) : thermalsIn(tenv, camX - CX / T, camY - CY / T, camX + (VW - CX) / T, camY + (VH - CY) / T, gl.t, 20)) : [];
       {
         const wv = s.eco.windSpeed, wd = s.eco.wind.dir;
         DECO_LAYERS.forEach((cfg, li) => {
@@ -1541,7 +1550,7 @@ function WorldView({ id }: { id: string }) {
         if (pv && !(glide && gl.landed) && Math.hypot(f.x - pv.x, f.y - pv.y) < 4) {          // (a throw or a jump is not a flight through anything)
           flown += Math.hypot(f.x - pv.x, f.y - pv.y);                                      // the distance flown, in tiles (= metres)
           for (const hp of moonHoops(s.world.seed, Math.min(pv.x, f.x) - 5, Math.min(pv.y, f.y) - 5, Math.max(pv.x, f.x) + 5, Math.max(pv.y, f.y) + 5)) {
-            if (hoopsDone.has(hp.key) || !passedHoop(hp, pv.x, pv.y, pv.h, f.x, f.y, hl)) continue;
+            if (hoopsDone.has(hp.key) || fadeK < 0.5 || !passedHoop(hp, pv.x, pv.y, pv.h, f.x, f.y, hl)) continue;
             hoopsDone.add(hp.key); hoopCount++; hoopFlash = 1.4; miniDirty.current = true;
             { const sf = sfx.current; sf.streak = anim - sf.streakAt < 8 ? Math.min(12, sf.streak + 1) : 0; sf.streakAt = anim; audio.current?.play('hoop', sf.streak / 12); }   // a chime that climbs with hoops flown in quick succession
             if (glide) { gl.boostCd = 0; hoopBoost(gl); }                                       // a reward: the boost is ready again, and a kick of ground speed
@@ -1752,13 +1761,13 @@ function WorldView({ id }: { id: string }) {
         // thermals: haze on the hot ground, dust rising in it, a small cumulus on top of the strong ones
         for (const th of thermals) {
           const k = Math.min(1, th.w / 4);
-          G.flat('decal', th.x, th.y, 0.03, th.r * 2, th.r * 2, 0, -1, at.haze, 1, 1, 1, 0.34 * k);
+          G.flat('decal', th.x, th.y, 0.03, th.r * 2, th.r * 2, 0, -1, at.haze, 1, 1, 1, 0.34 * k * fadeK);
           for (let i = 0; i < 16; i++) {
             const ph = (anim * (0.22 + 0.2 * k) + hash01(i, th.x | 0, th.y | 0, 5)) % 1, a = hash01(i, th.x | 0, th.y | 0, 6) * Math.PI * 2, d = Math.sqrt(hash01(i, th.x | 0, th.y | 0, 7)) * th.r * 0.55 * (1 - ph * 0.3);
-            G.board('blend', th.x + Math.cos(a) * d + Math.sin(anim * 2 + i) * 0.06, th.y + Math.sin(a) * d * 0.7, ph * th.r * 0.5, 0.14, 0.14, false, at.dot, 1, 0.94, 0.78, Math.sin(ph * Math.PI) * 0.9);
+            G.board('blend', th.x + Math.cos(a) * d + Math.sin(anim * 2 + i) * 0.06, th.y + Math.sin(a) * d * 0.7, ph * th.r * 0.5, 0.14, 0.14, false, at.dot, 1, 0.94, 0.78, Math.sin(ph * Math.PI) * 0.9 * fadeK);
           }
           if (th.w >= 1.6 && th.age >= 0.12 && th.age <= 0.92) {
-            const sz = 1.3 + th.w * 0.22, al = Math.min(0.85, (th.w - 1.4) * 0.35);
+            const sz = 1.3 + th.w * 0.22, al = Math.min(0.85, (th.w - 1.4) * 0.35) * fadeK;
             if (cells.length) G.board('blend', th.x, th.y, 6, sz * 2.2, sz * 2.2 * CLOUD_ASPECT, false, pickCell(Math.round(th.x * 7 + th.y * 13)), 1, 1, 1, al);
           }
         }
@@ -1891,11 +1900,11 @@ function WorldView({ id }: { id: string }) {
         G.skyMode = false;
         // hoops: upright discs standing in the air, gold until the plane has flown through, then a faint green; a shadow on the ground shows where
         mark('beavers-clouds');
-        for (const hp of moonHoops(s.world.seed, ffp.minX - 5, ffp.minY - 5, ffp.maxX + 5, ffp.maxY + 5)) {
+        if (fadeK > 0.02) for (const hp of moonHoops(s.world.seed, ffp.minX - 5, ffp.minY - 5, ffp.maxX + 5, ffp.maxY + 5)) {
           if (far(hp.x, hp.y) || !ffp.inside(hp.x, hp.y, hp.r + 2) || !nearFx(hp.x, hp.y, hp.h + G.groundH(hp.x, hp.y))) continue;   // (hoops are seen within NEAR_FX_M metres, however far the ground is drawn)
           const done = hoopsDone.has(hp.key), tx = -Math.sin(hp.angle), ty = Math.cos(hp.angle);
-          G.quad('blend', hp.x, hp.y, -hp.h - G.groundH(hp.x, hp.y), tx * hp.r, ty * hp.r, 0, 0, 0, -hp.r, at.ring, done ? 0.4 : 1, done ? 1 : 0.78, done ? 0.5 : 0.15, done ? 0.45 : 0.85 + 0.15 * Math.sin(anim * 3 + hp.x));
-          G.flat('decal', hp.x, hp.y, 0.02, hp.r * 0.75, hp.r * 2, tx, ty, at.ring, 0, 0, 0, done ? 0.16 : 0.3);   // the shadow of an upright ring is a squashed ring on the ground, as wide as the hoop and not as deep
+          G.quad('blend', hp.x, hp.y, -hp.h - G.groundH(hp.x, hp.y), tx * hp.r, ty * hp.r, 0, 0, 0, -hp.r, at.ring, done ? 0.4 : 1, done ? 1 : 0.78, done ? 0.5 : 0.15, (done ? 0.45 : 0.85 + 0.15 * Math.sin(anim * 3 + hp.x)) * fadeK);
+          G.flat('decal', hp.x, hp.y, 0.02, hp.r * 0.75, hp.r * 2, tx, ty, at.ring, 0, 0, 0, (done ? 0.16 : 0.3) * fadeK);   // the shadow of an upright ring is a squashed ring on the ground, as wide as the hoop and not as deep
           const hc = G.projectAgl(hp.x, hp.y, hp.h), he = G.projectAgl(hp.x, hp.y, hp.h + hp.r);
           if (hc && he && hc[0] > -40 && hc[0] < W + 40 && hc[1] > -40 && hc[1] < H + 40) hoopLabels.push({ x: hc[0], y: hc[1], text: `${realAlt(hp.h / 0.18 + s.world.groundZAt(hp.x, hp.y))} m`, size: Math.max(10, Math.min(22, Math.abs(he[1] - hc[1]) * 0.45)), done });
         }
@@ -2043,7 +2052,7 @@ function WorldView({ id }: { id: string }) {
       // the arrow to the nearest rising air: relative to the nose (up = straight ahead), with the distance; gone when no lift is near or the plane is in it
       if (liftHint.current) {
         let show = false;
-        if (glide && L.hints && !gl.landed) {
+        if (glide && L.hints && fadeK > 0 && !gl.landed) {
           liftAcc += dt;
           if (liftAcc > 0.15) { liftAcc = 0; liftBest = null; let bd = 1e9, fd = 1e9, fall: { x: number; y: number; r: number; d: number } | null = null; for (const th of thermalsIn(thermalEnv(), f.x - 90, f.y - 90, f.x + 90, f.y + 90, gl.t, 0)) { if (th.w < 0.5) continue; const d = Math.hypot(th.x - f.x, th.y - f.y); if (inCone(f, th.x, th.y) && d < bd) { bd = d; liftBest = { x: th.x, y: th.y, r: th.r, d }; } if (d < fd) { fd = d; fall = { x: th.x, y: th.y, r: th.r, d }; } } liftBest = liftBest ?? fall; }
           const b = liftBest;
@@ -2052,7 +2061,7 @@ function WorldView({ id }: { id: string }) {
             liftArrow.current!.style.transform = `rotate(${(Math.atan2(Math.sin(f.course - bearing), Math.cos(f.course - bearing)) * 180) / Math.PI}deg)`; liftDist.current!.textContent = `${realDist(d)} m`;
           } }
         } else liftBest = null;
-        liftHint.current.style.display = show ? 'flex' : 'none';
+        liftHint.current.style.display = show ? 'flex' : 'none'; liftHint.current.style.opacity = String(fadeK);
       }
       if (liftMsg.current) {
         const up = glide && !gl.landed && gl.airLift > 0.4;
@@ -2063,9 +2072,9 @@ function WorldView({ id }: { id: string }) {
         hoopAcc += dt;
         if (hoopAcc > 0.3) { hoopAcc = 0; hoopBest = null; let bd = 1e9, fd = 1e9, fall: { x: number; y: number; d: number } | null = null; for (const hp of moonHoops(s.world.seed, f.x - 150, f.y - 150, f.x + 150, f.y + 150)) { if (hoopsDone.has(hp.key)) continue; const d = Math.hypot(hp.x - f.x, hp.y - f.y); if (inCone(f, hp.x, hp.y) && d < bd) { bd = d; hoopBest = { x: hp.x, y: hp.y, d }; } if (d < fd) { fd = d; fall = { x: hp.x, y: hp.y, d }; } } hoopBest = hoopBest ?? fall; }
         if (glide && ladder.on && ladder.rung) hoopBest = { x: ladder.rung.x, y: ladder.rung.y, d: 0 };   // (the sky ladder's rung is the one to fly to)
-        const hb = hoopBest, ok = !!hb && !(glide && gl.landed);
+        const hb = hoopBest, ladderOn = glide && ladder.on && !!ladder.rung, ok = !!hb && !(glide && gl.landed) && (fadeK > 0 || ladderOn);
         if (ok) { const bearing = Math.atan2(-(hb!.y - f.y), hb!.x - f.x), d = Math.hypot(hb!.x - f.x, hb!.y - f.y); hoopArrow.current!.style.transform = `rotate(${(Math.atan2(Math.sin(f.course - bearing), Math.cos(f.course - bearing)) * 180) / Math.PI}deg)`; hoopDist.current!.textContent = `${realDist(d)} m`; }
-        hoopHint.current.style.display = ok ? 'flex' : 'none';
+        hoopHint.current.style.display = ok ? 'flex' : 'none'; hoopHint.current.style.opacity = String(ladderOn ? 1 : fadeK);
       }
       { const D = dog.current, on = !!D && D.phase !== 'over' && f.mode === 'glide' && !gl.landed;   // dogfight: the arrow to the other plane, the role, the tally and the lock
         if (dogHint.current) {
@@ -2088,10 +2097,10 @@ function WorldView({ id }: { id: string }) {
       if (mini.current && (highFast ? miniAcc > 1 : (miniAcc > 1 || built === 0 && (!useGL || !glr || glr.lastMade === 0)) && (miniDirty.current || miniAcc > 0.15 && Math.abs(Math.atan2(Math.sin(f.course - lastMiniH), Math.cos(f.course - lastMiniH))) > 0.12 || miniAcc > 0.4 && (Math.hypot(f.x - lastMini.x, f.y - lastMini.y) >= 4 || miniAcc > 2)))) {   // at most 2.5 times a second (once a second when fast and high)
          miniDirty.current = false; miniAcc = 0; lastMini = { x: f.x, y: f.y }; lastMiniH = f.course; {
           const span = 52 * L.miniScale, marks: MiniMark[] = [];   // the hoops (gold, green once flown) and, in the glider, the thermals (hot air, orange) that are on the little map
-          if (L.miniHoops) for (const hp of moonHoops(s.world.seed, f.x - span, f.y - span, f.x + span, f.y + span)) marks.push({ x: hp.x, y: hp.y, kind: hoopsDone.has(hp.key) ? 'done' : 'hoop', r: hp.r });
+          if (L.miniHoops && fadeK > 0) for (const hp of moonHoops(s.world.seed, f.x - span, f.y - span, f.x + span, f.y + span)) marks.push({ x: hp.x, y: hp.y, kind: hoopsDone.has(hp.key) ? 'done' : 'hoop', r: hp.r });
           if (moonWorld) for (const r of relicsIn(s.world.seed, f.x - span, f.y - span, f.x + span, f.y + span)) if (!relicsFound.current.has(r.id)) marks.push({ x: r.x, y: r.y, kind: 'relic', r: 1 });   // (the moon's relics show on the map as small cyan marks)
           if (L.miniHoops && ladder.on && ladder.rung) marks.push({ x: ladder.rung.x, y: ladder.rung.y, kind: 'hoop', r: ladder.rung.r });
-          if (glide && L.hints && L.miniHeat) for (const th of thermalsIn(thermalEnv(), f.x - span, f.y - span, f.x + span, f.y + span, gl.t, 0)) if (th.w > 0.3) marks.push({ x: th.x, y: th.y, kind: 'heat', r: th.r });
+          if (glide && L.hints && L.miniHeat && fadeK > 0) for (const th of thermalsIn(thermalEnv(), f.x - span, f.y - span, f.x + span, f.y + span, gl.t, 0)) if (th.w > 0.3) marks.push({ x: th.x, y: th.y, kind: 'heat', r: th.r });
           const m0 = performance.now(); if (drawMinimap(mini.current, miniCache, s.world, s.explored, f, cx0, cx1, cy0, cy1, L.miniScale, marks, highFast)) miniDirty.current = true;   // (true: some chunks were left for the next draw)
           if (perf.on) { perf.f.mini = performance.now() - m0; perf.mini = Math.max(perf.mini, perf.f.mini); } }
         }
@@ -2270,6 +2279,7 @@ function WorldView({ id }: { id: string }) {
       {mode === 'glide' && !onFoot && <OrbitReadout inst={inst} t={t} hud={camMode === 'fpv' && !hideUi} node={() => { const n = nodeRef.current; if (!n) return null; const sr = sasRef.current, b = burnSeconds(nodeDv(n)); return { t: n.t - b / 2, dv: nodeDv(n), armed: sr.mode === 'node' && sr.node === n, burning: sr.mode === 'node' && sr.burning }; }} onWarp={dir => { warpRef.current = nextWarp(warpRef.current, dir); }} />}   {/* (in the FPV camera the numbers are on its head-up display: only the reentry glow stays) */}
       {mode === 'glide' && !onFoot && !!sim.current?.world.size && <AltitudeBar alt={() => inst.current.altitude} show={() => !inst.current.landed && inst.current.altitude > 40} t={t} />}   {/* (the air's height, with the plane on it) */}
       {mode === 'glide' && !onFoot && !!sim.current?.world.size && <AscentGuide covered={planner || overview} read={() => { const sr = sasRef.current, i2 = inst.current; return { on: sr.mode === 'auto', phase: sr.auto.phase, landed: !!i2.landed, alt: i2.altitude, apo: i2.apo, peri: i2.peri, fuel: i2.fuel, goal: sr.auto.target?.apo ?? 0, warp: warpRef.current }; }} t={t} />}
+      {editLay && mode === 'glide' && <LayoutEditor root={root} layout={layout} setLayout={setLayout} onClose={endEdit} t={t} />}
       {mode === 'glide' && !onFoot && (up.rocket > 0 || skyOn) && !lookFly && <RocketButton label={t('worldRocket')} hold={holdRocket} fuel={rocketFuelNow} autoLabel={t('worldAuto')} auto={autoOn} onAuto={() => toggleAutoRef.current()} />}   {/* (the free view has it in its right-hand corner group, over the joystick) */}
       {orbitPop && <OrbitPopup key={orbitPop.key} pop={orbitPop} t={t} onDone={() => setOrbitPop(p => (p && p.key === orbitPop.key ? null : p))} />}
       {pickToast && <PickToast key={pickToast.at} item={pickToast.item} from={pickToast.from} to={pickToast.to} onDone={() => setPickToast(p => (p && p.at === pickToast.at ? null : p))} />}
@@ -2279,10 +2289,11 @@ function WorldView({ id }: { id: string }) {
 
       {/* the eye: hides every control, label and instrument so only the view is left; tap again to bring them back */}
       <div className="wui wui-hide"><PixelFrame as="button" theme="bronze" scale={1} className="wui-btn" aria-pressed={hideUi} aria-label={t('worldHideUi')} title={t('worldHideUi')} onClick={() => (lookUi ? setFullUi(true) : onFoot && fullUi ? setFullUi(false) : setHideUi(v => !v))}><Icon name="symbol_eye" size={24} alt="" /></PixelFrame>
-        {mode === 'glide' && !onFoot && (up.rocket > 0 || skyOn) && !!sim.current?.world.size && <PixelFrame as="button" theme="bronze" scale={1} className="wui-btn wui-lookbtn" aria-pressed={overview} aria-label={t('sysTip')} title={t('sysTip')} onClick={() => togglePanel('overview')}><span>{t('sysBtn')}</span></PixelFrame>}
-        {mode === 'glide' && !onFoot && (up.rocket > 0 || skyOn) && <PixelFrame as="button" theme="bronze" scale={1} className="wui-btn wui-lookbtn" aria-pressed={planner} aria-label={t('nodeTip')} title={`${t('nodeTip')}`} onClick={() => togglePanel('planner')}><span>{t('nodeBtn')}</span></PixelFrame>}
-        {mode === 'glide' && !onFoot && !!sim.current?.world.size && <PixelFrame as="button" theme="bronze" scale={1} className="wui-btn wui-lookbtn" aria-pressed={lockBody !== 'off'} aria-label={t('worldLockTip')} title={`${t('worldLockTip')} (L)`} onClick={cycleLock}><span>{t(lockBody === 'off' ? 'worldLockOff' : lockBody === 'sun' ? 'worldLockSun' : 'worldLockMoon')}</span></PixelFrame>}
-        {mode === 'glide' && !onFoot && <PixelFrame as="button" theme="bronze" scale={1} className="wui-btn wui-lookbtn" aria-pressed={camMode !== 'chase'} aria-label={t('worldCamTip')} title={t('worldCamTip')} onClick={cycleCam}><span>{t(camMode === 'chase' ? 'worldCamChase' : camMode === 'free' ? 'worldCamFree' : camMode === 'duel' ? 'worldCamDuel' : camMode === 'fpv' ? 'worldCamFpv' : 'worldCamFlyby')}</span></PixelFrame>}
+        {mode === 'glide' && !onFoot && (up.rocket > 0 || skyOn) && !!sim.current?.world.size && <PixelFrame as="button" theme="bronze" scale={1} className="wui-btn wui-lookbtn" data-lay="sky" aria-pressed={overview} aria-label={t('sysTip')} title={t('sysTip')} onClick={() => togglePanel('overview')}><span>{t('sysBtn')}</span></PixelFrame>}
+        {mode === 'glide' && !onFoot && (up.rocket > 0 || skyOn) && <PixelFrame as="button" theme="bronze" scale={1} className="wui-btn wui-lookbtn" data-lay="node" aria-pressed={planner} aria-label={t('nodeTip')} title={`${t('nodeTip')}`} onClick={() => togglePanel('planner')}><span>{t('nodeBtn')}</span></PixelFrame>}
+        {mode === 'glide' && !onFoot && !!sim.current?.world.size && <PixelFrame as="button" theme="bronze" scale={1} className="wui-btn wui-lookbtn" data-lay="lock" aria-pressed={lockBody !== 'off'} aria-label={t('worldLockTip')} title={`${t('worldLockTip')} (L)`} onClick={cycleLock}><span>{t(lockBody === 'off' ? 'worldLockOff' : lockBody === 'sun' ? 'worldLockSun' : 'worldLockMoon')}</span></PixelFrame>}
+        {mode === 'glide' && !onFoot && <PixelFrame as="button" theme="bronze" scale={1} className="wui-btn wui-lookbtn" data-lay="chase" aria-pressed={camMode !== 'chase'} aria-label={t('worldCamTip')} title={t('worldCamTip')} onClick={cycleCam}><span>{t(camMode === 'chase' ? 'worldCamChase' : camMode === 'free' ? 'worldCamFree' : camMode === 'duel' ? 'worldCamDuel' : camMode === 'fpv' ? 'worldCamFpv' : 'worldCamFlyby')}</span></PixelFrame>}
+        {mode === 'glide' && !onFoot && !editLay && <PixelFrame as="button" theme="bronze" scale={1} className="wui-btn wui-lookbtn wui-presetbtn" aria-label={`${t('layQuick')}: ${t(PRESET_KEY[layout.active])}`} title={`${t('layQuick')}: ${t(PRESET_KEY[layout.active])}`} onClick={() => setLayout(l => setActive(l, nextPreset(l.active)))}><span>{t(PRESET_KEY[layout.active]).slice(0, 3).toUpperCase()}</span></PixelFrame>}
         <div className="wui-camsl">
           {camMode !== 'fpv' && <PolledSlider cls="wui-zoom" color="red" label={t('worldCamZoom')} read={zoomNow} write={setZoomTo} />}
           {mode === 'glide' && !onFoot && camMode !== 'flyby' && camMode !== 'fpv' && <PolledSlider cls="wui-zoom wui-tiltsl" color="green" label={t('worldTilt')} read={tiltPosNow} write={setTiltTo} />}
@@ -2485,12 +2496,14 @@ function WorldView({ id }: { id: string }) {
               
                 <PixelButton size="compact" scale={1} variant={showInst ? 'green' : 'red'} aria-pressed={showInst} onClick={() => setShowInst(v => !v)}>{t('worldInstruments')}</PixelButton>
                 <PixelButton size="compact" scale={1} variant={hints ? 'green' : 'red'} aria-pressed={hints} onClick={() => setHints(v => !v)}>{t('worldThermalHints')}</PixelButton>
+                <PixelButton size="compact" scale={1} variant={fadeHigh ? 'green' : 'red'} aria-pressed={fadeHigh} onClick={() => setFadeHigh(v => !v)}>{t('worldFadeHigh')}</PixelButton>
                 <PixelButton size="compact" scale={1} variant={showMini ? 'green' : 'red'} aria-pressed={showMini} onClick={() => setShowMini(v => !v)}>{t('worldShowMini')}</PixelButton>
                 <PixelButton size="compact" scale={1} variant={showArrows ? 'green' : 'red'} aria-pressed={showArrows} onClick={() => setShowArrows(v => !v)}>{t('worldShowArrows')}</PixelButton>
                 <PixelButton size="compact" scale={1} variant={miniHoops ? 'green' : 'red'} aria-pressed={miniHoops} onClick={() => setMiniHoops(v => !v)}>{t('worldMiniHoops')}</PixelButton>
                 <PixelButton size="compact" scale={1} variant={miniHeat ? 'green' : 'red'} aria-pressed={miniHeat} onClick={() => setMiniHeat(v => !v)}>{t('worldMiniHeat')}</PixelButton>
               </div>
               <div className="world-slider"><span>{t('worldMapUiSize')}</span><PixelSlider min={50} max={160} step={10} value={mapUiSize} onChange={setMapUiSize} label={t('worldMapUiSize')} valueText={`${mapUiSize}%`} /><b>{mapUiSize}%</b></div>
+              <div className="world-slider"><span>{t('layPreset')}: {t(PRESET_KEY[layout.active])}</span><PixelButton size="compact" scale={1} onClick={() => setLayout(l => setActive(l, nextPreset(l.active)))}>{t('layQuick')}</PixelButton><PixelButton size="compact" scale={1} variant="green" onClick={startEdit}>{t('layEdit')}</PixelButton></div>
               <div className="world-slider"><span>{t('worldInstSize')}</span><PixelSlider min={50} max={160} step={10} value={instSize} onChange={setInstSize} label={t('worldInstSize')} valueText={`${instSize}%`} /><b>{instSize}%</b></div>
             </Sec>
             <Sec id="world" title={t('worldSecWorld')} open={!!secs["world"]} onToggle={toggleSec}>

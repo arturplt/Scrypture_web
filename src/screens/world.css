@@ -612,3 +612,15 @@
   .wui-altbar .wui-alttrack { height: 80px; }
 }
 .wui-guide[data-phone='false'] .wui-guidenow { display: none; }
+/* the HUD layout (domain/hudlayout.ts, ui/useHudLayout.ts): a control the layout leaves out is gone; the move itself is the inline `translate` the hook sets */
+.world:not(.editlay) [data-lay-off] { display: none !important; }
+/* the layout editor: controls can be dragged, hidden ones show dimmed, the bar at the bottom holds the presets and the buttons */
+.world.editlay [data-lay] { pointer-events: auto !important; outline: 2px dashed #ffd54a; outline-offset: 2px; cursor: grab; touch-action: none; }
+.world.editlay [data-lay].lay-sel { outline: 2px solid #4fd0ff; z-index: 30; }
+.world.editlay [data-lay-off] { opacity: .35; }
+.lay-bar { position: absolute; left: 8px; right: 8px; bottom: calc(8px + env(safe-area-inset-bottom, 0px)); z-index: 60; display: grid; gap: 4px; padding: 6px; background: rgba(8, 14, 30, 0.94); border: 2px solid #ffd54a; pointer-events: auto; }
+.lay-row { display: flex; flex-wrap: wrap; gap: 6px; }
+.lay-row > * { flex: 1 1 auto; min-width: 74px; min-height: 36px; font-size: 8px; white-space: nowrap; word-break: keep-all; overflow-wrap: normal; }
+.lay-info { font-size: 12px; color: #eaffef; min-height: 1.4em; }
+.wui-presetbtn span { font-size: 9px; }
+.lay-bar.top { bottom: auto; top: calc(8px + env(safe-area-inset-top, 0px)); }
