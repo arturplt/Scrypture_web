@@ -709,6 +709,8 @@ export class WorldGL {
   terraceMesh: ((cx: number, cy: number) => { pos: Float32Array; nrm: Float32Array; idx: Uint32Array; sub: Uint8Array; wpos: Float32Array; widx: Uint32Array; wkind: Uint8Array }) | null = null;
   /** A terraced world's layer height in tiles (0 = not terraced): turns on the bands, walls and lips in the shader. */
   terraceStep = 0;
+  /** A photo frame: far mountains draw every layer as a terrace (contour step 1), as the ground near the eye does, however far they are; only the pixels of the view are shaded, nothing else is built. */
+  photo = false;
   /** While true, sprites are placed at heights above sea level (the clouds), not above the ground under them. */
   skyMode = false;
   private terrIbo: WebGLBuffer | null = null;
@@ -1543,7 +1545,7 @@ export class WorldGL {
         first = r0 * (cols - 1) * 6 * 4; count = (r1 - r0) * (cols - 1) * 6;
       }
       gl.uniform1f(this.loc.uFarSm, f.smooth ? 1 : 0);
-      gl.uniform1f(this.loc.uFarM, Math.min(64, Math.max(1, 2 ** Math.round(Math.log2((f.grid?.step ?? 128) / 2.5)))));   // (the contour step of this level, in layers: about two or three tiles of band at its own spacing)
+      gl.uniform1f(this.loc.uFarM, this.photo ? 1 : Math.min(64, Math.max(1, 2 ** Math.round(Math.log2((f.grid?.step ?? 128) / 2.5)))));   // (the contour step of this level, in layers: about two or three tiles of band at its own spacing)
       if (f.rtiles && !(dbgOn('notilecull') || dbgOn('nolod'))) this.drawRingTiles(f.rtiles, s0, e0);
       else if (f.tiles && !(dbgOn('notilecull') || dbgOn('nolod')) && this.eyeFr) this.drawTiles(f.tiles); else gl.drawElements(gl.TRIANGLES, count, gl.UNSIGNED_INT, first);
     });
