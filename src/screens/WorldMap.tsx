@@ -59,7 +59,7 @@ import { defaultAscent, gliderToSpace, spaceToGlider, attitudeOf, gliderFrame, c
 import { coast, nextEvent, type SpaceState } from '../domain/space';
 import { burnSeconds, nodeDv, type Node as ManoeuvreNode } from '../domain/nodes';
 import { NodePlanner } from '../ui/NodePlanner';
-import { circulariseNode3, deorbitNode3, apsisTime, node3Of, previewPath } from '../domain/nodes3';
+import { circulariseNode3, deorbitNode3, apsisTime, node3Of, previewPath, transferWindow } from '../domain/nodes3';
 import { AltitudeBar } from '../ui/AltitudeBar';
 import { useHudLayout } from '../ui/useHudLayout';
 import { LayoutEditor, PRESET_KEY } from '../ui/LayoutEditor';
@@ -385,6 +385,21 @@ function WorldView({ id }: { id: string }) {
   const landRef = useRef<{ phase: 'plan' | 'burn' | 'fall' | 'final'; n: number } | null>(null);   // the landing autopilot (moon): plan a capture or a deorbit burn, fly it, warp down, then the landing assist (sas.ts `land`) does the last burn
   const startLanding = () => { const sm = sim.current; if (!moonWorld || !sm || sm.glider.landed) return; sasRef.current.node = null; nodeRef.current = null; landRef.current = { phase: 'plan', n: 0 }; };
   const stopLanding = () => { landRef.current = null; warpToRef.current = null; const sr = sasRef.current; if (sr.mode === 'land' || sr.mode === 'node') { sr.mode = 'off'; sr.node = null; sr.burning = false; sr.engaged = false; setSasMode('off'); } };
+  const tripOn = useRef<'' | 'noOrbit' | 'noWindow' | 'go'>('');   // the one-tap trip to the moon: find the window, arm and fly the burn, warp to the moon's sphere (the swap does the rest)
+  const startTrip = () => {
+    const sm = sim.current, st = spaceRef.current; if (!sm || moonWorld) return;
+    if (!st || st.body !== 'planet') { tripOn.current = 'noOrbit'; setTimeout(() => { if (tripOn.current === 'noOrbit') tripOn.current = ''; }, 4000); return; }
+    const el = elements3(st, BODIES.planet.mu), w = transferWindow(st, Math.max(600, Math.min(6000, (Number.isFinite(el.period) ? el.period : 600) * 1.5)), 5000);
+    if (!w) { tripOn.current = 'noWindow'; setTimeout(() => { if (tripOn.current === 'noWindow') tripOn.current = ''; }, 4000); return; }
+    nodeRef.current = { t: Math.max(5, w.node.t), pro: w.node.pro, rad: 0, nrm: w.node.normal }; tripOn.current = 'go'; flyNode(); autoWarpRef.current = true; setAutoWarp(true); soiAfterNode.current = true;
+  };
+  const tripPhase = (): string | null => {   // what the trip is doing now (null: nothing)
+    if (tripOn.current === 'noOrbit' || tripOn.current === 'noWindow') return tripOn.current;
+    if (tripOn.current !== 'go') return null;
+    const sr = sasRef.current; if (sr.mode === 'node' && (sr.node || sr.burning)) return 'burn';
+    if (warpToRef.current !== null || soiAfterNode.current) return 'coast';
+    tripOn.current = ''; return null;
+  };
   const flyNode = () => { const n = nodeRef.current, sr = sasRef.current; if (!n) return; sr.node = n; sr.burning = false; sr.mode = 'node'; sr.engaged = false; setSasMode('node'); };
   const camZoom = useRef({ ...ZOOM_DEFAULT }), camZoomNow = useRef({ ...ZOOM_DEFAULT }), camEffRef = useRef<CamMode>('chase'), poseOkRef = useRef(true);   // (what the wheel has asked for, and where the view has eased to)
   const fpvView = useRef<FpvAtt | null>(null);   // the FPV camera's eased attitude (see fpvEase)
@@ -2488,7 +2503,7 @@ function WorldView({ id }: { id: string }) {
         </div>)} hidden={shopOpen} power={() => (aim.current.on ? Math.max(launchMinPower(upRef.current.launch), aimPower(aim.current.t)) : null)} onPress={x => startAim(x)} onShop={() => setShopOpen(true)} />}
 
       {overview && mode === 'glide' && !!sim.current?.world.size && <SolarOverview space={() => { const sm = sim.current; if (!sm || !sm.world.size) return null; return spaceRef.current ?? (sm.glider.landed ? null : gliderToSpace(sm.glider, sm.days * DAY_SECONDS, moonWorld ? 'moon' : 'planet')); }} state={() => { const s = sim.current; if (!s || !s.world.size) return null; const fr = eyeFrame(s.flight.x, s.flight.y), g = s.glider; return fr ? { days: s.days, spinDays: s.days - spinHold.current, eye: fr, psi: g.psi, h: g.z + (g.gnd ?? 0), vh: Math.hypot(g.vx, g.vy), vz: g.vz, fuel: g.fuel } : null; }} nodeRef={nodeRef} onClose={() => setOverview(false)} t={t} />}
-      {planner && mode === 'glide' && <NodePlanner glider={() => sim.current?.glider ?? null} space={() => { const sm = sim.current; if (!sm || !sm.world.size) return null; return spaceRef.current ?? (sm.glider.landed ? null : gliderToSpace(sm.glider, sm.days * DAY_SECONDS, moonWorld ? 'moon' : 'planet')); }} nodeRef={nodeRef} sas={() => sasRef.current} moonAlt={sim.current?.world.size && !moonWorld ? MOON_ORBIT.a - ORBIT.R : 0} onFly={flyNode} onWarpTo={warpTo} landing={() => landRef.current?.phase ?? null} onLand={on => (on ? startLanding() : stopLanding())} onAscend={ascend} autoWarp={autoWarp} onAutoWarp={setAutoWarp} onClose={() => setPlanner(false)} t={t} />}
+      {planner && mode === 'glide' && <NodePlanner glider={() => sim.current?.glider ?? null} space={() => { const sm = sim.current; if (!sm || !sm.world.size) return null; return spaceRef.current ?? (sm.glider.landed ? null : gliderToSpace(sm.glider, sm.days * DAY_SECONDS, moonWorld ? 'moon' : 'planet')); }} nodeRef={nodeRef} sas={() => sasRef.current} moonAlt={sim.current?.world.size && !moonWorld ? MOON_ORBIT.a - ORBIT.R : 0} onFly={flyNode} onWarpTo={warpTo} landing={() => landRef.current?.phase ?? null} onLand={on => (on ? startLanding() : stopLanding())} trip={tripPhase} onTrip={startTrip} onAscend={ascend} autoWarp={autoWarp} onAutoWarp={setAutoWarp} onClose={() => setPlanner(false)} t={t} />}
       {showEco && <EcoStats eco={ecoOf} beavers={() => sim.current?.beavers ?? null} onClose={() => setShowEco(false)} t={t} />}
 
       {/* the menu: everything else */}

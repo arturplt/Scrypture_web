@@ -26,8 +26,8 @@ const W = 264, H = 168, CX = W / 2, CY = H / 2;   // (the flat fallback picture)
 const clock = (s: number) => { const m = Math.floor(Math.max(0, s) / 60); return `${m}:${String(Math.floor(Math.max(0, s) % 60)).padStart(2, '0')}`; };
 
 const deg = (psi: number) => (((90 - (psi * 180) / Math.PI) % 360) + 360) % 360, psiOf = (compass: number) => ((90 - compass) * Math.PI) / 180;   // (the chart's heading and the compass's)
-export function NodePlanner({ glider, space, nodeRef, sas, moonAlt, onFly, onWarpTo, landing, onLand, autoWarp, onAutoWarp, onAscend, onClose, t }: {
-  glider: () => Glider | null; space: () => SpaceState | null; nodeRef: MutableRefObject<Node | null>; sas: () => Sas; moonAlt: number; onFly: () => void; onWarpTo: (kind: 'ap' | 'pe' | 'soi') => void; landing: () => string | null; onLand: (on: boolean) => void; autoWarp: boolean; onAutoWarp: (on: boolean) => void;
+export function NodePlanner({ glider, space, nodeRef, sas, moonAlt, onFly, onWarpTo, landing, onLand, trip, onTrip, autoWarp, onAutoWarp, onAscend, onClose, t }: {
+  glider: () => Glider | null; space: () => SpaceState | null; nodeRef: MutableRefObject<Node | null>; sas: () => Sas; moonAlt: number; onFly: () => void; onWarpTo: (kind: 'ap' | 'pe' | 'soi') => void; landing: () => string | null; onLand: (on: boolean) => void; trip: () => string | null; onTrip: () => void; autoWarp: boolean; onAutoWarp: (on: boolean) => void;
   onAscend: (apo: number, psi: number) => void; onClose: () => void; t: T;
 }) {
   const coarse = useCoarse(), win3 = useFloatingWindow('planner'), big = useBigView('planner', [276, 224], [500, 380], win3.layout), W3 = big.W, H3 = big.H, camRef = useRef<Cam>(defaultCam()), sceneRef = useRef<Scene | null>(null), [focus, setFocus] = useState<Focus>('fit');
@@ -97,6 +97,12 @@ export function NodePlanner({ glider, space, nodeRef, sas, moonAlt, onFly, onWar
       {win3.handle && <div className="np-handle" {...win3.handle} aria-hidden="true"><i /></div>}
       <div {...win3.head} onDoubleClick={win3.reset}><h2>{t('nodeTitle')}</h2><button type="button" className="eco-x" onClick={onClose} aria-label={t('close')}>x</button></div>
       <div className="eco-body">
+        {sp && (() => { const tr = trip(), going = tr === 'burn' || tr === 'coast', ph = sp.body === 'moon' ? landing() : null; return (   // the one-tap trip: to the moon from orbit, and down to the ground once there
+          <div className="np-mission">
+            {sp.body === 'planet' ? <PixelButton size="compact" scale={1} variant={going ? 'green' : 'red'} onClick={onTrip} disabled={going}>{going ? t('tripGoing') : t('tripGo')}</PixelButton>
+              : <PixelButton size="compact" scale={1} variant={ph ? 'green' : 'red'} onClick={() => onLand(!ph)}>{ph ? t('landStop') : t('landStart')}</PixelButton>}
+            <span className="np-mline">{tr ? t(`trip_${tr}` as Key) : ph ? `${t('landAuto')}: ${t(`landPhase_${ph}` as Key)}` : sp.body === 'planet' ? t('tripHint') : t('landHint')}</span>
+          </div>); })()}
         <canvas ref={cv} width={sp ? W3 : W} height={sp ? H3 : H} className="np-cv" aria-hidden="true" {...(sp ? camCtl : {})} />
         {sp && <div className="np-btns">
           {([['fit', 'viewFit'], ['orbit', 'viewOrbit'], ['moon', 'viewMoon']] as const).map(([f, k2]) => <PixelButton key={f} size="compact" scale={1} variant={focus === f ? 'green' : 'red'} onClick={() => setFocus(f)}>{t(k2)}</PixelButton>)}
