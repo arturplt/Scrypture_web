@@ -426,7 +426,7 @@ function WorldView({ id }: { id: string }) {
   photoOnRef.current = photo !== null;
   const startPhoto = () => { const sm = sim.current; if (!sm) return; photoPaused.current = paused; setPaused(true); const a = fpvAttitude(sm.glider.fwd, sm.glider.top, sm.glider.psi); photoAim.current = { h: a.h, p: 0.06 }; photoNote.current = ''; setPhoto({ phase: 'frame' }); };
   const photoCancel = () => { photoAim.current = null; setPhoto(null); setPaused(photoPaused.current); };
-  const photoAimBy = (dx: number, dy: number) => { const a = photoAim.current; if (!a) return; photoAim.current = { h: Math.atan2(Math.sin(a.h + dx * 0.003), Math.cos(a.h + dx * 0.003)), p: Math.max(-1.0, Math.min(1.5, a.p + dy * 0.003)) }; };
+  const photoAimBy = (dx: number, dy: number) => { const a = photoAim.current; if (!a) return; photoAim.current = { h: Math.atan2(Math.sin(a.h + dx * 0.003), Math.cos(a.h + dx * 0.003)), p: Math.max(-1.55, Math.min(1.55, a.p + dy * 0.003)) }; };
   const photoTime = (kind: 'sunrise' | 'noon' | 'sunset' | 'night' | 'eclipse') => {   // the clock is moved so the sun, the moon and the light are as the picture wants them (the plane waits: the game is paused)
     const sm = sim.current; if (!sm || !sm.world.size || moonWorld) return;
     if (kind === 'eclipse') {

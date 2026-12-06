@@ -455,7 +455,8 @@ void main() {
   if (uMoonK >= 0.0) {   // a planet's moon is a ball of the same chunky cube-sphere cells as the planet, lit by the sun: each phase has its own natural terminator, and the one face always looks at the planet
     vec3 md = moonA, up2 = moonU2, rt = moonR2;
     vec2 q = vec2(dot(ray, rt), dot(ray, up2)) / moonAng;
-    float r2 = dot(q, q);
+    float r2 = dot(q, q), rq = sqrt(r2), edgeA = clamp((1.0 - rq) / max(fwidth(rq), 1e-4), 0.0, 1.0);   // (edgeA: a pixel-wide soft rim, not a stepped one)
+    float behind = uHasFar > 0.5 ? smoothstep(-0.004, 0.012, -ray.z + uDip) : 1.0;   // (a far body below the planet's rim is behind the planet: the haze of the ground must not show it through)
     if (dot(ray, md) > 0.0 && r2 < 1.0) {
       vec3 cc = cubeCell(vec3(q, sqrt(1.0 - r2)), 14.0);                       // the cell on the near side (x right, y up, z towards the viewer: the moon's own frame)
       vec3 nw = rt * cc.x + up2 * cc.y - md * cc.z;                              // its normal in the sky: the whole cell is lit alike, so the terminator steps along the cells
@@ -468,9 +469,14 @@ void main() {
         alb = texture(uFarMap, farNetUv(vec3(dot(nf, uBx), dot(nf, uBy), dot(nf, uBz)))).rgb * 1.1;
       }
       float lit = smoothstep(-0.04, 0.28, dot(nw, uSun));
+      if (uHasFar > 0.5) {   // with a real picture the light runs smooth over the ball, with a darker limb, so the surface keeps its detail to the edge
+        vec3 nsm = rt * q.x + up2 * q.y - md * sqrt(1.0 - r2);
+        lit = smoothstep(-0.06, 0.34, dot(nsm, uSun)) * (0.78 + 0.22 * sqrt(1.0 - r2));
+      }
       vec3 mc = alb * (vec3(0.07, 0.09, 0.14) + lit * vec3(1.06, 1.03, 0.98));   // (the dark side keeps a faint earthshine)
       float vis = mix(0.55, 1.0, nk);                                            // (it shows in the daytime sky too, paler)
       vis = mix(vis, 1.0, smoothstep(0.0, 0.3, ecv));                            // (over the sun it is a solid black disc)
+      vis *= edgeA * behind;
       S = S * (1.0 - vis) + mc * vis;                                            // (in the layer behind the air, with the sun and the stars: seen through the haze, dimmed by clouds, not painted over them)
     }
   } else if (uHasMoon > 0.5) {                                                                               // the moon opposite the sun (worlds that are not a planet), in front of the stars and the Milky Way: its picture laid across the sky, about seven degrees wide
