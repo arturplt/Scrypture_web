@@ -55,7 +55,7 @@ import { moonState, toMoonFrame, fromMoonFrame, dirToMoon, dirFromMoon } from '.
 import { MOON, MOON_SOI_R, MOON_ORBIT, PLANET } from '../domain/bodies';
 import { len as len3, sub as sub3, elements as elements3, type V3 } from '../domain/kepler';
 import { BODIES } from '../domain/bodies';
-import { defaultAscent, gliderToSpace, spaceToGlider, attitudeOf, gliderFrame, chartTo3, type Att3 } from '../domain/spacechart';
+import { demoOrbit, defaultAscent, gliderToSpace, spaceToGlider, attitudeOf, gliderFrame, chartTo3, type Att3 } from '../domain/spacechart';
 import { coast, nextEvent, type SpaceState } from '../domain/space';
 import { burnSeconds, nodeDv, type Node as ManoeuvreNode } from '../domain/nodes';
 import { NodePlanner } from '../ui/NodePlanner';
@@ -2503,7 +2503,7 @@ function WorldView({ id }: { id: string }) {
         </div>)} hidden={shopOpen} power={() => (aim.current.on ? Math.max(launchMinPower(upRef.current.launch), aimPower(aim.current.t)) : null)} onPress={x => startAim(x)} onShop={() => setShopOpen(true)} />}
 
       {overview && mode === 'glide' && !!sim.current?.world.size && <SolarOverview space={() => { const sm = sim.current; if (!sm || !sm.world.size) return null; return spaceRef.current ?? (sm.glider.landed ? null : gliderToSpace(sm.glider, sm.days * DAY_SECONDS, moonWorld ? 'moon' : 'planet')); }} state={() => { const s = sim.current; if (!s || !s.world.size) return null; const fr = eyeFrame(s.flight.x, s.flight.y), g = s.glider; return fr ? { days: s.days, spinDays: s.days - spinHold.current, eye: fr, psi: g.psi, h: g.z + (g.gnd ?? 0), vh: Math.hypot(g.vx, g.vy), vz: g.vz, fuel: g.fuel } : null; }} nodeRef={nodeRef} onClose={() => setOverview(false)} t={t} />}
-      {planner && mode === 'glide' && <NodePlanner glider={() => sim.current?.glider ?? null} space={() => { const sm = sim.current; if (!sm || !sm.world.size) return null; return spaceRef.current ?? (sm.glider.landed ? null : gliderToSpace(sm.glider, sm.days * DAY_SECONDS, moonWorld ? 'moon' : 'planet')); }} nodeRef={nodeRef} sas={() => sasRef.current} moonAlt={sim.current?.world.size && !moonWorld ? MOON_ORBIT.a - ORBIT.R : 0} onFly={flyNode} onWarpTo={warpTo} landing={() => landRef.current?.phase ?? null} onLand={on => (on ? startLanding() : stopLanding())} trip={tripPhase} onTrip={startTrip} onAscend={ascend} autoWarp={autoWarp} onAutoWarp={setAutoWarp} onClose={() => setPlanner(false)} t={t} />}
+      {planner && mode === 'glide' && <NodePlanner glider={() => sim.current?.glider ?? null} round={!!sim.current?.world.size} onToOrbit={toOrbit} demo={() => { const sm = sim.current; return sm && sm.world.size && !moonWorld ? demoOrbit(sm.glider, sm.days * DAY_SECONDS) : null; }} space={() => { const sm = sim.current; if (!sm || !sm.world.size) return null; return spaceRef.current ?? (sm.glider.landed ? null : gliderToSpace(sm.glider, sm.days * DAY_SECONDS, moonWorld ? 'moon' : 'planet')); }} nodeRef={nodeRef} sas={() => sasRef.current} moonAlt={sim.current?.world.size && !moonWorld ? MOON_ORBIT.a - ORBIT.R : 0} onFly={flyNode} onWarpTo={warpTo} landing={() => landRef.current?.phase ?? null} onLand={on => (on ? startLanding() : stopLanding())} trip={tripPhase} onTrip={startTrip} onAscend={ascend} autoWarp={autoWarp} onAutoWarp={setAutoWarp} onClose={() => setPlanner(false)} t={t} />}
       {showEco && <EcoStats eco={ecoOf} beavers={() => sim.current?.beavers ?? null} onClose={() => setShowEco(false)} t={t} />}
 
       {/* the menu: everything else */}

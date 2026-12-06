@@ -6,10 +6,10 @@
 import { dirToNet, eyeFrame } from './cube';
 import { ORBIT } from './orbit';
 import { newSpace, type SpaceState } from './space';
-import { add, mul, unit, dot, len, cross, type V3 } from './kepler';
+import { add, mul, unit, dot, len, cross, circularSpeed3, type V3 } from './kepler';
 import { POLE } from './celestial';
 import type { Glider } from './glider';
-import type { BodyId } from './bodies';
+import { BODIES, type BodyId } from './bodies';
 
 type Frame = { up: readonly number[]; east: readonly number[]; south: readonly number[] };
 const north = (f: Frame): V3 => [-f.south[0], -f.south[1], -f.south[2]];
@@ -64,4 +64,11 @@ export function equatorialPsi(g: Glider): number {
 export const ASCENT_HEIGHT = 10000;
 export function defaultAscent(g: Glider): { apo: number; psi: number } {
   return { apo: Math.max(Math.round(ORBIT.TOP * 1.15), Math.min(ASCENT_HEIGHT, Math.round(ORBIT.CEILING * 0.8))), psi: equatorialPsi(g) };
+}
+
+/** A sample orbit for the planner to draw while the plane is still on the ground: circular, `height` up, due east along the equator from where the plane stands, at time `t`. */
+export function demoOrbit(g: Glider, t: number, height = ASCENT_HEIGHT): SpaceState | null {
+  const f = gliderFrame(g); if (!f) return null;
+  const psi = equatorialPsi(g), r = BODIES.planet.R + height, v = unit(chartTo3(f, Math.cos(psi), Math.sin(psi), 0));
+  return newSpace('planet', mul(f.up, r), mul(v, circularSpeed3(BODIES.planet.mu, r)), t);
 }

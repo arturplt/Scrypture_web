@@ -1651,6 +1651,8 @@ export const pl: Record<Key, string> = {
   "trip_noOrbit": "Najpierw wejdź na orbitę (Na orbitę)",
   "trip_noWindow": "Brak okna: poczekaj chwilę na orbicie",
   "landHint": "Ląduje samolot sam",
+  "tripOnGround": "Na ziemi: to przykładowa orbita. Naciśnij Na orbitę; potem lot na Księżyc będzie tutaj.",
+  "tripFlat": "Ten świat jest płaski: nie ma planety do okrążania ani Księżyca. Utwórz nowy świat Wzgórz (okrągłą planetę), by mieć mapę 3D i lot na Księżyc.",
   "lay_photo": "Przycisk zdjęcia",
   "layPreset": "Układ przycisków",
   "layQuick": "Układ przycisków (dotknij, by zmienić)",

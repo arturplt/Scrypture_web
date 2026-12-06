@@ -1650,6 +1650,8 @@ export const en = {
   "trip_noOrbit": "Reach orbit first (To orbit)",
   "trip_noWindow": "No window soon: wait a little in orbit",
   "landHint": "Lands the plane by itself",
+  "tripOnGround": "On the ground: this is a sample orbit. Press To orbit; then the moon trip is here.",
+  "tripFlat": "This world is flat: there is no planet to orbit and no moon. Make a new Hills world (a round planet) for the 3D map and the trip to the moon.",
   "lay_photo": "Photo button",
   "layPreset": "Layout preset",
   "layQuick": "Layout preset (tap to switch)",

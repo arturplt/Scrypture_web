@@ -1651,6 +1651,8 @@ export const la: Record<Key, string> = {
   "trip_noOrbit": "Primum orbitam attinge",
   "trip_noWindow": "Nulla via mox: in orbita exspecta",
   "landHint": "Aeroplanum per se descendit",
+  "tripOnGround": "In terra: haec orbita exempli est. Preme Ad orbitam; deinde iter ad lunam hic erit.",
+  "tripFlat": "Hic mundus planus est: nulla planeta, nulla luna. Novum mundum Collium (rotundum) crea.",
   "lay_photo": "Botonus imaginis",
   "layPreset": "Forma ordinis",
   "layQuick": "Forma ordinis (tange)",
