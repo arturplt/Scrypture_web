@@ -370,12 +370,14 @@ function WorldView({ id }: { id: string }) {
     sr.auto = newAuto({ apo, psi }); sr.mode = 'auto'; sr.engaged = false; setSasMode('auto'); setPaused(false);
   };
   const uiRef = useRef({ planner: false, overview: false }); uiRef.current = { planner, overview };   // (the open windows, read where a world crossing hands the pilot's settings on)
+  const soiLock = useRef<'off' | 'sun' | 'moon' | null>(null);   // the camera lock to give back after the watched trip to the moon (null: none was taken)
+  const unlockSoi = () => { if (soiLock.current === null) return; lockRef.current = soiLock.current; setLockBodyState(soiLock.current); soiLock.current = null; };
   const warpToRef = useRef<number | null>(null);   // time warp to a moment (the orbit's clock, s): the planner's "warp to apoapsis / periapsis / the moon's sphere" winds time up and back down by itself, 10 s short
   const soiAfterNode = useRef(false);   // "warp to the moon" with a burn still to fly: warp to the burn, fly it, then warp on to the moon's sphere
   const warpTo = (kind: 'ap' | 'pe' | 'soi') => {
     const sm = sim.current, st = spaceRef.current ?? (sm && !sm.glider.landed ? gliderToSpace(sm.glider, sm.days * DAY_SECONDS, moonWorld ? 'moon' : 'planet') : null); if (!st) return;
     const el = elements3(st, BODIES[st.body].mu), dt = kind === 'ap' ? el.tApo : kind === 'pe' ? el.tPeri : (() => { const ev = nextEvent(st, 30000); return ev.kind === 'soi-in' || ev.kind === 'soi-out' ? ev.dt : Infinity; })();
-    if (Number.isFinite(dt) && dt > NODE_LEAD) { warpToRef.current = st.t + dt - NODE_LEAD; autoWarpRef.current = false; setAutoWarp(false); return; }
+    if (Number.isFinite(dt) && dt > NODE_LEAD) { warpToRef.current = st.t + dt - NODE_LEAD; autoWarpRef.current = false; setAutoWarp(false); if (kind === 'soi' && !moonWorld && lockRef.current !== 'moon') { soiLock.current = lockRef.current; lockRef.current = 'moon'; setLockBodyState('moon'); } return; }   // (the way to the moon is watched with the camera locked on it: it grows as the plane comes in)
     if (kind === 'soi' && nodeRef.current && !moonWorld) {   // (the path as it is does not reach the moon, the one after the planned burn does: warp to the burn first)
       const pv = previewPath(st, node3Of(nodeRef.current), 30000);
       if (pv.event.kind === 'soi-in') { soiAfterNode.current = true; const sr = sasRef.current; if (sr.mode !== 'node' || !sr.node) flyNode(); autoWarpRef.current = true; setAutoWarp(true); }
@@ -391,7 +393,7 @@ function WorldView({ id }: { id: string }) {
     if (!st || st.body !== 'planet') { tripOn.current = 'noOrbit'; setTimeout(() => { if (tripOn.current === 'noOrbit') tripOn.current = ''; }, 4000); return; }
     const el = elements3(st, BODIES.planet.mu), w = transferWindow(st, Math.max(600, Math.min(6000, (Number.isFinite(el.period) ? el.period : 600) * 1.5)), 5000);
     if (!w) { tripOn.current = 'noWindow'; setTimeout(() => { if (tripOn.current === 'noWindow') tripOn.current = ''; }, 4000); return; }
-    nodeRef.current = { t: Math.max(5, w.node.t), pro: w.node.pro, rad: 0, nrm: w.node.normal }; tripOn.current = 'go'; flyNode(); autoWarpRef.current = true; setAutoWarp(true); soiAfterNode.current = true;
+    nodeRef.current = { t: Math.max(5, w.node.t), pro: w.node.pro, rad: 0, nrm: w.node.normal }; tripOn.current = 'go'; flyNode(); autoWarpRef.current = true; setAutoWarp(true); soiAfterNode.current = true; if (phoneLayout() !== 'float') setPlanner(false);   // (on a phone the sheet is put away: the moon is watched on the way)
   };
   const tripPhase = (): string | null => {   // what the trip is doing now (null: nothing)
     if (tripOn.current === 'noOrbit' || tripOn.current === 'noWindow') return tripOn.current;
@@ -714,7 +716,7 @@ function WorldView({ id }: { id: string }) {
       else if (k === 'y' && !e.repeat && !e.ctrlKey && !e.metaKey && !e.altKey) togglePanelRef.current('overview');
       else if (k === 'o' && !e.repeat && !e.ctrlKey && !e.metaKey && !e.altKey) toggleAutoRef.current();
       else if (k === 'k' && !e.repeat && !e.ctrlKey && !e.metaKey && !e.altKey) setKbOpen(v => !v);
-      else if ((k === '.' || k === ',') && !e.repeat && !e.ctrlKey && !e.metaKey && !e.altKey && !kbOpenRef.current) { if (k === ',') { autoWarpRef.current = false; warpToRef.current = null; setAutoWarp(false); } warpRef.current = nextWarp(warpRef.current, k === '.' ? 1 : -1); }   // time warp up / down (it only holds on a quiet orbit: see the loop)
+      else if ((k === '.' || k === ',') && !e.repeat && !e.ctrlKey && !e.metaKey && !e.altKey && !kbOpenRef.current) { if (k === ',') { autoWarpRef.current = false; warpToRef.current = null; unlockSoi(); setAutoWarp(false); } warpRef.current = nextWarp(warpRef.current, k === '.' ? 1 : -1); }   // time warp up / down (it only holds on a quiet orbit: see the loop)
       else if (kbOpenRef.current && !e.repeat && !e.ctrlKey && !e.metaKey && !e.altKey) { const pk = keyByHotkey(k, keyHotkeysRef.current); if (pk) pressKeyRef.current(pk.id); }   // (the keyboard's own keys, while it is open)
     };
     const up = (e: KeyboardEvent) => { keys.current.delete(e.key.toLowerCase()); if (e.key === ' ') releaseAim(); };
@@ -1118,7 +1120,7 @@ function WorldView({ id }: { id: string }) {
         { const sr = sasRef.current; if (autoWarpRef.current && sr.mode === 'node' && sr.node && !sr.burning && !L.paused && !gl.landed && warpAllowed(gl, 0, false)) warpRef.current = nodeWarpCap(sr, simDt); }   // (armed: the warp follows the node)
         if (warpToRef.current !== null) {   // (warping to a moment: as fast as a quarter of what is left per frame, back to 1x on arrival or when the plane is no longer on rails)
           const sp = spaceRef.current, left = sp ? warpToRef.current - sp.t : 0;
-          if (!sp || left <= 0 || L.paused || gl.landed) { warpToRef.current = null; if (left <= 0) warpRef.current = 1; } else if (warpAllowed({ orbited: true, rocketOn: gl.rocketOn, landed: gl.landed, heat: gl.heat, z: gl.z, gnd: gl.gnd }, 0, false)) warpRef.current = Math.max(1, Math.min(5000, Math.floor(left / (4 * simDt))));   // (on rails any path may warp, a falling one too: it stops short of the air)
+          if (!sp || left <= 0 || L.paused || gl.landed) { warpToRef.current = null; if (left <= 0) warpRef.current = 1; if (soiLock.current !== null) setTimeout(unlockSoi, 25000); }   /* (the lock on the moon is given back a little after the arrival) */ else if (warpAllowed({ orbited: true, rocketOn: gl.rocketOn, landed: gl.landed, heat: gl.heat, z: gl.z, gnd: gl.gnd }, 0, false)) { const want = Math.max(1, Math.min(5000, Math.floor(left / (4 * simDt)))), cur = warpRef.current; warpRef.current = want > cur ? Math.min(want, Math.ceil(cur * 1.05) + 1) : want; }   // (on rails any path may warp, a falling one too: it stops short of the air; it winds up smoothly, and down as the end comes near)
         }
         if (sasRef.current.finished) { if (nodeRef.current === sasRef.current.finished) nodeRef.current = null; sasRef.current.finished = null; if (soiAfterNode.current) { soiAfterNode.current = false; warpTo('soi'); } }   // (a burn flown: the node is used up)
         { const ld = landRef.current;   // (the landing autopilot)
