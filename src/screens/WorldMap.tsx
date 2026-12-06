@@ -63,6 +63,7 @@ import { circulariseNode3, deorbitNode3, apsisTime, node3Of, previewPath } from 
 import { AltitudeBar } from '../ui/AltitudeBar';
 import { useHudLayout } from '../ui/useHudLayout';
 import { LayoutEditor, PRESET_KEY } from '../ui/LayoutEditor';
+import { PhotoCam, photoRect, photoSize, type PhotoState } from '../ui/PhotoCam';
 import { defaultLayoutPrefs, sanitizeLayoutPrefs, nextPreset, setActive } from '../domain/hudlayout';
 import { phoneLayout } from '../ui/usePhone';
 import { AscentGuide } from '../ui/AscentGuide';
@@ -399,6 +400,10 @@ function WorldView({ id }: { id: string }) {
   const lookLast = useRef<{ x: number; y: number; id: number } | null>(null);
   lookCam.current.on = lookUi;
   const [hints, setHints] = useState(prefs0.hints), [fadeHigh, setFadeHigh] = useState(prefs0.fadeHigh), [layout, setLayout] = useState(prefs0.layout);   // fadeHigh: above 100 m the hoops and the hot-air pockets fade out; layout: which HUD controls are shown and where, per preset (domain/hudlayout.ts)
+  const [photo, setPhoto] = useState<PhotoState>(null), photoReq = useRef(false), photoPaused = useRef(false), photoDone = useRef<(url: string) => void>(() => undefined);   // the photo camera: viewfinder, developing, the picture; `photoReq` asks the frame loop to draw the view into a small picture (see PhotoCam.tsx)
+  photoDone.current = url => { setPhoto({ phase: 'developing', url }); };
+  const photoEnd = () => { setPhoto(null); setPaused(photoPaused.current); };
+  const photoSnap = () => { photoPaused.current = paused; setPaused(true); photoReq.current = true; };
   const [editLay, setEditLay] = useState(false), pausedBeforeEdit = useRef(false);
   const startEdit = () => { setPanelOpen(false); pausedBeforeEdit.current = paused; setPaused(true); setEditLay(true); };
   const endEdit = () => { setEditLay(false); setPaused(pausedBeforeEdit.current); };
@@ -2182,6 +2187,22 @@ function WorldView({ id }: { id: string }) {
       }
       workMs += performance.now() - w0; workN++;
       drawGlobe();
+      if (photoReq.current) {   // a photo: every canvas of the view, the 2:3 frame of it, drawn small (64 px on the short side); then it is kept and shown
+        photoReq.current = false;
+        try {
+          const rr = root.current!.getBoundingClientRect(), pr = photoRect(rr.width, rr.height), [pw, ph] = photoSize(rr.width, rr.height), out = document.createElement('canvas'); out.width = pw; out.height = ph;
+          const c2 = out.getContext('2d')!; c2.imageSmoothingEnabled = true; c2.imageSmoothingQuality = 'high'; c2.fillStyle = '#000'; c2.fillRect(0, 0, pw, ph);
+          for (const el of [glCv, canvas.current, globeCv.current]) {
+            if (!el || el.style.display === 'none') continue; const b = el.getBoundingClientRect(); if (!b.width || !b.height) continue;
+            const k = el.width / b.width, sx = (rr.left + pr.x - b.left) * k, sy = (rr.top + pr.y - b.top) * k;
+            c2.drawImage(el, sx, sy, pr.w * k, pr.h * k, 0, 0, pw, ph);
+          }
+          const url = out.toDataURL('image/png');
+          try { const g = JSON.parse(localStorage.getItem('scrypture:photos') ?? '[]') as { t: number; url: string }[]; g.unshift({ t: Date.now(), url }); localStorage.setItem('scrypture:photos', JSON.stringify(g.slice(0, 12))); } catch { /* no storage */ }
+          if (window.matchMedia?.('(hover: hover) and (pointer: fine)').matches) { const a = document.createElement('a'), d = new Date(), z = (n: number) => String(n).padStart(2, '0'); a.href = url; a.download = `paperplane-${d.getFullYear()}${z(d.getMonth() + 1)}${z(d.getDate())}-${z(d.getHours())}${z(d.getMinutes())}${z(d.getSeconds())}.png`; a.click(); }
+          photoDone.current(url);
+        } catch { photoDone.current(''); }
+      }
     };
 
     let savedExplored = -1;   // (the explored list is big: it is only written, and so only synced to the cloud, when it grew)
@@ -2280,6 +2301,7 @@ function WorldView({ id }: { id: string }) {
       {mode === 'glide' && !onFoot && !!sim.current?.world.size && <AltitudeBar alt={() => inst.current.altitude} show={() => !inst.current.landed && inst.current.altitude > 40} t={t} />}   {/* (the air's height, with the plane on it) */}
       {mode === 'glide' && !onFoot && !!sim.current?.world.size && <AscentGuide covered={planner || overview} read={() => { const sr = sasRef.current, i2 = inst.current; return { on: sr.mode === 'auto', phase: sr.auto.phase, landed: !!i2.landed, alt: i2.altitude, apo: i2.apo, peri: i2.peri, fuel: i2.fuel, goal: sr.auto.target?.apo ?? 0, warp: warpRef.current }; }} t={t} />}
       {editLay && mode === 'glide' && <LayoutEditor root={root} layout={layout} setLayout={setLayout} onClose={endEdit} t={t} />}
+      <PhotoCam state={photo} onSnap={photoSnap} onCancel={() => setPhoto(null)} onShow={() => setPhoto(p => (p && p.phase === 'developing' ? { phase: 'show', url: p.url } : p))} onClose={photoEnd} t={t} />
       {mode === 'glide' && !onFoot && (up.rocket > 0 || skyOn) && !lookFly && <RocketButton label={t('worldRocket')} hold={holdRocket} fuel={rocketFuelNow} autoLabel={t('worldAuto')} auto={autoOn} onAuto={() => toggleAutoRef.current()} />}   {/* (the free view has it in its right-hand corner group, over the joystick) */}
       {orbitPop && <OrbitPopup key={orbitPop.key} pop={orbitPop} t={t} onDone={() => setOrbitPop(p => (p && p.key === orbitPop.key ? null : p))} />}
       {pickToast && <PickToast key={pickToast.at} item={pickToast.item} from={pickToast.from} to={pickToast.to} onDone={() => setPickToast(p => (p && p.at === pickToast.at ? null : p))} />}
@@ -2294,6 +2316,7 @@ function WorldView({ id }: { id: string }) {
         {mode === 'glide' && !onFoot && !!sim.current?.world.size && <PixelFrame as="button" theme="bronze" scale={1} className="wui-btn wui-lookbtn" data-lay="lock" aria-pressed={lockBody !== 'off'} aria-label={t('worldLockTip')} title={`${t('worldLockTip')} (L)`} onClick={cycleLock}><span>{t(lockBody === 'off' ? 'worldLockOff' : lockBody === 'sun' ? 'worldLockSun' : 'worldLockMoon')}</span></PixelFrame>}
         {mode === 'glide' && !onFoot && <PixelFrame as="button" theme="bronze" scale={1} className="wui-btn wui-lookbtn" data-lay="chase" aria-pressed={camMode !== 'chase'} aria-label={t('worldCamTip')} title={t('worldCamTip')} onClick={cycleCam}><span>{t(camMode === 'chase' ? 'worldCamChase' : camMode === 'free' ? 'worldCamFree' : camMode === 'duel' ? 'worldCamDuel' : camMode === 'fpv' ? 'worldCamFpv' : 'worldCamFlyby')}</span></PixelFrame>}
         {mode === 'glide' && !onFoot && !editLay && <PixelFrame as="button" theme="bronze" scale={1} className="wui-btn wui-lookbtn wui-presetbtn" aria-label={`${t('layQuick')}: ${t(PRESET_KEY[layout.active])}`} title={`${t('layQuick')}: ${t(PRESET_KEY[layout.active])}`} onClick={() => setLayout(l => setActive(l, nextPreset(l.active)))}><span>{t(PRESET_KEY[layout.active]).slice(0, 3).toUpperCase()}</span></PixelFrame>}
+        {mode === 'glide' && !onFoot && !editLay && <PixelFrame as="button" theme="bronze" scale={1} className="wui-btn wui-lookbtn wui-photobtn" data-lay="photo" aria-label={t('photoTip')} title={t('photoTip')} onClick={() => setPhoto({ phase: 'frame' })}><span>{t('photoBtn')}</span></PixelFrame>}
         <div className="wui-camsl">
           {camMode !== 'fpv' && <PolledSlider cls="wui-zoom" color="red" label={t('worldCamZoom')} read={zoomNow} write={setZoomTo} />}
           {mode === 'glide' && !onFoot && camMode !== 'flyby' && camMode !== 'fpv' && <PolledSlider cls="wui-zoom wui-tiltsl" color="green" label={t('worldTilt')} read={tiltPosNow} write={setTiltTo} />}

@@ -4,7 +4,7 @@
  * already uses. A preset is a base layout; the player's edits are stored beside it and win item by item. Pure: WorldMap/useHudLayout turn it into CSS, LayoutEditor writes the edits.
  */
 export type Orient = 'p' | 'l';
-export const HUD_IDS = ['exit', 'menu', 'minimap', 'eye', 'sky', 'node', 'lock', 'chase', 'rocket', 'rocketauto', 'gauge', 'keys', 'pattern', 'sas', 'acro', 'boost', 'throw', 'orbitreadout', 'altbar', 'guide', 'fps'] as const;
+export const HUD_IDS = ['exit', 'menu', 'minimap', 'eye', 'sky', 'node', 'lock', 'chase', 'rocket', 'rocketauto', 'gauge', 'keys', 'pattern', 'sas', 'acro', 'boost', 'throw', 'orbitreadout', 'altbar', 'guide', 'fps', 'photo'] as const;
 export type HudId = typeof HUD_IDS[number];
 /** `dx`, `dy`: fractions of the viewport's width and height; `hidden`: the control is left out. Missing = as the stylesheet has it. */
 export interface Item { dx?: number; dy?: number; hidden?: boolean }

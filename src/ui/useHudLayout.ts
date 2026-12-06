@@ -10,7 +10,7 @@ export const HUD_SELECTORS: Record<HudId, string> = {
   exit: '.wui-tl', menu: '.wui-tl2', minimap: '.wui-tr', eye: '.wui-hide > .wui-btn:not(.wui-lookbtn)', sky: '[data-lay="sky"]', node: '[data-lay="node"]', lock: '[data-lay="lock"]', chase: '[data-lay="chase"]',
   rocket: '.wui-rocket:not(.world-fjrocket) .wui-rocketbtn', rocketauto: '.wui-rocket:not(.world-fjrocket) .wui-autobtn',
   gauge: '.world-instwrap > .world-inst, .world-instwrap > .world-mousebtn', keys: '.wui-keysbtn', pattern: '.wui-pattern', sas: '.wui-sas', acro: '.wui-acro:not(.world-fjacro)', boost: '.wui-boostside, .wui-boost',
-  throw: '.wui-throw', orbitreadout: '.wui-orbit', altbar: '.wui-altbar', guide: '.wui-guide', fps: '.wui-bl',
+  throw: '.wui-throw', orbitreadout: '.wui-orbit', altbar: '.wui-altbar', guide: '.wui-guide', fps: '.wui-bl', photo: '[data-lay="photo"]',
 };
 export const HUD_LABEL_KEY = (id: HudId) => `lay_${id}`;
 

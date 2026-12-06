@@ -624,3 +624,26 @@
 .lay-info { font-size: 12px; color: #eaffef; min-height: 1.4em; }
 .wui-presetbtn span { font-size: 9px; }
 .lay-bar.top { bottom: auto; top: calc(8px + env(safe-area-inset-top, 0px)); }
+/* the photo camera (ui/PhotoCam.tsx): viewfinder with composition lines, the developing tray, and the bare full-screen picture */
+.photo-frame { position: absolute; inset: 0; z-index: 70; pointer-events: none; }
+.photo-crop { position: absolute; box-shadow: 0 0 0 100vmax rgba(0, 0, 0, 0.5); outline: 2px solid rgba(255, 255, 255, 0.85); }
+.photo-crop .pl { position: absolute; background: rgba(255, 255, 255, 0.55); }
+.photo-crop .pv { top: 0; bottom: 0; width: 1px; } .photo-crop .ph { left: 0; right: 0; height: 1px; }
+.photo-crop .pdiag { position: absolute; inset: 0; width: 100%; height: 100%; }
+.photo-crop .pdiag path { stroke: rgba(255, 213, 74, 0.4); stroke-width: 1; fill: none; vector-effect: non-scaling-stroke; stroke-dasharray: 4 4; }
+.photo-crop .pcross { position: absolute; left: 50%; top: 50%; width: 14px; height: 14px; margin: -7px 0 0 -7px; background: linear-gradient(#fff, #fff) center / 100% 1px no-repeat, linear-gradient(#fff, #fff) center / 1px 100% no-repeat; opacity: .8; }
+.photo-bar { position: absolute; left: 0; right: 0; bottom: calc(14px + env(safe-area-inset-bottom, 0px)); display: flex; justify-content: center; gap: 16px; pointer-events: auto; }
+.photo-bar > * { min-width: 110px; min-height: 44px; }
+.photo-dev { position: absolute; inset: 0; z-index: 70; display: grid; place-content: center; justify-items: center; gap: 22px; background: #0a0806; }
+.photo-print { position: relative; padding: 14px 14px 40px; background: #f4efe2; box-shadow: 0 8px 30px rgba(0, 0, 0, 0.6); animation: photo-drop 0.5s ease-out; }
+.photo-print img { display: block; height: auto; image-rendering: pixelated; object-fit: cover; animation: photo-develop 3.2s steps(16) forwards; background: #cfc8b4; }
+.photo-swirl { position: absolute; inset: 14px 14px 40px; pointer-events: none; background: repeating-linear-gradient(115deg, rgba(255, 255, 255, 0.28) 0 10px, rgba(0, 0, 0, 0) 10px 22px); mix-blend-mode: screen; animation: photo-swirl 3.2s linear forwards; }
+.photo-label { font: 400 11px/1.4 "Press Start 2P", monospace; color: #e8d9a8; letter-spacing: 0.08em; }
+.photo-dots::after { content: ""; animation: photo-dots 1s steps(1) infinite; }
+@keyframes photo-develop { 0% { filter: brightness(2.6) contrast(0.15) sepia(1) blur(9px); opacity: 0.25; } 55% { filter: brightness(1.5) contrast(0.6) sepia(0.8) blur(4px); opacity: 0.7; } 100% { filter: none; opacity: 1; } }
+@keyframes photo-swirl { 0% { opacity: 1; background-position: 0 0; } 100% { opacity: 0; background-position: 90px 0; } }
+@keyframes photo-drop { from { transform: translateY(-24px) rotate(-2deg); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes photo-dots { 0% { content: ""; } 25% { content: "."; } 50% { content: ".."; } 75% { content: "..."; } }
+.photo-show { position: absolute; inset: 0; z-index: 90; background: #000; display: grid; place-items: center; cursor: pointer; }
+.photo-show img { width: 100%; height: 100%; image-rendering: pixelated; object-fit: contain; }
+@media (prefers-reduced-motion: reduce) { .photo-print img, .photo-swirl, .photo-print { animation-duration: 0.01s; } }
