@@ -1440,6 +1440,7 @@ export const en = {
   "viewSky": "Sky",
   "viewTop": "Top",
   "viewHint": "drag: turn · wheel: zoom · double tap: reset",
+  "viewHintTouch": "drag: turn · pinch: zoom · double tap: reset",
   "viewSize": "Size",
   "landStart": "LAND (auto)",
   "landStop": "Stop landing",

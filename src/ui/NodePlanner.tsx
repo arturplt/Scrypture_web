@@ -12,7 +12,8 @@ import { elements as elements3 } from '../domain/kepler';
 import { deorbitNode3, circulariseNode3, apsisTime, node3Dv, node3Of, previewPath, transferWindow } from '../domain/nodes3';
 import type { SpaceState } from '../domain/space';
 import { defaultAscent } from '../domain/spacechart';
-import { useDragWindow } from './useDragWindow';
+import { useFloatingWindow } from './useDragWindow';
+import { useCoarse } from './usePhone';
 import { defaultCam, drawScene, useBigView, useCamControls, type Cam, type Scene } from './view3d';
 import { buildOrbitScene, type Focus } from './orbitScene';
 import { PixelFrame } from './PixelFrame';
@@ -29,7 +30,7 @@ export function NodePlanner({ glider, space, nodeRef, sas, moonAlt, onFly, onWar
   glider: () => Glider | null; space: () => SpaceState | null; nodeRef: MutableRefObject<Node | null>; sas: () => Sas; moonAlt: number; onFly: () => void; onWarpTo: (kind: 'ap' | 'pe' | 'soi') => void; landing: () => string | null; onLand: (on: boolean) => void; autoWarp: boolean; onAutoWarp: (on: boolean) => void;
   onAscend: (apo: number, psi: number) => void; onClose: () => void; t: T;
 }) {
-  const win3 = useDragWindow('planner'), big = useBigView('planner', [276, 224], [500, 380]), W3 = big.W, H3 = big.H, camRef = useRef<Cam>(defaultCam()), sceneRef = useRef<Scene | null>(null), [focus, setFocus] = useState<Focus>('fit');
+  const coarse = useCoarse(), win3 = useFloatingWindow('planner'), big = useBigView('planner', [276, 224], [500, 380], win3.layout), W3 = big.W, H3 = big.H, camRef = useRef<Cam>(defaultCam()), sceneRef = useRef<Scene | null>(null), [focus, setFocus] = useState<Focus>('fit');
   const [asc, setAsc] = useState<{ h: number; hd: number } | null>(null);   // the ascent's height and compass heading being chosen
   const [, tick] = useState(0), cv = useRef<HTMLCanvasElement>(null), [win, setWin] = useState<'none' | null>(null);   // (`none`: the last search for a moon window found nothing)
   useEffect(() => { const id = setInterval(() => tick(n => n + 1), 200); return () => clearInterval(id); }, []);
@@ -92,7 +93,8 @@ export function NodePlanner({ glider, space, nodeRef, sas, moonAlt, onFly, onWar
     <div className="np-row"><span className="np-lab">{label}</span><b>{text}</b><PixelSlider min={min} max={max} step={step} value={Math.max(min, Math.min(max, value))} onChange={on} label={label} valueText={text} /></div>
   );
   return (
-    <PixelFrame ref={win3.ref} style={win3.style} theme="bevelled_stone_and_gold_pixel_frame" scale={1} className={`eco-win np-win ${big.on ? 'np-big' : ''}`} role="dialog" aria-label={t('nodeTitle')}>
+    <PixelFrame ref={win3.ref} style={win3.style} theme="bevelled_stone_and_gold_pixel_frame" scale={1} className={`eco-win np-win ${big.on ? 'np-big' : ''} ${win3.className}`} role="dialog" aria-label={t('nodeTitle')}>
+      {win3.handle && <div className="np-handle" {...win3.handle} aria-hidden="true"><i /></div>}
       <div {...win3.head} onDoubleClick={win3.reset}><h2>{t('nodeTitle')}</h2><button type="button" className="eco-x" onClick={onClose} aria-label={t('close')}>x</button></div>
       <div className="eco-body">
         <canvas ref={cv} width={sp ? W3 : W} height={sp ? H3 : H} className="np-cv" aria-hidden="true" {...(sp ? camCtl : {})} />
@@ -101,9 +103,9 @@ export function NodePlanner({ glider, space, nodeRef, sas, moonAlt, onFly, onWar
           <PixelButton size="compact" scale={1} onClick={() => { camRef.current.pitch = Math.PI / 2; camRef.current.yaw = 0; paint(); }}>{t('viewTop')}</PixelButton>
           <PixelButton size="compact" scale={1} onClick={() => { camRef.current.zoom = Math.min(8, camRef.current.zoom * 1.4); paint(); }}>+</PixelButton>
           <PixelButton size="compact" scale={1} onClick={() => { camRef.current.zoom = Math.max(0.3, camRef.current.zoom / 1.4); paint(); }}>-</PixelButton>
-          <PixelButton size="compact" scale={1} variant={big.on ? 'green' : 'red'} onClick={big.toggle}>{t('viewSize')}</PixelButton>
+          {!big.phone && <PixelButton size="compact" scale={1} variant={big.on ? 'green' : 'red'} onClick={big.toggle}>{t('viewSize')}</PixelButton>}
         </div>}
-        {sp && <div className="np-line">{t('viewHint')}</div>}
+        {sp && <div className="np-line">{coarse ? t('viewHintTouch') : t('viewHint')}</div>}
         <div className="np-line">{t('worldApo')} {(e3 ? e3.apo : el.apo) === Infinity ? '--' : Math.round(e3 ? e3.apo - bR : el.apo)} / {t('worldPeri')} {Math.round(e3 ? e3.peri - bR : el.peri)}</div>
         {(k || e3) && <div className="np-line">{t('worldApo')} {e3 ? (Number.isFinite(e3.tApo) ? clock(e3.tApo) : '--') : clock(el.tApo)} · {t('worldPeri')} {e3 ? (e3.tPeri > 0 ? clock(e3.tPeri) : '--') : clock(el.tPeri)}</div>}
         {!node && <PixelButton size="compact" scale={1} onClick={place} disabled={!k && !sp}>{t('nodePlace')}</PixelButton>}

@@ -576,3 +576,39 @@
 .wui-guidestep { color: #ffd54a; }
 .wui-guidelive { color: #9fe8ff; }
 .wui-guidetip { color: #9fc4e0; font-size: calc(5.5 * var(--u)); }
+/* phones: the planner and the sky overview are a bottom sheet (portrait) or a right-hand panel (landscape); see useFloatingWindow */
+.eco-win.np-win.np-sheet { position: absolute; left: 0; right: 0; bottom: 0; top: auto; width: auto; max-width: none; height: var(--sheet-h, 58%); max-height: none; z-index: 22; padding-bottom: env(safe-area-inset-bottom, 0px); }
+.eco-win.np-win.np-sheet-side { left: auto; top: 0; bottom: 0; width: min(46%, 420px); height: auto; padding-top: env(safe-area-inset-top, 0px); }
+.np-handle { display: grid; place-items: center; height: 24px; flex: none; cursor: ns-resize; touch-action: none; }
+.np-handle i { width: 46px; height: 5px; background: #8a7a4a; }
+.np-sheet .eco-x { min-width: 40px; min-height: 40px; font-size: 16px; }
+.np-sheet .eco-head h2 { font-size: 13px; }
+.np-sheet .np-btns > * { min-height: 40px; min-width: 40px; font-size: 11px; }
+.np-sheet .np-line, .np-sheet .np-row { font-size: 11px; }
+.np-sheet .np-row { padding: calc(3 * var(--u)) 0; }
+.np-sheet .np-cv { position: sticky; top: 0; z-index: 1; image-rendering: auto; }
+.np-sheet .eco-body { overscroll-behavior: contain; }
+/* phones: the ascent guide is a strip under the top bar (tap it to read the explanation), the readout and the warp buttons are readable and tappable, the altitude bar stays clear of the minimap */
+@media (max-width: 520px) {
+  .wui-guide { left: 54px; right: auto; width: min(216px, calc(100% - 190px)); top: 56px; font-size: 10px; gap: 3px; padding: 4px 6px; pointer-events: auto; }
+  .wui-guide .wui-guidehead { font-size: 10px; gap: 6px; }
+  .wui-guide .wui-guidenow { flex: 1; color: #eaffef; font-size: 9px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .wui-guide .wui-guidehead button { min-width: 32px; min-height: 28px; font-size: 14px; }
+  .wui-guide .wui-guidetip { font-size: 9px; }
+  .wui-orbit { font-size: 10px; padding: 3px 5px; background: rgba(0, 10, 20, 0.45); }
+  .wui-orbitwarp button { width: 32px; height: 32px; font-size: 16px; }
+  .wui-altbar { top: max(14.5%, 150px); font-size: 9px; }
+  .world-inst { width: min(calc(280 * var(--u) * var(--is, 1)), calc(100vw - 132px)); }
+}
+@media (orientation: landscape) and (max-height: 500px) {
+  .wui-guide { left: 50%; transform: translateX(-50%); right: auto; width: min(340px, 44%); top: 34px; font-size: 10px; gap: 3px; padding: 4px 6px; pointer-events: auto; }
+  .wui-guide .wui-guidehead { font-size: 10px; gap: 6px; }
+  .wui-guide .wui-guidenow { flex: 1; color: #eaffef; font-size: 9px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .wui-guide .wui-guidehead button { min-width: 32px; min-height: 28px; font-size: 14px; }
+  .wui-guide .wui-guidetip { font-size: 9px; }
+  .wui-orbit { font-size: 10px; top: 24%; padding: 3px 5px; background: rgba(0, 10, 20, 0.45); }
+  .wui-orbitwarp button { width: 32px; height: 32px; font-size: 16px; }
+  .wui-altbar { left: 8px; right: auto; top: 55%; justify-items: start; font-size: 9px; }
+  .wui-altbar .wui-alttrack { height: 80px; }
+}
+.wui-guide[data-phone='false'] .wui-guidenow { display: none; }

@@ -65,29 +65,41 @@ export function drawScene(c: CanvasRenderingContext2D, s: Scene, cam: Cam) {
   if (s.arrow) { const q = P(s.arrow.dir), o = P([0, 0, 0]), a = Math.atan2(q[1] - o[1], q[0] - o[0]), R = Math.min(W, H) / 2 - 6; c.strokeStyle = s.arrow.color; c.fillStyle = s.arrow.color; c.lineWidth = 2; c.beginPath(); c.moveTo(CX + Math.cos(a) * R, CY + Math.sin(a) * R); c.lineTo(CX + Math.cos(a) * (R - 18), CY + Math.sin(a) * (R - 18)); c.stroke(); c.fillRect(Math.round(CX + Math.cos(a) * R) - 3, Math.round(CY + Math.sin(a) * R) - 3, 7, 7); }
 }
 
-/** Turning and zooming the view: pointer drag turns it, the wheel zooms, a double tap resets. `paint` redraws the last scene. */
+/** Turning and zooming the view: one finger or the mouse drags to turn it, two fingers pinch to zoom, the wheel zooms, a double tap resets. `paint` redraws the last scene. */
 export function useCamControls(cv: RefObject<HTMLCanvasElement | null>, cam: { current: Cam }, paint: () => void, onReset?: () => void) {
-  const drag = useRef<{ x: number; y: number; yaw: number; pitch: number } | null>(null);
+  const pts = useRef(new Map<number, { x: number; y: number }>()), base = useRef<{ x: number; y: number; yaw: number; pitch: number } | null>(null), pinch = useRef<{ d: number; zoom: number } | null>(null);
   useEffect(() => {
     const el = cv.current; if (!el) return;
     const wheel = (e: WheelEvent) => { e.preventDefault(); cam.current.zoom = Math.max(0.3, Math.min(8, cam.current.zoom * Math.exp(-e.deltaY * 0.0015))); paint(); };
     el.addEventListener('wheel', wheel, { passive: false });
     return () => el.removeEventListener('wheel', wheel);
   }, [cv, cam, paint]);
+  const rebase = () => {   // (the drag starts again from where the remaining finger is, so the view does not jump when a finger goes or comes)
+    const first = [...pts.current.values()][0];
+    base.current = first ? { x: first.x, y: first.y, yaw: cam.current.yaw, pitch: cam.current.pitch } : null;
+    const two = [...pts.current.values()];
+    pinch.current = two.length >= 2 ? { d: Math.hypot(two[0].x - two[1].x, two[0].y - two[1].y) || 1, zoom: cam.current.zoom } : null;
+  };
+  const up = (e: React.PointerEvent<HTMLCanvasElement>) => { pts.current.delete(e.pointerId); rebase(); };
   return {
-    onPointerDown: (e: React.PointerEvent<HTMLCanvasElement>) => { drag.current = { x: e.clientX, y: e.clientY, yaw: cam.current.yaw, pitch: cam.current.pitch }; try { e.currentTarget.setPointerCapture(e.pointerId); } catch { /* gone */ } },
-    onPointerMove: (e: React.PointerEvent<HTMLCanvasElement>) => { const d = drag.current; if (!d) return; cam.current.yaw = d.yaw + (e.clientX - d.x) * 0.012; cam.current.pitch = Math.max(-1.55, Math.min(1.55, d.pitch + (e.clientY - d.y) * 0.012)); paint(); },
-    onPointerUp: () => { drag.current = null; },
-    onPointerCancel: () => { drag.current = null; },
+    onPointerDown: (e: React.PointerEvent<HTMLCanvasElement>) => { pts.current.set(e.pointerId, { x: e.clientX, y: e.clientY }); rebase(); try { e.currentTarget.setPointerCapture(e.pointerId); } catch { /* gone */ } },
+    onPointerMove: (e: React.PointerEvent<HTMLCanvasElement>) => {
+      if (!pts.current.has(e.pointerId)) return; pts.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      const two = [...pts.current.values()];
+      if (two.length >= 2 && pinch.current) { cam.current.zoom = Math.max(0.3, Math.min(8, pinch.current.zoom * (Math.hypot(two[0].x - two[1].x, two[0].y - two[1].y) / pinch.current.d))); paint(); return; }
+      const d = base.current; if (!d) return;
+      cam.current.yaw = d.yaw + (e.clientX - d.x) * 0.012; cam.current.pitch = Math.max(-1.55, Math.min(1.55, d.pitch + (e.clientY - d.y) * 0.012)); paint();
+    },
+    onPointerUp: up, onPointerCancel: up,
     onDoubleClick: () => { Object.assign(cam.current, defaultCam()); onReset?.(); paint(); },
     style: { touchAction: 'none', cursor: 'grab' } as React.CSSProperties,
   };
 }
 
-/** A window that can be made big (a wider picture): the choice is remembered. Returns the flag, a toggle and the picture's size. */
-export function useBigView(key: string, small: [number, number], big: [number, number]) {
+/** A window that can be made big (a wider picture): the choice is remembered. Returns the flag, a toggle and the picture's size. On a phone the picture is fitted to the sheet instead. */
+export function useBigView(key: string, small: [number, number], big: [number, number], layout: 'bottom' | 'side' | 'float' = 'float') {
   const [on, setOn] = useState(() => { try { return localStorage.getItem(`scrypture:win:${key}:big`) === '1'; } catch { return false; } });
   const toggle = () => setOn(v => { try { localStorage.setItem(`scrypture:win:${key}:big`, v ? '0' : '1'); } catch { /* no storage */ } return !v; });
-  const [W, H] = on ? big : small;
-  return { on, toggle, W, H };
+  const [W, H] = layout === 'bottom' ? [360, 250] : layout === 'side' ? [360, 220] : on ? big : small;
+  return { on: on && layout === 'float', toggle, W, H, phone: layout !== 'float' };
 }

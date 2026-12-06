@@ -1441,6 +1441,7 @@ export const pl: Record<Key, string> = {
   "viewSky": "Niebo",
   "viewTop": "Z góry",
   "viewHint": "przeciągnij: obrót · kółko: zoom · dwa razy: reset",
+  "viewHintTouch": "przeciągnij: obrót · szczypnij: zoom · dwa razy: reset",
   "viewSize": "Rozmiar",
   "landStart": "LĄDUJ (auto)",
   "landStop": "Przerwij lądowanie",

@@ -61,6 +61,7 @@ import { burnSeconds, nodeDv, type Node as ManoeuvreNode } from '../domain/nodes
 import { NodePlanner } from '../ui/NodePlanner';
 import { circulariseNode3, deorbitNode3, apsisTime, node3Of, previewPath } from '../domain/nodes3';
 import { AltitudeBar } from '../ui/AltitudeBar';
+import { phoneLayout } from '../ui/usePhone';
 import { AscentGuide } from '../ui/AscentGuide';
 import { SolarOverview } from '../ui/SolarOverview';
 import { keyById, keyByHotkey, pressPatternKey, runProgress, sanitizeHotkeys, moveFocus, keyAtFocus, FOCUS_START, type KeyRun, type KeyFocus } from '../domain/patternKeys';
@@ -354,6 +355,9 @@ function WorldView({ id }: { id: string }) {
   const cycleLockRef = useRef(cycleLock); cycleLockRef.current = cycleLock;
   const [autoWarp, setAutoWarp] = useState(true), autoWarpRef = useRef(true); autoWarpRef.current = autoWarp;   // an armed node winds time up by itself and back down 10 s before its burn
   const [overview, setOverview] = useState(false), [planner, setPlanner] = useState(false), nodeRef = useRef<ManoeuvreNode | null>(null);   // the manoeuvre planner window and the node it edits (flown by the `node` SAS mode)
+  const panelOn = useRef({ planner: false, overview: false }); panelOn.current = { planner, overview };
+  const togglePanel = (which: 'planner' | 'overview') => { const on = !panelOn.current[which], phone = phoneLayout() !== 'float'; if (which === 'planner') { setPlanner(on); if (on && phone) setOverview(false); } else { setOverview(on); if (on && phone) setPlanner(false); } };   // (on a phone the two panels are sheets over each other: one at a time)
+  const togglePanelRef = useRef(togglePanel); togglePanelRef.current = togglePanel;
   const ascend = (apo: number, psi: number) => {   // the chosen ascent: climb out along `psi` and circularise at `apo` (autoorbit.ts), from the ground too (a throw along the heading first)
     const s = sim.current; if (!s) return; const gl = s.glider, sr = sasRef.current;
     if (gl.landed) { throwPlane(gl, gl.x, gl.y, psi, LAKE_START_ALT, LAKE_START_SPEED * 1.6, 0); refuel(gl, rocketFuel(upRef.current.rocket)); s.flight.glideAlt = LAKE_START_ALT; s.flight.glideLanded = false; s.flight.heading = psi; }
@@ -661,8 +665,8 @@ function WorldView({ id }: { id: string }) {
       else if (k === 'g' && !e.repeat && !e.ctrlKey && !e.metaKey) dogToggleRef.current();
       else if (k === 't' && !e.repeat && !e.ctrlKey && !e.metaKey) cycleSasRef.current();
       else if (k === 'l' && !e.repeat && !e.ctrlKey && !e.metaKey) cycleLockRef.current();
-      else if (k === 'm' && !e.repeat && !e.ctrlKey && !e.metaKey && !e.altKey) setPlanner(v => !v);
-      else if (k === 'y' && !e.repeat && !e.ctrlKey && !e.metaKey && !e.altKey) setOverview(v => !v);
+      else if (k === 'm' && !e.repeat && !e.ctrlKey && !e.metaKey && !e.altKey) togglePanelRef.current('planner');
+      else if (k === 'y' && !e.repeat && !e.ctrlKey && !e.metaKey && !e.altKey) togglePanelRef.current('overview');
       else if (k === 'o' && !e.repeat && !e.ctrlKey && !e.metaKey && !e.altKey) toggleAutoRef.current();
       else if (k === 'k' && !e.repeat && !e.ctrlKey && !e.metaKey && !e.altKey) setKbOpen(v => !v);
       else if ((k === '.' || k === ',') && !e.repeat && !e.ctrlKey && !e.metaKey && !e.altKey && !kbOpenRef.current) { if (k === ',') { autoWarpRef.current = false; warpToRef.current = null; setAutoWarp(false); } warpRef.current = nextWarp(warpRef.current, k === '.' ? 1 : -1); }   // time warp up / down (it only holds on a quiet orbit: see the loop)
@@ -2265,7 +2269,7 @@ function WorldView({ id }: { id: string }) {
       )}
       {mode === 'glide' && !onFoot && <OrbitReadout inst={inst} t={t} hud={camMode === 'fpv' && !hideUi} node={() => { const n = nodeRef.current; if (!n) return null; const sr = sasRef.current, b = burnSeconds(nodeDv(n)); return { t: n.t - b / 2, dv: nodeDv(n), armed: sr.mode === 'node' && sr.node === n, burning: sr.mode === 'node' && sr.burning }; }} onWarp={dir => { warpRef.current = nextWarp(warpRef.current, dir); }} />}   {/* (in the FPV camera the numbers are on its head-up display: only the reentry glow stays) */}
       {mode === 'glide' && !onFoot && !!sim.current?.world.size && <AltitudeBar alt={() => inst.current.altitude} show={() => !inst.current.landed && inst.current.altitude > 40} t={t} />}   {/* (the air's height, with the plane on it) */}
-      {mode === 'glide' && !onFoot && !!sim.current?.world.size && <AscentGuide read={() => { const sr = sasRef.current, i2 = inst.current; return { on: sr.mode === 'auto', phase: sr.auto.phase, landed: !!i2.landed, alt: i2.altitude, apo: i2.apo, peri: i2.peri, fuel: i2.fuel, goal: sr.auto.target?.apo ?? 0, warp: warpRef.current }; }} t={t} />}
+      {mode === 'glide' && !onFoot && !!sim.current?.world.size && <AscentGuide covered={planner || overview} read={() => { const sr = sasRef.current, i2 = inst.current; return { on: sr.mode === 'auto', phase: sr.auto.phase, landed: !!i2.landed, alt: i2.altitude, apo: i2.apo, peri: i2.peri, fuel: i2.fuel, goal: sr.auto.target?.apo ?? 0, warp: warpRef.current }; }} t={t} />}
       {mode === 'glide' && !onFoot && (up.rocket > 0 || skyOn) && !lookFly && <RocketButton label={t('worldRocket')} hold={holdRocket} fuel={rocketFuelNow} autoLabel={t('worldAuto')} auto={autoOn} onAuto={() => toggleAutoRef.current()} />}   {/* (the free view has it in its right-hand corner group, over the joystick) */}
       {orbitPop && <OrbitPopup key={orbitPop.key} pop={orbitPop} t={t} onDone={() => setOrbitPop(p => (p && p.key === orbitPop.key ? null : p))} />}
       {pickToast && <PickToast key={pickToast.at} item={pickToast.item} from={pickToast.from} to={pickToast.to} onDone={() => setPickToast(p => (p && p.at === pickToast.at ? null : p))} />}
@@ -2275,8 +2279,8 @@ function WorldView({ id }: { id: string }) {
 
       {/* the eye: hides every control, label and instrument so only the view is left; tap again to bring them back */}
       <div className="wui wui-hide"><PixelFrame as="button" theme="bronze" scale={1} className="wui-btn" aria-pressed={hideUi} aria-label={t('worldHideUi')} title={t('worldHideUi')} onClick={() => (lookUi ? setFullUi(true) : onFoot && fullUi ? setFullUi(false) : setHideUi(v => !v))}><Icon name="symbol_eye" size={24} alt="" /></PixelFrame>
-        {mode === 'glide' && !onFoot && (up.rocket > 0 || skyOn) && !!sim.current?.world.size && <PixelFrame as="button" theme="bronze" scale={1} className="wui-btn wui-lookbtn" aria-pressed={overview} aria-label={t('sysTip')} title={t('sysTip')} onClick={() => setOverview(v => !v)}><span>{t('sysBtn')}</span></PixelFrame>}
-        {mode === 'glide' && !onFoot && (up.rocket > 0 || skyOn) && <PixelFrame as="button" theme="bronze" scale={1} className="wui-btn wui-lookbtn" aria-pressed={planner} aria-label={t('nodeTip')} title={`${t('nodeTip')}`} onClick={() => setPlanner(v => !v)}><span>{t('nodeBtn')}</span></PixelFrame>}
+        {mode === 'glide' && !onFoot && (up.rocket > 0 || skyOn) && !!sim.current?.world.size && <PixelFrame as="button" theme="bronze" scale={1} className="wui-btn wui-lookbtn" aria-pressed={overview} aria-label={t('sysTip')} title={t('sysTip')} onClick={() => togglePanel('overview')}><span>{t('sysBtn')}</span></PixelFrame>}
+        {mode === 'glide' && !onFoot && (up.rocket > 0 || skyOn) && <PixelFrame as="button" theme="bronze" scale={1} className="wui-btn wui-lookbtn" aria-pressed={planner} aria-label={t('nodeTip')} title={`${t('nodeTip')}`} onClick={() => togglePanel('planner')}><span>{t('nodeBtn')}</span></PixelFrame>}
         {mode === 'glide' && !onFoot && !!sim.current?.world.size && <PixelFrame as="button" theme="bronze" scale={1} className="wui-btn wui-lookbtn" aria-pressed={lockBody !== 'off'} aria-label={t('worldLockTip')} title={`${t('worldLockTip')} (L)`} onClick={cycleLock}><span>{t(lockBody === 'off' ? 'worldLockOff' : lockBody === 'sun' ? 'worldLockSun' : 'worldLockMoon')}</span></PixelFrame>}
         {mode === 'glide' && !onFoot && <PixelFrame as="button" theme="bronze" scale={1} className="wui-btn wui-lookbtn" aria-pressed={camMode !== 'chase'} aria-label={t('worldCamTip')} title={t('worldCamTip')} onClick={cycleCam}><span>{t(camMode === 'chase' ? 'worldCamChase' : camMode === 'free' ? 'worldCamFree' : camMode === 'duel' ? 'worldCamDuel' : camMode === 'fpv' ? 'worldCamFpv' : 'worldCamFlyby')}</span></PixelFrame>}
         <div className="wui-camsl">

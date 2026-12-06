@@ -1441,6 +1441,7 @@ export const la: Record<Key, string> = {
   "viewSky": "Caelum",
   "viewTop": "Supra",
   "viewHint": "trahe: verte · rota: zoom · bis tange: reset",
+  "viewHintTouch": "trahe: verte · duobus digitis: zoom · bis tange: reset",
   "viewSize": "Magnitudo",
   "landStart": "DESCENDERE (auto)",
   "landStop": "Siste descensum",

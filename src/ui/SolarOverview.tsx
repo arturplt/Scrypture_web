@@ -12,7 +12,8 @@ import { ORBIT } from '../domain/orbit';
 import { kepOf, predictNode, stateAfter, stateOf, type Node } from '../domain/nodes';
 import { previewPath, node3Of } from '../domain/nodes3';
 import type { SpaceState } from '../domain/space';
-import { useDragWindow } from './useDragWindow';
+import { useFloatingWindow } from './useDragWindow';
+import { useCoarse } from './usePhone';
 import { defaultCam, drawScene, useBigView, useCamControls, type Cam, type Scene } from './view3d';
 import { buildOrbitScene, type Focus } from './orbitScene';
 import { PixelButton } from './PixelButton';
@@ -26,7 +27,7 @@ export interface OverviewState { days: number; spinDays: number; eye: EyeAxes; p
 const ZOOMS = ['nodeZoomOrbit', 'nodeZoomMoon', 'nodeZoomSky'] as const;
 
 export function SolarOverview({ state, space, nodeRef, onClose, t }: { state: () => OverviewState | null; space: () => SpaceState | null; nodeRef: MutableRefObject<Node | null>; onClose: () => void; t: T }) {
-  const win3 = useDragWindow('overview'), big = useBigView('overview', [276, 250], [500, 400]), W3 = big.W, H3 = big.H, [, tick] = useState(0), [zoom, setZoom] = useState(1), cv = useRef<HTMLCanvasElement>(null), camRef = useRef<Cam>(defaultCam()), sceneRef = useRef<Scene | null>(null);
+  const coarse = useCoarse(), win3 = useFloatingWindow('overview'), big = useBigView('overview', [276, 250], [500, 400], win3.layout), W3 = big.W, H3 = big.H, [, tick] = useState(0), [zoom, setZoom] = useState(1), cv = useRef<HTMLCanvasElement>(null), camRef = useRef<Cam>(defaultCam()), sceneRef = useRef<Scene | null>(null);
   const paint = useCallback(() => { const c = cv.current?.getContext('2d'); if (c && sceneRef.current) drawScene(c, sceneRef.current, camRef.current); }, []);
   const camCtl = useCamControls(cv, camRef, paint, () => setZoom(1)), sp0 = space();
   useEffect(() => { const id = setInterval(() => tick(n => n + 1), 250); return () => clearInterval(id); }, []);
@@ -77,7 +78,8 @@ export function SolarOverview({ state, space, nodeRef, onClose, t }: { state: ()
     } else { c.fillStyle = '#ffb4a3'; c.font = '8px "Press Start 2P", monospace'; c.fillText(t('nodeEscape'), 8, 14); }
   });
   return (
-    <PixelFrame ref={win3.ref} style={win3.style} theme="bevelled_stone_and_gold_pixel_frame" scale={1} className={`eco-win np-win so-win ${big.on ? 'np-big' : ''}`} role="dialog" aria-label={t('sysTitle')}>
+    <PixelFrame ref={win3.ref} style={win3.style} theme="bevelled_stone_and_gold_pixel_frame" scale={1} className={`eco-win np-win so-win ${big.on ? 'np-big' : ''} ${win3.className}`} role="dialog" aria-label={t('sysTitle')}>
+      {win3.handle && <div className="np-handle" {...win3.handle} aria-hidden="true"><i /></div>}
       <div {...win3.head} onDoubleClick={win3.reset}><h2>{t('sysTitle')}</h2><button type="button" className="eco-x" onClick={onClose} aria-label={t('close')}>x</button></div>
       <div className="eco-body">
         <canvas ref={cv} width={sp0 ? W3 : W} height={sp0 ? H3 : H} className="np-cv" {...(sp0 ? camCtl : { onClick: () => setZoom(z => (z + 1) % ZOOMS.length) })} role="img" aria-label={t(ZOOMS[zoom])} />
@@ -86,9 +88,9 @@ export function SolarOverview({ state, space, nodeRef, onClose, t }: { state: ()
           <PixelButton size="compact" scale={1} onClick={() => { camRef.current.pitch = Math.PI / 2; camRef.current.yaw = 0; paint(); }}>{t('viewTop')}</PixelButton>
           <PixelButton size="compact" scale={1} onClick={() => { camRef.current.zoom = Math.min(8, camRef.current.zoom * 1.4); paint(); }}>+</PixelButton>
           <PixelButton size="compact" scale={1} onClick={() => { camRef.current.zoom = Math.max(0.3, camRef.current.zoom / 1.4); paint(); }}>-</PixelButton>
-          <PixelButton size="compact" scale={1} variant={big.on ? 'green' : 'red'} onClick={big.toggle}>{t('viewSize')}</PixelButton>
+          {!big.phone && <PixelButton size="compact" scale={1} variant={big.on ? 'green' : 'red'} onClick={big.toggle}>{t('viewSize')}</PixelButton>}
         </div>}
-        <div className="np-line">{sp0 ? t('viewHint') : `${t(ZOOMS[zoom])} · ${t('sysHint')}`}</div>
+        <div className="np-line">{sp0 ? (coarse ? t('viewHintTouch') : t('viewHint')) : `${t(ZOOMS[zoom])} · ${t('sysHint')}`}</div>
       </div>
     </PixelFrame>
   );
