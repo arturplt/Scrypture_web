@@ -381,7 +381,7 @@ function WorldView({ id }: { id: string }) {
       if (pv.event.kind === 'soi-in') { soiAfterNode.current = true; const sr = sasRef.current; if (sr.mode !== 'node' || !sr.node) flyNode(); autoWarpRef.current = true; setAutoWarp(true); }
     }
   };
-  const toOrbit = () => { const g0 = sim.current?.glider; if (!g0) return; const d = defaultAscent(g0); ascend(d.apo, d.psi); };   // (the To orbit button: the throw, due east along the equator, and the auto ascent to a 10 km orbit)
+  const toOrbit = () => { const g0 = sim.current?.glider; if (!g0) return; const d = defaultAscent(g0); ascend(moonWorld ? 2000 : d.apo, d.psi); };   // (on the moon: a 2 km orbit)   // (the To orbit button: the throw, due east along the equator, and the auto ascent to a 10 km orbit)
   const landRef = useRef<{ phase: 'plan' | 'burn' | 'fall' | 'final'; n: number } | null>(null);   // the landing autopilot (moon): plan a capture or a deorbit burn, fly it, warp down, then the landing assist (sas.ts `land`) does the last burn
   const startLanding = () => { const sm = sim.current; if (!moonWorld || !sm || sm.glider.landed) return; sasRef.current.node = null; nodeRef.current = null; landRef.current = { phase: 'plan', n: 0 }; };
   const stopLanding = () => { landRef.current = null; warpToRef.current = null; const sr = sasRef.current; if (sr.mode === 'land' || sr.mode === 'node') { sr.mode = 'off'; sr.node = null; sr.burning = false; sr.engaged = false; setSasMode('off'); } };
@@ -2494,7 +2494,7 @@ function WorldView({ id }: { id: string }) {
       {dogShot && <ShotMinigame key={dogShot.key} specs={dogShot.specs} getT={() => dog.current?.shot?.t ?? 0} getQ={() => dog.current?.shot?.q ?? 0} onTap={() => { dogTap(); }} label={t('worldDogTap')} />}
       {runResult && <RunPopup key={runResult.key} run={runResult} onClose={() => setRunResult(null)} onShop={() => { setRunResult(null); setShopOpen(true); }} t={t} />}
       {mode === 'glide' && <PreflightShop hud={hudRef} aiming={() => aim.current.on} open={shopOpen} onClose={() => setShopOpen(false)} coins={coins} boosts={() => sim.current?.glider.boostCharges ?? 0} up={up} onBuyBoost={buyBoost} onBuy={buyItem} t={t} />}
-      {mode === 'glide' && <ThrowButton hud={hudRef} label={t('worldThrow')} shopLabel={t('worldShop')} orbitLabel={up.rocket > 0 && !moonWorld ? t('guideOrbit') : undefined} onOrbit={toOrbit} looking={lookUi} trail={<LookStick stick={lookStick} label={t('worldLook')} />} lead={(
+      {mode === 'glide' && <ThrowButton hud={hudRef} label={t('worldThrow')} shopLabel={t('worldShop')} orbitLabel={up.rocket > 0 ? t('guideOrbit') : undefined} onOrbit={toOrbit} looking={lookUi} trail={<LookStick stick={lookStick} label={t('worldLook')} />} lead={(
         <div ref={joy} className="world-joy world-joy-look" role="group" aria-label={t('worldJoystick')}
           onPointerDown={e => { joyActive.current = true; (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId); moveStick(e); }}
           onPointerMove={e => { if (joyActive.current) moveStick(e); }} onPointerUp={releaseStick} onPointerCancel={releaseStick}>
