@@ -27,14 +27,16 @@ export function groundTint(layer: number, b: number, bareFrom: number): [number,
 }
 
 /** The colour of the ground at an unrolled tile of a globe (the polar caps white, then sea, lakes, sand, meadows, woods, bare rock and snow on the heights). */
-export function globeColor(world: World, x: number, y: number): [number, number, number] {
+export function globeColor(world: World, x: number, y: number, grey = false): [number, number, number] {
   const cap = capAt(x + 0.5, y + 0.5);
   if (!world.field) return [...GRASS];
   const seed = world.seed, layer = layerOf(elevationBroad(x + 0.5, y + 0.5, seed));   // (the broad ground: at a pixel of dozens of tiles the small hills and lakes would only be a speckle)
   let col: [number, number, number];
   if (layer < 0) col = mix(SEA, [20, 52, 112], Math.min(1, -layer / 4));
   else col = groundTint(layer, terraceBiome(layer, terraceMoist(x, y, seed)), terraceBareFrom());
-  return cap > 0 ? mix(col, ICE, cap) : col;
+  if (cap > 0) col = mix(col, ICE, cap);
+  if (grey) { const lm = col[0] * 0.3 + col[1] * 0.59 + col[2] * 0.11; return [lm * 0.97, lm * 0.95, lm * 0.92]; }   // (a moon: regolith, grey, as the ground shader makes it)
+  return col;
 }
 
 /** The whole planet as the net of its cube: faces side by side as in cube.ts, the voids of the net black. Built a few rows at a time. */
@@ -43,7 +45,7 @@ export class GlobeMap {
   readonly px = new Uint8ClampedArray(GLOBE_MAP_W * GLOBE_MAP_H * 4);
   /** Rows finished (from the top). */
   rows = 0;
-  constructor(private readonly world: World) {
+  constructor(private readonly world: World, private readonly grey = false) {
     for (let i = 0; i < this.px.length; i += 4) { this.px[i] = UNBUILT[0]; this.px[i + 1] = UNBUILT[1]; this.px[i + 2] = UNBUILT[2]; this.px[i + 3] = 255; }
   }
   get done(): boolean { return this.rows >= this.h; }
@@ -56,7 +58,7 @@ export class GlobeMap {
       for (let i = 0; i < this.w; i++) {
         const x = -1.5 * N + ((i + 0.5) / this.w) * 4 * N, o = (j * this.w + i) * 4;
         if (faceOf(x, y) < 0) continue;   // (a void of the net)
-        const c = globeColor(this.world, Math.floor(x), Math.floor(y));
+        const c = globeColor(this.world, Math.floor(x), Math.floor(y), this.grey);
         this.px[o] = c[0]; this.px[o + 1] = c[1]; this.px[o + 2] = c[2];
       }
       this.rows++;

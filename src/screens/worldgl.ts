@@ -15,7 +15,8 @@
  * All sprites come from one atlas: the sheet plus a few extra cells (shadow, a white dot, a haze gradient, the cloud pictures).
  */
 import type { TerraceMesh } from '../domain/terrace';
-import { shaderTables, eyeFrame, faceOverHorizon, netToDir, extMargin, cubeSize } from '../domain/cube';
+import { shaderTables, eyeFrame, faceOverHorizon, netToDir, extMargin, cubeSize, FACES } from '../domain/cube';
+import { GLOBE_MAP_W, GLOBE_MAP_H } from '../domain/globemap';
 import { tiledIndices, tileCaps, tileShown, gridTileBounds, ringTileShown, chunkShown } from '../domain/facetiles';
 import { eclipseCoverReal, MOON_DIST, type SkyState } from '../domain/celestial';
 import { TILE_PX, sunElevation } from '../domain';
@@ -36,6 +37,18 @@ import MOUNTAIN_URL from '../assets/mountainrange.png';
 import TREELINE_URL from '../assets/treeline.png';
 
 /** Atmospheric scattering, the same in the sky and in the haze on the ground: single scattering of the sun's light (Rayleigh, which makes the sky blue, and Mie, the glow round the sun) through an air that thins with height, with the light's own path through the air (it goes red as the sun sinks). It is an analytic stand-in, not a ray march: the airmass of a ray is 1 / (its height over the horizon), capped. */
+/** The net of a body's map (domain/globemap.ts) in GLSL: the face a direction points at and where on the 4 x 3 net it falls (cube.ts dirToNet). */
+const vec3s = (k: 'c' | 'a' | 'b') => FACES.map(f => `vec3(${f[k].map(v => v.toFixed(1)).join(', ')})`).join(', ');
+const FAR_GLSL = `
+const vec3 FAR_C[6] = vec3[6](${vec3s('c')}); const vec3 FAR_A[6] = vec3[6](${vec3s('a')}); const vec3 FAR_B[6] = vec3[6](${vec3s('b')});
+const vec2 FAR_CELL[6] = vec2[6](${FACES.map(f => `vec2(${f.ix.toFixed(1)}, ${f.iy.toFixed(1)})`).join(', ')});
+vec2 farNetUv(vec3 d) {
+  int best = 0; float bv = -2.0;
+  for (int i = 0; i < 6; i++) { float t = dot(FAR_C[i], d); if (t > bv) { bv = t; best = i; } }
+  float u = atan(dot(FAR_A[best], d), bv) / 1.5707963, v = atan(dot(FAR_B[best], d), bv) / 1.5707963;
+  return vec2((FAR_CELL[best].x + u + 1.5) / 4.0, (FAR_CELL[best].y + v + 1.5) / 3.0);
+}
+`;
 const SCATTER_GLSL = `
 const vec3 TAU_R = vec3(0.04, 0.10, 0.25);   // the air's optical depth straight up, for red, green and blue (blue scatters most)
 const float TAU_M = 0.03;                    // and the haze's (Mie: it scatters all colours alike, forward, towards the sun)
@@ -352,7 +365,7 @@ const SKY_FS = `#version 300 es
 precision highp float;
 in vec2 vN;
 uniform vec3 uF, uR, uU, uHor, uZen, uSun, uMoonD, uMoonR, uMoonU; uniform float uMoonK, uMoonDist, uMoonRad; uniform vec3 uAtm; uniform vec2 uTan, uPos; uniform vec4 uNight; uniform float uDay, uNoon, uHasStars, uHasMoon, uSpin, uTime, uFx, uSpace, uHigh, uDip;   // uSpace: 0 in the air .. 1 in space (the sky goes black, the stars come out and the layers fade)
-uniform sampler2D uMoon, uStars, uCirrus, uStrato, uCumulus, uMount, uTrees; uniform vec4 uHas, uDrop; uniform float uHasT, uSea, uAltM, uEclP, uBodyPal; float wobK = 1.0;   // uDrop: how far (degrees) the mountains, then the far, middle and near tree lines have sunk, the higher the eye   // uHas: which of cirrus, strato, cumulus, mountains are loaded; uHasT: the tree line
+uniform sampler2D uMoon, uStars, uCirrus, uStrato, uCumulus, uMount, uTrees, uFarMap; uniform vec3 uBx, uBy, uBz; uniform float uHasFar; uniform vec4 uHas, uDrop; uniform float uHasT, uSea, uAltM, uEclP, uBodyPal; float wobK = 1.0;   // uDrop: how far (degrees) the mountains, then the far, middle and near tree lines have sunk, the higher the eye   // uHas: which of cirrus, strato, cumulus, mountains are loaded; uHasT: the tree line
 out vec4 o;
 ${SCATTER_GLSL}
 float mh3(vec3 p) { return fract(sin(dot(p, vec3(127.1, 311.7, 74.7))) * 43758.5453); }
@@ -362,6 +375,7 @@ float mvn3(vec3 x) {
              mix(mix(mh3(i + vec3(0.0, 0.0, 1.0)), mh3(i + vec3(1.0, 0.0, 1.0)), f.x), mix(mh3(i + vec3(0.0, 1.0, 1.0)), mh3(i + vec3(1.0, 1.0, 1.0)), f.x), f.y), f.z);
 }
 // the centre of the cell of a cube-sphere (the planet's own kind: six faces of n x n cells, equal-angle) that a direction falls in
+${FAR_GLSL}
 vec3 cubeCell(vec3 d, float n) {
   vec3 a = abs(d); float m = max(a.x, max(a.y, a.z));
   vec3 u = atan(d / m) / 0.7853982;                                          // each component -1..1 across a face
@@ -449,6 +463,10 @@ void main() {
       vec3 alb = mix(vec3(0.86, 0.84, 0.90), vec3(0.46, 0.47, 0.60), mare);
       if (uBodyPal > 0.5) alb = mix(vec3(0.30, 0.58, 0.28), vec3(0.16, 0.38, 0.85), mare);   // the planet: green land, blue sea
       alb *= 1.0 - 0.30 * step(0.955, mh3(floor(cc * 31.0))) + 0.10 * step(0.97, mh3(floor(cc * 17.0) + 5.0));   // a few darker and brighter cells for craters
+      if (uHasFar > 0.5) {   // the body's own map (the low-detail globe of its ground), turned into its frame: what is seen from far off is what is met on arriving
+        vec3 nf = rt * q.x + up2 * q.y - md * sqrt(1.0 - r2);
+        alb = texture(uFarMap, farNetUv(vec3(dot(nf, uBx), dot(nf, uBy), dot(nf, uBz)))).rgb * 1.1;
+      }
       float lit = smoothstep(-0.04, 0.28, dot(nw, uSun));
       vec3 mc = alb * (vec3(0.07, 0.09, 0.14) + lit * vec3(1.06, 1.03, 0.98));   // (the dark side keeps a faint earthshine)
       float vis = mix(0.55, 1.0, nk);                                            // (it shows in the daytime sky too, paler)
@@ -678,6 +696,7 @@ export class WorldGL {
   private postLoc: Record<string, WebGLUniformLocation | null> = {};
   private post: { w: number; h: number; sw: number; sh: number; hdr: boolean; depth: WebGLRenderbuffer; depthBits: number; wantMs: boolean; ms?: { fb: WebGLFramebuffer; color: WebGLRenderbuffer; depth: WebGLRenderbuffer; samples: number }; scene: Target; a: Target; b: Target } | null = null;
   private postBroken = false; private postOn = false;
+  private farTex: WebGLTexture | null = null; private farBall = false; private farRows = -1; private farAx: [number, number, number][] = [[1, 0, 0], [0, 1, 0], [0, 0, 1]];
   private layerTex: (WebGLTexture | null)[] = [null, null, null, null, null]; private starsTex: WebGLTexture | null = null; private moonTex: WebGLTexture | null = null; private spin = 0; private noonK = 0;
   /** The Milky Way's picture in the night sky (a setting); off, only the scattered stars are drawn. */
   milkyway = true;
@@ -814,7 +833,7 @@ export class WorldGL {
       const pp = this.postProg = { bright: link(POST_VS, BRIGHT_FS), blur: link(POST_VS, BLUR_FS), comp: link(POST_VS, COMP_FS) };
       for (const [k, p, names] of [['bright', pp.bright, ['uTex', 'uPx', 'uThr']], ['blur', pp.blur, ['uTex', 'uDir']], ['comp', pp.comp, ['uScene', 'uBloom', 'uSunPos', 'uRays', 'uBloomK', 'uVig', 'uCrt', 'uSceneSz']]] as [string, WebGLProgram, string[]][]) for (const n of names) this.postLoc[k + '.' + n] = gl.getUniformLocation(p, n);
     } catch (e) { console.warn('3D glow pass unavailable:', e); this.postProg = null; }
-    for (const n of ['uF', 'uR', 'uU', 'uHor', 'uZen', 'uSun', 'uMoonD', 'uMoonR', 'uMoonU', 'uMoonK', 'uMoonDist', 'uMoonRad', 'uAtm', 'uTan', 'uNight', 'uDay', 'uNoon', 'uAltM', 'uEclP', 'uBodyPal', 'uHasStars', 'uHasMoon', 'uMoon', 'uPos', 'uSpin', 'uSpace', 'uHigh', 'uDip', 'uStars', 'uTime', 'uCirrus', 'uStrato', 'uCumulus', 'uMount', 'uTrees', 'uHas', 'uDrop', 'uHasT', 'uSea', 'uFx']) this.skyLoc[n] = gl.getUniformLocation(sp, n);
+    for (const n of ['uF', 'uR', 'uU', 'uHor', 'uZen', 'uSun', 'uMoonD', 'uMoonR', 'uMoonU', 'uMoonK', 'uMoonDist', 'uMoonRad', 'uAtm', 'uTan', 'uNight', 'uDay', 'uNoon', 'uAltM', 'uEclP', 'uBodyPal', 'uFarMap', 'uBx', 'uBy', 'uBz', 'uHasFar', 'uHasStars', 'uHasMoon', 'uMoon', 'uPos', 'uSpin', 'uSpace', 'uHigh', 'uDip', 'uStars', 'uTime', 'uCirrus', 'uStrato', 'uCumulus', 'uMount', 'uTrees', 'uHas', 'uDrop', 'uHasT', 'uSea', 'uFx']) this.skyLoc[n] = gl.getUniformLocation(sp, n);
     for (const n of ['uVP', 'uEye', 'uMoonDist', 'uMoonRad', 'uCurveC', 'uPlanet', 'uCurveK', 'uCubeN', 'uGS', 'uGE', 'uGSo', 'uFC', 'uFA', 'uFB', 'uFCell', 'uXA', 'uXT', 'uTex', 'uCut', 'uFog', 'uFogRange', 'uBase', 'uNight', 'uFx', 'uTime', 'uDay', 'uTileUv', 'uTerr', 'uFar', 'uHole', 'uHoleMax', 'uBand', 'uBandOut', 'uTerrace', 'uSurf', 'uGrey', 'uExtM', 'uSun', 'uMoonD', 'uMoonK', 'uSpaceK', 'uZen', 'uLight', 'uDbg', 'uFarSm', 'uFarUv', 'uSink', 'uFarM']) this.loc[n] = gl.getUniformLocation(prog, n);
     this.vbo = gl.createBuffer()!; this.ibo = gl.createBuffer()!;
     const idx = new Uint16Array(MAX_QUADS * 6);
@@ -1098,6 +1117,20 @@ export class WorldGL {
     this.sunDir = sky.sun; this.moonD = sky.moon; this.moonR = sky.moonRt; this.moonU = sky.moonUp; this.moonK = sky.moonK; this.moonDist = sky.moonDist ?? MOON_DIST; this.moonRad = sky.moonRad ?? MOON_DIST * 0.062;
     this.applySun(-sky.sun[2], hour);
   }
+  /** The far body's map for the sky ball (a moon seen from its planet, the planet from its moon), or null for the plain pattern. `px` is the net's RGBA colours, `rows` how many rows of it are built (re-sent while it grows), `axes` the body's x, y, z in the eye's local axes. */
+  setFarBody(px: Uint8ClampedArray | null, rows: number, axes: [number, number, number][]) {
+    const gl = this.gl; this.farBall = !!px && rows > 0; if (!px) return;
+    this.farAx = axes;
+    if (!this.farTex) { this.farTex = gl.createTexture(); this.farRows = -1; }
+    if (rows !== this.farRows) {
+      this.farRows = rows; gl.activeTexture(gl.TEXTURE9); gl.bindTexture(gl.TEXTURE_2D, this.farTex);
+      gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, GLOBE_MAP_W, GLOBE_MAP_H, 0, gl.RGBA, gl.UNSIGNED_BYTE, px);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+      gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, this.atlasTex);
+    }
+  }
   /** How much of the sun the moon hides from the eye now (0 clear .. 1 total), on a planet with a moon; 0 elsewhere. See celestial.ts eclipseCover. */
   eclipseNow(): number {
     if (this.moonK < 0 || !(this.planet > 0)) return 0;
@@ -1216,6 +1249,8 @@ export class WorldGL {
       gl.uniform1f(L.uSpace, this.space); gl.uniform1f(L.uHigh, this.highK()); gl.uniform1f(L.uDip, this.dipSin()); gl.uniform1f(L.uFx, this.fx ? 1 : 0); gl.uniform1f(L.uHasStars, this.starsTex && this.milkyway ? 1 : 0); gl.uniform1f(L.uSpin, this.spin);
       gl.uniform2f(L.uPos, Math.tanh(this.eye[0] / 400) * 400, Math.tanh(this.eye[1] / 400) * 400);   // (the position is squashed to +-400 tiles: the shift changes with the azimuth, so a big shift would squeeze and stretch the clouds; this keeps every layer within about 9% of its width)
       gl.uniform1f(L.uHasMoon, this.moonTex ? 1 : 0);
+      gl.uniform1f(L.uHasFar, this.farBall && this.farTex ? 1 : 0);
+      if (this.farBall && this.farTex) { const a = this.farAx; gl.uniform3f(L.uBx, a[0][0], a[0][1], a[0][2]); gl.uniform3f(L.uBy, a[1][0], a[1][1], a[1][2]); gl.uniform3f(L.uBz, a[2][0], a[2][1], a[2][2]); gl.activeTexture(gl.TEXTURE9); gl.bindTexture(gl.TEXTURE_2D, this.farTex); gl.uniform1i(L.uFarMap, 9); gl.activeTexture(gl.TEXTURE0); }
       if (this.moonTex) { gl.activeTexture(gl.TEXTURE8); gl.bindTexture(gl.TEXTURE_2D, this.moonTex); gl.uniform1i(L.uMoon, 8); gl.activeTexture(gl.TEXTURE0); }
       if (this.starsTex) { gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, this.starsTex); gl.uniform1i(L.uStars, 2); gl.activeTexture(gl.TEXTURE0); }
       const lt = this.layerTex, names = ['uCirrus', 'uStrato', 'uCumulus', 'uMount', 'uTrees'];
