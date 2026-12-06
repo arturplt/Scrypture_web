@@ -652,3 +652,18 @@
 .photo-blank { background: #cfc8b4; }
 .photo-swirl-loop { animation: photo-swirl-loop 2.4s linear infinite; opacity: 0.7; }
 @keyframes photo-swirl-loop { from { background-position: 0 0; } to { background-position: 90px 0; } }
+/* photo mode: the whole screen is the viewfinder (the interface is gone), a drag aims the camera, the sun and the moon are marked, the time of day can be set */
+.world.photomode .wui, .world.photomode .wui-hide { display: none !important; }
+.photo-aim { position: absolute; inset: 0; pointer-events: auto; touch-action: none; cursor: grab; }
+.photo-bar { flex-direction: column; align-items: center; gap: 8px; }
+.photo-times { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; pointer-events: auto; padding: 0 8px; }
+.photo-times > * { min-height: 36px; font-size: 9px; }
+.photo-btns { display: flex; gap: 16px; pointer-events: auto; }
+.photo-btns > * { min-width: 110px; min-height: 44px; }
+.photo-info { position: absolute; left: 8px; right: 8px; top: calc(10px + env(safe-area-inset-top, 0px)); text-align: center; font: 400 9px/1.4 "Press Start 2P", monospace; color: #fff; text-shadow: 1px 1px 0 #000; pointer-events: none; }
+.photo-mk { position: absolute; transform: translate(-50%, -50%); pointer-events: none; font: 400 8px/1.2 "Press Start 2P", monospace; color: #fff; text-shadow: 1px 1px 0 #000, -1px -1px 0 #000; text-align: center; }
+.photo-mk i { display: block; margin: 0 auto 2px; width: 30px; height: 30px; border: 2px solid #ffd54a; border-radius: 50%; }
+.photo-mk.moon i { border-color: #cfe3ff; }
+.photo-mk.off i { width: 0; height: 0; border: 0; border-top: 7px solid transparent; border-bottom: 7px solid transparent; border-left: 14px solid #ffd54a; border-radius: 0; }
+.photo-mk.off.moon i { border-left-color: #cfe3ff; }
+.photo-mk span { white-space: nowrap; }

@@ -177,3 +177,19 @@ export function eclipseCoverReal(sun: ArrayLike<number>, moonPos: ArrayLike<numb
   const sep = Math.acos(Math.max(-1, Math.min(1, dot(m, sun) / d)));
   return Math.max(0, Math.min(1, (SUN_ANG + mr - sep) / (2 * SUN_ANG)));
 }
+
+/**
+ * The next time (in days, from `days0`) the moon covers the sun for an observer standing at `up` (unit, planet-fixed) when the planet's own spin clock runs `spinHold` days behind: the
+ * moment of greatest cover of the first eclipse that covers at least `min` of the sun, or null if there is none within `span` days. `moonAt(days)` is the moon's centre in planet
+ * radii from the planet's centre (the ephemeris, passed in so this file does not depend on it) and `moonRad` its radius in the same unit. Scans in steps of `step` days (a fifth of a
+ * second of game time: the sun crosses the sky in a minute, so an eclipse lasts seconds).
+ */
+export function nextEclipseDay(days0: number, up: ArrayLike<number>, spinHold: number, moonAt: (days: number) => ArrayLike<number>, moonRad: number, min = 0.6, span = 330, step = 0.003): number | null {
+  const cover = (d: number) => eclipseCoverReal(sunInPlanetFrame(d, d - spinHold), moonAt(d), moonRad, up);
+  for (let d = days0 + step; d < days0 + span; d += step) {
+    const c = cover(d); if (c < min) continue;
+    let bd = d, bc = c; for (let e = d; e < d + 0.06; e += step / 6) { const ce = cover(e); if (ce > bc) { bc = ce; bd = e; } }
+    return bd;
+  }
+  return null;
+}

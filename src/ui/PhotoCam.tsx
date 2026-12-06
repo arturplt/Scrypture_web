@@ -18,9 +18,14 @@ export function photoRect(vw: number, vh: number): { x: number; y: number; w: nu
 export const photoSize = (vw: number, vh: number): [number, number] => (vw < vh ? [PHOTO_SHORT, PHOTO_SHORT * 1.5] : [PHOTO_SHORT * 1.5, PHOTO_SHORT]);
 
 /** `url`: the small kept picture (64 px short side); `big`: the picture at the screen's full resolution, for the preview. */
+/** Where the sun and the moon are in the viewfinder: screen place when in view, else which way to turn (`az`: radians to the left of the view's direction, `el`: radians above it), and the height of each over the horizon in degrees. */
+export interface PhotoMark { x: number; y: number; on: boolean; az: number; el: number; alt: number }
+export interface PhotoMarks { sun: PhotoMark | null; moon: PhotoMark | null; hour: number; note: string }
 export type PhotoState = null | { phase: 'frame' | 'prep' } | { phase: 'developing' | 'show'; url: string; big?: string };
 
-export function PhotoCam({ state, onSnap, onCancel, onShow, onClose, progress, t }: { state: PhotoState; onSnap: () => void; onCancel: () => void; onShow: () => void; onClose: () => void; progress: () => number; t: T }) {
+export function PhotoCam({ state, onSnap, onCancel, onShow, onClose, progress, onAim, marks, onTime, canTime, t }: { state: PhotoState; onSnap: () => void; onCancel: () => void; onShow: () => void; onClose: () => void; progress: () => number; onAim: (dx: number, dy: number) => void; marks: () => PhotoMarks; onTime: (k: 'sunrise' | 'noon' | 'sunset' | 'night' | 'eclipse') => void; canTime: boolean; t: T }) {
+  const [mk, setMk] = useState<PhotoMarks | null>(null), drag = useRef<{ x: number; y: number } | null>(null);
+  useEffect(() => { if (state?.phase !== 'frame') return; const id = setInterval(() => setMk({ ...marks() }), 120); return () => clearInterval(id); }, [state?.phase, marks]);
   const [pct, setPct] = useState(0);
   useEffect(() => { if (state?.phase !== 'prep') return; const id = setInterval(() => setPct(Math.round(progress() * 100)), 200); return () => clearInterval(id); }, [state?.phase, progress]);
   // the frame is laid out in the box it is drawn in (the game's own root), the same box the capture crops: not the window's size, which differs under a phone's bars
@@ -37,16 +42,29 @@ export function PhotoCam({ state, onSnap, onCancel, onShow, onClose, progress, t
   }, [phase, onCancel, onClose]);
   if (!state) return null;
   const r = photoRect(vp[0], vp[1]);
+  const clock = (h: number) => `${String(Math.floor(((h % 24) + 24) % 24)).padStart(2, '0')}:${String(Math.floor((((h % 24) + 24) % 24) % 1 * 60)).padStart(2, '0')}`;
+  const dot = (m: PhotoMark | null, label: string, cls: string) => {
+    if (!m) return null; const R = Math.min(vp[0], vp[1]) / 2 - 34, txt = `${label} ${m.alt >= 0 ? '+' : ''}${m.alt}°`;
+    if (m.on) return <div key={cls} className={`photo-mk ${cls}`} style={{ left: m.x, top: m.y }}><i /><span>{txt}</span></div>;
+    const dx = -m.az, dy = -m.el, l = Math.hypot(dx, dy) || 1, x = vp[0] / 2 + (dx / l) * R * (vp[0] / Math.min(vp[0], vp[1])), y = vp[1] / 2 + (dy / l) * R * (vp[1] / Math.min(vp[0], vp[1]));
+    return <div key={cls} className={`photo-mk off ${cls}`} style={{ left: Math.max(30, Math.min(vp[0] - 30, x)), top: Math.max(30, Math.min(vp[1] - 30, y)) }}><i style={{ transform: `rotate(${Math.atan2(dy, dx) * 180 / Math.PI}deg)` }} /><span>{txt}</span></div>;
+  };
   if (state.phase === 'frame') return (
     <div ref={box} className="photo-frame" role="dialog" aria-label={t('photoTip')}>
+      <div className="photo-aim" onPointerDown={e => { drag.current = { x: e.clientX, y: e.clientY }; try { e.currentTarget.setPointerCapture(e.pointerId); } catch { /* gone */ } }}
+        onPointerMove={e => { const d = drag.current; if (!d) return; onAim(e.clientX - d.x, e.clientY - d.y); drag.current = { x: e.clientX, y: e.clientY }; }} onPointerUp={() => { drag.current = null; }} onPointerCancel={() => { drag.current = null; }} />
       <div className="photo-crop" style={{ left: r.x, top: r.y, width: r.w, height: r.h }} aria-hidden="true">
         <i className="pl pv" style={{ left: '33.333%' }} /><i className="pl pv" style={{ left: '66.667%' }} /><i className="pl ph" style={{ top: '33.333%' }} /><i className="pl ph" style={{ top: '66.667%' }} />
         <svg className="pdiag" viewBox="0 0 100 100" preserveAspectRatio="none"><path d="M0 0L100 100M100 0L0 100" /></svg>
         <i className="pcross" />
       </div>
+      {mk && dot(mk.sun, t('photoSun'), 'sun')}{mk && dot(mk.moon, t('photoMoon'), 'moon')}
+      {mk && <div className="photo-info">{canTime ? `${clock(mk.hour)} ` : ''}{mk.note ? t('photoNoEclipse') : t('photoAimHint')}</div>}
       <div className="photo-bar">
-        <PixelButton size="compact" scale={1} onClick={onCancel}>{t('close')}</PixelButton>
-        <PixelButton size="compact" scale={1} variant="green" onClick={onSnap}>{t('photoSnap')}</PixelButton>
+        {canTime && <div className="photo-times">
+          {(['sunrise', 'noon', 'sunset', 'night', 'eclipse'] as const).map(k => <PixelButton key={k} size="compact" scale={1} onClick={() => onTime(k)}>{t(`photoT_${k}` as Key)}</PixelButton>)}
+        </div>}
+        <div className="photo-btns"><PixelButton size="compact" scale={1} onClick={onCancel}>{t('close')}</PixelButton><PixelButton size="compact" scale={1} variant="green" onClick={onSnap}>{t('photoSnap')}</PixelButton></div>
       </div>
     </div>
   );
