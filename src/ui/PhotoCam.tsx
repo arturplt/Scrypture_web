@@ -18,9 +18,11 @@ export function photoRect(vw: number, vh: number): { x: number; y: number; w: nu
 export const photoSize = (vw: number, vh: number): [number, number] => (vw < vh ? [PHOTO_SHORT, PHOTO_SHORT * 1.5] : [PHOTO_SHORT * 1.5, PHOTO_SHORT]);
 
 /** `url`: the small kept picture (64 px short side); `big`: the picture at the screen's full resolution, for the preview. */
-export type PhotoState = null | { phase: 'frame' } | { phase: 'developing' | 'show'; url: string; big?: string };
+export type PhotoState = null | { phase: 'frame' | 'prep' } | { phase: 'developing' | 'show'; url: string; big?: string };
 
-export function PhotoCam({ state, onSnap, onCancel, onShow, onClose, t }: { state: PhotoState; onSnap: () => void; onCancel: () => void; onShow: () => void; onClose: () => void; t: T }) {
+export function PhotoCam({ state, onSnap, onCancel, onShow, onClose, progress, t }: { state: PhotoState; onSnap: () => void; onCancel: () => void; onShow: () => void; onClose: () => void; progress: () => number; t: T }) {
+  const [pct, setPct] = useState(0);
+  useEffect(() => { if (state?.phase !== 'prep') return; const id = setInterval(() => setPct(Math.round(progress() * 100)), 200); return () => clearInterval(id); }, [state?.phase, progress]);
   const [vp, setVp] = useState<[number, number]>([window.innerWidth, window.innerHeight]);
   useEffect(() => { const on = () => setVp([window.innerWidth, window.innerHeight]); window.addEventListener('resize', on); return () => window.removeEventListener('resize', on); }, []);
   const phase = state?.phase, url = state && 'url' in state ? state.url : '', big = state && 'big' in state ? state.big : undefined;
@@ -42,6 +44,12 @@ export function PhotoCam({ state, onSnap, onCancel, onShow, onClose, t }: { stat
         <PixelButton size="compact" scale={1} onClick={onCancel}>{t('close')}</PixelButton>
         <PixelButton size="compact" scale={1} variant="green" onClick={onSnap}>{t('photoSnap')}</PixelButton>
       </div>
+    </div>
+  );
+  if (state.phase === 'prep') return (   // the view is being built, in full, before the picture is taken: the print is still blank
+    <div className="photo-dev" role="status" aria-live="polite" aria-label={t('photoDeveloping')} onPointerDown={onClose}>
+      <div className="photo-print"><div className="photo-blank" style={{ width: Math.round(Math.min(vp[0] * 0.62, vp[1] * 0.5 * (vp[0] < vp[1] ? 2 / 3 : 3 / 2), 320)), aspectRatio: vp[0] < vp[1] ? '2 / 3' : '3 / 2' }} /><span className="photo-swirl photo-swirl-loop" aria-hidden="true" /></div>
+      <div className="photo-label">{t('photoDeveloping')} {pct}%<span className="photo-dots" aria-hidden="true" /></div>
     </div>
   );
   if (state.phase === 'developing') return (

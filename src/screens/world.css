@@ -649,3 +649,6 @@
 @media (prefers-reduced-motion: reduce) { .photo-print img, .photo-swirl, .photo-print { animation-duration: 0.01s; } }
 .world.lookui .photo-bar { bottom: calc(176px + env(safe-area-inset-bottom, 0px)); }   /* (on the ground the throw column and the stick sit at the bottom) */
 .photo-show img[data-big] { image-rendering: auto; }   /* (the preview is the full-resolution picture: smooth, not blocks) */
+.photo-blank { background: #cfc8b4; }
+.photo-swirl-loop { animation: photo-swirl-loop 2.4s linear infinite; opacity: 0.7; }
+@keyframes photo-swirl-loop { from { background-position: 0 0; } to { background-position: 90px 0; } }

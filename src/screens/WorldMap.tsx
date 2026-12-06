@@ -400,10 +400,11 @@ function WorldView({ id }: { id: string }) {
   const lookLast = useRef<{ x: number; y: number; id: number } | null>(null);
   lookCam.current.on = lookUi;
   const [hints, setHints] = useState(prefs0.hints), [fadeHigh, setFadeHigh] = useState(prefs0.fadeHigh), [layout, setLayout] = useState(prefs0.layout);   // fadeHigh: above 100 m the hoops and the hot-air pockets fade out; layout: which HUD controls are shown and where, per preset (domain/hudlayout.ts)
-  const [photo, setPhoto] = useState<PhotoState>(null), photoReq = useRef(false), photoBoost = useRef(false), photoPaused = useRef(false), photoDone = useRef<(url: string, big?: string) => void>(() => undefined);   // the photo camera: viewfinder, developing, the picture; `photoReq` asks the frame loop to draw the view into a small picture (see PhotoCam.tsx)
+  const [photo, setPhoto] = useState<PhotoState>(null), photoReq = useRef(false), photoBoost = useRef(false), photoPrep = useRef<{ t0: number; best: number; moved: number } | null>(null), photoProg = useRef(0), photoPaused = useRef(false), photoDone = useRef<(url: string, big?: string) => void>(() => undefined);   // the photo camera: viewfinder, developing, the picture; `photoReq` asks the frame loop to draw the view into a small picture (see PhotoCam.tsx)
   photoDone.current = (url, big) => { setPhoto({ phase: 'developing', url, big }); };
   const photoEnd = () => { setPhoto(p => { if (p && 'big' in p && p.big) URL.revokeObjectURL(p.big); return null; }); setPaused(photoPaused.current); };
-  const photoSnap = () => { photoPaused.current = paused; setPaused(true); photoBoost.current = true; photoReq.current = true; };   // (the next frame is drawn at the screen's full resolution, CRT look off, for the big picture)
+  const photoSnap = () => { photoPaused.current = paused; setPaused(true); photoProg.current = 0; photoPrep.current = { t0: 0, best: -1, moved: performance.now() }; setPhoto({ phase: 'prep' }); };   // (first the whole view is built: every ground chunk in sight and every far level; then one frame at the screen's full resolution, CRT look off, is the picture: see the photoPrep block in the frame loop)
+  const photoAbort = () => { photoPrep.current = null; photoReq.current = false; photoBoost.current = false; photoEnd(); };
   const [editLay, setEditLay] = useState(false), pausedBeforeEdit = useRef(false);
   const startEdit = () => { setPanelOpen(false); pausedBeforeEdit.current = paused; setPaused(true); setEditLay(true); };
   const endEdit = () => { setEditLay(false); setPaused(pausedBeforeEdit.current); };
@@ -952,7 +953,7 @@ function WorldView({ id }: { id: string }) {
       syncAcc += 1;
       if (syncAcc >= 20) { syncAcc = 0; const m = measure(); if (m.w !== W || m.h !== H || Math.min(2, window.devicePixelRatio || 1) !== dpr) fit(); }   // belt and braces: a canvas that disagrees with its box is refitted within a third of a second
       const dt = Math.min(0.1, (now - last) / 1000); last = now;
-      const L = loading ? { ...live.current, paused: true } : photoBoost.current ? { ...live.current, hideUi: true } : live.current, f = s.flight, decoK = s.world.kind === 'lakedistrict' ? Math.max(LAKE_DECO_MIN, LAKE_DECO_M / (lakeData()?.tileM ?? 50)) : 1, treeTopM = 4 * decoK / 0.18, planeK = f.mode === 'glide' ? planeLenRef.current / (s.world.kind === 'lakedistrict' ? lakeData()?.tileM ?? 50 : 1) / 2.4 : 1, camK = f.mode === 'glide' ? Math.max(planeK, CAM_MIN) : 1, camC = f.mode === 'glide' ? chaseCamScale(planeK, PLANE_SIZES[0] / (s.world.kind === 'lakedistrict' ? lakeData()?.tileM ?? 50 : 1) / 2.4) : 1;   // camC: the chase camera's own scale (see chaseCamScale): the plane grows and shrinks on screen with the size setting   // (every camera's distances shrink with the plane, but not below LAKE_CAM_MIN: the plane flies a tile a metre, so a camera that close would see the ground rush by)
+      const L = loading ? { ...live.current, paused: true } : photoBoost.current || photoPrep.current ? { ...live.current, hideUi: true } : live.current, f = s.flight, decoK = s.world.kind === 'lakedistrict' ? Math.max(LAKE_DECO_MIN, LAKE_DECO_M / (lakeData()?.tileM ?? 50)) : 1, treeTopM = 4 * decoK / 0.18, planeK = f.mode === 'glide' ? planeLenRef.current / (s.world.kind === 'lakedistrict' ? lakeData()?.tileM ?? 50 : 1) / 2.4 : 1, camK = f.mode === 'glide' ? Math.max(planeK, CAM_MIN) : 1, camC = f.mode === 'glide' ? chaseCamScale(planeK, PLANE_SIZES[0] / (s.world.kind === 'lakedistrict' ? lakeData()?.tileM ?? 50 : 1) / 2.4) : 1;   // camC: the chase camera's own scale (see chaseCamScale): the plane grows and shrinks on screen with the size setting   // (every camera's distances shrink with the plane, but not below LAKE_CAM_MIN: the plane flies a tile a metre, so a camera that close would see the ground rush by)
       hull.k = planeK;
       takeChunks(f.x, f.y);   // (what the chunk worker has finished since the last frame, and the next requests sent to it)
       mark('take');
@@ -969,7 +970,7 @@ function WorldView({ id }: { id: string }) {
       if (wantGL && !glr && sheet.current && shadowSprite.current) { glr = WorldGL.create(glCv, sheet.current, shadowSprite.current, [...cloudSprites, ...cirrusSprites], [stickImg.current, ...leafImgs.current, stoneImg.current, berryImg.current], { flames: flameSprites, bolt: boltSprite.current }, beaverSprites); if (!glr) { glFailed = true; setFailed(true); } else { if (planeModel.current) glr.setModel(planeModel.current); if (s.world.hilly) { glr.terrain = (x, y) => s.world.heightAt(x, y); glr.terrainSoft = s.world.field ? (x, y) => s.world.field!.softHeightAt(x, y) : null; glr.terrainSub = s.world.field ? TERRACE_SUB : 1; if (s.world.field) { const fld = s.world.field; glr.terraceMesh = (cx, cy) => terraceChunkMesh(fld.grid(cx, cy).e, cx, cy, (x, y) => fld.waterSheetAt(x, y), (x, y) => fld.heightAt(x, y)); } glr.terraceStep = s.world.field ? TERRACE_STEP : 0; } glr.setFar(s.world.realMap ? lakeFarLods() : null); } }
       const useGL = wantGL && !!glr;
       if (import.meta.env.DEV && glr) (window as unknown as Record<string, unknown>).__wgl = glr;   // (dev builds only: for headless tests that starve the chunk uploads)
-      if (glr) { glr.drawK = L.drawDist / 100 * (L.resAuto && s.world.field ? autoDraw : 1); glr.walkK = L.walkDist / 100; if (s.world.field && !s.world.realTerrain) { glr.nearCap = Math.max(NEAR_ALL, HILLS_NEAR * Math.max(0.5, glr.drawK)); glr.farRing = [90, 260, 820, 2600, 8000]; } else { glr.nearCap = Infinity; glr.farRing = null; } }
+      if (glr) { glr.drawK = L.drawDist / 100 * (L.resAuto && s.world.field ? autoDraw : 1); glr.walkK = L.walkDist / 100; if (s.world.field && !s.world.realTerrain) { glr.nearCap = Math.max(NEAR_ALL, HILLS_NEAR * Math.max(0.5, glr.drawK)); glr.farRing = [90, 260, 820, 2600, 8000]; } else { glr.nearCap = Infinity; glr.farRing = null; } if (photoPrep.current || photoBoost.current) { glr.drawK = Math.max(glr.drawK, 1.5); glr.nearCap = Infinity; } }   // (a photo wants the real ground out as far as it reaches, not the usual near ring)
       glCv.style.display = useGL ? 'block' : 'none';
       // a throw is a landing played backwards: the eye starts at the plane's nose (it is held at the eye), and as the plane climbs the eye slides back behind it, then the chase view takes over. No special launch camera.
       const poseOn = camEff !== 'chase' && camEff !== 'fpv' && useGL && f.mode === 'glide' && !footRef.current;   // the free view or the flyby: the camera stands where the cameraman puts it
@@ -1347,7 +1348,7 @@ function WorldView({ id }: { id: string }) {
         for (let cy = cy0; cy <= cy1; cy++) for (let cx = cx0; cx <= cx1; cx++) if (base(cx, cy)) ds.push(Math.hypot((cx + 0.5) * CHUNK - camX, (cy + 0.5) * CHUNK - camY));
         ds.sort((a, b) => a - b);
         const want = ds.length > MAX_REAL ? ds[MAX_REAL - 1] : 1e5, cur = glr!.capD;
-        glr!.capD = cur + Math.max(-4, Math.min(4, want - cur));
+        glr!.capD = photoPrep.current ? want : cur + Math.max(-4, Math.min(4, want - cur));
         const capD = glr!.capD;
         chunkVis = (cx: number, cy: number) => base(cx, cy) && Math.hypot((cx + 0.5) * CHUNK - camX, (cy + 0.5) * CHUNK - camY) <= capD;
       } else {
@@ -1401,7 +1402,7 @@ function WorldView({ id }: { id: string }) {
       mark('camera');
       // ground: chunks that never existed are built first, then changed ones, within ~6 ms a frame (at least one);
       // a changed chunk keeps its old picture on screen meanwhile, so nothing flashes
-      { const hg = s.glider, up = f.mode === 'glide' && useGL && s.world.hilly && !hg.landed ? hg.z : 0; lodOnly = lodOnly ? up > LOD_ONLY_ALT - 50 : up > LOD_ONLY_ALT; }   // (200 m up it goes to the far mesh only, and back to detail below 150)
+      { const hg = s.glider, up = f.mode === 'glide' && useGL && s.world.hilly && !hg.landed ? hg.z : 0; lodOnly = (photoPrep.current || photoBoost.current) ? false : lodOnly ? up > LOD_ONLY_ALT - 50 : up > LOD_ONLY_ALT; }   // (200 m up it goes to the far mesh only, and back to detail below 150)
       const decos: Deco[] = [], glChunks: GroundChunk[] = [];
       const missing: [number, number][] = [], stale: [number, number][] = [];
       for (let cy = cy0; cy <= cy1; cy++) for (let cx = cx0; cx <= cx1; cx++) {
@@ -1442,6 +1443,22 @@ function WorldView({ id }: { id: string }) {
           endWorldIntro();   // 100%: the picture flies past and dissolves into the world
           const el = loadEl.current; if (el) { el.classList.add('done'); setTimeout(() => { el.style.display = 'none'; }, 500); }
         }
+      }
+      if (photoPrep.current && !loading && glr && useGL) {   // a photo: build every ground chunk in the view (up to 300 tiles out) and every far level, however long it takes, then draw the picture
+        const pp = photoPrep.current, lim = 300 + CHUNK, need: [number, number][] = [];
+        pp.t0 ||= performance.now();
+        for (let cy = cy0; cy <= cy1; cy++) for (let cx = cx0; cx <= cx1; cx++) if (chunkVis(cx, cy) && Math.hypot((cx + 0.5) * CHUNK - camX, (cy + 0.5) * CHUNK - camY) <= lim) need.push([cx, cy]);
+        need.sort((a, b) => Math.hypot((a[0] + 0.5) * CHUNK - camX, (a[1] + 0.5) * CHUNK - camY) - Math.hypot((b[0] + 0.5) * CHUNK - camX, (b[1] + 0.5) * CHUNK - camY));
+        for (const [cx, cy] of need) { if (performance.now() - t0 >= 40) break; if (!chunks.current.has(tileKey(cx, cy)) && stepChunk(cx, cy, t0 + 40)) built++; }
+        const have: GroundChunk[] = [];
+        for (const [cx, cy] of need) { const ch = chunks.current.get(tileKey(cx, cy)); if (ch) have.push({ key: tileKey(cx, cy), cx, cy, src: ch.src, meshBox: ch }); }
+        glr.preload(have, CHUNK, 25);
+        const up = have.filter(c => glr!.has(c.key)).length;
+        let farTotal = 0, farBuilt = 0; if (s.world.field) for (let i = Math.min(glr.farMin, farLods.length - 1); i < farLods.length; i++) { farTotal++; if (farAt[i] !== null) farBuilt++; }
+        const prog = have.length + up + farBuilt, now = performance.now(); if (prog > pp.best) { pp.best = prog; pp.moved = now; }
+        const ready = have.length === need.length && up === need.length && farBuilt === farTotal, stuck = now - pp.moved > 20000 || now - pp.t0 > 150000;
+        photoProg.current = Math.min(0.98, need.length ? (have.length * 0.5 + up * 0.4) / need.length + 0.1 * (farTotal ? farBuilt / farTotal : 1) : 0.5);
+        if (ready || stuck) { photoPrep.current = null; photoProg.current = 1; photoBoost.current = true; photoReq.current = true; }   // (this very frame is the picture)
       }
       const nearest = (a: [number, number], b: [number, number]) => Math.hypot((a[0] + 0.5) * CHUNK - camX, (a[1] + 0.5) * CHUNK - camY) - Math.hypot((b[0] + 0.5) * CHUNK - camX, (b[1] + 0.5) * CHUNK - camY);
       missing.sort(nearest);                                                         // the ground under you first, the horizon last
@@ -2303,7 +2320,7 @@ function WorldView({ id }: { id: string }) {
       {mode === 'glide' && !onFoot && !!sim.current?.world.size && <AltitudeBar alt={() => inst.current.altitude} show={() => !inst.current.landed && inst.current.altitude > 40} t={t} />}   {/* (the air's height, with the plane on it) */}
       {mode === 'glide' && !onFoot && !!sim.current?.world.size && <AscentGuide covered={planner || overview} read={() => { const sr = sasRef.current, i2 = inst.current; return { on: sr.mode === 'auto', phase: sr.auto.phase, landed: !!i2.landed, alt: i2.altitude, apo: i2.apo, peri: i2.peri, fuel: i2.fuel, goal: sr.auto.target?.apo ?? 0, warp: warpRef.current }; }} t={t} />}
       {editLay && mode === 'glide' && <LayoutEditor root={root} layout={layout} setLayout={setLayout} onClose={endEdit} t={t} />}
-      <PhotoCam state={photo} onSnap={photoSnap} onCancel={() => setPhoto(null)} onShow={() => setPhoto(p => (p && p.phase === 'developing' ? { phase: 'show', url: p.url, big: p.big } : p))} onClose={photoEnd} t={t} />
+      <PhotoCam state={photo} onSnap={photoSnap} progress={() => photoProg.current} onCancel={() => setPhoto(null)} onShow={() => setPhoto(p => (p && p.phase === 'developing' ? { phase: 'show', url: p.url, big: p.big } : p))} onClose={() => (photoPrep.current ? photoAbort() : photoEnd())} t={t} />
       {mode === 'glide' && !onFoot && (up.rocket > 0 || skyOn) && !lookFly && <RocketButton label={t('worldRocket')} hold={holdRocket} fuel={rocketFuelNow} autoLabel={t('worldAuto')} auto={autoOn} onAuto={() => toggleAutoRef.current()} />}   {/* (the free view has it in its right-hand corner group, over the joystick) */}
       {orbitPop && <OrbitPopup key={orbitPop.key} pop={orbitPop} t={t} onDone={() => setOrbitPop(p => (p && p.key === orbitPop.key ? null : p))} />}
       {pickToast && <PickToast key={pickToast.at} item={pickToast.item} from={pickToast.from} to={pickToast.to} onDone={() => setPickToast(p => (p && p.at === pickToast.at ? null : p))} />}
