@@ -55,12 +55,13 @@ import { moonState, toMoonFrame, fromMoonFrame, dirToMoon, dirFromMoon } from '.
 import { MOON, MOON_SOI_R, MOON_ORBIT, PLANET } from '../domain/bodies';
 import { len as len3, sub as sub3, elements as elements3, type V3 } from '../domain/kepler';
 import { BODIES } from '../domain/bodies';
-import { gliderToSpace, spaceToGlider, attitudeOf, gliderFrame, chartTo3, type Att3 } from '../domain/spacechart';
+import { defaultAscent, gliderToSpace, spaceToGlider, attitudeOf, gliderFrame, chartTo3, type Att3 } from '../domain/spacechart';
 import { coast, nextEvent, type SpaceState } from '../domain/space';
 import { burnSeconds, nodeDv, type Node as ManoeuvreNode } from '../domain/nodes';
 import { NodePlanner } from '../ui/NodePlanner';
 import { circulariseNode3, deorbitNode3, apsisTime, node3Of, previewPath } from '../domain/nodes3';
 import { AltitudeBar } from '../ui/AltitudeBar';
+import { AscentGuide } from '../ui/AscentGuide';
 import { SolarOverview } from '../ui/SolarOverview';
 import { keyById, keyByHotkey, pressPatternKey, runProgress, sanitizeHotkeys, moveFocus, keyAtFocus, FOCUS_START, type KeyRun, type KeyFocus } from '../domain/patternKeys';
 import { PatternKeyboard, HotkeyEditor } from '../ui/PatternKeyboard';
@@ -370,6 +371,7 @@ function WorldView({ id }: { id: string }) {
       if (pv.event.kind === 'soi-in') { soiAfterNode.current = true; const sr = sasRef.current; if (sr.mode !== 'node' || !sr.node) flyNode(); autoWarpRef.current = true; setAutoWarp(true); }
     }
   };
+  const toOrbit = () => { const g0 = sim.current?.glider; if (!g0) return; const d = defaultAscent(g0); ascend(d.apo, d.psi); };   // (the To orbit button: the throw, due east along the equator, and the auto ascent to a 10 km orbit)
   const landRef = useRef<{ phase: 'plan' | 'burn' | 'fall' | 'final'; n: number } | null>(null);   // the landing autopilot (moon): plan a capture or a deorbit burn, fly it, warp down, then the landing assist (sas.ts `land`) does the last burn
   const startLanding = () => { const sm = sim.current; if (!moonWorld || !sm || sm.glider.landed) return; sasRef.current.node = null; nodeRef.current = null; landRef.current = { phase: 'plan', n: 0 }; };
   const stopLanding = () => { landRef.current = null; warpToRef.current = null; const sr = sasRef.current; if (sr.mode === 'land' || sr.mode === 'node') { sr.mode = 'off'; sr.node = null; sr.burning = false; sr.engaged = false; setSasMode('off'); } };
@@ -394,7 +396,7 @@ function WorldView({ id }: { id: string }) {
   const audio = useRef<AudioEngine | null>(null);
   const sfx = useRef({ boost: 0, cd: 0, landed: true, streak: 0, streakAt: -99 });   // last frame's values, to find the moments sounds start
   const inst = useRef<Instruments>(emptyInstruments());
-  useEffect(() => { if (!import.meta.env.DEV) return; const w = window as unknown as Record<string, unknown>; const mine = { sim, inst, warp: warpRef, node: nodeRef, sas: sasRef, space: spaceRef }; hookRef.current = mine; if (!(getStage().id === id && w.__paperplane)) w.__paperplane = mine; return () => { if (w.__paperplane === mine) delete w.__paperplane; }; }, []);   // (a world built beside the flown one does not take the hook: it takes it when the plane arrives)   // (dev builds only: headless tests reach the running flight through this)
+  useEffect(() => { if (!import.meta.env.DEV) return; const w = window as unknown as Record<string, unknown>; const mine = { sim, inst, warp: warpRef, node: nodeRef, sas: sasRef, space: spaceRef, setUp: (u: Upgrades) => { upRef.current = u; setUpState(u); } }; hookRef.current = mine; if (!(getStage().id === id && w.__paperplane)) w.__paperplane = mine; return () => { if (w.__paperplane === mine) delete w.__paperplane; }; }, []);   // (a world built beside the flown one does not take the hook: it takes it when the plane arrives)   // (dev builds only: headless tests reach the running flight through this)
   const aim = useRef<{ on: boolean; t: number; x0: number | null; dx: number }>({ on: false, t: 0, x0: null, dx: 0 });   // the ground launch: hold to aim and charge, let go to throw
   const wasLanded = useRef(false), floated = useRef(false);   // a crash (the moment it lands) resets the trims and the mouse steering
   const [mouseFly, setMouseFly] = useState(false);   // click the attitude indicator: the mouse flies pitch and roll
@@ -567,7 +569,7 @@ function WorldView({ id }: { id: string }) {
   const [, setSasMode] = useState<SasMode>('off'), sasRef = useRef(newSas('off'));   // stability assist (T): the plane holds its climb angle and bank, the stick only asks for a change
   const cycleSas = () => setSasMode(m => { const gl0 = sim.current?.glider, n = nextSasMode(m, !!dog.current, !!gl0 && !gl0.landed && airDensity(gl0.z + (gl0.gnd ?? 0)) < 0.15, upRef.current.rocket > 0); sasRef.current.mode = n; sasRef.current.engaged = false; return n; });
   const cycleSasRef = useRef(cycleSas); cycleSasRef.current = cycleSas;
-  const toggleAuto = () => { if (upRef.current.rocket <= 0) return; setSasMode(m => { const n: SasMode = m === 'auto' ? 'off' : 'auto'; sasRef.current.mode = n; sasRef.current.engaged = false; if (n === 'auto') sasRef.current.auto = newAuto(); return n; }); };   // (the plain auto orbit forgets a chosen ascent)   // (O: the rocket flies itself to orbit; on the ground it waits for the throw)
+  const toggleAuto = () => { if (upRef.current.rocket <= 0) return; setSasMode(m => { const n: SasMode = m === 'auto' ? 'off' : 'auto'; sasRef.current.mode = n; sasRef.current.engaged = false; if (n === 'auto') { const g0 = sim.current?.glider; sasRef.current.auto = newAuto(g0 && sim.current?.world.size ? defaultAscent(g0) : undefined); } return n; }); };   // (the plain auto orbit forgets a chosen ascent)   // (O: the rocket flies itself to orbit; on the ground it waits for the throw)
   const toggleAutoRef = useRef(toggleAuto); toggleAutoRef.current = toggleAuto;
   useEffect(() => {   // where the mouse is, in stage pixels; Esc lets go of it
     const move = (e: PointerEvent) => {
@@ -1109,7 +1111,15 @@ function WorldView({ id }: { id: string }) {
           const steer = Math.max(Math.abs(pull), Math.abs(roll), Math.abs(yaw)), full = warpAllowed(gl, steer, !!mc || (!!sc && !nodeCoast));
           const slow = !full && ascentWarpOk(gl, steer, !mc && (!sc || sasRef.current.mode !== 'target')) && (gl.rocketOn || sasRef.current.mode !== 'off' || gl.z > ORBIT.TOP * 0.3);   // (a climb: a few times faster, with the rocket burning or an assist or the auto ascent flying)
           if (L.paused || (!full && !slow)) warpRef.current = 1;
-          else { if (slow) warpRef.current = Math.min(warpRef.current, ASCENT_WARP_MAX); for (let k = 1; k < Math.min(50, warpRef.current) && (full ? warpAllowed(gl, 0, false) : ascentWarpOk(gl, 0, true)); k++) stepGlider(gl, glCtl, landEnv as GlideEnv, simDt); }
+          else {
+            if (slow) warpRef.current = Math.min(warpRef.current, ASCENT_WARP_MAX);
+            const keyRk = keys.current.has('r') || rocketTouch.current || pd.down.has(PAD.RT);
+            for (let k = 1; k < Math.min(50, warpRef.current) && (full ? warpAllowed(gl, 0, false) : ascentWarpOk(gl, 0, true)); k++) {
+              let ctl = glCtl;
+              if (slow && sc && sasOn) { const s2 = stepSas(sasRef.current, gl, { pitch: L.invertPitch ? -pull : pull, roll, yaw, agl: gl.z + (gl.gnd ?? 0) - (hilly ? s.world.groundZAt(gl.x, -gl.y) : 0) }, simDt, L.throttle / 100, null); ctl = { ...glCtl, pitch: s2.pitch, roll: s2.roll, rocket: keyRk || !!s2.rocket }; }   // (the assist steers on every step it is sped up through, not once a frame: a climb flown five steps to a frame would swing)
+              stepGlider(gl, ctl, landEnv as GlideEnv, simDt);
+            }
+          }
         }
         if (!gl.landed) floated.current = false;
         else if (wasLanded.current && !floated.current && gl.wet < 1 && s.world.terrainAt(Math.round(f.x), Math.round(f.y)) === WATER) soakPlane(gl);   // standing in water (spawned in it, or it rose under the plane): soaked, whatever the landing was (a float upgrade only saves the touchdown itself)
@@ -2255,6 +2265,7 @@ function WorldView({ id }: { id: string }) {
       )}
       {mode === 'glide' && !onFoot && <OrbitReadout inst={inst} t={t} hud={camMode === 'fpv' && !hideUi} node={() => { const n = nodeRef.current; if (!n) return null; const sr = sasRef.current, b = burnSeconds(nodeDv(n)); return { t: n.t - b / 2, dv: nodeDv(n), armed: sr.mode === 'node' && sr.node === n, burning: sr.mode === 'node' && sr.burning }; }} onWarp={dir => { warpRef.current = nextWarp(warpRef.current, dir); }} />}   {/* (in the FPV camera the numbers are on its head-up display: only the reentry glow stays) */}
       {mode === 'glide' && !onFoot && !!sim.current?.world.size && <AltitudeBar alt={() => inst.current.altitude} show={() => !inst.current.landed && inst.current.altitude > 40} t={t} />}   {/* (the air's height, with the plane on it) */}
+      {mode === 'glide' && !onFoot && !!sim.current?.world.size && <AscentGuide read={() => { const sr = sasRef.current, i2 = inst.current; return { on: sr.mode === 'auto', phase: sr.auto.phase, landed: !!i2.landed, alt: i2.altitude, apo: i2.apo, peri: i2.peri, fuel: i2.fuel, goal: sr.auto.target?.apo ?? 0, warp: warpRef.current }; }} t={t} />}
       {mode === 'glide' && !onFoot && (up.rocket > 0 || skyOn) && !lookFly && <RocketButton label={t('worldRocket')} hold={holdRocket} fuel={rocketFuelNow} autoLabel={t('worldAuto')} auto={autoOn} onAuto={() => toggleAutoRef.current()} />}   {/* (the free view has it in its right-hand corner group, over the joystick) */}
       {orbitPop && <OrbitPopup key={orbitPop.key} pop={orbitPop} t={t} onDone={() => setOrbitPop(p => (p && p.key === orbitPop.key ? null : p))} />}
       {pickToast && <PickToast key={pickToast.at} item={pickToast.item} from={pickToast.from} to={pickToast.to} onDone={() => setPickToast(p => (p && p.at === pickToast.at ? null : p))} />}
@@ -2393,7 +2404,7 @@ function WorldView({ id }: { id: string }) {
       {dogShot && <ShotMinigame key={dogShot.key} specs={dogShot.specs} getT={() => dog.current?.shot?.t ?? 0} getQ={() => dog.current?.shot?.q ?? 0} onTap={() => { dogTap(); }} label={t('worldDogTap')} />}
       {runResult && <RunPopup key={runResult.key} run={runResult} onClose={() => setRunResult(null)} onShop={() => { setRunResult(null); setShopOpen(true); }} t={t} />}
       {mode === 'glide' && <PreflightShop hud={hudRef} aiming={() => aim.current.on} open={shopOpen} onClose={() => setShopOpen(false)} coins={coins} boosts={() => sim.current?.glider.boostCharges ?? 0} up={up} onBuyBoost={buyBoost} onBuy={buyItem} t={t} />}
-      {mode === 'glide' && <ThrowButton hud={hudRef} label={t('worldThrow')} shopLabel={t('worldShop')} looking={lookUi} trail={<LookStick stick={lookStick} label={t('worldLook')} />} lead={(
+      {mode === 'glide' && <ThrowButton hud={hudRef} label={t('worldThrow')} shopLabel={t('worldShop')} orbitLabel={up.rocket > 0 && !moonWorld ? t('guideOrbit') : undefined} onOrbit={toOrbit} looking={lookUi} trail={<LookStick stick={lookStick} label={t('worldLook')} />} lead={(
         <div ref={joy} className="world-joy world-joy-look" role="group" aria-label={t('worldJoystick')}
           onPointerDown={e => { joyActive.current = true; (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId); moveStick(e); }}
           onPointerMove={e => { if (joyActive.current) moveStick(e); }} onPointerUp={releaseStick} onPointerCancel={releaseStick}>
@@ -2915,7 +2926,7 @@ function PreflightShop({ hud, aiming, open, onClose, coins, boosts, up, onBuyBoo
   );
 }
 
-function ThrowButton({ hud, label, shopLabel, looking, lead, trail, hidden, power, onPress, onShop }: { hud: MutableRefObject<Hud>; lead?: ReactNode; label: string; shopLabel: string; looking: boolean; trail?: ReactNode; hidden: boolean; power: () => number | null; onPress: (clientX: number) => void; onShop: () => void }) {
+function ThrowButton({ hud, label, shopLabel, orbitLabel, onOrbit, looking, lead, trail, hidden, power, onPress, onShop }: { hud: MutableRefObject<Hud>; lead?: ReactNode; label: string; shopLabel: string; orbitLabel?: string; onOrbit?: () => void; looking: boolean; trail?: ReactNode; hidden: boolean; power: () => number | null; onPress: (clientX: number) => void; onShop: () => void }) {
   const [landed, setLanded] = useState(false);
   useEffect(() => { const id = setInterval(() => setLanded(hud.current.landed), 200); return () => clearInterval(id); }, [hud]);
   const wrap = useRef<HTMLSpanElement>(null);
@@ -2924,7 +2935,7 @@ function ThrowButton({ hud, label, shopLabel, looking, lead, trail, hidden, powe
     return () => clearInterval(id);
   }, [power, landed, hidden]);
   if (!landed || hidden) return null;
-  return <div className="wui wui-throw"><div className="wui-row">{looking && lead}<div className="world-throwcol"><span ref={wrap} className="world-throwwrap"><PixelButton size="compact" scale={1} variant="green" style={{ touchAction: 'none' }} onPointerDown={e => onPress(e.clientX)}>{label}</PixelButton><span className="world-throwfill" /></span><PixelButton size="compact" scale={1} variant="red" style={{ touchAction: 'none' }} onClick={onShop}>{shopLabel}</PixelButton></div>{looking && trail}</div></div>;
+  return <div className="wui wui-throw"><div className="wui-row">{looking && lead}<div className="world-throwcol"><span ref={wrap} className="world-throwwrap"><PixelButton size="compact" scale={1} variant="green" style={{ touchAction: 'none' }} onPointerDown={e => onPress(e.clientX)}>{label}</PixelButton><span className="world-throwfill" /></span>{orbitLabel && onOrbit && <PixelButton size="compact" scale={1} variant="green" onClick={onOrbit}>{orbitLabel}</PixelButton>}<PixelButton size="compact" scale={1} variant="red" style={{ touchAction: 'none' }} onClick={onShop}>{shopLabel}</PixelButton></div>{looking && trail}</div></div>;
 }
 
 /** The second joystick, on foot: a stick for looking round (sideways turns, up and down tips the view). Its own knob, written to `stick`. */

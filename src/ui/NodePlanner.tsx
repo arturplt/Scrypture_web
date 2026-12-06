@@ -11,6 +11,7 @@ import { BODIES } from '../domain/bodies';
 import { elements as elements3 } from '../domain/kepler';
 import { deorbitNode3, circulariseNode3, apsisTime, node3Dv, node3Of, previewPath, transferWindow } from '../domain/nodes3';
 import type { SpaceState } from '../domain/space';
+import { defaultAscent } from '../domain/spacechart';
 import { useDragWindow } from './useDragWindow';
 import { defaultCam, drawScene, useBigView, useCamControls, type Cam, type Scene } from './view3d';
 import { buildOrbitScene, type Focus } from './orbitScene';
@@ -74,7 +75,7 @@ export function NodePlanner({ glider, space, nodeRef, sas, moonAlt, onFly, onWar
     const n = which === 'now' ? circulariseNode(now, 5) : circulariseAt(now, which); if (n) { nodeRef.current = n; tick(x => x + 1); }
   };
   const transfer = moonAlt > 0 && k ? moonTransferNode(now, moonAlt) : null;
-  const ascentH = asc?.h ?? Math.round(Math.min(ORBIT.CEILING * 0.5, ORBIT.TOP * 1.8)), ascentHd = asc?.hd ?? Math.round(deg(g?.psi ?? 0));
+  const dflt = g ? defaultAscent(g) : { apo: 10000, psi: 0 }, ascentH = asc?.h ?? dflt.apo, ascentHd = asc?.hd ?? Math.round(deg(dflt.psi));   // (the default: a 10 km orbit, flown out due east along the equator)
   const ascentDv = circularSpeed(ascentH) * 1.3, ascentOk = ORBIT.THRUST * Math.max(fuel, 0) >= ascentDv;   // (a rough budget: the circular speed and what the climb loses on the way)
   const place = () => { nodeRef.current = newNode(Math.max(20, Math.min(60, (el.period || 120) / 6))); tick(n => n + 1); };
   const reachesMoon = pv ? pv.event.kind === 'soi-in' : !!pred?.after && moonAlt > 0 && pred.apo >= moonAlt * 0.92;

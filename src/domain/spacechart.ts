@@ -6,7 +6,8 @@
 import { dirToNet, eyeFrame } from './cube';
 import { ORBIT } from './orbit';
 import { newSpace, type SpaceState } from './space';
-import { add, mul, unit, dot, len, type V3 } from './kepler';
+import { add, mul, unit, dot, len, cross, type V3 } from './kepler';
+import { POLE } from './celestial';
 import type { Glider } from './glider';
 import type { BodyId } from './bodies';
 
@@ -52,3 +53,15 @@ export function spaceToGlider(s: SpaceState, g: Glider, att: Att3): number | nul
   const dp = g.psi - oldPsi; return Math.atan2(Math.sin(dp), Math.cos(dp));
 }
 export { add };
+
+/** The chart heading (rad) that goes due east along the planet's equator at the glider's place (the way the planet turns: the spin axis crossed with up); 0 where the chart has no frame or at a pole. */
+export function equatorialPsi(g: Glider): number {
+  const f = gliderFrame(g); if (!f) return 0;
+  const h = cross(POLE, f.up), l = len(h); if (l < 0.05) return 0;
+  return Math.atan2(-dot(h, f.south) / l, dot(h, f.east) / l);
+}
+/** The default ascent: a circular orbit 10 km up (kept over the top of the air and under the world's ceiling), flown out along the equator. */
+export const ASCENT_HEIGHT = 10000;
+export function defaultAscent(g: Glider): { apo: number; psi: number } {
+  return { apo: Math.max(Math.round(ORBIT.TOP * 1.15), Math.min(ASCENT_HEIGHT, Math.round(ORBIT.CEILING * 0.8))), psi: equatorialPsi(g) };
+}

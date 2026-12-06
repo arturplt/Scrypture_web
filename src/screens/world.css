@@ -563,3 +563,16 @@
 .eco-drag:active { cursor: grabbing; }
 .np-win.np-big { width: min(calc(540 * var(--u)), calc(100% - 16px)); max-height: calc(100% - 100 * var(--u)); }   /* (the 3D pictures can be made big) */
 .np-win.np-big .np-cv { image-rendering: auto; }
+/* the ascent guide: what the rocket is doing on its way to orbit, in words */
+.wui-guide { left: calc(8 * var(--u)); top: 46%; width: min(calc(250 * var(--u)), 46%); display: grid; gap: calc(4 * var(--u)); padding: calc(6 * var(--u)) calc(8 * var(--u)); font-size: calc(6.5 * var(--u)); line-height: 1.4; color: #eaffef; background: rgba(8, 20, 40, 0.84); border: calc(2 * var(--u)) solid #7dff72; pointer-events: none; }
+.wui-guide[data-phase='done'] { border-color: #9fe8ff; }
+.wui-guide[data-phase='fail'] { border-color: #ff5a3c; }
+.wui-guidehead { display: flex; justify-content: space-between; align-items: center; color: #ffd54a; font-size: calc(8 * var(--u)); }
+.wui-guidehead button { pointer-events: auto; font: inherit; color: #eaffef; background: #3a2a10; border: 2px solid #1a1206; cursor: pointer; padding: 0 calc(5 * var(--u)); }
+.wui-guidebar { display: flex; gap: calc(3 * var(--u)); }
+.wui-guidebar i { flex: 1; height: calc(4 * var(--u)); background: #25324d; }
+.wui-guidebar i[data-on='done'] { background: #7dff72; }
+.wui-guidebar i[data-on='now'] { background: #ffd54a; animation: wui-orbit-blink 0.8s steps(2) infinite; }
+.wui-guidestep { color: #ffd54a; }
+.wui-guidelive { color: #9fe8ff; }
+.wui-guidetip { color: #9fc4e0; font-size: calc(5.5 * var(--u)); }

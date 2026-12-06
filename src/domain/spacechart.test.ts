@@ -2,9 +2,10 @@ import { describe, it, expect, afterEach } from 'vitest';
 import { newGlider } from './glider';
 import { setCubeSize, CUBE_N, eyeFrame } from './cube';
 import { setPlanetRadius, ORBIT } from './orbit';
-import { gliderToSpace, spaceToGlider, attitudeOf, gliderFrame } from './spacechart';
+import { equatorialPsi, defaultAscent, chartTo3, gliderToSpace, spaceToGlider, attitudeOf, gliderFrame } from './spacechart';
 import { coast } from './space';
-import { len, sub, elements } from './kepler';
+import { len, sub, elements, dot, cross } from './kepler';
+import { POLE } from './celestial';
 import { PLANET } from './bodies';
 
 afterEach(() => { setCubeSize(null); setPlanetRadius(null); });
@@ -34,4 +35,16 @@ describe('chart <-> space', () => {
     expect(g2.z).toBeCloseTo(14000, 0); expect(eyeFrame(g2.x, -g2.y)).not.toBeNull();
     expect(ORBIT.R).toBeCloseTo(PLANET.R, 3);
   });
+});
+
+describe('the default ascent', () => {
+  it('heads due east along the equator: across the spin axis, the way the planet turns', () => {
+    setup();
+    for (const [x, y] of [[0, 0], [700, -300], [-1600, 200], [20, 1650]]) {
+      const g = place(x, y, 100, 0, 0), f = gliderFrame(g)!, psi = equatorialPsi(g), v = chartTo3(f, Math.cos(psi), Math.sin(psi), 0);
+      expect(Math.abs(dot(v, POLE))).toBeLessThan(1e-9);                              // (in the equator's plane: no climb towards a pole)
+      expect(dot(v, cross(POLE, f.up))).toBeGreaterThan(0.2);                         // (and the way the planet spins)
+    }
+  });
+  it('is a 10 km orbit', () => { setup(); expect(defaultAscent(place(0, 0, 100, 0, 0)).apo).toBe(10000); });
 });
