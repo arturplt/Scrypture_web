@@ -667,3 +667,6 @@
 .photo-mk.off i { width: 0; height: 0; border: 0; border-top: 7px solid transparent; border-bottom: 7px solid transparent; border-left: 14px solid #ffd54a; border-radius: 0; }
 .photo-mk.off.moon i { border-left-color: #cfe3ff; }
 .photo-mk span { white-space: nowrap; }
+.photo-crop { inset: 0; left: 0; top: 0; width: 100%; height: 100%; box-shadow: none; outline: none; }
+.photo-keep { position: absolute; border: 1px dashed rgba(255, 255, 255, 0.55); box-sizing: border-box; }
+.photo-show img { object-fit: cover; }

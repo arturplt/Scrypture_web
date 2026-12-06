@@ -104,7 +104,6 @@ const MAX_REAL = 320;   // chunks asked for at once in the 3D view (about 80 MB 
 const DECO_VIEW = 100;   // tiles: how far trees, bushes and rocks are built on a hilly world
 /** Hoops (and the sky ladder's rung) and lightning are drawn only this near the plane, in metres (a line of sight through the air: height counts too), however far the ground is drawn. */
 const NEAR_FX_M = 150;
-const PHOTO_FX_M = 1200;   // a photo shows the hoops (and the other things the near ring draws) out to here, not only the 150 m of the live view
 const HOOP_VIEW = 100;   // tiles: how far hoops, rain clouds and their rain are drawn, whatever the draw distance
 const LAKE_START_ALT = 50, LAKE_START_SPEED = 7;   // the Lake District starts in flight: metres above the ground, and ground speed in m/s
 const LAKE_THROTTLE_MAX = 20;
@@ -1562,7 +1561,7 @@ function WorldView({ id }: { id: string }) {
       // shared by both views: the plane's state, thermals, the sky's drift
       const glide = f.mode === 'glide';
       const alt = glide ? gl.z : 0;
-      const fadeK = glide && L.fadeHigh && !photoPrep.current && !photoBoost.current ? 1 - ((u: number) => u * u * (3 - 2 * u))(Math.max(0, Math.min(1, (gl.z - 80) / 40))) : 1;   // (above 100 m the hoops and the hot-air pockets fade out: 1 below 80 m, 0 above 120 m; the sky ladder's rung is not one of them)
+      const fadeK = photoOnRef.current ? 0 : glide && L.fadeHigh ? 1 - ((u: number) => u * u * (3 - 2 * u))(Math.max(0, Math.min(1, (gl.z - 80) / 40))) : 1;   // (in photo mode there are no hoops and no hot-air pockets; above 100 m the hoops and the hot-air pockets fade out: 1 below 80 m, 0 above 120 m; the sky ladder's rung is not one of them)
       const ps = T * 2 * layerScale(layer);
       const skyT = useGL ? TILE_PX * 2 : T, skyZoom = useGL ? 2 : zoom;   // (in the 3D view the sky is laid out in the world, not on the screen: zooming the camera must not slide or squash it)
       const vLayer = dt > 0 ? (layer - lastLayer) / dt : 0; lastLayer = layer;
@@ -1705,7 +1704,7 @@ function WorldView({ id }: { id: string }) {
         const G = glr!, ffp = fp!, cdrop = G.cell(SHEET.drop[0], SHEET.drop[1]), cplane = G.cell(SHEET.plane[0], SHEET.plane[1]);
         const at = G.atlas, cells = at.clouds.slice(0, cloudSprites.length), pickCell = (n: number) => cells[Math.abs(Math.floor(n)) % cells.length], ex = G.eye[0], ey = G.eye[1], lim2 = (G.reach * 0.98) * (G.reach * 0.98);
         const dens = L.decoDensity * (L.resAuto ? autoK : 1), px0 = f.x, py0 = f.y;   // (how far things are drawn is measured from the plane, not from the camera: the free view's camera stands off to one side, and the distance would change with where it is)
-        const nearM = (s.world.kind === 'lakedistrict' ? lakeData()?.tileM ?? 50 : 1), nearFx = (x: number, y: number, hAbs: number): boolean => { const dz = f.mode === 'glide' ? (hAbs - planeAbs.current) / 0.18 : 0, dx = (x - px0) * nearM, dy = (y - py0) * nearM; const lim = photoBoost.current ? PHOTO_FX_M : NEAR_FX_M; return dx * dx + dy * dy + dz * dz <= lim * lim; };   // (is a spot, at this height in tiles above the sea, within NEAR_FX_M metres of the plane)
+        const nearM = (s.world.kind === 'lakedistrict' ? lakeData()?.tileM ?? 50 : 1), nearFx = (x: number, y: number, hAbs: number): boolean => { const dz = f.mode === 'glide' ? (hAbs - planeAbs.current) / 0.18 : 0, dx = (x - px0) * nearM, dy = (y - py0) * nearM; const lim = NEAR_FX_M; return dx * dx + dy * dy + dz * dz <= lim * lim; };   // (is a spot, at this height in tiles above the sea, within NEAR_FX_M metres of the plane)
         const far = (x: number, y: number) => (x - px0) * (x - px0) + (y - py0) * (y - py0) > lim2;
         // heights above the ground, in tiles: layer 10 (low) 4 .. layer 1 (high) 22, for the plane and the clouds alike, so a plane on layer 5 flies between
         // the clouds of layer 4 and 6. Nothing goes above the camera (it hangs about 28 tiles up, lower when it is tipped back).
@@ -1717,7 +1716,7 @@ function WorldView({ id }: { id: string }) {
         G.photo = photoBoost.current;
         if (L.crt && !photoBoost.current) { G.crt = true; G.renderScale = gs; G.resize(W, H, dpr, glCv); } else { G.crt = false; G.renderScale = 1; G.resize(W, H, dpr * gs, glCv); }   // (the CRT look draws the scene small into a texture and stretches it over a canvas of the screen's own size)
         { let sunE = sunElevation(s.hour); { const fz = s.world.size ? eyeFrame(G.eye[0], G.eye[1]) : null; if (fz) { const sk = moonWorld ? (() => { const t = s.days * DAY_SECONDS, t0 = moonT0.current ?? t, pr = moonState(t).r, pl = len3(pr) || 1; return moonSkyReal(dirToMoon(t0, [-pr[0] / pl, -pr[1] / pl, -pr[2] / pl]), dirToMoon(t0, sunInPlanetFrame(s.days, s.days - spinHold.current)), fz, pl / MOON.R, PLANET.R / MOON.R); })() : skyReal(s.days, s.days - spinHold.current, fz, ((m, R) => [m[0] / R, m[1] / R, m[2] / R] as [number, number, number])(moonState(s.days * DAY_SECONDS).r, cubeRadius(s.world.size)), MOON.R / cubeRadius(s.world.size)); G.airless = moonWorld; G.setCelestial(sk, s.hour); if (moonWorld && !earthrised.current && s.glider.landed && -sk.moon[2] > 0.15 && sk.moonK > 0.1) { earthrised.current = true; actions.flewOverLake('ev:earthrise'); } skyDirRef.current = sk; sunE = -sk.sun[2]; if (photoOnRef.current && photoAim.current) { const a = photoAim.current, wrap = (x: number) => Math.atan2(Math.sin(x), Math.cos(x)), mk = (d: ArrayLike<number>) => { const hd = Math.atan2(-d[1], d[0]), pd = Math.asin(Math.max(-1, Math.min(1, -d[2]))), sc = G.project(G.eye[0] + d[0] * 1e4, G.eye[1] + d[1] * 1e4, G.eye[2] + d[2] * 1e4); return { x: sc ? sc[0] : 0, y: sc ? sc[1] : 0, on: !!sc && sc[0] >= 0 && sc[0] <= W && sc[1] >= 0 && sc[1] <= H && Math.abs(wrap(hd - a.h)) < 1.5, az: wrap(hd - a.h), el: pd - a.p, alt: Math.round((pd * 180) / Math.PI) }; }; photoMarks.current = { sun: mk(sk.sun), moon: mk(sk.moon), hour: s.hour, note: '' }; } if (f.mode === 'glide' && !s.glider.landed && !moonWorld) { const ec = G.eclipseNow(); if (ec > 0.97 && !ECL_SEEN.tot) { ECL_SEEN.tot = true; actions.flewOverLake('ev:eclipse'); } if (ec > 0.97 && G.milkyway && !ECL_SEEN.mw) { ECL_SEEN.mw = true; actions.flewOverLake('ev:eclipse_mw'); } } } else G.setHour(s.hour); } /* (a planet's sun and moon stand where its spin, year and month put them over the eye; any other world has the old sun on its one great circle) */ G.space = f.mode === 'glide' ? spaceFactor(s.glider.z + (s.glider.gnd ?? 0)) : 0; { const hA = f.mode === 'glide' ? s.glider.z + (s.glider.gnd ?? 0) : 0, kR = ORBIT.R / 15000, k = Math.max(0, Math.min(1, (hA - 2000 * kR) / (6000 * kR))); const kc = s.world.size ? 1 : k * k * (3 - 2 * k); G.curveC = kc * 0.18 / (2 * ORBIT.R); G.planet = s.world.size ? ORBIT.R : 0; G.cubeN = s.world.size; G.curveK = kc; }   /* (a cube planet is a ball at every height: the ground is bent by its true curve from the first metre, so climbing does not fold a flat chart up into a sphere) */ /* the small planet's curve, eased in from 2 to 8 km up (a sim metre is a tile across and 0.18 of one up) */ const dk = darkness(sunE); G.night = dk > 0 ? [6 / 255, 10 / 255, 36 / 255, dk] : [0, 0, 0, 0]; }   // (the night tint is done on the GPU in this view)
-        G.fx = L.shaders; { const fly = s.flight.mode === 'glide' && !s.glider.landed; const fly2 = fly && !photoOnRef.current; G.milkyway = L.milkyway; G.skyClouds = L.skyClouds && !fly2 && !moonWorld; G.skyMount = L.skyMount && !fly2 && !moonWorld; G.skyTrees = L.skyTrees && !fly2 && !moonWorld; /* (the moon has no clouds, and the planet's mountain and forest pictures are not its skyline) */ }   // (the skybox layers are drawn only when landed, not while flying)
+        G.fx = L.shaders; { const fly = s.flight.mode === 'glide' && !s.glider.landed; const fly2 = fly && !photoOnRef.current; G.milkyway = L.milkyway; G.skyClouds = L.skyClouds && !fly2 && !moonWorld; G.skyMount = L.skyMount && !fly && !moonWorld; G.skyTrees = L.skyTrees && !fly && !moonWorld;   /* (a photo has the cloud layers too; the painted mountain and forest strips are not the far ground, which is the real terraced terrain) */ /* (the moon has no clouds, and the planet's mountain and forest pictures are not its skyline) */ }   // (the skybox layers are drawn only when landed, not while flying)
         if (perf.on && !prof) prof = new GlProfile(G.gl);
         prof?.frameBegin();
         G.begin();
@@ -1952,7 +1951,7 @@ function WorldView({ id }: { id: string }) {
           if (hc && he && hc[0] > -40 && hc[0] < W + 40 && hc[1] > -40 && hc[1] < H + 40) hoopLabels.push({ x: hc[0], y: hc[1], text: `${realAlt(hp.h / 0.18 + s.world.groundZAt(hp.x, hp.y))} m`, size: Math.max(10, Math.min(22, Math.abs(he[1] - hc[1]) * 0.45)), done });
         }
         {   // the sky ladder's rung (cyan; pink for the orbit gate): as far off as it can be seen, the further the bigger
-          const rg = ladder.on ? ladder.rung : null;
+          const rg = ladder.on && !photoOnRef.current ? ladder.rung : null;
           if (rg && nearFx(rg.x, rg.y, rg.h + G.groundH(rg.x, rg.y))) {
             const tx = -Math.sin(rg.angle), ty = Math.cos(rg.angle), pulse = 0.85 + 0.15 * Math.sin(anim * 4);
             G.quad('blend', rg.x, rg.y, -rg.h - G.groundH(rg.x, rg.y), tx * rg.r, ty * rg.r, 0, 0, 0, -rg.r, at.ring, rg.gate ? 1 : 0.3, rg.gate ? 0.4 : 0.9, rg.gate ? 0.9 : 1, pulse);
@@ -2073,11 +2072,11 @@ function WorldView({ id }: { id: string }) {
         ctx.rotate(-L.wind.dir); ctx.beginPath(); ctx.moveTo(-len, 0); ctx.lineTo(len, 0); ctx.lineTo(len - 5, -4); ctx.moveTo(len, 0); ctx.lineTo(len - 5, 4); ctx.stroke();
       }
       ctx.restore();
-      } else if (glide && !gl.landed) {                                                  // the controls are hidden: your height still shows, at the top of the screen
+      } else if (glide && !gl.landed && !photoOnRef.current) {                           // the controls are hidden: your height still shows, at the top of the screen (not in a photo)
         ctx.save(); ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.lineWidth = 4; ctx.strokeStyle = 'rgba(0,0,0,0.75)'; ctx.font = `14px ${PXF}`;
         const hm = `${realAlt(gl.z + (gl.gnd ?? 0))} m`; ctx.strokeText(hm, W / 2, 26); ctx.fillStyle = gl.z < 10 ? '#ff8a80' : '#fff'; ctx.fillText(hm, W / 2, 26); ctx.restore();
       }
-      if (glide && !gl.landed && gl.airLift > 0.4 && (L.hideUi || !L.showInst)) {   // no instruments on screen: rising air is shown on the view itself, as chevrons climbing above the plane and the climb rate at the top
+      if (glide && !gl.landed && !photoOnRef.current && gl.airLift > 0.4 && (L.hideUi || !L.showInst)) {   // no instruments on screen: rising air is shown on the view itself, as chevrons climbing above the plane and the climb rate at the top
         const k = Math.min(1, gl.airLift / 3);
         ctx.save(); ctx.lineCap = 'square'; ctx.lineJoin = 'miter';
         for (let i = 0; i < 3; i++) {
@@ -2229,15 +2228,15 @@ function WorldView({ id }: { id: string }) {
         photoReq.current = false; photoBoost.current = false;
         try {
           const rr = root.current!.getBoundingClientRect(), pr = photoRect(rr.width, rr.height), [pw, ph] = photoSize(rr.width, rr.height), els = [glCv, canvas.current, globeCv.current].filter((el): el is HTMLCanvasElement => !!el && el.style.display !== 'none' && el.getBoundingClientRect().width > 0);
-          const draw = (out: HTMLCanvasElement) => {
+          const draw = (out: HTMLCanvasElement, c: { x: number; y: number; w: number; h: number }) => {
             const c2 = out.getContext('2d')!; c2.imageSmoothingEnabled = true; c2.imageSmoothingQuality = 'high'; c2.fillStyle = '#000'; c2.fillRect(0, 0, out.width, out.height);
-            for (const el of els) { const b = el.getBoundingClientRect(), kx = el.width / b.width, ky = el.height / b.height; c2.drawImage(el, (rr.left + pr.x - b.left) * kx, (rr.top + pr.y - b.top) * ky, pr.w * kx, pr.h * ky, 0, 0, out.width, out.height); }
+            for (const el of els) { const b = el.getBoundingClientRect(), kx = el.width / b.width, ky = el.height / b.height; c2.drawImage(el, (rr.left + c.x - b.left) * kx, (rr.top + c.y - b.top) * ky, c.w * kx, c.h * ky, 0, 0, out.width, out.height); }
           };
-          const small = document.createElement('canvas'); small.width = pw; small.height = ph; draw(small);
+          const small = document.createElement('canvas'); small.width = pw; small.height = ph; draw(small, pr);
           const url = small.toDataURL('image/png');
           try { const g = JSON.parse(localStorage.getItem('scrypture:photos') ?? '[]') as { t: number; url: string }[]; g.unshift({ t: Date.now(), url }); localStorage.setItem('scrypture:photos', JSON.stringify(g.slice(0, 12))); } catch { /* no storage */ }
           if (window.matchMedia?.('(hover: hover) and (pointer: fine)').matches) { const a = document.createElement('a'), d = new Date(), z = (n: number) => String(n).padStart(2, '0'); a.href = url; a.download = `paperplane-${d.getFullYear()}${z(d.getMonth() + 1)}${z(d.getDate())}-${z(d.getHours())}${z(d.getMinutes())}${z(d.getSeconds())}.png`; a.click(); }
-          const kMax = Math.max(1, ...els.map(el => el.width / el.getBoundingClientRect().width)), cap = Math.min(1, 4096 / (Math.max(pr.w, pr.h) * kMax)), big = document.createElement('canvas'); big.width = Math.round(pr.w * kMax * cap); big.height = Math.round(pr.h * kMax * cap); draw(big);
+          const kMax = Math.max(1, ...els.map(el => el.width / el.getBoundingClientRect().width)), cap = Math.min(1, 4096 / (Math.max(rr.width, rr.height) * kMax)), big = document.createElement('canvas'); big.width = Math.round(rr.width * kMax * cap); big.height = Math.round(rr.height * kMax * cap); draw(big, { x: 0, y: 0, w: rr.width, h: rr.height });   // (the picture to look at is the whole screen: no strips)
           big.toBlob(blob => photoDone.current(url, blob ? URL.createObjectURL(blob) : undefined), 'image/png');
         } catch { photoDone.current(''); }
       }

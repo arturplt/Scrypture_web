@@ -53,10 +53,11 @@ export function PhotoCam({ state, onSnap, onCancel, onShow, onClose, progress, o
     <div ref={box} className="photo-frame" role="dialog" aria-label={t('photoTip')}>
       <div className="photo-aim" onPointerDown={e => { drag.current = { x: e.clientX, y: e.clientY }; try { e.currentTarget.setPointerCapture(e.pointerId); } catch { /* gone */ } }}
         onPointerMove={e => { const d = drag.current; if (!d) return; onAim(e.clientX - d.x, e.clientY - d.y); drag.current = { x: e.clientX, y: e.clientY }; }} onPointerUp={() => { drag.current = null; }} onPointerCancel={() => { drag.current = null; }} />
-      <div className="photo-crop" style={{ left: r.x, top: r.y, width: r.w, height: r.h }} aria-hidden="true">
+      <div className="photo-crop" aria-hidden="true">
         <i className="pl pv" style={{ left: '33.333%' }} /><i className="pl pv" style={{ left: '66.667%' }} /><i className="pl ph" style={{ top: '33.333%' }} /><i className="pl ph" style={{ top: '66.667%' }} />
         <svg className="pdiag" viewBox="0 0 100 100" preserveAspectRatio="none"><path d="M0 0L100 100M100 0L0 100" /></svg>
         <i className="pcross" />
+        <b className="photo-keep" style={{ left: r.x, top: r.y, width: r.w, height: r.h }} />
       </div>
       {mk && dot(mk.sun, t('photoSun'), 'sun')}{mk && dot(mk.moon, t('photoMoon'), 'moon')}
       {mk && <div className="photo-info">{canTime ? `${clock(mk.hour)} ` : ''}{mk.note ? t('photoNoEclipse') : t('photoAimHint')}</div>}
