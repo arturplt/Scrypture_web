@@ -8,9 +8,11 @@ import { HUD_IDS, orientOf, resolveLayout, type HudId, type LayoutPrefs } from '
 /** The controls as the stylesheet knows them (the four look buttons carry `data-lay` in the JSX). */
 export const HUD_SELECTORS: Record<HudId, string> = {
   exit: '.wui-tl', menu: '.wui-tl2', minimap: '.wui-tr', eye: '.wui-hide > .wui-btn:not(.wui-lookbtn)', sky: '[data-lay="sky"]', node: '[data-lay="node"]', lock: '[data-lay="lock"]', chase: '[data-lay="chase"]',
-  rocket: '.wui-rocket:not(.world-fjrocket) .wui-rocketbtn', rocketauto: '.wui-rocket:not(.world-fjrocket) .wui-autobtn',
-  gauge: '.world-instwrap > .world-inst, .world-instwrap > .world-mousebtn', keys: '.wui-keysbtn', pattern: '.wui-pattern', sas: '.wui-sas', acro: '.wui-acro:not(.world-fjacro)', boost: '.wui-boostside, .wui-boost',
-  throw: '.wui-throw', orbitreadout: '.wui-orbit', altbar: '.wui-altbar', guide: '.wui-guide', fps: '.wui-bl', photo: '[data-lay="photo"]',
+  rocket: '.wui-rocket .wui-rocketbtn', rocketauto: '.wui-rocket .wui-autobtn',
+  gauge: '.world-instwrap > .world-inst, .world-instwrap > .world-mousebtn', keys: '.wui-keysbtn, [data-lay="keys"]', pattern: '.wui-pattern, [data-lay="pattern"]', sas: '.wui-sas, [data-lay="sas"]', acro: '.wui-acro', boost: '.wui-boostside, .wui-boost, .world-fjboost',
+  throw: '.wui-throw', orbitreadout: '.wui-orbit', altbar: '.wui-altbar', guide: '.wui-guide', fps: '.wui-bl, .world-fjfps', photo: '[data-lay="photo"]',
+  // the sticks (the free view's two, and the pair either side of the throw column on foot), and the two camera sliders
+  stickL: '.world-fjrow > :nth-child(1), .wui-throw .wui-row > :first-child:not(.world-throwcol)', stickR: '.world-fjrow > :nth-child(2), .wui-throw .wui-row > :last-child:not(.world-throwcol)', zoomsl: '.wui-camsl > .wui-zoom:not(.wui-tiltsl)', tiltsl: '.wui-camsl > .wui-tiltsl',
 };
 export const HUD_LABEL_KEY = (id: HudId) => `lay_${id}`;
 
@@ -27,10 +29,10 @@ export function useHudLayout(root: RefObject<HTMLElement | null>, prefs: LayoutP
     }
   }, [root, prefs]);
   useEffect(() => {
-    apply(); let raf = 0; const soon = () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(apply); };
+    apply(); let raf: ReturnType<typeof setTimeout> | undefined; const soon = () => { clearTimeout(raf); raf = setTimeout(apply, 30); };   // (a timer, not a frame: it must also run while the page is not drawing)
     const r = root.current, mo = r ? new MutationObserver(soon) : null; if (r && mo) mo.observe(r, { childList: true, subtree: true });
     window.addEventListener('resize', soon);
-    return () => { mo?.disconnect(); window.removeEventListener('resize', soon); cancelAnimationFrame(raf); };
+    return () => { mo?.disconnect(); window.removeEventListener('resize', soon); clearTimeout(raf); };
   }, [apply, root]);
   return apply;
 }

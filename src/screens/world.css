@@ -675,3 +675,4 @@
 .np-mline { font-size: 11px; line-height: 1.3; color: #eaffef; min-width: 0; }
 .np-sheet .np-mission { position: sticky; top: 0; z-index: 3; }
 .np-sheet .np-cv { top: 48px; }
+/* the free view's pattern buttons sit in a wrapper with display: contents (it has no box to move): their own button is what the layout moves */

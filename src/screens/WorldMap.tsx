@@ -2459,9 +2459,9 @@ function WorldView({ id }: { id: string }) {
           <div className="world-fjbtns">
             <div className="world-fjcol">   {/* (two stacks in the bottom corners, over the joysticks: the instrument sits in the middle and is left clear) */}
             {showFps && <PixelFrame theme="green_ornate" scale={1} className="wui-count world-fjfps" aria-label={t('worldFps')}><HudText hud={hudRef} pick={h => String(h.fps)} /></PixelFrame>}
-            <PatternButton cls="world-fjpattern" label={t('worldPattern')} name={() => pats.patterns[pats.sel]?.name ?? ''} running={() => man.current !== null} onPress={() => patternRef.current()} />
-            <PatternButton cls="world-fjpattern" label={t('worldSas')} hint="T" icon="M4 12h16M8 8l-4 4 4 4M16 8l4 4-4 4" name={() => sasRef.current.mode} running={() => sasRef.current.mode !== 'off'} onPress={() => cycleSasRef.current()} />
-            <PatternButton cls="world-fjpattern" label={t('worldKeysTitle')} hint="K" icon="M5 5h5v5H5zM14 5h5v5h-5zM5 14h5v5H5zM14 14h5v5h-5z" name={() => t('worldKeys')} running={() => kbOpenRef.current} onPress={() => setKbOpen(v => !v)} />
+            <PatternButton lay="pattern" cls="world-fjpattern" label={t('worldPattern')} name={() => pats.patterns[pats.sel]?.name ?? ''} running={() => man.current !== null} onPress={() => patternRef.current()} />
+            <PatternButton lay="sas" cls="world-fjpattern" label={t('worldSas')} hint="T" icon="M4 12h16M8 8l-4 4 4 4M16 8l4 4-4 4" name={() => sasRef.current.mode} running={() => sasRef.current.mode !== 'off'} onPress={() => cycleSasRef.current()} />
+            <PatternButton lay="keys" cls="world-fjpattern" label={t('worldKeysTitle')} hint="K" icon="M5 5h5v5H5zM14 5h5v5h-5zM5 14h5v5H5zM14 14h5v5h-5z" name={() => t('worldKeys')} running={() => kbOpenRef.current} onPress={() => setKbOpen(v => !v)} />
             </div>
             <div className="world-fjcol">
             {up.rocket > 0 && <RocketButton cls="wui-rocket world-fjrocket" label={t('worldRocket')} hold={holdRocket} fuel={rocketFuelNow} autoLabel={t('worldAuto')} auto={autoOn} onAuto={() => toggleAutoRef.current()} />}
@@ -2815,7 +2815,7 @@ function PhotoBtn({ can, label, tip, onClick }: { can: () => boolean; label: str
   return <PixelFrame as="button" theme="bronze" scale={1} className="wui-btn wui-lookbtn wui-photobtn" data-lay="photo" aria-label={tip} title={tip} onClick={onClick}><span>{label}</span></PixelFrame>;
 }
 
-function PatternButton({ cls, label, name, running, onPress, hint = 'X', icon }: { cls: string; label: string; name: () => string; running: () => boolean; onPress: () => void; hint?: string; icon?: string }) {
+function PatternButton({ cls, label, name, running, onPress, hint = 'X', icon, lay }: { cls: string; label: string; name: () => string; running: () => boolean; onPress: () => void; hint?: string; icon?: string; lay?: string }) {
   const el = useRef<HTMLButtonElement>(null), txt = useRef<HTMLSpanElement>(null);
   useEffect(() => {
     const id = setInterval(() => { const b = el.current; if (!b) return; b.setAttribute('data-run', running() ? 'true' : 'false'); const n = name().slice(0, 7).toUpperCase(); if (txt.current && txt.current.textContent !== n) txt.current.textContent = n; }, 100);
@@ -2823,7 +2823,7 @@ function PatternButton({ cls, label, name, running, onPress, hint = 'X', icon }:
   }, [name, running]);
   return (
     <div className={cls}>
-      <PixelFrame ref={el} as="button" theme="bronze" scale={1} className="wui-patbtn" style={{ '--bw': 5 } as CSSProperties} aria-label={label} title={`${label} (${hint})`} data-run="false" onPointerDown={e => { e.stopPropagation(); onPress(); }}>
+      <PixelFrame ref={el} as="button" theme="bronze" scale={1} className="wui-patbtn" data-lay={lay} style={{ '--bw': 5 } as CSSProperties} aria-label={label} title={`${label} (${hint})`} data-run="false" onPointerDown={e => { e.stopPropagation(); onPress(); }}>
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d={icon ?? 'M12 4a6 6 0 1 0 0 12 6 6 0 0 0 0-12zM12 16v4'} fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="square" /></svg>
         <span ref={txt} className="wui-patname" />
       </PixelFrame>
