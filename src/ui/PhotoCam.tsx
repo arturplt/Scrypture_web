@@ -4,7 +4,7 @@
  * as big as the screen allows, sharp-edged pixels, no buttons and no text (a tap or Esc closes it), so a screenshot of it is just the photo. The capture itself is in WorldMap (it draws every
  * canvas of the view into a 64 px-short-side picture); `photoRect` is the crop it uses.
  */
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { PixelButton } from './PixelButton';
 import type { Key } from '../i18n';
 
@@ -23,8 +23,12 @@ export type PhotoState = null | { phase: 'frame' | 'prep' } | { phase: 'developi
 export function PhotoCam({ state, onSnap, onCancel, onShow, onClose, progress, t }: { state: PhotoState; onSnap: () => void; onCancel: () => void; onShow: () => void; onClose: () => void; progress: () => number; t: T }) {
   const [pct, setPct] = useState(0);
   useEffect(() => { if (state?.phase !== 'prep') return; const id = setInterval(() => setPct(Math.round(progress() * 100)), 200); return () => clearInterval(id); }, [state?.phase, progress]);
-  const [vp, setVp] = useState<[number, number]>([window.innerWidth, window.innerHeight]);
-  useEffect(() => { const on = () => setVp([window.innerWidth, window.innerHeight]); window.addEventListener('resize', on); return () => window.removeEventListener('resize', on); }, []);
+  // the frame is laid out in the box it is drawn in (the game's own root), the same box the capture crops: not the window's size, which differs under a phone's bars
+  const box = useRef<HTMLDivElement>(null), [vp, setVp] = useState<[number, number]>([window.innerWidth, window.innerHeight]);
+  useEffect(() => {
+    const el = box.current?.parentElement; if (!el) return; const on = () => { const r = el.getBoundingClientRect(); setVp(v => (v[0] === r.width && v[1] === r.height ? v : [r.width, r.height])); };
+    on(); const ro = new ResizeObserver(on); ro.observe(el); window.addEventListener('resize', on); return () => { ro.disconnect(); window.removeEventListener('resize', on); };
+  }, [state?.phase]);
   const phase = state?.phase, url = state && 'url' in state ? state.url : '', big = state && 'big' in state ? state.big : undefined;
   useEffect(() => { if (phase !== 'developing') return; const id = setTimeout(onShow, 3200); return () => clearTimeout(id); }, [phase, onShow]);
   useEffect(() => {
@@ -34,7 +38,7 @@ export function PhotoCam({ state, onSnap, onCancel, onShow, onClose, progress, t
   if (!state) return null;
   const r = photoRect(vp[0], vp[1]);
   if (state.phase === 'frame') return (
-    <div className="photo-frame" role="dialog" aria-label={t('photoTip')}>
+    <div ref={box} className="photo-frame" role="dialog" aria-label={t('photoTip')}>
       <div className="photo-crop" style={{ left: r.x, top: r.y, width: r.w, height: r.h }} aria-hidden="true">
         <i className="pl pv" style={{ left: '33.333%' }} /><i className="pl pv" style={{ left: '66.667%' }} /><i className="pl ph" style={{ top: '33.333%' }} /><i className="pl ph" style={{ top: '66.667%' }} />
         <svg className="pdiag" viewBox="0 0 100 100" preserveAspectRatio="none"><path d="M0 0L100 100M100 0L0 100" /></svg>

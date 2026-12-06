@@ -99,10 +99,12 @@ const TILT_CAP = 0.98;
 const AUTO_DRAW_MIN = 0.75;
 /** On the seeded hills every chunk within this many tiles of the plane is built and drawn, seen from the camera or not (the view tips, turns and drops, and a chunk not there yet is a hole in the ground), whatever the draw distance or the auto governor say. */
 const NEAR_ALL = 80;
+const PHOTO_REAL = 560;   // chunks held for a photo (about 140 MB of pictures)
 const MAX_REAL = 320;   // chunks asked for at once in the 3D view (about 80 MB of pictures); past that the far mesh covers the ground
 const DECO_VIEW = 100;   // tiles: how far trees, bushes and rocks are built on a hilly world
 /** Hoops (and the sky ladder's rung) and lightning are drawn only this near the plane, in metres (a line of sight through the air: height counts too), however far the ground is drawn. */
 const NEAR_FX_M = 150;
+const PHOTO_FX_M = 1200;   // a photo shows the hoops (and the other things the near ring draws) out to here, not only the 150 m of the live view
 const HOOP_VIEW = 100;   // tiles: how far hoops, rain clouds and their rain are drawn, whatever the draw distance
 const LAKE_START_ALT = 50, LAKE_START_SPEED = 7;   // the Lake District starts in flight: metres above the ground, and ground speed in m/s
 const LAKE_THROTTLE_MAX = 20;
@@ -970,7 +972,7 @@ function WorldView({ id }: { id: string }) {
       if (wantGL && !glr && sheet.current && shadowSprite.current) { glr = WorldGL.create(glCv, sheet.current, shadowSprite.current, [...cloudSprites, ...cirrusSprites], [stickImg.current, ...leafImgs.current, stoneImg.current, berryImg.current], { flames: flameSprites, bolt: boltSprite.current }, beaverSprites); if (!glr) { glFailed = true; setFailed(true); } else { if (planeModel.current) glr.setModel(planeModel.current); if (s.world.hilly) { glr.terrain = (x, y) => s.world.heightAt(x, y); glr.terrainSoft = s.world.field ? (x, y) => s.world.field!.softHeightAt(x, y) : null; glr.terrainSub = s.world.field ? TERRACE_SUB : 1; if (s.world.field) { const fld = s.world.field; glr.terraceMesh = (cx, cy) => terraceChunkMesh(fld.grid(cx, cy).e, cx, cy, (x, y) => fld.waterSheetAt(x, y), (x, y) => fld.heightAt(x, y)); } glr.terraceStep = s.world.field ? TERRACE_STEP : 0; } glr.setFar(s.world.realMap ? lakeFarLods() : null); } }
       const useGL = wantGL && !!glr;
       if (import.meta.env.DEV && glr) (window as unknown as Record<string, unknown>).__wgl = glr;   // (dev builds only: for headless tests that starve the chunk uploads)
-      if (glr) { glr.drawK = L.drawDist / 100 * (L.resAuto && s.world.field ? autoDraw : 1); glr.walkK = L.walkDist / 100; if (s.world.field && !s.world.realTerrain) { glr.nearCap = Math.max(NEAR_ALL, HILLS_NEAR * Math.max(0.5, glr.drawK)); glr.farRing = [90, 260, 820, 2600, 8000]; } else { glr.nearCap = Infinity; glr.farRing = null; } if (photoPrep.current || photoBoost.current) { glr.drawK = Math.max(glr.drawK, 1.5); glr.nearCap = Infinity; } }   // (a photo wants the real ground out as far as it reaches, not the usual near ring)
+      if (glr) { glr.drawK = L.drawDist / 100 * (L.resAuto && s.world.field ? autoDraw : 1); glr.walkK = L.walkDist / 100; if (s.world.field && !s.world.realTerrain) { glr.nearCap = Math.max(NEAR_ALL, HILLS_NEAR * Math.max(0.5, glr.drawK)); glr.farRing = [90, 260, 820, 2600, 8000]; } else { glr.nearCap = Infinity; glr.farRing = null; } if (photoPrep.current || photoBoost.current) { glr.drawK = Math.max(glr.drawK, 2); glr.nearCap = Infinity; } }   // (a photo wants the real ground out as far as it reaches, not the usual near ring)
       glCv.style.display = useGL ? 'block' : 'none';
       // a throw is a landing played backwards: the eye starts at the plane's nose (it is held at the eye), and as the plane climbs the eye slides back behind it, then the chase view takes over. No special launch camera.
       const poseOn = camEff !== 'chase' && camEff !== 'fpv' && useGL && f.mode === 'glide' && !footRef.current;   // the free view or the flyby: the camera stands where the cameraman puts it
@@ -1347,7 +1349,7 @@ function WorldView({ id }: { id: string }) {
         const ds: number[] = [];
         for (let cy = cy0; cy <= cy1; cy++) for (let cx = cx0; cx <= cx1; cx++) if (base(cx, cy)) ds.push(Math.hypot((cx + 0.5) * CHUNK - camX, (cy + 0.5) * CHUNK - camY));
         ds.sort((a, b) => a - b);
-        const want = ds.length > MAX_REAL ? ds[MAX_REAL - 1] : 1e5, cur = glr!.capD;
+        const maxReal = photoPrep.current || photoBoost.current ? PHOTO_REAL : MAX_REAL, want = ds.length > maxReal ? ds[maxReal - 1] : 1e5, cur = glr!.capD;
         glr!.capD = photoPrep.current ? want : cur + Math.max(-4, Math.min(4, want - cur));
         const capD = glr!.capD;
         chunkVis = (cx: number, cy: number) => base(cx, cy) && Math.hypot((cx + 0.5) * CHUNK - camX, (cy + 0.5) * CHUNK - camY) <= capD;
@@ -1444,8 +1446,8 @@ function WorldView({ id }: { id: string }) {
           const el = loadEl.current; if (el) { el.classList.add('done'); setTimeout(() => { el.style.display = 'none'; }, 500); }
         }
       }
-      if (photoPrep.current && !loading && glr && useGL) {   // a photo: build every ground chunk in the view (up to 300 tiles out) and every far level, however long it takes, then draw the picture
-        const pp = photoPrep.current, lim = 300 + CHUNK, need: [number, number][] = [];
+      if (photoPrep.current && !loading && glr && useGL) {   // a photo: build every ground chunk in the view (up to 400 tiles out) and every far level, however long it takes, then draw the picture
+        const pp = photoPrep.current, lim = 400 + CHUNK, need: [number, number][] = [];
         pp.t0 ||= performance.now();
         for (let cy = cy0; cy <= cy1; cy++) for (let cx = cx0; cx <= cx1; cx++) if (chunkVis(cx, cy) && Math.hypot((cx + 0.5) * CHUNK - camX, (cy + 0.5) * CHUNK - camY) <= lim) need.push([cx, cy]);
         need.sort((a, b) => Math.hypot((a[0] + 0.5) * CHUNK - camX, (a[1] + 0.5) * CHUNK - camY) - Math.hypot((b[0] + 0.5) * CHUNK - camX, (b[1] + 0.5) * CHUNK - camY));
@@ -1543,7 +1545,7 @@ function WorldView({ id }: { id: string }) {
       // shared by both views: the plane's state, thermals, the sky's drift
       const glide = f.mode === 'glide';
       const alt = glide ? gl.z : 0;
-      const fadeK = glide && L.fadeHigh ? 1 - ((u: number) => u * u * (3 - 2 * u))(Math.max(0, Math.min(1, (gl.z - 80) / 40))) : 1;   // (above 100 m the hoops and the hot-air pockets fade out: 1 below 80 m, 0 above 120 m; the sky ladder's rung is not one of them)
+      const fadeK = glide && L.fadeHigh && !photoPrep.current && !photoBoost.current ? 1 - ((u: number) => u * u * (3 - 2 * u))(Math.max(0, Math.min(1, (gl.z - 80) / 40))) : 1;   // (above 100 m the hoops and the hot-air pockets fade out: 1 below 80 m, 0 above 120 m; the sky ladder's rung is not one of them)
       const ps = T * 2 * layerScale(layer);
       const skyT = useGL ? TILE_PX * 2 : T, skyZoom = useGL ? 2 : zoom;   // (in the 3D view the sky is laid out in the world, not on the screen: zooming the camera must not slide or squash it)
       const vLayer = dt > 0 ? (layer - lastLayer) / dt : 0; lastLayer = layer;
@@ -1686,7 +1688,7 @@ function WorldView({ id }: { id: string }) {
         const G = glr!, ffp = fp!, cdrop = G.cell(SHEET.drop[0], SHEET.drop[1]), cplane = G.cell(SHEET.plane[0], SHEET.plane[1]);
         const at = G.atlas, cells = at.clouds.slice(0, cloudSprites.length), pickCell = (n: number) => cells[Math.abs(Math.floor(n)) % cells.length], ex = G.eye[0], ey = G.eye[1], lim2 = (G.reach * 0.98) * (G.reach * 0.98);
         const dens = L.decoDensity * (L.resAuto ? autoK : 1), px0 = f.x, py0 = f.y;   // (how far things are drawn is measured from the plane, not from the camera: the free view's camera stands off to one side, and the distance would change with where it is)
-        const nearM = (s.world.kind === 'lakedistrict' ? lakeData()?.tileM ?? 50 : 1), nearFx = (x: number, y: number, hAbs: number): boolean => { const dz = f.mode === 'glide' ? (hAbs - planeAbs.current) / 0.18 : 0, dx = (x - px0) * nearM, dy = (y - py0) * nearM; return dx * dx + dy * dy + dz * dz <= NEAR_FX_M * NEAR_FX_M; };   // (is a spot, at this height in tiles above the sea, within NEAR_FX_M metres of the plane)
+        const nearM = (s.world.kind === 'lakedistrict' ? lakeData()?.tileM ?? 50 : 1), nearFx = (x: number, y: number, hAbs: number): boolean => { const dz = f.mode === 'glide' ? (hAbs - planeAbs.current) / 0.18 : 0, dx = (x - px0) * nearM, dy = (y - py0) * nearM; const lim = photoBoost.current ? PHOTO_FX_M : NEAR_FX_M; return dx * dx + dy * dy + dz * dz <= lim * lim; };   // (is a spot, at this height in tiles above the sea, within NEAR_FX_M metres of the plane)
         const far = (x: number, y: number) => (x - px0) * (x - px0) + (y - py0) * (y - py0) > lim2;
         // heights above the ground, in tiles: layer 10 (low) 4 .. layer 1 (high) 22, for the plane and the clouds alike, so a plane on layer 5 flies between
         // the clouds of layer 4 and 6. Nothing goes above the camera (it hangs about 28 tiles up, lower when it is tipped back).
@@ -2212,7 +2214,7 @@ function WorldView({ id }: { id: string }) {
           const rr = root.current!.getBoundingClientRect(), pr = photoRect(rr.width, rr.height), [pw, ph] = photoSize(rr.width, rr.height), els = [glCv, canvas.current, globeCv.current].filter((el): el is HTMLCanvasElement => !!el && el.style.display !== 'none' && el.getBoundingClientRect().width > 0);
           const draw = (out: HTMLCanvasElement) => {
             const c2 = out.getContext('2d')!; c2.imageSmoothingEnabled = true; c2.imageSmoothingQuality = 'high'; c2.fillStyle = '#000'; c2.fillRect(0, 0, out.width, out.height);
-            for (const el of els) { const b = el.getBoundingClientRect(), k = el.width / b.width; c2.drawImage(el, (rr.left + pr.x - b.left) * k, (rr.top + pr.y - b.top) * k, pr.w * k, pr.h * k, 0, 0, out.width, out.height); }
+            for (const el of els) { const b = el.getBoundingClientRect(), kx = el.width / b.width, ky = el.height / b.height; c2.drawImage(el, (rr.left + pr.x - b.left) * kx, (rr.top + pr.y - b.top) * ky, pr.w * kx, pr.h * ky, 0, 0, out.width, out.height); }
           };
           const small = document.createElement('canvas'); small.width = pw; small.height = ph; draw(small);
           const url = small.toDataURL('image/png');
