@@ -104,8 +104,11 @@ export function NodePlanner({ glider, space, round, demo, onToOrbit, nodeRef, sa
           </div>)}
         {sp && (() => { const tr = trip(), going = tr === 'burn' || tr === 'coast', ph = sp.body === 'moon' ? landing() : null; return (   // the one-tap trip: to the moon from orbit, and down to the ground once there
           <div className="np-mission">
-            {sp.body === 'planet' ? <PixelButton size="compact" scale={1} variant={going ? 'green' : 'red'} onClick={onTrip} disabled={going}>{going ? t('tripGoing') : t('tripGo')}</PixelButton>
-              : <PixelButton size="compact" scale={1} variant={ph ? 'green' : 'red'} onClick={() => onLand(!ph)}>{ph ? t('landStop') : t('landStart')}</PixelButton>}
+            <div className="np-mcol">
+              <PixelButton size="compact" scale={1} variant="red" onClick={onToOrbit} disabled={going || !!ph}>{t('guideOrbit')}</PixelButton>
+              {sp.body === 'planet' ? <PixelButton size="compact" scale={1} variant={going ? 'green' : 'red'} onClick={onTrip} disabled={going}>{going ? t('tripGoing') : t('tripGo')}</PixelButton>
+                : <PixelButton size="compact" scale={1} variant={ph ? 'green' : 'red'} onClick={() => onLand(!ph)}>{ph ? t('landStop') : t('landStart')}</PixelButton>}
+            </div>
             <span className="np-mline">{tr ? t(`trip_${tr}` as Key) : ph ? `${t('landAuto')}: ${t(`landPhase_${ph}` as Key)}` : sp.body === 'planet' ? t('tripHint') : t('landHint')}</span>
           </div>); })()}
         <canvas ref={cv} width={sv ? W3 : W} height={sv ? H3 : H} className="np-cv" aria-hidden="true" {...(sv ? camCtl : {})} />
