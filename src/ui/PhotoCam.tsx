@@ -17,12 +17,13 @@ export function photoRect(vw: number, vh: number): { x: number; y: number; w: nu
 }
 export const photoSize = (vw: number, vh: number): [number, number] => (vw < vh ? [PHOTO_SHORT, PHOTO_SHORT * 1.5] : [PHOTO_SHORT * 1.5, PHOTO_SHORT]);
 
-export type PhotoState = null | { phase: 'frame' } | { phase: 'developing' | 'show'; url: string };
+/** `url`: the small kept picture (64 px short side); `big`: the picture at the screen's full resolution, for the preview. */
+export type PhotoState = null | { phase: 'frame' } | { phase: 'developing' | 'show'; url: string; big?: string };
 
 export function PhotoCam({ state, onSnap, onCancel, onShow, onClose, t }: { state: PhotoState; onSnap: () => void; onCancel: () => void; onShow: () => void; onClose: () => void; t: T }) {
   const [vp, setVp] = useState<[number, number]>([window.innerWidth, window.innerHeight]);
   useEffect(() => { const on = () => setVp([window.innerWidth, window.innerHeight]); window.addEventListener('resize', on); return () => window.removeEventListener('resize', on); }, []);
-  const phase = state?.phase, url = state && 'url' in state ? state.url : '';
+  const phase = state?.phase, url = state && 'url' in state ? state.url : '', big = state && 'big' in state ? state.big : undefined;
   useEffect(() => { if (phase !== 'developing') return; const id = setTimeout(onShow, 3200); return () => clearTimeout(id); }, [phase, onShow]);
   useEffect(() => {
     if (!phase) return; const k = (e: KeyboardEvent) => { if (e.key === 'Escape') { e.preventDefault(); if (phase === 'frame') onCancel(); else onClose(); } };
@@ -49,5 +50,5 @@ export function PhotoCam({ state, onSnap, onCancel, onShow, onClose, t }: { stat
       <div className="photo-label">{t('photoDeveloping')}<span className="photo-dots" aria-hidden="true" /></div>
     </div>
   );
-  return <div className="photo-show" onPointerDown={onClose} role="img" aria-label={t('photoTip')}><img src={url} alt="" draggable={false} /></div>;
+  return <div className="photo-show" onPointerDown={onClose} role="img" aria-label={t('photoTip')}><img src={big || url} alt="" draggable={false} data-big={big ? 'true' : undefined} /></div>;
 }

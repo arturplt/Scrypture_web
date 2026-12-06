@@ -400,10 +400,10 @@ function WorldView({ id }: { id: string }) {
   const lookLast = useRef<{ x: number; y: number; id: number } | null>(null);
   lookCam.current.on = lookUi;
   const [hints, setHints] = useState(prefs0.hints), [fadeHigh, setFadeHigh] = useState(prefs0.fadeHigh), [layout, setLayout] = useState(prefs0.layout);   // fadeHigh: above 100 m the hoops and the hot-air pockets fade out; layout: which HUD controls are shown and where, per preset (domain/hudlayout.ts)
-  const [photo, setPhoto] = useState<PhotoState>(null), photoReq = useRef(false), photoPaused = useRef(false), photoDone = useRef<(url: string) => void>(() => undefined);   // the photo camera: viewfinder, developing, the picture; `photoReq` asks the frame loop to draw the view into a small picture (see PhotoCam.tsx)
-  photoDone.current = url => { setPhoto({ phase: 'developing', url }); };
-  const photoEnd = () => { setPhoto(null); setPaused(photoPaused.current); };
-  const photoSnap = () => { photoPaused.current = paused; setPaused(true); photoReq.current = true; };
+  const [photo, setPhoto] = useState<PhotoState>(null), photoReq = useRef(false), photoBoost = useRef(false), photoPaused = useRef(false), photoDone = useRef<(url: string, big?: string) => void>(() => undefined);   // the photo camera: viewfinder, developing, the picture; `photoReq` asks the frame loop to draw the view into a small picture (see PhotoCam.tsx)
+  photoDone.current = (url, big) => { setPhoto({ phase: 'developing', url, big }); };
+  const photoEnd = () => { setPhoto(p => { if (p && 'big' in p && p.big) URL.revokeObjectURL(p.big); return null; }); setPaused(photoPaused.current); };
+  const photoSnap = () => { photoPaused.current = paused; setPaused(true); photoBoost.current = true; photoReq.current = true; };   // (the next frame is drawn at the screen's full resolution, CRT look off, for the big picture)
   const [editLay, setEditLay] = useState(false), pausedBeforeEdit = useRef(false);
   const startEdit = () => { setPanelOpen(false); pausedBeforeEdit.current = paused; setPaused(true); setEditLay(true); };
   const endEdit = () => { setEditLay(false); setPaused(pausedBeforeEdit.current); };
@@ -1677,7 +1677,8 @@ function WorldView({ id }: { id: string }) {
         const cloudH = (ly: number) => 4 + (10 - ly) * 2;   // (the clouds hang where they hang, however close the camera comes: zoomed in under them they are simply out of the view)
         const eyeH = -G.eye[2], nearFade = (x: number, y: number, h: number) => Math.max(0, Math.min(1, (Math.hypot(x - ex, y - ey, h - eyeH) - 3) / 8));   // (a cloud the camera is passing through thins out instead of filling the screen)
         { const rc = L.resScale / 100; glScale = L.resAuto ? Math.min(glScale, rc) : rc; }   // (the resolution setting is the ceiling; with auto on it still drops by itself when frames are slow)
-        if (L.crt) { G.crt = true; G.renderScale = glScale; G.resize(W, H, dpr, glCv); } else { G.crt = false; G.renderScale = 1; G.resize(W, H, dpr * glScale, glCv); }   // (the CRT look draws the scene small into a texture and stretches it over a canvas of the screen's own size)
+        const gs = photoBoost.current ? 1 : glScale;   // (a photo is drawn at full resolution: this one frame)
+        if (L.crt && !photoBoost.current) { G.crt = true; G.renderScale = gs; G.resize(W, H, dpr, glCv); } else { G.crt = false; G.renderScale = 1; G.resize(W, H, dpr * gs, glCv); }   // (the CRT look draws the scene small into a texture and stretches it over a canvas of the screen's own size)
         { let sunE = sunElevation(s.hour); { const fz = s.world.size ? eyeFrame(G.eye[0], G.eye[1]) : null; if (fz) { const sk = moonWorld ? (() => { const t = s.days * DAY_SECONDS, t0 = moonT0.current ?? t, pr = moonState(t).r, pl = len3(pr) || 1; return moonSkyReal(dirToMoon(t0, [-pr[0] / pl, -pr[1] / pl, -pr[2] / pl]), dirToMoon(t0, sunInPlanetFrame(s.days, s.days - spinHold.current)), fz, pl / MOON.R, PLANET.R / MOON.R); })() : skyReal(s.days, s.days - spinHold.current, fz, ((m, R) => [m[0] / R, m[1] / R, m[2] / R] as [number, number, number])(moonState(s.days * DAY_SECONDS).r, cubeRadius(s.world.size)), MOON.R / cubeRadius(s.world.size)); G.airless = moonWorld; G.setCelestial(sk, s.hour); if (moonWorld && !earthrised.current && s.glider.landed && -sk.moon[2] > 0.15 && sk.moonK > 0.1) { earthrised.current = true; actions.flewOverLake('ev:earthrise'); } skyDirRef.current = sk; sunE = -sk.sun[2]; if (f.mode === 'glide' && !s.glider.landed && !moonWorld) { const ec = G.eclipseNow(); if (ec > 0.97 && !ECL_SEEN.tot) { ECL_SEEN.tot = true; actions.flewOverLake('ev:eclipse'); } if (ec > 0.97 && G.milkyway && !ECL_SEEN.mw) { ECL_SEEN.mw = true; actions.flewOverLake('ev:eclipse_mw'); } } } else G.setHour(s.hour); } /* (a planet's sun and moon stand where its spin, year and month put them over the eye; any other world has the old sun on its one great circle) */ G.space = f.mode === 'glide' ? spaceFactor(s.glider.z + (s.glider.gnd ?? 0)) : 0; { const hA = f.mode === 'glide' ? s.glider.z + (s.glider.gnd ?? 0) : 0, kR = ORBIT.R / 15000, k = Math.max(0, Math.min(1, (hA - 2000 * kR) / (6000 * kR))); const kc = s.world.size ? 1 : k * k * (3 - 2 * k); G.curveC = kc * 0.18 / (2 * ORBIT.R); G.planet = s.world.size ? ORBIT.R : 0; G.cubeN = s.world.size; G.curveK = kc; }   /* (a cube planet is a ball at every height: the ground is bent by its true curve from the first metre, so climbing does not fold a flat chart up into a sphere) */ /* the small planet's curve, eased in from 2 to 8 km up (a sim metre is a tile across and 0.18 of one up) */ const dk = darkness(sunE); G.night = dk > 0 ? [6 / 255, 10 / 255, 36 / 255, dk] : [0, 0, 0, 0]; }   // (the night tint is done on the GPU in this view)
         G.fx = L.shaders; { const fly = s.flight.mode === 'glide' && !s.glider.landed; G.milkyway = L.milkyway; G.skyClouds = L.skyClouds && !fly && !moonWorld; G.skyMount = L.skyMount && !fly && !moonWorld; G.skyTrees = L.skyTrees && !fly && !moonWorld; /* (the moon has no clouds, and the planet's mountain and forest pictures are not its skyline) */ }   // (the skybox layers are drawn only when landed, not while flying)
         if (perf.on && !prof) prof = new GlProfile(G.gl);
@@ -2187,20 +2188,20 @@ function WorldView({ id }: { id: string }) {
       }
       workMs += performance.now() - w0; workN++;
       drawGlobe();
-      if (photoReq.current) {   // a photo: every canvas of the view, the 2:3 frame of it, drawn small (64 px on the short side); then it is kept and shown
-        photoReq.current = false;
+      if (photoReq.current) {   // a photo: every canvas of the view, the 2:3 frame of it, drawn small (64 px on the short side) to keep and drawn at the screen's full resolution to look at
+        photoReq.current = false; photoBoost.current = false;
         try {
-          const rr = root.current!.getBoundingClientRect(), pr = photoRect(rr.width, rr.height), [pw, ph] = photoSize(rr.width, rr.height), out = document.createElement('canvas'); out.width = pw; out.height = ph;
-          const c2 = out.getContext('2d')!; c2.imageSmoothingEnabled = true; c2.imageSmoothingQuality = 'high'; c2.fillStyle = '#000'; c2.fillRect(0, 0, pw, ph);
-          for (const el of [glCv, canvas.current, globeCv.current]) {
-            if (!el || el.style.display === 'none') continue; const b = el.getBoundingClientRect(); if (!b.width || !b.height) continue;
-            const k = el.width / b.width, sx = (rr.left + pr.x - b.left) * k, sy = (rr.top + pr.y - b.top) * k;
-            c2.drawImage(el, sx, sy, pr.w * k, pr.h * k, 0, 0, pw, ph);
-          }
-          const url = out.toDataURL('image/png');
+          const rr = root.current!.getBoundingClientRect(), pr = photoRect(rr.width, rr.height), [pw, ph] = photoSize(rr.width, rr.height), els = [glCv, canvas.current, globeCv.current].filter((el): el is HTMLCanvasElement => !!el && el.style.display !== 'none' && el.getBoundingClientRect().width > 0);
+          const draw = (out: HTMLCanvasElement) => {
+            const c2 = out.getContext('2d')!; c2.imageSmoothingEnabled = true; c2.imageSmoothingQuality = 'high'; c2.fillStyle = '#000'; c2.fillRect(0, 0, out.width, out.height);
+            for (const el of els) { const b = el.getBoundingClientRect(), k = el.width / b.width; c2.drawImage(el, (rr.left + pr.x - b.left) * k, (rr.top + pr.y - b.top) * k, pr.w * k, pr.h * k, 0, 0, out.width, out.height); }
+          };
+          const small = document.createElement('canvas'); small.width = pw; small.height = ph; draw(small);
+          const url = small.toDataURL('image/png');
           try { const g = JSON.parse(localStorage.getItem('scrypture:photos') ?? '[]') as { t: number; url: string }[]; g.unshift({ t: Date.now(), url }); localStorage.setItem('scrypture:photos', JSON.stringify(g.slice(0, 12))); } catch { /* no storage */ }
           if (window.matchMedia?.('(hover: hover) and (pointer: fine)').matches) { const a = document.createElement('a'), d = new Date(), z = (n: number) => String(n).padStart(2, '0'); a.href = url; a.download = `paperplane-${d.getFullYear()}${z(d.getMonth() + 1)}${z(d.getDate())}-${z(d.getHours())}${z(d.getMinutes())}${z(d.getSeconds())}.png`; a.click(); }
-          photoDone.current(url);
+          const kMax = Math.max(1, ...els.map(el => el.width / el.getBoundingClientRect().width)), cap = Math.min(1, 4096 / (Math.max(pr.w, pr.h) * kMax)), big = document.createElement('canvas'); big.width = Math.round(pr.w * kMax * cap); big.height = Math.round(pr.h * kMax * cap); draw(big);
+          big.toBlob(blob => photoDone.current(url, blob ? URL.createObjectURL(blob) : undefined), 'image/png');
         } catch { photoDone.current(''); }
       }
     };
@@ -2301,7 +2302,7 @@ function WorldView({ id }: { id: string }) {
       {mode === 'glide' && !onFoot && !!sim.current?.world.size && <AltitudeBar alt={() => inst.current.altitude} show={() => !inst.current.landed && inst.current.altitude > 40} t={t} />}   {/* (the air's height, with the plane on it) */}
       {mode === 'glide' && !onFoot && !!sim.current?.world.size && <AscentGuide covered={planner || overview} read={() => { const sr = sasRef.current, i2 = inst.current; return { on: sr.mode === 'auto', phase: sr.auto.phase, landed: !!i2.landed, alt: i2.altitude, apo: i2.apo, peri: i2.peri, fuel: i2.fuel, goal: sr.auto.target?.apo ?? 0, warp: warpRef.current }; }} t={t} />}
       {editLay && mode === 'glide' && <LayoutEditor root={root} layout={layout} setLayout={setLayout} onClose={endEdit} t={t} />}
-      <PhotoCam state={photo} onSnap={photoSnap} onCancel={() => setPhoto(null)} onShow={() => setPhoto(p => (p && p.phase === 'developing' ? { phase: 'show', url: p.url } : p))} onClose={photoEnd} t={t} />
+      <PhotoCam state={photo} onSnap={photoSnap} onCancel={() => setPhoto(null)} onShow={() => setPhoto(p => (p && p.phase === 'developing' ? { phase: 'show', url: p.url, big: p.big } : p))} onClose={photoEnd} t={t} />
       {mode === 'glide' && !onFoot && (up.rocket > 0 || skyOn) && !lookFly && <RocketButton label={t('worldRocket')} hold={holdRocket} fuel={rocketFuelNow} autoLabel={t('worldAuto')} auto={autoOn} onAuto={() => toggleAutoRef.current()} />}   {/* (the free view has it in its right-hand corner group, over the joystick) */}
       {orbitPop && <OrbitPopup key={orbitPop.key} pop={orbitPop} t={t} onDone={() => setOrbitPop(p => (p && p.key === orbitPop.key ? null : p))} />}
       {pickToast && <PickToast key={pickToast.at} item={pickToast.item} from={pickToast.from} to={pickToast.to} onDone={() => setPickToast(p => (p && p.at === pickToast.at ? null : p))} />}
