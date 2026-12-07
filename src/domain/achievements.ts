@@ -47,6 +47,19 @@ const DEFS: Def[] = [
   ['moon_relic_5', 'Moon Hoarder', 'Pick up five relics on the moon', 'SPECIAL', 'EPIC'],
   ['moon_relic_all', 'Lunar Curator', 'Find one of every kind of moon relic', 'SPECIAL', 'LEGENDARY'],
   ['earthrise', 'Earthrise', 'See your planet rise over the moon from the ground', 'SPECIAL', 'RARE'],
+  // Photo mode (see photoachieve.ts): what the picture shows
+  ['photo_first', 'Say Cheese', 'Take a photo', 'SPECIAL', 'COMMON'],
+  ['photo_sunrise', 'First Light', 'Photograph a sunrise', 'SPECIAL', 'UNCOMMON'],
+  ['photo_sunset', 'Golden Hour', 'Photograph a sunset', 'SPECIAL', 'UNCOMMON'],
+  ['photo_moon', 'Moonshot', 'Photograph the moon in the night sky', 'SPECIAL', 'UNCOMMON'],
+  ['photo_eclipse', 'Eclipse Chaser', 'Photograph a total solar eclipse', 'SPECIAL', 'EPIC'],
+  ['photo_hill', 'Hill Portrait', 'Photograph a hill from the ground', 'SPECIAL', 'COMMON'],
+  ['photo_mountain', 'Mountain Portrait', 'Photograph a mountain from the ground', 'SPECIAL', 'UNCOMMON'],
+  ['photo_peak', 'Roof of the World', 'Photograph the snowy top of a high mountain', 'SPECIAL', 'RARE'],
+  ['photo_planet_orbit', 'Overview Effect', 'Photograph the planet from orbit, looking straight down', 'SPECIAL', 'RARE'],
+  ['photo_moon_orbit', 'Moon from Above', 'Photograph the moon from orbit', 'SPECIAL', 'RARE'],
+  ['photo_earth_moon', 'Earth from the Moon', 'Photograph your planet from the surface of the moon', 'SPECIAL', 'RARE'],
+  ['photo_earth_lunar_orbit', 'Blue Marble', 'Photograph your planet from orbit round the moon', 'SPECIAL', 'EPIC'],
   ['burn_first', 'Toasted Paper', 'Burn up in fire, lightning or on re-entry', 'SPECIAL', 'COMMON'],
   // Mind Arcade
   ['quiz_first', 'Quiz Beaver', 'Finish your first Mind Arcade round', 'SPECIAL', 'COMMON'],
@@ -149,6 +162,18 @@ export function isConditionMet(condition: string, { stats, maxHabitStreak, rock 
     case 'moon_relic_5': return lakes.includes('ev:moon_relic_5');
     case 'moon_relic_all': return lakes.includes('ev:moon_relic_all');
     case 'earthrise': return lakes.includes('ev:earthrise');
+    case 'photo_first': return lakes.includes('ev:photo');
+    case 'photo_sunrise': return lakes.includes('ev:photo_sunrise');
+    case 'photo_sunset': return lakes.includes('ev:photo_sunset');
+    case 'photo_moon': return lakes.includes('ev:photo_moon');
+    case 'photo_eclipse': return lakes.includes('ev:photo_eclipse');
+    case 'photo_hill': return lakes.includes('ev:photo_hill');
+    case 'photo_mountain': return lakes.includes('ev:photo_mountain');
+    case 'photo_peak': return lakes.includes('ev:photo_peak');
+    case 'photo_planet_orbit': return lakes.includes('ev:photo_planet_orbit');
+    case 'photo_moon_orbit': return lakes.includes('ev:photo_moon_orbit');
+    case 'photo_earth_moon': return lakes.includes('ev:photo_earth_moon');
+    case 'photo_earth_lunar_orbit': return lakes.includes('ev:photo_earth_lunar_orbit');
     case 'burn_first': return lakes.includes('ev:burned');
     case 'quiz_first': return (quiz?.played ?? 0) >= 1;
     case 'quiz_100': return (quiz?.correct ?? 0) >= 100;
