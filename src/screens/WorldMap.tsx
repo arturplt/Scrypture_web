@@ -234,8 +234,10 @@ function WorldView({ id }: { id: string }) {
   const addCoins = (n: number) => { coinsRef.current = Math.max(0, coinsRef.current + n); actions.addItem('bcoin', n); };
   useEffect(() => { if ((initial.coins ?? 0) > 0) { actions.addItem('bcoin', initial.coins!); actions.saveWorld(id, { coins: 0 }); } }, []);   // coins an earlier version kept inside the world move to the inventory
   const buyBoost = () => { const g = sim.current!.glider; if (!g.landed || coinsRef.current < BOOST_PRICE || g.boostCharges >= MAX_BOOSTS) return; addCoins(-BOOST_PRICE); g.boostCharges++; };
-  const [up, setUpState] = useState<Upgrades>(() => sanitizeUpgrades(initial.shop)), upRef = useRef(up);   // what was bought in the shop (kept per world)
-  const setUpgrades = (u: Upgrades) => { upRef.current = u; setUpState(u); sim.current!.glider.dragK = paperDrag(u.paper); actions.saveWorld(id, { shop: u }); };
+  // the shop is kept per world, but the moon is part of the same flight: it has what the planet it circles was fitted with (the better of the two, field by field), so the way home is not left without fuel
+  const shopInit = useRef((() => { const mine = sanitizeUpgrades(initial.shop); if (!initial.moon) return mine; const par = store.getState().worlds.list.find(w => w.id === initial.moon!.parent); if (!par) return mine; const o = sanitizeUpgrades(par.shop); return Object.fromEntries((Object.keys(mine) as (keyof Upgrades)[]).map(k => [k, Math.max(mine[k], o[k])])) as unknown as Upgrades; })()).current;
+  const [up, setUpState] = useState<Upgrades>(() => shopInit), upRef = useRef(up);   // what was bought in the shop (kept per world)
+  const setUpgrades = (u: Upgrades) => { upRef.current = u; setUpState(u); sim.current!.glider.dragK = paperDrag(u.paper); actions.saveWorld(id, { shop: u }); if (initial.moon) actions.saveWorld(initial.moon.parent, { shop: u }); };   // (bought on the moon: the planet has it too)
   const buyItem = (what: ShopId) => { if (!sim.current!.glider.landed) return; const r = shopBuy(what, upRef.current, coinsRef.current); if (r) { addCoins(-r.cost); setUpgrades(r.up); } };
   const orbitRef = useRef<SavedOrbit | undefined>(initial.orbit), rocketTouch = useRef(false), [skyOn, setSkyOn] = useState(false), [orbitPop, setOrbitPop] = useState<{ key: number; o: SavedOrbit; apo: number; peri: number } | null>(null);   // the world's orbit record, the on-screen rocket button held down, and the ORBIT REACHED banner
   const autoOn = useRef(() => sasRef.current.mode === 'auto').current;
@@ -266,7 +268,7 @@ function WorldView({ id }: { id: string }) {
       sf.mode = 'glide'; sf.x = gh.x; sf.y = -gh.y; sf.glideAlt = gh.z; sf.glideLanded = false; sf.heading = gh.psi;
     }
     sim.current.glider.boostCharges = initial.boosts ?? START_BOOSTS;   // the boosts left from last time
-    sim.current.glider.dragK = paperDrag(sanitizeUpgrades(initial.shop).paper); refuel(sim.current.glider, rocketFuel(sanitizeUpgrades(initial.shop).rocket)); { const hd = peekHandoff(initial.id); if (hd) sim.current.glider.fuel = hd.fuel; }   // (a hilly world opens with the plane already in the air: its stage is filled now, not when it first lands)   // and the paper bought in the shop
+    sim.current.glider.dragK = paperDrag(shopInit.paper); refuel(sim.current.glider, rocketFuel(shopInit.rocket)); { const hd = peekHandoff(initial.id); if (hd) sim.current.glider.fuel = hd.fuel; }   // (a hilly world opens with the plane already in the air: its stage is filled now, not when it first lands)   // and the paper bought in the shop
   }
   const root = useRef<HTMLDivElement>(null);
   const viaApi = useRef(false);
