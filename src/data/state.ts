@@ -28,6 +28,8 @@ export interface AppState {
   lakesFlown: string[];
   /** Paperplane: how many flights have reached orbit (across all worlds), for the orbit achievements. */
   orbitsReached: number;
+  /** Lifetime counters for the app achievements (workouts done, notes made, ...): keys are listed in domain/achievements.ts (COUNT_KEYS). They only go up, so deleting things never loses progress. */
+  counts: Record<string, number>;
   /** Sanctuary block builder: saved levels + the unsaved work in progress. */
   sanctuary: SanctuarySave;
   /** Mind maps: boxes and the links between them. */
@@ -63,6 +65,7 @@ export const defaultState = (now = Date.now()): AppState => ({
   rockGame: emptyRockSave(),
   lakesFlown: [],
   orbitsReached: 0,
+  counts: {},
   sanctuary: emptySanctuarySave(),
   mindMaps: emptyMindMaps(),
   notes: emptyNotes(),

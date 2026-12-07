@@ -1,6 +1,7 @@
 import { emptyRockStats, type RockStats } from './rockgame';
 import type { RhythmSave } from './rhythmsave';
-import { COURSE_UNITS, RHYTHM_UNITS, rhythmUnitsPassed, unitsPassed, type QuizSave } from './quizsave';
+import { COURSE_UNITS, RHYTHM_UNITS, mathUnitsPassed, rhythmUnitsPassed, unitsPassed, type QuizSave } from './quizsave';
+import { cleanCount } from './progress';
 import type { Achievement, AchievementCategory, Rarity, UserStats } from './types';
 
 type Def = [condition: string, title: string, description: string, category: AchievementCategory, rarity: Rarity];
@@ -97,6 +98,42 @@ const DEFS: Def[] = [
   ['rhythm_course_all', 'Rhythm Scholar', 'Pass every unit of the Rhythm course', 'SPECIAL', 'EPIC'],
   ['reflex_250', 'Quick Paws', 'Get a Reflex block median under 250 ms', 'SPECIAL', 'RARE'],
   ['quiz_unit_all', 'Master of Thought', 'Pass every unit of Learn to think', 'SPECIAL', 'EPIC'],
+  // Apps: exercise, pushups, notes, mind maps, sanctuary, pixelite, Bóbr's pen, planner, Word & Number, Math course
+  ['exercise_first', 'Warm-Up', 'Finish your first workout', 'APP', 'COMMON'],
+  ['exercise_10', 'Gym Beaver', 'Finish 10 workouts', 'APP', 'UNCOMMON'],
+  ['exercise_50', 'Iron Habit', 'Finish 50 workouts', 'APP', 'RARE'],
+  ['pushups_20', 'Twenty Down', 'Do 20 pushups in one Pushups session', 'APP', 'UNCOMMON'],
+  ['pushups_50', 'Fifty Strong', 'Do 50 pushups in one Pushups session', 'APP', 'RARE'],
+  ['pushups_500', 'Pushup Legend', 'Do 500 pushups in total', 'APP', 'EPIC'],
+  ['notes_first', 'Dear Diary', 'Write your first note', 'APP', 'COMMON'],
+  ['notes_10', 'Note Taker', 'Write 10 notes', 'APP', 'UNCOMMON'],
+  ['mindmap_first', 'Mapmaker', 'Make your first mind map', 'APP', 'COMMON'],
+  ['mindmap_nodes_20', 'Branching Out', 'Put 20 boxes in one mind map', 'APP', 'UNCOMMON'],
+  ['mindmap_maps_5', 'Cartographer', 'Make 5 mind maps', 'APP', 'RARE'],
+  ['sanctuary_first', 'Block Builder', 'Save your first Sanctuary level', 'APP', 'COMMON'],
+  ['sanctuary_5', 'Level Designer', 'Save 5 Sanctuary levels', 'APP', 'RARE'],
+  ['pixelite_export', 'Pixel Pusher', 'Export a picture from Pixelite', 'APP', 'COMMON'],
+  ['pixelite_10', 'Pixel Artist', 'Export 10 pictures from Pixelite', 'APP', 'UNCOMMON'],
+  ['bobr_feed_first', 'Snack Time', 'Feed Bóbr for the first time', 'APP', 'COMMON'],
+  ['bobr_feed_10', 'Good Keeper', 'Feed Bóbr 10 times', 'APP', 'UNCOMMON'],
+  ['bobr_feed_100', 'Best Friend', 'Feed Bóbr 100 times', 'APP', 'EPIC'],
+  ['bobr_trade_5', 'Market Day', 'Trade with Bóbr 5 times', 'APP', 'UNCOMMON'],
+  ['bobr_trade_25', 'Shrewd Trader', 'Trade with Bóbr 25 times', 'APP', 'RARE'],
+  ['plan_done_1', 'On the Calendar', 'Tick off a planned activity', 'APP', 'COMMON'],
+  ['plan_done_10', 'Well Planned', 'Tick off 10 planned activities', 'APP', 'UNCOMMON'],
+  ['plan_done_50', 'Master Planner', 'Tick off 50 planned activities', 'APP', 'RARE'],
+  ['wn_level_6', 'Word Smith', 'Reach level 6 in a Word & Number game', 'APP', 'UNCOMMON'],
+  ['wn_level_12', 'Word & Number Master', 'Reach level 12 in a Word & Number game', 'APP', 'EPIC'],
+  ['wn_games_11', 'All Rounder', 'Reach a level in all 11 Word & Number games', 'APP', 'RARE'],
+  ['math_unit_1', 'Counting Beaver', 'Pass your first unit of the Math course', 'APP', 'COMMON'],
+  ['math_unit_all', 'Maths Whiz', 'Pass every unit of the Math course', 'APP', 'EPIC'],
+  // Rock throwing and Paperplane: more milestones
+  ['rock_played_25', 'Rock Regular', 'Finish 25 rock throwing games', 'SPECIAL', 'UNCOMMON'],
+  ['rock_level_10', 'Deep Cut', 'Reach level 10 in rock throwing', 'SPECIAL', 'RARE'],
+  ['rock_targets_500', 'Target Practice', 'Hit 500 targets in total', 'SPECIAL', 'RARE'],
+  ['paper_worlds_3', 'World Builder', 'Make 3 worlds in Paperplane', 'SPECIAL', 'UNCOMMON'],
+  ['paper_hoops_100', 'Hoop Hero', 'Fly through 100 hoops in total', 'SPECIAL', 'RARE'],
+  ['paper_dam', 'Dam Good', 'Help the beavers lay a dam', 'SPECIAL', 'UNCOMMON'],
 ];
 
 export const seedAchievements = (): Achievement[] =>
@@ -116,13 +153,47 @@ export interface AchievementContext {
   quiz?: QuizSave;
   /** Rhythm & Reflex progress. */
   rhythm?: RhythmSave;
+  /** Lifetime counters (see COUNT_KEYS). */
+  counts?: Record<string, number>;
+  /** Bóbr's pen: times fed and traded with. */
+  bobr?: { feedings: number; trades?: number };
+  /** Planner activities ticked done right now. */
+  plannerDone?: number;
+  /** Paperplane worlds (the moons do not count). */
+  worlds?: { moon?: unknown; scores?: { hoops: number }[]; beavers?: { dams: unknown[] } }[];
 }
+
+/** The keys of `counts`. 'sum' ones add up, 'max' ones keep the best. */
+export const COUNT_KEYS = { workouts: 'sum', pu_reps: 'sum', pu_best: 'max', notes: 'sum', maps: 'sum', map_nodes: 'max', levels: 'sum', px_export: 'sum' } as const;
+export type CountKey = keyof typeof COUNT_KEYS;
+/** A counter changed: `counts` with `n` added (or, for a 'max' key, raised to `n`). */
+export const bumpCount = (counts: Record<string, number> | undefined, key: CountKey, n = 1): Record<string, number> => {
+  const c = counts ?? {}, cur = c[key] ?? 0;
+  return { ...c, [key]: cleanCount(Math.min(1e9, COUNT_KEYS[key] === 'max' ? Math.max(cur, n) : cur + n)) };
+};
+export const sanitizeCounts = (raw: unknown): Record<string, number> => {
+  const out: Record<string, number> = {};
+  if (typeof raw === 'object' && raw !== null) for (const k of Object.keys(COUNT_KEYS)) { const v = (raw as Record<string, unknown>)[k]; if (typeof v === 'number' && v > 0) out[k] = cleanCount(Math.min(1e9, v)); }
+  return out;
+};
+/** Two devices' counters: the higher of each (they only go up). */
+export const mergeCounts = (a: Record<string, number> | undefined, b: Record<string, number> | undefined): Record<string, number> => {
+  const out: Record<string, number> = {};
+  for (const k of Object.keys(COUNT_KEYS)) { const v = Math.max(a?.[k] ?? 0, b?.[k] ?? 0); if (v > 0) out[k] = v; }
+  return out;
+};
 
 /** The flown-over list holds lakes and roads (the M6): only the waters count towards the lake achievements. */
 const waterCount = (places: string[]) => places.filter(n => n !== 'M6' && !n.startsWith('ev:')).length;   // (names starting 'ev:' are things that happened in flight, kept in the same list)
 
+/** The Math course has 10 units (quiz/lore/mathcourse.ts; a test keeps this in step). */
+export const MATH_UNIT_COUNT = 10;
+const topWn = (q?: QuizSave) => Math.max(0, ...Object.values(q?.wn ?? {}));
+const playable = (w: NonNullable<AchievementContext['worlds']>) => w.filter(x => !x.moon);
+const hoopsFlown = (w: NonNullable<AchievementContext['worlds']>) => playable(w).reduce((n, x) => n + (x.scores ?? []).reduce((m, r) => m + r.hoops, 0), 0);
+
 /** Same rules as Android AchievementViewModel.checkAndUnlockAchievements (level checks use total XP). */
-export function isConditionMet(condition: string, { stats, maxHabitStreak, rock = emptyRockStats(), lakes = [], orbits = 0, quiz, rhythm }: AchievementContext): boolean {
+export function isConditionMet(condition: string, { stats, maxHabitStreak, rock = emptyRockStats(), lakes = [], orbits = 0, quiz, rhythm, counts = {}, bobr, plannerDone = 0, worlds = [] }: AchievementContext): boolean {
   switch (condition) {
     case 'first_task': return stats.totalTasksCompleted >= 1;
     case 'ten_tasks': return stats.totalTasksCompleted >= 10;
@@ -210,6 +281,40 @@ export function isConditionMet(condition: string, { stats, maxHabitStreak, rock 
     case 'quiz_unit_1': return unitsPassed(quiz) >= 1;
     case 'quiz_unit_8': return unitsPassed(quiz) >= 8;
     case 'quiz_unit_all': return unitsPassed(quiz) >= COURSE_UNITS;
+    case 'exercise_first': return (counts.workouts ?? 0) >= 1;
+    case 'exercise_10': return (counts.workouts ?? 0) >= 10;
+    case 'exercise_50': return (counts.workouts ?? 0) >= 50;
+    case 'pushups_20': return (counts.pu_best ?? 0) >= 20;
+    case 'pushups_50': return (counts.pu_best ?? 0) >= 50;
+    case 'pushups_500': return (counts.pu_reps ?? 0) >= 500;
+    case 'notes_first': return (counts.notes ?? 0) >= 1;
+    case 'notes_10': return (counts.notes ?? 0) >= 10;
+    case 'mindmap_first': return (counts.maps ?? 0) >= 1;
+    case 'mindmap_nodes_20': return (counts.map_nodes ?? 0) >= 20;
+    case 'mindmap_maps_5': return (counts.maps ?? 0) >= 5;
+    case 'sanctuary_first': return (counts.levels ?? 0) >= 1;
+    case 'sanctuary_5': return (counts.levels ?? 0) >= 5;
+    case 'pixelite_export': return (counts.px_export ?? 0) >= 1;
+    case 'pixelite_10': return (counts.px_export ?? 0) >= 10;
+    case 'bobr_feed_first': return (bobr?.feedings ?? 0) >= 1;
+    case 'bobr_feed_10': return (bobr?.feedings ?? 0) >= 10;
+    case 'bobr_feed_100': return (bobr?.feedings ?? 0) >= 100;
+    case 'bobr_trade_5': return (bobr?.trades ?? 0) >= 5;
+    case 'bobr_trade_25': return (bobr?.trades ?? 0) >= 25;
+    case 'plan_done_1': return plannerDone >= 1;
+    case 'plan_done_10': return plannerDone >= 10;
+    case 'plan_done_50': return plannerDone >= 50;
+    case 'wn_level_6': return topWn(quiz) >= 6;
+    case 'wn_level_12': return topWn(quiz) >= 12;
+    case 'wn_games_11': return Object.keys(quiz?.wn ?? {}).length >= 11;
+    case 'math_unit_1': return mathUnitsPassed(quiz) >= 1;
+    case 'math_unit_all': return mathUnitsPassed(quiz) >= MATH_UNIT_COUNT;
+    case 'rock_played_25': return rock.gamesPlayed >= 25;
+    case 'rock_level_10': return rock.bestLevel >= 10;
+    case 'rock_targets_500': return rock.totalTargetsHit >= 500;
+    case 'paper_worlds_3': return playable(worlds).length >= 3;
+    case 'paper_hoops_100': return hoopsFlown(worlds) >= 100;
+    case 'paper_dam': return playable(worlds).some(w => (w.beavers?.dams.length ?? 0) > 0);
     default: return false;
   }
 }
@@ -277,6 +382,39 @@ const TARGETS: Record<string, [value: (c: AchievementContext) => number, target:
   quiz_unit_1: [c => unitsPassed(c.quiz), 1],
   quiz_unit_8: [c => unitsPassed(c.quiz), 8],
   quiz_unit_all: [c => unitsPassed(c.quiz), COURSE_UNITS],
+  exercise_first: [c => c.counts?.workouts ?? 0, 1],
+  exercise_10: [c => c.counts?.workouts ?? 0, 10],
+  exercise_50: [c => c.counts?.workouts ?? 0, 50],
+  pushups_20: [c => c.counts?.pu_best ?? 0, 20],
+  pushups_50: [c => c.counts?.pu_best ?? 0, 50],
+  pushups_500: [c => c.counts?.pu_reps ?? 0, 500],
+  notes_first: [c => c.counts?.notes ?? 0, 1],
+  notes_10: [c => c.counts?.notes ?? 0, 10],
+  mindmap_first: [c => c.counts?.maps ?? 0, 1],
+  mindmap_nodes_20: [c => c.counts?.map_nodes ?? 0, 20],
+  mindmap_maps_5: [c => c.counts?.maps ?? 0, 5],
+  sanctuary_first: [c => c.counts?.levels ?? 0, 1],
+  sanctuary_5: [c => c.counts?.levels ?? 0, 5],
+  pixelite_export: [c => c.counts?.px_export ?? 0, 1],
+  pixelite_10: [c => c.counts?.px_export ?? 0, 10],
+  bobr_feed_first: [c => c.bobr?.feedings ?? 0, 1],
+  bobr_feed_10: [c => c.bobr?.feedings ?? 0, 10],
+  bobr_feed_100: [c => c.bobr?.feedings ?? 0, 100],
+  bobr_trade_5: [c => c.bobr?.trades ?? 0, 5],
+  bobr_trade_25: [c => c.bobr?.trades ?? 0, 25],
+  plan_done_1: [c => c.plannerDone ?? 0, 1],
+  plan_done_10: [c => c.plannerDone ?? 0, 10],
+  plan_done_50: [c => c.plannerDone ?? 0, 50],
+  wn_level_6: [c => topWn(c.quiz), 6],
+  wn_level_12: [c => topWn(c.quiz), 12],
+  wn_games_11: [c => Object.keys(c.quiz?.wn ?? {}).length, 11],
+  math_unit_1: [c => mathUnitsPassed(c.quiz), 1],
+  math_unit_all: [c => mathUnitsPassed(c.quiz), MATH_UNIT_COUNT],
+  rock_played_25: [c => c.rock?.gamesPlayed ?? 0, 25],
+  rock_level_10: [c => c.rock?.bestLevel ?? 0, 10],
+  rock_targets_500: [c => c.rock?.totalTargetsHit ?? 0, 500],
+  paper_worlds_3: [c => playable(c.worlds ?? []).length, 3],
+  paper_hoops_100: [c => hoopsFlown(c.worlds ?? []), 100],
 };
 
 /** Progress toward a count-based achievement, or null when it has no countable progress (speed, perfect-level and distance minigame ones). */

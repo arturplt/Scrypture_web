@@ -897,3 +897,46 @@ describe('rhythm course', () => {
     expect(s.getState().quiz.course['rh-beat'][0]).toBe(2);
   });
 });
+
+describe('app achievements', () => {
+  const has = (s: ReturnType<typeof make>['s'], id: string) => s.getState().achievements.find(a => a.id === id)!.unlocked;
+  it('notes, maps and levels count for good, even after deleting', () => {
+    const { s } = make();
+    const note = s.actions.createNote('a')!;
+    s.actions.deleteNote(note);
+    expect(has(s, 'notes_first')).toBe(true);
+    expect(s.getState().counts.notes).toBe(1);
+    s.actions.createMindMap('m');
+    expect(has(s, 'mindmap_first')).toBe(true);
+    s.actions.saveSanctuaryLevel('L', []);
+    s.actions.saveSanctuaryLevel('L', []);   // the same level again is not a new one
+    expect(s.getState().counts.levels).toBe(1);
+    expect(has(s, 'sanctuary_first')).toBe(true);
+  });
+  it('workouts and pushups', () => {
+    const { s } = make();
+    s.actions.logPushups({ reps: 25, deep: 20, score: 100, ms: 60000 });
+    const c = s.getState().counts;
+    expect(c).toMatchObject({ workouts: 1, pu_reps: 25, pu_best: 25 });
+    expect(has(s, 'exercise_first')).toBe(true);
+    expect(has(s, 'pushups_20')).toBe(true);
+    expect(has(s, 'pushups_50')).toBe(false);
+  });
+  it('pixelite export counter and Bóbr feeding', () => {
+    const { s } = make();
+    s.actions.count('px_export');
+    expect(has(s, 'pixelite_export')).toBe(true);
+    s.actions.addItem('berry', 1);
+    s.actions.feedBerry();
+    expect(has(s, 'bobr_feed_first')).toBe(true);
+  });
+  it('counters survive normalize', () => {
+    const { s } = make();
+    s.actions.count('px_export', 3);
+    expect(normalize(JSON.parse(s.actions.exportData())).counts).toEqual({ px_export: 3 });
+  });
+});
+
+import { MATH_UNITS } from '../quiz/lore/mathcourse';
+import { MATH_UNIT_COUNT } from '../domain';
+it('the Math course unit count the trophy uses is the real one', () => { expect(MATH_UNITS.length).toBe(MATH_UNIT_COUNT); });

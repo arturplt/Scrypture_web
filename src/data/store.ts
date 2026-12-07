@@ -1,5 +1,5 @@
 import {
-  addXP, cleanCount, initialStats, emotionNow, BERRY_TREAT_MS, happinessNow, hungerAt, tradeFor, willTrade, type ItemId, canRefund, revokeTaskCompletion, UNDO_WINDOW_MS, applyTaskCompletion, calculateXP, checkAchievements, completeHabit as completeHabitRule, cleanTarget, effectiveStreak,
+  addXP, cleanCount, initialStats, emotionNow, BERRY_TREAT_MS, happinessNow, hungerAt, tradeFor, willTrade, type ItemId, canRefund, revokeTaskCompletion, UNDO_WINDOW_MS, applyTaskCompletion, calculateXP, checkAchievements, bumpCount, completeHabit as completeHabitRule, cleanTarget, effectiveStreak,
   MAX_CATEGORIES, setSlotTime, placeInList, withoutGroup, categoryNameFree, cleanCategoryName, isCategoryFrame, DEFAULT_CATEGORY_FRAME, completedToday, moveInList, TASK_CHEER_MS, COLLECT_CHEER_MS, GAME_CHEER_MS, MISCHIEF_MS, cleanTag, retag, habitReward, QUICK_START_MS, applyReward, applyRound, setWnLevel as setWnLevelSave, applyRhythm, COURSE_PASS_PCT, nextRhythmLevel, type RhythmResult, type RhythmCue, readLesson as readLessonSave, unitResult, finishMind, addChallenge, setChallenge, clearChecked, setFix, type Challenge, revokeReward, type RoundResult, eventReward, cleanEvent, MAX_WORKOUTS, MAX_EXERCISES, PUSHUPS, repBonusPoints, elapsedMs, newExercise, cleanWorkoutName, workoutBodyPoints, REST_CHOICES, type WeightUnit, type PlannedExercise, type Workout, placeEvent, resizeEvent, repeatEvents, seriesFrom, addDays, dayDiff, moveHabit, type HabitPlan, type Span, type RemindLead, MAX_EVENTS, pruneShortlist, shortlistWith, type NewEvent, cleanMapName, MAX_MIND_MAPS, MAX_NOTES, newNote, cleanNoteTitle, cleanNoteBody, type Note, clampNoteSize, isHexColor, normalizeRuns, runsText, type Run, type NoteAlign, cleanAligns, newMindMap, duplicateMap, type MindMap, MAX_LEVELS, MAX_WORLDS, newSavedWorld, newMoonWorld, type SavedWorld, type Block, statRewards, calculateRewards, recordGame, type RockResult, type Rewards, type Category, type Frequency, type Habit, type Priority, type Task,
 } from '../domain';
 import type { LakeMapId } from '../domain';
@@ -63,9 +63,9 @@ export function createStore(kv: KV | null = browserKV(), clock: () => number = D
   /** Re-evaluate achievements against the given state, record unlock events. */
   function withAchievements(s: AppState): AppState {
     const maxHabitStreak = s.habits.reduce((m, h) => Math.max(m, h.streak, h.bestStreak), 0);
-    const r = checkAchievements(s.achievements, { stats: s.stats, maxHabitStreak, rock: s.rockGame.stats, lakes: s.lakesFlown, orbits: s.orbitsReached, quiz: s.quiz, rhythm: s.rhythm }, clock());
+    const r = checkAchievements(s.achievements, { stats: s.stats, maxHabitStreak, rock: s.rockGame.stats, lakes: s.lakesFlown, orbits: s.orbitsReached, quiz: s.quiz, rhythm: s.rhythm, counts: s.counts, bobr: s.bobr, plannerDone: s.planner.events.filter(e => e.done).length, worlds: s.worlds.list }, clock());
     r.newlyUnlocked.forEach(a => pushEvents({ type: 'achievement', achievement: a }));
-    return { ...s, achievements: r.achievements, ...(r.newlyUnlocked.length ? { bobr: state.bobr } : {}) };   // pushEvents above made him playful
+    return { ...s, achievements: r.achievements, ...(r.newlyUnlocked.length ? { bobr: { ...s.bobr, mischiefUntil: state.bobr.mischiefUntil } } : {}) };   // pushEvents above made him playful (only that is taken over: the action may have changed the rest of him)
   }
 
   function editWorkout(id: string, f: (w: Workout) => Workout) {
@@ -223,16 +223,16 @@ export function createStore(kv: KV | null = browserKV(), clock: () => number = D
     feedBobr(): boolean {
       const now = clock(), b = state.bobr;
       if (hungerAt(b.lastInteraction, now) < 0.8 || (state.inventory.hay ?? 0) < 1) return false;
-      set({ ...state, inventory: { ...state.inventory, hay: state.inventory.hay - 1 },
-        bobr: { ...b, lastInteraction: now, happiness: 1, happinessAt: now, feedings: b.feedings + 1 } });
+      set(withAchievements({ ...state, inventory: { ...state.inventory, hay: state.inventory.hay - 1 },
+        bobr: { ...b, lastInteraction: now, happiness: 1, happinessAt: now, feedings: b.feedings + 1 } }));
       return true;
     },
     /** Give Bóbr a berry (picked in the world). A treat, so he takes one any time: hunger resets, happiness refills and he is excited for a while. */
     feedBerry(): boolean {
       const now = clock(), b = state.bobr;
       if ((state.inventory.berry ?? 0) < 1) return false;
-      set({ ...state, inventory: { ...state.inventory, berry: state.inventory.berry - 1 },
-        bobr: { ...b, lastInteraction: now, happiness: 1, happinessAt: now, feedings: b.feedings + 1, treatUntil: now + BERRY_TREAT_MS } });
+      set(withAchievements({ ...state, inventory: { ...state.inventory, berry: state.inventory.berry - 1 },
+        bobr: { ...b, lastInteraction: now, happiness: 1, happinessAt: now, feedings: b.feedings + 1, treatUntil: now + BERRY_TREAT_MS } }));
       return true;
     },
     /** Accept Bóbr's current offer (give `request`, get `offer`). Happiness +20%. */
@@ -241,9 +241,9 @@ export function createStore(kv: KV | null = browserKV(), clock: () => number = D
       const happiness = happinessNow(b, now);
       if (!willTrade(emotionNow(b, now))) return false;
       if ((state.inventory[t.request] ?? 0) < 1) return false;
-      set({ ...state,
+      set(withAchievements({ ...state,
         inventory: { ...state.inventory, [t.request]: state.inventory[t.request] - 1, [t.offer]: cleanCount((state.inventory[t.offer] ?? 0) + 1) },
-        bobr: { ...b, happiness: Math.min(1, happiness + 0.2), happinessAt: now, trades: (b.trades ?? 0) + 1 } });
+        bobr: { ...b, happiness: Math.min(1, happiness + 0.2), happinessAt: now, trades: (b.trades ?? 0) + 1 } }));
       return true;
     },
     /** Pay the stone it costs to play again. Returns false (and takes nothing) when there is not enough. */
@@ -277,7 +277,7 @@ export function createStore(kv: KV | null = browserKV(), clock: () => number = D
       const levels = state.sanctuary.levels, same = levels.find(l => l.name.toLowerCase() === clean.toLowerCase());
       if (!same && levels.length >= MAX_LEVELS) return null;
       const lvl = { id: same?.id ?? genId(), name: clean, blocks, updatedAt: clock() };
-      set({ ...state, sanctuary: { ...state.sanctuary, levels: same ? levels.map(l => (l.id === same.id ? lvl : l)) : [...levels, lvl] } });
+      set(withAchievements({ ...state, counts: same ? state.counts : bumpCount(state.counts, 'levels'), sanctuary: { ...state.sanctuary, levels: same ? levels.map(l => (l.id === same.id ? lvl : l)) : [...levels, lvl] } }));
       return lvl.id;
     },
     deleteSanctuaryLevel(id: string) { set({ ...state, sanctuary: { ...state.sanctuary, levels: state.sanctuary.levels.filter(l => l.id !== id) } }); },
@@ -285,21 +285,21 @@ export function createStore(kv: KV | null = browserKV(), clock: () => number = D
     createMindMap(name: string): string | null {
       if (state.mindMaps.list.length >= MAX_MIND_MAPS) return null;
       const m = newMindMap(genId(), name, clock());
-      set({ ...state, mindMaps: { list: [...state.mindMaps.list, m] } });
+      set(withAchievements({ ...state, counts: bumpCount(state.counts, 'maps'), mindMaps: { list: [...state.mindMaps.list, m] } }));
       return m.id;
     },
     /** Save an edit of a mind map (its boxes and links, or a new name). */
     updateMindMap(id: string, patch: Partial<Pick<MindMap, 'name' | 'nodes' | 'links'>>) {
       const { name, ...rest } = patch;
       const clean = name === undefined ? {} : { name: cleanMapName(name) || 'Mind map' };
-      set({ ...state, mindMaps: { list: state.mindMaps.list.map(m => (m.id === id ? { ...m, ...rest, ...clean, updatedAt: clock() } : m)) } });
+      set(withAchievements({ ...state, counts: rest.nodes ? bumpCount(state.counts, 'map_nodes', rest.nodes.length) : state.counts, mindMaps: { list: state.mindMaps.list.map(m => (m.id === id ? { ...m, ...rest, ...clean, updatedAt: clock() } : m)) } }));
     },
     /** Copy a mind map (boxes, links and all) under a new name. Returns the copy's id, or null when the list is full or the map is gone. */
     duplicateMindMap(id: string, name: string): string | null {
       const m = state.mindMaps.list.find(x => x.id === id);
       if (!m || state.mindMaps.list.length >= MAX_MIND_MAPS) return null;
       const copy = duplicateMap(m, genId(), name, clock());
-      set({ ...state, mindMaps: { list: [...state.mindMaps.list, copy] } });
+      set(withAchievements({ ...state, counts: bumpCount(state.counts, 'maps'), mindMaps: { list: [...state.mindMaps.list, copy] } }));
       return copy.id;
     },
     deleteMindMap(id: string) { set({ ...state, mindMaps: { list: state.mindMaps.list.filter(m => m.id !== id) } }); },
@@ -307,7 +307,7 @@ export function createStore(kv: KV | null = browserKV(), clock: () => number = D
     createNote(title: string): string | null {
       if (state.notes.list.length >= MAX_NOTES) return null;
       const n = newNote(genId(), title, clock());
-      set({ ...state, notes: { list: [...state.notes.list, n] } });
+      set(withAchievements({ ...state, counts: bumpCount(state.counts, 'notes'), notes: { list: [...state.notes.list, n] } }));
       return n.id;
     },
     /** Save an edit of a note (its title or body). */
@@ -358,7 +358,7 @@ export function createStore(kv: KV | null = browserKV(), clock: () => number = D
       cheerBobr(GAME_CHEER_MS, 1);
       const now = clock(), duration = elapsedMs(w, now), points = workoutBodyPoints(w, duration);
       const done: Workout = { ...w, completed: true, endTime: now, duration, pausedAt: undefined, bodyPointsAwarded: points };
-      set(withAchievements({ ...state, stats: { ...state.stats, body: state.stats.body + points }, exercise: { ...state.exercise, workouts: state.exercise.workouts.map(x => (x.id === id ? done : x)) } }));
+      set(withAchievements({ ...state, counts: bumpCount(state.counts, 'workouts'), stats: { ...state.stats, body: state.stats.body + points }, exercise: { ...state.exercise, workouts: state.exercise.workouts.map(x => (x.id === id ? done : x)) } }));
       return points;
     },
     /** One exercise logged after the fact: a finished workout of its own ("Quick Log"). `minutes` is the time it took (optional). Returns the Body points, or null when the history is full. */
@@ -369,7 +369,7 @@ export function createStore(kv: KV | null = browserKV(), clock: () => number = D
       ex.sets = ex.sets.map(s => ({ ...s, completed: true, completedAt: now, duration: input.type !== 'WEIGHT_TRAINING' && ms && ex.sets.length === 1 ? ms : undefined }));
       const w: Workout = { id: genId(), name: 'Quick Log', startTime: now - ms, endTime: now, duration: ms, completed: true, pausedMs: 0, bodyPointsAwarded: 0, exercises: [ex] };
       w.bodyPointsAwarded = workoutBodyPoints(w, ms);
-      set(withAchievements({ ...state, stats: { ...state.stats, body: state.stats.body + w.bodyPointsAwarded }, exercise: { ...state.exercise, workouts: [w, ...state.exercise.workouts] } }));
+      set(withAchievements({ ...state, counts: bumpCount(state.counts, 'workouts'), stats: { ...state.stats, body: state.stats.body + w.bodyPointsAwarded }, exercise: { ...state.exercise, workouts: [w, ...state.exercise.workouts] } }));
       return w.bodyPointsAwarded;
     },
     /** A Pushups session (reps counted by the camera and the nose button) saved as a finished workout of its own. Returns the Body points, or null when there were no reps or the history is full. */
@@ -382,14 +382,14 @@ export function createStore(kv: KV | null = browserKV(), clock: () => number = D
       ex.sets = ex.sets.map(x => ({ ...x, completed: true, completedAt: now, duration: ms || undefined }));
       const w: Workout = { id: genId(), name: PUSHUPS, startTime: now - ms, endTime: now, duration: ms, completed: true, pausedMs: 0, bodyPointsAwarded: 0, score: Math.max(0, Math.trunc(input.score) || 0), exercises: [ex] };
       w.bodyPointsAwarded = workoutBodyPoints(w, ms) + repBonusPoints(reps);
-      set(withAchievements({ ...state, stats: { ...state.stats, body: state.stats.body + w.bodyPointsAwarded }, exercise: { ...state.exercise, workouts: [w, ...state.exercise.workouts] } }));
+      set(withAchievements({ ...state, counts: bumpCount(bumpCount(bumpCount(state.counts, 'workouts'), 'pu_reps', reps), 'pu_best', reps), stats: { ...state.stats, body: state.stats.body + w.bodyPointsAwarded }, exercise: { ...state.exercise, workouts: [w, ...state.exercise.workouts] } }));
       return w.bodyPointsAwarded;
     },
     /** A Mind Arcade round is over: fold it into the save and pay the Mind XP (capped per day). Returns the XP paid. */
     /** Word & Number: a game reached a level (the highest one is kept as soon as it happens, not only when the game is left). */
     setWnLevel(game: string, level: number) {
       const q = setWnLevelSave(state.quiz, game, level);
-      if (q !== state.quiz) set({ ...state, quiz: q });
+      if (q !== state.quiz) set(withAchievements({ ...state, quiz: q }));
     },
     finishQuiz(r: RoundResult): number {
       cheerBobr(GAME_CHEER_MS, 1);
@@ -592,7 +592,7 @@ export function createStore(kv: KV | null = browserKV(), clock: () => number = D
     createWorld(name: string, seed: number, kind: 'procedural' | 'lakedistrict' | 'terraced' = 'procedural', map: LakeMapId = 'lakes', gen?: GenParams | null): string | null {
       if (state.worlds.list.filter(w => !w.moon).length >= MAX_WORLDS) return null;
       const w = newSavedWorld(genId(), name, seed, clock(), kind, map, gen);
-      set({ ...state, worlds: { list: [...state.worlds.list, w] } });
+      set(withAchievements({ ...state, worlds: { list: [...state.worlds.list, w] } }));
       return w.id;
     },
     /** The moon world linked to a planet world: the one made already, else a new one (it does not count against the limit of worlds, and the world lists leave it out). Null when the planet is gone. */
@@ -616,9 +616,11 @@ export function createStore(kv: KV | null = browserKV(), clock: () => number = D
       set(withAchievements({ ...state, orbitsReached: (state.orbitsReached ?? 0) + 1 }));
     },
     saveWorld(id: string, patch: Partial<Omit<SavedWorld, 'id'>>) {
-      set({ ...state, worlds: { list: state.worlds.list.map(w => (w.id === id ? { ...w, ...patch, playedAt: clock() } : w)) } });
+      set(withAchievements({ ...state, worlds: { list: state.worlds.list.map(w => (w.id === id ? { ...w, ...patch, playedAt: clock() } : w)) } }));
     },
     deleteWorld(id: string) { set({ ...state, worlds: { list: state.worlds.list.filter(w => w.id !== id) } }); },
+    /** Something an app did that a lifetime counter keeps (a Pixelite export, ...). */
+    count(key: Parameters<typeof bumpCount>[1], n = 1) { set(withAchievements({ ...state, counts: bumpCount(state.counts, key, n) })); },
     setUser(patch: Partial<AppState['user']>) { set({ ...state, user: { ...state.user, ...patch } }); },
     setBobr(patch: Partial<AppState['bobr']>) { set({ ...state, bobr: { ...state.bobr, ...patch } }); },
     setSettings(patch: Partial<AppState['settings']>) { set({ ...state, settings: { ...state.settings, ...patch } }); },

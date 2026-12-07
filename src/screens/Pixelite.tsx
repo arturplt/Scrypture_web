@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { PointerEvent as ReactPointerEvent } from 'react';
 import { useI18n } from '../i18n/useT';
 import { navigate } from '../router';
+import { actions } from '../data/hooks';
 import { PixelFrame } from '../ui/PixelFrame';
 import { PixelButton } from '../ui/PixelButton';
 import { PixelCheckbox } from '../ui/misc';
@@ -287,6 +288,7 @@ export function Pixelite() {
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob); a.download = exportFileName(out.width, out.height, img.name, fmt);
     a.click();
+    actions.count('px_export');
     setTimeout(() => URL.revokeObjectURL(a.href), 1000);
   };
   const [naming, setNaming] = useState(false);

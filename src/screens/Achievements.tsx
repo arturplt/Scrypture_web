@@ -15,7 +15,7 @@ const RARITY_FRAME: Record<Achievement['rarity'], string> = { COMMON: 'bronze', 
 const FOLD_KEY = 'scrypture:achFolds';
 const loadFolds = (): Record<string, boolean> => { try { return JSON.parse(localStorage.getItem(FOLD_KEY) || '{}') as Record<string, boolean>; } catch { return {}; } };
 
-const GROUPS: [AchievementCategory, Key][] = [['TASK', 'chatTasks'], ['STREAK', 'groupStreaks'], ['STAT', 'groupGrowth'], ['SPECIAL', 'minigame']];
+const GROUPS: [AchievementCategory, Key][] = [['TASK', 'chatTasks'], ['STREAK', 'groupStreaks'], ['STAT', 'groupGrowth'], ['SPECIAL', 'minigame'], ['APP', 'groupApps']];
 
 function Medal({ a }: { a: Achievement }) {
   const { t } = useI18n();
@@ -57,7 +57,8 @@ export function Achievements() {
   const orbits = useAppState(s => s.orbitsReached);
   const quiz = useAppState(s => s.quiz);
   const rhythm = useAppState(s => s.rhythm);
-  const ctx = { stats, maxHabitStreak: habits.reduce((m, h) => Math.max(m, h.streak, h.bestStreak), 0), rock, lakes, orbits, quiz, rhythm };
+  const counts = useAppState(s => s.counts), bobr = useAppState(s => s.bobr), worlds = useAppState(s => s.worlds.list), events = useAppState(s => s.planner.events);
+  const ctx = { counts, bobr, worlds, plannerDone: events.filter(e => e.done).length, stats, maxHabitStreak: habits.reduce((m, h) => Math.max(m, h.streak, h.bestStreak), 0), rock, lakes, orbits, quiz, rhythm };
   const unlocked = achievements.filter(a => a.unlocked).length;
   const [folds, setFolds] = useState(loadFolds);   // which categories are folded away (kept on this device)
   const toggle = (cat: string) => setFolds(f => { const n = { ...f, [cat]: !f[cat] }; try { localStorage.setItem(FOLD_KEY, JSON.stringify(n)); } catch { /* no storage */ } return n; });

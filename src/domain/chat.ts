@@ -124,7 +124,7 @@ function scaleText(c: ChatContext): string {
 
 // ---- achievements helpers -------------------------------------------------------------------
 function achCtx(c: ChatContext) { return { stats: c.stats, maxHabitStreak: c.habits.reduce((m, h) => Math.max(m, h.streak, h.bestStreak), 0) }; }
-const visibleAch = (c: ChatContext) => c.achievements.filter(a => a.category !== 'SPECIAL'); // minigame ones hidden until ported
+const visibleAch = (c: ChatContext) => c.achievements.filter(a => a.category !== 'SPECIAL' && a.category !== 'APP'); // minigame ones hidden until ported
 function achGroups(c: ChatContext) {
   const all = visibleAch(c), locked = all.filter(a => !a.unlocked), ctx = achCtx(c);
   const prog = (a: Achievement) => achievementProgress(a.condition, ctx);
