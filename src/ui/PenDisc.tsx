@@ -15,7 +15,7 @@ const SPRITE_SIZE: Record<string, readonly [number, number]> = {
 /** How big an icon is drawn: the sprite's own size (1x, times the interface scale `ui`); the small ones (the chat bubble, the back arrow) twice that; the quiz scroll, which is a big sprite, and every big one on a compact screen, half. */
 function iconSize(icon: string, ui: number, compact: boolean): [number, number] {
   const [w, h] = SPRITE_SIZE[icon] ?? [32, 32];
-  const k = w <= 24 ? 2 * ui : compact || icon === 'quiz' ? ui / 2 : ui;
+  const k = w <= 24 || icon === 'calendar' ? 2 * ui : compact || icon === 'quiz' ? ui / 2 : ui;
   return [Math.round(w * k), Math.round(h * k)];
 }
 
@@ -34,7 +34,7 @@ function DiscIcon({ c, w, h, style, out }: { c: PenChoice; w: number; h: number;
 
 /**
  * Bóbr's choices: when he is tapped the choices pop up round him as icons only, on a ring lying on the ground at a slant under him. Tap anywhere else to close it. The icons are spread evenly round the rim, starting behind him, so more can be added.
- * It lies over the whole pen card (it is put there through a portal) and follows where he stands.
+ * It lies over the whole pen card (it is put there through a portal) and is centred in the middle of the pen.
  */
 export function PenDisc({ open, items, onClose, pen }: { open: boolean; items: PenChoice[]; onClose: () => void; /** the pen (Bóbr's own box) */ pen: React.RefObject<HTMLElement> }) {
   const { px, layout } = useUi();
@@ -78,7 +78,7 @@ export function PenDisc({ open, items, onClose, pen }: { open: boolean; items: P
   const dims = items.map(c => iconSize(c.icon, px(1), layout === 'compact'));
   const maxW = Math.max(...dims.map(d => d[0])), maxH = Math.max(...dims.map(d => d[1]));
   const rx = Math.min(W * 0.36, W / 2 - maxW / 2 - 6), ry = rx * 0.41;
-  const cx = geo ? Math.min(Math.max(geo.cx, rx + maxW / 2), W - rx - maxW / 2) : 0, cy = geo ? Math.min(Math.max(geo.cy, ry + maxH), H - ry - maxH * 0.3) : 0;
+  const cx = geo ? Math.min(Math.max(W / 2, rx + maxW / 2), W - rx - maxW / 2) : 0, cy = geo ? Math.min(Math.max(H / 2 + ry * 0.5, ry + maxH), H - ry - maxH * 0.3) : 0;   // (the ring is centred in the middle of the pen, not under his feet)
   return <>
     {createPortal(   /* the floor: a faint veil over the scenery, under Bóbr (the card puts his row above it while the choices are up) */
       <div className={`disc-floor ${open ? '' : 'out'}`} aria-hidden />, card)}
