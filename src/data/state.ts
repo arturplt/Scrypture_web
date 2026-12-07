@@ -9,8 +9,13 @@ export interface ChatMessage {
   at: number;
 }
 
+/** Something deleted on purpose, so that an older copy of the save does not bring it back. */
+export interface Tombstone { kind: string; id: string; at: number }
+export const MAX_TOMBSTONES = 2000;
+
 export interface AppState {
   version: number;
+  deleted: Tombstone[];
   user: { name: string | null; onboarded: boolean; tutorialSeen: boolean };
   tasks: Task[];
   /** your own task categories */
@@ -53,6 +58,7 @@ export const CURRENT_VERSION = 1;
 
 export const defaultState = (now = Date.now()): AppState => ({
   version: CURRENT_VERSION,
+  deleted: [],
   user: { name: null, onboarded: false, tutorialSeen: false },
   tasks: [],
   categories: [],

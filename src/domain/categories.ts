@@ -4,7 +4,7 @@ import type { Habit, Task } from './types';
  * Your own task categories (Career, Home, Garden...): a name and a frame colour for the task cards. They only group tasks;
  * the stat a task trains is still chosen by its Body / Mind / Soul category and attributes.
  */
-export interface CustomCategory { id: string; name: string; frame: string }
+export interface CustomCategory { id: string; name: string; frame: string; updatedAt?: number }
 export const MAX_CATEGORIES = 12, MAX_CATEGORY_NAME = 16;
 /** The frames a category can use: the pixel-art frames that read well on a card. */
 export const CATEGORY_FRAMES: readonly string[] = [
@@ -29,7 +29,7 @@ export function sanitizeCategories(raw: unknown): CustomCategory[] {
     const name = cleanCategoryName(c.name), key = name.toLowerCase();
     if (!name || ids.has(c.id) || names.has(key) || out.length >= MAX_CATEGORIES) continue;
     ids.add(c.id); names.add(key);
-    out.push({ id: c.id, name, frame: isCategoryFrame(c.frame) ? c.frame : DEFAULT_CATEGORY_FRAME });
+    out.push({ id: c.id, name, frame: isCategoryFrame(c.frame) ? c.frame : DEFAULT_CATEGORY_FRAME, ...(typeof c.updatedAt === 'number' && Number.isFinite(c.updatedAt) ? { updatedAt: c.updatedAt } : {}) });
   }
   return out;
 }

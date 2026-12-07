@@ -1,4 +1,4 @@
-import { CURRENT_VERSION, defaultState, type AppState, type ChatMessage } from './state';
+import { CURRENT_VERSION, defaultState, type AppState, type ChatMessage, MAX_TOMBSTONES, type Tombstone } from './state';
 import { calculateLevel, cleanCount, sanitizeCategories, sanitizeCounts, groupsFrom, sanitizeExerciseSave, sanitizeLook, sanitizeMindMaps, sanitizePen, sanitizeNotes, sanitizeHabitExtras, sanitizePlanner, sanitizeQuizSave, sanitizeRhythmSave, sanitizeRockSave, sanitizeSanctuarySave, sanitizeWorlds } from '../domain';
 
 /** Older saves kept one `group` per task or habit; now it is a list `groups` (left out when empty). */
@@ -59,6 +59,9 @@ function cleanStats(st: any) {
   return { ...out, level: calculateLevel(out.totalExperiencePoints) };
 }
 
+export const sanitizeTombstones = (raw: unknown): Tombstone[] => (Array.isArray(raw) ? raw : [])
+  .filter((d): d is Tombstone => !!d && typeof d.kind === 'string' && typeof d.id === 'string' && Number.isFinite(d.at)).map(d => ({ kind: d.kind, id: d.id, at: d.at })).slice(-MAX_TOMBSTONES);
+
 /** Validate + merge onto defaults so missing/new fields never crash the app. Throws on garbage. */
 export function normalize(raw: unknown, now = Date.now()): AppState {
   if (!isObj(raw)) throw new Error('State must be an object');
@@ -108,6 +111,7 @@ export function normalize(raw: unknown, now = Date.now()): AppState {
     statsReset: Number.isInteger(s.statsReset) && s.statsReset >= 0 ? Math.min(s.statsReset, 1e6) : 0,
     tasks: (s.tasks ?? []).map((t: any) => (t && typeof t === 'object' ? { ...withGroups(t), completionCount: t.completionCount ?? (t.completed ? 1 : 0), lastCompletedAt: t.lastCompletedAt ?? (t.completed ? t.updatedAt : undefined) } : t)),
     habits: (s.habits ?? []).map((h: any) => { if (!h || typeof h !== 'object') return h; const { plan: _p, log: _l, target: _t, ...rest } = withGroups(h); return { ...rest, ...sanitizeHabitExtras(h) }; }), chat: sanitizeChat(s.chat), achievements,
+    deleted: sanitizeTombstones(s.deleted),
     version: CURRENT_VERSION,
   };
 }

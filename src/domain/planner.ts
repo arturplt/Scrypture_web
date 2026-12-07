@@ -26,6 +26,7 @@ export interface PlanEvent {
   /** what ticking it paid (taken back when it is unticked) */
   paid?: { xp: number; category?: Category };
   createdAt: number;
+  updatedAt?: number;
   /** a repeated activity: the id its copies share, and how often it repeats */
   series?: string;
   repeat?: Frequency;
@@ -322,7 +323,7 @@ export function sanitizePlanner(raw: unknown): PlannerSave {
     const clean = cleanEvent(e as Partial<NewEvent>);
     if (!clean) continue;
     ids.add(e.id);
-    events.push({ id: e.id, ...clean, done: e.done === true, ...(done_paid(e)), createdAt: typeof e.createdAt === 'number' && Number.isFinite(e.createdAt) ? e.createdAt : 0 });
+    events.push({ id: e.id, ...clean, done: e.done === true, ...(done_paid(e)), createdAt: typeof e.createdAt === 'number' && Number.isFinite(e.createdAt) ? e.createdAt : 0, ...(typeof e.updatedAt === 'number' && Number.isFinite(e.updatedAt) ? { updatedAt: e.updatedAt } : {}) });
     if (events.length >= MAX_EVENTS) break;
   }
   const shortlist = [...new Set((Array.isArray(raw.shortlist) ? raw.shortlist : []).filter((x): x is string => typeof x === 'string' && !!x))].slice(0, SHORTLIST_MAX);

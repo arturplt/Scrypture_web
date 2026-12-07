@@ -70,6 +70,8 @@ export interface SavedWorld {
   size?: number;                  // a seeded terraced world on a cube-sphere: how many tiles along a face (see cube.ts); none = the endless plane (every world made before planets, the flat and the Lake District)
   kind?: 'procedural' | 'lakedistrict' | 'terraced';   // the Lake District is a real map (see lakedistrict.ts), 'terraced' the stepped hills (terrace.ts); a world without this is procedural (flat)
   changes: SavedTile[];
+  /** which version of this world it is, and the ones before it (newest last): a transfer tells an older copy from one that went its own way. `sealed`: this version has left the device, so the next change starts a new one. */
+  rev?: string; revs?: string[]; sealed?: boolean;
   relief?: SavedRelief[];         // a terraced world's sculpting: tiles raised or lowered by whole layers
   hour: number;                   // the local solar time of the plane when it was saved (on a planet, `days` is the clock and this is only a fallback)
   days?: number;                  // a planet's clock: solar days since the world began (the sun, moon and seasons follow it, see celestial.ts); none = an old save, opened at its `hour`
@@ -203,6 +205,7 @@ export function sanitizeWorlds(raw: unknown): WorldsSave {
     out.list.push({
       ...(w.kind === 'lakedistrict' ? { kind: 'lakedistrict' as const, ...(w.map === 'coniston' ? { map: 'coniston' as const } : {}) } : w.kind === 'terraced' ? { kind: 'terraced' as const, ...(w.map === 'lakes25' || w.map === 'coniston' ? { map: w.map } : CUBE_SIZES.includes(w.size) ? { size: w.size as number } : w.size === 40320 ? { size: CUBE_N } : {}) } : {}),
       ...(w.kind === 'terraced' && !w.map && CUBE_SIZES.includes(w.size) && w.gen !== undefined && !isDefaultGen(sanitizeGen(w.gen)) ? { gen: sanitizeGen(w.gen) } : {}),
+      ...(typeof w.rev === 'string' && w.rev.length < 60 ? { rev: w.rev, revs: (Array.isArray(w.revs) ? w.revs : []).filter((k: unknown): k is string => typeof k === 'string' && k.length < 60).slice(-20), ...(w.sealed === true ? { sealed: true } : {}) } : {}),
       id: w.id, name: (typeof w.name === 'string' ? w.name.trim().slice(0, 40) : '') || 'World', seed: fin(w.seed, 0) >>> 0,
       createdAt: fin(w.createdAt, 0), playedAt: fin(w.playedAt, 0), changes, ...(w.kind === 'terraced' && sanitizeRelief(w.relief).length ? { relief: sanitizeRelief(w.relief) } : {}),
       hour: clamp(fin(w.hour, 12), 0, 23.999),

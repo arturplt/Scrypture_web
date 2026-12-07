@@ -1,6 +1,6 @@
 import { calculateLevel, cleanCount, mergeCounts, mergeQuizSave, mergeRhythmSave } from '../domain';
 import type { UserStats } from '../domain';
-import type { AppState } from './state';
+import { MAX_TOMBSTONES, type AppState, type Tombstone } from './state';
 
 /** Small record of the save at the last sync: which items existed (to tell "deleted" from "never had") and the stats (to add up both sides' progress). */
 export interface Snap { ids: Record<string, string[]>; stats: UserStats }
@@ -20,6 +20,13 @@ export const AREAS: Area[] = [
 ];
 const NUMBERS = ['totalExperiencePoints', 'body', 'mind', 'soul', 'totalTasksCompleted'] as const;
 export const stampOf = (x: Item) => x.updatedAt ?? x.playedAt ?? x.endTime ?? 0;
+
+/** Both sides' deletion markers, the later one for each item. */
+export function mergeTombstones(a: Tombstone[] = [], b: Tombstone[] = []): Tombstone[] {
+  const out = new Map<string, Tombstone>();
+  for (const d of [...a, ...b]) { const k = `${d.kind}/${d.id}`; if (d.at >= (out.get(k)?.at ?? -Infinity)) out.set(k, d); }
+  return [...out.values()].sort((x, y) => x.at - y.at).slice(-MAX_TOMBSTONES);
+}
 
 export const snapshotOf = (s: AppState): Snap => ({ ids: Object.fromEntries(AREAS.map(a => [a.key, a.get(s).map(x => x.id)])), stats: { ...s.stats } });
 
@@ -100,7 +107,7 @@ export function mergeProfile(device: AppState, cloud: AppState, statsBase: UserS
   const have = new Set(achievements.map(x => x.id));
   for (const x of [...device.achievements, ...cloud.achievements]) if (!have.has(x.id)) { have.add(x.id); achievements.push(x); }
 
-  return { ...lead, stats, statsReset: Math.max(de, ce), inventory, achievements, lakesFlown: [...new Set([...device.lakesFlown, ...cloud.lakesFlown])], orbitsReached: Math.max(device.orbitsReached ?? 0, cloud.orbitsReached ?? 0), counts: mergeCounts(device.counts, cloud.counts), quiz: mergeQuizSave(device.quiz, cloud.quiz), rhythm: mergeRhythmSave(device.rhythm, cloud.rhythm) };
+  return { ...lead, deleted: mergeTombstones(device.deleted, cloud.deleted), stats, statsReset: Math.max(de, ce), inventory, achievements, lakesFlown: [...new Set([...device.lakesFlown, ...cloud.lakesFlown])], orbitsReached: Math.max(device.orbitsReached ?? 0, cloud.orbitsReached ?? 0), counts: mergeCounts(device.counts, cloud.counts), quiz: mergeQuizSave(device.quiz, cloud.quiz), rhythm: mergeRhythmSave(device.rhythm, cloud.rhythm) };
 }
 
 /** The shortlist only names open tasks that still exist. */

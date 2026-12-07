@@ -9,6 +9,8 @@ import { useUi } from '../ui/useUi';
 import { enterFullscreen, exitFullscreen, useFullscreen } from '../ui/fullscreen';
 import { useT } from '../i18n/useT';
 import { LANGS, LANG_NAMES, LATIN_UNLOCK_TASKS, isLatinUnlocked } from '../i18n';
+import { TransferPanel, download } from '../ui/transfer/TransferPanel';
+import { importJSON } from '../data/storage';
 import { signIn, signOut, signUp, syncNow, useCloud } from '../data/cloud';
 
 /** A settings group behind a header button; opening one closes the others (see `open` in Settings). */
@@ -70,12 +72,6 @@ function CloudSection() {
   );
 }
 
-function download(name: string, text: string) {
-  const url = URL.createObjectURL(new Blob([text], { type: 'application/json' }));
-  const a = Object.assign(document.createElement('a'), { href: url, download: name });
-  document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 1000);
-}
-
 export function Settings({ openFold }: { /** the group that starts unfolded (for a link straight to it, e.g. /settings/pen) */ openFold?: string } = {}) {
   const t = useT();
   const language = useAppState(s => s.settings.language);
@@ -121,7 +117,7 @@ export function Settings({ openFold }: { /** the group that starts unfolded (for
     if (file.current) file.current.value = '';
   }
   function doImport() {
-    try { actions.importData(pendingImport!); say(true, t('imported')); }
+    try { if (actions.replaceData(importJSON(pendingImport!))) say(true, t('imported')); else say(false, t('xferNoRoom')); }
     catch (e) { say(false, t('importFailed', { reason: (e as Error).message })); }
     setPendingImport(null);
   }
@@ -244,10 +240,12 @@ export function Settings({ openFold }: { /** the group that starts unfolded (for
 
       {fold('data', t('yourData'), <>
         <p className="muted small" style={{ lineHeight: 1.6 }}>{t('dataNote')}</p>
+        <TransferPanel />
+        <h3 className="small">{t('xferBackup')}</h3>
         <div className="row wrap">
           <PixelButton scale={1} onClick={doExport}>{t('export')}</PixelButton>
           <PixelButton scale={1} onClick={() => file.current?.click()}>{t('import')}</PixelButton>
-          <input ref={file} type="file" accept="application/json,.json" hidden onChange={e => pick(e.target.files?.[0])} />
+          <input ref={file} data-testid="restore-file" type="file" accept="application/json,.json" hidden onChange={e => pick(e.target.files?.[0])} />
         </div>
         {pendingImport && (
           <PixelFrame theme="red_thick" scale={1} className="card">

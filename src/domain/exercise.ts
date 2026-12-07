@@ -34,6 +34,7 @@ export interface Workout {
   bodyPointsAwarded: number;
   /** arcade score of a Pushups session (see pushups.ts); unset for every other workout */
   score?: number;
+  updatedAt?: number;
   exercises: Exercise[];
 }
 export type WeightUnit = 'kg' | 'lb';
@@ -265,6 +266,7 @@ export function sanitizeWorkout(r: unknown): Workout | null {
     id: r.id, name: typeof r.name === 'string' ? cleanWorkoutName(r.name) : undefined, startTime, endTime: num(r.endTime), duration: num(r.duration),
     completed, pausedMs: num(r.pausedMs) ?? 0, pausedAt: completed ? undefined : num(r.pausedAt),
     bodyPointsAwarded: Math.trunc(num(r.bodyPointsAwarded) ?? 0), score: num(r.score) === undefined ? undefined : Math.trunc(num(r.score)!), exercises,
+    ...(num(r.updatedAt) === undefined ? {} : { updatedAt: num(r.updatedAt) }),
   };
 }
 /** Keeps at most one unfinished workout (the newest), like Android's "the active workout" query. */

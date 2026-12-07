@@ -435,7 +435,7 @@ describe('planner', () => {
     const id = s.actions.addEvent({ title: ' Dentist ', day: day(1), time: 930, note: 'card' })!;
     expect(s.getState().planner.events[0]).toMatchObject({ id, title: 'Dentist', day: today, time: 930, note: 'card', done: false });
     s.actions.updateEvent(id, { title: 'Dentist', day: day(2) });
-    expect(s.getState().planner.events[0]).toEqual({ id, title: 'Dentist', day: new Date(2026, 0, 2).getTime(), done: false, createdAt: day(1) });
+    expect(s.getState().planner.events[0]).toMatchObject({ id, title: 'Dentist', day: new Date(2026, 0, 2).getTime(), done: false, createdAt: day(1) });
     s.actions.setEventDone(id, true);
     expect(s.getState().planner.events[0].done).toBe(true);
     s.actions.deleteEvent(id);

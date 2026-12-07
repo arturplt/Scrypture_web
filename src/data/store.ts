@@ -8,6 +8,7 @@ import type { GenParams } from '../domain/genparams';
 import { noteXp } from './xpWhy';
 import { defaultState, type AppEvent, type AppState, type ChatMessage } from './state';
 import { newId } from './id';
+import { sealed, tracked } from './track';
 import { STORAGE_KEY, browserKV, exportJSON, importJSON, readSaved, sanitizeChat, saveState, type KV } from './storage';
 
 export interface NewTask {
@@ -45,7 +46,17 @@ export function createStore(kv: KV | null = browserKV(), clock: () => number = D
   const listeners = new Set<() => void>();
 
   const emit = () => listeners.forEach(l => l());
-  function set(next: AppState) { state = next; if (!saveBlocked) saveState(kv, state); emit(); }
+  /** The last write did not fit (storage full or refused): what is on screen is not saved. */
+  let saveFailed = false;
+  const write = (s: AppState) => { const ok = saveState(kv, s); saveFailed = !!kv && !ok; return ok || !kv; };
+  /** A change made here: it is stamped, and what it removed is remembered. */
+  function set(next: AppState) { state = tracked(state, next, clock(), genId); if (!saveBlocked) write(state); emit(); }
+  /** A whole save arriving from elsewhere, written first: when it cannot be stored nothing changes. */
+  function commit(next: AppState): boolean {
+    if (saveBlocked || !write(next)) { saveFailed = false; return false; }
+    noteXp('sync', next.stats.totalExperiencePoints - state.stats.totalExperiencePoints);
+    state = next; emit(); return true;
+  }
   const pushEvents = (...e: AppEvent[]) => {
     events = [...events, ...e];
     // Bóbr reacts: cheers at a finished task or habit, plays about at a level-up or an achievement (state is saved by the set() that follows)
@@ -656,8 +667,13 @@ export function createStore(kv: KV | null = browserKV(), clock: () => number = D
 
     // ---- data
     exportData: () => exportJSON(state),
-    importData(text: string) { const before = state.stats.totalExperiencePoints; set(settled(importJSON(text, clock()))); remember(state.achievements); noteXp('sync', state.stats.totalExperiencePoints - before); },
-    resetAll() { events = []; for (const k of Object.keys(ledger)) delete ledger[k]; try { kv?.removeItem(LEDGER_KEY); } catch { /* nothing to clear */ } set(defaultState(clock())); },
+    /** Take a save as it is (the cloud): shown even when it cannot be written. */
+    importData(text: string) { const before = state.stats.totalExperiencePoints; state = settled(importJSON(text, clock())); if (!saveBlocked) write(state); remember(state.achievements); noteXp('sync', state.stats.totalExperiencePoints - before); emit(); },
+    /** Restore a backup or apply a merged save: false (and nothing changes) when it cannot be stored. */
+    replaceData(next: AppState): boolean { const ok = commit(settled(next)); if (ok) remember(state.achievements); return ok; },
+    /** Give every world a version and mark it as sent, so a later change is told apart from this copy. */
+    sealWorlds() { const list = state.worlds.list.map(w => sealed(w, genId)); if (list.some((w, i) => w !== state.worlds.list[i])) { state = { ...state, worlds: { list } }; if (!saveBlocked) write(state); emit(); } },
+    resetAll() { events = []; for (const k of Object.keys(ledger)) delete ledger[k]; try { kv?.removeItem(LEDGER_KEY); } catch { /* nothing to clear */ } state = defaultState(clock()); if (!saveBlocked) write(state); emit(); },
     /** XP, level, stat points and the finished-tasks counter back to zero (a save whose numbers ran away); tasks, habits, items and trophies stay. */
     resetStats() { set({ ...state, stats: initialStats(), statsReset: (state.statsReset ?? 0) + 1 }); },
   };
@@ -686,6 +702,7 @@ export function createStore(kv: KV | null = browserKV(), clock: () => number = D
     persistent: kv !== null,
     /** True when saving stopped because the save belongs to a newer version of the app. */
     isSaveBlocked: () => saveBlocked,
+    isSaveFailed: () => saveFailed,
     getEvents: () => events,
     getUndo: () => topUndo(),
     subscribe(l: () => void) { listeners.add(l); return () => listeners.delete(l); },

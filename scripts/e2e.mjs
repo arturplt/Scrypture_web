@@ -145,7 +145,7 @@ const STEPS = [
     await waitFor(() => st().tasks.some(t => t.title === 'Only here'), 'the extra task');
     await go('#/settings');
     click(/^Your data/);
-    const input = await waitFor(() => document.querySelector('main input[type=file]'), 'the import field');
+    const input = await waitFor(() => document.querySelector('main input[data-testid=restore-file]'), 'the import field');
     const dt = new DataTransfer(); dt.items.add(new File([window.__exported], 'backup.json', { type: 'application/json' }));
     input.files = dt.files; input.dispatchEvent(new Event('change', { bubbles: true }));
     await waitFor(() => btn(/^Replace$/), 'the import warning');
