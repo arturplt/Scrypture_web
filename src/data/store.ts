@@ -1,5 +1,5 @@
 import {
-  addXP, cleanCount, initialStats, emotionNow, BERRY_TREAT_MS, happinessNow, hungerAt, tradeFor, willTrade, type ItemId, canRefund, revokeTaskCompletion, UNDO_WINDOW_MS, applyTaskCompletion, calculateXP, checkAchievements, bumpCount, completeHabit as completeHabitRule, cleanTarget, effectiveStreak,
+  addXP, cleanCount, initialStats, emotionNow, BERRY_TREAT_MS, happinessNow, hungerAt, tradeFor, willTrade, type ItemId, canRefund, revokeTaskCompletion, UNDO_WINDOW_MS, applyTaskCompletion, calculateXP, checkAchievements, isConditionMet, bumpCount, completeHabit as completeHabitRule, cleanTarget, effectiveStreak,
   MAX_CATEGORIES, setSlotTime, placeInList, withoutGroup, categoryNameFree, cleanCategoryName, isCategoryFrame, DEFAULT_CATEGORY_FRAME, completedToday, moveInList, TASK_CHEER_MS, COLLECT_CHEER_MS, GAME_CHEER_MS, MISCHIEF_MS, cleanTag, retag, habitReward, QUICK_START_MS, applyReward, applyRound, setWnLevel as setWnLevelSave, applyRhythm, COURSE_PASS_PCT, nextRhythmLevel, type RhythmResult, type RhythmCue, readLesson as readLessonSave, unitResult, finishMind, addChallenge, setChallenge, clearChecked, setFix, type Challenge, revokeReward, type RoundResult, eventReward, cleanEvent, MAX_WORKOUTS, MAX_EXERCISES, PUSHUPS, repBonusPoints, elapsedMs, newExercise, cleanWorkoutName, workoutBodyPoints, REST_CHOICES, type WeightUnit, type PlannedExercise, type Workout, placeEvent, resizeEvent, repeatEvents, seriesFrom, addDays, dayDiff, moveHabit, type HabitPlan, type Span, type RemindLead, MAX_EVENTS, pruneShortlist, shortlistWith, type NewEvent, cleanMapName, MAX_MIND_MAPS, MAX_NOTES, newNote, cleanNoteTitle, cleanNoteBody, type Note, clampNoteSize, isHexColor, normalizeRuns, runsText, type Run, type NoteAlign, cleanAligns, newMindMap, duplicateMap, type MindMap, MAX_LEVELS, MAX_WORLDS, newSavedWorld, newMoonWorld, type SavedWorld, type Block, statRewards, calculateRewards, recordGame, type RockResult, type Rewards, type Category, type Frequency, type Habit, type Priority, type Task,
 } from '../domain';
 import type { LakeMapId } from '../domain';
@@ -60,12 +60,38 @@ export function createStore(kv: KV | null = browserKV(), clock: () => number = D
     state = { ...state, bobr: { ...b, treatUntil: Math.max(b.treatUntil ?? 0, now + ms), happiness: Math.min(1, happinessNow(b, now) + joy), happinessAt: now } };
   };
 
-  /** Re-evaluate achievements against the given state, record unlock events. */
+  // Every trophy this device has ever unlocked (id -> time), kept in a key of its own. Whatever replaces the save (another tab, a cloud copy written by a device that had not seen the
+  // unlock) cannot make a trophy unlock, and pop up, a second time: the ledger puts it back first.
+  const LEDGER_KEY = `${STORAGE_KEY}:unlocked`;
+  const ledger: Record<string, number> = (() => { try { const v = JSON.parse(kv?.getItem(LEDGER_KEY) ?? '{}'); return v && typeof v === 'object' && !Array.isArray(v) ? v : {}; } catch { return {}; } })();
+  const remember = (list: { id: string; unlocked: boolean; unlockedAt: number | null }[]) => {
+    let dirty = false;
+    for (const a of list) if (a.unlocked && !(a.id in ledger)) { ledger[a.id] = a.unlockedAt ?? 0; dirty = true; }
+    if (dirty && !saveBlocked) try { kv?.setItem(LEDGER_KEY, JSON.stringify(ledger)); } catch { /* no room: the save itself still has them */ }
+  };
+  remember(state.achievements);
+
+  const achCtx = (s: AppState) => ({ stats: s.stats, maxHabitStreak: s.habits.reduce((m, h) => Math.max(m, h.streak, h.bestStreak), 0), rock: s.rockGame.stats, lakes: s.lakesFlown, orbits: s.orbitsReached, quiz: s.quiz, rhythm: s.rhythm, counts: s.counts, bobr: s.bobr, plannerDone: s.planner.events.filter(e => e.done).length, worlds: s.worlds.list });
+  /** A save as it is opened: every trophy it already qualifies for (or this device has unlocked before) is simply unlocked, without a pop-up. A pop-up is for the moment something becomes true. */
+  const settled = (s: AppState): AppState => {
+    const ctx = achCtx(s), now = clock();
+    let any = false;
+    const achievements = s.achievements.map(a => { if (a.unlocked) return a; if (a.id in ledger) { any = true; return { ...a, unlocked: true, unlockedAt: ledger[a.id] || now }; } if (isConditionMet(a.condition, ctx)) { any = true; return { ...a, unlocked: true, unlockedAt: now }; } return a; });
+    return any ? { ...s, achievements } : s;
+  };
+  state = settled(state);
+  remember(state.achievements);
+
+  /** Re-evaluate achievements against the given state, record unlock events (only for what was not already true before this change: what a save lost and gets back unlocks quietly). */
   function withAchievements(s: AppState): AppState {
-    const maxHabitStreak = s.habits.reduce((m, h) => Math.max(m, h.streak, h.bestStreak), 0);
-    const r = checkAchievements(s.achievements, { stats: s.stats, maxHabitStreak, rock: s.rockGame.stats, lakes: s.lakesFlown, orbits: s.orbitsReached, quiz: s.quiz, rhythm: s.rhythm, counts: s.counts, bobr: s.bobr, plannerDone: s.planner.events.filter(e => e.done).length, worlds: s.worlds.list }, clock());
-    r.newlyUnlocked.forEach(a => pushEvents({ type: 'achievement', achievement: a }));
-    return { ...s, achievements: r.achievements, ...(r.newlyUnlocked.length ? { bobr: { ...s.bobr, mischiefUntil: state.bobr.mischiefUntil } } : {}) };   // pushEvents above made him playful (only that is taken over: the action may have changed the rest of him)
+    const before = achCtx(state);
+    const known = s.achievements.map(a => (!a.unlocked && a.id in ledger ? { ...a, unlocked: true, unlockedAt: ledger[a.id] || null } : a));
+    s = { ...s, achievements: known };
+    const r = checkAchievements(s.achievements, achCtx(s), clock());
+    const loud = r.newlyUnlocked.filter(a => !isConditionMet(a.condition, before));
+    loud.forEach(a => pushEvents({ type: 'achievement', achievement: a }));
+    remember(r.achievements);
+    return { ...s, achievements: r.achievements, ...(loud.length ? { bobr: { ...s.bobr, mischiefUntil: state.bobr.mischiefUntil } } : {}) };   // pushEvents above made him playful (only that is taken over: the action may have changed the rest of him)
   }
 
   function editWorkout(id: string, f: (w: Workout) => Workout) {
@@ -630,8 +656,8 @@ export function createStore(kv: KV | null = browserKV(), clock: () => number = D
 
     // ---- data
     exportData: () => exportJSON(state),
-    importData(text: string) { const before = state.stats.totalExperiencePoints; set(importJSON(text, clock())); noteXp('sync', state.stats.totalExperiencePoints - before); },
-    resetAll() { events = []; set(defaultState(clock())); },
+    importData(text: string) { const before = state.stats.totalExperiencePoints; set(settled(importJSON(text, clock()))); remember(state.achievements); noteXp('sync', state.stats.totalExperiencePoints - before); },
+    resetAll() { events = []; for (const k of Object.keys(ledger)) delete ledger[k]; try { kv?.removeItem(LEDGER_KEY); } catch { /* nothing to clear */ } set(defaultState(clock())); },
     /** XP, level, stat points and the finished-tasks counter back to zero (a save whose numbers ran away); tasks, habits, items and trophies stay. */
     resetStats() { set({ ...state, stats: initialStats(), statsReset: (state.statsReset ?? 0) + 1 }); },
   };
@@ -648,7 +674,7 @@ export function createStore(kv: KV | null = browserKV(), clock: () => number = D
       const mine = new Map(state.achievements.filter(a => a.unlocked).map(a => [a.id, a]));
       let restored = false;
       const achievements = read.state.achievements.map(a => { const m = mine.get(a.id); if (m && !a.unlocked) { restored = true; return m; } return a; });
-      noteXp('sync', read.state.stats.totalExperiencePoints - state.stats.totalExperiencePoints); state = restored ? { ...read.state, achievements } : read.state;
+      noteXp('sync', read.state.stats.totalExperiencePoints - state.stats.totalExperiencePoints); state = settled(restored ? { ...read.state, achievements } : read.state); remember(state.achievements);
       if (restored && !saveBlocked) saveState(kv, state);   // (the other tab then sees them too)
       emit();
     }

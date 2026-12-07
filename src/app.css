@@ -829,10 +829,10 @@ img, svg, canvas { -webkit-user-drag: none; user-drag: none; }
 
 /* Home: Bóbr's speech bubble (a line every half minute, under his emoticon; tap it for the chat) */
 .bobr-say { position: absolute; z-index: 4; left: 50%; top: calc(22 * var(--u)); transform: translateX(-50%); width: max-content; max-width: min(calc(100% - 96 * var(--u)), calc(220 * var(--u))); box-sizing: border-box;
-  padding: calc(5 * var(--u)) calc(7 * var(--u)); background: var(--bg-3); color: var(--text); border: calc(2 * var(--u)) solid var(--gold); font: inherit; font-size: var(--fs-xs); line-height: 1.5; text-align: center; cursor: pointer;
+  padding: calc(5 * var(--u)) calc(7 * var(--u)); background: var(--say-bg, var(--bg-3)); color: var(--text); border: calc(2 * var(--u)) var(--say-line, solid) var(--say-bc, var(--gold)); font: inherit; font-size: var(--fs-xs); line-height: 1.5; text-align: center; cursor: pointer;
   box-shadow: calc(2 * var(--u)) calc(2 * var(--u)) 0 #0008; animation: say-life 7s steps(1) forwards; -webkit-tap-highlight-color: transparent; }
-.bobr-say::after { content: ''; position: absolute; left: 50%; top: 100%; width: calc(6 * var(--u)); height: calc(6 * var(--u)); margin-left: calc(-3 * var(--u)); background: var(--gold);
-  box-shadow: 0 calc(4 * var(--u)) 0 calc(-1 * var(--u)) var(--gold); }   /* a two-step pixel tail pointing down at him */
+.bobr-say::after { content: ''; position: absolute; left: 50%; top: 100%; width: calc(6 * var(--u)); height: calc(6 * var(--u)); margin-left: calc(-3 * var(--u)); background: var(--say-bc, var(--gold));
+  box-shadow: 0 calc(4 * var(--u)) 0 calc(-1 * var(--u)) var(--say-bc, var(--gold)); }   /* a two-step pixel tail pointing down at him */
 .bobr-say > span { display: block; animation: say-type 7s steps(20) forwards; clip-path: inset(0 100% 0 0); }
 .bobr-say:focus-visible { outline: calc(2 * var(--u)) dashed var(--gold); outline-offset: calc(2 * var(--u)); }
 @keyframes say-life { 0% { opacity: 0; transform: translate(-50%, calc(4 * var(--u))); } 3% { opacity: 1; transform: translate(-50%, 0); } 93% { opacity: 1; } 100% { opacity: 0; } }
@@ -1019,3 +1019,18 @@ img, svg, canvas { -webkit-user-drag: none; user-drag: none; }
 @keyframes pen-fly-pop { from { transform: translateX(-50%) scale(1); } to { transform: translateX(-50%) scale(1.08); } }
 .home-stage { position: fixed; inset: 0; z-index: 1000; }
 .home-stage[data-on='false'] { visibility: hidden; pointer-events: none; }
+
+/* the bubble's frame says what it is about (BobrBubble `kind`): colour and border style; the tail takes the colour. It stands over Bóbr, placed by script (left / bottom). */
+.bobr-say[data-kind='xp'] { --say-bc: #ffd54f; --say-bg: #2a2410; }
+.bobr-say[data-kind='stage'] { --say-bc: #7bbf4a; --say-bg: #14231a; }
+.bobr-say[data-kind='nudge'] { --say-bc: #ff6b5a; --say-bg: #34161a; animation: say-life 7s steps(1) forwards, say-alert 0.8s steps(2) infinite; }
+.bobr-say[data-kind='event'] { --say-bc: #6fb3ff; --say-bg: #14233a; --say-line: double; }
+.bobr-say[data-kind='task'] { --say-bc: #ffb347; --say-bg: #33240f; --say-line: solid; }
+.bobr-say[data-kind='habit'] { --say-bc: #8ff0a4; --say-bg: #12301e; --say-line: ridge; }
+.bobr-say[data-kind='joke'] { --say-bc: #ff8ad0; --say-bg: #331530; --say-line: dotted; }
+.bobr-say[data-kind='quote'] { --say-bc: #c8a8ff; --say-bg: #231838; --say-line: groove; font-style: italic; }
+.bobr-say[data-kind='fact'] { --say-bc: #5fe0e0; --say-bg: #0f2a30; --say-line: dashed; }
+.bobr-say[data-kind='fallacy'] { --say-bc: #ff9a3c; --say-bg: #331d0c; --say-line: dashed; }
+.bobr-say[data-kind='tip'] { --say-bc: #b8e85a; --say-bg: #1f2c0e; --say-line: outset; }
+@keyframes say-alert { 50% { filter: brightness(1.35); } }
+@media (prefers-reduced-motion: reduce) { .bobr-say[data-kind='nudge'] { animation: none; } }

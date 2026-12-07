@@ -57,10 +57,15 @@ export function mergeInventory(device: Record<string, number>, cloud: Record<str
  * amounts are kept. `raised`: some item is now above the cloud's, so this device's profile still has to be uploaded.
  */
 export function takeCloudProfile(here: AppState, cloud: AppState, invBase: Record<string, number> | null): { state: AppState; raised: boolean } {
-  if (invBase !== null) return { state: cloud, raised: false };
+  // a trophy unlocked here is never lost to a cloud copy that was written by a device that had not seen it (its pop-up would come back at the next check)
+  const mine = new Map(here.achievements.filter(a => a.unlocked).map(a => [a.id, a]));
+  let kept = false;
+  const achievements = cloud.achievements.map(a => { const m = mine.get(a.id); if (m && !a.unlocked) { kept = true; return m; } return a; });
+  const base = kept ? { ...cloud, achievements } : cloud;
+  if (invBase !== null) return { state: base, raised: kept };
   const inventory = mergeInventory(here.inventory, cloud.inventory, null);
-  const raised = Object.keys(inventory).some(id => inventory[id] !== (cloud.inventory[id] ?? 0));
-  return { state: raised ? { ...cloud, inventory } : cloud, raised };
+  const raised = kept || Object.keys(inventory).some(id => inventory[id] !== (cloud.inventory[id] ?? 0));
+  return { state: Object.keys(inventory).some(id => inventory[id] !== (cloud.inventory[id] ?? 0)) ? { ...base, inventory } : base, raised };
 }
 
 /**

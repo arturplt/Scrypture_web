@@ -947,3 +947,31 @@ it('a saved trophy takes the category it has now', () => {
   raw.achievements = raw.achievements.map((a: any) => (a.id === 'lake_first' ? { ...a, category: 'SPECIAL' } : a));
   expect(normalize(raw).achievements.find(a => a.id === 'lake_first')!.category).toBe('PAPERPLANE');
 });
+
+it('a trophy unlocked on this device never pops up twice, even if a save without it comes back', () => {
+  const { s, kv } = make();
+  s.actions.count('px_export');
+  expect(s.getEvents().filter(e => e.type === 'achievement')).toHaveLength(1);
+  s.actions.dismissEvent();
+  // a stale copy (no unlocks) is imported, as a sync or another tab might do
+  const stale = JSON.parse(s.actions.exportData()); stale.achievements = stale.achievements.map((a: any) => ({ ...a, unlocked: false, unlockedAt: null }));
+  s.actions.importData(JSON.stringify(stale));
+  s.actions.count('px_export');
+  expect(s.getEvents().filter(e => e.type === 'achievement')).toHaveLength(0);
+  expect(s.getState().achievements.find(a => a.id === 'pixelite_export')!.unlocked).toBe(true);
+  void kv;
+});
+
+it('what a save already qualifies for unlocks quietly: a pop-up is for the moment it becomes true', () => {
+  const { s, kv } = make();
+  s.actions.addItem('berry', 1); s.actions.feedBerry();
+  s.actions.dismissEvent();
+  // the save comes back with the trophy locked again (a stale copy), and the device's own record is gone too
+  const stale = JSON.parse(s.actions.exportData()); stale.achievements = stale.achievements.map((a: any) => ({ ...a, unlocked: false, unlockedAt: null }));
+  kv.data.delete(STORAGE_KEY + ':unlocked');
+  kv.data.set(STORAGE_KEY, JSON.stringify(stale));
+  const again = createStore(kv, () => 2e12, () => 'z');
+  expect(again.getState().achievements.find(a => a.id === 'bobr_feed_first')!.unlocked).toBe(true);
+  again.actions.addItem('berry', 1); again.actions.feedBerry();
+  expect(again.getEvents().filter(e => e.type === 'achievement')).toHaveLength(0);
+});

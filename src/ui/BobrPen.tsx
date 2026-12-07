@@ -133,10 +133,10 @@ function usePen(root: React.RefObject<HTMLDivElement>, held: boolean, mood: Emot
   return { items, collect, els };
 }
 
-export function BobrPen({ stage, emotion, onBobr, bobrLabel, bobrOn, onSign, signLabel, choice }: { /** tapping Bóbr opens his disc: the choices stand round it as icons */ choice?: { open: boolean; items: PenChoice[]; onClose: () => void }; /** the Start Here sign on the ground */ onSign?: () => void; signLabel?: string; /** tapping Bóbr (opens / closes his disc) */ onBobr?: () => void; bobrLabel?: string; bobrOn?: boolean; stage: BobrStage; emotion: Emotion }) {
+export function BobrPen({ stage, emotion, onBobr, bobrLabel, bobrOn, talking, onSign, signLabel, choice }: { /** a speech bubble is up over him: he stands still while he talks */ talking?: boolean;  /** tapping Bóbr opens his disc: the choices stand round it as icons */ choice?: { open: boolean; items: PenChoice[]; onClose: () => void }; /** the Start Here sign on the ground */ onSign?: () => void; signLabel?: string; /** tapping Bóbr (opens / closes his disc) */ onBobr?: () => void; bobrLabel?: string; bobrOn?: boolean; stage: BobrStage; emotion: Emotion }) {
   const root = useRef<HTMLDivElement>(null);
   const t = useT(), inv = useAppState(s => s.inventory), hay = inv.hay ?? 0, berry = inv.berry ?? 0;   // (a hungry Bóbr who has come to the front shows what he could be fed)
-  const { items, collect, els } = usePen(root, !!bobrOn || emotion === 'SLEEPY', emotion, hay > 0 || berry > 0);
+  const { items, collect, els } = usePen(root, !!bobrOn || !!talking || emotion === 'SLEEPY', emotion, hay > 0 || berry > 0);
   const { px } = useUi();
   const [signHost, setSignHost] = useState<Element | null>(null);   // the Start Here sign stands in the scenery's own layer, between the grass strips
   useEffect(() => { setSignHost(root.current?.closest('.pen-card')?.querySelector('.scene-mid') ?? null); }, []);

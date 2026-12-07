@@ -1,5 +1,5 @@
 import { bobrNudge, todaySummary, nextSteps, fmtClock, minutesOfDay, bobrStage, completedToday, emotionNow, happinessNow, hungerAt, progressToNextLevel, xpForNextLevel, calculateLevel, startOfDay, bobrSays, saysSlot, PLAY_COST_STONE, MAX_LEVEL } from '../domain';
-import { BobrBubble, XpStars, useXpRush } from '../ui/HomeFx';
+import { BobrBubble, XpStars, useXpRush, type SayKind } from '../ui/HomeFx';
 import { PenGame } from '../ui/PenGame';
 import type { PenChoice } from '../ui/PenDisc';
 import { playWorldOut } from '../ui/worldIntro';
@@ -131,17 +131,22 @@ export function Dashboard() {
   const nudge = bobrNudge({ ...planner, tasks, habits }, now);
   const nudgeText = !nudge ? '' : nudge.kind === 'now' ? t('nudgeNow', { title: nudge.title }) : nudge.kind === 'soon' ? t('nudgeSoon', { title: nudge.title, n: nudge.minutes }) : t('nudgeLate', { n: nudge.n });
   /** The planner box: the nudge if any, else mostly what is coming up (rotating each minute), with an anecdote every fourth minute. */
-  const upcoming: string[] = [];
+  const upcoming: { text: string; kind: SayKind }[] = [];
   const nextEv = todaySummary({ ...planner, tasks, habits }, now).nextEvent;
-  if (nextEv && nextEv.time != null && nextEv.time > minutesOfDay(now)) upcoming.push(t('upNextEvent', { time: fmtClock(nextEv.time), title: nextEv.title }));
+  if (nextEv && nextEv.time != null && nextEv.time > minutesOfDay(now)) upcoming.push({ text: t('upNextEvent', { time: fmtClock(nextEv.time), title: nextEv.title }), kind: 'event' });
   for (const st of nextSteps({ ...planner, tasks, habits }, now).slice(0, 4)) {
-    if (st.kind === 'event') upcoming.push(t('upNextTask', { title: st.event.title }));
-    else if (st.kind === 'task') upcoming.push(t('upNextTask', { title: st.task.title }));
-    else upcoming.push(t('upNextHabit', { title: st.habit.title }));
+    if (st.kind === 'event') upcoming.push({ text: t('upNextTask', { title: st.event.title }), kind: 'event' });
+    else if (st.kind === 'task') upcoming.push({ text: t('upNextTask', { title: st.task.title }), kind: 'task' });
+    else upcoming.push({ text: t('upNextHabit', { title: st.habit.title }), kind: 'habit' });
   }
   const minute = Math.floor(now / 60000);
-  const boxText = nudgeText || (upcoming.length && minute % 4 !== 3 ? upcoming[(minute - Math.floor((minute + 1) / 4)) % upcoming.length] : wisdomAt(now).text);
-  const planSlot = !!nudge || say.slot % 2 !== 0;   // (the bubble speaks the planner's line on every other turn, and every turn while something is due)
+  const box: { text: string; kind: SayKind } = nudgeText ? { text: nudgeText, kind: 'nudge' } : upcoming.length && minute % 4 !== 3 ? upcoming[(minute - Math.floor((minute + 1) / 4)) % upcoming.length] : { text: wisdomAt(now).text, kind: wisdomAt(now).kind };
+  const boxText = box.text;
+  const planSlot = !!nudge || say.slot % 2 !== 0;
+  // which bubble Bóbr's pen shows (at most one); while he talks he stands still, so the bubble over him never has to move
+  const clear = !pop && !trading && !step && !game;
+  const bubbleStage = !!stg.id && !stg.go && !game, bubbleXp = !bubbleStage && !!why && clear, bubblePlan = !bubbleStage && !bubbleXp && say.showing && clear && (planSlot || !line), bubbleLine = !bubbleStage && !bubbleXp && !bubblePlan && !!line && clear;
+  const talking = bubbleStage || bubbleXp || bubblePlan || bubbleLine;   // (the bubble speaks the planner's line on every other turn, and every turn while something is due)
   /** The menu: destination, sprite, label and an optional counter badge. */
   const menu = [
     { path: '/tasks', icon: 'task', label: t('chatTasks'), badge: badges['/tasks'] ?? null },
@@ -179,7 +184,7 @@ export function Dashboard() {
           <PenScene />
           <div className="pen-row" ref={penRowRef}>
             {trading ? <TradeSlot emotion={emotion} deal={deal} side="left" /> : <div className="pen-slots" />}
-            <BobrPen stage={bobrStage(stats.level)} emotion={emotion} onBobr={() => { if (trading) setTrading(false); else setStep(v => (v ? null : 'main')); }} bobrLabel={t('trade')} bobrOn={trading || !!step} choice={{ open: !!step && !trading && !game, items: discItems, onClose: () => setStep(null) }} onSign={penSet.sign ? () => navigate('/start') : undefined} signLabel={t('startHere')} />
+            <BobrPen stage={bobrStage(stats.level)} emotion={emotion} onBobr={() => { if (trading) setTrading(false); else setStep(v => (v ? null : 'main')); }} bobrLabel={t('trade')} bobrOn={trading || !!step} talking={talking} choice={{ open: !!step && !trading && !game, items: discItems, onClose: () => setStep(null) }} onSign={penSet.sign ? () => navigate('/start') : undefined} signLabel={t('startHere')} />
             {trading ? <TradeSlot emotion={emotion} deal={deal} side="right" /> : <div className="pen-slots" />}
           </div>
           <div className="pen-needs">
@@ -190,8 +195,8 @@ export function Dashboard() {
           {trading && willTrade(emotion) && <TradeBar deal={deal} />}
           {game && penCard && <PenGame card={penCard} mode={game} onClose={() => setGame(null)} />}
           {pop && <div key={pop.at} className="mood-pop" role="status">{pop.text}</div>}
-          {stg.id && !stg.go && !game ? <BobrBubble key="stage" live text={stg.ready ? t('penFly') : t('penLoading', { n: Math.round(stg.progress * 100) })} label={t('world')} onClick={() => { if (stg.ready) flyGo(); }} />
-            : why && !pop && !trading && !step && !game ? <BobrBubble key={`xp${why.key}`} text={why.text} label={t('chatButton')} onClick={() => navigate('/chat')} /> : say.showing && !pop && !trading && !step && !game && (planSlot || !line) ? <BobrBubble key={`plan${say.slot}`} text={boxText} label={t('planner')} onClick={() => navigate('/plan')} /> : line && !pop && !trading && !step && !game && <BobrBubble key={say.slot} text={t(line.key as Parameters<typeof t>[0], { name: userName || t('saysFriend'), n: line.n ?? 0 })} label={t('chatButton')} onClick={() => navigate('/chat')} />}
+          {bubbleStage ? <BobrBubble key="stage" kind="stage" live text={stg.ready ? t('penFly') : t('penLoading', { n: Math.round(stg.progress * 100) })} label={t('world')} onClick={() => { if (stg.ready) flyGo(); }} />
+            : bubbleXp ? <BobrBubble key={`xp${why!.key}`} kind="xp" text={why!.text} label={t('chatButton')} onClick={() => navigate('/chat')} /> : bubblePlan ? <BobrBubble key={`plan${say.slot}`} kind={box.kind} text={boxText} label={t('planner')} onClick={() => navigate('/plan')} /> : bubbleLine && line && <BobrBubble key={say.slot} text={t(line.key as Parameters<typeof t>[0], { name: userName || t('saysFriend'), n: line.n ?? 0 })} label={t('chatButton')} onClick={() => navigate('/chat')} />}
           {stg.id && !stg.go && stg.ready && !game && <PixelFrame as="button" theme="green_ornate" scale={1} className="pen-fly" onClick={flyGo} aria-label={t('penFly')}>{t('penFly')}</PixelFrame>}
           {rush && <XpStars key={rush.key} gain={rush.gain} from={penCard} to={levelBar.current} />}
         </PixelFrame>

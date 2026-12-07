@@ -159,3 +159,13 @@ describe('a reset survives sync', () => {
     }
   });
 });
+
+import { takeCloudProfile as takeCloud } from './merge';
+import { defaultState as ds } from './state';
+it('taking the cloud profile keeps a trophy unlocked here', () => {
+  const here = ds(1), cloud = ds(1);
+  here.achievements = here.achievements.map(a => (a.id === 'bobr_feed_first' ? { ...a, unlocked: true, unlockedAt: 5 } : a));
+  const r = takeCloud(here, cloud, {});
+  expect(r.state.achievements.find(a => a.id === 'bobr_feed_first')!.unlocked).toBe(true);
+  expect(r.raised).toBe(true);   // (so this device's profile is uploaded again)
+});

@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useState, type CSSProperties } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
 import { createPortal } from 'react-dom';
 import { prefersReducedMotion } from './CompleteFx';
 
@@ -54,7 +54,31 @@ export function XpStars({ gain, from, to }: { gain: number; from: HTMLElement | 
   return createPortal(<>{pts.map((s, i) => <i key={i} className="xp-star" style={s} aria-hidden />)}</>, document.body);
 }
 
-/** Bóbr's speech bubble over the pen: a short line every half minute; tapping it opens the chat. */
-export function BobrBubble({ text, onClick, label, live }: { text: string; onClick: () => void; label: string; live?: boolean }) {
-  return <button type="button" className={live ? 'bobr-say bobr-say-live' : 'bobr-say'} role="status" aria-label={`${label}: ${text}`} onClick={onClick}><span>{text}</span></button>;
+/** What a bubble is about: it picks the frame (colour and border style, see `.bobr-say[data-kind]` in app.css). */
+export type SayKind = 'say' | 'xp' | 'stage' | 'nudge' | 'event' | 'task' | 'habit' | 'joke' | 'quote' | 'fact' | 'fallacy' | 'tip';
+
+/**
+ * Bóbr's speech bubble over the pen: a short line every half minute; tapping it opens the chat. It stands directly above Bóbr, following him as he
+ * walks about the pen, and its frame says what kind of thing it is: a joke, a fact, an appointment, a task, a habit ...
+ */
+export function BobrBubble({ text, onClick, label, live, kind = 'say' }: { text: string; onClick: () => void; label: string; live?: boolean; kind?: SayKind }) {
+  const ref = useRef<HTMLButtonElement>(null);
+  useLayoutEffect(() => {
+    const el = ref.current, card = el?.closest<HTMLElement>('.pen-card');
+    if (!el || !card) return;
+    // placed over him once he has stopped (he stands still while he talks, see BobrPen `talking`), and again if the window changes size: the bubble itself never moves about
+    const place = () => {
+      const img = card.querySelector<HTMLElement>('.bobr-img'); if (!img) return;
+      const c = (el.offsetParent ?? card).getBoundingClientRect(), r = img.getBoundingClientRect();
+      const op = (el.offsetParent ?? card) as HTMLElement, bl = op.clientLeft, bb = op.offsetHeight - op.clientHeight - op.clientTop;   // (left and bottom are measured from the padding box: inside the frame's border)
+      const head = r.top + r.height * 0.1, half = el.offsetWidth / 2, margin = 4;
+      const x = Math.max(half + margin, Math.min(op.clientWidth - half - margin, r.left + r.width / 2 - c.left - bl));
+      el.style.left = `${x}px`; el.style.top = 'auto'; el.style.bottom = `${Math.round(c.bottom - bb - head + 8)}px`;   // (its tail, 8 px under it, points at his head)
+    };
+    place();
+    const later = window.setTimeout(place, 250);   // (once he has settled: he may have been mid-step when it opened)
+    window.addEventListener('resize', place);
+    return () => { clearTimeout(later); window.removeEventListener('resize', place); };
+  }, [text, kind]);
+  return <button ref={ref} type="button" className={live ? 'bobr-say bobr-say-live' : 'bobr-say'} data-kind={kind} role="status" aria-label={`${label}: ${text}`} onClick={onClick}><span>{text}</span></button>;
 }
