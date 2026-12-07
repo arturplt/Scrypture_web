@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { REPERTOIRE, emoticonGroups, EMOTICON_EXTRAS, EMOTICON_COLLECTION_FACES, matchesEmoticon, type Emoticon, EMOTICONS, isPlanned } from '../domain';
+import { REPERTOIRE, emoticonGroups, EMOTICON_EXTRAS, EMOTICON_COLLECTION_UNSORTED, collectionFor, matchesEmoticon, type Emoticon, EMOTICONS, isPlanned } from '../domain';
 import { useI18n } from '../i18n/useT';
 import { navigate } from '../router';
 import { PixelFrame } from '../ui/PixelFrame';
@@ -18,11 +18,11 @@ export function EmoticonManager() {
       {picked && (
         <PixelFrame theme="gold_thick" scale={1} className="card">
           <div className={`title${picked.fancy ? ' fancy-face' : ''}`} aria-live="polite">{picked.face}</div>
-          <div className="small">{picked.note}{EMOTICON_EXTRAS.some(x => x.face === picked.face) || EMOTICON_COLLECTION_FACES.includes(picked.face) ? '' : ` - ${picked.feeling.toLowerCase()}`}</div>
+          <div className="small">{[picked.note, EMOTICON_EXTRAS.some(x => x.face === picked.face) || EMOTICON_COLLECTION_UNSORTED.includes(picked.face) ? '' : picked.feeling.toLowerCase()].filter(Boolean).join(' - ')}</div>
         </PixelFrame>
       )}
       <input type="search" value={q} aria-label={t('emoticonSearch')} placeholder={t('emoticonSearch')} onChange={e => setQ(e.target.value)} />
-      {emoticonGroups().map(g => ({ ...g, faces: g.faces.filter(f => matchesEmoticon(q, f.face, f.note, g.feeling)) })).filter(g => g.faces.length > 0 || !q.trim()).map(g => (
+      {emoticonGroups().map(g => ({ ...g, faces: g.faces.filter(f => matchesEmoticon(q, f.face, f.note, g.feeling)), collected: collectionFor(g.feeling).filter(f => matchesEmoticon(q, f, g.feeling)) })).filter(g => g.faces.length > 0 || g.collected.length > 0 || !q.trim()).map(g => (
         <PixelFrame key={g.feeling} theme="gold_thick" scale={1} className="card">
           <h2 className="subtitle">{g.feeling.toLowerCase()}{g.planned && <span className="muted small"> ({t('emoticonPlanned')})</span>}</h2>
           {!isPlanned(g.feeling) && <div className="muted small">{t('emoticonSpeed', { ms: EMOTICONS[g.feeling as keyof typeof EMOTICONS].ms })} - {t('emoticonAlso')}: {REPERTOIRE[g.feeling as keyof typeof REPERTOIRE].slice(1).map(f => f.toLowerCase()).join(', ')}</div>}
@@ -30,6 +30,7 @@ export function EmoticonManager() {
             {g.faces.map(f => (
               <button key={f.face} type="button" className={`seg${picked?.face === f.face ? ' on' : ''}${f.fancy ? ' fancy-face' : ''}`} title={f.note} aria-label={`${f.face} ${f.note}`} onClick={() => setPicked(f)}>{f.face}</button>
             ))}
+            {g.collected.map(f => <button key={f} type="button" className={`seg fancy-face${picked?.face === f ? ' on' : ''}`} aria-label={f} onClick={() => setPicked({ face: f, feeling: g.feeling, note: '', fancy: true })}>{f}</button>)}
           </div>
         </PixelFrame>
       ))}
@@ -49,7 +50,7 @@ export function EmoticonManager() {
         );
       })}
       {(() => {
-        const items = EMOTICON_COLLECTION_FACES.filter(f => matchesEmoticon(q, f));
+        const items = EMOTICON_COLLECTION_UNSORTED.filter(f => matchesEmoticon(q, f));
         if (items.length === 0) return null;
         return (
           <PixelFrame theme="gold_thick" scale={1} className="card">

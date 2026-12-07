@@ -1,7 +1,7 @@
 import { EMOTICONS, type Emotion } from './bobr';
 import { EMOTICON_LIBRARY, type LibraryKind } from './emoticonLibrary';
 import type { Act } from './wander';
-import { EMOTICON_COLLECTION } from './emoticonCollection';
+import { EMOTICON_COLLECTION, EMOTICON_COLLECTION_BY_FEELING } from './emoticonCollection';
 
 /**
  * ASCII emoticon manager: every face Bóbr can make, with the feeling it stands for.
@@ -115,9 +115,14 @@ export const EMOTICON_EXTRAS: readonly ExtraFace[] = EMOTICON_LIBRARY
   .filter(([, face, feeling, kind]) => !feeling && kind !== 'face' && !coreFaces.has(face))
   .map(([names, face, , kind]) => ({ face, names, kind: kind as ExtraFace['kind'] }));
 
-/** The scraped collection: faces with no name or feeling, minus any the list or extras already hold. */
+/** The scraped collection, minus any face the list or extras already hold. Browsing only: Bóbr never makes these. */
 const known = new Set([...EMOTICON_LIST.map(e => e.face), ...EMOTICON_EXTRAS.map(x => x.face)]);
 export const EMOTICON_COLLECTION_FACES: readonly string[] = [...new Set(EMOTICON_COLLECTION)].filter(f => !known.has(f));
+
+/** Collection faces sorted under a feeling. */
+export const collectionFor = (feeling: EmoticonFeeling): string[] => EMOTICON_COLLECTION_FACES.filter(f => (EMOTICON_COLLECTION_BY_FEELING[feeling] as readonly string[]).includes(f));
+/** Collection entries with no feeling: decorations, symbols, objects, text. */
+export const EMOTICON_COLLECTION_UNSORTED: readonly string[] = EMOTICON_COLLECTION_FACES.filter(f => (EMOTICON_COLLECTION_BY_FEELING.OTHER as readonly string[]).includes(f));
 
 /** Search by face, alias or note (case-insensitive); empty search matches everything. */
 export const matchesEmoticon = (q: string, ...parts: string[]) => { const s = q.trim().toLowerCase(); return !s || parts.some(p => p.toLowerCase().includes(s)); };
