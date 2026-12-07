@@ -2522,7 +2522,7 @@ function WorldView({ id }: { id: string }) {
       {dogShot && <ShotMinigame key={dogShot.key} specs={dogShot.specs} getT={() => dog.current?.shot?.t ?? 0} getQ={() => dog.current?.shot?.q ?? 0} onTap={() => { dogTap(); }} label={t('worldDogTap')} />}
       {runResult && <RunPopup key={runResult.key} run={runResult} onClose={() => setRunResult(null)} onShop={() => { setRunResult(null); setShopOpen(true); }} t={t} />}
       {mode === 'glide' && <PreflightShop hud={hudRef} aiming={() => aim.current.on} open={shopOpen} onClose={() => setShopOpen(false)} coins={coins} boosts={() => sim.current?.glider.boostCharges ?? 0} up={up} onBuyBoost={buyBoost} onBuy={buyItem} t={t} />}
-      {mode === 'glide' && <ThrowButton hud={hudRef} label={t('worldThrow')} shopLabel={t('worldShop')} orbitLabel={up.rocket > 0 ? t('guideOrbit') : undefined} onOrbit={toOrbit} looking={lookUi} trail={<LookStick stick={lookStick} label={t('worldLook')} />} lead={(
+      {mode === 'glide' && <ThrowButton hud={hudRef} label={t('worldThrow')} shopLabel={t('worldShop')} orbitLabel={up.rocket > 0 || moonWorld ? t('guideOrbit') : undefined} onOrbit={() => { if (upRef.current.rocket <= 0) setShopOpen(true); else toOrbit(); }} looking={lookUi} trail={<LookStick stick={lookStick} label={t('worldLook')} />} lead={(
         <div ref={joy} className="world-joy world-joy-look" role="group" aria-label={t('worldJoystick')}
           onPointerDown={e => { joyActive.current = true; (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId); moveStick(e); }}
           onPointerMove={e => { if (joyActive.current) moveStick(e); }} onPointerUp={releaseStick} onPointerCancel={releaseStick}>
