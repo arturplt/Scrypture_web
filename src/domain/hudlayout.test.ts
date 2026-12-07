@@ -34,7 +34,7 @@ describe('hud layout', () => {
     expect(clampOffset(r, [-10, 0], [0, 900], 390, 844, 4)).toEqual([0, 844 - 4 - 42 - 100]);
   });
   it('sanitises what is read back', () => {
-    const s = sanitizeLayoutPrefs({ active: 'nope', edits: { acro: { p: { gauge: { dx: 5, dy: 'x', hidden: true }, bogus: { dx: 1 } }, l: 3 }, other: {} } });
+    const s = sanitizeLayoutPrefs({ v: 2, active: 'nope', edits: { acro: { p: { gauge: { dx: 5, dy: 'x', hidden: true }, bogus: { dx: 1 } }, l: 3 }, other: {} } });
     expect(s.active).toBe('classic'); expect(s.edits.acro.p).toEqual({ gauge: { dx: 1, hidden: true } }); expect(s.edits.acro.l).toEqual({});
     expect(sanitizeLayoutPrefs(null)).toEqual(defaultLayoutPrefs()); expect(sanitizeLayoutPrefs({ active: 'space' }).active).toBe('space');
   });
@@ -52,7 +52,7 @@ describe('hud layout', () => {
     expect(offsetOf(l, 'throw', 'p:foot', 390, 844)).toEqual([0, -100]);
     expect(offsetOf(l, 'throw', 'p', 390, 844)).toEqual([0, 0]);
     expect(sanitizeLayoutPrefs(JSON.parse(JSON.stringify(l))).edits.classic['p:foot'].throw?.dy).toBeCloseTo(-100 / 844, 6);
-    expect(Object.keys(sanitizeLayoutPrefs({ edits: { classic: { 'x:y': { pattern: { dx: 1 } } } } }).edits.classic)).toEqual(['p', 'l']);
+    expect(Object.keys(sanitizeLayoutPrefs({ v: 2, edits: { classic: { 'x:y': { pattern: { dx: 1 } } } } }).edits.classic)).toEqual(['p', 'l']);
   });
 
   it('spaceflight has no minimap or hoop count and lays the altitude bar across the top; the FPV view has no attitude instrument', () => {
@@ -65,5 +65,10 @@ describe('hud layout', () => {
     const shown = hideItem(defaultLayoutPrefs(), 'gauge', orientOf(390, 844, 'fpv'), false);
     expect(isHidden(shown, 'gauge', 'p:fpv')).toBe(false);   // (the player can bring it back)
     expect(isHoriz(turnItem(defaultLayoutPrefs(), 'altbar', 'p', true), 'altbar', 'p')).toBe(true);
+  });
+
+  it('an old shared layout (no version) is dropped once, and the preset kept', () => {
+    const old = sanitizeLayoutPrefs({ active: 'space', edits: { space: { p: { gauge: { dx: 0.4 } } } } });
+    expect(old.active).toBe('space'); expect(old.edits.space.p).toEqual({}); expect(old.v).toBe(2);
   });
 });

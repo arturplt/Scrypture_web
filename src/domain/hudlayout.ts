@@ -14,7 +14,9 @@ export type Layout = Partial<Record<HudId, Item>>;
 export type PresetId = 'classic' | 'acro' | 'hoops' | 'space';
 export const PRESET_IDS: readonly PresetId[] = ['classic', 'acro', 'hoops', 'space'];
 export type PerOrient = Record<string, Layout>;
-export interface LayoutPrefs { active: PresetId; edits: Record<PresetId, PerOrient> }
+/** `v`: 2 once the layouts are kept per view (flying, free, walking, hidden, FPV): what was saved before that was one shared set for them all, and does not fit any of them. */
+export interface LayoutPrefs { active: PresetId; edits: Record<PresetId, PerOrient>; v?: number }
+export const LAYOUT_VERSION = 2;
 
 const hide = (...ids: HudId[]): Layout => Object.fromEntries(ids.map(i => [i, { hidden: true }])) as Layout;
 const both = (l: Layout): PerOrient => ({ p: l, l: { ...l } });
@@ -29,7 +31,7 @@ export const PRESETS: Record<PresetId, PerOrient> = {
 export const orientOf = (vw: number, vh: number, ctx: Ctx = 'fly'): Orient => `${vw < vh ? 'p' : 'l'}${ctx === 'fly' ? '' : `:${ctx}`}`;
 const KEY_RE = /^[pl](:free|:foot|:hide|:fpv)?$/;
 export const emptyEdits = (): Record<PresetId, PerOrient> => ({ classic: { p: {}, l: {} }, acro: { p: {}, l: {} }, hoops: { p: {}, l: {} }, space: { p: {}, l: {} } });
-export const defaultLayoutPrefs = (): LayoutPrefs => ({ active: 'classic', edits: emptyEdits() });
+export const defaultLayoutPrefs = (): LayoutPrefs => ({ active: 'classic', edits: emptyEdits(), v: LAYOUT_VERSION });
 
 const isId = (k: string): k is HudId => (HUD_IDS as readonly string[]).includes(k);
 const frac = (v: unknown): number | undefined => (typeof v === 'number' && Number.isFinite(v) ? Math.max(-1, Math.min(1, v)) : undefined);
@@ -48,6 +50,7 @@ export function sanitizeLayoutPrefs(raw: unknown): LayoutPrefs {
   const out = defaultLayoutPrefs(); if (!raw || typeof raw !== 'object') return out;
   const r = raw as { active?: unknown; edits?: unknown };
   if (typeof r.active === 'string' && (PRESET_IDS as readonly string[]).includes(r.active)) out.active = r.active as PresetId;
+  if ((raw as { v?: unknown }).v !== LAYOUT_VERSION) return out;   // (an old shared layout is dropped once: its places were chosen for another view and now lie over the wrong controls; the preset stays)
   if (r.edits && typeof r.edits === 'object') for (const id of PRESET_IDS) { const e = (r.edits as Record<string, unknown>)[id]; if (e && typeof e === 'object') for (const [k, v] of Object.entries(e as Record<string, unknown>)) if (KEY_RE.test(k)) out.edits[id][k] = cleanLayout(v); }
   return out;
 }

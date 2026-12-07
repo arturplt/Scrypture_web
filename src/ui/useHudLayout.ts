@@ -3,7 +3,7 @@
  * with the transforms the HUD already has) and hidden with `data-lay-off` when the layout leaves it out. A MutationObserver tags controls that appear later (the altitude bar, the guide...).
  */
 import { useCallback, useEffect, type RefObject } from 'react';
-import { HUD_IDS, orientOf, resolveLayout, type Ctx, type HudId, type LayoutPrefs } from '../domain/hudlayout';
+import { HUD_IDS, clampOffset, orientOf, resolveLayout, type Ctx, type HudId, type LayoutPrefs } from '../domain/hudlayout';
 
 /** The controls as the stylesheet knows them (the four look buttons carry `data-lay` in the JSX). */
 export const HUD_SELECTORS: Record<HudId, string> = {
@@ -24,6 +24,10 @@ export function useHudLayout(root: RefObject<HTMLElement | null>, prefs: LayoutP
       const off = res.offsets[id], hid = res.hidden.includes(id), hor = res.horiz.includes(id);
       r.querySelectorAll<HTMLElement>(HUD_SELECTORS[id]).forEach(el => {
         el.dataset.lay = id; el.style.translate = off ? `${off[0]}px ${off[1]}px` : '';
+        if (off && el.offsetWidth) {   // a moved control is kept on the screen (a layout made on a bigger screen, or turned the other way, can put it past the edge)
+          const b = el.getBoundingClientRect(), c = clampOffset({ x: b.left, y: b.top, w: b.width, h: b.height }, off, off, vw, vh, 2);
+          if (c[0] !== off[0] || c[1] !== off[1]) el.style.translate = `${c[0]}px ${c[1]}px`;
+        }
         if (hid) el.setAttribute('data-lay-off', ''); else el.removeAttribute('data-lay-off');
         if (hor) el.setAttribute('data-lay-h', ''); else el.removeAttribute('data-lay-h');
       });
