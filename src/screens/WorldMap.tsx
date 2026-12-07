@@ -444,7 +444,7 @@ function WorldView({ id }: { id: string }) {
     const hour = { sunrise: 6.2, noon: 12, sunset: 17.8, night: 0.5 }[kind], dh = ((hour - sm.hour + 36) % 24) - 12; photoNote.current = ''; sm.days += dh / 24;
   };
   const photoEnd = () => { photoAim.current = null; setPhoto(p => { if (p && 'big' in p && p.big) URL.revokeObjectURL(p.big); return null; }); setPaused(photoPaused.current); };
-  const scoreEl = useRef<HTMLDivElement>(null), bestEl = useRef<HTMLDivElement>(null);   // (stand-ins for the two lines of text the canvas draws at the top: they carry the layout offset and say whether the line is shown)
+  const scoreEl = useRef<HTMLDivElement>(null), bestEl = useRef<HTMLDivElement>(null), heightEl = useRef<HTMLDivElement>(null);   // (stand-ins for the two lines of text the canvas draws at the top: they carry the layout offset and say whether the line is shown)
   const layOffOf = (el: HTMLElement | null): [number, number] | null => { if (!el || el.hasAttribute('data-lay-off')) return null; const m = /(-?[\d.]+)px\s+(-?[\d.]+)px/.exec(el.style.translate); return m ? [+m[1], +m[2]] : [0, 0]; };
   const eclRef = useRef(0);   // how much of the sun the moon hides now (set by the sky pass)
   const photoAchieve = () => {   // what the picture shows earns its achievements (photoachieve.ts)
@@ -459,7 +459,7 @@ function WorldView({ id }: { id: string }) {
   const [editLay, setEditLay] = useState(false), pausedBeforeEdit = useRef(false);
   const startEdit = () => { setPanelOpen(false); pausedBeforeEdit.current = paused; setPaused(true); setEditLay(true); };
   const endEdit = () => { setEditLay(false); setPaused(pausedBeforeEdit.current); };
-  const layCtx: Ctx = onFoot ? 'foot' : lookFly && mode === 'glide' ? 'free' : 'fly';   // (the layout is kept per view: walking, the free view, and flying; what is placed in one does not move the others)
+  const layCtx: Ctx = hideUi ? 'hide' : onFoot ? 'foot' : lookFly && mode === 'glide' ? 'free' : 'fly';   // (the layout is kept per view: walking, the free view, and flying; what is placed in one does not move the others)
   useHudLayout(root, layout, layCtx);   // (which HUD controls are shown and where: the preset and the player's edits)
   const volume = useAppState(s => s.settings.volume);   // 0 = sound off (Settings); the menu button mutes just this world
   const [muted, setMuted] = useState(prefs0.muted);
@@ -2121,7 +2121,7 @@ function WorldView({ id }: { id: string }) {
 
       if (L.hideUi && glide && !gl.landed && !photoOnRef.current) {                           // the controls are hidden: your height still shows, at the top of the screen (not in a photo)
         ctx.save(); ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.lineWidth = 4; ctx.strokeStyle = 'rgba(0,0,0,0.75)'; ctx.font = `14px ${PXF}`;
-        const hm = `${realAlt(gl.z + (gl.gnd ?? 0))} m`; ctx.strokeText(hm, W / 2, 26); ctx.fillStyle = gl.z < 10 ? '#ff8a80' : '#fff'; ctx.fillText(hm, W / 2, 26); ctx.restore();
+        const hm = `${realAlt(gl.z + (gl.gnd ?? 0))} m`, ho = layOffOf(heightEl.current); if (ho) { ctx.strokeText(hm, W / 2 + ho[0], 26 + ho[1]); ctx.fillStyle = gl.z < 10 ? '#ff8a80' : '#fff'; ctx.fillText(hm, W / 2 + ho[0], 26 + ho[1]); } ctx.restore();
       }
       if (glide && !gl.landed && !photoOnRef.current && gl.airLift > 0.4 && (L.hideUi || !L.showInst)) {   // no instruments on screen: rising air is shown on the view itself, as chevrons climbing above the plane and the climb rate at the top
         const k = Math.min(1, gl.airLift / 3);
@@ -2384,7 +2384,7 @@ function WorldView({ id }: { id: string }) {
       {mode === 'glide' && !onFoot && <OrbitReadout inst={inst} t={t} hud={camMode === 'fpv' && !hideUi} node={() => { const n = nodeRef.current; if (!n) return null; const sr = sasRef.current, b = burnSeconds(nodeDv(n)); return { t: n.t - b / 2, dv: nodeDv(n), armed: sr.mode === 'node' && sr.node === n, burning: sr.mode === 'node' && sr.burning }; }} onWarp={dir => { warpRef.current = nextWarp(warpRef.current, dir); }} />}   {/* (in the FPV camera the numbers are on its head-up display: only the reentry glow stays) */}
       {mode === 'glide' && !onFoot && !!sim.current?.world.size && <AltitudeBar alt={() => inst.current.altitude} show={() => !inst.current.landed && inst.current.altitude > 40} t={t} />}   {/* (the air's height, with the plane on it) */}
       {mode === 'glide' && !onFoot && !!sim.current?.world.size && <AscentGuide covered={planner || overview} read={() => { const sr = sasRef.current, i2 = inst.current; return { on: sr.mode === 'auto', phase: sr.auto.phase, landed: !!i2.landed, alt: i2.altitude, apo: i2.apo, peri: i2.peri, fuel: i2.fuel, goal: sr.auto.target?.apo ?? 0, warp: warpRef.current }; }} t={t} />}
-      {editLay && mode === 'glide' && <LayoutEditor root={root} layout={layout} setLayout={setLayout} onClose={endEdit} ctx={layCtx} t={t} />}
+      {editLay && mode === 'glide' && <LayoutEditor root={root} layout={layout} setLayout={setLayout} onClose={endEdit} ctx={layCtx} hideUi={hideUi} onHideUi={() => setHideUi(v => !v)} t={t} />}
       <PhotoCam state={photo} onSnap={photoSnap} progress={() => photoProg.current} onCancel={photoCancel} onAim={photoAimBy} marks={() => ({ ...photoMarks.current, note: photoNote.current })} onTime={photoTime} canTime={!moonWorld && !!sim.current?.world.size} onShow={() => setPhoto(p => (p && p.phase === 'developing' ? { phase: 'show', url: p.url, big: p.big } : p))} onClose={() => (photoPrep.current ? photoAbort() : photoEnd())} t={t} />
       {mode === 'glide' && !onFoot && (up.rocket > 0 || skyOn) && !lookFly && <RocketButton label={t('worldRocket')} hold={holdRocket} fuel={rocketFuelNow} autoLabel={t('worldAuto')} auto={autoOn} onAuto={() => toggleAutoRef.current()} />}   {/* (the free view has it in its right-hand corner group, over the joystick) */}
       {orbitPop && <OrbitPopup key={orbitPop.key} pop={orbitPop} t={t} onDone={() => setOrbitPop(p => (p && p.key === orbitPop.key ? null : p))} />}
@@ -2414,6 +2414,7 @@ function WorldView({ id }: { id: string }) {
       </div>
 
       {/* under the close button: the settings menu and the zoom */}
+      {mode === 'glide' && <div ref={heightEl} className="wui wui-keep wui-height" aria-hidden="true"><span>{t('lay_height')}</span></div>}
       {mode === 'glide' && <div ref={scoreEl} className="wui wui-score" aria-hidden="true"><span>{t('lay_score')}</span></div>}
       {mode === 'glide' && <div ref={bestEl} className="wui wui-best" aria-hidden="true"><span>{t('lay_best')}</span></div>}
       <div className="wui wui-tl2">

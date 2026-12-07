@@ -682,6 +682,9 @@
 /* the two lines of text drawn on the canvas at the top (hoops and distance, the best) have a stand-in each: the layout editor moves it, the canvas draws at its offset; they show only while editing */
 .wui-score, .wui-best { position: absolute; left: 50%; top: 0; transform: translateX(-50%); pointer-events: none; opacity: 0; display: grid; place-items: center; font-size: 10px; color: #ffd54f; }
 .wui-score { top: 12px; width: 180px; height: 24px; }
+.wui-height { position: absolute; left: 50%; top: 14px; width: 110px; height: 24px; transform: translateX(-50%); pointer-events: none; opacity: 0; }
+.world:not(.hideui) .wui-height { display: none; }   /* (the height line at the top shows only with the controls hidden) */
+.world.editlay .wui-height { opacity: 1; }
 .wui-best { top: 36px; width: 150px; height: 14px; }
 .world.editlay .wui-score, .world.editlay .wui-best { opacity: 1; }
-.wui-score span, .wui-best span { opacity: 0; }   /* (the real text is drawn by the canvas: only the dashed frame shows while editing) */
+.wui-score span, .wui-best span, .wui-height span { opacity: 0; }   /* (the real text is drawn by the canvas: only the dashed frame shows while editing) */

@@ -12,7 +12,7 @@ export const HUD_SELECTORS: Record<HudId, string> = {
   gauge: '.world-instwrap > .world-inst, .world-instwrap > .world-mousebtn', keys: '.wui-keysbtn, [data-lay="keys"]', pattern: '.wui-pattern, [data-lay="pattern"]', sas: '.wui-sas, [data-lay="sas"]', acro: '.wui-acro', boost: '.wui-boostside, .wui-boost, .world-fjboost',
   throw: '.wui-throw', orbitreadout: '.wui-orbit', altbar: '.wui-altbar', guide: '.wui-guide', fps: '.wui-bl, .world-fjfps', photo: '[data-lay="photo"]',
   // the sticks (the free view's two, and the pair either side of the throw column on foot), and the two camera sliders
-  stickL: '.world-fjrow > :nth-child(1), .wui-throw .wui-row > :first-child:not(.world-throwcol)', stickR: '.world-fjrow > :nth-child(2), .wui-throw .wui-row > :last-child:not(.world-throwcol)', zoomsl: '.wui-camsl > .wui-zoom:not(.wui-tiltsl)', tiltsl: '.wui-camsl > .wui-tiltsl', score: '.wui-score', best: '.wui-best',
+  stickL: '.world-fjrow > :nth-child(1), .wui-throw .wui-row > :first-child:not(.world-throwcol)', stickR: '.world-fjrow > :nth-child(2), .wui-throw .wui-row > :last-child:not(.world-throwcol)', zoomsl: '.wui-camsl > .wui-zoom:not(.wui-tiltsl)', tiltsl: '.wui-camsl > .wui-tiltsl', score: '.wui-score', best: '.wui-best', height: '.wui-height',
 };
 export const HUD_LABEL_KEY = (id: HudId) => `lay_${id}`;
 

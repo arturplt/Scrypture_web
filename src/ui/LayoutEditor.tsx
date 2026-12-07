@@ -11,7 +11,7 @@ type T = (k: Key, p?: Record<string, string | number>) => string;
 const snap = (v: number) => Math.round(v / 4) * 4;
 export const PRESET_KEY: Record<PresetId, Key> = { classic: 'layClassic', acro: 'layAcro', hoops: 'layHoops', space: 'laySpace' };
 
-export function LayoutEditor({ root, layout, setLayout, onClose, ctx, t }: { ctx: Ctx; root: RefObject<HTMLElement | null>; layout: LayoutPrefs; setLayout: (f: (l: LayoutPrefs) => LayoutPrefs) => void; onClose: () => void; t: T }) {
+export function LayoutEditor({ root, layout, setLayout, onClose, ctx, hideUi, onHideUi, t }: { ctx: Ctx; hideUi: boolean; onHideUi: () => void; root: RefObject<HTMLElement | null>; layout: LayoutPrefs; setLayout: (f: (l: LayoutPrefs) => LayoutPrefs) => void; onClose: () => void; t: T }) {
   const [sel, setSel] = useState<HudId | null>(null), [top, setTop] = useState(false), lay = useRef(layout); lay.current = layout;
   useEffect(() => {
     const r = root.current; if (!r) return;
@@ -69,6 +69,7 @@ export function LayoutEditor({ root, layout, setLayout, onClose, ctx, t }: { ctx
         <PixelButton size="compact" scale={1} disabled={!sel} onClick={() => sel && setLayout(l => hideItem(l, sel, o, !hidden))}>{hidden ? t('layShow') : t('layHide')}</PixelButton>
         <PixelButton size="compact" scale={1} disabled={!sel} onClick={() => sel && setLayout(l => resetItem(l, sel, o))}>{t('layResetItem')}</PixelButton>
         <PixelButton size="compact" scale={1} onClick={() => { setSel(null); setLayout(l => resetPreset(l, o)); }}>{t('layResetPreset')}</PixelButton>
+        <PixelButton size="compact" scale={1} variant={hideUi ? 'green' : 'red'} aria-pressed={hideUi} onClick={() => { setSel(null); onHideUi(); }}>{t('layHideUi')}</PixelButton>
         <PixelButton size="compact" scale={1} onClick={() => setTop(v => !v)}>{top ? t('layBarBottom') : t('layBarTop')}</PixelButton>
         <PixelButton size="compact" scale={1} variant="green" onClick={onClose}>{t('layDone')}</PixelButton>
       </div>
