@@ -553,10 +553,10 @@
 .np-btns { gap: calc(4 * var(--u)); }
 /* the altitude bar: the air's height on a strip shaded by its density, the plane's height as a pointer */
 .wui-altbar { right: calc(12 * var(--u)); top: 14.5%; display: grid; justify-items: end; gap: calc(3 * var(--u)); font-size: calc(7 * var(--u)); line-height: 1.2; color: #cfeaff; text-shadow: calc(1 * var(--u)) calc(1 * var(--u)) 0 rgba(0, 10, 30, 0.9); pointer-events: none; }
-.wui-alttrack { position: relative; width: calc(14 * var(--u)); height: calc(120 * var(--u)); border: calc(2 * var(--u)) solid #cfeaff; box-shadow: 0 0 0 calc(1 * var(--u)) rgba(0, 10, 30, 0.8); }
-.wui-altedge { position: absolute; left: calc(-4 * var(--u)); right: calc(-4 * var(--u)); height: 0; border-top: calc(1 * var(--u)) dashed #ffd54a; }
+.wui-alttrack { position: relative; width: calc(14 * var(--u)); height: calc(120 * var(--u)); background: linear-gradient(to top, var(--stops, #000)); border: calc(2 * var(--u)) solid #cfeaff; box-shadow: 0 0 0 calc(1 * var(--u)) rgba(0, 10, 30, 0.8); }
+.wui-altedge { position: absolute; left: calc(-4 * var(--u)); right: calc(-4 * var(--u)); bottom: var(--at, 0); height: 0; border-top: calc(1 * var(--u)) dashed #ffd54a; }
 .wui-altedge small { position: absolute; right: calc(14 * var(--u)); top: calc(-8 * var(--u)); font-size: calc(5 * var(--u)); color: #ffd54a; }
-.wui-altptr { position: absolute; left: calc(-12 * var(--u)); width: 0; height: 0; margin-bottom: calc(-3 * var(--u)); border-top: calc(4 * var(--u)) solid transparent; border-bottom: calc(4 * var(--u)) solid transparent; border-left: calc(8 * var(--u)) solid #7dff72; }
+.wui-altptr { position: absolute; bottom: var(--at, 0); left: calc(-12 * var(--u)); width: 0; height: 0; margin-bottom: calc(-3 * var(--u)); border-top: calc(4 * var(--u)) solid transparent; border-bottom: calc(4 * var(--u)) solid transparent; border-left: calc(8 * var(--u)) solid #7dff72; }
 .wui-altptr[data-over='true'] { border-left-color: #ffd54a; animation: wui-orbit-blink 0.5s steps(2) infinite; }
 .wui-altval { color: #7dff72; }
 .wui-altair, .wui-altlab { color: #9fc4e0; }
@@ -691,3 +691,12 @@
 .wui-best { top: 36px; width: 150px; height: 14px; }
 .world.editlay .wui-score, .world.editlay .wui-best { opacity: 1; }
 .wui-score span, .wui-best span, .wui-height span { opacity: 0; }   /* (the real text is drawn by the canvas: only the dashed frame shows while editing) */
+
+/* the altitude bar on its side (spaceflight): across the top, the height read off left to right; the two lines of text sit above the track */
+.wui-altbar[data-lay-h] { left: 50%; right: auto; top: calc(8 * var(--u)); transform: translateX(-50%); width: min(72vw, calc(520 * var(--u))); justify-items: stretch; text-align: center; }
+.wui-altbar[data-lay-h] .wui-alttrack { width: 100%; height: calc(14 * var(--u)); background: linear-gradient(to right, var(--stops, #000)); order: 2; }
+.wui-altbar[data-lay-h] .wui-altedge { left: var(--at, 0); right: auto; bottom: calc(-4 * var(--u)); top: calc(-4 * var(--u)); width: 0; height: auto; border-top: 0; border-left: calc(1 * var(--u)) dashed #ffd54a; }
+.wui-altbar[data-lay-h] .wui-altedge small { right: auto; left: calc(4 * var(--u)); top: calc(-8 * var(--u)); }
+.wui-altbar[data-lay-h] .wui-altptr { bottom: calc(-12 * var(--u)); left: var(--at, 0); margin: 0 0 0 calc(-4 * var(--u)); border: 0; border-left: calc(4 * var(--u)) solid transparent; border-right: calc(4 * var(--u)) solid transparent; border-bottom: calc(8 * var(--u)) solid #7dff72; }
+.wui-altbar[data-lay-h] .wui-altptr[data-over='true'] { border-bottom-color: #ffd54a; }
+.wui-altbar[data-lay-h] .wui-altlab { order: 0; } .wui-altbar[data-lay-h] .wui-altval { order: 1; } .wui-altbar[data-lay-h] .wui-altair { order: 3; margin-top: calc(10 * var(--u)); }

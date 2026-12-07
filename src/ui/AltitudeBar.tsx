@@ -11,15 +11,15 @@ type T = (k: Key, p?: Record<string, string | number>) => string;
 const fmt = (m: number) => (Math.abs(m) >= 10000 ? `${(m / 1000).toFixed(0)}K` : Math.abs(m) >= 1000 ? `${(m / 1000).toFixed(1)}K` : String(Math.round(m)));
 
 /** The bar's shading as a CSS gradient (bottom = ground): sky blue fading to black as the air thins over `max` metres. */
-function shade(max: number, airless: boolean): string {
-  if (airless) return 'linear-gradient(to top, #2a2a32, #0a0a10)';
+function shade(max: number, airless: boolean): string {   // (the colour stops, ground first: the track's CSS gives the direction, up or across)
+  if (airless) return '#2a2a32, #0a0a10';
   const stops: string[] = [];
   for (let i = 0; i <= 10; i++) {
     const k = airDensity((i / 10) * max), a = Math.sqrt(k);   // (the eye sees thin air as quickly gone: a square root keeps the middle visible)
     const r = Math.round(10 + 80 * a), g = Math.round(14 + 150 * a), b = Math.round(32 + 200 * a);
     stops.push(`rgb(${r}, ${g}, ${b}) ${i * 10}%`);
   }
-  return `linear-gradient(to top, ${stops.join(', ')})`;
+  return stops.join(', ');
 }
 
 export function AltitudeBar({ alt, show, t }: { alt: () => number; show: () => boolean; t: T }) {
@@ -32,9 +32,9 @@ export function AltitudeBar({ alt, show, t }: { alt: () => number; show: () => b
   return (
     <div className="wui wui-altbar" role="img" aria-label={`${t('altBar')} ${h} m`}>
       <span className="wui-altlab">{t('altBar')}</span>
-      <div className="wui-alttrack" style={{ background: shade(max, airless) }}>
-        <i className="wui-altedge" style={{ bottom: `${edge}%` }}><small>{airless ? '' : t('altSpace')}</small></i>
-        <i className="wui-altptr" style={{ bottom: `${p * 100}%` }} data-over={h > max ? 'true' : 'false'} />
+      <div className="wui-alttrack" style={{ ['--stops' as string]: shade(max, airless) }}>
+        <i className="wui-altedge" style={{ ['--at' as string]: `${edge}%` }}><small>{airless ? '' : t('altSpace')}</small></i>
+        <i className="wui-altptr" style={{ ['--at' as string]: `${p * 100}%` }} data-over={h > max ? 'true' : 'false'} />
       </div>
       <span className="wui-altval">{fmt(h)} m</span>
       <span className="wui-altair">{airless ? t('altNoAir') : `${t('altAir')} ${dens}%`}</span>

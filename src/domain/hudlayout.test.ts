@@ -1,10 +1,10 @@
 import { describe, it, expect } from 'vitest';
-import { HUD_IDS, PRESETS, PRESET_IDS, defaultLayoutPrefs, sanitizeLayoutPrefs, resolveLayout, moveItem, hideItem, resetItem, resetPreset, setActive, clampOffset, nextPreset, orientOf, isHidden, offsetOf } from './hudlayout';
+import { HUD_IDS, PRESETS, PRESET_IDS, defaultLayoutPrefs, sanitizeLayoutPrefs, resolveLayout, moveItem, hideItem, resetItem, resetPreset, setActive, clampOffset, nextPreset, orientOf, isHidden, offsetOf, isHoriz, turnItem } from './hudlayout';
 
 describe('hud layout', () => {
   it('presets only name known controls and Classic changes nothing', () => {
     for (const id of PRESET_IDS) for (const o of ['p', 'l'] as const) for (const k of Object.keys(PRESETS[id][o])) expect(HUD_IDS as readonly string[]).toContain(k);
-    const r = resolveLayout(defaultLayoutPrefs(), 'p', 390, 844); expect(r.hidden).toEqual([]); expect(r.offsets).toEqual({});
+    const r = resolveLayout(defaultLayoutPrefs(), 'p', 390, 844); expect(r.hidden).toEqual([]); expect(r.offsets).toEqual({}); expect(r.horiz).toEqual([]);
   });
   it('a preset hides what it does not use, and an edit overrides it item by item', () => {
     let p = setActive(defaultLayoutPrefs(), 'hoops');
@@ -20,7 +20,7 @@ describe('hud layout', () => {
     expect(resolveLayout(p, 'p', 360, 800).offsets.gauge).toEqual([36, -80]);
     expect(resolveLayout(p, 'l', 844, 390).offsets.gauge).toBeUndefined();
     p = resetItem(p, 'gauge', 'p'); expect(resolveLayout(p, 'p', 390, 844).offsets.gauge).toBeUndefined();
-    p = moveItem(hideItem(p, 'sky', 'p', true), 'eye', 'p', 10, 10, 390, 844); p = resetPreset(p, 'p'); expect(resolveLayout(p, 'p', 390, 844)).toEqual({ offsets: {}, hidden: [] });
+    p = moveItem(hideItem(p, 'sky', 'p', true), 'eye', 'p', 10, 10, 390, 844); p = resetPreset(p, 'p'); expect(resolveLayout(p, 'p', 390, 844)).toEqual({ offsets: {}, hidden: [], horiz: [] });
   });
   it('edits belong to the preset that was active', () => {
     const p = moveItem(setActive(defaultLayoutPrefs(), 'acro'), 'keys', 'p', 20, 0, 400, 800);
@@ -53,5 +53,17 @@ describe('hud layout', () => {
     expect(offsetOf(l, 'throw', 'p', 390, 844)).toEqual([0, 0]);
     expect(sanitizeLayoutPrefs(JSON.parse(JSON.stringify(l))).edits.classic['p:foot'].throw?.dy).toBeCloseTo(-100 / 844, 6);
     expect(Object.keys(sanitizeLayoutPrefs({ edits: { classic: { 'x:y': { pattern: { dx: 1 } } } } }).edits.classic)).toEqual(['p', 'l']);
+  });
+
+  it('spaceflight has no minimap or hoop count and lays the altitude bar across the top; the FPV view has no attitude instrument', () => {
+    const sp = setActive(defaultLayoutPrefs(), 'space'), r = resolveLayout(sp, 'p', 390, 844);
+    for (const id of ['minimap', 'score', 'best'] as const) expect(r.hidden).toContain(id);
+    expect(r.horiz).toEqual(['altbar']);
+    expect(resolveLayout(defaultLayoutPrefs(), 'p', 390, 844).horiz).toEqual([]);
+    expect(isHidden(defaultLayoutPrefs(), 'gauge', 'p')).toBe(false);
+    expect(isHidden(defaultLayoutPrefs(), 'gauge', orientOf(390, 844, 'fpv'))).toBe(true);
+    const shown = hideItem(defaultLayoutPrefs(), 'gauge', orientOf(390, 844, 'fpv'), false);
+    expect(isHidden(shown, 'gauge', 'p:fpv')).toBe(false);   // (the player can bring it back)
+    expect(isHoriz(turnItem(defaultLayoutPrefs(), 'altbar', 'p', true), 'altbar', 'p')).toBe(true);
   });
 });

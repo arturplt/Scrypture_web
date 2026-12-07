@@ -1632,6 +1632,8 @@ export const pl: Record<Key, string> = {
   "layCtx_free": "Widok swobodny",
   "layCtx_foot": "Spacer",
   "layCtx_hide": "Ukryte sterowanie",
+  "layCtx_fpv": "Lot (FPV)",
+  "layTurn": "Obróć",
   "lay_height": "Wysokość",
   "layHideUi": "Bez UI",
   "lay_score": "Obręcze",

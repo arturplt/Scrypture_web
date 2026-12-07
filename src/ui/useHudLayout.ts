@@ -21,10 +21,11 @@ export function useHudLayout(root: RefObject<HTMLElement | null>, prefs: LayoutP
     const r = root.current; if (!r) return;
     const vw = window.innerWidth, vh = window.innerHeight, res = resolveLayout(prefs, orientOf(vw, vh, ctx), vw, vh);
     for (const id of HUD_IDS) {
-      const off = res.offsets[id], hid = res.hidden.includes(id);
+      const off = res.offsets[id], hid = res.hidden.includes(id), hor = res.horiz.includes(id);
       r.querySelectorAll<HTMLElement>(HUD_SELECTORS[id]).forEach(el => {
         el.dataset.lay = id; el.style.translate = off ? `${off[0]}px ${off[1]}px` : '';
         if (hid) el.setAttribute('data-lay-off', ''); else el.removeAttribute('data-lay-off');
+        if (hor) el.setAttribute('data-lay-h', ''); else el.removeAttribute('data-lay-h');
       });
     }
   }, [root, prefs, ctx]);

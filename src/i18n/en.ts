@@ -1631,6 +1631,8 @@ export const en = {
   "layCtx_free": "Free view",
   "layCtx_foot": "Walking",
   "layCtx_hide": "Hidden controls",
+  "layCtx_fpv": "Flying (FPV)",
+  "layTurn": "Turn",
   "lay_height": "Height",
   "layHideUi": "No UI",
   "lay_score": "Hoops count",

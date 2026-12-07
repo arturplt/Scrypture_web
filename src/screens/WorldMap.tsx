@@ -459,7 +459,7 @@ function WorldView({ id }: { id: string }) {
   const [editLay, setEditLay] = useState(false), pausedBeforeEdit = useRef(false);
   const startEdit = () => { setPanelOpen(false); pausedBeforeEdit.current = paused; setPaused(true); setEditLay(true); };
   const endEdit = () => { setEditLay(false); setPaused(pausedBeforeEdit.current); };
-  const layCtx: Ctx = hideUi ? 'hide' : onFoot ? 'foot' : lookFly && mode === 'glide' ? 'free' : 'fly';   // (the layout is kept per view: walking, the free view, and flying; what is placed in one does not move the others)
+  const layCtx: Ctx = hideUi ? 'hide' : onFoot ? 'foot' : mode === 'glide' && camMode === 'fpv' ? 'fpv' : lookFly && mode === 'glide' ? 'free' : 'fly';   // (the layout is kept per view: walking, the free view, and flying; what is placed in one does not move the others)
   useHudLayout(root, layout, layCtx);   // (which HUD controls are shown and where: the preset and the player's edits)
   const volume = useAppState(s => s.settings.volume);   // 0 = sound off (Settings); the menu button mutes just this world
   const [muted, setMuted] = useState(prefs0.muted);

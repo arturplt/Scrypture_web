@@ -1632,6 +1632,8 @@ export const la: Record<Key, string> = {
   "layCtx_free": "Visus liber",
   "layCtx_foot": "Ambulatio",
   "layCtx_hide": "Regimina occulta",
+  "layCtx_fpv": "Volatus (FPV)",
+  "layTurn": "Verte",
   "lay_height": "Altitudo",
   "layHideUi": "Sine UI",
   "lay_score": "Circuli",

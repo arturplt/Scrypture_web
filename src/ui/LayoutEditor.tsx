@@ -3,7 +3,7 @@
  * or shows it, puts it back, switches the preset being edited and closes the editor. The edits are the active preset's, for the screen's orientation (domain/hudlayout.ts).
  */
 import { useEffect, useRef, useState, type RefObject } from 'react';
-import { PRESET_IDS, clampOffset, hideItem, isHidden, moveItem, offsetOf, orientOf, resetItem, resetPreset, setActive, type Ctx, type HudId, type LayoutPrefs, type PresetId } from '../domain/hudlayout';
+import { PRESET_IDS, clampOffset, hideItem, isHidden, isHoriz, turnItem, moveItem, offsetOf, orientOf, resetItem, resetPreset, setActive, type Ctx, type HudId, type LayoutPrefs, type PresetId } from '../domain/hudlayout';
 import { PixelButton } from './PixelButton';
 import type { Key } from '../i18n';
 
@@ -73,6 +73,7 @@ export function LayoutEditor({ root, layout, setLayout, onClose, ctx, hideUi, on
       <div className="lay-info"><b>{t(`layCtx_${ctx}` as Key)}</b> · {sel ? `${t(`lay_${sel}` as Key)}${hidden ? ` (${t('layHidden')})` : ''}` : t('layHint')}</div>
       <div className="lay-row">
         <PixelButton size="compact" scale={1} disabled={!sel} onClick={() => sel && setLayout(l => hideItem(l, sel, o, !hidden))}>{hidden ? t('layShow') : t('layHide')}</PixelButton>
+        {sel === 'altbar' && <PixelButton size="compact" scale={1} variant={isHoriz(layout, 'altbar', o) ? 'green' : 'red'} onClick={() => setLayout(l => turnItem(l, 'altbar', o, !isHoriz(l, 'altbar', o)))}>{t('layTurn')}</PixelButton>}
         <PixelButton size="compact" scale={1} disabled={!sel} onClick={() => sel && setLayout(l => resetItem(l, sel, o))}>{t('layResetItem')}</PixelButton>
         <PixelButton size="compact" scale={1} onClick={() => { setSel(null); setLayout(l => resetPreset(l, o)); }}>{t('layResetPreset')}</PixelButton>
         <PixelButton size="compact" scale={1} variant={hideUi ? 'green' : 'red'} aria-pressed={hideUi} onClick={() => { setSel(null); onHideUi(); }}>{t('layHideUi')}</PixelButton>
