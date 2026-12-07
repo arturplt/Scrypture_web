@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { HUD_IDS, PRESETS, PRESET_IDS, defaultLayoutPrefs, sanitizeLayoutPrefs, resolveLayout, moveItem, hideItem, resetItem, resetPreset, setActive, clampOffset, nextPreset, orientOf, isHidden } from './hudlayout';
+import { HUD_IDS, PRESETS, PRESET_IDS, defaultLayoutPrefs, sanitizeLayoutPrefs, resolveLayout, moveItem, hideItem, resetItem, resetPreset, setActive, clampOffset, nextPreset, orientOf, isHidden, offsetOf } from './hudlayout';
 
 describe('hud layout', () => {
   it('presets only name known controls and Classic changes nothing', () => {
@@ -40,5 +40,18 @@ describe('hud layout', () => {
   });
   it('cycles presets and tells the orientation', () => {
     expect(nextPreset('classic')).toBe('acro'); expect(nextPreset('space')).toBe('classic'); expect(orientOf(390, 844)).toBe('p'); expect(orientOf(844, 390)).toBe('l');
+  });
+
+  it('each view (flying, free, walking) keeps its own layout', () => {
+    let l = defaultLayoutPrefs();
+    l = moveItem(l, 'pattern', orientOf(390, 844, 'free'), 40, -20, 390, 844);
+    l = moveItem(l, 'throw', orientOf(390, 844, 'foot'), 0, -100, 390, 844);
+    expect(orientOf(390, 844, 'fly')).toBe('p'); expect(orientOf(844, 390, 'foot')).toBe('l:foot');
+    expect(offsetOf(l, 'pattern', 'p', 390, 844)).toEqual([0, 0]);
+    expect(offsetOf(l, 'pattern', 'p:free', 390, 844)).toEqual([40, -20]);
+    expect(offsetOf(l, 'throw', 'p:foot', 390, 844)).toEqual([0, -100]);
+    expect(offsetOf(l, 'throw', 'p', 390, 844)).toEqual([0, 0]);
+    expect(sanitizeLayoutPrefs(JSON.parse(JSON.stringify(l))).edits.classic['p:foot'].throw?.dy).toBeCloseTo(-100 / 844, 6);
+    expect(Object.keys(sanitizeLayoutPrefs({ edits: { classic: { 'x:y': { pattern: { dx: 1 } } } } }).edits.classic)).toEqual(['p', 'l']);
   });
 });

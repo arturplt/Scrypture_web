@@ -3,15 +3,17 @@
  * screen orientation. Offsets are fractions of the viewport (so a layout fits another phone), applied with the CSS `translate` property, which composes with the transforms the HUD
  * already uses. A preset is a base layout; the player's edits are stored beside it and win item by item. Pure: WorldMap/useHudLayout turn it into CSS, LayoutEditor writes the edits.
  */
-export type Orient = 'p' | 'l';
-export const HUD_IDS = ['exit', 'menu', 'minimap', 'eye', 'sky', 'node', 'lock', 'chase', 'rocket', 'rocketauto', 'gauge', 'keys', 'pattern', 'sas', 'acro', 'boost', 'throw', 'orbitreadout', 'altbar', 'guide', 'fps', 'photo', 'stickL', 'stickR', 'zoomsl', 'tiltsl'] as const;
+/** The screen's orientation (p portrait, l landscape) and the view it is for (flying: nothing added; the free view `:free`; on foot `:foot`): the key a layout is kept under. */
+export type Ctx = 'fly' | 'free' | 'foot';
+export type Orient = string;
+export const HUD_IDS = ['exit', 'menu', 'minimap', 'eye', 'sky', 'node', 'lock', 'chase', 'rocket', 'rocketauto', 'gauge', 'keys', 'pattern', 'sas', 'acro', 'boost', 'throw', 'orbitreadout', 'altbar', 'guide', 'fps', 'photo', 'stickL', 'stickR', 'zoomsl', 'tiltsl', 'score', 'best'] as const;
 export type HudId = typeof HUD_IDS[number];
 /** `dx`, `dy`: fractions of the viewport's width and height; `hidden`: the control is left out. Missing = as the stylesheet has it. */
 export interface Item { dx?: number; dy?: number; hidden?: boolean }
 export type Layout = Partial<Record<HudId, Item>>;
 export type PresetId = 'classic' | 'acro' | 'hoops' | 'space';
 export const PRESET_IDS: readonly PresetId[] = ['classic', 'acro', 'hoops', 'space'];
-export interface PerOrient { p: Layout; l: Layout }
+export type PerOrient = Record<string, Layout>;
 export interface LayoutPrefs { active: PresetId; edits: Record<PresetId, PerOrient> }
 
 const hide = (...ids: HudId[]): Layout => Object.fromEntries(ids.map(i => [i, { hidden: true }])) as Layout;
@@ -24,7 +26,8 @@ export const PRESETS: Record<PresetId, PerOrient> = {
   space: both(hide('acro', 'pattern', 'keys', 'boost', 'fps')),
 };
 
-export const orientOf = (vw: number, vh: number): Orient => (vw < vh ? 'p' : 'l');
+export const orientOf = (vw: number, vh: number, ctx: Ctx = 'fly'): Orient => `${vw < vh ? 'p' : 'l'}${ctx === 'fly' ? '' : `:${ctx}`}`;
+const KEY_RE = /^[pl](:free|:foot)?$/;
 export const emptyEdits = (): Record<PresetId, PerOrient> => ({ classic: { p: {}, l: {} }, acro: { p: {}, l: {} }, hoops: { p: {}, l: {} }, space: { p: {}, l: {} } });
 export const defaultLayoutPrefs = (): LayoutPrefs => ({ active: 'classic', edits: emptyEdits() });
 
@@ -45,13 +48,13 @@ export function sanitizeLayoutPrefs(raw: unknown): LayoutPrefs {
   const out = defaultLayoutPrefs(); if (!raw || typeof raw !== 'object') return out;
   const r = raw as { active?: unknown; edits?: unknown };
   if (typeof r.active === 'string' && (PRESET_IDS as readonly string[]).includes(r.active)) out.active = r.active as PresetId;
-  if (r.edits && typeof r.edits === 'object') for (const id of PRESET_IDS) { const e = (r.edits as Record<string, unknown>)[id] as { p?: unknown; l?: unknown } | undefined; if (e && typeof e === 'object') out.edits[id] = { p: cleanLayout(e.p), l: cleanLayout(e.l) }; }
+  if (r.edits && typeof r.edits === 'object') for (const id of PRESET_IDS) { const e = (r.edits as Record<string, unknown>)[id]; if (e && typeof e === 'object') for (const [k, v] of Object.entries(e as Record<string, unknown>)) if (KEY_RE.test(k)) out.edits[id][k] = cleanLayout(v); }
   return out;
 }
 
 /** The layout in force: offsets in px and the hidden ones. The player's edit of a control replaces the preset's value for the fields it sets. */
 export function resolveLayout(prefs: LayoutPrefs, orient: Orient, vw: number, vh: number): { offsets: Partial<Record<HudId, [number, number]>>; hidden: HudId[] } {
-  const base = PRESETS[prefs.active][orient], edit = prefs.edits[prefs.active][orient], offsets: Partial<Record<HudId, [number, number]>> = {}, hidden: HudId[] = [];
+  const base = orient.endsWith(':foot') ? {} : PRESETS[prefs.active][orient[0]], edit = prefs.edits[prefs.active][orient] ?? {}, offsets: Partial<Record<HudId, [number, number]>> = {}, hidden: HudId[] = [];
   for (const id of HUD_IDS) {
     const it: Item = { ...base[id], ...edit[id] };
     if (it.dx || it.dy) offsets[id] = [Math.round((it.dx ?? 0) * vw), Math.round((it.dy ?? 0) * vh)];
@@ -69,7 +72,7 @@ export function clampOffset(rect: { x: number; y: number; w: number; h: number }
   return [Math.round(Math.max(margin - bx, Math.min(vw - margin - rect.w - bx, off[0]))), Math.round(Math.max(margin - by, Math.min(vh - margin - rect.h - by, off[1])))];
 }
 
-const withEdit = (prefs: LayoutPrefs, orient: Orient, f: (l: Layout) => Layout): LayoutPrefs => ({ ...prefs, edits: { ...prefs.edits, [prefs.active]: { ...prefs.edits[prefs.active], [orient]: f(prefs.edits[prefs.active][orient]) } } });
+const withEdit = (prefs: LayoutPrefs, orient: Orient, f: (l: Layout) => Layout): LayoutPrefs => ({ ...prefs, edits: { ...prefs.edits, [prefs.active]: { ...prefs.edits[prefs.active], [orient]: f(prefs.edits[prefs.active][orient] ?? {}) } } });
 /** Move a control to the offset `[px, py]` (px; stored as fractions) in the active preset. */
 export const moveItem = (prefs: LayoutPrefs, id: HudId, orient: Orient, px: number, py: number, vw: number, vh: number): LayoutPrefs => withEdit(prefs, orient, l => ({ ...l, [id]: { ...l[id], dx: px / vw, dy: py / vh } }));
 export const hideItem = (prefs: LayoutPrefs, id: HudId, orient: Orient, hidden: boolean): LayoutPrefs => withEdit(prefs, orient, l => ({ ...l, [id]: { ...l[id], hidden } }));
