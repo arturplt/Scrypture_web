@@ -12,7 +12,7 @@ const snap = (v: number) => Math.round(v / 4) * 4;
 export const PRESET_KEY: Record<PresetId, Key> = { classic: 'layClassic', acro: 'layAcro', hoops: 'layHoops', space: 'laySpace' };
 
 export function LayoutEditor({ root, layout, setLayout, onClose, ctx, hideUi, onHideUi, t }: { ctx: Ctx; hideUi: boolean; onHideUi: () => void; root: RefObject<HTMLElement | null>; layout: LayoutPrefs; setLayout: (f: (l: LayoutPrefs) => LayoutPrefs) => void; onClose: () => void; t: T }) {
-  const [sel, setSel] = useState<HudId | null>(null), [top, setTop] = useState(false), lay = useRef(layout); lay.current = layout;
+  const [sel, setSel] = useState<HudId | null>(null), [top, setTop] = useState(ctx === 'foot' || ctx === 'hide'), lay = useRef(layout); lay.current = layout;   /* (walking and the hidden view keep their controls at the bottom: the bar starts at the top) */
   useEffect(() => {
     const r = root.current; if (!r) return;
     r.classList.add('editlay');
@@ -58,6 +58,12 @@ export function LayoutEditor({ root, layout, setLayout, onClose, ctx, hideUi, on
       (['click', 'dblclick', 'contextmenu'] as const).forEach(n => r.removeEventListener(n, block, true));
     };
   }, [root, setLayout, ctx]);
+  useEffect(() => {   // the bar steps out of the way: a control picked (or dropped) under it sends the bar to the other edge
+    const r = root.current, bar = r?.querySelector('.lay-bar'); if (!r || !bar || !sel) return;
+    const bb = bar.getBoundingClientRect(); let under = false;
+    r.querySelectorAll<HTMLElement>(`[data-lay="${sel}"]`).forEach(el => { const b = el.getBoundingClientRect(); if (b.width && b.bottom > bb.top && b.top < bb.bottom && b.right > bb.left && b.left < bb.right) under = true; });
+    if (under) setTop(v => !v);
+  }, [sel, root, layout]);
   useEffect(() => { const r = root.current; if (!r) return; r.querySelectorAll('.lay-sel').forEach(el => el.classList.remove('lay-sel')); if (sel) r.querySelectorAll(`[data-lay="${sel}"]`).forEach(el => el.classList.add('lay-sel')); }, [sel, root, layout]);
 
   const o = orientOf(window.innerWidth, window.innerHeight, ctx), hidden = sel ? isHidden(layout, sel, o) : false;

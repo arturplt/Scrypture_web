@@ -176,7 +176,9 @@
 .world-joy-look { width: calc(64 * var(--u)); height: calc(64 * var(--u)); flex: none; margin-right: calc(28 * var(--u)); }   /* look mode: the base at 2x (the sprite is 32 px), the knob at 4x, centred on it and free to overhang */
 .world-joy-look .world-knob { left: -50%; top: -50%; width: 200%; height: 200%; margin: 0; }
 .world.lookui .wui-throw { top: auto; bottom: calc(14 * var(--u) + env(safe-area-inset-bottom, 0px)); left: 0; right: 0; transform: none; display: flex; justify-content: center; }
-.world.lookui .wui-throw .wui-row { flex-direction: row; align-items: center; justify-content: center; gap: calc(8 * var(--u)); flex-wrap: wrap; }   /* (a narrow screen wraps the last button onto a second line) */
+.world.lookui .wui-throw .wui-row { flex-direction: row; align-items: center; justify-content: center; gap: calc(8 * var(--u)); flex-wrap: nowrap; max-width: 100vw; }   /* (always one line: the stick, the buttons, the stick; on a narrow screen the sticks shrink) */
+.world.lookui .wui-throw .world-joy-look { width: min(calc(64 * var(--u)), 17vw); height: min(calc(64 * var(--u)), 17vw); margin-right: 0; flex: 0 1 auto; }
+.world.lookui .wui-throw .world-throwcol { min-width: 0; flex: 0 1 auto; }
 .world.hideui .wui:not(.wui-keep):not(.wui-hide):not(.wui-throw):not(.wui-hint):not(.wui-shop), .world.hideui .world-sheet { display: none !important; }
 
 /* the biome's name rides the top edge of the minimap's frame, half on the border, like the temperature rides the bottom one */
@@ -618,8 +620,8 @@
 .world.editlay [data-lay] { pointer-events: auto !important; outline: 2px dashed #ffd54a; outline-offset: 2px; cursor: grab; touch-action: none; }
 .world.editlay [data-lay].lay-sel { outline: 2px solid #4fd0ff; z-index: 30; }
 .world.editlay [data-lay-off] { opacity: .35; }
-.lay-bar { position: absolute; left: 8px; right: 8px; bottom: calc(8px + env(safe-area-inset-bottom, 0px)); z-index: 60; display: grid; gap: 3px; padding: 3px; background: rgba(8, 14, 30, 0.94); border: 2px solid #ffd54a; pointer-events: auto; }
-.lay-row { display: flex; flex-wrap: nowrap; gap: 3px; }
+.lay-bar { grid-template-columns: minmax(0, 1fr); position: absolute; left: 8px; right: 8px; bottom: calc(8px + env(safe-area-inset-bottom, 0px)); z-index: 60; display: grid; gap: 3px; padding: 3px; background: rgba(8, 14, 30, 0.94); border: 2px solid #ffd54a; pointer-events: auto; }
+.lay-row { min-width: 0; display: flex; flex-wrap: nowrap; gap: 3px; }
 .lay-row > * { flex: 1 1 0; min-width: 0; min-height: 28px; padding-left: 0; padding-right: 0; font-size: 7px; overflow: hidden; white-space: nowrap; word-break: keep-all; overflow-wrap: normal; }
 .lay-row > .pb { flex: 1 1 0 !important; width: auto !important; min-width: 0 !important; padding: 0 !important; }
 .lay-info { font-size: 9px; color: #eaffef; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }

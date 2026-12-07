@@ -1637,7 +1637,7 @@ export const la: Record<Key, string> = {
   "lay_score": "Circuli",
   "lay_best": "Optimum",
   "layBarTop": "Sursum",
-  "layBarBottom": "Deorsum",
+  "layBarBottom": "Deor.",
   "photoBtn": "IMAGO",
   "photoTip": "Imaginem cape",
   "photoSnap": "Cape",
