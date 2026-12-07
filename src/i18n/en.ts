@@ -1625,7 +1625,7 @@ export const en = {
   "layShow": "Show",
   "layHidden": "hidden",
   "layResetItem": "Reset",
-  "layResetPreset": "Reset all",
+  "layResetPreset": "Clear",
   "layHint": "Drag to move, tap to pick",
   "layCtx_fly": "Flying",
   "layCtx_free": "Free view",

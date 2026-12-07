@@ -1626,7 +1626,7 @@ export const pl: Record<Key, string> = {
   "layShow": "Pokaż",
   "layHidden": "ukryty",
   "layResetItem": "Reset",
-  "layResetPreset": "Reset all",
+  "layResetPreset": "Wyczyść",
   "layHint": "Przeciągnij, dotknij by wybrać",
   "layCtx_fly": "Lot",
   "layCtx_free": "Widok swobodny",
