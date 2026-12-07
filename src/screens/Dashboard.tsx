@@ -1,6 +1,7 @@
 import { bobrNudge, todaySummary, nextSteps, fmtClock, minutesOfDay, bobrStage, completedToday, emotionNow, happinessNow, hungerAt, progressToNextLevel, xpForNextLevel, calculateLevel, startOfDay, bobrSays, saysSlot, PLAY_COST_STONE, MAX_LEVEL } from '../domain';
 import { BobrBubble, XpStars, useXpRush, type SayKind } from '../ui/HomeFx';
-import { PenGame } from '../ui/PenGame';
+import { PenGame, type PenPlay } from '../ui/PenGame';
+import type { PlayMode } from './useRhythmPlay';
 import type { PenChoice } from '../ui/PenDisc';
 import { playWorldOut } from '../ui/worldIntro';
 import { stageStart, stageGo, useStage } from '../ui/worldStage';
@@ -20,8 +21,12 @@ import { PixelProgressBar } from '../ui/PixelProgressBar';
 import { Chip, Icon, StatBox } from '../ui/misc';
 import { BobrPen } from '../ui/BobrPen';
 import { PenScene } from '../ui/PenScene';
+import { PenFull } from '../ui/PenFull';
+import { clearPenRequest, peekPenRequest } from '../ui/penRequest';
 import { Inventory, TradeBar, TradeSlot } from '../ui/Inventory';
 import { frameOr } from '../ui/themes';
+
+type Ring = 'main' | 'mode' | 'rock' | 'mind' | 'rhythm';
 
 /** Home as a game menu: every piece of information and every destination sits in its own frame. */
 /** Menu sprites shown big and frameless on Home (their height in interface units, 1x), by sprite name. */
@@ -48,10 +53,11 @@ export function Dashboard() {
   const [pop, setPop] = useState<{ text: string; at: number } | null>(null);   // a pop-up over the pen that fades on its own (he refuses to trade, not enough stone)
   useEffect(() => { if (!pop) return; const id = setTimeout(() => setPop(null), 1800); return () => clearTimeout(id); }, [pop]);
   const [trading, setTrading] = useState(false);   // tapping Bóbr opens / closes the trade (slots, arrow, button)
-  const [step, setStep] = useState<null | 'main' | 'mode' | 'rock'>(null);   // tapping Bóbr first offers trade or play, then (play) which game, then (the rock game) which mode
-  const lastStep = useRef<'main' | 'mode' | 'rock'>('main');   // what the choices show while they fade out
+  const [step, setStep] = useState<null | Ring>(null);   // tapping Bóbr first offers trade or play, then (play) which game, then (the rock game) which mode
+  const lastStep = useRef<Ring>('main');   // what the choices show while they fade out
   if (step) lastStep.current = step;
-  const [game, setGame] = useState<GameMode | null>(null);   // the rock game, played in the pen
+  const [game, setGame] = useState<PenPlay | null>(peekPenRequest);   // the game being played in the pen (it may have been asked for on another screen)
+  useEffect(clearPenRequest, []);
   const [penCard, setPenCard] = useState<HTMLElement | null>(null);
   const penRowRef = useCallback((el: HTMLElement | null) => setPenCard(el ? el.closest<HTMLElement>('.pen-card') : null), []);
   const deal = tradeFor(now);
@@ -81,22 +87,42 @@ export function Dashboard() {
     if (game) return false;
     setStep(null);
     if (!actions.spendStone(PLAY_COST_STONE)) { setPop({ text: t('stoneNotEnough', { n: PLAY_COST_STONE }), at: Date.now() }); return false; }
-    setTrading(false); setGame(mode); setPaidAt(Date.now());
+    setTrading(false); setGame({ kind: 'rock', mode }); setPaidAt(Date.now());
     return true;
   };
+  /** Rhythm and mind games in the pen are free. */
+  const playFree = (p: PenPlay) => { setStep(null); setTrading(false); setGame(p); };
+  const rhythmChoice = (mode: PlayMode, icon: string, label: string): PenChoice => ({ icon, label, onClick: () => playFree({ kind: 'rhythm', mode }) });
+  const openChat = () => playFree({ kind: 'chat' });
   // Bóbr's disc: tapping him lays it under him, with the choices as icons round its rim; Games opens a second ring (the rock game's stone, the paper plane, and the way back); the stone opens a third (Arcade, Time Trial, back)
   const discItems: PenChoice[] = (step ?? lastStep.current) === 'main'
     ? [
-      { icon: 'quiz', label: t('quiz'), onClick: () => { setStep(null); navigate('/apps/quiz'); } },
-      { icon: 'rhythm', label: t('rhythm'), onClick: () => { setStep(null); navigate('/apps/rhythm'); } },
+      { icon: 'quiz', label: t('quiz'), onClick: () => setStep('mind'), onHold: () => { setStep(null); navigate('/apps/quiz'); } },
+      { icon: 'rhythm', label: t('rhythm'), onClick: () => setStep('rhythm'), onHold: () => { setStep(null); navigate('/apps/rhythm'); } },
       { icon: 'joystick', label: t('games'), onClick: () => setStep('mode'), onHold: () => { setStep(null); navigate('/games'); } },
       { icon: 'trade', label: t('trade'), onClick: () => { setStep(null); if (willTrade(emotion)) setTrading(true); else setPop({ text: t('noTradeMoodPop'), at: Date.now() }); } },
-      { icon: 'chat_bubble_blue', label: t('chatButton'), onClick: () => { setStep(null); navigate('/chat'); } },
+      { icon: 'chat_bubble_blue', label: t('chatButton'), onClick: () => playFree({ kind: 'chat' }), onHold: () => { setStep(null); navigate('/chat'); } },
       { icon: 'calendar', label: t('planner'), onClick: () => { setStep(null); navigate('/plan'); } },
+    ]
+    : (step ?? lastStep.current) === 'mind'
+    ? [
+      { icon: 'quiz', label: t('quiz'), onClick: () => playFree({ kind: 'quiz' }) },
+      { icon: 'pencil_yellow', label: t('wnMenu'), onClick: () => playFree({ kind: 'wn' }) },
+      { icon: 'arrow_stone_left', label: t('back'), onClick: () => setStep('main') },
+    ]
+    : (step ?? lastStep.current) === 'rhythm'
+    ? [
+      rhythmChoice('rounds', 'symbol_play', t('rhRounds')),
+      rhythmChoice('survival', 'thropy', t('rhSurvival')),
+      rhythmChoice('practice', 'symbol_reset', t('rhPractice')),
+      rhythmChoice('memory', 'symbol_eye', t('rhOnce')),
+      rhythmChoice('reflex', 'symbol_hand', t('rhReflex')),
+      { icon: 'arrow_stone_left', label: t('back'), onClick: () => setStep('main') },
     ]
     : (step ?? lastStep.current) === 'mode'
     ? [
       { icon: 'stone', label: t('rockThrowing'), onClick: () => setStep('rock') },
+      { icon: 'body_active', label: t('exPushups'), onClick: () => playFree({ kind: 'pushups' }) },
       { icon: 'airplane', label: t('world'), onClick: from => { setStep(null); flyNow(from); }, onHold: () => { setStep(null); flyLake(); } },
       { icon: 'arrow_stone_left', label: t('back'), onClick: () => setStep('main') },
     ]
@@ -182,6 +208,7 @@ export function Dashboard() {
 
         <PixelFrame theme={fr(el.dashPen)} scale={1} className="card pen-card">
           <PenScene />
+          <PenFull playing={!!game} />
           <div className="pen-row" ref={penRowRef}>
             {trading ? <TradeSlot emotion={emotion} deal={deal} side="left" /> : <div className="pen-slots" />}
             <BobrPen stage={bobrStage(stats.level)} emotion={emotion} onBobr={() => { if (trading) setTrading(false); else setStep(v => (v ? null : 'main')); }} bobrLabel={t('trade')} bobrOn={trading || !!step} talking={talking} choice={{ open: !!step && !trading && !game, items: discItems, onClose: () => setStep(null) }} onSign={penSet.sign ? () => navigate('/start') : undefined} signLabel={t('startHere')} />
@@ -193,10 +220,10 @@ export function Dashboard() {
           </div>
           <div className="pen-inv"><Inventory overlay emotion={emotion} frame={el.dashInventory} onStoneHold={playStone} stoneCost={PLAY_COST_STONE} paidAt={paidAt} /></div>
           {trading && willTrade(emotion) && <TradeBar deal={deal} />}
-          {game && penCard && <PenGame card={penCard} mode={game} onClose={() => setGame(null)} />}
+          {game && penCard && <PenGame card={penCard} play={game} onClose={() => setGame(null)} />}
           {pop && <div key={pop.at} className="mood-pop" role="status">{pop.text}</div>}
           {bubbleStage ? <BobrBubble key="stage" kind="stage" live text={stg.ready ? t('penFly') : t('penLoading', { n: Math.round(stg.progress * 100) })} label={t('world')} onClick={() => { if (stg.ready) flyGo(); }} />
-            : bubbleXp ? <BobrBubble key={`xp${why!.key}`} kind="xp" text={why!.text} label={t('chatButton')} onClick={() => navigate('/chat')} /> : bubblePlan ? <BobrBubble key={`plan${say.slot}`} kind={box.kind} text={boxText} label={t('planner')} onClick={() => navigate(box.to)} /> : bubbleLine && line && <BobrBubble key={say.slot} text={t(line.key as Parameters<typeof t>[0], { name: userName || t('saysFriend'), n: line.n ?? 0 })} label={t('chatButton')} onClick={() => navigate('/chat')} />}
+            : bubbleXp ? <BobrBubble key={`xp${why!.key}`} kind="xp" text={why!.text} label={t('chatButton')} onClick={openChat} /> : bubblePlan ? <BobrBubble key={`plan${say.slot}`} kind={box.kind} text={boxText} label={t('planner')} onClick={() => (box.to === '/chat' ? openChat() : navigate(box.to))} /> : bubbleLine && line && <BobrBubble key={say.slot} text={t(line.key as Parameters<typeof t>[0], { name: userName || t('saysFriend'), n: line.n ?? 0 })} label={t('chatButton')} onClick={openChat} />}
           {stg.id && !stg.go && stg.ready && !game && <PixelFrame as="button" theme="green_ornate" scale={1} className="pen-fly" onClick={flyGo} aria-label={t('penFly')}>{t('penFly')}</PixelFrame>}
           {rush && <XpStars key={rush.key} gain={rush.gain} from={penCard} to={levelBar.current} />}
         </PixelFrame>

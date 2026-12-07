@@ -1,4 +1,4 @@
-import { BOBR_SCALE, FIELD_H, FIELD_W, RETICLE_REACH, THROWER, trajectory, type BobrStage, type GameState, type HitEvent } from '../domain';
+import { BASE_BOUNDS, BOBR_SCALE, maxSpeed, FIELD_H, FIELD_W, RETICLE_REACH, THROWER, trajectory, type BobrStage, type GameState, type HitEvent } from '../domain';
 import { rawUrl } from './themes';
 
 export interface Sprites { target: HTMLImageElement; stone: HTMLImageElement; bobr: HTMLImageElement }
@@ -36,12 +36,18 @@ export function tickFx(fx: Fx, dt: number) {
 }
 
 const GOLD = '#ffd700', DARK = '#1a1812';
-function text(ctx: CanvasRenderingContext2D, s: string, x: number, y: number, size: number, alpha = 1, color = GOLD) {
+export function text(ctx: CanvasRenderingContext2D, s: string, x: number, y: number, size: number, alpha = 1, color = GOLD) {
   ctx.save();
   ctx.globalAlpha = alpha; ctx.font = `${size}px "Press Start 2P", monospace`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
   ctx.lineWidth = size / 4; ctx.strokeStyle = DARK; ctx.lineJoin = 'round';
   ctx.strokeText(s, x, y); ctx.fillStyle = color; ctx.fillText(s, x, y);
   ctx.restore();
+}
+
+export function drawFx(ctx: CanvasRenderingContext2D, fx: Fx) {
+  for (const p of fx.particles) { ctx.globalAlpha = 1 - p.age / PARTICLE_LIFE; ctx.fillStyle = GOLD; ctx.fillRect(p.x - p.size / 2, p.y - p.size / 2, p.size, p.size); }
+  ctx.globalAlpha = 1;
+  for (const p of fx.popups) text(ctx, p.text, p.x, p.y, p.big ? 44 : 32, 1 - p.age / POPUP_LIFE, p.big ? '#ff8a8a' : GOLD);
 }
 
 /** Draw one frame. The context is already scaled so that (0,0)-(FIELD_W,FIELD_H) fills the canvas. */
@@ -53,7 +59,8 @@ export function drawGame(ctx: CanvasRenderingContext2D, s: GameState, sp: Sprite
   // ground under the thrower (`clear`: the pen's own scenery is behind the canvas, so nothing is painted under the play)
   const bw = sp.bobr.width * BOBR_SCALE, bh = sp.bobr.height * BOBR_SCALE;
   const ground = THROWER.y + bh / 2;
-  if (clear) ctx.clearRect(0, 0, FIELD_W, FIELD_H);
+  const { top, right } = s.bounds ?? BASE_BOUNDS;
+  if (clear) ctx.clearRect(0, top, right, FIELD_H - top);
   else {
     ctx.fillStyle = '#23211a'; ctx.fillRect(0, 0, FIELD_W, FIELD_H);
     ctx.fillStyle = '#2d2b22'; ctx.fillRect(0, ground, FIELD_W, FIELD_H - ground);
@@ -72,7 +79,7 @@ export function drawGame(ctx: CanvasRenderingContext2D, s: GameState, sp: Sprite
     ctx.moveTo(rx, ry - 40); ctx.lineTo(rx, ry - 12); ctx.moveTo(rx, ry + 12); ctx.lineTo(rx, ry + 40); ctx.stroke();
   }
   if (s.power > 0.01) {
-    const path = trajectory(s.angle, Math.max(0.1, s.power));
+    const path = trajectory(s.angle, Math.max(0.1, s.power), 100, maxSpeed(s.bounds));
     path.forEach((p, i) => { if (i % 5 === 0 && i > 0) { ctx.globalAlpha = Math.max(0.15, 0.8 - i / path.length * 0.7); ctx.fillStyle = GOLD; ctx.fillRect(p.x - 5, p.y - 5, 10, 10); } });
     ctx.globalAlpha = 1;
   }
@@ -90,9 +97,7 @@ export function drawGame(ctx: CanvasRenderingContext2D, s: GameState, sp: Sprite
     ctx.globalAlpha = 1; ctx.drawImage(sp.stone, r.x - 32, r.y - 32, 64, 64);
   }
 
-  for (const p of fx.particles) { ctx.globalAlpha = 1 - p.age / PARTICLE_LIFE; ctx.fillStyle = GOLD; ctx.fillRect(p.x - p.size / 2, p.y - p.size / 2, p.size, p.size); }
-  ctx.globalAlpha = 1;
-  for (const p of fx.popups) text(ctx, p.text, p.x, p.y, p.big ? 44 : 32, 1 - p.age / POPUP_LIFE, p.big ? '#ff8a8a' : GOLD);
-  if (s.combo >= 2) text(ctx, `${comboLabel}${s.combo}`, FIELD_W / 2, 60, 36);
-  if (fx.banner) text(ctx, fx.banner.text, FIELD_W / 2, FIELD_H * 0.35, 54, Math.min(1, (BANNER_LIFE - fx.banner.age) * 2));
+  drawFx(ctx, fx);
+  if (s.combo >= 2) text(ctx, `${comboLabel}${s.combo}`, right / 2, top + (top < 0 ? 220 : 60), 36);
+  if (fx.banner) text(ctx, fx.banner.text, right / 2, top + (FIELD_H - top) * 0.35, 54, Math.min(1, (BANNER_LIFE - fx.banner.age) * 2));
 }

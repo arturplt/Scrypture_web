@@ -8,6 +8,7 @@ import { useNow } from '../hooks';
 import { useI18n } from '../i18n/useT';
 import { DATE_LOCALE, type Key } from '../i18n';
 import { navigate } from '../router';
+import { requestPen } from '../ui/penRequest';
 import { PixelFrame } from '../ui/PixelFrame';
 import { PixelButton } from '../ui/PixelButton';
 import { PixelProgressBar } from '../ui/PixelProgressBar';
@@ -103,7 +104,7 @@ export function Exercise() {
           </section>
           <div className="ex-tiles">
             <Tile icon="symbol_play" label={t('exStart')} disabled={full} onClick={() => start()} />
-            <Tile label={t('exPushups')} disabled={full} onClick={() => navigate('/apps/exercise/pushups')} />
+            <Tile label={t('exPushups')} disabled={full} onClick={() => { requestPen({ kind: 'pushups' }); navigate('/'); }} />
             <Tile icon="pencil_yellow" label={t('exQuick')} disabled={full} onClick={() => setSheet('quick')} />
             <Tile icon="task" label={t('exWorkoutLibrary')} hint={t('exPresetCount', { n: WORKOUT_PRESETS.length })} disabled={full} onClick={() => setSheet('presets')} />
             <Tile icon="sort" label={t('exLibrary')} onClick={() => setSheet('library')} />

@@ -1,14 +1,12 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { flushSync } from 'react-dom';
+import { useEffect, useRef, useState } from 'react';
 import { actions, useAppState } from '../data/hooks';
 import { useI18n } from '../i18n/useT';
 import { navigate } from '../router';
-import { DrumAudio } from '../audio/drums';
 import { RhythmGame, type Mode } from '../rhythm/engine';
-import { ReflexGame, type Cue, type Outcome, type ReflexEnv } from '../rhythm/reflex';
-import { grooveById, grooveBpm, gridStep, patternNamed, patternSet } from '../rhythm/patterns';
+import { ReflexGame, type Cue, type Outcome } from '../rhythm/reflex';
+import { gridStep, patternNamed } from '../rhythm/patterns';
 import { barFromOnsets } from '../rhythm/bars';
-import { BLOCK_TRIALS, MAX_LEVEL, holdSoundMid, levelOf, reflexWindowMs, stopShape, tempoName } from '../rhythm/levels';
+import { BLOCK_TRIALS, MAX_LEVEL, levelOf, reflexWindowMs, stopShape, tempoName } from '../rhythm/levels';
 import { calibrate } from '../rhythm/scoring';
 import { PixelButton } from '../ui/PixelButton';
 import { PixelFrame } from '../ui/PixelFrame';
@@ -18,25 +16,25 @@ import { RhythmCourse } from './RhythmCourse';
 import { RhythmTrain } from './RhythmTrain';
 import { GroovePicker, InfoButton, Stepper, useInfo } from './RhythmUi';
 import { rhythmUnitsPassed } from '../domain';
+import { readGroove, takeRecentErrs, useRhythmPlay, type PlayMode } from './useRhythmPlay';
 import './rhythm.css';
 
 type RMode = Mode | 'reflex' | 'course' | 'train';
 const OUT_COLORS: Record<Outcome, string> = { hit: '#8fd17a', hold: '#6aa7ff', miss: '#b0b0b0', tappedHold: '#e07a5f', guess: '#f2d04a' };
 
-/** Recent tap errors (ms, newest last), kept across games so the menu's Auto-calibrate can use them. */
-let recentErrs: number[] = [];
 /** Rhythm & Reflex: three timing drills. The menu picks one (and holds the latency and cue settings); `Play` runs it. */
 export function Rhythm() {
   const { t } = useI18n();
   const save = useAppState(s => s.rhythm);
   const [mode, setMode] = useState<RMode | null>(null);
-  const [groove, setGroove] = useState('rock');
+  const [groove, setGroove] = useState(readGroove);
+  useEffect(() => { try { localStorage.setItem('rhythmGroove', groove); } catch { /* private mode */ } }, [groove]);
   const [info, toggleInfo] = useInfo();
   const [showLat, setShowLat] = useState(false);
   const coursePassed = useAppState(s => rhythmUnitsPassed(s.quiz));
   if (mode === 'course') return <RhythmCourse onExit={() => setMode(null)} />;
   if (mode === 'train') return <RhythmTrain onExit={() => setMode(null)} />;
-  if (mode) return <Play mode={mode} groove={groove} onExit={() => setMode(null)} />;
+  if (mode && mode !== 'script') return <Play mode={mode} groove={groove} onExit={() => setMode(null)} />;
   const rows: [RMode, 'rhRounds' | 'rhSurvival' | 'rhReflex' | 'rhPractice' | 'rhOnce' | 'rhCourse' | 'rhTrain', 'rhRoundsHint' | 'rhSurvivalHint' | 'rhReflexHint' | 'rhPracticeHint' | 'rhOnceHint' | 'rhCourseHint' | 'rhTrainHint', string][] = [
     ['rounds', 'rhRounds', 'rhRoundsHint', `${t('rhLevel', { n: save.rounds })}${save.best[groove] ? ` · ${save.best[groove]}%` : ''}`],
     ['practice', 'rhPractice', 'rhPracticeHint', ''],
@@ -46,7 +44,7 @@ export function Rhythm() {
     ['train', 'rhTrain', 'rhTrainHint', ''],
     ['reflex', 'rhReflex', 'rhReflexHint', `${t('rhLevel', { n: save.reflex })}${save.bestReflexMs ? ` · ${save.bestReflexMs} ms` : ''}`],
   ];
-  const autoCal = () => { if (recentErrs.length) { actions.setRhythmPrefs({ offsetMs: calibrate(save.offsetMs, recentErrs) }); recentErrs = []; } };
+  const autoCal = () => { const errs = takeRecentErrs(); if (errs.length) actions.setRhythmPrefs({ offsetMs: calibrate(save.offsetMs, errs) }); };
   return (
     <div className="screen rh">
       <div className="rh-top"><PixelButton scale={1} size="compact" variant="red" onClick={() => navigate('/apps')}>{t('back')}</PixelButton><h1 className="title">{t('rhythm')}</h1><InfoButton info={info} toggle={toggleInfo} /></div>
@@ -78,33 +76,16 @@ export function Rhythm() {
   );
 }
 
-function Play({ mode, groove, onExit }: { mode: Exclude<RMode, 'course' | 'train'>; groove: string; onExit: () => void }) {
+function Play({ mode, groove, onExit }: { mode: PlayMode; groove: string; onExit: () => void }) {
   const { t } = useI18n();
-  const save = useAppState(s => s.rhythm);
-  const volume = useAppState(s => s.settings.volume);
-  const [, bump] = useState(0);
-  const rerender = useCallback(() => bump(n => n + 1), []);
-  const [muted, setMuted] = useState(false);
-  const [info, toggleInfo] = useInfo();
-  const offset = save.offsetMs, cue: Cue = save.cue;
-  const [label, setLabel] = useState('idle');
-  const [signal, setSignal] = useState<{ kind: 'go' | 'stop'; level: number } | null>(null);
-  const [history, setHistory] = useState<number[]>([]);
-  const audio = useRef<DrumAudio | null>(null);
-  const game = useRef<RhythmGame | null>(null);
-  const reflex = useRef<ReflexGame | null>(null);
   const line = useRef<SVGLineElement>(null);
-  const cueRef = useRef(cue); cueRef.current = cue;
-  const gr = useMemo(() => grooveById(groove), [groove]);
-  const [pBpm, setPBpm] = useState(() => grooveBpm(grooveById(groove), levelOf(save.rounds).bpm));
-  const [pLevel, setPLevel] = useState(save.rounds);
-  const [pType, setPType] = useState<string>('R');
+  const { save, muted, setMuted, label, signal, history, game, reflex, gr, pBpm, setPBpm, pLevel, setPLevel, pType, setPType, previewing, avail, chosen, previewNotes, preview, stopAll, begin, tap } = useRhythmPlay(mode, groove, h => {
+    const ln = line.current;
+    if (ln) { const x = h.phase === 'listen' || h.phase === 'play' ? PAD + h.pos * (getLaneW() - 2 * PAD) : -10; ln.setAttribute('x1', String(x)); ln.setAttribute('x2', String(x)); }
+  });
+  const [info, toggleInfo] = useInfo();
   const [notation, setNotation] = useState(() => { try { return localStorage.getItem('rhythmNotation') === '1'; } catch { return false; } });
   const toggleNotation = () => setNotation(v => { try { localStorage.setItem('rhythmNotation', v ? '0' : '1'); } catch { /* private mode */ } return !v; });
-  const pRef = useRef({ bpm: pBpm, level: pLevel, pattern: pType }); pRef.current = { bpm: pBpm, level: pLevel, pattern: pType };
-  useEffect(() => { if (game.current) game.current.practice = { bpm: pBpm, level: pLevel, pattern: pType }; }, [pBpm, pLevel, pType]);
-  useEffect(() => { if (pType !== 'R' && !patternNamed(gr, pLevel, pType)) setPType('R'); }, [gr, pLevel, pType]);
-  const [previewing, setPreviewing] = useState(false);
   /** tap tempo: tap the ring in time; the tempo follows the average gap of the last taps (a pause of 2 s starts over) */
   const taps = useRef<number[]>([]);
   const tapTempo = (ts: number) => {
@@ -113,105 +94,6 @@ function Play({ mode, groove, onExit }: { mode: Exclude<RMode, 'course' | 'train
     a.push(ts); if (a.length > 6) a.shift();
     if (a.length >= 2) setPBpm(Math.max(40, Math.min(200, Math.round((60000 * (a.length - 1)) / (a[a.length - 1] - a[0])))));
   };
-  const avail = patternSet(gr, pLevel);
-  const chosen = pType !== 'R' && (mode === 'practice' || mode === 'memory') ? patternNamed(gr, pLevel, pType) : null;
-  const previewNotes = chosen && !running0() ? chosen.notes : null;
-  function running0() { return !!game.current?.running; }
-  /** hear the chosen pattern once, with the backing beat, at the chosen tempo */
-  const preview = () => {
-    const a = getAudio();
-    if (!a.ctx || !previewNotes || running0()) return;
-    const stepDur = 60 / pBpm / gr.ppulse, t0 = a.now() + 0.15;
-    for (let s = 0; s < gr.steps; s++) {
-      if (gr.kick[s] === 'x') a.voice('kick', t0 + s * stepDur, 0.45);
-      if (gr.snare[s] === 'x') a.voice('snare', t0 + s * stepDur, 0.35);
-      if (gr.hat[s] === 'x') a.voice('hat', t0 + s * stepDur, 0.25);
-    }
-    for (const s of previewNotes) a.voice('note', t0 + s * stepDur, 1);
-    setPreviewing(true); window.setTimeout(() => setPreviewing(false), gr.steps * stepDur * 1000 + 200);
-  };
-
-  const getAudio = () => { if (!audio.current) { audio.current = new DrumAudio(); } const a = audio.current; a.ensure(); a.offsetMs = offset; a.setVolume(volume); a.setMuted(muted); return a; };
-  useEffect(() => { audio.current?.setVolume(volume); audio.current?.setMuted(muted); if (audio.current) audio.current.offsetMs = offset; }, [volume, muted, offset]);
-
-  const stopAll = useCallback(() => {
-    if (game.current) { recentErrs = [...recentErrs, ...game.current.errors].slice(-40); game.current.stop(); game.current = null; }
-    reflex.current?.stop(); reflex.current = null; setSignal(null); setLabel('idle');
-  }, []);
-
-  const begin = () => {
-    const a = getAudio();
-    if (!a.ctx) return;
-    if (mode === 'reflex') {
-      if (reflex.current && reflex.current.phase === 'summary') { reflex.current.cue = cueRef.current; reflex.current.start(); return; }
-      if (reflex.current?.running) return;
-      const env: ReflexEnv = {
-        now: () => performance.now(),
-        setTimer: (fn, ms) => window.setTimeout(fn, ms), clearTimer: id => window.clearTimeout(id),
-        signal: (kind, level, onset) => {
-          const c = cueRef.current;
-          if (c !== 'see') { const at = a.now() + 0.02; a.voice(kind === 'go' ? 'go' : holdSoundMid(level) ? 'holdMid' : 'holdLow', at, 1); if (c === 'hear') { onset(a.audioToPage(at)); return; } }
-          flushSync(() => setSignal({ kind, level }));
-          requestAnimationFrame(ts => onset(ts));
-        },
-        clearSignal: () => setSignal(null),
-        feedback: o => { const rt = reflex.current?.lastRt ?? 0; a.voice(o === 'hit' ? (rt < 250 ? 'tapPerfect' : rt < 400 ? 'tapGreat' : 'tapGood') : o === 'hold' ? 'tapGood' : o === 'miss' ? 'miss' : 'bad', a.now(), 0.8); },
-        rng: Math.random,
-      };
-      const g = new ReflexGame(env, save.reflex, cueRef.current);
-      g.onChange = rerender; g.onResult = b => { actions.finishRhythm(b); setHistory(h => [...h.slice(-7), b.accuracyPct]); };
-      reflex.current = g; g.start(); return;
-    }
-    if (game.current?.running) return;
-    if (game.current && !game.current.canStart()) return;
-    const g = new RhythmGame(a, mode, gr, save.rounds);
-    g.practice = { ...pRef.current };
-    audio.current?.stopAll(); setPreviewing(false);
-    g.onChange = rerender; g.onRound = r => setHistory(h => [...h.slice(-7), r.accuracyPct]);
-    g.onResult = r => { actions.finishRhythm(r); if (r.mode === 'rounds') setHistory(h => [...h.slice(-7), r.accuracyPct]); };
-    game.current?.stop(); game.current = g; g.start();
-  };
-
-  const tap = (ts: number) => {
-    if (mode === 'reflex') { const g = reflex.current; if (g?.running) g.tap(ts); else if (!g || g.phase === 'summary') begin(); return; }
-    const g = game.current;
-    if (g?.running) g.tap(ts);
-    else if (!g || g.phase === 'out' || g.phase === 'idle') begin();
-  };
-
-  // the frame loop: the engine's clock, the playhead
-  useEffect(() => {
-    let raf = 0;
-    const loop = () => {
-      const g = game.current;
-      if (g) {
-        g.tick();
-        const h = g.playhead(), cur = g.current();
-        setLabel(h.phase === 'count' ? `count${Math.floor(h.pos) + 1}` : h.phase);
-        const ln = line.current;
-        if (ln) { const x = h.phase === 'listen' || h.phase === 'play' ? PAD + h.pos * (getLaneW() - 2 * PAD) : -10; ln.setAttribute('x1', String(x)); ln.setAttribute('x2', String(x)); void cur; }
-      }
-      raf = requestAnimationFrame(loop);
-    };
-    raf = requestAnimationFrame(loop);
-    return () => cancelAnimationFrame(raf);
-  }, []);
-
-  // keys (only while this drill is open), and: leaving the tab, mode or screen stops everything and closes the audio
-  useEffect(() => {
-    const down = (e: KeyboardEvent) => {
-      if (e.repeat) return;
-      const el = e.target as HTMLElement | null;
-      if (el && (el.tagName === 'SELECT' || el.tagName === 'INPUT' && el.getAttribute('type') !== 'range')) return;
-      if (e.code === 'Space' || e.code === 'KeyF' || e.code === 'KeyJ') { if (e.code === 'Space' && el?.tagName === 'BUTTON') return; e.preventDefault(); tap(e.timeStamp); }
-      else if (e.code === 'Escape') stopAll();
-      else if (e.code === 'KeyM') setMuted(m => !m);
-    };
-    const hide = () => { if (document.hidden) stopAll(); };
-    window.addEventListener('keydown', down); document.addEventListener('visibilitychange', hide);
-    return () => { window.removeEventListener('keydown', down); document.removeEventListener('visibilitychange', hide); };
-  });
-  useEffect(() => () => { game.current?.stop(); reflex.current?.stop(); audio.current?.close(); audio.current = null; }, []);
 
   const g = game.current, rf = reflex.current;
   const running = mode === 'reflex' ? !!rf?.running : !!g?.running;

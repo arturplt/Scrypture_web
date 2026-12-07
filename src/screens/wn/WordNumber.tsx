@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactElement, type ReactNode } from 'react';
 import { actions, useAppState } from '../../data/hooks';
 import { useI18n } from '../../i18n/useT';
 import type { Key } from '../../i18n';
@@ -17,7 +17,7 @@ import { AllAnaBoard, AnagramBoard, BuilderBoard, GridBoard, LadderBoard } from 
 import { EstimateBoard, MathsBoard, PatternBoard, SprintBoard, TargetBoard } from './WnNumberBoards';
 
 const STONE = 'grey_stone_chiseld';
-const NAME: Record<GameId, [Key, Key]> = {
+export const NAME: Record<GameId, [Key, Key]> = {
   anagram: ['wnAnagram', 'wnAnagramD'], ladder: ['wnLadder', 'wnLadderD'], grid: ['wnGrid', 'wnGridD'], maths: ['wnMaths', 'wnMathsD'],
   target: ['wnTarget', 'wnTargetD'], estimate: ['wnEstimate', 'wnEstimateD'], pattern: ['wnPattern', 'wnPatternD'],
   allana: ['wnAllAna', 'wnAllAnaD'], marathon: ['wnMarathon', 'wnMarathonD'], builder: ['wnBuilder', 'wnBuilderD'], sprint: ['wnSprint', 'wnSprintD'],
@@ -26,7 +26,7 @@ const NAME: Record<GameId, [Key, Key]> = {
 const AUTO: Record<GameId, boolean> = { anagram: true, maths: true, estimate: true, pattern: true, ladder: false, grid: false, target: false, allana: false, marathon: false, builder: false, sprint: false };
 
 let kitPromise: Promise<Kit> | null = null;
-const loadKit = () => (kitPromise ??= loadWords().then(makeKit).catch(e => { kitPromise = null; throw e; }));
+export const loadKit = () => (kitPromise ??= loadWords().then(makeKit).catch(e => { kitPromise = null; throw e; }));
 
 type Made = { game: 'anagram'; p: ReturnType<typeof genAnagram> } | { game: 'ladder'; p: ReturnType<typeof genLadder> } | { game: 'grid'; p: ReturnType<typeof genGrid> }
   | { game: 'allana'; p: ReturnType<typeof genAllAna> } | { game: 'marathon'; p: ReturnType<typeof genMarathon> } | { game: 'builder'; p: ReturnType<typeof genBuilder> } | { game: 'sprint'; p: { time: number } }
@@ -48,7 +48,7 @@ function make(game: GameId, kit: Kit | null, level: number, seed: string): Made 
   }
 }
 
-function Session({ game, kit, startLevel, onExit }: { game: GameId; kit: Kit | null; startLevel: number; onExit: () => void }) {
+export function Session({ game, kit, startLevel, onExit, frame }: { game: GameId; kit: Kit | null; startLevel: number; onExit: () => void; /** the pen draws its own surroundings round the game */ frame?: (body: ReactNode, ok: boolean | null) => ReactElement }) {
   const { t } = useI18n();
   const [level, setLevel] = useState(startLevel), [tally, setTally] = useState<Tally>(newTally), [n, setN] = useState(0);
   const [res, setRes] = useState<{ o: Outcome; change: -1 | 0 | 1 } | null>(null), [note, setNote] = useState(''), [expired, setExpired] = useState(false);
@@ -112,13 +112,8 @@ function Session({ game, kit, startLevel, onExit }: { game: GameId; kit: Kit | n
 
   const ctx: BoardCtx = { kit: kit!, level, left: clock.left, ms: clock.ms, live: live && !paused, expired, streak: tally.streak, done, say: setNote };
   const pct = Math.max(0, Math.min(100, clock.left * 1000 / limit * 100));
-  return (
-    <div className="screen qz wc">
-      <div className="row between qz-top">
-        <PixelButton scale={1} variant="red" onClick={() => { pay(); onExit(); }}>{t('back')}</PixelButton>
-        <span className="qz-hud">{t(NAME[game][0])}</span>
-      </div>
-      <PixelFrame theme={STONE} scale={1} className="qz-card">
+  const body = (
+    <>
         <div className="qz-hud"><span className="wn-lvl">{t('wnLevel', { n: level })}/{MAX_LEVEL}</span><span>{t('wnStreak', { n: tally.streak })}</span><span>{t('qzScore', { n: tally.pts })}</span></div>
         <div className="wn-bar" aria-hidden="true"><div className="qz-clock"><i className={clock.left <= 5 && live ? 'hot' : ''} style={{ width: `${pct}%` }} /></div><span className="small">{Math.ceil(clock.left)}</span></div>
         <h2 className="small">{item.game === 'estimate' ? (item.p.kind === 'dots' ? t('wnHowMany') : item.p.kind === 'line' ? t('wnWhere', { n: item.p.ans.toLocaleString('en-GB') }) : t('wnRoughly')) : t(askKey(item.game))}</h2>
@@ -147,13 +142,24 @@ function Session({ game, kit, startLevel, onExit }: { game: GameId; kit: Kit | n
           </div>
         )}
         {tally.n > 0 && <p className="small">{t('wnSession', { ok: tally.ok, n: tally.n, s: tally.best })}{tally.ms.length ? ` - ${(median(tally.ms) / 1000).toFixed(1)}s` : ''}</p>}
+    </>
+  );
+  if (frame) return frame(<><div className="row between"><span className="qz-hud">{t(NAME[game][0])}</span><PixelButton scale={1} size="compact" variant="red" aria-label={t('back')} onClick={() => { pay(); onExit(); }}>X</PixelButton></div>{body}</>, res ? res.o.ok : null);
+  return (
+    <div className="screen qz wc">
+      <div className="row between qz-top">
+        <PixelButton scale={1} variant="red" onClick={() => { pay(); onExit(); }}>{t('back')}</PixelButton>
+        <span className="qz-hud">{t(NAME[game][0])}</span>
+      </div>
+      <PixelFrame theme={STONE} scale={1} className="qz-card">
+        {body}
       </PixelFrame>
     </div>
   );
 }
 const askKey = (g: GameId): Key => ({ anagram: 'wnUnscramble', ladder: 'wnLadder', grid: 'wnFindWords', marathon: 'wnFindWords', builder: 'wnBuild', allana: 'wnAllAnaAsk', sprint: 'wnSolveIt', maths: 'wnSolveIt', target: 'wnHitTarget', estimate: 'wnRoughly', pattern: 'wnWhatNext' } as Record<GameId, Key>)[g];
 
-const readLast = (g: GameId): number | null => { try { const v = Number(localStorage.getItem(`wnLast.${g}`)); return v >= 1 ? v : null; } catch { return null; } };
+export const readLast = (g: GameId): number | null => { try { const v = Number(localStorage.getItem(`wnLast.${g}`)); return v >= 1 ? v : null; } catch { return null; } };
 
 /** Word & Number: short adaptive games. The word games load the dictionary first (the same list as Word Climb). */
 export function WordNumber({ onExit }: { onExit: () => void }) {

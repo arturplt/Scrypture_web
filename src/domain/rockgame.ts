@@ -37,6 +37,7 @@ export const TARGET_POINTS: Record<TargetKind, number> = { SMALL: 20, MEDIUM: 10
 export const TARGET_SIZE: Record<TargetKind, number> = { SMALL: 48, MEDIUM: 96, LARGE: 144 };   // 16 / 32 / 48 dp at 3x
 export const BULLSEYE_AT = 0.1;        // normalised distance from the centre line that counts as "perfect centre"
 export const FAST_LEVEL_SECONDS = 30;
+export const LUCKY_BONUS = 2;           // a hit on a target that was not there yet when the rock left
 /** Time trial: a countdown, unlimited rocks; every hit buys more time and a quick follow-up hit pays more points. */
 export const TRIAL_START_SECONDS = 30;
 export const TRIAL_HIT_SECONDS = 1;
@@ -50,6 +51,13 @@ const rectW = (r: Rect) => r.right - r.left;
 const rectH = (r: Rect) => r.bottom - r.top;
 const center = (r: Rect): Pt => ({ x: r.left + rectW(r) / 2, y: r.top + rectH(r) / 2 });
 export const FIELD: Rect = { left: 0, top: 0, right: FIELD_W, bottom: FIELD_H };
+
+/** A bigger field (the full-screen pen): it reaches up to `top` (0 or less) and right to `right`; the thrower and the ground stay where they are. */
+export interface Bounds { top: number; right: number }
+export const BASE_BOUNDS: Bounds = { top: 0, right: FIELD_W };
+const fieldOf = (b: Bounds): Rect => ({ left: 0, top: b.top, right: b.right, bottom: FIELD_H });
+/** Throws are stronger on a bigger field, so full power still reaches the top and the far side. */
+export const maxSpeed = (b: Bounds = BASE_BOUNDS) => MAX_SPEED * Math.sqrt(Math.max(1, (THROWER.y - b.top) / THROWER.y, (b.right - THROWER.x) / (FIELD_W - THROWER.x)));
 
 export interface Target {
   id: number; kind: TargetKind; x: number; y: number; size: number;
@@ -76,8 +84,10 @@ export interface GameState {
   /** Time trial only: seconds left (Infinity in the other modes) and when (game clock) the last target was hit. */
   timeLeft: number; lastHitAt: number;
   paused: boolean; nextId: number;
+  /** absent: the plain field */
+  bounds?: Bounds;
 }
-export interface HitEvent { x: number; y: number; points: number; bullseye: boolean; combo: number; kind: TargetKind }
+export interface HitEvent { x: number; y: number; points: number; bullseye: boolean; combo: number; kind: TargetKind; /** the target appeared after this rock was thrown */ lucky: boolean }
 export interface StepResult { state: GameState; hits: HitEvent[]; levelUp: number | null }
 
 const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
@@ -102,11 +112,12 @@ const pick = <T,>(list: T[], rng: Rng): T => list[Math.min(list.length - 1, Math
 const sign = (rng: Rng) => (rng() < 0.5 ? 1 : -1);
 const ZIGZAG_ANGLES = [Math.PI / 4, (3 * Math.PI) / 4, (5 * Math.PI) / 4, (7 * Math.PI) / 4];
 
-export function createTarget(id: number, kind: TargetKind, level: number, now: number, rng: Rng): Target {
+export function createTarget(id: number, kind: TargetKind, level: number, now: number, rng: Rng, bounds: Bounds = BASE_BOUNDS): Target {
+  const F = fieldOf(bounds);
   const size = TARGET_SIZE[kind], half = size / 2, margin = 60;
-  const minX = THROWER.x + margin + half, maxX = FIELD.right - margin - half;
+  const minX = THROWER.x + margin + half, maxX = F.right - margin - half;
   const x = maxX > minX ? minX + rng() * (maxX - minX) : minX;
-  const maxY = THROWER.y - margin - half, minY = FIELD.top + margin + half;
+  const maxY = THROWER.y - margin - half, minY = F.top + margin + half;
   const y = maxY > minY ? minY + rng() * (maxY - minY) : minY;
   const movement = pick(movementPool(level), rng);
 
@@ -129,7 +140,7 @@ export function createTarget(id: number, kind: TargetKind, level: number, now: n
     case 'VERTICAL': dx = 1; dy = sign(rng); break;
   }
   const reach = Math.min(FIELD_W, FIELD_H) * 0.4 / 2;
-  const area: Rect = { left: Math.max(x - reach, minX), top: Math.max(y - reach, FIELD.top), right: Math.min(x + reach, FIELD.right), bottom: Math.min(y + reach, maxY) };
+  const area: Rect = { left: Math.max(x - reach, minX), top: Math.max(y - reach, F.top), right: Math.min(x + reach, F.right), bottom: Math.min(y + reach, maxY) };
   const start = movement === 'TELEPORT' && teleport.length ? teleport[0] : { x, y };
   return { id, kind, x: start.x, y: start.y, size, movement, speed: targetSpeed(level), hit: false, dx, dy, changedAt, area, teleport };
 }
@@ -137,26 +148,27 @@ export function createTarget(id: number, kind: TargetKind, level: number, now: n
 /** 20% small, 60% medium, 20% large. */
 const randomKind = (rng: Rng): TargetKind => { const r = rng(); return r < 0.2 ? 'SMALL' : r < 0.8 ? 'MEDIUM' : 'LARGE'; };
 
-export function generateLevel(level: number, now: number, firstId: number, rng: Rng): Target[] {
+export function generateLevel(level: number, now: number, firstId: number, rng: Rng, bounds: Bounds = BASE_BOUNDS): Target[] {
   const count = 3 + Math.floor(level / 2);
   const small = Math.floor(count * clamp(level * 0.1, 0, 0.5));
   const kinds: TargetKind[] = [...Array<TargetKind>(small).fill('SMALL'), ...Array<TargetKind>(Math.max(0, count - small - 1)).fill('MEDIUM'), 'LARGE'];
-  return kinds.map((k, i) => createTarget(firstId + i, k, level, now, rng));
+  return kinds.map((k, i) => createTarget(firstId + i, k, level, now, rng, bounds));
 }
 
 // ---- target movement -------------------------------------------------------------------------------------------
 
 /** One frame of movement for a target (Android Target.updatePosition). `now` is wall-clock ms, used by wander/teleport. */
-export function moveTarget(t: Target, dt: number, now: number, rng: Rng): Target {
+export function moveTarget(t: Target, dt: number, now: number, rng: Rng, bounds: Bounds = BASE_BOUNDS): Target {
+  const F = fieldOf(bounds);
   if (t.hit || t.movement === 'STATIC') return t;
   dt = clamp(dt, 0, 0.1);
   const half = t.size / 2;
-  const b = t.movement === 'HORIZONTAL' || t.movement === 'VERTICAL' ? FIELD : t.area;
+  const b = t.movement === 'HORIZONTAL' || t.movement === 'VERTICAL' ? F : t.area;
   const minX = b.left + half, maxX = b.right - half, minY = b.top + half, maxY = b.bottom - half;
   const c = center(t.area);
   const next = { ...t };
-  const fieldX = (v: number) => clamp(v, FIELD.left + half, FIELD.right - half);
-  const fieldY = (v: number) => clamp(v, FIELD.top + half, FIELD.bottom - half);
+  const fieldX = (v: number) => clamp(v, F.left + half, F.right - half);
+  const fieldY = (v: number) => clamp(v, F.top + half, F.bottom - half);
   const step = t.speed * dt;
 
   switch (t.movement) {
@@ -178,7 +190,7 @@ export function moveTarget(t: Target, dt: number, now: number, rng: Rng): Target
       break;
     }
     case 'CIRCULAR': {
-      const maxR = Math.min(Math.min(c.x - half, FIELD_W - half - c.x), Math.min(c.y - half, FIELD_H - half - c.y));
+      const maxR = Math.min(Math.min(c.x - half, F.right - half - c.x), Math.min(c.y - F.top - half, FIELD_H - half - c.y));
       const radius = Math.min(Math.max(Math.min(FIELD_W, FIELD_H) * 0.2, 80), Math.max(maxR, 40));
       const a = t.dx + (t.speed * dt) / radius;
       next.x = fieldX(c.x + radius * Math.cos(a)); next.y = fieldY(c.y + radius * Math.sin(a)); next.dx = a;
@@ -268,14 +280,14 @@ export function moveTarget(t: Target, dt: number, now: number, rng: Rng): Target
 
 // ---- physics ---------------------------------------------------------------------------------------------------
 
-export function launchVelocity(angleDeg: number, power: number) {
-  const speed = MAX_SPEED * power, a = (angleDeg * Math.PI) / 180;
+export function launchVelocity(angleDeg: number, power: number, max = MAX_SPEED) {
+  const speed = max * power, a = (angleDeg * Math.PI) / 180;
   return { vx: speed * Math.cos(a), vy: -speed * Math.sin(a) };      // y grows downward
 }
 
 /** Where a rock thrown now will be, for the aiming preview (Android calculateTrajectory). */
-export function trajectory(angleDeg: number, power: number, maxPoints = 100): Pt[] {
-  const { vx, vy } = launchVelocity(angleDeg, power), pts: Pt[] = [];
+export function trajectory(angleDeg: number, power: number, maxPoints = 100, max = MAX_SPEED): Pt[] {
+  const { vx, vy } = launchVelocity(angleDeg, power, max), pts: Pt[] = [];
   for (let i = 0, t = 0; i < maxPoints; i++, t += 0.01) {
     const x = THROWER.x + vx * t, y = THROWER.y + vy * t + 0.5 * GRAVITY * t * t;
     pts.push({ x, y });
@@ -349,13 +361,20 @@ export function initGame(mode: GameMode, now: number, rng: Rng): GameState {
     paused: false, nextId: targets.length + 1,
   };
 }
+/** Change the field's size. Before the first throw the targets are dealt again over the new field. */
+export function setBounds(s: GameState, bounds: Bounds, now: number, rng: Rng): GameState {
+  const old = s.bounds ?? BASE_BOUNDS;
+  if (old.top === bounds.top && old.right === bounds.right) return s;
+  const targets = s.throwsMade ? s.targets.map(t => ({ ...t, x: Math.min(t.x, bounds.right - t.size / 2), y: Math.max(t.y, bounds.top + t.size / 2) })) : generateLevel(s.level, now, s.nextId, rng, bounds);
+  return { ...s, bounds, targets, nextId: s.nextId + (s.throwsMade ? 0 : targets.length) };
+}
 export const setPower = (s: GameState, p: number): GameState => ({ ...s, power: clamp(p, 0, 1) });
 export const setAngle = (s: GameState, a: number): GameState => ({ ...s, angle: clamp(a, 0, 90) });
 export const canThrow = (s: GameState) => s.throwsRemaining > 0 && !s.paused && s.timeLeft > 0;
 
 export function throwRock(s: GameState): GameState {
   if (!canThrow(s)) return s;
-  const { vx, vy } = launchVelocity(s.angle, s.power);
+  const { vx, vy } = launchVelocity(s.angle, s.power, maxSpeed(s.bounds));
   const rock: Rock = { id: s.nextId, x: THROWER.x, y: THROWER.y, vx, vy, angle: s.angle, power: s.power, active: true, hits: 0, trail: [] };
   return { ...s, rocks: [...s.rocks, rock], throwsRemaining: s.throwsRemaining - 1, throwsMade: s.throwsMade + 1, power: 0, nextId: s.nextId + 1 };
 }
@@ -365,7 +384,7 @@ export const isGameOver = (s: GameState) => (s.throwsRemaining <= 0 || s.timeLef
 export const isLevelComplete = (s: GameState) => s.targetsHit >= s.level * HITS_PER_LEVEL;
 
 const SUBSTEP = 1 / 120;
-const outOfBounds = (r: Rock) => r.x < FIELD.left - 100 || r.x > FIELD.right + 100 || r.y < FIELD.top - 100 || r.y > FIELD.bottom + 100;
+const outOfBounds = (r: Rock, b: Bounds) => r.x < FIELD.left - 100 || r.x > b.right + 100 || r.y < b.top - 100 || r.y > FIELD.bottom + 100;
 
 /** Advance the game by `dt` seconds. `now` = wall-clock ms (for the targets' timers). */
 export function step(prev: GameState, dtRaw: number, now: number, rng: Rng): StepResult {
@@ -385,20 +404,21 @@ export function step(prev: GameState, dtRaw: number, now: number, rng: Rng): Ste
     for (const r of rocks) {
       if (!r.active) continue;
       r.x += r.vx * h; r.y += r.vy * h + 0.5 * GRAVITY * h * h; r.vy += GRAVITY * h;
-      if (outOfBounds(r)) { r.active = false; continue; }
+      if (outOfBounds(r, s.bounds ?? BASE_BOUNDS)) { r.active = false; continue; }
       for (const t of targets) {
         if (t.hit || !rockHitsTarget(r, t)) continue;
         const offset = closestApproach(r, t);
         const dist = Math.hypot(t.x - THROWER.x, t.y - THROWER.y);
         const bullseye = offset / (t.size / 2) < BULLSEYE_AT;
+        const lucky = t.id > r.id;                                          // (ids are handed out in order, to rocks and targets alike)
         combo += 1; longestCombo = Math.max(longestCombo, combo); targetsHit += 1; r.hits += 1;
         const gap = s.clock - lastHitAt;
-        const points = totalScore(TARGET_POINTS[t.kind], [distanceBonus(dist), accuracyBonus(offset, t.size / 2), comboBonus(combo), ...(trial ? [speedBonus(gap)] : [])]);
+        const points = totalScore(TARGET_POINTS[t.kind], [distanceBonus(dist), accuracyBonus(offset, t.size / 2), comboBonus(combo), ...(trial ? [speedBonus(gap)] : []), ...(lucky ? [LUCKY_BONUS] : [])]);
         if (trial) { timeLeft = Math.min(TRIAL_MAX_SECONDS, timeLeft + TRIAL_HIT_SECONDS); lastHitAt = s.clock; }
         score += points; t.hit = true;
         if (bullseye) bullseyes += 1;
         if (dist >= FAR_HIT_DISTANCE) farHit = true;
-        hits.push({ x: t.x, y: t.y, points, bullseye, combo, kind: t.kind });
+        hits.push({ x: t.x, y: t.y, points, bullseye, combo, kind: t.kind, lucky });
       }
     }
   }
@@ -411,11 +431,11 @@ export function step(prev: GameState, dtRaw: number, now: number, rng: Rng): Ste
   }
   rocks = rocks.filter(r => r.active);
 
-  targets = targets.map(t => moveTarget(t, dt, now, rng));
+  targets = targets.map(t => moveTarget(t, dt, now, rng, s.bounds));
   // a target that was hit is replaced so there are always ACTIVE_TARGETS in play
   targets = targets.filter(t => !t.hit);
   let nextId = s.nextId;
-  while (targets.length < ACTIVE_TARGETS) targets.push(createTarget(nextId++, randomKind(rng), s.level, now, rng));
+  while (targets.length < ACTIVE_TARGETS) targets.push(createTarget(nextId++, randomKind(rng), s.level, now, rng, s.bounds));
 
   s = { ...s, rocks, targets, score, targetsHit, combo, longestCombo, bullseyes, farHit, levelMisses, nextId, timeLeft, lastHitAt };
 

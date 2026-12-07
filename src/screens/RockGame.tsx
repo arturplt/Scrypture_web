@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react';
 import {
-  FIELD_H, FIELD_W, HITS_PER_LEVEL, RETICLE_REACH, THROWER, ITEM_SPRITE, type ItemId, PLAY_COST_STONE, bobrStage, canThrow, initGame, isGameOver, speedBonus, setAngle, setPower, step, summarize, throwRock,
+  BASE_BOUNDS, setBounds, FIELD_H, FIELD_W, HITS_PER_LEVEL, RETICLE_REACH, THROWER, ITEM_SPRITE, type ItemId, PLAY_COST_STONE, bobrStage, canThrow, initGame, isGameOver, speedBonus, setAngle, setPower, step, summarize, throwRock,
   type GameMode, type GameState, type Rewards,
 } from '../domain';
 import { actions, useAppState } from '../data/hooks';
@@ -9,6 +9,7 @@ import { navigate } from '../router';
 import { PixelFrame } from '../ui/PixelFrame';
 import { PixelButton } from '../ui/PixelButton';
 import { PixelSlider } from '../ui/PixelSlider';
+import { usePenPointer } from '../ui/usePenPointer';
 import { Icon, Modal } from '../ui/misc';
 import { uiPlay } from '../audio/uiSound';
 import { buzz } from '../audio/haptics';
@@ -51,7 +52,8 @@ export function RockGame({ mode, embedded }: { mode: GameMode; embedded?: { hold
   const redraw = useCallback(() => {
     const c = canvas.current, ctx = c?.getContext('2d');
     if (!c || !ctx || !sprites) return;
-    ctx.setTransform(c.width / FIELD_W, 0, 0, c.height / FIELD_H, 0, 0);
+    const b = game.current.bounds ?? BASE_BOUNDS, k = c.width / b.right;
+    ctx.setTransform(k, 0, 0, c.height / (FIELD_H - b.top), 0, -b.top * k);
     drawGame(ctx, game.current, sprites, fx.current, comboLabel, !!embedded);
   }, [sprites, comboLabel, embedded]);
 
@@ -64,13 +66,17 @@ export function RockGame({ mode, embedded }: { mode: GameMode; embedded?: { hold
     const fit = () => {
       const r = el.getBoundingClientRect(), dpr = window.devicePixelRatio || 1;
       c.width = Math.max(1, Math.round(r.width * dpr)); c.height = Math.max(1, Math.round(r.height * dpr));
+      if (embedded && r.width && r.height) {   // the pen is bigger than the field: the field grows to fill it (the same size of Bóbr, more sky and meadow)
+        const k = Math.min(r.width / FIELD_W, r.height / FIELD_H);
+        game.current = setBounds(game.current, { top: Math.round(FIELD_H - r.height / k), right: Math.round(r.width / k) }, Date.now(), Math.random);
+      }
       redraw();
     };
     fit();
     const ro = new ResizeObserver(fit);
     ro.observe(el);
     return () => ro.disconnect();
-  }, [redraw]);
+  }, [redraw, !!embedded]);
 
   const endGame = useCallback(() => {
     if (finished.current) return;
@@ -92,6 +98,7 @@ export function RockGame({ mode, embedded }: { mode: GameMode; embedded?: { hold
       const r = step(game.current, dt, Date.now(), Math.random);
       game.current = r.state;
       r.hits.forEach(h => { addHit(fx.current, h); uiPlay(h.bullseye ? 'hoop' : 'ready', Math.min(1, h.combo / 8)); buzz(h.bullseye ? 'bullseye' : 'hit'); });
+      if (r.hits.some(h => h.lucky)) { fx.current.banner = { text: t('luckyShot'), age: 0 }; uiPlay('hoop', 1); buzz('bullseye'); }
       if (r.levelUp) { uiPlay('hoop', 1); buzz('level'); }
       if (r.levelUp) fx.current.banner = { text: t('levelComplete'), age: 0 };
       tickFx(fx.current, dt);
@@ -121,18 +128,23 @@ export function RockGame({ mode, embedded }: { mode: GameMode; embedded?: { hold
   const aimTo = (angle: number, power: number) => { game.current = setPower(setAngle(game.current, angle), power); redraw(); sync(); };
 
   /** Point the reticle at a screen position: the angle and power follow, and the sliders with them. */
-  const aimAt = (e: PointerEvent<HTMLDivElement>) => {
-    const r = e.currentTarget.getBoundingClientRect();
-    const dx = (e.clientX - r.left) * (FIELD_W / r.width) - THROWER.x, dy = THROWER.y - (e.clientY - r.top) * (FIELD_H / r.height);
+  const aimAt = (e: { clientX: number; clientY: number }) => {
+    const r = field.current!.getBoundingClientRect();
+    const b = game.current.bounds ?? BASE_BOUNDS;
+    const dx = (e.clientX - r.left) * (b.right / r.width) - THROWER.x, dy = THROWER.y - b.top - (e.clientY - r.top) * ((FIELD_H - b.top) / r.height);
     aimTo(Math.atan2(dy, dx) * 180 / Math.PI, Math.hypot(dx, dy) / RETICLE_REACH);
+  };
+  const press = (e: { clientX: number; clientY: number }) => {
+    if (!canThrow(game.current)) return;
+    drag.current = true; field.current?.classList.add('aiming');
+    aimAt(e);
   };
   const down = (e: PointerEvent<HTMLDivElement>) => {
     if (!canThrow(game.current) || e.button > 0) return;
     e.currentTarget.setPointerCapture(e.pointerId);
-    drag.current = true; field.current?.classList.add('aiming');
-    aimAt(e);
+    press(e);
   };
-  const move = (e: PointerEvent<HTMLDivElement>) => { if (drag.current) aimAt(e); };
+  const move = (e: { clientX: number; clientY: number }) => { if (drag.current) aimAt(e); };
   const up = (cancelled: boolean) => () => {
     if (!drag.current) return;
     drag.current = false; field.current?.classList.remove('aiming');
@@ -153,10 +165,11 @@ export function RockGame({ mode, embedded }: { mode: GameMode; embedded?: { hold
   /** Start over for PLAY_COST_STONE stone. Returns false (and says why) when there is not enough. */
   const playAgain = () => {
     if (!actions.spendStone(PLAY_COST_STONE)) { setNeedStone(true); return; }
-    game.current = initGame(mode, Date.now(), Math.random);
+    game.current = setBounds(initGame(mode, Date.now(), Math.random), game.current.bounds ?? BASE_BOUNDS, Date.now(), Math.random);
     fx.current = newFx(); finished.current = false;
     setOutcome(null); setPaused(false); setRun(n => n + 1); sync();
   };
+  usePenPointer(field, !!embedded && !embedded.hold, { down: press, move, up: up(false), cancel: up(true) });
   const quit = () => (embedded ? embedded.onExit() : navigate('/'));   // leaving a game goes home
 
   if (failed) return <div className="screen"><p role="alert">{t('rockLoadFailed')}</p><PixelButton scale={1} variant="red" onClick={quit}>{t('back')}</PixelButton></div>;
@@ -200,7 +213,7 @@ export function RockGame({ mode, embedded }: { mode: GameMode; embedded?: { hold
   if (embedded) return (
     <div className="rock-embed">
       <div className="rock-field" ref={field} tabIndex={0} role="application" aria-label={t('rockFieldLabel')} style={{ opacity: embedded.hold ? 0 : 1 }}
-        onPointerDown={down} onPointerMove={move} onPointerUp={up(false)} onPointerCancel={up(true)} onKeyDown={key}>
+        onKeyDown={key}>
         <canvas ref={canvas} />
       </div>
       {!embedded.hold && <div className="rock-mini" aria-live="off">

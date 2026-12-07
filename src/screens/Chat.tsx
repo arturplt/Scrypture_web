@@ -7,6 +7,7 @@ import { PixelFrame } from '../ui/PixelFrame';
 import { PixelButton } from '../ui/PixelButton';
 import { Sparkles, fxVars, prefersReducedMotion, type FxKind } from '../ui/CompleteFx';
 import { useT } from '../i18n/useT';
+import { PenBoard } from '../ui/PenBoard';
 
 /** After this long away, opening the chat starts with a fresh greeting under the old messages (they are kept, up to CHAT_KEEP). */
 const GREET_AGAIN_MS = 30 * 60_000;
@@ -24,7 +25,7 @@ function scrollToEnd(from: HTMLElement | null) {
 }
 
 /** The conversation with Bóbr. Unlike Android it is kept between visits (the newest messages, on this device only). */
-export function Chat() {
+export function Chat({ pen }: { /** talking in Bóbr's pen: only what he said last, and the choices */ pen?: { hold: boolean; onExit: () => void } } = {}) {
   const t = useT();
   const stats = useAppState(s => s.stats);
   const tasks = useAppState(s => s.tasks);
@@ -66,6 +67,7 @@ export function Chat() {
   const arrived = useRef(false);
   // Opening the chat goes straight down to the choices; after that, each new reply is read from its first line with the choices following below it.
   useEffect(() => {
+    if (pen) return;
     if (!arrived.current) { arrived.current = true; scrollToEnd(choices.current); return; }
     const said = list.current?.querySelectorAll('.msg.bobr');
     said?.[said.length - 1]?.scrollIntoView?.({ block: 'start', behavior: calm ? 'auto' : 'smooth' });
@@ -81,7 +83,7 @@ export function Chat() {
 
   function choose(id: string, text: string) {
     if (typing) return;
-    if (id === 'close_chat') { back('/'); return; }
+    if (id === 'close_chat') { if (pen) pen.onExit(); else back('/'); return; }
     const r = chatReply(id, ctx, flow);
     if (r.completeTaskId) actions.completeTask(r.completeTaskId);
     if (r.completeHabitId) actions.completeHabit(r.completeHabitId);
@@ -103,6 +105,34 @@ export function Chat() {
     setTyping(null); setFx(null); setFlow(initialFlow()); setMsgs([msg(true, chatGreeting(ctx))]);
   }
 
+  const choicesRow = (
+      <div className="options" ref={choices} role="group" aria-label={t('chooseReply')} aria-busy={!!typing}>
+        {options.map(o => (
+          <PixelButton key={o.id} scale={1} size="compact" disabled={!!typing} variant={o.id === 'close_chat' || o.id.startsWith('cancel') || o.id.endsWith('back') ? 'red' : 'green'} onClick={() => choose(o.id, o.text)}>{o.text}</PixelButton>
+        ))}
+      </div>
+  );
+  /** One of Bóbr's messages, with its stars when it ticked something off. */
+  const said = (m: ChatMessage) => {
+    const burst = fx?.id === m.id ? fx : null;
+    return (
+      <PixelFrame key={m.id} theme={m.fromBobr ? 'app' : 'blue'} scale={1} className={`msg ${m.fromBobr ? 'bobr' : 'me'} ${burst ? 'fx-glow' : ''}`} style={burst ? (fxVars(burst.kind, burst.stars) as CSSProperties) : undefined}>
+        {burst && <span className="fx-anchor msg-fx" aria-hidden><Sparkles count={burst.stars} /></span>}
+        {m.text}
+      </PixelFrame>
+    );
+  };
+  const dots = typing && <PixelFrame theme="app" scale={1} className="msg bobr typing" role="status" aria-label={t('chatTyping')}><i /><i /><i /></PixelFrame>;
+  if (pen) {
+    const last = [...msgs].reverse().find(m => m.fromBobr);
+    return (
+      <PenBoard hold={pen.hold} ok={null} low>
+        <div className="row between"><span /><PixelButton scale={1} size="compact" variant="red" aria-label={t('back')} onClick={pen.onExit}>X</PixelButton></div>
+        <div className="msgs" aria-live="polite">{dots || (last && said(last))}</div>
+        {choicesRow}
+      </PenBoard>
+    );
+  }
   return (
     <div className="screen chat narrow">
       <div className="chat-top">
@@ -111,22 +141,10 @@ export function Chat() {
       </div>
       <h1 className="title">Bóbr</h1>
       <div className="msgs" aria-live="polite" ref={list}>
-        {msgs.map(m => {
-          const burst = fx?.id === m.id ? fx : null;
-          return (
-            <PixelFrame key={m.id} theme={m.fromBobr ? 'app' : 'blue'} scale={1} className={`msg ${m.fromBobr ? 'bobr' : 'me'} ${burst ? 'fx-glow' : ''}`} style={burst ? (fxVars(burst.kind, burst.stars) as CSSProperties) : undefined}>
-              {burst && <span className="fx-anchor msg-fx" aria-hidden><Sparkles count={burst.stars} /></span>}
-              {m.text}
-            </PixelFrame>
-          );
-        })}
-        {typing && <PixelFrame theme="app" scale={1} className="msg bobr typing" role="status" aria-label={t('chatTyping')}><i /><i /><i /></PixelFrame>}
+        {msgs.map(said)}
+        {dots}
       </div>
-      <div className="options" ref={choices} role="group" aria-label={t('chooseReply')} aria-busy={!!typing}>
-        {options.map(o => (
-          <PixelButton key={o.id} scale={1} size="compact" disabled={!!typing} variant={o.id === 'close_chat' || o.id.startsWith('cancel') || o.id.endsWith('back') ? 'red' : 'green'} onClick={() => choose(o.id, o.text)}>{o.text}</PixelButton>
-        ))}
-      </div>
+      {choicesRow}
     </div>
   );
 }

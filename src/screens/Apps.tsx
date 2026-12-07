@@ -24,7 +24,7 @@ const GROUPS: { title: Key; apps: App[] }[] = [
     { href: 'https://tunerite.scrypture.app', icon: 'tunerite', size: 32, name: 'tunerite', hint: 'tuneriteHint' },
   ] },
   { title: 'appsGroupPlay', apps: [
-    { path: '/games/paperplane', icon: 'airplane', name: 'world', hint: 'worldHint' },
+    { path: '/games', icon: 'joystick', name: 'games', hint: 'gamesHint' },
     { path: '/apps/sanctuary', icon: 'home', name: 'sanctuary', hint: 'sanctuaryHint' },
     { href: 'https://steam.scrypture.app', icon: 'berry', name: 'steam', hint: 'steamHint' },
   ] },

@@ -11,11 +11,12 @@ export interface PenChoice { icon: string; label: string; onClick: (from: HTMLEl
 const SPRITE_SIZE: Record<string, readonly [number, number]> = {
   quiz: [116, 146], rhythm: [106, 102], joystick: [90, 93], trade: [73, 67], airplane: [109, 99], stone: [64, 64], arcade: [82, 75], timetrial: [92, 87],
   chat_bubble_blue: [18, 18], arrow_stone_left: [16, 16],
+  symbol_play: [16, 16], thropy: [78, 78], symbol_reset: [32, 32], symbol_eye: [16, 16], symbol_hand: [36, 36], pencil_yellow: [16, 16], body_active: [32, 16],
 };
 /** How big an icon is drawn: the sprite's own size (1x, times the interface scale `ui`); the small ones (the chat bubble, the back arrow) twice that; the quiz scroll, which is a big sprite, and every big one on a compact screen, half. */
 function iconSize(icon: string, ui: number, compact: boolean): [number, number] {
   const [w, h] = SPRITE_SIZE[icon] ?? [32, 32];
-  const k = w <= 24 || icon === 'calendar' ? 2 * ui : compact || icon === 'quiz' ? ui / 2 : ui;
+  const k = w <= 24 || icon === 'calendar' || icon === 'body_active' ? 2 * ui : compact || icon === 'quiz' ? ui / 2 : ui;
   return [Math.round(w * k), Math.round(h * k)];
 }
 

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import {
   PUSHUP_CALIBRATE_MS, PUSHUP_SENSITIVITIES, formatClock, liveStreak, newPushupDetector, newPushupSession, pushupBest, pushupCameraRep, pushupCheer, pushupNudge, pushupPress, stepPushupDetector,
   type PushupCheer, type PushupDetector, type PushupGain, type PushupSensitivity, type PushupSession,
@@ -14,6 +14,7 @@ import { PixelFrame } from '../ui/PixelFrame';
 import { PixelButton } from '../ui/PixelButton';
 import { Chip, Modal } from '../ui/misc';
 import { cameraProblem, cameraSupported, keepAwake, startCamera, type CameraProblem, type PushupCamera } from './pushupCamera';
+import { PenBoard } from '../ui/PenBoard';
 import './pushups.css';
 
 const STONE = 'grey_stone_chiseld';
@@ -26,8 +27,12 @@ const readSens = (): PushupSensitivity => { try { const v = localStorage.getItem
 const WHY_KEY: Record<CameraProblem, Key> = { insecure: 'exPushWhyInsecure', unsupported: 'exPushWhyUnsupported', denied: 'exPushWhyDenied', none: 'exPushWhyNone', busy: 'exPushWhyBusy', other: 'exPushWhyOther' };
 const SENS_KEY: Record<PushupSensitivity, Key> = { low: 'exPushSensLow', med: 'exPushSensMed', high: 'exPushSensHigh' };
 
+function Plain({ theme: _theme, scale: _scale, className, children }: { theme: string; scale: number; className?: string; children: ReactNode }) {
+  return <div className={className}>{children}</div>;
+}
+
 /** Pushups: the front camera counts each time your face comes close, the big button under your nose makes it a deep one. */
-export function Pushups() {
+export function Pushups({ pen }: { /** counted in Bóbr's pen: no frames, X to leave */ pen?: { hold: boolean; onExit: () => void } } = {}) {
   const { t } = useI18n();
   const workouts = useAppState(s => s.exercise.workouts);
   const best = useMemo(() => pushupBest(workouts), [workouts]);
@@ -130,7 +135,8 @@ export function Pushups() {
     setSaved(n);
     if (n !== null) actions.bobrSays(t(newBest ? 'chatPushBeat' : 'chatPushDone', { reps: s.reps, deep: s.deep, score: s.score, n }));
   };
-  const onBack = () => { if (phaseRef.current === 'running' && sessRef.current.reps > 0) finish(); else { stopSensors(); navigate('/apps/exercise'); } };
+  const leave = () => (pen ? pen.onExit() : navigate('/apps/exercise'));
+  const onBack = () => { if (phaseRef.current === 'running' && sessRef.current.reps > 0) finish(); else { stopSensors(); leave(); } };
   const onNose = () => {
     if (phaseRef.current !== 'running') return;
     const d = detRef.current;
@@ -152,21 +158,23 @@ export function Pushups() {
     </div>
   );
 
-  return (
-    <div className="screen pu" data-phase={phase}>
+  /** the frames of the full screen; in the pen things sit straight on the meadow */
+  const Frame = pen ? Plain : PixelFrame;
+  const body = (
+    <div className={pen ? 'pu' : 'screen pu'} data-phase={phase}>
       <div className="row between pu-top">
-        <PixelButton scale={1} variant="red" onClick={onBack}>{t('back')}</PixelButton>
+        <PixelButton scale={1} variant="red" aria-label={t('back')} onClick={onBack}>{pen ? 'X' : t('back')}</PixelButton>
         <PixelButton scale={1} size="compact" variant="red" className="pu-i" aria-label={t('exPushInfo')} onClick={() => setInfo(true)}>i</PixelButton>
         {phase !== 'intro' && <Chip color={cam === 'camera' ? GREEN : GREY}>{t(cam === 'camera' ? 'exPushCamOn' : 'exPushCamOff')}</Chip>}
       </div>
 
       {phase === 'intro' && (
-        <PixelFrame theme={STONE} scale={1} className="pu-intro">
+        <Frame theme={STONE} scale={1} className="pu-intro">
           <h1 className="title">{t('exPushups')}</h1>
           {best.score > 0 && <p className="small">{t('exPushBest', { n: best.score })}</p>}
           <PixelButton scale={2} onClick={start} disabled={starting} aria-busy={starting}>{t(starting ? 'exPushWaiting' : 'exPushStart')}</PixelButton>
           {starting && <PixelButton scale={1} variant="red" size="compact" onClick={() => noCamera()}>{t('exPushSkipCam')}</PixelButton>}
-        </PixelFrame>
+        </Frame>
       )}
 
       {(phase === 'calibrating' || phase === 'running') && (
@@ -180,11 +188,11 @@ export function Pushups() {
             </PixelButton>
           </div>
           <div className="pu-stats">
-            <PixelFrame theme={STONE} scale={1} className="pu-stat pu-time"><span className="muted">{t('exPushTime')}</span><strong role="timer">{formatClock(elapsed)}</strong></PixelFrame>
-            <PixelFrame theme={STONE} scale={1} className="pu-stat"><span className="muted">{t('exPushScore')}</span><strong>{s.score}</strong></PixelFrame>
-            <PixelFrame theme={STONE} scale={1} className="pu-stat"><span className="muted">{t('exPushHigh')}</span><strong className={newBest ? 'pu-gold' : ''}>{Math.max(s.high, s.score)}</strong></PixelFrame>
-            <PixelFrame theme={STONE} scale={1} className="pu-stat pu-reps"><span className="muted">{t('exPushReps')}</span><strong>{s.reps}</strong>
-              <span className="small">{t('exPushDeep')}: {s.deep}{streak > 0 && s.mult > 1 ? ` · x${s.mult}` : ''}</span></PixelFrame>
+            <Frame theme={STONE} scale={1} className="pu-stat pu-time"><span className="muted">{t('exPushTime')}</span><strong role="timer">{formatClock(elapsed)}</strong></Frame>
+            <Frame theme={STONE} scale={1} className="pu-stat"><span className="muted">{t('exPushScore')}</span><strong>{s.score}</strong></Frame>
+            <Frame theme={STONE} scale={1} className="pu-stat"><span className="muted">{t('exPushHigh')}</span><strong className={newBest ? 'pu-gold' : ''}>{Math.max(s.high, s.score)}</strong></Frame>
+            <Frame theme={STONE} scale={1} className="pu-stat pu-reps"><span className="muted">{t('exPushReps')}</span><strong>{s.reps}</strong>
+              <span className="small">{t('exPushDeep')}: {s.deep}{streak > 0 && s.mult > 1 ? ` · x${s.mult}` : ''}</span></Frame>
           </div>
 
           <div className="pu-cheer" role="status" aria-live="polite">
@@ -204,7 +212,7 @@ export function Pushups() {
       )}
 
       {phase === 'done' && (
-        <PixelFrame theme={STONE} scale={1} className="pu-intro pu-done">
+        <Frame theme={STONE} scale={1} className="pu-intro pu-done">
           <h1 className="title">{t('exPushDone')}</h1>
           {s.reps === 0 ? <p>{t('exPushNone')}</p> : (
             <div className="pu-sum">
@@ -219,10 +227,10 @@ export function Pushups() {
           <div className="row">
             {saved === undefined && s.reps > 0 && <PixelButton scale={1} onClick={save}>{t('exPushSave')}</PixelButton>}
             {saved === undefined && <PixelButton scale={1} variant="red" onClick={() => { setPhase('intro'); setS(newPushupSession(0)); }}>{s.reps > 0 ? t('exPushDiscard') : t('exPushAgain')}</PixelButton>}
-            {saved !== undefined && <PixelButton scale={1} onClick={() => navigate('/apps/exercise')}>{t('back')}</PixelButton>}
+            {saved !== undefined && <PixelButton scale={1} onClick={leave}>{t('back')}</PixelButton>}
             {saved !== undefined && <PixelButton scale={1} variant="red" onClick={() => { setPhase('intro'); setS(newPushupSession(0)); }}>{t('exPushAgain')}</PixelButton>}
           </div>
-        </PixelFrame>
+        </Frame>
       )}
       <Modal open={info} onClose={() => setInfo(false)} title={t('exPushInfoTitle')} theme="app">
         <div className="pu-info">
@@ -235,4 +243,5 @@ export function Pushups() {
       </Modal>
     </div>
   );
+  return pen ? <PenBoard hold={pen.hold} ok={null} className="fill">{body}</PenBoard> : body;
 }

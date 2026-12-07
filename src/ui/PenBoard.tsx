@@ -1,0 +1,20 @@
+import type { ReactNode } from 'react';
+import { bobrStage } from '../domain';
+import { useAppState } from '../data/hooks';
+import { rawUrl } from './themes';
+
+/** A mind game's scene in the pen: the question straight over the meadow, Bóbr in the corner under it. `ok`: how the last answer went (he hops and stones fly, or he droops). */
+export function PenBoard({ hold, ok, low, className, children }: { hold: boolean; ok: boolean | null; /** the content sits just over Bóbr, not at the top */ low?: boolean; className?: string; children: ReactNode }) {
+  const stage = useAppState(s => bobrStage(s.stats.level));
+  return (
+    <div className={['pen-scene', low && 'low', className].filter(Boolean).join(' ')} style={{ opacity: hold ? 0 : 1, pointerEvents: hold ? 'none' : undefined }}>
+      <div className="pen-board">
+        <div className="pen-board-body">{children}</div>
+      </div>
+      <div className="pen-board-floor" data-mood={ok === null ? undefined : ok ? 'happy' : 'sad'} aria-hidden="true">
+        <img className="pixel pen-board-bobr" src={rawUrl(`bobr_${stage.toLowerCase()}`)} alt="" />
+        {ok && Array.from({ length: 6 }, (_, i) => <img key={i} className="pixel pen-board-stone" src={rawUrl('stone')} alt="" style={{ ['--i' as string]: i }} />)}
+      </div>
+    </div>
+  );
+}
