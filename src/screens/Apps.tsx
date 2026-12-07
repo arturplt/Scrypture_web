@@ -30,7 +30,6 @@ const GROUPS: { title: Key; apps: App[] }[] = [
   ] },
   { title: 'appsGroupApp', apps: [
     { path: '/settings', icon: 'rearrange', name: 'settings', hint: 'settingsHint' },
-    { path: '/settings/pen', icon: 'home', name: 'penSettings', hint: 'penSettingsHint' },
   ] },
 ];
 
