@@ -618,10 +618,11 @@
 .world.editlay [data-lay] { pointer-events: auto !important; outline: 2px dashed #ffd54a; outline-offset: 2px; cursor: grab; touch-action: none; }
 .world.editlay [data-lay].lay-sel { outline: 2px solid #4fd0ff; z-index: 30; }
 .world.editlay [data-lay-off] { opacity: .35; }
-.lay-bar { position: absolute; left: 8px; right: 8px; bottom: calc(8px + env(safe-area-inset-bottom, 0px)); z-index: 60; display: grid; gap: 4px; padding: 6px; background: rgba(8, 14, 30, 0.94); border: 2px solid #ffd54a; pointer-events: auto; }
-.lay-row { display: flex; flex-wrap: wrap; gap: 6px; }
-.lay-row > * { flex: 1 1 auto; min-width: 74px; min-height: 36px; font-size: 8px; white-space: nowrap; word-break: keep-all; overflow-wrap: normal; }
-.lay-info { font-size: 12px; color: #eaffef; min-height: 1.4em; }
+.lay-bar { position: absolute; left: 8px; right: 8px; bottom: calc(8px + env(safe-area-inset-bottom, 0px)); z-index: 60; display: grid; gap: 3px; padding: 3px; background: rgba(8, 14, 30, 0.94); border: 2px solid #ffd54a; pointer-events: auto; }
+.lay-row { display: flex; flex-wrap: nowrap; gap: 3px; }
+.lay-row > * { flex: 1 1 0; min-width: 0; min-height: 28px; padding-left: 0; padding-right: 0; font-size: 7px; overflow: hidden; white-space: nowrap; word-break: keep-all; overflow-wrap: normal; }
+.lay-row > .pb { flex: 1 1 0 !important; width: auto !important; min-width: 0 !important; padding: 0 !important; }
+.lay-info { font-size: 9px; color: #eaffef; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .wui-presetbtn span { font-size: 9px; }
 .lay-bar.top { bottom: auto; top: calc(8px + env(safe-area-inset-top, 0px)); }
 /* the photo camera (ui/PhotoCam.tsx): viewfinder with composition lines, the developing tray, and the bare full-screen picture */
