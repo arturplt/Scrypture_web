@@ -92,6 +92,7 @@ export function Dashboard() {
       { icon: 'joystick', label: t('games'), onClick: () => setStep('mode'), onHold: () => { setStep(null); navigate('/games'); } },
       { icon: 'trade', label: t('trade'), onClick: () => { setStep(null); if (willTrade(emotion)) setTrading(true); else setPop({ text: t('noTradeMoodPop'), at: Date.now() }); } },
       { icon: 'chat_bubble_blue', label: t('chatButton'), onClick: () => { setStep(null); navigate('/chat'); } },
+      { icon: 'calendar', label: t('planner'), onClick: () => { setStep(null); navigate('/plan'); } },
     ]
     : (step ?? lastStep.current) === 'mode'
     ? [
@@ -140,6 +141,7 @@ export function Dashboard() {
   }
   const minute = Math.floor(now / 60000);
   const boxText = nudgeText || (upcoming.length && minute % 4 !== 3 ? upcoming[(minute - Math.floor((minute + 1) / 4)) % upcoming.length] : wisdomAt(now).text);
+  const planSlot = !!nudge || say.slot % 2 !== 0;   // (the bubble speaks the planner's line on every other turn, and every turn while something is due)
   /** The menu: destination, sprite, label and an optional counter badge. */
   const menu = [
     { path: '/tasks', icon: 'task', label: t('chatTasks'), badge: badges['/tasks'] ?? null },
@@ -189,16 +191,10 @@ export function Dashboard() {
           {game && penCard && <PenGame card={penCard} mode={game} onClose={() => setGame(null)} />}
           {pop && <div key={pop.at} className="mood-pop" role="status">{pop.text}</div>}
           {stg.id && !stg.go && !game ? <BobrBubble key="stage" live text={stg.ready ? t('penFly') : t('penLoading', { n: Math.round(stg.progress * 100) })} label={t('world')} onClick={() => { if (stg.ready) flyGo(); }} />
-            : why && !pop && !trading && !step && !game ? <BobrBubble key={`xp${why.key}`} text={why.text} label={t('chatButton')} onClick={() => navigate('/chat')} /> : line && !pop && !trading && !step && !game && <BobrBubble key={say.slot} text={t(line.key as Parameters<typeof t>[0], { name: userName || t('saysFriend'), n: line.n ?? 0 })} label={t('chatButton')} onClick={() => navigate('/chat')} />}
+            : why && !pop && !trading && !step && !game ? <BobrBubble key={`xp${why.key}`} text={why.text} label={t('chatButton')} onClick={() => navigate('/chat')} /> : say.showing && !pop && !trading && !step && !game && (planSlot || !line) ? <BobrBubble key={`plan${say.slot}`} text={boxText} label={t('planner')} onClick={() => navigate('/plan')} /> : line && !pop && !trading && !step && !game && <BobrBubble key={say.slot} text={t(line.key as Parameters<typeof t>[0], { name: userName || t('saysFriend'), n: line.n ?? 0 })} label={t('chatButton')} onClick={() => navigate('/chat')} />}
           {stg.id && !stg.go && stg.ready && !game && <PixelFrame as="button" theme="green_ornate" scale={1} className="pen-fly" onClick={flyGo} aria-label={t('penFly')}>{t('penFly')}</PixelFrame>}
           {rush && <XpStars key={rush.key} gain={rush.gain} from={penCard} to={levelBar.current} />}
         </PixelFrame>
-        <PixelFrame as="button" theme={fr(el.dashNudge)} scale={1} className="card nudge" onClick={() => navigate('/plan')} aria-label={t('planner')}>
-          <Icon name="calendar" size={54} />
-          <span className="nudge-text">{boxText}</span>
-          {badges['/plan'] && <span className="menu-badge"><Chip color="#b6a432">{badges['/plan']}</Chip></span>}
-        </PixelFrame>
-
       </div>
 
       <div className="col col-b">
