@@ -92,6 +92,17 @@ textarea { resize: vertical; }
 /* achievements */
 .subtitle { font-size: var(--fs-sm); font-weight: normal; margin: calc(8 * var(--u)) 0 0; color: var(--gold); }
 .ach { display: grid; gap: calc(8 * var(--u)); } .ach.locked { opacity: .85; }
+/* categories fold away: the header is a button; the rarer frames glow (epic) or shimmer (legendary) */
+.ach-fold { all: unset; cursor: pointer; display: flex; align-items: center; gap: calc(8 * var(--u)); width: 100%; font: inherit; color: inherit; padding: calc(4 * var(--u)) 0; }
+.ach-fold:focus-visible { outline: calc(2 * var(--u)) dashed var(--gold); outline-offset: calc(2 * var(--u)); }
+.ach-fold small { margin-left: auto; opacity: .7; font-size: .7em; }
+.ach[data-rarity='RARE'] { filter: drop-shadow(0 0 calc(3 * var(--u)) rgba(90, 160, 255, .45)); }
+.ach[data-rarity='EPIC'] { animation: ach-epic 2.4s ease-in-out infinite; }
+.ach[data-rarity='LEGENDARY'] { animation: ach-legend 3.2s linear infinite; }
+@keyframes ach-epic { 0%, 100% { filter: drop-shadow(0 0 calc(2 * var(--u)) rgba(180, 90, 255, .35)); } 50% { filter: drop-shadow(0 0 calc(8 * var(--u)) rgba(200, 120, 255, .95)); } }
+@keyframes ach-legend { 0% { filter: drop-shadow(0 0 calc(4 * var(--u)) rgba(255, 200, 60, .6)) hue-rotate(0deg) brightness(1); } 25% { filter: drop-shadow(0 0 calc(10 * var(--u)) rgba(255, 220, 90, 1)) hue-rotate(-12deg) brightness(1.15); } 50% { filter: drop-shadow(0 0 calc(4 * var(--u)) rgba(255, 200, 60, .6)) hue-rotate(0deg) brightness(1); } 75% { filter: drop-shadow(0 0 calc(10 * var(--u)) rgba(255, 150, 60, 1)) hue-rotate(14deg) brightness(1.15); } 100% { filter: drop-shadow(0 0 calc(4 * var(--u)) rgba(255, 200, 60, .6)) hue-rotate(0deg) brightness(1); } }
+@media (prefers-reduced-motion: reduce) { .ach[data-rarity='EPIC'], .ach[data-rarity='LEGENDARY'] { animation: none; } }
+:root[data-motion='reduce'] .ach[data-rarity='EPIC'], :root[data-motion='reduce'] .ach[data-rarity='LEGENDARY'] { animation: none; }
 .ach-head { display: flex; gap: calc(12 * var(--u)); align-items: center; font-size: var(--fs-xs); line-height: 1.5; }
 .ach-text { display: grid; gap: calc(4 * var(--u)); min-width: 0; overflow-wrap: anywhere; }
 
