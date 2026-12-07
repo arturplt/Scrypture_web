@@ -70,7 +70,9 @@ export function normalize(raw: unknown, now = Date.now()): AppState {
   }
   // keep seeded achievements that the saved state doesn't know yet (e.g. added in a newer release)
   const savedAch: any[] = s.achievements ?? [];
-  const achievements = [...savedAch, ...d.achievements.filter(a => !savedAch.some(x => x.id === a.id))];
+  // (the category is the app's to decide, so a saved row takes the current one: rows were moved between groups after they were saved)
+  const seedCat = new Map(d.achievements.map(a => [a.id, a.category]));
+  const achievements = [...savedAch.map(a => (a && seedCat.has(a.id) ? { ...a, category: seedCat.get(a.id) } : a)), ...d.achievements.filter(a => !savedAch.some(x => x.id === a.id))];
   const worlds = sanitizeWorlds(s.worlds);
   // the lifetime orbit count; a save from before it existed starts from the orbits its worlds remember
   const orbitsReached = Number.isInteger(s.orbitsReached) && s.orbitsReached >= 0 ? Math.min(s.orbitsReached, 1e6) : worlds.list.reduce((n, w) => n + (w.orbit?.reached ?? 0), 0);

@@ -12,10 +12,10 @@ import { RARITY_KEY, achievementText, type Key } from '../i18n';
 
 /** The frame an unlocked achievement wears by its rarity (a locked one stays stone): plain bronze up to ornate gold; the epic and legendary ones are animated (world.css .ach[data-rarity]). */
 const RARITY_FRAME: Record<Achievement['rarity'], string> = { COMMON: 'bronze', UNCOMMON: 'green_ornate', RARE: 'blue_ornate', EPIC: 'blue_purple', LEGENDARY: 'gold_thick' };
-const FOLD_KEY = 'scrypture:achFolds';
+const FOLD_KEY = 'scrypture:achOpen';   // which categories are opened (all start folded away)
 const loadFolds = (): Record<string, boolean> => { try { return JSON.parse(localStorage.getItem(FOLD_KEY) || '{}') as Record<string, boolean>; } catch { return {}; } };
 
-const GROUPS: [AchievementCategory, Key][] = [['TASK', 'chatTasks'], ['STREAK', 'groupStreaks'], ['STAT', 'groupGrowth'], ['SPECIAL', 'minigame'], ['APP', 'groupApps']];
+const GROUPS: [AchievementCategory, Key][] = [['TASK', 'chatTasks'], ['STREAK', 'groupStreaks'], ['STAT', 'groupGrowth'], ['PAPERPLANE', 'world'], ['MIND', 'quiz'], ['RHYTHM', 'rhythm'], ['SPECIAL', 'groupRock'], ['EXERCISE', 'exercise'], ['NOTES', 'notes'], ['MINDMAP', 'mindMap'], ['SANCTUARY', 'sanctuary'], ['PIXELITE', 'pixelite'], ['BOBR', 'groupBobr'], ['PLANNER', 'planner']];
 
 function Medal({ a }: { a: Achievement }) {
   const { t } = useI18n();
@@ -75,7 +75,7 @@ export function Achievements() {
       {GROUPS.map(([cat, label]) => {
         const items = achievements.filter(a => a.category === cat);
         if (!items.length) return null;
-        const shut = !!folds[cat], done = items.filter(a => a.unlocked).length;
+        const shut = !folds[cat], done = items.filter(a => a.unlocked).length;
         return (
           <section key={cat} className="list cards">
             <h2 className="subtitle"><button type="button" className="ach-fold" aria-expanded={!shut} onClick={() => toggle(cat)}><span aria-hidden>{shut ? '▸' : '▾'}</span> {t(label)} <small>{done}/{items.length}</small></button></h2>

@@ -643,7 +643,15 @@ export function createStore(kv: KV | null = browserKV(), clock: () => number = D
     const read = readSaved(kv, clock());
     if (read.problem === 'newer') { if (!saveBlocked) { saveBlocked = true; emit(); } return; }   // a newer app saved: keep what is on screen, stop saving
     if (read.problem) return;
-    if (JSON.stringify(read.state) !== JSON.stringify(state)) { noteXp('sync', read.state.stats.totalExperiencePoints - state.stats.totalExperiencePoints); state = read.state; emit(); }
+    if (JSON.stringify(read.state) !== JSON.stringify(state)) {
+      // a trophy unlocked here stays unlocked: another tab with an older copy (it never saw the unlock) must not bring the same pop-up back
+      const mine = new Map(state.achievements.filter(a => a.unlocked).map(a => [a.id, a]));
+      let restored = false;
+      const achievements = read.state.achievements.map(a => { const m = mine.get(a.id); if (m && !a.unlocked) { restored = true; return m; } return a; });
+      noteXp('sync', read.state.stats.totalExperiencePoints - state.stats.totalExperiencePoints); state = restored ? { ...read.state, achievements } : read.state;
+      if (restored && !saveBlocked) saveState(kv, state);   // (the other tab then sees them too)
+      emit();
+    }
   });
 
   return {

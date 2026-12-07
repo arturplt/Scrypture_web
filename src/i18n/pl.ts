@@ -970,7 +970,8 @@ export const pl: Record<Key, string> = {
   // Rock throwing minigame (ported from Android + web-only strings)
   "games": "Gry",
   "minigame": "Minigra",
-  "groupApps": "Aplikacje",
+  "groupBobr": "Zagroda Bóbra",
+  "groupRock": "Rzucanie kamieni",
   "rockThrowing": "Rzucanie Kamieniami",
   "arcadeMode": "Tryb Arcade",
   "practiceMode": "Tryb Treningowy",

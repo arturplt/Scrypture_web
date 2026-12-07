@@ -4,3 +4,8 @@
 .wi-box { gap: 8px; min-height: 0; position: absolute; left: 50%; bottom: 16px; transform: translate(-50%, 12px); opacity: 0; transition: opacity .4s steps(4), transform .4s steps(4); pointer-events: none; }
 .wi-box.on { opacity: 1; transform: translate(-50%, 0); }
 @media (prefers-reduced-motion: reduce) { .wi-box { transition: none; } }
+
+/* the card keeps one size whatever the tip or status says: a fixed height, and the tip in a box of four lines (longer text is cut, not grown into) */
+.wi-box.lc { height: 280px; min-height: 0; }
+.wi-box .lc-title { min-height: 3em; display: flex; align-items: center; justify-content: center; }
+.wi-box .lc-tip { height: 52px; min-height: 0; overflow: hidden; flex: none; }

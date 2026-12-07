@@ -970,7 +970,8 @@ export const la: Record<Key, string> = {
   // Rock throwing minigame (ported from Android + web-only strings)
   "games": "Ludi",
   "minigame": "Ludus Minimus",
-  "groupApps": "Applicationes",
+  "groupBobr": "Caula Bobri",
+  "groupRock": "Iactus lapidum",
   "rockThrowing": "Lapides Iacere",
   "arcadeMode": "Modus Arcadius",
   "practiceMode": "Modus Exercitii",

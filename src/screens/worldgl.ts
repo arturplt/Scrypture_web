@@ -117,6 +117,7 @@ uniform float uCubeN, uFarSm, uPlanet, uSpaceK, uGrey;   // uGrey: 1 on a moon (
    // uSpaceK: 0 in the air .. 1 in space
 ${SCATTER_GLSL}uniform vec3 uEye; uniform sampler2D uTex; uniform float uCut; uniform vec3 uFog; uniform vec2 uFogRange; uniform vec4 uBase; uniform vec4 uNight;   // uBase: the water colour (rgb) to put under see-through ground, when a > 0.5
 uniform int uDbg; uniform float uFarM; uniform float uFx, uTime, uDay, uTileUv, uTerr, uFar, uHole, uHoleMax, uBand, uBandOut, uTerrace, uSurf; uniform vec3 uSun, uZen, uLight, uMoonD; uniform float uMoonK, uMoonDist, uMoonRad;   // uMoonD: the moon's direction, uMoonK its lit part (-1: no phases, a full moon). uFx: the pretty extras on or off; uTileUv: one tile in the ground texture; uLight: the sunlight's tint
+uniform vec4 uMoonRock;   // the moon rock's picture in the sheet (u0, v0, u1, v1): it shimmers (see the end of main)
 out vec4 o;
 float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
 float vnoise(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(hash(i), hash(i + vec2(1.0, 0.0)), f.x), mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), f.x), f.y); }
@@ -353,6 +354,14 @@ void main() {
   if (lit < 0.5) c.rgb = mix(c.rgb, nCol, nA);                  // night: the same tint the flat map lays over everything, done here
   if (uGrey > 0.5) { float lm = dot(c.rgb, vec3(0.30, 0.59, 0.11)); c.rgb = vec3(lm * 0.97, lm * 0.95, lm * 0.92); }   // a moon: regolith, grey
   c.rgb += moon;                                                             // (the moon's path on the water stays bright)
+  if (uMoonRock.z > uMoonRock.x && vUv.x >= uMoonRock.x && vUv.x <= uMoonRock.z && vUv.y >= uMoonRock.y && vUv.y <= uMoonRock.w && c.a > 0.3) {   // a moon rock: a pale sheen sweeps over it, crystals wink in it, and it breathes a little
+    vec2 mq = (vUv - uMoonRock.xy) / (uMoonRock.zw - uMoonRock.xy);
+    float sw = fract(mq.x * 0.8 + mq.y * 0.6 - uTime * 0.35), band = exp(-pow((sw - 0.5) * 6.0, 2.0));
+    float wink = step(0.972, hash(floor(mq * 14.0) + floor(uTime * 2.5 + hash(floor(mq * 14.0)) * 7.0))) ;
+    float lumR = dot(c.rgb, vec3(0.30, 0.59, 0.11));
+    c.rgb *= 1.0 + 0.10 * sin(uTime * 2.2 + mq.y * 3.0);
+    c.rgb += vec3(0.50, 0.68, 1.0) * (band * 0.40 * (0.4 + lumR) + wink * 0.9);
+  }
   o = c;
   if (uSurf > 0.5) o.a = (uDbg & 16) != 0 && abs(vPos.z) < 1e-4 ? 1.0 : mix(0.45, 0.92, cur);   // a sheet of inland water: see-through (several lie over a deep bed, so it darkens with the depth)
 }`;
@@ -365,7 +374,7 @@ const SKY_FS = `#version 300 es
 precision highp float;
 in vec2 vN;
 uniform vec3 uF, uR, uU, uHor, uZen, uSun, uMoonD, uMoonR, uMoonU; uniform float uMoonK, uMoonDist, uMoonRad; uniform vec3 uAtm; uniform vec2 uTan, uPos; uniform vec4 uNight; uniform float uDay, uNoon, uHasStars, uHasMoon, uSpin, uTime, uFx, uSpace, uHigh, uDip;   // uSpace: 0 in the air .. 1 in space (the sky goes black, the stars come out and the layers fade)
-uniform sampler2D uMoon, uStars, uCirrus, uStrato, uCumulus, uMount, uTrees, uFarMap; uniform vec3 uBx, uBy, uBz; uniform float uHasFar; uniform vec4 uHas, uDrop; uniform float uHasT, uSea, uAltM, uEclP, uBodyPal; float wobK = 1.0;   // uDrop: how far (degrees) the mountains, then the far, middle and near tree lines have sunk, the higher the eye   // uHas: which of cirrus, strato, cumulus, mountains are loaded; uHasT: the tree line
+uniform sampler2D uMoon, uStars, uCirrus, uStrato, uCumulus, uMount, uTrees, uFarMap; uniform vec3 uBx, uBy, uBz; uniform float uHasFar; uniform vec4 uHas, uDrop; uniform float uHasT, uSea, uAltM, uEclP, uEclK, uBodyPal; float wobK = 1.0;   // uDrop: how far (degrees) the mountains, then the far, middle and near tree lines have sunk, the higher the eye   // uHas: which of cirrus, strato, cumulus, mountains are loaded; uHasT: the tree line
 out vec4 o;
 ${SCATTER_GLSL}
 float mh3(vec3 p) { return fract(sin(dot(p, vec3(127.1, 311.7, 74.7))) * 43758.5453); }
@@ -407,7 +416,8 @@ void main() {
   vec3 moonA = uMoonD, moonU2 = uMoonU, moonR2 = uMoonR; float ecv = 0.0, moonAng = asin(min(1.0, uMoonRad / max(uMoonDist, 1.5)));
   if (uMoonK >= 0.0 && uEclP > 0.0) {
     vec3 pe = vec3(0.0, 0.0, -uEclP);   // (the eye: up, at its height over the planet's centre in radii)
-    moonA = normalize(uMoonD * uMoonDist - pe); moonAng = asin(min(1.0, uMoonRad / length(uMoonD * uMoonDist - pe)));
+    float mlen = length(uMoonD * uMoonDist - pe);
+    moonA = normalize(uMoonD * uMoonDist - pe); moonAng = asin(min(1.0, uMoonRad / (uMoonRad + uEclK * max(mlen - uMoonRad, 0.0))));   // (uEclK: near the moon's sphere of influence the eye is drawn closer than it is, as the camera is, so the ball is as big here as it will be on arriving)
     moonU2 = normalize(uMoonU - moonA * dot(uMoonU, moonA)); moonR2 = normalize(cross(moonU2, moonA));
     ecv = eclipseAt(uSun, uMoonD * uMoonDist, uMoonRad, pe);
   }
@@ -708,6 +718,8 @@ export class WorldGL {
   milkyway = true;
   /** The skybox layers a setting can hide: the cloud bands, the mountain range, the tree line. */
   skyClouds = true; skyMount = true; skyTrees = true;
+  /** The eye's true height over the ground (tiles; -1 = the drawn one) and how much nearer the other body is drawn than it is (1 = true size): see the sky shader's uEclK. */
+  eyeTrueH = -1; eyeNearK = 1;
   private sunDir: Vec3 = [0, 0, -1]; private moonD: Vec3 = [0, 0, 1]; private moonR: Vec3 = [1, 0, 0]; private moonU: Vec3 = [0, 1, 0]; private moonK = -1; private moonDist = MOON_DIST; private moonRad = MOON_DIST * 0.062; private dayK = 1; private zenith: [number, number, number] = [0.3, 0.52, 0.85];                    // how much the camera stands on the ground (0 = the chase camera)
   readonly gl: WebGL2RenderingContext;
   private prog: WebGLProgram;
@@ -792,7 +804,7 @@ export class WorldGL {
   private shadowOut = new Float32Array(0);
   // the atlas
   readonly aw: number; readonly ah: number;
-  private cells: { shadow: UV; clouds: UV[]; cloudShadows: UV[]; dot: UV; haze: UV; ring: UV; stick: UV; leaf: UV; maple: UV; pollen: UV; stone: UV; berry: UV; flames: UV[]; bolt: UV | null; beavers: UV[] };
+  private cells: { shadow: UV; clouds: UV[]; cloudShadows: UV[]; dot: UV; haze: UV; ring: UV; stick: UV; leaf: UV; maple: UV; pollen: UV; stone: UV; berry: UV; moonrock: UV; flames: UV[]; bolt: UV | null; beavers: UV[] };
   // the camera
   W = 1; H = 1; dpr = 1;
   eye: Vec3 = [0, 0, -20];
@@ -839,8 +851,8 @@ export class WorldGL {
       const pp = this.postProg = { bright: link(POST_VS, BRIGHT_FS), blur: link(POST_VS, BLUR_FS), comp: link(POST_VS, COMP_FS) };
       for (const [k, p, names] of [['bright', pp.bright, ['uTex', 'uPx', 'uThr']], ['blur', pp.blur, ['uTex', 'uDir']], ['comp', pp.comp, ['uScene', 'uBloom', 'uSunPos', 'uRays', 'uBloomK', 'uVig', 'uCrt', 'uSceneSz']]] as [string, WebGLProgram, string[]][]) for (const n of names) this.postLoc[k + '.' + n] = gl.getUniformLocation(p, n);
     } catch (e) { console.warn('3D glow pass unavailable:', e); this.postProg = null; }
-    for (const n of ['uF', 'uR', 'uU', 'uHor', 'uZen', 'uSun', 'uMoonD', 'uMoonR', 'uMoonU', 'uMoonK', 'uMoonDist', 'uMoonRad', 'uAtm', 'uTan', 'uNight', 'uDay', 'uNoon', 'uAltM', 'uEclP', 'uBodyPal', 'uFarMap', 'uBx', 'uBy', 'uBz', 'uHasFar', 'uHasStars', 'uHasMoon', 'uMoon', 'uPos', 'uSpin', 'uSpace', 'uHigh', 'uDip', 'uStars', 'uTime', 'uCirrus', 'uStrato', 'uCumulus', 'uMount', 'uTrees', 'uHas', 'uDrop', 'uHasT', 'uSea', 'uFx']) this.skyLoc[n] = gl.getUniformLocation(sp, n);
-    for (const n of ['uVP', 'uEye', 'uMoonDist', 'uMoonRad', 'uCurveC', 'uPlanet', 'uCurveK', 'uCubeN', 'uGS', 'uGE', 'uGSo', 'uFC', 'uFA', 'uFB', 'uFCell', 'uXA', 'uXT', 'uTex', 'uCut', 'uFog', 'uFogRange', 'uBase', 'uNight', 'uFx', 'uTime', 'uDay', 'uTileUv', 'uTerr', 'uFar', 'uHole', 'uHoleMax', 'uBand', 'uBandOut', 'uTerrace', 'uSurf', 'uGrey', 'uExtM', 'uSun', 'uMoonD', 'uMoonK', 'uSpaceK', 'uZen', 'uLight', 'uDbg', 'uFarSm', 'uFarUv', 'uSink', 'uFarM']) this.loc[n] = gl.getUniformLocation(prog, n);
+    for (const n of ['uF', 'uR', 'uU', 'uHor', 'uZen', 'uSun', 'uMoonD', 'uMoonR', 'uMoonU', 'uMoonK', 'uMoonDist', 'uMoonRad', 'uAtm', 'uTan', 'uNight', 'uDay', 'uNoon', 'uAltM', 'uEclP', 'uEclK', 'uBodyPal', 'uFarMap', 'uBx', 'uBy', 'uBz', 'uHasFar', 'uHasStars', 'uHasMoon', 'uMoon', 'uPos', 'uSpin', 'uSpace', 'uHigh', 'uDip', 'uStars', 'uTime', 'uCirrus', 'uStrato', 'uCumulus', 'uMount', 'uTrees', 'uHas', 'uDrop', 'uHasT', 'uSea', 'uFx']) this.skyLoc[n] = gl.getUniformLocation(sp, n);
+    for (const n of ['uMoonRock', 'uVP', 'uEye', 'uMoonDist', 'uMoonRad', 'uCurveC', 'uPlanet', 'uCurveK', 'uCubeN', 'uGS', 'uGE', 'uGSo', 'uFC', 'uFA', 'uFB', 'uFCell', 'uXA', 'uXT', 'uTex', 'uCut', 'uFog', 'uFogRange', 'uBase', 'uNight', 'uFx', 'uTime', 'uDay', 'uTileUv', 'uTerr', 'uFar', 'uHole', 'uHoleMax', 'uBand', 'uBandOut', 'uTerrace', 'uSurf', 'uGrey', 'uExtM', 'uSun', 'uMoonD', 'uMoonK', 'uSpaceK', 'uZen', 'uLight', 'uDbg', 'uFarSm', 'uFarUv', 'uSink', 'uFarM']) this.loc[n] = gl.getUniformLocation(prog, n);
     this.vbo = gl.createBuffer()!; this.ibo = gl.createBuffer()!;
     const idx = new Uint16Array(MAX_QUADS * 6);
     for (let q = 0; q < MAX_QUADS; q++) { const v = q * 4; idx.set([v, v + 1, v + 2, v, v + 2, v + 3], q * 6); }
@@ -849,7 +861,7 @@ export class WorldGL {
     this.aniso = ext ? Math.min(8, gl.getParameter(ext.MAX_TEXTURE_MAX_ANISOTROPY_EXT) as number) : 1;
 
     // the atlas: the sheet, then a strip of extra cells under it
-    const CY0 = TILE_PX + 128 + 128, cloudRows = Math.ceil(clouds.length / 2), aw = sheet.width, FY0 = CY0 + cloudRows * (CLOUD_H + 1) * 2, BY0 = FY0 + FLAME_H + 1 + BOLT_H + 1, extra = BY0 + Math.ceil(beavers.length / 5) * (BEAVER_H + 1), ah = sheet.height + extra, y0 = sheet.height;
+    const CY0 = TILE_PX + 128 + 192, cloudRows = Math.ceil(clouds.length / 2), aw = sheet.width, FY0 = CY0 + cloudRows * (CLOUD_H + 1) * 2, BY0 = FY0 + FLAME_H + 1 + BOLT_H + 1, extra = BY0 + Math.ceil(beavers.length / 5) * (BEAVER_H + 1), ah = sheet.height + extra, y0 = sheet.height;
     const at = document.createElement('canvas'); at.width = aw; at.height = ah;
     const g = at.getContext('2d')!; g.imageSmoothingEnabled = false;
     g.drawImage(sheet, 0, 0);
@@ -872,7 +884,7 @@ export class WorldGL {
     beavers.forEach((c, i) => g.drawImage(c, (i % 5) * (BEAVER_W + 1), y0 + BY0 + Math.floor(i / 5) * (BEAVER_H + 1)));   // the beaver frames, five to a row
     this.aw = aw; this.ah = ah;
     const cell = (x: number, y: number, w: number, h: number, inset = 0.02): UV => ({ u0: (x + inset) / aw, v0: (y + inset) / ah, u1: (x + w - inset) / aw, v1: (y + h - inset) / ah });
-    this.cells = { shadow: cell(0, y0, TILE_PX, TILE_PX, 0), clouds: clouds.map((_, i) => cell((i % 2) * CLOUD_W, y0 + CY0 + Math.floor(i / 2) * (CLOUD_H + 1), CLOUD_W, CLOUD_H, 0.5)), cloudShadows: clouds.map((_, i) => cell((i % 2) * CLOUD_W, y0 + SY0 + Math.floor(i / 2) * (CLOUD_H + 1), CLOUD_W, CLOUD_H, 0.5)), dot: cell(TILE_PX * 2 + 1, y0 + 1, 2, 2, 0), haze: cell(0, y0 + TILE_PX, 64, 64, 0), stick: cell(0, y0 + TILE_PX + 128, 64, 64, 0.5), leaf: cell(64, y0 + TILE_PX + 128, 64, 64, 0.5), maple: cell(128, y0 + TILE_PX + 128, 64, 64, 0.5), pollen: cell(0, y0 + TILE_PX + 192, 64, 64, 0.5), stone: cell(64, y0 + TILE_PX + 192, 64, 64, 0.5), berry: cell(128, y0 + TILE_PX + 192, 64, 64, 0.5), ring: cell(0, y0 + TILE_PX + 64, 64, 64, 0), flames: fire.flames.map((_, i) => cell(i * (FLAME_W + 1), y0 + FY0, FLAME_W, FLAME_H, 0.5)), bolt: fire.bolt ? cell(0, y0 + FY0 + FLAME_H + 1, BOLT_W, BOLT_H, 0.5) : null, beavers: beavers.map((_, i) => cell((i % 5) * (BEAVER_W + 1), y0 + BY0 + Math.floor(i / 5) * (BEAVER_H + 1), BEAVER_W, BEAVER_H, 0.5)) };
+    this.cells = { shadow: cell(0, y0, TILE_PX, TILE_PX, 0), clouds: clouds.map((_, i) => cell((i % 2) * CLOUD_W, y0 + CY0 + Math.floor(i / 2) * (CLOUD_H + 1), CLOUD_W, CLOUD_H, 0.5)), cloudShadows: clouds.map((_, i) => cell((i % 2) * CLOUD_W, y0 + SY0 + Math.floor(i / 2) * (CLOUD_H + 1), CLOUD_W, CLOUD_H, 0.5)), dot: cell(TILE_PX * 2 + 1, y0 + 1, 2, 2, 0), haze: cell(0, y0 + TILE_PX, 64, 64, 0), stick: cell(0, y0 + TILE_PX + 128, 64, 64, 0.5), leaf: cell(64, y0 + TILE_PX + 128, 64, 64, 0.5), maple: cell(128, y0 + TILE_PX + 128, 64, 64, 0.5), pollen: cell(0, y0 + TILE_PX + 192, 64, 64, 0.5), stone: cell(64, y0 + TILE_PX + 192, 64, 64, 0.5), berry: cell(128, y0 + TILE_PX + 192, 64, 64, 0.5), moonrock: cell(0, y0 + TILE_PX + 256, 64, 64, 0.5), ring: cell(0, y0 + TILE_PX + 64, 64, 64, 0), flames: fire.flames.map((_, i) => cell(i * (FLAME_W + 1), y0 + FY0, FLAME_W, FLAME_H, 0.5)), bolt: fire.bolt ? cell(0, y0 + FY0 + FLAME_H + 1, BOLT_W, BOLT_H, 0.5) : null, beavers: beavers.map((_, i) => cell((i % 5) * (BEAVER_W + 1), y0 + BY0 + Math.floor(i / 5) * (BEAVER_H + 1), BEAVER_W, BEAVER_H, 0.5)) };
     this.atlasTex = this.makeTexture(at, false);
     // the skyline layers load on their own; until then (or if one fails) its band is simply missing
     const upload = (i: number, src: HTMLImageElement | HTMLCanvasElement, wrap: number = gl.MIRRORED_REPEAT) => {
@@ -1265,7 +1277,7 @@ export class WorldGL {
         const m = this.terrain ? Math.max(0, -this.eye[2] / 0.18) : 0, dg = (d: number) => Math.atan(m / d) * 180 / Math.PI;
         gl.uniform4f(L.uDrop, dg(2500), dg(1800), dg(1100), dg(650));
         gl.uniform1f(L.uAltM, m); gl.uniform1f(L.uBodyPal, this.airless ? 1 : 0);
-        gl.uniform1f(L.uEclP, this.moonK >= 0 && this.planet > 0 ? 1 + Math.max(0, -this.eye[2]) / this.planet : 0);
+        gl.uniform1f(L.uEclP, this.moonK >= 0 && this.planet > 0 ? 1 + (this.eyeTrueH >= 0 ? this.eyeTrueH : Math.max(0, -this.eye[2])) / this.planet : 0); gl.uniform1f(L.uEclK, this.eyeNearK);
       } gl.uniform1f(L.uSea, this.terrain ? 1 : 0);
       lt.forEach((t, i) => { gl.activeTexture(gl.TEXTURE3 + i); gl.bindTexture(gl.TEXTURE_2D, t); gl.uniform1i(L[names[i]], 3 + i); });   // (units 3..7)
       gl.activeTexture(gl.TEXTURE0);
@@ -1285,7 +1297,7 @@ export class WorldGL {
     { const hk = this.farOn && this.farMesh ? this.highK() : 0, st = this.reach * (0.55 + 3 * (1 - hk)); if (hk > 0) gl.uniform2f(this.loc.uFogRange, st, st + this.reach * 0.42); else gl.uniform2f(this.loc.uFogRange, 1e7, 2e7); }
     gl.uniform1i(this.loc.uTex, 0);
     gl.uniform4f(this.loc.uNight, nt[0], nt[1], nt[2], nt[3]);
-    gl.uniform1f(this.loc.uFx, this.fx ? 1 : 0); gl.uniform1f(this.loc.uTime, (performance.now() / 1000) % 3600); gl.uniform1f(this.loc.uDay, this.dayK);
+    gl.uniform1f(this.loc.uFx, this.fx ? 1 : 0); gl.uniform1f(this.loc.uTime, (performance.now() / 1000) % 3600); { const mr = this.cells.moonrock; gl.uniform4f(this.loc.uMoonRock, mr.u0, mr.v0, mr.u1, mr.v1); } gl.uniform1f(this.loc.uDay, this.dayK);
     gl.uniform1f(this.loc.uGrey, this.airless ? 1 : 0); gl.uniform1f(this.loc.uExtM, extMargin());
     gl.uniform3f(this.loc.uSun, this.sunDir[0], this.sunDir[1], this.sunDir[2]); gl.uniform3f(this.loc.uMoonD, this.moonD[0], this.moonD[1], this.moonD[2]); gl.uniform1f(this.loc.uMoonK, this.moonK); gl.uniform1f(this.loc.uMoonDist, this.moonDist); gl.uniform1f(this.loc.uMoonRad, this.moonRad); gl.uniform1f(this.loc.uSpaceK, this.space); gl.uniform3f(this.loc.uZen, this.zenith[0], this.zenith[1], this.zenith[2]);
     gl.uniform3f(this.loc.uLight, this.light[0], this.light[1], this.light[2]);

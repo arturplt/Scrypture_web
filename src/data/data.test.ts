@@ -940,3 +940,10 @@ describe('app achievements', () => {
 import { MATH_UNITS } from '../quiz/lore/mathcourse';
 import { MATH_UNIT_COUNT } from '../domain';
 it('the Math course unit count the trophy uses is the real one', () => { expect(MATH_UNITS.length).toBe(MATH_UNIT_COUNT); });
+
+it('a saved trophy takes the category it has now', () => {
+  const { s } = make();
+  const raw = JSON.parse(s.actions.exportData());
+  raw.achievements = raw.achievements.map((a: any) => (a.id === 'lake_first' ? { ...a, category: 'SPECIAL' } : a));
+  expect(normalize(raw).achievements.find(a => a.id === 'lake_first')!.category).toBe('PAPERPLANE');
+});

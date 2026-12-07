@@ -969,7 +969,8 @@ export const en = {
   // Rock throwing minigame (ported from Android + web-only strings)
   "games": "Games",
   "minigame": "Minigame",
-  "groupApps": "Apps",
+  "groupBobr": "Bóbr's pen",
+  "groupRock": "Rock throwing",
   "rockThrowing": "Rock Throwing",
   "arcadeMode": "Arcade Mode",
   "practiceMode": "Practice Mode",
