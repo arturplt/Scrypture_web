@@ -177,7 +177,7 @@
 .world-joy-look .world-knob { left: -50%; top: -50%; width: 200%; height: 200%; margin: 0; }
 .world.lookui .wui-throw { top: auto; bottom: calc(14 * var(--u) + env(safe-area-inset-bottom, 0px)); left: 0; right: 0; transform: none; display: flex; justify-content: center; }
 .world.lookui .wui-throw .wui-row { flex-direction: row; align-items: center; justify-content: center; gap: calc(8 * var(--u)); flex-wrap: nowrap; max-width: 100vw; }   /* (always one line: the stick, the buttons, the stick; on a narrow screen the sticks shrink) */
-.world.lookui .wui-throw .world-joy-look { width: min(calc(64 * var(--u)), 17vw); height: min(calc(64 * var(--u)), 17vw); margin-right: 0; flex: 0 1 auto; }
+.world.lookui .wui-throw .world-joy-look { width: min(calc(64 * var(--u)), 17vw); height: min(calc(64 * var(--u)), 17vw); margin: 0 !important; flex: 0 1 auto; }   /* (no side margin on either stick, or the column sits off the middle) */
 .world.lookui .wui-throw .world-throwcol { min-width: 0; flex: 0 1 auto; }
 .world.hideui .wui:not(.wui-keep):not(.wui-hide):not(.wui-throw):not(.wui-hint):not(.wui-shop), .world.hideui .world-sheet { display: none !important; }
 
