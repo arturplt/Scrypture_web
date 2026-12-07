@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { GUIDE, chatGreeting, ideaDifficulty, STARTER_TASKS, HUNGER_FULL_MS, chatOptions, chatReply, initialFlow, seedAchievements, initialStats, MOTIVATION_COUNT, FACT_COUNT, JOKE_COUNT, QUOTE_COUNT, TIP_COUNT, type ChatContext, type ChatFlow, type Task } from './index';
+import type { Habit } from './types';
 import { makeT } from '../i18n';
 
 const mk = (id: string, o: Partial<Task> = {}): Task => ({
@@ -265,5 +266,17 @@ describe('pushups with Bóbr', () => {
     expect(r.go).toBe('/apps/exercise/pushups');
     expect(r.flow.mode).toBe('main');
     expect(chatReply('go_back', ctx(), { ...initialFlow(), mode: 'pushups' }).flow.mode).toBe('main');
+  });
+});
+
+describe("what's on today lists the habits and goes to them", () => {
+  const habit = { id: 'h1', title: 'Stretch', category: 'BODY', frequency: 'DAILY', streak: 0, bestStreak: 0, lastCompleted: null, createdAt: 0, updatedAt: 0 } as unknown as Habit;
+  it('names the habits left and offers a way to each', () => {
+    const c = ctx({ habits: [habit], tasks: [mk('t1', { dueDate: 1_000_000_000_000 })] });
+    const r = chatReply('today_ask', c, initialFlow());
+    expect(r.reply).toContain('Stretch');
+    expect(ids(c, r.flow)).toEqual(expect.arrayContaining(['today_go:habit:h1', 'today_go:task:t1', 'go_back']));
+    expect(chatReply('today_go:habit:h1', c, r.flow).go).toBe('/habits/h1');
+    expect(chatReply('today_go:task:t1', c, r.flow).go).toBe('/tasks/t1');
   });
 });

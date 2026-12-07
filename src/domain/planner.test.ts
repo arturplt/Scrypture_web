@@ -147,8 +147,8 @@ describe('Bóbr knows the plan', () => {
   it('tells what is on today', () => {
     expect(chatReply('today_ask', ctx(), initialFlow()).reply).toContain('Nothing planned for today.');
     const r = chatReply('today_ask', busy(), initialFlow());
-    expect(r.reply).toBe('Planned:\n10:15 Standup\n19:00 Dinner\n\nShortlist:\n- Write report\n\nLate: 1\nHabits left: 1');
-    expect(r.flow.mode).toBe('main');
+    expect(r.reply).toBe('Planned:\n10:15 Standup\n19:00 Dinner\n\nShortlist:\n- Write report\n\nHabits to do:\n- Stretch\n\nLate: 1');
+    expect(r.flow.mode).toBe('today');   // (the list of what to go to is offered)
     // a task that is both shortlisted and due today is named once, not also counted
     const both = ctx({ tasks: [task('A', { dueDate: TODAY }), task('B', { dueDate: TODAY })], shortlist: ['A'] });
     expect(chatReply('today_ask', both, initialFlow()).reply).toBe('Shortlist:\n- A\n\nDue today: 1');

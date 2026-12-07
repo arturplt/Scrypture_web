@@ -131,16 +131,16 @@ export function Dashboard() {
   const nudge = bobrNudge({ ...planner, tasks, habits }, now);
   const nudgeText = !nudge ? '' : nudge.kind === 'now' ? t('nudgeNow', { title: nudge.title }) : nudge.kind === 'soon' ? t('nudgeSoon', { title: nudge.title, n: nudge.minutes }) : t('nudgeLate', { n: nudge.n });
   /** The planner box: the nudge if any, else mostly what is coming up (rotating each minute), with an anecdote every fourth minute. */
-  const upcoming: { text: string; kind: SayKind }[] = [];
+  const upcoming: { text: string; kind: SayKind; to: string }[] = [];
   const nextEv = todaySummary({ ...planner, tasks, habits }, now).nextEvent;
-  if (nextEv && nextEv.time != null && nextEv.time > minutesOfDay(now)) upcoming.push({ text: t('upNextEvent', { time: fmtClock(nextEv.time), title: nextEv.title }), kind: 'event' });
+  if (nextEv && nextEv.time != null && nextEv.time > minutesOfDay(now)) upcoming.push({ text: t('upNextEvent', { time: fmtClock(nextEv.time), title: nextEv.title }), kind: 'event', to: '/plan' });
   for (const st of nextSteps({ ...planner, tasks, habits }, now).slice(0, 4)) {
-    if (st.kind === 'event') upcoming.push({ text: t('upNextTask', { title: st.event.title }), kind: 'event' });
-    else if (st.kind === 'task') upcoming.push({ text: t('upNextTask', { title: st.task.title }), kind: 'task' });
-    else upcoming.push({ text: t('upNextHabit', { title: st.habit.title }), kind: 'habit' });
+    if (st.kind === 'event') upcoming.push({ text: t('upNextTask', { title: st.event.title }), kind: 'event', to: '/plan' });
+    else if (st.kind === 'task') upcoming.push({ text: t('upNextTask', { title: st.task.title }), kind: 'task', to: `/tasks/${st.task.id}` });
+    else upcoming.push({ text: t('upNextHabit', { title: st.habit.title }), kind: 'habit', to: `/habits/${st.habit.id}` });
   }
   const minute = Math.floor(now / 60000);
-  const box: { text: string; kind: SayKind } = nudgeText ? { text: nudgeText, kind: 'nudge' } : upcoming.length && minute % 4 !== 3 ? upcoming[(minute - Math.floor((minute + 1) / 4)) % upcoming.length] : { text: wisdomAt(now).text, kind: wisdomAt(now).kind };
+  const box: { text: string; kind: SayKind; to: string } = nudgeText ? { text: nudgeText, kind: 'nudge', to: '/plan' } : upcoming.length && minute % 4 !== 3 ? upcoming[(minute - Math.floor((minute + 1) / 4)) % upcoming.length] : { text: wisdomAt(now).text, kind: wisdomAt(now).kind, to: '/chat' };
   const boxText = box.text;
   const planSlot = !!nudge || say.slot % 2 !== 0;
   // which bubble Bóbr's pen shows (at most one); while he talks he stands still, so the bubble over him never has to move
@@ -196,7 +196,7 @@ export function Dashboard() {
           {game && penCard && <PenGame card={penCard} mode={game} onClose={() => setGame(null)} />}
           {pop && <div key={pop.at} className="mood-pop" role="status">{pop.text}</div>}
           {bubbleStage ? <BobrBubble key="stage" kind="stage" live text={stg.ready ? t('penFly') : t('penLoading', { n: Math.round(stg.progress * 100) })} label={t('world')} onClick={() => { if (stg.ready) flyGo(); }} />
-            : bubbleXp ? <BobrBubble key={`xp${why!.key}`} kind="xp" text={why!.text} label={t('chatButton')} onClick={() => navigate('/chat')} /> : bubblePlan ? <BobrBubble key={`plan${say.slot}`} kind={box.kind} text={boxText} label={t('planner')} onClick={() => navigate('/plan')} /> : bubbleLine && line && <BobrBubble key={say.slot} text={t(line.key as Parameters<typeof t>[0], { name: userName || t('saysFriend'), n: line.n ?? 0 })} label={t('chatButton')} onClick={() => navigate('/chat')} />}
+            : bubbleXp ? <BobrBubble key={`xp${why!.key}`} kind="xp" text={why!.text} label={t('chatButton')} onClick={() => navigate('/chat')} /> : bubblePlan ? <BobrBubble key={`plan${say.slot}`} kind={box.kind} text={boxText} label={t('planner')} onClick={() => navigate(box.to)} /> : bubbleLine && line && <BobrBubble key={say.slot} text={t(line.key as Parameters<typeof t>[0], { name: userName || t('saysFriend'), n: line.n ?? 0 })} label={t('chatButton')} onClick={() => navigate('/chat')} />}
           {stg.id && !stg.go && stg.ready && !game && <PixelFrame as="button" theme="green_ornate" scale={1} className="pen-fly" onClick={flyGo} aria-label={t('penFly')}>{t('penFly')}</PixelFrame>}
           {rush && <XpStars key={rush.key} gain={rush.gain} from={penCard} to={levelBar.current} />}
         </PixelFrame>

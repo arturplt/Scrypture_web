@@ -1933,6 +1933,10 @@ export const la: Record<Key, string> = {
   "chatTodayDue": "Hodie debita: {n}",
   "chatTodayLate": "Tarda: {n}",
   "chatTodayHabits": "Habitus reliqui: {n}",
+  "chatTodayHabitsHead": "Habitus faciendi:",
+  "chatTodayOpenHabit": "Habitus: {title}",
+  "chatTodayOpenTask": "Munus: {title}",
+  "chatTodayOpenPlan": "Aperi tabulam",
   "chatTodayLine": "Hodie: disposita {plan}, agenda {todo}, tarda {late}.",
   // the benchmark scale, berries at home and the longer chat
   "st.read20": "Lege per 20 minuta",

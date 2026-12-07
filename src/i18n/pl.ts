@@ -1933,6 +1933,10 @@ export const pl: Record<Key, string> = {
   "chatTodayDue": "Na dziś: {n}",
   "chatTodayLate": "Spóźnione: {n}",
   "chatTodayHabits": "Nawyki do zrobienia: {n}",
+  "chatTodayHabitsHead": "Nawyki do zrobienia:",
+  "chatTodayOpenHabit": "Nawyk: {title}",
+  "chatTodayOpenTask": "Zadanie: {title}",
+  "chatTodayOpenPlan": "Otwórz planer",
   "chatTodayLine": "Dziś: zaplanowane {plan}, do zrobienia {todo}, spóźnione {late}.",
   // the benchmark scale, berries at home and the longer chat
   "st.read20": "Czytaj przez 20 minut",

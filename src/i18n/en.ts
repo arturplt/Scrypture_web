@@ -1932,6 +1932,10 @@ export const en = {
   "chatTodayDue": "Due today: {n}",
   "chatTodayLate": "Late: {n}",
   "chatTodayHabits": "Habits left: {n}",
+  "chatTodayHabitsHead": "Habits to do:",
+  "chatTodayOpenHabit": "Habit: {title}",
+  "chatTodayOpenTask": "To-do: {title}",
+  "chatTodayOpenPlan": "Open the planner",
   "chatTodayLine": "Today: {plan} planned, {todo} to do, {late} late.",
   // the benchmark scale, berries at home and the longer chat
   "st.read20": "Read for 20 minutes",

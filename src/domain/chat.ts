@@ -25,7 +25,7 @@ export interface ChatContext { stats: UserStats; tasks: Task[]; habits: Habit[];
 export interface ChatFlow {
   /** main: which sub-menu of questions is open (none = the short top-level list) */
   menu?: 'ideas' | 'me';
-  mode: 'main' | 'achievements' | 'suggest' | 'next' | 'bobr' | 'idea' | 'guide' | 'pushups' | 'quiz';   // next: working through what to do now, one thing at a time; bobr: talking about Bóbr himself; idea: new tasks from the catalogue
+  mode: 'main' | 'achievements' | 'suggest' | 'next' | 'bobr' | 'idea' | 'guide' | 'pushups' | 'quiz' | 'today';   // next: working through what to do now, one thing at a time; bobr: talking about Bóbr himself; idea: new tasks from the catalogue
   /** guide: the topic being read (an id from GUIDE) */
   guideId?: string;
   /** idea: the suggestion on offer (a Start Here id); `previous` holds the ones already offered */
@@ -162,9 +162,21 @@ function todayText(c: ChatContext): string {
   if (open.length) parts.push(`${t('chatTodayPlan')}\n${open.map(e => `${e.time != null ? fmtClock(e.time) : '-'} ${e.title}`).join('\n')}`);
   if (short.length) parts.push(`${t('chatTodayShort')}\n${short.map(x => `- ${x.title}`).join('\n')}`);
   const due = plan.tasks.filter(x => !x.completed && !short.includes(x)).length;   // the shortlisted ones are already listed by name
-  const counts = [due ? t('chatTodayDue', { n: due }) : '', s.late ? t('chatTodayLate', { n: s.late }) : '', s.habitsLeft ? t('chatTodayHabits', { n: s.habitsLeft }) : ''].filter(Boolean);
+  if (plan.habits.length) parts.push(`${t('chatTodayHabitsHead')}\n${plan.habits.slice(0, 8).map(h => `- ${h.title}`).join('\n')}${plan.habits.length > 8 ? `\n${t('chatTodayHabits', { n: plan.habits.length })}` : ''}`);
+  const counts = [due ? t('chatTodayDue', { n: due }) : '', s.late ? t('chatTodayLate', { n: s.late }) : ''].filter(Boolean);
   if (counts.length) parts.push(counts.join('\n'));
   return parts.join('\n\n');
+}
+/** What "what's on today" lets you go to: the habits still to do, the open to-dos of the day, and the planner when there are activities. */
+function todayGoOptions(c: ChatContext): [string, string][] {
+  const { t } = c, p = planOf(c), plan = dayPlan(p, c.now, c.now), short = shortlistTasks(p.shortlist, p.tasks, c.now).filter(x => !x.completed);
+  const tasks = [...short, ...plan.tasks.filter(x => !x.completed && !short.includes(x)), ...plan.late.filter(x => !short.includes(x))];
+  const list: [string, string][] = [
+    ...plan.habits.map(h => [`today_go:habit:${h.id}`, t('chatTodayOpenHabit', { title: h.title })] as [string, string]),
+    ...tasks.map(x => [`today_go:task:${x.id}`, t('chatTodayOpenTask', { title: x.title })] as [string, string]),
+  ].slice(0, 8);
+  if (plan.events.some(e => !e.done)) list.push(['today_go:plan', t('chatTodayOpenPlan')]);
+  return list;
 }
 /** Bóbr's first message: the greeting, plus one line about today when there is anything to do. */
 export function chatGreeting(c: ChatContext): string {
@@ -203,6 +215,7 @@ export function chatOptions(c: ChatContext, f: ChatFlow): DialogOption[] {
     return opts([...(here?.path ? [['guide_go', t('chatGuideGo', { name: t(here.name) })] as [string, string]] : []), ...GUIDE.filter(g => g.id !== f.guideId).map(g => [`guide_${g.id}`, t(g.name)] as [string, string]), ['go_back', t('chatGoBack')]]);
   }
   if (f.mode === 'quiz') return opts([['quiz_go', t('chatQuizGo')], ['go_back', t('chatGoBack')]]);
+  if (f.mode === 'today') return opts([...todayGoOptions(c), ['go_back', t('chatGoBack')]]);
   if (f.mode === 'pushups') return opts([['pushups_go', t('chatPushupsGo')], ['go_back', t('chatGoBack')]]);
   if (f.mode === 'bobr') {
     const list: [string, string][] = [];
@@ -280,6 +293,14 @@ export function chatReply(id: string, c: ChatContext, f: ChatFlow, rand: () => n
   const WHAT_TO_DO = t('chatWhatWouldYouLikeToDo');
   const ach = (a: Achievement) => achievementText(t, a);
 
+  if (id.startsWith('today_go:')) {   // a thing from today's list: go straight to it
+    const [, kind, ref] = id.split(':');
+    const habit = kind === 'habit' ? c.habits.find(h => h.id === ref) : undefined, task = kind === 'task' ? c.tasks.find(x => x.id === ref) : undefined;
+    if (kind === 'plan') return { reply: t('chatGuideGoing', { name: t('planner') }), flow: initialFlow(), go: '/plan' };
+    if (habit) return { reply: t('chatGuideGoing', { name: habit.title }), flow: initialFlow(), go: `/habits/${habit.id}` };
+    if (task) return { reply: t('chatGuideGoing', { name: task.title }), flow: initialFlow(), go: `/tasks/${task.id}` };
+    return same(todayText(c), { ...initialFlow(), mode: 'today' });
+  }
   switch (id) {
     case 'menu_ideas': return same(WHAT_TO_DO, { ...initialFlow(), menu: 'ideas' });
     case 'menu_me': return same(WHAT_TO_DO, { ...initialFlow(), menu: 'me' });
@@ -288,7 +309,7 @@ export function chatReply(id: string, c: ChatContext, f: ChatFlow, rand: () => n
       const g = GUIDE.find(x => x.id === f.guideId);
       return g?.path ? { reply: t('chatGuideGoing', { name: t(g.name) }), flow: f, go: g.path } : same(WHAT_TO_DO, initialFlow());
     }
-    case 'today_ask': return same(todayText(c));
+    case 'today_ask': return same(todayText(c), { ...initialFlow(), mode: 'today' });
     case 'next_ask': return offerNext(c, initialFlow());
     case 'next_skip': return offerNext(c, f);
     case 'next_done': {   // tick the thing on offer, then go straight on to the one after it
