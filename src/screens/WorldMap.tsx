@@ -113,7 +113,7 @@ const NO_NEED = { stick: false, stone: false, brk: false };
 /** What the player on foot stands by and can act on: a dam that still takes pieces, a ripe berry bush, a beaver to feed. */
 interface Act { dam: { stick: boolean; stone: boolean; brk: boolean }; bush: { x: number; y: number } | null; beaver: { id: number; sex: 'm' | 'f'; full: boolean; trust: number } | null }
 const NO_ACT: Act = { dam: NO_NEED, bush: null, beaver: null };
-type PickItem = 'stick' | 'stone' | 'berry';
+type PickItem = 'stick' | 'stone' | 'berry' | 'moonrock';
 const WALK_SPEED = 2.6;   // tiles per second on foot (Shift: twice)
 const sstep = (v: number, a: number, b: number) => { const q = Math.max(0, Math.min(1, (v - a) / (b - a))); return q * q * (3 - 2 * q); };
 const ACRO_BASE = 128, ACRO_KNOB = 64, ACRO_R = 48;   // the acro sticks in CSS px: the 32 px sprites at 4x (base) and 2x (knob); the knob travels 48 px to reach the rim
@@ -201,6 +201,7 @@ function WorldView({ id }: { id: string }) {
   const coins = useAppState(s => s.inventory.bcoin ?? 0), coinsRef = useRef(coins); coinsRef.current = coins;   // the coins are the app's own BCOIN in the inventory: earned here, spent here, shared with everything else
   const stickRef = useRef(0); stickRef.current = useAppState(s => s.inventory.stick ?? 0);
   const stoneRef = useRef(0); stoneRef.current = useAppState(s => s.inventory.stone ?? 0);
+  const moonRockRef = useRef(0); moonRockRef.current = useAppState(s => s.inventory.moonrock ?? 0);
   const berryRef = useRef(0); berryRef.current = useAppState(s => s.inventory.berry ?? 0);
   const [act, setAct] = useState<Act>(NO_ACT), actRef = useRef(act), actKey = useRef('||');   // what the player stands by: the interaction panel shows it
   const newFx = useRef<{ x: number; y: number; a: number; age: number; stone: boolean; berry?: boolean }[]>([]);   // pick-up effects started from a button: the frame loop takes them over
@@ -1706,10 +1707,11 @@ function WorldView({ id }: { id: string }) {
           }
         }
         if (walking) {   // stones stand about too
-          if (!moonWorld) for (const st of stonesIn(s.world.seed, f.x - 1, f.y - 1, f.x + 1, f.y + 1)) {
+          for (const st of stonesIn(s.world.seed, f.x - 1, f.y - 1, f.x + 1, f.y + 1)) {   // (on the moon they are moon rocks: a different item, kept in the inventory beside the stones)
             if (pickedStones.has(st.key) || Math.hypot(st.x - f.x, st.y - f.y) > STICK_PICK_RADIUS || s.world.terrainAt(Math.round(st.x), Math.round(st.y)) === WATER) continue;
-            pickedStones.add(st.key); pickFx.push({ x: st.x, y: st.y, a: 0, age: 0, stone: true }); actions.addItem('stone', 1); actions.saveWorld(id, { stones: [...pickedStones] });
-            setPickToast(prev => { const fresh = !!prev && prev.item === 'stone' && Date.now() - prev.at < 2200, from = fresh ? prev!.to : stoneRef.current; return { item: 'stone', from, to: from + 1, at: Date.now() }; }); audio.current?.play('ready');
+            const what: PickItem = moonWorld ? 'moonrock' : 'stone';
+            pickedStones.add(st.key); pickFx.push({ x: st.x, y: st.y, a: 0, age: 0, stone: true }); actions.addItem(what, 1); actions.saveWorld(id, { stones: [...pickedStones] });
+            setPickToast(prev => { const fresh = !!prev && prev.item === what && Date.now() - prev.at < 2200, from = fresh ? prev!.to : (moonWorld ? moonRockRef.current : stoneRef.current); return { item: what, from, to: from + 1, at: Date.now() }; }); audio.current?.play('ready');
           }
         }
         const low = glide && !gl.landed && gl.z < GROUND_ALT + 2.5 && gl.airspeed > 3, wet = low && s.world.terrainAt(Math.round(f.x), Math.round(f.y)) === WATER, mow = low && !wet, hdx0 = Math.cos(f.heading), hdy0 = -Math.sin(f.heading);
@@ -1791,9 +1793,9 @@ function WorldView({ id }: { id: string }) {
           G.board('solid', r.x, r.y, -0.05, 0.9, 0.9, true, at.stone, tn[0] * pu, tn[1] * pu, tn[2] * pu);
           G.flat('decal', r.x, r.y, 0.02, 1.5, 1.5, 0, -1, at.shadow, tn[0], tn[1], tn[2], 0.3 * pu);
         }
-        if (Tv >= 9 && !moonWorld) for (const st of stonesIn(s.world.seed, ffp.minX, ffp.minY, ffp.maxX, ffp.maxY)) {   // stones stand up like banners, facing the camera (a sprite that lies flat would show only its edge)
+        if (Tv >= 9) for (const st of stonesIn(s.world.seed, ffp.minX, ffp.minY, ffp.maxX, ffp.maxY)) {   // stones stand up like banners, facing the camera (a sprite that lies flat would show only its edge)
           if (pickedStones.has(st.key) || far(st.x, st.y) || !ffp.inside(st.x, st.y, 1) || !chunks.current.has(tileKey(chunkOf(st.x), chunkOf(st.y))) || s.world.terrainAt(Math.round(st.x), Math.round(st.y)) === WATER) continue;   // (only on ground that is built: past it the far mesh has no stones, and asking for the terrain there would generate whole chunks every frame)
-          G.board('solid', st.x, st.y, -(stoneImg.current ? itemBottomPad(stoneImg.current) : 0) * 0.55, 0.55, 0.55, true, at.stone);   // (sunk by the empty rows under the stone, so it sits on the ground)
+          G.board('solid', st.x, st.y, -(stoneImg.current ? itemBottomPad(stoneImg.current) : 0) * 0.55, 0.55, 0.55, true, at.stone, ...(moonWorld ? [0.82, 0.88, 1.08] as const : []));   // (sunk by the empty rows under the stone, so it sits on the ground)
         }
         if (Tv >= 9 && !moonWorld) for (const st of sticksIn(s.world.seed, ffp.minX, ffp.minY, ffp.maxX, ffp.maxY)) {   // sticks lying on the ground (gone once picked up)
           if (pickedSticks.has(st.key) || far(st.x, st.y) || !ffp.inside(st.x, st.y, 1) || !chunks.current.has(tileKey(chunkOf(st.x), chunkOf(st.y))) || s.world.terrainAt(Math.round(st.x), Math.round(st.y)) === WATER) continue;

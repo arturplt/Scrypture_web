@@ -65,10 +65,10 @@ export function happinessNow(b: BobrVitals, now: number): number {
 const clamp01 = (n: number) => Math.min(1, Math.max(0, n));
 
 // ---- items & trades ---------------------------------------------------------------------------
-export const ITEM_IDS = ['bcoin', 'stone', 'hay', 'stick', 'berry'] as const;
+export const ITEM_IDS = ['bcoin', 'stone', 'hay', 'stick', 'berry', 'moonrock'] as const;
 export type ItemId = (typeof ITEM_IDS)[number];
-export const ITEM_SPRITE: Record<ItemId, string> = { bcoin: 'coin', stone: 'stone', hay: 'hay', stick: 'stick', berry: 'berry' };
-export const ITEM_LABEL: Record<ItemId, string> = { bcoin: 'BCOIN', stone: 'STONE', hay: 'HAY', stick: 'STICK', berry: 'BERRY' };
+export const ITEM_SPRITE: Record<ItemId, string> = { bcoin: 'coin', stone: 'stone', hay: 'hay', stick: 'stick', berry: 'berry', moonrock: 'moonrock' };
+export const ITEM_LABEL: Record<ItemId, string> = { bcoin: 'BCOIN', stone: 'STONE', hay: 'HAY', stick: 'STICK', berry: 'BERRY', moonrock: 'MOON ROCK' };
 
 export const TRADE_PERIOD_MS = 60_000;
 export const SPAWN_MIN_MS = 8_000, SPAWN_MAX_MS = 15_000, SPAWN_TTL_MS = 20_000, MAX_SPAWNED = 6;
@@ -82,7 +82,7 @@ const pick = <T,>(r: () => number, a: readonly T[]) => a[Math.floor(r() * a.leng
  * Berries only grow in the world: they are picked from bushes on foot (see berries.ts). So they never appear around Bóbr at
  * home and he neither asks for one nor hands one out in a trade.
  */
-export const HOME_ITEMS: readonly ItemId[] = ITEM_IDS.filter(i => i !== 'berry');
+export const HOME_ITEMS: readonly ItemId[] = ITEM_IDS.filter(i => i !== 'berry' && i !== 'moonrock');   // (a moon rock is picked up on the moon: it does not lie about at home and is not traded)
 
 const ALL_TRADES = HOME_ITEMS.flatMap(request => HOME_ITEMS.filter(o => o !== request).map(offer => ({ request, offer })));
 
