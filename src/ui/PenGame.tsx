@@ -8,8 +8,9 @@ const RockGame = lazy(() => import('../screens/RockGame').then(m => ({ default: 
 const PenRhythm = lazy(() => import('../screens/PenRhythm').then(m => ({ default: m.PenRhythm })));
 const PenQuiz = lazy(() => import('../screens/PenQuiz').then(m => ({ default: m.PenQuiz })));
 const PenWords = lazy(() => import('../screens/PenWords').then(m => ({ default: m.PenWords })));
+const PenBreakrite = lazy(() => import('../screens/PenBreakrite').then(m => ({ default: m.PenBreakrite })));
 
-export type PenPlay = { kind: 'rock'; mode: GameMode } | { kind: 'rhythm'; mode: PlayMode } | { kind: 'quiz' } | { kind: 'wn' } | { kind: 'chat' } | { kind: 'pushups' };
+export type PenPlay = { kind: 'rock'; mode: GameMode } | { kind: 'rhythm'; mode: PlayMode } | { kind: 'quiz' } | { kind: 'wn' } | { kind: 'chat' } | { kind: 'pushups' } | { kind: 'breakrite' };
 
 const Chat = lazy(() => import('../screens/Chat').then(m => ({ default: m.Chat })));
 
@@ -30,6 +31,7 @@ export function PenGame({ card, play, onClose }: { card: HTMLElement; play: PenP
           {play.kind === 'rock' && <RockGame mode={play.mode} embedded={{ hold, onExit: exit }} />}
           {play.kind === 'rhythm' && <PenRhythm mode={play.mode} hold={hold} onExit={exit} />}
           {play.kind === 'quiz' && <PenQuiz hold={hold} onExit={exit} />}
+          {play.kind === 'breakrite' && <PenBreakrite hold={hold} onExit={exit} />}
           {play.kind === 'wn' && <PenWords hold={hold} onExit={exit} />}
           {play.kind === 'chat' && <Chat pen={{ hold, onExit: exit }} />}
           {play.kind === 'pushups' && <Pushups pen={{ hold, onExit: exit }} />}

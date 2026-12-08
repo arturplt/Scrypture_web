@@ -1,5 +1,8 @@
 /** The Meadow campaign. A level is rows of 12 characters; the bricks they stand for are in BRICKS. '0' is empty. */
-import type { BrickKind } from './types';
+import { COLS, MAX_ROWS, type BrickKind, type Level } from './types';
+import { BIOME_LEVELS } from './campaign';
+
+export type { Level };
 
 export const BRICKS: Record<string, { kind: BrickKind; hp: number; points: number }> = {
   '1': { kind: 'standard', hp: 1, points: 100 },
@@ -9,14 +12,20 @@ export const BRICKS: Record<string, { kind: BrickKind; hp: number; points: numbe
   E: { kind: 'explosive', hp: 1, points: 150 },
   G: { kind: 'treasure', hp: 1, points: 500 },
   P: { kind: 'power', hp: 1, points: 100 },
+  R: { kind: 'regen', hp: 2, points: 250 },
+  T: { kind: 'glass', hp: 1, points: 100 },
+  M: { kind: 'moving', hp: 1, points: 200 },
+  S: { kind: 'switch', hp: 1, points: 150 },
+  L: { kind: 'locked', hp: 9, points: 100 },
+  H: { kind: 'hidden', hp: 2, points: 300 },
 };
 export const POINTS = Object.fromEntries(Object.values(BRICKS).map(b => [b.kind, b.points])) as Record<BrickKind, number>;
 
-export interface Level { name: string; rows: string[]; speed: number; dropChance: number }
-
 const L = (name: string, speed: number, rows: string[], dropChance = 0.15): Level => ({ name, speed, rows, dropChance });
 
-export const LEVELS: Level[] = [
+export const BIOMES = ['Meadow', 'Woodland', 'River', 'Cavern', 'Volcano', 'Ruins', 'Cosmos'] as const;
+
+const MEADOW: Level[] = [
   L('First Timber', 290, [
     '000000000000',
     '001111111100',
@@ -102,3 +111,41 @@ export const LEVELS: Level[] = [
     '111111111111',
   ]),
 ];
+
+/** The whole campaign: ten levels per biome, each biome a little faster than the one before. */
+export const LEVELS: Level[] = [
+  ...MEADOW,
+  ...BIOME_LEVELS.flatMap((levels, b) => levels.map(([name, ...rows], i) => L(name, 310 + b * 12 + i * 3, rows.map(r => (r.length === COLS / 2 ? r + [...r].reverse().join('') : r))))),
+];
+
+/** What is wrong with a board, or null. Used by the editor, the importer, the generator and the tests. */
+export type Problem = 'rows' | 'chars' | 'empty' | 'sealed' | 'switch';
+export function validateRows(rows: readonly string[]): Problem | null {
+  if (!rows.length || rows.length > MAX_ROWS || rows.some(r => r.length !== COLS)) return 'rows';
+  if (rows.some(r => [...r].some(c => c !== '0' && !BRICKS[c]))) return 'chars';
+  if (!rows.some(r => [...r].some(c => c !== '0' && c !== 'X'))) return 'empty';
+  const grid = [...rows, '0'.repeat(COLS)];
+  /** every cell the ball can get to from below */
+  const flood = (walls: string) => {
+    const seen = new Set<number>(), todo = [(grid.length - 1) * COLS];
+    while (todo.length) {
+      const at = todo.pop()!, r = Math.floor(at / COLS), c = at % COLS;
+      if (seen.has(at)) continue;
+      seen.add(at);
+      if (walls.includes(grid[r][c])) continue;   // it can be touched, not passed
+      if (r > 0) todo.push(at - COLS);
+      if (r < grid.length - 1) todo.push(at + COLS);
+      if (c > 0) todo.push(at - 1);
+      if (c < COLS - 1) todo.push(at + 1);
+    }
+    return seen;
+  };
+  const cells = (set: string) => grid.flatMap((line, r) => [...line].flatMap((ch, c) => (set.includes(ch) ? [r * COLS + c] : [])));
+  if (cells('L').length) {
+    const first = flood('XL');
+    if (!cells('S').some(at => first.has(at))) return 'switch';
+  }
+  const all = flood('X');
+  const must = grid.join('');
+  return [...must].some((ch, at) => ch !== '0' && ch !== 'X' && !all.has(at)) ? 'sealed' : null;
+}

@@ -17,9 +17,14 @@ export const NET_Y = H - 12;
 /** by bricks destroyed since the last paddle touch (1st, 2nd, ... 8th and on) */
 export const COMBO = [1, 1.25, 1.5, 2, 2.5, 3, 4, 5];
 
-export type BrickKind = 'standard' | 'reinforced' | 'armoured' | 'solid' | 'explosive' | 'treasure' | 'power';
-export interface Brick { col: number; row: number; kind: BrickKind; hp: number }
-export type PowerId = 'expand' | 'shrink' | 'multi' | 'slow' | 'fast' | 'fire' | 'pierce' | 'blaster' | 'magnet' | 'life' | 'net' | 'double' | 'death';
+export type BrickKind = 'standard' | 'reinforced' | 'armoured' | 'solid' | 'explosive' | 'treasure' | 'power' | 'regen' | 'glass' | 'moving' | 'switch' | 'locked' | 'hidden';
+/** `x` and `dir` are set only on moving bricks, which live in Game.movers instead of the grid; `heal` counts down on a damaged regenerating brick. */
+export interface Brick { col: number; row: number; kind: BrickKind; hp: number; x?: number; dir?: number; heal?: number }
+export type PowerId = 'expand' | 'shrink' | 'multi' | 'slow' | 'fast' | 'fire' | 'pierce' | 'blaster' | 'magnet' | 'life' | 'net' | 'double' | 'death' | 'tiny' | 'reverse' | 'ghost' | 'mystery' | 'reset' | 'lightning' | 'skip';
+export type Mode = 'classic' | 'endless' | 'time' | 'precision' | 'zen' | 'daily' | 'custom';
+export const TINY_R = 3, REGEN_SECONDS = 5, MOVER_SPEED = 55, TIME_LIMIT = 120, MAX_ROWS = 18;
+/** A board: rows of COLS characters, see BRICKS in levels.ts. */
+export interface Level { name: string; rows: string[]; speed: number; dropChance: number }
 
 /** dx,dy is a unit vector; the speed is the game's. `stuck` is the offset from the paddle centre while it sits on it. */
 export interface Ball { x: number; y: number; dx: number; dy: number; stuck: number | null }
@@ -30,7 +35,8 @@ export interface Timed<K extends string> { kind: K; left: number }
 /** One effect per category: a new one replaces whatever its category held. */
 export interface Effects {
   size: (Timed<'expand' | 'shrink'> & { steps: number }) | null;
-  ball: Timed<'fire' | 'pierce'> | null;
+  ball: Timed<'fire' | 'pierce' | 'tiny'> | null;
+  curse: Timed<'reverse' | 'ghost'> | null;
   tool: Timed<'blaster' | 'magnet'> | null;
   speed: Timed<'slow' | 'fast'> | null;
   double: number;   // seconds of ×2 score left
@@ -38,18 +44,27 @@ export interface Effects {
 }
 
 export type GameEvent =
-  | { type: 'paddle' | 'wall' | 'launch' | 'shot' | 'net' | 'lost' | 'over' | 'cleared' }
+  | { type: 'paddle' | 'wall' | 'unlock' | 'launch' | 'shot' | 'net' | 'lost' | 'over' | 'cleared' }
   | { type: 'hit' | 'break'; x: number; y: number; kind: BrickKind; points: number; combo: number }
   | { type: 'boom'; x: number; y: number }
   | { type: 'pickup'; id: PowerId; x: number; y: number };
 
 export interface Game {
-  level: number;   // 1-based
+  mode: Mode;
+  layout: Level;
+  movers: Brick[];
+  /** Time Trial: seconds left. Precision: paddle returns left. Otherwise null. */
+  time: number | null; returns: number | null;
+  broken: number;   // bricks destroyed in this game
+  clock: number;
+  level: number;   // 1-based (campaign level, or depth in the generated modes)
   speed: number; dropChance: number;
   bricks: (Brick | null)[];   // row * COLS + col
   rows: number;
   left: number;   // destructible bricks still standing
   paddle: { x: number; w: number };
+  /** Open room on each side of the brick columns, for a field wider than W (Bóbr's pen): the walls stand at -side and W + side. */
+  side?: number;
   balls: Ball[]; drops: Drop[]; shots: Shot[];
   effects: Effects;
   score: number; lives: number;

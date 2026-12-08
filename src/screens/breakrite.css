@@ -18,3 +18,44 @@
 .br-levels { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: calc(6 * var(--u)); }
 .br-best { color: var(--gold); margin: 0; }
 .br-sense { display: grid; gap: calc(6 * var(--u)); }
+
+.br-biome { display: grid; gap: calc(6 * var(--u)); }
+.br-modes { display: flex; flex-wrap: wrap; gap: calc(6 * var(--u)); }
+.br-options { display: grid; gap: calc(10 * var(--u)); }
+.br-skins { display: flex; flex-wrap: wrap; gap: calc(6 * var(--u)); }
+.br-skin { width: calc(32 * var(--u)); height: calc(32 * var(--u)); border: calc(2 * var(--u)) solid #000; padding: 0; cursor: pointer; }
+.br-skin.paddle { width: calc(56 * var(--u)); height: calc(20 * var(--u)); }
+.br-skin[aria-pressed="true"] { outline: calc(3 * var(--u)) solid var(--gold); }
+.br-skin:disabled { opacity: .25; cursor: default; }
+.br-check { display: flex; align-items: center; justify-content: flex-start; gap: calc(8 * var(--u)); }
+.br-check input { flex: none; width: calc(18 * var(--u)); height: calc(18 * var(--u)); margin: 0; }
+.br-shelf { display: grid; grid-template-columns: minmax(0, 1fr) auto auto auto; gap: calc(6 * var(--u)); align-items: center; }
+.br-shelf > span { overflow-wrap: anywhere; }
+
+.br-editor { max-width: calc(480 * var(--u)); width: 100%; margin: 0 auto; }
+.br-name, .br-json { font: inherit; font-size: var(--fs-xs); color: var(--text); background: #0006; border: calc(2 * var(--u)) solid #000; padding: calc(8 * var(--u)); width: 100%; box-sizing: border-box; }
+.br-palette { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: calc(4 * var(--u)); }
+.br-palette button { aspect-ratio: 2; border: 0; padding: 0; background: #0006 center / 100% 100%; image-rendering: pixelated; font: inherit; font-size: var(--fs-xs); color: var(--text-muted); cursor: pointer; }
+.br-palette button[aria-pressed="true"] { outline: calc(3 * var(--u)) solid var(--gold); }
+.br-grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); background: #141c33; touch-action: none; user-select: none; -webkit-user-select: none; cursor: crosshair; }
+.br-grid i { aspect-ratio: 2; background: center / 100% 100%; image-rendering: pixelated; box-shadow: inset 0 0 0 1px #ffffff14; }
+.br-off { opacity: .55; }
+
+/* in Bóbr's pen: one stone frame as wide as the pen holds the score line and a window onto the play, the meadow seen through its tinted glass.
+   It stands a navbar's height (96u) above the bottom, so a thumb down there does not hide the paddle. In a tall pen it stops at the field's 3:4
+   (44u: the two frames' sides; 88u: their tops and bottoms plus the score line); in a wide one the field itself widens. */
+.br-embed { position: absolute; inset: 0; z-index: 1; transition: opacity .3s; container-type: size; display: flex; flex-direction: column; justify-content: flex-end; align-items: stretch; }
+.br-embed > .br-frame { flex: none; display: flex; flex-direction: column; padding: 0; margin: 0 calc(-1 * var(--u)) calc(96 * var(--u)); height: min(100cqh - 96 * var(--u), (100cqw - 44 * var(--u)) * 4 / 3 + 88 * var(--u)); box-sizing: border-box; border-image-slice: 16; }   /* (the slice without `fill`: no middle; the -1u hides the sprite's clear outer pixel) */
+/* the blue 9-slice, cut at its 3px line: the sprite's wide dark inside would read as a gap around the glass */
+.br-window { box-shadow: 0 0 0 calc(2 * var(--u)) #2a2d36;   /* covers the clear pixels inside the stone border, where the meadow peeked through */
+  flex: 1; min-height: 0; align-self: stretch; box-sizing: border-box; border: solid transparent; border-width: calc(6 * var(--u)); border-image: url('/assets/frames/blue.png') 3 stretch; image-rendering: pixelated;
+  /* and the sprite's one clear pixel in each corner */
+  background: linear-gradient(#2a2d36, #2a2d36) left top / calc(2 * var(--u)) calc(2 * var(--u)) no-repeat border-box border-box, linear-gradient(#2a2d36, #2a2d36) right top / calc(2 * var(--u)) calc(2 * var(--u)) no-repeat border-box border-box, linear-gradient(#2a2d36, #2a2d36) left bottom / calc(2 * var(--u)) calc(2 * var(--u)) no-repeat border-box border-box, linear-gradient(#2a2d36, #2a2d36) right bottom / calc(2 * var(--u)) calc(2 * var(--u)) no-repeat border-box border-box; }
+.br-line { flex: none; display: flex; align-items: center; justify-content: space-between; gap: calc(6 * var(--u)); height: calc(44 * var(--u)); padding: 0 calc(4 * var(--u)); background: #2a2d36; font-size: var(--fs-xs); color: var(--gold); text-shadow: calc(1 * var(--u)) calc(1 * var(--u)) 0 #000; }
+.br-embed .br-area { width: 100%; height: 100%; box-sizing: border-box; touch-action: none; cursor: none; line-height: 0;
+  /* glass: two slanting hard-edged glints, a cool tint, and a shade along the edges where the pane sits in the frame */
+  background:
+    linear-gradient(115deg, transparent 18%, #ffffff1f 18% 27%, transparent 27% 30%, #ffffff14 30% 33%, transparent 33% 70%, #ffffff12 70% 80%, transparent 80%),
+    linear-gradient(160deg, #1b4a6a8c, #0e2c4a9e);
+  box-shadow: inset 0 0 0 calc(2 * var(--u)) #bfe8ff40, inset 0 0 calc(18 * var(--u)) #04101c99; }
+.br-embed .br-area canvas { width: 100%; height: 100%; }

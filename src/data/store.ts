@@ -1,6 +1,6 @@
 import {
   addXP, cleanCount, initialStats, emotionNow, BERRY_TREAT_MS, happinessNow, hungerAt, tradeFor, willTrade, type ItemId, canRefund, revokeTaskCompletion, UNDO_WINDOW_MS, applyTaskCompletion, calculateXP, checkAchievements, isConditionMet, bumpCount, completeHabit as completeHabitRule, cleanTarget, effectiveStreak,
-  MAX_CATEGORIES, setSlotTime, placeInList, withoutGroup, categoryNameFree, cleanCategoryName, isCategoryFrame, DEFAULT_CATEGORY_FRAME, completedToday, moveInList, TASK_CHEER_MS, COLLECT_CHEER_MS, GAME_CHEER_MS, MISCHIEF_MS, cleanTag, retag, habitReward, QUICK_START_MS, applyReward, applyRound, setWnLevel as setWnLevelSave, applyRhythm, applyBreakrite, cleanSensitivity, type BreakriteReport, type BreakriteRun, COURSE_PASS_PCT, nextRhythmLevel, type RhythmResult, type RhythmCue, readLesson as readLessonSave, unitResult, finishMind, addChallenge, setChallenge, clearChecked, setFix, type Challenge, revokeReward, type RoundResult, eventReward, cleanEvent, MAX_WORKOUTS, MAX_EXERCISES, PUSHUPS, repBonusPoints, elapsedMs, newExercise, cleanWorkoutName, workoutBodyPoints, REST_CHOICES, type WeightUnit, type PlannedExercise, type Workout, placeEvent, resizeEvent, repeatEvents, seriesFrom, addDays, dayDiff, moveHabit, type HabitPlan, type Span, type RemindLead, MAX_EVENTS, pruneShortlist, shortlistWith, type NewEvent, cleanMapName, MAX_MIND_MAPS, MAX_NOTES, newNote, cleanNoteTitle, cleanNoteBody, type Note, clampNoteSize, isHexColor, normalizeRuns, runsText, type Run, type NoteAlign, cleanAligns, newMindMap, duplicateMap, type MindMap, MAX_LEVELS, MAX_WORLDS, newSavedWorld, newMoonWorld, type SavedWorld, type Block, statRewards, calculateRewards, recordGame, type RockResult, type Rewards, type Category, type Frequency, type Habit, type Priority, type Task,
+  MAX_CATEGORIES, setSlotTime, placeInList, withoutGroup, categoryNameFree, cleanCategoryName, isCategoryFrame, DEFAULT_CATEGORY_FRAME, completedToday, moveInList, TASK_CHEER_MS, COLLECT_CHEER_MS, GAME_CHEER_MS, MISCHIEF_MS, cleanTag, retag, habitReward, QUICK_START_MS, applyReward, applyRound, setWnLevel as setWnLevelSave, applyRhythm, applyBreakrite, cleanSensitivity, cleanGameSpeed, cleanCustom, MAX_CUSTOM, BREAKRITE_PADDLES, BREAKRITE_BALLS, type BreakriteCustom, type BreakriteReport, type BreakriteRun, COURSE_PASS_PCT, nextRhythmLevel, type RhythmResult, type RhythmCue, readLesson as readLessonSave, unitResult, finishMind, addChallenge, setChallenge, clearChecked, setFix, type Challenge, revokeReward, type RoundResult, eventReward, cleanEvent, MAX_WORKOUTS, MAX_EXERCISES, PUSHUPS, repBonusPoints, elapsedMs, newExercise, cleanWorkoutName, workoutBodyPoints, REST_CHOICES, type WeightUnit, type PlannedExercise, type Workout, placeEvent, resizeEvent, repeatEvents, seriesFrom, addDays, dayDiff, moveHabit, type HabitPlan, type Span, type RemindLead, MAX_EVENTS, pruneShortlist, shortlistWith, type NewEvent, cleanMapName, MAX_MIND_MAPS, MAX_NOTES, newNote, cleanNoteTitle, cleanNoteBody, type Note, clampNoteSize, isHexColor, normalizeRuns, runsText, type Run, type NoteAlign, cleanAligns, newMindMap, duplicateMap, type MindMap, MAX_LEVELS, MAX_WORLDS, newSavedWorld, newMoonWorld, type SavedWorld, type Block, statRewards, calculateRewards, recordGame, type RockResult, type Rewards, type Category, type Frequency, type Habit, type Priority, type Task,
 } from '../domain';
 import type { LakeMapId } from '../domain';
 import { MOON_N } from '../domain/cube';
@@ -453,7 +453,26 @@ export function createStore(kv: KV | null = browserKV(), clock: () => number = D
       set(withAchievements({ ...state, breakrite: applyBreakrite(state.breakrite, r) }));
     },
     breakriteBest(): number { return state.breakrite.highScore; },
-    setBreakriteSensitivity(v: number) { set({ ...state, breakrite: { ...state.breakrite, sensitivity: cleanSensitivity(v) } }); },
+    setBreakriteOptions(o: { sensitivity?: number; speed?: number; shake?: boolean; lessFx?: boolean }) {
+      const b = state.breakrite;
+      set({ ...state, breakrite: { ...b, sensitivity: cleanSensitivity(o.sensitivity ?? b.sensitivity), speed: cleanGameSpeed(o.speed ?? b.speed), shake: o.shake ?? b.shake, lessFx: o.lessFx ?? b.lessFx } });
+    },
+    /** Wear a paddle or ball skin that has been earned. */
+    setBreakriteSkin(kind: 'paddle' | 'ball', id: string) {
+      const b = state.breakrite, skin = (kind === 'paddle' ? BREAKRITE_PADDLES : BREAKRITE_BALLS).find(k => k.id === id);
+      if (skin?.unlocked(b)) set({ ...state, breakrite: { ...b, [kind]: id } });
+    },
+    /** Save a drawn level (new or edited). False when the shelf is full. */
+    saveBreakriteLevel(level: Omit<BreakriteCustom, 'at'>): boolean {
+      const b = state.breakrite, clean = cleanCustom({ ...level, at: clock() }), others = b.custom.filter(c => c.id !== level.id);
+      if (!clean || others.length >= MAX_CUSTOM) return false;
+      set({ ...state, breakrite: { ...b, custom: [...others, clean] } });
+      return true;
+    },
+    removeBreakriteLevel(id: string) {
+      const b = state.breakrite;
+      set({ ...state, breakrite: { ...b, custom: b.custom.filter(c => c.id !== id), removed: [...b.removed, id].slice(-100) } });
+    },
 
     /** A Rhythm & Reflex game ended: fold it into the save, pay XP (capped per day) and Soul points. Returns the XP paid. */
     finishRhythm(r: RhythmResult): number {

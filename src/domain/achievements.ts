@@ -1,6 +1,6 @@
 import { emptyRockStats, type RockStats } from './rockgame';
 import type { RhythmSave } from './rhythmsave';
-import { BREAKRITE_LEVELS, type BreakriteSave } from './breakritesave';
+import { BREAKRITE_LEVELS, BREAKRITE_MODES, type BreakriteSave } from './breakritesave';
 import { COURSE_UNITS, RHYTHM_UNITS, mathUnitsPassed, rhythmUnitsPassed, unitsPassed, type QuizSave } from './quizsave';
 import { cleanCount } from './progress';
 import type { Achievement, AchievementCategory, Rarity, UserStats } from './types';
@@ -94,6 +94,12 @@ const DEFS: Def[] = [
   ['br_perfect', 'Perfect Board', 'Clear a Breakrite level without losing a life', 'BREAKRITE', 'UNCOMMON'],
   ['br_last_life', 'Last Life Legend', 'Clear a Breakrite level on your last life', 'BREAKRITE', 'RARE'],
   ['br_meadow', 'Meadow Cleared', 'Clear all 10 Meadow levels in Breakrite', 'BREAKRITE', 'EPIC'],
+  ['br_campaign', 'Master Builder', 'Clear all 70 Breakrite levels', 'BREAKRITE', 'EPIC'],
+  ['br_score', 'High Water', 'Score 100000 in one game of Breakrite', 'BREAKRITE', 'RARE'],
+  ['br_daily', 'Daily Timber', 'Beat a Breakrite Daily Challenge', 'BREAKRITE', 'UNCOMMON'],
+  ['br_precision', 'Precision Master', 'Beat 5 Breakrite Precision boards', 'BREAKRITE', 'RARE'],
+  ['br_destroyer', 'Brick Destroyer', 'Destroy 2000 bricks in Breakrite', 'BREAKRITE', 'UNCOMMON'],
+  ['br_modes', 'Master of All Dams', 'Win every Breakrite mode', 'BREAKRITE', 'EPIC'],
   ['rhythm_first', 'Metronome Beaver', 'Finish your first Rhythm & Reflex game', 'RHYTHM', 'COMMON'],
   ['rhythm_played_25', 'Groove Regular', 'Finish 25 Rhythm & Reflex games', 'RHYTHM', 'UNCOMMON'],
   ['rhythm_level_6', 'Steady Hands', 'Reach level 6 in Rhythm Rounds', 'RHYTHM', 'UNCOMMON'],
@@ -281,7 +287,13 @@ export function isConditionMet(condition: string, { stats, maxHabitStreak, rock 
     case 'br_multi': return (breakrite?.maxBalls ?? 0) >= 9;
     case 'br_perfect': return (breakrite?.perfect ?? 0) >= 1;
     case 'br_last_life': return (breakrite?.lastLife ?? 0) >= 1;
-    case 'br_meadow': return (breakrite?.cleared ?? 0) >= BREAKRITE_LEVELS;
+    case 'br_meadow': return (breakrite?.cleared ?? 0) >= 10;
+    case 'br_campaign': return (breakrite?.cleared ?? 0) >= BREAKRITE_LEVELS;
+    case 'br_score': return (breakrite?.highScore ?? 0) >= 100000;
+    case 'br_daily': return (breakrite?.daily ?? 0) >= 1;
+    case 'br_precision': return (breakrite?.precision ?? 0) >= 5;
+    case 'br_destroyer': return (breakrite?.bricks ?? 0) >= 2000;
+    case 'br_modes': return (breakrite?.won.length ?? 0) >= BREAKRITE_MODES.length;
     case 'rhythm_first': return (rhythm?.played ?? 0) >= 1;
     case 'rhythm_played_25': return (rhythm?.played ?? 0) >= 25;
     case 'rhythm_level_6': return (rhythm?.bestLevel.rounds ?? 0) >= 6;
@@ -386,7 +398,11 @@ const TARGETS: Record<string, [value: (c: AchievementContext) => number, target:
   quiz_where_22000: [c => c.quiz?.best.where ?? 0, 22000],
   quiz_kinds_10: [c => Object.values(c.quiz?.mastery ?? {}).filter(m => m[0] >= 10).length, 10],
   quiz_streak_10: [c => c.quiz?.bestStreak ?? 0, 10],
-  br_meadow: [c => c.breakrite?.cleared ?? 0, BREAKRITE_LEVELS],
+  br_meadow: [c => c.breakrite?.cleared ?? 0, 10],
+  br_campaign: [c => c.breakrite?.cleared ?? 0, BREAKRITE_LEVELS],
+  br_precision: [c => c.breakrite?.precision ?? 0, 5],
+  br_destroyer: [c => c.breakrite?.bricks ?? 0, 2000],
+  br_modes: [c => c.breakrite?.won.length ?? 0, BREAKRITE_MODES.length],
   rhythm_course_6: [c => rhythmUnitsPassed(c.quiz), 6],
   rhythm_course_all: [c => rhythmUnitsPassed(c.quiz), RHYTHM_UNITS],
   rhythm_played_25: [c => c.rhythm?.played ?? 0, 25],
