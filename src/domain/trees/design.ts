@@ -1,13 +1,13 @@
 /** A tree as someone shaped it in Floralite, and the four that stand in Bóbr's pen until they are changed. Pure, so saved data can be checked. */
 
 /** What may be asked of the generator beyond the seed; anything left out (or null) the seed decides. */
-export interface TreeShape { /** trunk lengths between the collar and the crown */ lengths?: number; /** limbs above the low pair */ limbs?: number | null; /** arms on top of the crown */ arms?: number | null; /** share of the leaf clumps kept, 0..1 */ leaves?: number }
+export interface TreeShape { /** trunk lengths between the collar and the crown */ lengths?: number; /** limbs above the low pair */ limbs?: number | null; /** arms on top of the crown */ arms?: number | null; /** lower limbs: on the trunk under the fork */ low?: number; /** share of the leaf clumps kept, 0..1 */ leaves?: number }
 
 export interface TreeDesign extends Required<TreeShape> { seed: number; /** how big it stands in the pen, 1: as its spot has it */ size: number }
 
-export const SHAPE_LIMITS = { lengths: [0, 3], limbs: [0, 2], arms: [2, 6], leaves: [0, 1], size: [0.7, 1.2], seed: [0, 999999] } as const;
+export const SHAPE_LIMITS = { lengths: [0, 3], limbs: [0, 2], arms: [2, 6], low: [0, 4], leaves: [0, 1], size: [0.7, 1.2], seed: [0, 999999] } as const;
 
-const design = (seed: number): TreeDesign => ({ seed, lengths: 0, limbs: null, arms: null, leaves: 1, size: 1 });
+const design = (seed: number): TreeDesign => ({ seed, lengths: 0, limbs: null, arms: null, low: 2, leaves: 1, size: 1 });
 export const DEFAULT_TREES: readonly TreeDesign[] = [design(6), design(3), design(2), design(5)];
 
 const num = (v: unknown, [lo, hi]: readonly [number, number], d: number, step = 1) =>
@@ -21,6 +21,7 @@ export function sanitizeDesign(raw: unknown, d: TreeDesign): TreeDesign {
     lengths: num(o.lengths, SHAPE_LIMITS.lengths, d.lengths),
     limbs: free(o.limbs, SHAPE_LIMITS.limbs),
     arms: free(o.arms, SHAPE_LIMITS.arms),
+    low: num(o.low, SHAPE_LIMITS.low, d.low),
     leaves: num(o.leaves, SHAPE_LIMITS.leaves, d.leaves, 0.05),
     size: num(o.size, SHAPE_LIMITS.size, d.size, 0.05),
   };

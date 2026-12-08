@@ -62,10 +62,13 @@ export function generateTree(sp: Species, seed: number, shape: TreeShape = {}): 
   let trunk = bole, under = sp.collar;
   // (the seed's own choices are always drawn, so asking for what it would have done changes nothing)
   const drawn = sp.lengths[0] + int(sp.lengths[1] - sp.lengths[0] + 1), lengths = shape.lengths ?? drawn;
+  /** the trunk's pieces under the fork, from the ground up: lower limbs hang on these */
+  const pieces = [{ i: bole, s: sp.collar }];
   for (let i = 0; i < lengths; i++) {
     const s = sp.middle[i % sp.middle.length];
     trunk = wood('trunk', s, at(trunk, under.sockets.trunk[0]), trunk, false, Z.trunk + i + 1);
     under = s;
+    pieces.push({ i: trunk, s });
   }
   const fork = wood('fork', sp.fork, at(trunk, under.sockets.fork[0]), trunk, false, Z.fork);
   const cx = at(fork, sp.fork.base)[0];
@@ -96,12 +99,17 @@ export function generateTree(sp: Species, seed: number, shape: TreeShape = {}): 
     const s = nextPrimary(), side = k ? 1 : -1, i = branch('primary', s, j, fork, side);
     shuffle(s.sockets.tip).forEach((e, n) => { if (n < 2) twigAt(at(i, e), i, side); });
   });
-  // boughs below the fork: one each side where the bole widens into it, and smaller ones lower still, on the collar
+  // boughs where the bole widens into the fork, one each side
   (sp.fork.sockets.low ?? []).forEach((e, k) => {
     const s = nextPrimary(), side = k ? 1 : -1, i = branch('primary', s, at(fork, e), fork, side);
     shuffle(s.sockets.tip).forEach((t, n) => { if (n < 2) twigAt(at(i, t), i, side); });
   });
-  (sp.collar.sockets.low ?? []).forEach((e, k) => secondaryAt(at(bole, e), bole, k ? 1 : -1));
+  // lower limbs: on the trunk under the fork, the highest places first, left and right in turn
+  pieces.slice().reverse().flatMap(p => (p.s.sockets.low ?? []).map(e => ({ i: p.i, e }))).slice(0, shape.low ?? 2)
+    .forEach(({ i, e }, k) => {
+      const b = nextPrimary(), side = k % 2 ? 1 : -1, limb = branch('primary', b, at(i, e), i, side);
+      shuffle(b.sockets.tip).forEach((t, n) => { if (n < 2) twigAt(at(limb, t), limb, side); });
+    });
   // the arms on top of the fork
   const crown = shuffle(sp.fork.sockets.crown), arms = 3 + int(2);
   for (const p of crown.slice(0, shape.arms ?? arms)) { const j = at(fork, p); secondaryAt(j, fork, sideOf(j[0])); }

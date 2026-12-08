@@ -2917,6 +2917,7 @@ export const la: Record<Key, string> = {
   "flSeed": "Semen",
   "flDice": "Iacta",
   "flLengths": "Trunci partes",
+  "flLow": "Rami inferiores",
   "flLimbs": "Rami superiores",
   "flArms": "Rami summi",
   "flLeaves": "Folia",

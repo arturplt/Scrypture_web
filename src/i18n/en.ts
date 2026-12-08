@@ -2916,6 +2916,7 @@ export const en = {
   "flSeed": "Seed",
   "flDice": "Roll",
   "flLengths": "Trunk lengths",
+  "flLow": "Lower limbs",
   "flLimbs": "Upper limbs",
   "flArms": "Top branches",
   "flLeaves": "Leaves",

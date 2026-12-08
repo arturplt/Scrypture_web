@@ -2917,6 +2917,7 @@ export const pl: Record<Key, string> = {
   "flSeed": "Ziarno",
   "flDice": "Losuj",
   "flLengths": "Odcinki pnia",
+  "flLow": "Dolne konary",
   "flLimbs": "Górne konary",
   "flArms": "Gałęzie szczytu",
   "flLeaves": "Liście",

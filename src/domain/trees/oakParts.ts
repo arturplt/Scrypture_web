@@ -15,10 +15,10 @@ export const OAK: Species = {
   crown: { above: 142, below: 44, half: 92, widest: 0.42, clear: 22 },
   // the trunk is a stack: roots, a flared collar, then trunk lengths (odd, even in turn), then the crown connector
   roots: wood('roots_base', 79, 22, [38, 21], { trunk: [[38, 10]] }),
-  collar: wood('trunk_collar', 35, 25, [17, 24], { trunk: [[17, 4]], fork: [[17, 10]], low: [[12, 7], [22, 8]] }),
+  collar: wood('trunk_collar', 35, 25, [17, 24], { trunk: [[17, 4]], fork: [[17, 10]], low: [[12, 7], [22, 8], [12, 14], [22, 15]] }),
   middle: [
-    wood('trunk_middle_odd', 27, 45, [13, 44], { trunk: [[13, 4]], fork: [[13, 10]] }),
-    wood('trunk_middle_even', 26, 45, [12, 44], { trunk: [[12, 4]], fork: [[12, 10]] }),
+    wood('trunk_middle_odd', 27, 45, [13, 44], { trunk: [[13, 4]], fork: [[13, 10]], low: [[10, 16], [17, 22], [10, 30], [17, 36]] }),
+    wood('trunk_middle_even', 26, 45, [12, 44], { trunk: [[12, 4]], fork: [[12, 10]], low: [[9, 16], [16, 22], [9, 30], [16, 36]] }),
   ],
   lengths: [0, 0],
   fork: wood('trunk_top_crown_connector', 59, 39, [27, 38], {
