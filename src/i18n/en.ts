@@ -2934,7 +2934,6 @@ export const en = {
   "rrStartle": "Startle",
   "rrSulk": "Sulk",
   "rrSleep": "Sleep",
-  "penRigged": "Moving Bóbr",
   "rrExport": "Export",
   "flPreview": "Tree preview",
   "flLife": "Life",

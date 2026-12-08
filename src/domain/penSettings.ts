@@ -14,11 +14,10 @@ export interface PenSettings {
   /** grass and clouds swaying in the wind */ wind: boolean;
   /** pollen drifting up and leaves falling */ particles: boolean;
   /** fireflies at night */ fireflies: boolean;
-  /** Bóbr drawn from his moving parts instead of the still picture */ rigged: boolean;
   /** the four oaks as shaped in Floralite (unset: the ones it came with) */ trees?: TreeDesign[];
 }
 
-export const DEFAULT_PEN: PenSettings = { clock: 'real', minutes: 12 * 60, milkyway: true, sign: true, wind: true, particles: true, fireflies: true, rigged: false };
+export const DEFAULT_PEN: PenSettings = { clock: 'real', minutes: 12 * 60, milkyway: true, sign: true, wind: true, particles: true, fireflies: true };
 
 /** A whole day passes in this many seconds when the clock is `fast`. */
 export const FAST_DAY_SECONDS = 120;
@@ -36,7 +35,7 @@ export function sanitizePen(raw: unknown): PenSettings {
     clock: (PEN_CLOCKS as readonly unknown[]).includes(o.clock) ? (o.clock as PenClock) : DEFAULT_PEN.clock,
     minutes: Math.min(1439, m),
     milkyway: bool(o.milkyway, DEFAULT_PEN.milkyway), sign: bool(o.sign, DEFAULT_PEN.sign), wind: bool(o.wind, DEFAULT_PEN.wind),
-    particles: bool(o.particles, DEFAULT_PEN.particles), fireflies: bool(o.fireflies, DEFAULT_PEN.fireflies), rigged: bool(o.rigged, DEFAULT_PEN.rigged),
+    particles: bool(o.particles, DEFAULT_PEN.particles), fireflies: bool(o.fireflies, DEFAULT_PEN.fireflies),
     ...(Array.isArray(o.trees) ? { trees: sanitizeTrees(o.trees) } : {}),
   };
 }

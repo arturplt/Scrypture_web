@@ -699,10 +699,10 @@ img, svg, canvas { -webkit-user-drag: none; user-drag: none; }
 .pen[data-act='startle'] .bobr-img { animation: bobr-startle 0.7s steps(3) 1; }
 .pen[data-act='ponder'] .bobr-img { animation: bobr-ponder 2.2s steps(1, end) infinite; }
 .pen[data-act='sulk'] .bobr-img { transform: translateY(var(--bs)); }
-@keyframes bobr-hop { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(calc(-7 * var(--bs))); } }
+@keyframes bobr-hop { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(calc(-3 * var(--bs))); } }
 @keyframes bobr-stretch { 0%, 100% { transform: translateY(0); } 25%, 75% { transform: translateY(calc(-1 * var(--bs))); } 50% { transform: translateY(calc(-2 * var(--bs))); } }
 @keyframes bobr-shiver { 0%, 100% { transform: translateX(calc(-1 * var(--bs))); } 50% { transform: translateX(var(--bs)); } }
-@keyframes bobr-startle { 0% { transform: translateY(0); } 25% { transform: translateY(calc(-9 * var(--bs))); } 100% { transform: translateY(0); } }
+@keyframes bobr-startle { 0% { transform: translateY(0); } 25% { transform: translateY(calc(-4 * var(--bs))); } 100% { transform: translateY(0); } }
 @keyframes bobr-ponder { 0%, 100% { transform: translateX(calc(-1 * var(--bs))); } 50% { transform: translateX(var(--bs)); } }
 @media (prefers-reduced-motion: reduce) { .pen[data-act] .bobr-img { animation: none; transform: none; } }
 .spawn.ground { top: auto; bottom: calc(-26 * var(--u)); animation: none; }

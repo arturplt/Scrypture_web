@@ -1,6 +1,6 @@
 .rr { display: grid; gap: calc(8 * var(--u)); align-content: start; }
 /* the preview keeps in view while the controls under it scroll */
-.rr-view { position: sticky; top: 0; z-index: 3; height: min(40dvh, calc(300 * var(--u))); min-width: 0; display: flex; justify-content: center; align-items: flex-end; overflow: hidden; background: linear-gradient(#5b7fc4, #c9b3a6 88%, #476013 88%, #183011); }
+.rr-view { position: sticky; top: 0; z-index: 3; height: min(48dvh, calc(380 * var(--u))); min-width: 0; display: flex; justify-content: center; align-items: flex-end; overflow: hidden; background: linear-gradient(#5b7fc4, #c9b3a6 88%, #476013 88%, #183011); }
 .rr-stack { position: relative; flex: none; }
 .rr-stack canvas { position: absolute; inset: 0; image-rendering: pixelated; }
 .rr-panel { display: grid; gap: calc(8 * var(--u)); }

@@ -1,30 +1,31 @@
-/** Puts the posed parts together pixel by pixel: nearest sampling and no blending, so edges stay hard however a part is turned. */
-import { turn, type Placed, type Rig } from './rig';
+/** Puts the posed parts together pixel by pixel: a turned part is sheared three times by whole pixels, so none of its pixels is lost, doubled or blended. */
+import { type Placed, type Rig } from './rig';
 
 export interface Pixels { width: number; height: number; data: Uint8ClampedArray }
 
 /** clear room around the rig's canvas, for tails that swing past it and for his leaps */
-export const padOf = (rig: Rig) => Math.round(rig.canvas[0] / 5);
+export const padOf = (rig: Rig) => Math.round(rig.canvas[0] / 4);
 
-export function raster(rig: Rig, placed: Placed[], images: Record<string, Pixels>): Pixels {
+/** Where the pixel (u, v) from the pivot goes when turned: sideways, then down, then sideways again, each row or column as a whole. One pixel to one pixel. */
+export function sheared(u: number, v: number, deg: number): [number, number] {
+  const r = (deg * Math.PI) / 180, k = -Math.tan(r / 2);
+  const x = u + Math.round(k * v), y = v + Math.round(Math.sin(r) * x);
+  return [x + Math.round(k * y), y];
+}
+
+export function raster(rig: Rig, placed: Placed[], images: Record<string, Pixels>, face = 'neutral'): Pixels {
   const pad = padOf(rig), width = rig.canvas[0] + pad * 2, height = rig.canvas[1] + pad * 2;
   const data = new Uint8ClampedArray(width * height * 4);
   for (const { part, x, y, angle } of placed) {
-    const src = images[part.id];
+    const src = images[`${part.id}@${face}`] ?? images[part.id];
     if (!src) continue;
     const [ax, ay] = part.pivot;
-    const corners = [[0, 0], [src.width, 0], [0, src.height], [src.width, src.height]].map(([cx, cy]) => turn(cx - ax, cy - ay, angle));
-    const xs = corners.map(c => c[0] + x + pad), ys = corners.map(c => c[1] + y + pad);
-    const x0 = Math.max(0, Math.floor(Math.min(...xs))), x1 = Math.min(width, Math.ceil(Math.max(...xs)));
-    const y0 = Math.max(0, Math.floor(Math.min(...ys))), y1 = Math.min(height, Math.ceil(Math.max(...ys)));
-    for (let dy = y0; dy < y1; dy++) {
-      for (let dx = x0; dx < x1; dx++) {
-        // the middle of this pixel, turned back into the part
-        const [bx, by] = turn(dx + 0.5 - pad - x, dy + 0.5 - pad - y, -angle);
-        const sx = Math.floor(bx + ax), sy = Math.floor(by + ay);
-        if (sx < 0 || sy < 0 || sx >= src.width || sy >= src.height) continue;
+    for (let sy = 0; sy < src.height; sy++) {
+      for (let sx = 0; sx < src.width; sx++) {
         const s = (sy * src.width + sx) * 4;
         if (src.data[s + 3] < 128) continue;
+        const [u, v] = sheared(sx - ax, sy - ay, angle), dx = u + x + pad, dy = v + y + pad;
+        if (dx < 0 || dy < 0 || dx >= width || dy >= height) continue;
         const d = (dy * width + dx) * 4;
         data[d] = src.data[s]; data[d + 1] = src.data[s + 1]; data[d + 2] = src.data[s + 2]; data[d + 3] = 255;
       }

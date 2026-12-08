@@ -2935,7 +2935,6 @@ export const la: Record<Key, string> = {
   "rrStartle": "Pavet",
   "rrSulk": "Maeret",
   "rrSleep": "Dormit",
-  "penRigged": "Bóbr mobilis",
   "rrExport": "Exporta",
   "flPreview": "Arboris imago",
   "flLife": "Vita",

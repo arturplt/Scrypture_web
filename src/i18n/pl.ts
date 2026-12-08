@@ -2935,7 +2935,6 @@ export const pl: Record<Key, string> = {
   "rrStartle": "Przestrach",
   "rrSulk": "Dąsy",
   "rrSleep": "Sen",
-  "penRigged": "Ruchomy Bóbr",
   "rrExport": "Eksport",
   "flPreview": "Podgląd drzewa",
   "flLife": "Życie",

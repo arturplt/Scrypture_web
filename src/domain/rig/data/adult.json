@@ -1,508 +1,228 @@
 {
-  "schema_version": 1,
   "stage": "adult",
   "canvas": [
     96,
     88
   ],
-  "authoring_canvas": [
-    192,
-    176
-  ],
-  "downscale_factor": 0.5,
-  "facing": "right_three_quarter",
-  "rest_pose": "seated",
-  "root": "torso",
   "ground_anchor": [
-    56,
+    48,
     87
+  ],
+  "faces": [
+    "blink",
+    "happy",
+    "open",
+    "curious",
+    "surprised",
+    "sad",
+    "sleep"
   ],
   "parts": [
     {
       "id": "tail",
-      "file": "parts/tail.png",
-      "parent": "torso",
+      "file": "tail.png",
+      "parent": "body",
       "z": 0,
       "size": [
-        36,
-        34
+        96,
+        88
       ],
       "origin": [
-        3,
-        50
+        0,
+        0
       ],
       "pivot": [
-        32,
-        24
+        35,
+        80
       ],
       "pivot_world": [
         35,
-        74
+        80
       ],
-      "rotation_deg": 0,
       "offset_from_parent_pivot": [
-        -19,
-        10
+        -13,
+        -7
       ]
     },
     {
-      "id": "hind_far_upper",
-      "file": "parts/hind_far_upper.png",
-      "parent": "torso",
+      "id": "body",
+      "file": "body.png",
+      "parent": null,
       "z": 10,
       "size": [
-        26,
-        26
+        96,
+        88
       ],
       "origin": [
-        38,
-        52
-      ],
-      "pivot": [
-        14,
-        8
-      ],
-      "pivot_world": [
-        52,
-        60
-      ],
-      "rotation_deg": 0,
-      "offset_from_parent_pivot": [
-        -2,
-        -4
-      ]
-    },
-    {
-      "id": "hind_far_lower",
-      "file": "parts/hind_far_lower.png",
-      "parent": "hind_far_upper",
-      "z": 20,
-      "size": [
-        14,
-        20
-      ],
-      "origin": [
-        46,
-        63
-      ],
-      "pivot": [
-        6,
-        4
-      ],
-      "pivot_world": [
-        52,
-        67
-      ],
-      "rotation_deg": 0,
-      "offset_from_parent_pivot": [
         0,
-        7
-      ]
-    },
-    {
-      "id": "hind_far_paw",
-      "file": "parts/hind_far_paw.png",
-      "parent": "hind_far_lower",
-      "z": 30,
-      "size": [
-        21,
-        10
-      ],
-      "origin": [
-        45,
-        74
+        0
       ],
       "pivot": [
-        6,
-        4
+        48,
+        87
       ],
       "pivot_world": [
-        51,
-        78
+        48,
+        87
       ],
-      "rotation_deg": 0,
-      "offset_from_parent_pivot": [
-        -1,
-        11
-      ]
-    },
-    {
-      "id": "front_far_upper",
-      "file": "parts/front_far_upper.png",
-      "parent": "torso",
-      "z": 40,
-      "size": [
-        16,
-        20
-      ],
-      "origin": [
-        69,
-        52
-      ],
-      "pivot": [
-        8,
-        4
-      ],
-      "pivot_world": [
-        77,
-        56
-      ],
-      "rotation_deg": 0,
-      "offset_from_parent_pivot": [
-        23,
-        -8
-      ]
-    },
-    {
-      "id": "front_far_lower",
-      "file": "parts/front_far_lower.png",
-      "parent": "front_far_upper",
-      "z": 50,
-      "size": [
-        12,
-        16
-      ],
-      "origin": [
-        72,
-        66
-      ],
-      "pivot": [
-        6,
-        3
-      ],
-      "pivot_world": [
-        78,
-        69
-      ],
-      "rotation_deg": 0,
-      "offset_from_parent_pivot": [
-        1,
-        13
-      ]
-    },
-    {
-      "id": "front_far_paw",
-      "file": "parts/front_far_paw.png",
-      "parent": "front_far_lower",
-      "z": 60,
-      "size": [
-        16,
-        10
-      ],
-      "origin": [
-        72,
-        75
-      ],
-      "pivot": [
-        6,
-        4
-      ],
-      "pivot_world": [
-        78,
-        79
-      ],
-      "rotation_deg": 0,
-      "offset_from_parent_pivot": [
-        0,
-        10
-      ]
-    },
-    {
-      "id": "torso",
-      "file": "parts/torso.png",
-      "parent": null,
-      "z": 70,
-      "size": [
-        60,
-        50
-      ],
-      "origin": [
-        24,
-        36
-      ],
-      "pivot": [
-        30,
-        28
-      ],
-      "pivot_world": [
-        54,
-        64
-      ],
-      "rotation_deg": 0,
       "offset_from_parent_pivot": null
     },
     {
-      "id": "hind_near_upper",
-      "file": "parts/hind_near_upper.png",
-      "parent": "torso",
-      "z": 80,
+      "id": "head",
+      "file": "head.png",
+      "parent": "body",
+      "z": 20,
       "size": [
-        30,
-        30
+        96,
+        88
       ],
       "origin": [
-        26,
-        54
+        0,
+        0
       ],
       "pivot": [
-        15,
-        8
+        61,
+        28
       ],
       "pivot_world": [
-        41,
-        62
+        61,
+        28
       ],
-      "rotation_deg": 0,
       "offset_from_parent_pivot": [
-        -13,
-        -2
+        13,
+        -59
       ]
     },
     {
-      "id": "hind_near_lower",
-      "file": "parts/hind_near_lower.png",
-      "parent": "hind_near_upper",
-      "z": 90,
+      "id": "front",
+      "file": "front.png",
+      "parent": "body",
+      "z": 30,
       "size": [
-        15,
-        21
+        96,
+        88
       ],
       "origin": [
-        38,
-        64
+        0,
+        0
       ],
       "pivot": [
-        8,
-        4
+        48,
+        87
       ],
       "pivot_world": [
-        46,
-        68
+        48,
+        87
       ],
-      "rotation_deg": 0,
-      "offset_from_parent_pivot": [
-        5,
-        6
-      ]
-    },
-    {
-      "id": "hind_near_paw",
-      "file": "parts/hind_near_paw.png",
-      "parent": "hind_near_lower",
-      "z": 100,
-      "size": [
-        24,
-        12
-      ],
-      "origin": [
-        34,
-        74
-      ],
-      "pivot": [
-        8,
-        4
-      ],
-      "pivot_world": [
-        42,
-        78
-      ],
-      "rotation_deg": 0,
-      "offset_from_parent_pivot": [
-        -4,
-        10
-      ]
-    },
-    {
-      "id": "front_near_upper",
-      "file": "parts/front_near_upper.png",
-      "parent": "torso",
-      "z": 110,
-      "size": [
-        20,
-        21
-      ],
-      "origin": [
-        54,
-        52
-      ],
-      "pivot": [
-        9,
-        4
-      ],
-      "pivot_world": [
-        63,
-        56
-      ],
-      "rotation_deg": 0,
-      "offset_from_parent_pivot": [
-        9,
-        -8
-      ]
-    },
-    {
-      "id": "front_near_lower",
-      "file": "parts/front_near_lower.png",
-      "parent": "front_near_upper",
-      "z": 120,
-      "size": [
-        14,
-        18
-      ],
-      "origin": [
-        58,
-        66
-      ],
-      "pivot": [
-        6,
-        3
-      ],
-      "pivot_world": [
-        64,
-        69
-      ],
-      "rotation_deg": 0,
-      "offset_from_parent_pivot": [
-        1,
-        13
-      ]
-    },
-    {
-      "id": "front_near_paw",
-      "file": "parts/front_near_paw.png",
-      "parent": "front_near_lower",
-      "z": 130,
-      "size": [
-        18,
-        12
-      ],
-      "origin": [
-        58,
-        75
-      ],
-      "pivot": [
-        6,
-        4
-      ],
-      "pivot_world": [
-        64,
-        79
-      ],
-      "rotation_deg": 0,
       "offset_from_parent_pivot": [
         0,
-        10
+        0
       ]
     },
     {
-      "id": "ear_far",
-      "file": "parts/ear_far.png",
-      "parent": "head",
-      "z": 140,
+      "id": "walk-tail",
+      "file": "walk-tail.png",
+      "parent": "walk-body",
+      "z": 0,
       "size": [
-        12,
-        14
+        96,
+        88
       ],
       "origin": [
-        76,
-        14
+        0,
+        0
       ],
       "pivot": [
-        4,
-        9
-      ],
-      "pivot_world": [
-        80,
-        23
-      ],
-      "rotation_deg": 0,
-      "offset_from_parent_pivot": [
-        14,
-        -19
-      ]
-    },
-    {
-      "id": "jaw",
-      "file": "parts/jaw.png",
-      "parent": "head",
-      "z": 145,
-      "size": [
-        28,
-        15
-      ],
-      "origin": [
-        62,
-        33
-      ],
-      "pivot": [
-        8,
-        6
-      ],
-      "pivot_world": [
-        70,
-        39
-      ],
-      "rotation_deg": 0,
-      "offset_from_parent_pivot": [
-        4,
-        -3
-      ]
-    },
-    {
-      "id": "head",
-      "file": "parts/head.png",
-      "parent": "torso",
-      "z": 150,
-      "size": [
-        54,
-        44
-      ],
-      "origin": [
-        39,
-        6
-      ],
-      "pivot": [
-        27,
-        36
-      ],
-      "pivot_world": [
-        66,
-        42
-      ],
-      "rotation_deg": 0,
-      "offset_from_parent_pivot": [
-        12,
-        -22
-      ]
-    },
-    {
-      "id": "ear_near",
-      "file": "parts/ear_near.png",
-      "parent": "head",
-      "z": 160,
-      "size": [
-        20,
-        20
-      ],
-      "origin": [
         38,
-        15
-      ],
-      "pivot": [
-        14,
-        14
+        76
       ],
       "pivot_world": [
-        52,
-        29
+        38,
+        76
       ],
-      "rotation_deg": 0,
       "offset_from_parent_pivot": [
-        -14,
-        -13
-      ]
+        -10,
+        -11
+      ],
+      "view": "walk"
+    },
+    {
+      "id": "walk-body",
+      "file": "walk-body.png",
+      "parent": null,
+      "z": 10,
+      "size": [
+        96,
+        88
+      ],
+      "origin": [
+        0,
+        0
+      ],
+      "pivot": [
+        48,
+        87
+      ],
+      "pivot_world": [
+        48,
+        87
+      ],
+      "offset_from_parent_pivot": null,
+      "view": "walk"
+    },
+    {
+      "id": "walk-foot0",
+      "file": "walk-foot0.png",
+      "parent": "walk-body",
+      "z": 20,
+      "size": [
+        96,
+        88
+      ],
+      "origin": [
+        0,
+        0
+      ],
+      "pivot": [
+        61,
+        78
+      ],
+      "pivot_world": [
+        61,
+        78
+      ],
+      "offset_from_parent_pivot": [
+        13,
+        -9
+      ],
+      "view": "walk"
+    },
+    {
+      "id": "walk-far0",
+      "file": "walk-far0.png",
+      "parent": "walk-body",
+      "z": 5,
+      "size": [
+        96,
+        88
+      ],
+      "origin": [
+        0,
+        0
+      ],
+      "pivot": [
+        54,
+        77
+      ],
+      "pivot_world": [
+        54,
+        77
+      ],
+      "offset_from_parent_pivot": [
+        6,
+        -10
+      ],
+      "view": "walk"
     }
-  ],
-  "animation_tested": false,
-  "jaw_note": "Decorative lower cheek/chin overlay; mouth and teeth remain painted on head.",
-  "rest_pose_reconstruction_verified": true
+  ]
 }

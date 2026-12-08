@@ -1,14 +1,14 @@
 /** Bóbr's rig as pictures the rest of the app can use like any sprite: each frame is rendered once, scaled up from its native size, with his feet on the bottom row. */
 import { useEffect, useState } from 'react';
 import type { BobrStage } from '../domain';
-import { FRAMES, motionPose, SECONDS, type Motion } from '../domain/rig/motions';
+import { FRAMES, motionFrame, SECONDS, type Motion } from '../domain/rig/motions';
 import { padOf, raster, type Pixels } from '../domain/rig/raster';
-import { RIGS, solve, type RigStage } from '../domain/rig/rig';
+import { imageNames, RIGS, solve, type RigStage } from '../domain/rig/rig';
 import { useAppState } from '../data/hooks';
 import { prefersReducedMotion } from './reducedMotion';
 
-/** how many sprite pixels one rig pixel becomes: the small stages get more, so each is about as big as the drawn picture it stands in for, and he still grows */
-const SPRITE_SCALE: Record<RigStage, number> = { hatchling: 3, young: 2.5, adult: 2, ancient: 2 };
+/** how many sprite pixels one rig pixel becomes: the small stages get more, so each is about as big as the drawn picture it stands in for. Whole numbers only, or his pixels come out uneven */
+const SPRITE_SCALE: Record<RigStage, number> = { hatchling: 3, young: 3, adult: 2, ancient: 2 };
 export const rigStageOf = (stage: BobrStage): RigStage => (stage === 'MATURE' ? 'adult' : stage === 'YOUNG' ? 'young' : 'hatchling');
 
 const parts = new Map<RigStage, Promise<Record<string, Pixels>>>();
@@ -18,7 +18,7 @@ const frames = new Map<string, HTMLImageElement>();
 export function loadParts(stage: RigStage) {
   let p = parts.get(stage);
   if (!p) {
-    p = Promise.all(RIGS[stage].parts.map(part => new Promise<[string, Pixels]>((resolve, reject) => {
+    p = Promise.all(imageNames(RIGS[stage]).map(name => new Promise<[string, Pixels]>((resolve, reject) => {
       const img = new Image();
       img.onload = () => {
         const c = document.createElement('canvas');
@@ -26,10 +26,10 @@ export function loadParts(stage: RigStage) {
         const g = c.getContext('2d');
         if (!g) return reject(new Error('no canvas'));
         g.drawImage(img, 0, 0);
-        resolve([part.id, g.getImageData(0, 0, c.width, c.height)]);
+        resolve([name, g.getImageData(0, 0, c.width, c.height)]);
       };
-      img.onerror = () => reject(new Error(`Could not load ${part.id}`));
-      img.src = `${import.meta.env.BASE_URL}assets/bobr-rig/${stage}/${part.id}.png`;
+      img.onerror = () => reject(new Error(`Could not load ${name}`));
+      img.src = `${import.meta.env.BASE_URL}assets/bobr-rig/${stage}/${name}.png`;
     }))).then(all => { const got = Object.fromEntries(all); loaded.set(stage, got); return got; });
     p.catch(() => parts.delete(stage));
     parts.set(stage, p);
@@ -44,7 +44,7 @@ export function rigImage(stage: RigStage, motion: Motion, frame: number): HTMLIm
   const f = ((frame % FRAMES[motion]) + FRAMES[motion]) % FRAMES[motion], key = `${stage} ${motion} ${f}`;
   let img = frames.get(key);
   if (!img) {
-    const rig = RIGS[stage], px = raster(rig, solve(rig, motionPose(rig, motion, f)), images);
+    const rig = RIGS[stage], { pose, face, view } = motionFrame(rig, motion, f), px = raster(rig, solve(rig, pose, view), images, face);
     const small = document.createElement('canvas'), big = document.createElement('canvas');
     small.width = px.width; small.height = px.height;
     const data = small.getContext('2d')?.createImageData(px.width, px.height);
@@ -81,15 +81,11 @@ export function liveRig(stage: RigStage, motion: Motion, still: HTMLImageElement
 /** The frame a motion is on at `ms`. */
 export const frameAt = (motion: Motion, ms: number) => Math.floor((ms / 1000 / SECONDS[motion]) * FRAMES[motion]) % FRAMES[motion];
 
-/** Whether the player has chosen the moving Bóbr (Settings > Bóbr's pen). */
-export const useRigged = () => useAppState(s => !!s.settings.pen?.rigged);
-
-/** The picture to show now for a moving Bóbr; null while he is switched off or not loaded (show the drawn one then). With motion reduced he sits still. */
+/** The picture to show now for a moving Bóbr; null until it is loaded (show the drawn one then). With motion reduced he sits still. */
 export function useRigSprite(stage: RigStage, motion: Motion): string | null {
-  const on = useRigged(), reduce = useAppState(s => !!s.settings.reduceMotion) || prefersReducedMotion();
+  const reduce = useAppState(s => !!s.settings.reduceMotion) || prefersReducedMotion();
   const [src, setSrc] = useState<string | null>(null);
   useEffect(() => {
-    if (!on) { setSrc(null); return; }
     let live = true, timer: ReturnType<typeof setInterval> | undefined, frame = 0;
     const show = () => setSrc(rigImage(stage, reduce ? 'rest' : motion, frame)?.src ?? null);
     void loadParts(stage).then(() => {
@@ -98,6 +94,6 @@ export function useRigSprite(stage: RigStage, motion: Motion): string | null {
       if (!reduce) timer = setInterval(() => { frame = (frame + 1) % FRAMES[motion]; show(); }, (SECONDS[motion] * 1000) / FRAMES[motion]);
     }).catch(() => {});
     return () => { live = false; clearInterval(timer); };
-  }, [on, stage, motion, reduce]);
-  return on ? src : null;
+  }, [stage, motion, reduce]);
+  return src;
 }

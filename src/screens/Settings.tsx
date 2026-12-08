@@ -178,7 +178,7 @@ export function Settings({ openFold }: { /** the group that starts unfolded (for
       </>)}
 
       {fold('pen', t('penSettings'), <>
-        {([['milkyway', 'penMilkyway'], ['sign', 'penSign'], ['wind', 'penWind'], ['particles', 'penParticles'], ['fireflies', 'penFireflies'], ['rigged', 'penRigged']] as const).map(([key, label]) => (
+        {([['milkyway', 'penMilkyway'], ['sign', 'penSign'], ['wind', 'penWind'], ['particles', 'penParticles'], ['fireflies', 'penFireflies']] as const).map(([key, label]) => (
           <div className="field" key={key}>{t(label)}
             <div className="row wrap" role="group" aria-label={t(label)}>
               {[true, false].map(v => <button key={String(v)} className={`seg ${pen[key] === v ? 'on' : ''}`} aria-pressed={pen[key] === v} onClick={() => setPen({ [key]: v })}>{v ? t('penOn') : t('crtOff')}</button>)}

@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useAppState } from '../data/hooks';
-import { FRAMES, MOTIONS, motionPose, SECONDS, type Motion } from '../domain/rig/motions';
+import { FRAMES, MOTIONS, motionFrame, SECONDS, type Motion } from '../domain/rig/motions';
 import { padOf, raster, type Pixels } from '../domain/rig/raster';
 import { nudged, RIG_STAGES, RIGS, solve, type Nudges, type Rig, type RigStage } from '../domain/rig/rig';
 import { useI18n } from '../i18n/useT';
@@ -12,7 +12,7 @@ import { prefersReducedMotion } from '../ui/reducedMotion';
 import { loadParts } from '../ui/rigSprites';
 import './rigrite.css';
 
-const KEY = 'rigrite.pivots.v1';
+const KEY = 'rigrite.pivots.v2';
 const SPEEDS = [0.25, 0.5, 1, 2];
 const STAGE_NAMES = { hatchling: 'rrHatchling', young: 'rrYoung', adult: 'rrAdult', ancient: 'rrAncient' } as const;
 const MOTION_NAMES = { rest: 'rrRest', idle: 'rrIdle', walk: 'rrWalk', talk: 'rrTalk', wave: 'rrWave', cheer: 'rrCheer', ponder: 'rrPonder', startle: 'rrStartle', sulk: 'rrSulk', sleep: 'rrSleep' } as const;
@@ -83,9 +83,9 @@ export function Rigrite() {
   useEffect(() => {
     const g = art.current?.getContext('2d'), o = over.current?.getContext('2d');
     if (!g || !o || !images) return;
-    const pose = motionPose(rig, motion, frame);
+    const { pose, face, view } = motionFrame(rig, motion, frame);
     pose[partId] = { ...pose[partId], a: (pose[partId]?.a ?? 0) + angle };
-    const placed = solve(rig, pose), px = raster(rig, placed, images);
+    const placed = solve(rig, pose, view), px = raster(rig, placed, images, face);
     const out = g.createImageData(px.width, px.height);
     out.data.set(px.data);
     g.putImageData(out, 0, 0);

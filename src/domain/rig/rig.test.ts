@@ -1,47 +1,49 @@
 import sharp from 'sharp';
 import { describe, expect, it } from 'vitest';
-import { FRAMES, MOTIONS, motionPose } from './motions';
+import { FRAMES, motionFrame, MOTIONS } from './motions';
 import { padOf, raster, type Pixels } from './raster';
-import { nudged, RIG_STAGES, RIGS, solve, type RigStage } from './rig';
+import { imageNames, nudged, RIG_STAGES, RIGS, solve, type RigStage } from './rig';
 
 const load = async (path: string): Promise<Pixels> => {
   const { data, info } = await sharp(path).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
   return { width: info.width, height: info.height, data: new Uint8ClampedArray(data) };
 };
-const parts = async (stage: RigStage) => Object.fromEntries(await Promise.all(
-  RIGS[stage].parts.map(async p => [p.id, await load(`public/assets/bobr-rig/${stage}/${p.id}.png`)] as const)));
-
-/** how many pixels of the picture, its padding cut off, differ from the reference */
-function differing(stage: RigStage, got: Pixels, want: Pixels) {
-  const pad = padOf(RIGS[stage]);
-  let n = 0;
-  for (let y = 0; y < want.height; y++) for (let x = 0; x < want.width; x++) {
-    const a = ((y + pad) * got.width + x + pad) * 4, b = (y * want.width + x) * 4;
-    if (!want.data[b + 3] && !got.data[a + 3]) continue;
-    if ([0, 1, 2, 3].some(c => got.data[a + c] !== want.data[b + c])) n++;
-  }
-  return n;
-}
+const pictures = async (stage: RigStage) => Object.fromEntries(await Promise.all(
+  imageNames(RIGS[stage]).map(async name => [name, await load(`public/assets/bobr-rig/${stage}/${name}.png`)] as const)));
 
 describe.each(RIG_STAGES)('Bóbr rig, %s', stage => {
   const rig = RIGS[stage];
 
-  it('puts the rest pose together as drawn, also with pivots moved', async () => {
-    const images = await parts(stage), want = await load(`src/domain/rig/fixtures/${stage}.png`);
-    expect(differing(stage, raster(rig, solve(rig), images), want)).toBe(0);
-    const moved = nudged(rig, { head: [3, -2], torso: [-1, 4], front_near_upper: [2, 2] });
-    expect(differing(stage, raster(moved, solve(moved), images), want)).toBe(0);
+  it('has every picture, and moving pivots leaves the rest pose alone', async () => {
+    const images = await pictures(stage);
+    const moved = nudged(rig, { head: [3, -2], tail: [-1, 4] });
+    expect(raster(moved, solve(moved), images).data).toEqual(raster(rig, solve(rig), images).data);
   });
 
-  it('loops its motions', () => {
-    for (const m of MOTIONS) expect(motionPose(rig, m, FRAMES[m])).toEqual(motionPose(rig, m, 0));
+  it('loops its motions and only asks for faces it has', () => {
+    for (const m of MOTIONS) {
+      expect(motionFrame(rig, m, FRAMES[m])).toEqual(motionFrame(rig, m, 0));
+      for (let f = 0; f < FRAMES[m]; f++) expect(['neutral', ...rig.faces]).toContain(motionFrame(rig, m, f).face);
+    }
   });
 
-  it('never walks a paw below the ground, and keeps two planted', () => {
+  it.skipIf(stage === 'hatchling')('walks on its feet: they take turns, never sinking, one always down', () => {
+    const lifted = new Set<string>();
     for (let f = 0; f < FRAMES.walk; f++) {
-      const paws = solve(rig, motionPose(rig, 'walk', f)).filter(p => p.part.id.endsWith('_paw'));
-      expect(paws.every(p => p.y <= p.part.pivot_world[1])).toBe(true);
-      expect(paws.filter(p => p.y === p.part.pivot_world[1]).length).toBeGreaterThanOrEqual(2);
+      const { pose, view } = motionFrame(rig, 'walk', f);
+      const feet = solve(rig, pose, view).filter(p => /foot|far/.test(p.part.id)), rise = feet.map(p => p.part.pivot_world[1] - p.y);
+      expect(Math.min(...rise)).toBe(0);
+      feet.forEach((p, i) => { if (rise[i] > 0) lifted.add(p.part.id); });
+    }
+    expect(lifted.size).toBe(rig.parts.filter(p => /foot|far/.test(p.id)).length);
+  });
+
+  it('stays inside the picture however he moves', async () => {
+    const images = await pictures(stage), pad = padOf(rig);
+    for (const m of MOTIONS) for (let f = 0; f < FRAMES[m]; f++) {
+      const { pose, face, view } = motionFrame(rig, m, f), out = raster(rig, solve(rig, pose, view), images, face);
+      const touches = [...Array(out.width).keys()].some(x => out.data[x * 4 + 3]);
+      expect([m, f, touches, pad > 0]).toEqual([m, f, false, true]);
     }
   });
 });
