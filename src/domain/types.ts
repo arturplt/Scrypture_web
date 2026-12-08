@@ -3,7 +3,7 @@ export type CoreStat = 'body' | 'mind' | 'soul';
 export type Category = 'BODY' | 'MIND' | 'SOUL'; // custom categories come later (CustomCategory)
 export type Frequency = 'DAILY' | 'WEEKLY' | 'MONTHLY';
 export type Rarity = 'COMMON' | 'UNCOMMON' | 'RARE' | 'EPIC' | 'LEGENDARY';
-export type AchievementCategory = 'TASK' | 'HABIT' | 'STREAK' | 'STAT' | 'SPECIAL' | 'EXERCISE' | 'NOTES' | 'MINDMAP' | 'SANCTUARY' | 'PIXELITE' | 'BOBR' | 'PLANNER' | 'PAPERPLANE' | 'MIND' | 'RHYTHM';
+export type AchievementCategory = 'TASK' | 'HABIT' | 'STREAK' | 'STAT' | 'SPECIAL' | 'EXERCISE' | 'NOTES' | 'MINDMAP' | 'SANCTUARY' | 'PIXELITE' | 'BOBR' | 'PLANNER' | 'PAPERPLANE' | 'MIND' | 'RHYTHM' | 'BREAKRITE';
 export type BobrStage = 'HATCHLING' | 'YOUNG' | 'MATURE';
 
 export interface StatRewards { body: number; mind: number; soul: number }

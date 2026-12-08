@@ -1,5 +1,5 @@
 import type { Achievement, CustomCategory, Habit, Task, UserStats } from '../domain';
-import { DEFAULT_LOOK, DEFAULT_PEN, emptyExerciseSave, emptyMindMaps, emptyNotes, emptyPlanner, emptyQuizSave, emptyRhythmSave, emptyRockSave, emptySanctuarySave, emptyWorlds, initialStats, seedAchievements, type ExerciseSave, type Look, type PenSettings, type MindMapsSave, type NotesSave, type PlannerSave, type QuizSave, type RhythmSave, type RockSave, type SanctuarySave, type WorldsSave } from '../domain';
+import { DEFAULT_LOOK, DEFAULT_PEN, emptyExerciseSave, emptyMindMaps, emptyNotes, emptyPlanner, emptyQuizSave, emptyBreakriteSave, emptyRhythmSave, emptyRockSave, emptySanctuarySave, emptyWorlds, initialStats, seedAchievements, type ExerciseSave, type Look, type PenSettings, type MindMapsSave, type NotesSave, type PlannerSave, type QuizSave, type BreakriteSave, type RhythmSave, type RockSave, type SanctuarySave, type WorldsSave } from '../domain';
 
 export interface ChatMessage {
   id: string;
@@ -48,6 +48,8 @@ export interface AppState {
   quiz: QuizSave;
   /** Rhythm & Reflex: levels, latency offset and bests. */
   rhythm: RhythmSave;
+  /** Breakrite: campaign progress, bests and the interrupted game. */
+  breakrite: BreakriteSave;
   /** Bóbr world map: saved worlds (seed + changes + plane + sky). */
   worlds: WorldsSave;
   bobr: { happiness: number; happinessAt: number; lastInteraction: number; feedings: number; /** accepted trades (absent in older saves) */ trades?: number; /** excited until then: a berry was just eaten */ treatUntil?: number; /** playful until then: a level-up or an achievement */ mischiefUntil?: number };
@@ -79,6 +81,7 @@ export const defaultState = (now = Date.now()): AppState => ({
   planner: emptyPlanner(),
   quiz: emptyQuizSave(),
   rhythm: emptyRhythmSave(),
+  breakrite: emptyBreakriteSave(),
   worlds: emptyWorlds(),
   bobr: { happiness: 1, happinessAt: now, lastInteraction: now, feedings: 0 },
   settings: { frameTheme: 'green_bev', language: 'EN', fullscreen: true, volume: 0.7, reduceMotion: false, highContrast: false, haptics: true, pen: DEFAULT_PEN, ...DEFAULT_LOOK },

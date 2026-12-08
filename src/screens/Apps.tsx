@@ -25,6 +25,7 @@ const GROUPS: { title: Key; apps: App[] }[] = [
   ] },
   { title: 'appsGroupPlay', apps: [
     { path: '/games', icon: 'joystick', name: 'games', hint: 'gamesHint' },
+    { path: '/apps/breakrite', icon: 'arcade', name: 'breakrite', hint: 'breakriteHint' },
     { path: '/apps/sanctuary', icon: 'home', name: 'sanctuary', hint: 'sanctuaryHint' },
     { href: 'https://steam.scrypture.app', icon: 'berry', name: 'steam', hint: 'steamHint' },
   ] },

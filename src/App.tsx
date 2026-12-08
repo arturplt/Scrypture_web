@@ -58,6 +58,7 @@ const loaders = {
   Sanctuary: () => import('./screens/Sanctuary'),
   Pushups: () => import('./screens/Pushups'),
   Rhythm: () => import('./screens/Rhythm'),
+  Breakrite: () => import('./screens/Breakrite'),
   MindMapEditor: () => import('./screens/MindMapEditor'),
   Notes: () => import('./screens/Notes'),
   Worlds: () => import('./screens/Worlds'),
@@ -88,6 +89,7 @@ const FrameEditor = lz(loaders.FrameEditor, 'FrameEditor');
 const Sanctuary = lz(loaders.Sanctuary, 'Sanctuary');
 const Pushups = lz(loaders.Pushups, 'Pushups');
 const Rhythm = lz(loaders.Rhythm, 'Rhythm');
+const Breakrite = lz(loaders.Breakrite, 'Breakrite');
 const MindMapEditor = lz(loaders.MindMapEditor, 'MindMapEditor');
 const Notes = lz(loaders.Notes, 'Notes');
 const Worlds = lz(loaders.Worlds, 'Worlds');
@@ -98,7 +100,7 @@ const RockGame = lz(loaders.RockGame, 'RockGame');
 /** Home is the only screen in the first download. Once it is up and the app is idle, fetch the other screens one by one in the background so opening them is instant; the big WebGL ones (the world, its generator) wait to be asked for. */
 export function prefetchScreens() {
   const idle = (window as unknown as { requestIdleCallback?: (f: () => void) => void }).requestIdleCallback ?? ((f: () => void) => setTimeout(f, 2500));
-  const order = ['Tasks', 'Habits', 'Apps', 'Games', 'Settings', 'Planner', 'Achievements', 'Chat', 'TaskDetail', 'HabitDetail', 'StartHere', 'ThemeManager', 'Notes', 'MindMaps', 'MindMapEditor', 'Pixelite', 'Sanctuary', 'Exercise', 'EmoticonManager', 'RockLeaderboard', 'RockGame'] as const;
+  const order = ['Tasks', 'Habits', 'Apps', 'Games', 'Settings', 'Planner', 'Achievements', 'Chat', 'TaskDetail', 'HabitDetail', 'StartHere', 'ThemeManager', 'Notes', 'MindMaps', 'MindMapEditor', 'Pixelite', 'Sanctuary', 'Exercise', 'EmoticonManager', 'RockLeaderboard', 'RockGame', 'Breakrite'] as const;
   let i = 0;
   const next = () => { if (i >= order.length) return; void loaders[order[i++]]().catch(() => {}).finally(() => idle(next)); };
   idle(next);
@@ -124,6 +126,7 @@ function Screen({ route }: { route: string }) {
   if (route === '/apps/exercise') return <Exercise />;
   if (route === '/apps/exercise/pushups') return <Pushups />;
   if (route === '/apps/rhythm') return <Rhythm />;
+  if (route === '/apps/breakrite') return <Breakrite />;
   if (route === '/apps/quiz') return <Suspense fallback={<ArcadeLoading />}><MindArcade /></Suspense>;
   if (route === '/apps/mindmap') return <MindMaps />;
   if (route.startsWith('/apps/mindmap/')) return <MindMapEditor id={route.slice('/apps/mindmap/'.length)} />;
@@ -154,7 +157,7 @@ function NavButton({ d, active, label, size, badge, showLabel }: { d: (typeof NA
 
 export function App() {
   const route = useRoute();
-  const playing = route.startsWith('/games/play/') || route.startsWith('/games/paperplane/play/') || route === '/games/paperplane/generate' || route.startsWith('/apps/mindmap/') || route === '/apps/exercise/pushups' || route === '/apps/quiz' || route === '/apps/rhythm';   // the game wants the whole screen: no bottom bar
+  const playing = route.startsWith('/games/play/') || route.startsWith('/games/paperplane/play/') || route === '/games/paperplane/generate' || route.startsWith('/apps/mindmap/') || route === '/apps/exercise/pushups' || route === '/apps/quiz' || route === '/apps/rhythm' || route === '/apps/breakrite';   // the game wants the whole screen: no bottom bar
   const { t, lang } = useI18n();
   const stage = useStage(), mountedIds = [stage.live, stage.id].filter((x, i, a): x is string => !!x && a.indexOf(x) === i);
   useEffect(() => { const st = getStage(); if (st.id && route !== '/' && route !== st.from && route !== `/games/paperplane/play/${st.id}`) stageClear(); else if (st.id && st.go && route !== `/games/paperplane/play/${st.id}`) stageClear(); }, [route, stage.go]);

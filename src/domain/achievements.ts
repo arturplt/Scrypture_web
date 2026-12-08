@@ -1,5 +1,6 @@
 import { emptyRockStats, type RockStats } from './rockgame';
 import type { RhythmSave } from './rhythmsave';
+import { BREAKRITE_LEVELS, type BreakriteSave } from './breakritesave';
 import { COURSE_UNITS, RHYTHM_UNITS, mathUnitsPassed, rhythmUnitsPassed, unitsPassed, type QuizSave } from './quizsave';
 import { cleanCount } from './progress';
 import type { Achievement, AchievementCategory, Rarity, UserStats } from './types';
@@ -87,6 +88,12 @@ const DEFS: Def[] = [
   ['quiz_streak_10', 'On a Roll', 'Answer 10 questions right in a row', 'MIND', 'RARE'],
   ['quiz_unit_1', 'Student of Thought', 'Pass your first unit quiz in Learn to think', 'MIND', 'COMMON'],
   ['quiz_unit_8', 'Clear Thinker', 'Pass 8 units of Learn to think', 'MIND', 'RARE'],
+  ['br_first', 'First Timber Down', 'Clear your first Breakrite level', 'BREAKRITE', 'COMMON'],
+  ['br_chain', 'Chain Reaction', 'Break 8 bricks with one explosion in Breakrite', 'BREAKRITE', 'RARE'],
+  ['br_multi', 'Multiball Madness', 'Have 9 balls in the air in Breakrite', 'BREAKRITE', 'RARE'],
+  ['br_perfect', 'Perfect Board', 'Clear a Breakrite level without losing a life', 'BREAKRITE', 'UNCOMMON'],
+  ['br_last_life', 'Last Life Legend', 'Clear a Breakrite level on your last life', 'BREAKRITE', 'RARE'],
+  ['br_meadow', 'Meadow Cleared', 'Clear all 10 Meadow levels in Breakrite', 'BREAKRITE', 'EPIC'],
   ['rhythm_first', 'Metronome Beaver', 'Finish your first Rhythm & Reflex game', 'RHYTHM', 'COMMON'],
   ['rhythm_played_25', 'Groove Regular', 'Finish 25 Rhythm & Reflex games', 'RHYTHM', 'UNCOMMON'],
   ['rhythm_level_6', 'Steady Hands', 'Reach level 6 in Rhythm Rounds', 'RHYTHM', 'UNCOMMON'],
@@ -153,6 +160,7 @@ export interface AchievementContext {
   quiz?: QuizSave;
   /** Rhythm & Reflex progress. */
   rhythm?: RhythmSave;
+  breakrite?: BreakriteSave;
   /** Lifetime counters (see COUNT_KEYS). */
   counts?: Record<string, number>;
   /** Bóbr's pen: times fed and traded with. */
@@ -193,7 +201,7 @@ const playable = (w: NonNullable<AchievementContext['worlds']>) => w.filter(x =>
 const hoopsFlown = (w: NonNullable<AchievementContext['worlds']>) => playable(w).reduce((n, x) => n + (x.scores ?? []).reduce((m, r) => m + r.hoops, 0), 0);
 
 /** Same rules as Android AchievementViewModel.checkAndUnlockAchievements (level checks use total XP). */
-export function isConditionMet(condition: string, { stats, maxHabitStreak, rock = emptyRockStats(), lakes = [], orbits = 0, quiz, rhythm, counts = {}, bobr, plannerDone = 0, worlds = [] }: AchievementContext): boolean {
+export function isConditionMet(condition: string, { stats, maxHabitStreak, rock = emptyRockStats(), lakes = [], orbits = 0, quiz, rhythm, breakrite, counts = {}, bobr, plannerDone = 0, worlds = [] }: AchievementContext): boolean {
   switch (condition) {
     case 'first_task': return stats.totalTasksCompleted >= 1;
     case 'ten_tasks': return stats.totalTasksCompleted >= 10;
@@ -268,6 +276,12 @@ export function isConditionMet(condition: string, { stats, maxHabitStreak, rock 
     case 'quiz_kinds_10': return Object.values(quiz?.mastery ?? {}).filter(m => m[0] >= 10).length >= 10;
     case 'quiz_editor': return Object.keys(quiz?.fixes ?? {}).length > 0 || !!quiz?.flags.some(f => f.s === 'checked');
     case 'quiz_streak_10': return (quiz?.bestStreak ?? 0) >= 10;
+    case 'br_first': return (breakrite?.cleared ?? 0) >= 1;
+    case 'br_chain': return (breakrite?.maxChain ?? 0) >= 8;
+    case 'br_multi': return (breakrite?.maxBalls ?? 0) >= 9;
+    case 'br_perfect': return (breakrite?.perfect ?? 0) >= 1;
+    case 'br_last_life': return (breakrite?.lastLife ?? 0) >= 1;
+    case 'br_meadow': return (breakrite?.cleared ?? 0) >= BREAKRITE_LEVELS;
     case 'rhythm_first': return (rhythm?.played ?? 0) >= 1;
     case 'rhythm_played_25': return (rhythm?.played ?? 0) >= 25;
     case 'rhythm_level_6': return (rhythm?.bestLevel.rounds ?? 0) >= 6;
@@ -372,6 +386,7 @@ const TARGETS: Record<string, [value: (c: AchievementContext) => number, target:
   quiz_where_22000: [c => c.quiz?.best.where ?? 0, 22000],
   quiz_kinds_10: [c => Object.values(c.quiz?.mastery ?? {}).filter(m => m[0] >= 10).length, 10],
   quiz_streak_10: [c => c.quiz?.bestStreak ?? 0, 10],
+  br_meadow: [c => c.breakrite?.cleared ?? 0, BREAKRITE_LEVELS],
   rhythm_course_6: [c => rhythmUnitsPassed(c.quiz), 6],
   rhythm_course_all: [c => rhythmUnitsPassed(c.quiz), RHYTHM_UNITS],
   rhythm_played_25: [c => c.rhythm?.played ?? 0, 25],

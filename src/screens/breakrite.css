@@ -1,0 +1,20 @@
+/* Breakrite: one screen, the field takes whatever height is left (3:4). */
+.screen.br { display: flex; flex-direction: column; gap: calc(8 * var(--u)); box-sizing: border-box; height: calc(100dvh - 16 * var(--u) - env(safe-area-inset-bottom)); min-height: 0; overflow: hidden; }
+/* the game keeps its own slim margin, whatever the layout gives other pages */
+:root[data-layout] .app > .content:has(> .screen.br) { padding: calc(8 * var(--u)) calc(8 * var(--u)) env(safe-area-inset-bottom); }
+.br > * { flex: none; }
+.br-top { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: calc(8 * var(--u)); align-items: center; }
+.br-top { width: 100%; max-width: calc(480 * var(--u)); align-self: center; }
+.br-fire { max-width: calc(480 * var(--u)); width: 100%; margin: 0 auto; }
+.br-hud { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1fr); gap: calc(4 * var(--u)); text-align: center; }
+.br-hud > div { display: grid; gap: calc(2 * var(--u)); min-width: 0; }
+.br-hud b { font-weight: normal; color: var(--gold); font-size: var(--fs-sm); }
+.br > .br-area { flex: 1; min-height: 0; container-type: size; display: grid; place-items: center; touch-action: none; user-select: none; -webkit-user-select: none; cursor: none; }
+.br-area canvas { width: min(100cqw, 75cqh); height: min(100cqh, 133.333cqw); display: block; image-rendering: pixelated; }
+.br-fire { align-self: stretch; touch-action: none; user-select: none; -webkit-user-select: none; }
+@media (hover: hover) and (pointer: fine) { .br-fire { display: none; } }
+
+.br-help { margin: 0; line-height: 1.6; }
+.br-levels { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: calc(6 * var(--u)); }
+.br-best { color: var(--gold); margin: 0; }
+.br-sense { display: grid; gap: calc(6 * var(--u)); }
