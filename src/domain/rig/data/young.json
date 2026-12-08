@@ -1,0 +1,508 @@
+{
+  "schema_version": 1,
+  "stage": "young",
+  "canvas": [
+    64,
+    60
+  ],
+  "authoring_canvas": [
+    128,
+    120
+  ],
+  "downscale_factor": 0.5,
+  "facing": "right_three_quarter",
+  "rest_pose": "seated",
+  "root": "torso",
+  "ground_anchor": [
+    37,
+    58
+  ],
+  "parts": [
+    {
+      "id": "tail",
+      "file": "parts/tail.png",
+      "parent": "torso",
+      "z": 0,
+      "size": [
+        24,
+        23
+      ],
+      "origin": [
+        2,
+        33
+      ],
+      "pivot": [
+        21,
+        16
+      ],
+      "pivot_world": [
+        23,
+        49
+      ],
+      "rotation_deg": 0,
+      "offset_from_parent_pivot": [
+        -13,
+        6
+      ]
+    },
+    {
+      "id": "hind_far_upper",
+      "file": "parts/hind_far_upper.png",
+      "parent": "torso",
+      "z": 10,
+      "size": [
+        17,
+        17
+      ],
+      "origin": [
+        25,
+        35
+      ],
+      "pivot": [
+        9,
+        5
+      ],
+      "pivot_world": [
+        34,
+        40
+      ],
+      "rotation_deg": 0,
+      "offset_from_parent_pivot": [
+        -2,
+        -3
+      ]
+    },
+    {
+      "id": "hind_far_lower",
+      "file": "parts/hind_far_lower.png",
+      "parent": "hind_far_upper",
+      "z": 20,
+      "size": [
+        9,
+        13
+      ],
+      "origin": [
+        31,
+        42
+      ],
+      "pivot": [
+        4,
+        3
+      ],
+      "pivot_world": [
+        35,
+        45
+      ],
+      "rotation_deg": 0,
+      "offset_from_parent_pivot": [
+        1,
+        5
+      ]
+    },
+    {
+      "id": "hind_far_paw",
+      "file": "parts/hind_far_paw.png",
+      "parent": "hind_far_lower",
+      "z": 30,
+      "size": [
+        14,
+        7
+      ],
+      "origin": [
+        30,
+        49
+      ],
+      "pivot": [
+        4,
+        3
+      ],
+      "pivot_world": [
+        34,
+        52
+      ],
+      "rotation_deg": 0,
+      "offset_from_parent_pivot": [
+        -1,
+        7
+      ]
+    },
+    {
+      "id": "front_far_upper",
+      "file": "parts/front_far_upper.png",
+      "parent": "torso",
+      "z": 40,
+      "size": [
+        11,
+        13
+      ],
+      "origin": [
+        46,
+        35
+      ],
+      "pivot": [
+        5,
+        3
+      ],
+      "pivot_world": [
+        51,
+        38
+      ],
+      "rotation_deg": 0,
+      "offset_from_parent_pivot": [
+        15,
+        -5
+      ]
+    },
+    {
+      "id": "front_far_lower",
+      "file": "parts/front_far_lower.png",
+      "parent": "front_far_upper",
+      "z": 50,
+      "size": [
+        8,
+        11
+      ],
+      "origin": [
+        48,
+        44
+      ],
+      "pivot": [
+        4,
+        2
+      ],
+      "pivot_world": [
+        52,
+        46
+      ],
+      "rotation_deg": 0,
+      "offset_from_parent_pivot": [
+        1,
+        8
+      ]
+    },
+    {
+      "id": "front_far_paw",
+      "file": "parts/front_far_paw.png",
+      "parent": "front_far_lower",
+      "z": 60,
+      "size": [
+        11,
+        7
+      ],
+      "origin": [
+        48,
+        50
+      ],
+      "pivot": [
+        4,
+        3
+      ],
+      "pivot_world": [
+        52,
+        53
+      ],
+      "rotation_deg": 0,
+      "offset_from_parent_pivot": [
+        0,
+        7
+      ]
+    },
+    {
+      "id": "torso",
+      "file": "parts/torso.png",
+      "parent": null,
+      "z": 70,
+      "size": [
+        40,
+        33
+      ],
+      "origin": [
+        16,
+        24
+      ],
+      "pivot": [
+        20,
+        19
+      ],
+      "pivot_world": [
+        36,
+        43
+      ],
+      "rotation_deg": 0,
+      "offset_from_parent_pivot": null
+    },
+    {
+      "id": "hind_near_upper",
+      "file": "parts/hind_near_upper.png",
+      "parent": "torso",
+      "z": 80,
+      "size": [
+        20,
+        20
+      ],
+      "origin": [
+        17,
+        36
+      ],
+      "pivot": [
+        10,
+        5
+      ],
+      "pivot_world": [
+        27,
+        41
+      ],
+      "rotation_deg": 0,
+      "offset_from_parent_pivot": [
+        -9,
+        -2
+      ]
+    },
+    {
+      "id": "hind_near_lower",
+      "file": "parts/hind_near_lower.png",
+      "parent": "hind_near_upper",
+      "z": 90,
+      "size": [
+        10,
+        14
+      ],
+      "origin": [
+        25,
+        43
+      ],
+      "pivot": [
+        5,
+        3
+      ],
+      "pivot_world": [
+        30,
+        46
+      ],
+      "rotation_deg": 0,
+      "offset_from_parent_pivot": [
+        3,
+        5
+      ]
+    },
+    {
+      "id": "hind_near_paw",
+      "file": "parts/hind_near_paw.png",
+      "parent": "hind_near_lower",
+      "z": 100,
+      "size": [
+        16,
+        8
+      ],
+      "origin": [
+        23,
+        49
+      ],
+      "pivot": [
+        5,
+        3
+      ],
+      "pivot_world": [
+        28,
+        52
+      ],
+      "rotation_deg": 0,
+      "offset_from_parent_pivot": [
+        -2,
+        6
+      ]
+    },
+    {
+      "id": "front_near_upper",
+      "file": "parts/front_near_upper.png",
+      "parent": "torso",
+      "z": 110,
+      "size": [
+        13,
+        14
+      ],
+      "origin": [
+        36,
+        35
+      ],
+      "pivot": [
+        6,
+        3
+      ],
+      "pivot_world": [
+        42,
+        38
+      ],
+      "rotation_deg": 0,
+      "offset_from_parent_pivot": [
+        6,
+        -5
+      ]
+    },
+    {
+      "id": "front_near_lower",
+      "file": "parts/front_near_lower.png",
+      "parent": "front_near_upper",
+      "z": 120,
+      "size": [
+        9,
+        12
+      ],
+      "origin": [
+        39,
+        44
+      ],
+      "pivot": [
+        4,
+        2
+      ],
+      "pivot_world": [
+        43,
+        46
+      ],
+      "rotation_deg": 0,
+      "offset_from_parent_pivot": [
+        1,
+        8
+      ]
+    },
+    {
+      "id": "front_near_paw",
+      "file": "parts/front_near_paw.png",
+      "parent": "front_near_lower",
+      "z": 130,
+      "size": [
+        12,
+        8
+      ],
+      "origin": [
+        39,
+        50
+      ],
+      "pivot": [
+        4,
+        3
+      ],
+      "pivot_world": [
+        43,
+        53
+      ],
+      "rotation_deg": 0,
+      "offset_from_parent_pivot": [
+        0,
+        7
+      ]
+    },
+    {
+      "id": "ear_far",
+      "file": "parts/ear_far.png",
+      "parent": "head",
+      "z": 140,
+      "size": [
+        8,
+        9
+      ],
+      "origin": [
+        51,
+        9
+      ],
+      "pivot": [
+        3,
+        6
+      ],
+      "pivot_world": [
+        54,
+        15
+      ],
+      "rotation_deg": 0,
+      "offset_from_parent_pivot": [
+        10,
+        -13
+      ]
+    },
+    {
+      "id": "jaw",
+      "file": "parts/jaw.png",
+      "parent": "head",
+      "z": 145,
+      "size": [
+        19,
+        10
+      ],
+      "origin": [
+        41,
+        22
+      ],
+      "pivot": [
+        5,
+        4
+      ],
+      "pivot_world": [
+        46,
+        26
+      ],
+      "rotation_deg": 0,
+      "offset_from_parent_pivot": [
+        2,
+        -2
+      ]
+    },
+    {
+      "id": "head",
+      "file": "parts/head.png",
+      "parent": "torso",
+      "z": 150,
+      "size": [
+        36,
+        29
+      ],
+      "origin": [
+        26,
+        4
+      ],
+      "pivot": [
+        18,
+        24
+      ],
+      "pivot_world": [
+        44,
+        28
+      ],
+      "rotation_deg": 0,
+      "offset_from_parent_pivot": [
+        8,
+        -15
+      ]
+    },
+    {
+      "id": "ear_near",
+      "file": "parts/ear_near.png",
+      "parent": "head",
+      "z": 160,
+      "size": [
+        13,
+        13
+      ],
+      "origin": [
+        25,
+        10
+      ],
+      "pivot": [
+        9,
+        9
+      ],
+      "pivot_world": [
+        34,
+        19
+      ],
+      "rotation_deg": 0,
+      "offset_from_parent_pivot": [
+        -10,
+        -9
+      ]
+    }
+  ],
+  "animation_tested": false,
+  "jaw_note": "Decorative lower cheek/chin overlay; mouth and teeth remain painted on head.",
+  "rest_pose_reconstruction_verified": true
+}
