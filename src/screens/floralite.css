@@ -1,0 +1,8 @@
+.fl { display: grid; gap: calc(8 * var(--u)); align-content: start; }
+/* the preview keeps in view while the controls under it scroll */
+.fl-view { position: sticky; top: 0; z-index: 3; height: min(40dvh, calc(300 * var(--u))); display: flex; justify-content: center; align-items: flex-end; overflow: hidden; background: linear-gradient(#5b7fc4, #c9b3a6 88%, #476013 88%, #183011); }
+.fl-view canvas { width: auto; max-width: 100%; object-fit: contain; object-position: bottom; image-rendering: pixelated; }
+.fl-panel { display: grid; gap: calc(8 * var(--u)); }
+.fl-buttons { flex-wrap: wrap; gap: calc(6 * var(--u)); }
+.fl-buttons .fl-on { filter: brightness(1.4); outline: calc(2 * var(--u)) solid var(--gold); }
+.fl-seed { width: calc(90 * var(--u)); font: inherit; background: var(--bg-3); color: var(--text); border: calc(2 * var(--u)) solid var(--border-dark); padding: calc(4 * var(--u)); }

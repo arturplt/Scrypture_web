@@ -1,3 +1,5 @@
+import { sanitizeTrees, type TreeDesign } from './trees/design';
+
 /** What the player chooses about Bóbr's pen (Settings > Bóbr's pen): the sky's clock, and which scenery shows. Pure, so it can be validated and tested. */
 
 /** `real`: the sky follows the clock; `fixed`: it stays at the time set (`minutes`); `fast`: a whole day passes in two minutes, starting from now. */
@@ -12,6 +14,7 @@ export interface PenSettings {
   /** grass and clouds swaying in the wind */ wind: boolean;
   /** pollen drifting up and leaves falling */ particles: boolean;
   /** fireflies at night */ fireflies: boolean;
+  /** the four oaks as shaped in Floralite (unset: the ones it came with) */ trees?: TreeDesign[];
 }
 
 export const DEFAULT_PEN: PenSettings = { clock: 'real', minutes: 12 * 60, milkyway: true, sign: true, wind: true, particles: true, fireflies: true };
@@ -33,6 +36,7 @@ export function sanitizePen(raw: unknown): PenSettings {
     minutes: Math.min(1439, m),
     milkyway: bool(o.milkyway, DEFAULT_PEN.milkyway), sign: bool(o.sign, DEFAULT_PEN.sign), wind: bool(o.wind, DEFAULT_PEN.wind),
     particles: bool(o.particles, DEFAULT_PEN.particles), fireflies: bool(o.fireflies, DEFAULT_PEN.fireflies),
+    ...(Array.isArray(o.trees) ? { trees: sanitizeTrees(o.trees) } : {}),
   };
 }
 

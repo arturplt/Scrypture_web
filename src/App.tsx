@@ -59,6 +59,7 @@ const loaders = {
   Pushups: () => import('./screens/Pushups'),
   Rhythm: () => import('./screens/Rhythm'),
   Breakrite: () => import('./screens/Breakrite'),
+  Floralite: () => import('./screens/Floralite'),
   MindMapEditor: () => import('./screens/MindMapEditor'),
   Notes: () => import('./screens/Notes'),
   Worlds: () => import('./screens/Worlds'),
@@ -90,6 +91,7 @@ const Sanctuary = lz(loaders.Sanctuary, 'Sanctuary');
 const Pushups = lz(loaders.Pushups, 'Pushups');
 const Rhythm = lz(loaders.Rhythm, 'Rhythm');
 const Breakrite = lz(loaders.Breakrite, 'Breakrite');
+const Floralite = lz(loaders.Floralite, 'Floralite');
 const MindMapEditor = lz(loaders.MindMapEditor, 'MindMapEditor');
 const Notes = lz(loaders.Notes, 'Notes');
 const Worlds = lz(loaders.Worlds, 'Worlds');
@@ -100,7 +102,7 @@ const RockGame = lz(loaders.RockGame, 'RockGame');
 /** Home is the only screen in the first download. Once it is up and the app is idle, fetch the other screens one by one in the background so opening them is instant; the big WebGL ones (the world, its generator) wait to be asked for. */
 export function prefetchScreens() {
   const idle = (window as unknown as { requestIdleCallback?: (f: () => void) => void }).requestIdleCallback ?? ((f: () => void) => setTimeout(f, 2500));
-  const order = ['Tasks', 'Habits', 'Apps', 'Games', 'Settings', 'Planner', 'Achievements', 'Chat', 'TaskDetail', 'HabitDetail', 'StartHere', 'ThemeManager', 'Notes', 'MindMaps', 'MindMapEditor', 'Pixelite', 'Sanctuary', 'Exercise', 'EmoticonManager', 'RockLeaderboard', 'RockGame', 'Breakrite'] as const;
+  const order = ['Tasks', 'Habits', 'Apps', 'Games', 'Settings', 'Planner', 'Achievements', 'Chat', 'TaskDetail', 'HabitDetail', 'StartHere', 'ThemeManager', 'Notes', 'MindMaps', 'MindMapEditor', 'Pixelite', 'Sanctuary', 'Exercise', 'EmoticonManager', 'RockLeaderboard', 'RockGame', 'Breakrite', 'Floralite'] as const;
   let i = 0;
   const next = () => { if (i >= order.length) return; void loaders[order[i++]]().catch(() => {}).finally(() => idle(next)); };
   idle(next);
@@ -127,6 +129,7 @@ function Screen({ route }: { route: string }) {
   if (route === '/apps/exercise/pushups') return <Pushups />;
   if (route === '/apps/rhythm') return <Rhythm />;
   if (route === '/apps/breakrite') return <Breakrite />;
+  if (route === '/apps/floralite') return <Floralite />;
   if (route === '/apps/quiz') return <Suspense fallback={<ArcadeLoading />}><MindArcade /></Suspense>;
   if (route === '/apps/mindmap') return <MindMaps />;
   if (route.startsWith('/apps/mindmap/')) return <MindMapEditor id={route.slice('/apps/mindmap/'.length)} />;
@@ -325,7 +328,7 @@ export function App() {
       </nav>);
   const page = <main className="content" id="main" tabIndex={-1} ref={contentRef}><Suspense fallback={<LoadingScreen />}><Screen route={route} /></Suspense></main>;
   const here = NAV_DEFS.find(d => isActivePath(route, d.path));
-  const title = route === '/' ? 'Scrypture' : here ? t(here.label) : route.startsWith('/games') ? t('games') : route === '/theme' ? t('themeManager') : route === '/apps/pixelite' ? t('pixelite') : route.startsWith('/habits') ? t('chatHabits') : t('settings');
+  const title = route === '/' ? 'Scrypture' : here ? t(here.label) : route.startsWith('/games') ? t('games') : route === '/theme' ? t('themeManager') : route === '/apps/pixelite' ? t('pixelite') : route === '/apps/floralite' ? t('floralite') : route.startsWith('/habits') ? t('chatHabits') : t('settings');
   return (
     <div className={`app ${playing ? 'playing' : ''}`}>
       {banner}

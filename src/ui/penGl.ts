@@ -19,7 +19,9 @@ export interface Sway { kind: 1 | 2; amp: number; speed: number; delay: number; 
 
 /** One layer to draw: all lengths in CSS pixels, except where it says source pixels. Kept and updated in place by the caller, frame after frame. */
 export interface DrawLayer {
-  img: HTMLImageElement;
+  img: HTMLImageElement | HTMLCanvasElement;
+  /** one picture drawn once, not a strip: where its left edge is and how wide it is, and a number that goes up when the (canvas) picture changes (0: nothing to draw yet) */
+  sprite?: { x: number; w: number; version: number };
   top: number; height: number;
   /** how far the picture is scrolled along (a whole pixel count) */ scroll: number;
   /** a picture and its mirror image alternate (clouds, mountains), or one picture repeats (grass) */ mirror: boolean;
@@ -106,9 +108,11 @@ export function createPenGl(host: HTMLElement, before: Element | null, onLost: (
   // everything made so far, freed together when something goes wrong or the drawing is stopped
   let vs: WebGLShader | null = null, fs: WebGLShader | null = null, prog: WebGLProgram | null = null, buf: WebGLBuffer | null = null;
   const textures = new Map<string, WebGLTexture>();
+  const painted = new Map<HTMLCanvasElement, { t: WebGLTexture; version: number }>();   // (pictures painted on a canvas: uploaded again when they change)
   let lost = false;
   const release = () => {
     textures.forEach(t => gl.deleteTexture(t)); textures.clear();
+    painted.forEach(p => gl.deleteTexture(p.t)); painted.clear();
     if (buf) gl.deleteBuffer(buf);
     if (prog) gl.deleteProgram(prog);
     if (vs) gl.deleteShader(vs);
@@ -169,6 +173,23 @@ export function createPenGl(host: HTMLElement, before: Element | null, onLost: (
     }
   };
 
+  const paintedOf = (c: HTMLCanvasElement, version: number) => {
+    let p = painted.get(c);
+    if (p?.version === version) return p.t;
+    if (!p) {
+      const t = gl.createTexture();
+      if (!t) { stop(); return null; }
+      gl.bindTexture(gl.TEXTURE_2D, t);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+      painted.set(c, p = { t, version: 0 });
+    }
+    gl.bindTexture(gl.TEXTURE_2D, p.t);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, c);
+    p.version = version;
+    return p.t;
+  };
+
   let W = 1, H = 1, D = 1;
   const onContextLost = (e: Event) => { e.preventDefault(); stop(); };
   canvas.addEventListener('webglcontextlost', onContextLost);
@@ -191,15 +212,18 @@ export function createPenGl(host: HTMLElement, before: Element | null, onLost: (
       gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
       gl.uniform2f(u.view, W, H);
       for (const L of layers) {
-        const img = L.img;
-        if (!img.complete || !img.naturalWidth || L.height <= 0) continue;
-        const tex = textureOf(img);
+        const img = L.img, sp = L.sprite;
+        if (L.height <= 0) continue;
+        const canvas = img instanceof HTMLCanvasElement;
+        if (canvas ? !sp?.version || sp.x >= W || sp.x + sp.w <= 0 : !img.complete || !img.naturalWidth) continue;
+        const pw = canvas ? img.width : img.naturalWidth, ph = canvas ? img.height : img.naturalHeight;
+        const tex = canvas ? paintedOf(img, sp!.version) : textureOf(img);
         if (!tex) return;
         gl.bindTexture(gl.TEXTURE_2D, tex);
-        gl.uniform4f(u.rect, 0, L.top, W, L.height);
-        gl.uniform2f(u.pic, img.naturalWidth, img.naturalHeight);
-        gl.uniform1f(u.scale, L.height / img.naturalHeight);
-        gl.uniform1f(u.scroll, L.scroll);
+        gl.uniform4f(u.rect, sp ? sp.x : 0, L.top, sp ? sp.w : W, L.height);
+        gl.uniform2f(u.pic, pw, ph);
+        gl.uniform1f(u.scale, L.height / ph);
+        gl.uniform1f(u.scroll, sp ? 0 : L.scroll);
         gl.uniform1f(u.mirror, L.mirror ? 1 : 0); gl.uniform1f(u.flip, L.flip ? 1 : 0);
         gl.uniform1f(u.opacity, L.opacity);
         const s = L.sway;

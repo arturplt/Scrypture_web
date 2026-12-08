@@ -6,6 +6,8 @@ import { onReducedMotion, prefersReducedMotion } from './reducedMotion';
 import { useAppState } from '../data/hooks';
 import { DEFAULT_PEN, penSkyTime } from '../domain/penSettings';
 import milkywayUrl from '../assets/milkyway.png';
+import { DEFAULT_TREES } from '../domain/trees/design';
+import { createPenTree, OAK_H, OAK_W, type PenTree } from './penTrees';
 import { createPenGl, type DrawLayer, type PenGl, type PenPerf, type Sway } from './penGl';
 import mountainsUrl from '../assets/mountainrange.png';
 import treesUrl from '../assets/treeline.png';
@@ -24,7 +26,7 @@ import grass4 from '../assets/meadow_04_foreground_seamless.png';
  * ground's speed a strip keeps (the ground and the items on it are 1).
  */
 // `wind`: how fast a strip drifts on its own, in pixels a second, whether he walks or not (the clouds)
-type Layer = { /** how see-through it is by day (1 at night: the stars must not show through it); the page's own pictures do the same in CSS */ haze?: number; src: string; cls: string; far: number; wind: number; plain?: boolean; n?: number; d?: number; flip?: boolean; off?: number; k?: string; /** how the wind moves it (WebGL only, see penGl.ts) */ sway?: Sway };
+type Layer = { /** how see-through it is by day (1 at night: the stars must not show through it); the page's own pictures do the same in CSS */ haze?: number; src: string; cls: string; far: number; wind: number; plain?: boolean; n?: number; d?: number; flip?: boolean; off?: number; k?: string; /** how the wind moves it (WebGL only, see penGl.ts) */ sway?: Sway; /** one generated oak, not a strip: which of the four it is, and where it stands (in pen widths along a stretch of ground OAK_SPAN long, which repeats) */ oak?: { spot: number; at: number; age: number } };
 const SKY_LAYERS: Layer[] = [
   { src: '/assets/Clouds/pixelite-543x181-Cirrus3.png', cls: 'scene-cirrus', far: 0.01, wind: 3, sway: { kind: 2, amp: 1.7, speed: 0.22, delay: 0, cycles: 18, phase: 0.4 } },
   { src: '/assets/Clouds/pixelite-543x181-Stratocumulus2.png', cls: 'scene-strato', far: 0.025, wind: 6, sway: { kind: 2, amp: 2.1, speed: 0.26, delay: 0.3, cycles: 16, phase: 1.9 } },
@@ -61,9 +63,16 @@ const PLAY_HZ = 5, PLAY_STRIPS = 3;
 /** The weather is already under way when the page opens (the first minute of the wind is its calmest, and a meadow that starts dead still looks broken). */
 const WIND_T0 = 60;
 /** What the scene keeps for each layer, found once: the page's layer, its picture, where it is (stage 0 behind Bóbr, 1 in front of him, 2 the nearest strip), how far it has been scrolled and drawn, and what is passed on to the shader. */
-interface Rt { i: number; L: Layer; el: HTMLElement; track: HTMLElement; img: HTMLImageElement; period: number; base: number; stage: 0 | 1 | 2; x: number; placed: number; tick: number; drawnScroll: number; drawnTick: number; draw: DrawLayer }
+interface Rt { tree?: PenTree; i: number; L: Layer; el: HTMLElement; track: HTMLElement; img: HTMLImageElement | HTMLCanvasElement; period: number; base: number; stage: 0 | 1 | 2; x: number; placed: number; tick: number; drawnScroll: number; drawnTick: number; draw: DrawLayer }
 const BEHIND_TREES = 2;   // (the two farthest strips)
-const LAYERS: Layer[] = [...SKY_LAYERS, ...GRASS.slice(0, BEHIND_TREES), TREES, ...GRASS.slice(BEHIND_TREES)];
+/** The oaks stand in the back of the meadow, each just behind the grass strips that follow it, at that strip's depth and speed; `size` is its pixel as a share of the grass's (nearer is bigger). */
+const OAK_SPAN = 3;
+/** where in its life each oak is when the pen opens (seconds): apart, so they do not grow in step; the first ones in sight are nearly grown */
+const OAK_AGES = [34, 4, 49, 19];
+const OAKS: [after: number, at: number, size: number][] = [[2, 0.15, 0.34], [2, 1.75, 0.34], [4, 1.05, 0.44], [6, 2.4, 0.52]];
+const MEADOW: Layer[] = GRASS.flatMap((g, i) => [g, ...OAKS.map((o, spot) => [...o, spot] as const).filter(o => o[0] === i).map(([, at, size, spot]): Layer => ({ src: '', cls: 'scene-grass scene-oak', far: g.far, wind: 0, plain: true, n: OAK_H * size, d: g.d, k: `oak${spot}`, oak: { spot, at, age: OAK_AGES[spot] } }))]);
+const BEFORE = MEADOW.indexOf(GRASS[BEHIND_TREES]);
+const LAYERS: Layer[] = [...SKY_LAYERS, ...MEADOW.slice(0, BEFORE), TREES, ...MEADOW.slice(BEFORE)];
 
 /** Things that float about: pollen rises and wanders, leaves tumble down. Laid out once; each moves by its own CSS animation. */
 const rnd = (i: number, k: number) => { const x = Math.sin(i * 12.9898 + k * 78.233) * 43758.5453; return x - Math.floor(x); };
@@ -222,15 +231,16 @@ export function PenScene({ intro = false }: { intro?: boolean } = {}) {
     // ---- the layers, once
     const rt: Rt[] = [];
     hosts.forEach((h, k) => h?.querySelectorAll<HTMLElement>(':scope > .scene-layer').forEach(el => {   // (all three scenes: a strip may already have been moved, if this runs again)
-      const i = +el.dataset.i!, L = LAYERS[i], track = el.firstElementChild as HTMLElement | null, img = el.querySelector('img');
+      const i = +el.dataset.i!, L = LAYERS[i], track = el.firstElementChild as HTMLElement | null, img = el.querySelector<HTMLImageElement | HTMLCanvasElement>('img, canvas');
       if (!L || !track || !img) return;
       rt[i] = { i, L, el, track, img, period: 0, base: 0, stage: k as 0 | 1 | 2, x: 0, placed: NaN, tick: -1, drawnScroll: NaN, drawnTick: NaN, draw: { img, top: 0, height: 0, scroll: 0, mirror: !L.plain, flip: !!L.flip, opacity: 1, sway: L.sway, push: 0, turb: 0, wave: 0, wave2: 0 } };
+      if (L.oak) { rt[i].tree = createPenTree(img as HTMLCanvasElement, (penRef.current.trees ?? DEFAULT_TREES)[L.oak.spot]); rt[i].draw.sprite = { x: 0, w: 0, version: 0 }; }
     }));
     const all = rt.filter(Boolean);   // (ascending)
     const lastI = LAYERS.length - 1;
     const stageLists: DrawLayer[][] = [[], [], []];
     const stageDirty = [true, true, true];
-    let dirty = true, measured = false, membership = true, glOn = false, windWas = true, seen = true, inView = true;
+    let sceneW = 0, dirty = true, measured = false, membership = true, glOn = false, windWas = true, seen = true, inView = true;
 
     // ---- WebGL: one canvas per container, or the page's own pictures
     const gls: (PenGl | null)[] = [null, null, null];
@@ -261,11 +271,13 @@ export function PenScene({ intro = false }: { intro?: boolean } = {}) {
     const measure = () => {
       dirty = false;
       const pr = rootEl.getBoundingClientRect();
+      sceneW = pr.width;
       all.forEach(q => {
         const r = q.el.getBoundingClientRect();
         const op = Number.parseFloat(getComputedStyle(q.el).opacity);
         // a strip's length is exactly its picture's width as drawn (the picture scaled to the strip's height, which is not a whole number of pixels): the page's rounded widths would be a few pixels off, and the ground would jump sideways each time it wrapped round
-        q.period = q.img.naturalWidth > 0 ? q.img.naturalWidth * r.height / q.img.naturalHeight * (q.L.plain ? 1 : 2) : 0;   // (one picture-and-mirror pair; a plain strip: one picture)
+        const img = q.img as HTMLImageElement;
+        q.period = q.L.oak ? r.height * OAK_W / OAK_H : img.naturalWidth > 0 ? img.naturalWidth * r.height / img.naturalHeight * (q.L.plain ? 1 : 2) : 0;   // (one picture-and-mirror pair; a plain strip: one picture; an oak: its width)
         q.base = (pr.bottom - r.bottom) / (pr.height || 1);
         const d = q.draw; d.top = r.top - pr.top; d.height = r.height; d.opacity = q.L.haze ?? (Number.isFinite(op) ? op : 1);
       });
@@ -297,6 +309,13 @@ export function PenScene({ intro = false }: { intro?: boolean } = {}) {
       if (windOn !== windWas) { windWas = windOn; bump.current(); }
       for (const q of all) {
         if (!(q.period > 0)) continue;
+        if (q.L.oak) {
+          const span = OAK_SPAN * penView.width, u = (((q.L.oak.at * penView.width - penView.pos * penView.width * q.L.far) % span) + span * 1.5) % span - span / 2;   // (from the middle of the scene)
+          q.x = snap(sceneW / 2 + u - q.period / 2, r);
+          q.draw.scroll = -q.x; q.draw.sprite!.x = q.x; q.draw.sprite!.w = q.period;
+          if (!glOn && q.placed !== q.x) { q.placed = q.x; q.track.style.transform = `translate3d(${q.x}px, 0, 0)`; }
+          continue;
+        }
         const raw = penView.pos * penView.width * q.L.far + drift * q.L.wind + (q.L.off ?? 0) * q.period;
         q.x = snap(-(((raw % q.period) + q.period) % q.period), r);   // (whole device pixels: a strip moved by a fraction of a pixel makes the pixel art shimmer)
         q.draw.scroll = -q.x;
@@ -350,6 +369,18 @@ export function PenScene({ intro = false }: { intro?: boolean } = {}) {
         const eff = 1 - (1 - q.L.haze) * (1 - Math.round(nightRef.current * 20) / 20);
         if (eff !== q.draw.opacity) { q.draw.opacity = eff; stageDirty[q.stage] = true; }
       }
+      // the oaks: painted on their own canvases (shown by the page without WebGL), moved by the same wind; a game holds them as they are
+      if (seen) for (const q of all) {
+        if (!q.tree) continue;
+        const design = (penRef.current.trees ?? DEFAULT_TREES)[q.L.oak!.spot];
+        if (design !== q.tree.design) { const was = q.tree.version; q.tree = createPenTree(q.tree.canvas, design); q.tree.version = was; }   // (planted anew, or synced from another device)
+        else if (penView.hold && q.tree.version) continue;
+        const t = Math.floor(secs * hz) / hz + WIND_T0, w = windAt(t);
+        const age = still ? null : q.L.oak!.age + Math.floor(secs * hz) / hz;   // (reduced motion: they stay grown)
+        if (windOn) q.tree.update(age, w.lean * w.gust, w.turbulence, wavePhase(t, 1.3));
+        else q.tree.update(age, 0, 0, 0);
+        q.tick = q.draw.sprite!.version = q.tree.version;
+      }
       if (!glOn || !seen) return;
       // the wind: one weather for the pen, answered by each layer in its own way, in steps: between steps nothing changes, so nothing is drawn
       for (const q of all) {
@@ -399,9 +430,10 @@ export function PenScene({ intro = false }: { intro?: boolean } = {}) {
             <canvas ref={sun} className="scene-body scene-sun" width={16} height={16} />
           </div>
         )}
-        <div data-i={i} className={`scene-layer ${l.cls}`} style={l.plain ? ({ '--n': l.n, '--d': l.d } as React.CSSProperties) : undefined}>
+        <div data-i={i} className={`scene-layer ${l.cls}`} style={l.plain ? ({ '--n': l.oak ? l.n! * (pen.trees ?? DEFAULT_TREES)[l.oak.spot].size : l.n, '--d': l.d } as React.CSSProperties) : undefined}>
           <div className="scene-track">
-            {[0, 1, 2, 3, 4, 5].map(i => <img key={i} className="pixel" src={l.src} alt="" draggable={false} data-flip={l.plain ? (l.flip ? '' : undefined) : i % 2 ? '' : undefined} />)}
+            {l.oak ? <canvas className="pixel" width={OAK_W} height={OAK_H} />
+              : [0, 1, 2, 3, 4, 5].map(i => <img key={i} className="pixel" src={l.src} alt="" draggable={false} data-flip={l.plain ? (l.flip ? '' : undefined) : i % 2 ? '' : undefined} />)}
           </div>
         </div>
       </Fragment>))}
