@@ -7,6 +7,7 @@ import { actions, useAppState } from '../data/hooks';
 import { useI18n } from '../i18n/useT';
 import { navigate } from '../router';
 import { PixelFrame } from '../ui/PixelFrame';
+import { useRigged } from '../ui/rigSprites';
 import { PixelButton } from '../ui/PixelButton';
 import { PixelSlider } from '../ui/PixelSlider';
 import { usePenPointer } from '../ui/usePenPointer';
@@ -30,7 +31,7 @@ const MIN_SHOOT_POWER = 0.1;
 /** `embedded`: played inside Bóbr's pen on Home: just the field (aim by dragging, let go to throw), a small score line, no sliders or throw button. `hold`: the field is not shown and the game does not run yet. */
 export function RockGame({ mode, embedded }: { mode: GameMode; embedded?: { hold: boolean; onExit: () => void } }) {
   const { t } = useI18n();
-  const stage = useAppState(s => bobrStage(s.stats.level));
+  const stage = useAppState(s => bobrStage(s.stats.level)), rigged = useRigged();
   const stone = useAppState(s => s.inventory.stone ?? 0);
   const [sprites, setSprites] = useState<Sprites | null>(null);
   const [failed, setFailed] = useState(false);
@@ -57,7 +58,7 @@ export function RockGame({ mode, embedded }: { mode: GameMode; embedded?: { hold
     drawGame(ctx, game.current, sprites, fx.current, comboLabel, !!embedded);
   }, [sprites, comboLabel, embedded]);
 
-  useEffect(() => { let live = true; loadSprites(stage).then(s => live && setSprites(s), () => live && setFailed(true)); return () => { live = false; }; }, [stage]);
+  useEffect(() => { let live = true; loadSprites(stage, rigged).then(s => live && setSprites(s), () => live && setFailed(true)); return () => { live = false; }; }, [stage, rigged]);
 
   // keep the canvas's pixel size in step with how big it is shown (sharp on high-density screens)
   useEffect(() => {

@@ -1,6 +1,6 @@
 import sharp from 'sharp';
 import { describe, expect, it } from 'vitest';
-import { FRAMES, motionPose } from './motions';
+import { FRAMES, MOTIONS, motionPose } from './motions';
 import { padOf, raster, type Pixels } from './raster';
 import { nudged, RIG_STAGES, RIGS, solve, type RigStage } from './rig';
 
@@ -34,7 +34,7 @@ describe.each(RIG_STAGES)('Bóbr rig, %s', stage => {
   });
 
   it('loops its motions', () => {
-    for (const m of ['idle', 'walk'] as const) expect(motionPose(rig, m, FRAMES[m])).toEqual(motionPose(rig, m, 0));
+    for (const m of MOTIONS) expect(motionPose(rig, m, FRAMES[m])).toEqual(motionPose(rig, m, 0));
   });
 
   it('never walks a paw below the ground, and keeps two planted', () => {

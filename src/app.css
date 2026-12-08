@@ -1052,6 +1052,7 @@ img, svg, canvas { -webkit-user-drag: none; user-drag: none; }
 .pen-verdict { display: grid; gap: calc(6 * var(--u)); }
 .pen-board-floor { position: relative; pointer-events: none; }
 .pen-board-bobr { position: absolute; left: 14%; bottom: 4px; height: min(100%, calc(72 * var(--u))); width: auto; translate: -50% 0; transform-origin: 50% 100%; }
+.pen-board-bobr.rigged { height: min(135%, calc(98 * var(--u))); }   /* (his picture has clear room above for leaps) */
 [data-mood='happy'] .pen-board-bobr { animation: pen-hop .5s ease-out 2; }
 [data-mood='sad'] .pen-board-bobr { scale: 1.08 .82; transition: scale .2s; }
 .pen-board-stone { position: absolute; left: 14%; bottom: 50%; width: calc(16 * var(--u)); opacity: 0; animation: pen-burst .8s ease-out; --a: calc(var(--i) * 30deg - 75deg); }

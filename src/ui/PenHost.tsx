@@ -1,4 +1,6 @@
 import { useLayoutEffect, useRef, useState, type ReactNode } from 'react';
+import type { RigStage } from '../domain/rig/rig';
+import { frameAt, rigImage } from './rigSprites';
 import { createPortal } from 'react-dom';
 import { FIELD_H, FIELD_W } from '../domain';
 import { penView } from './penView';
@@ -51,6 +53,7 @@ export function PenHost({ card, spot, fill, onClose, children }: { card: HTMLEle
     put(from.x, from.y, face * from.s, from.s, 0);
     document.body.appendChild(img);
     clone.current = img;
+    const rig = sprite.dataset.rig as RigStage | undefined;   // (the moving Bóbr moves his legs on the way)
 
     // he runs there (wiggling as he does, facing the way he goes), then turns to face the game
     const dist = Math.hypot(to.x - from.x, to.y - from.y), RUN = Math.min(1700, Math.max(900, 600 + dist * 1.6)), TURN = 180, dir = to.x < from.x - 2 ? -1 : 1;
@@ -61,6 +64,8 @@ export function PenHost({ card, spot, fill, onClose, children }: { card: HTMLEle
       const el = now - t0;
       if (el < 0) { raf = requestAnimationFrame(frame); return; }
       if (el < RUN) {
+        const step = rig && rigImage(rig, 'walk', frameAt('walk', el));
+        if (step && img.src !== step.src) img.src = step.src;
         const u = el / RUN, e = ease(u);
         const x = from.x + (to.x - from.x) * e, y = from.y + (to.y - from.y) * e;
         const sc = from.s + (to.s - from.s) * e;   // the size follows how far down he is (the same law as on the way: bigger the nearer the bottom)

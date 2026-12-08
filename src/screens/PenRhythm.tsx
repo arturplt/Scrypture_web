@@ -6,6 +6,7 @@ import { BLOCK_TRIALS, MAX_LEVEL } from '../rhythm/levels';
 import { patternNamed } from '../rhythm/patterns';
 import type { Outcome } from '../rhythm/reflex';
 import { PixelButton } from '../ui/PixelButton';
+import { useRigged } from '../ui/rigSprites';
 import { usePenPointer } from '../ui/usePenPointer';
 import { newFx, tickFx } from '../ui/rockDraw';
 import { drawLanes, drawReflex, loadRhythmSprites, LANE_BOT, LANE_X, type RhythmSprites } from '../ui/rhythmDraw';
@@ -19,14 +20,14 @@ const NAMES = { rounds: 'rhRounds', survival: 'rhSurvival', practice: 'rhPractic
 /** Rhythm and Reflex played in Bóbr's pen: the same engines as the full screen, drawn in pixels over the meadow. Tap anywhere (or Space, F, J). */
 export function PenRhythm({ mode, hold, onExit }: { mode: PlayMode; hold: boolean; onExit: () => void }) {
   const { t } = useI18n();
-  const stage = useAppState(s => bobrStage(s.stats.level));
+  const stage = useAppState(s => bobrStage(s.stats.level)), rigged = useRigged();
   const [groove] = useState(readGroove);
   const r = useRhythmPlay(mode, groove);
   const [sprites, setSprites] = useState<RhythmSprites | null>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   const fx = useRef(newFx());
   const hop = useRef(0), marks = useRef(0), rt = useRef('');
-  useEffect(() => { let live = true; loadRhythmSprites(stage).then(s => live && setSprites(s), () => {}); return () => { live = false; }; }, [stage]);
+  useEffect(() => { let live = true; loadRhythmSprites(stage, rigged).then(s => live && setSprites(s), () => {}); return () => { live = false; }; }, [stage, rigged]);
 
   const paint = useRef<(dt: number) => void>(() => {});
   paint.current = dt => {

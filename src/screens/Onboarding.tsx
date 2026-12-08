@@ -8,6 +8,7 @@ import { LANGS, LANG_NAMES, type Key } from '../i18n';
 import { PenScene } from '../ui/PenScene';
 import { TEXT_SCALES, UI_SCALES } from '../domain';
 import { useUi } from '../ui/useUi';
+import { useRigSprite } from '../ui/rigSprites';
 
 type Page = { kind: 'language' | 'size' | 'name' | 'story'; title: Key; message: Key };
 const PAGES: Page[] = [
@@ -36,6 +37,7 @@ function Typewriter({ text }: { text: string }) {
 }
 
 export function Onboarding() {
+  const moving = useRigSprite('ancient', 'wave');
   const t = useT();
   const language = useAppState(s => s.settings.language);
   const textScale = useAppState(s => s.settings.textScale);
@@ -62,7 +64,7 @@ export function Onboarding() {
       <PixelFrame theme="green_bev" scale={1} className="ob-sprite">
         <PenScene intro />
         <PixelFrame theme="green_bev" scale={1} className="ob-bubble" role="heading" aria-level={1}>{title}</PixelFrame>
-        <img className="pixel ob-bobr" src="/assets/raw/bobr_ancient.png" alt="Ancient Bóbr" />
+        <img className="pixel ob-bobr" src={moving ?? '/assets/raw/bobr_ancient.png'} alt="Ancient Bóbr" />
       </PixelFrame>
       <PixelFrame theme="green_bev" scale={1} className="ob-body">
         {p.kind === 'size' && <p className="story short">{t(p.message)}</p>}

@@ -1,6 +1,8 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { EMOTICONS, FIELD_H, MOOD_ENTER, faceFor, faceForAct, flourishFor, stageFor, type Act, type BobrStage, type Emotion } from '../domain';
 import { useUi } from './useUi';
+import { motionForAct } from '../domain/rig/motions';
+import { rigStageOf, useRigSprite } from './rigSprites';
 import { PixelFrame } from './PixelFrame';
 
 /** Chance, at the end of each round of his frames, that he holds something up unasked. */
@@ -88,16 +90,30 @@ const PEN_STAND_Y = FIELD_H * 0.63;
 
 const FILE: Record<BobrStage, string> = { HATCHLING: 'bobr_hatchling', YOUNG: 'bobr_young', MATURE: 'bobr_mature' };
 
-export function BobrView({ stage, emotion }: { stage: BobrStage; emotion: Emotion }) {
+export function BobrView({ stage, emotion, talking }: { stage: BobrStage; emotion: Emotion; talking?: boolean }) {
   const { px } = useUi();
+  // the moving Bóbr's body follows what he does in the pen
+  const root = useRef<HTMLDivElement>(null);
+  const [act, setAct] = useState('idle');
+  useEffect(() => {
+    const pen = root.current?.closest<HTMLElement>('.pen');
+    if (!pen) return;
+    const read = () => setAct(pen.dataset.act ?? 'idle');
+    read();
+    const ob = new MutationObserver(read);
+    ob.observe(pen, { attributes: true, attributeFilter: ['data-act'] });
+    return () => ob.disconnect();
+  }, []);
+  const rig = rigStageOf(stage), moving = useRigSprite(rig, motionForAct(act, !!talking, emotion === 'SLEEPY'));
   return (
-    <div className="bobr">
+    <div className="bobr" ref={root}>
       <div className="bobr-top"><Emoticon emotion={emotion} /></div>
-      <img className="pixel bobr-img" src={`/assets/raw/${FILE[stage]}.png`} width={px(220)} height={px(220)} alt="Bóbr" onLoad={e => {   // in the pen he is drawn at the size he has in the rock game, and his feet are where the game puts them
+      <img className="pixel bobr-img" data-rig={moving ? rig : undefined} src={moving ?? `/assets/raw/${FILE[stage]}.png`} width={px(220)} height={px(220)} alt="Bóbr" onLoad={e => {   // in the pen he is drawn at the size he has in the rock game, and his feet are where the game puts them
         const img = e.currentTarget, card = img.closest<HTMLElement>('.pen-card');
         if (!card) return;
         img.style.setProperty('--nw', String(img.naturalWidth));
         card.style.setProperty('--nh', String(img.naturalHeight));
+        card.dataset.nh = String(img.naturalHeight);
         card.style.setProperty('--g', String((PEN_STAND_Y + img.naturalHeight / 2) / FIELD_H));
       }} />
     </div>

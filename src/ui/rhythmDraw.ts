@@ -1,11 +1,13 @@
-import { FIELD_H, FIELD_W } from '../domain';
+import { FIELD_H, FIELD_W, type BobrStage } from '../domain';
+import type { RigStage } from '../domain/rig/rig';
+import { liveRig, readyRig, rigStageOf } from './rigSprites';
 import { stopShape } from '../rhythm/levels';
 import type { RhythmGame } from '../rhythm/engine';
 import type { Rating } from '../rhythm/scoring';
 import { drawFx, text, type Fx } from './rockDraw';
 import { rawUrl } from './themes';
 
-export interface RhythmSprites { note: HTMLImageElement; stone: HTMLImageElement; stick: HTMLImageElement; target: HTMLImageElement; berry: HTMLImageElement; bobr: HTMLImageElement }
+export interface RhythmSprites { note: HTMLImageElement; stone: HTMLImageElement; stick: HTMLImageElement; target: HTMLImageElement; berry: HTMLImageElement; bobr: HTMLImageElement; rig?: RigStage }
 
 const load = (src: string) => new Promise<HTMLImageElement>((resolve, reject) => {
   const img = new Image();
@@ -13,9 +15,10 @@ const load = (src: string) => new Promise<HTMLImageElement>((resolve, reject) =>
   img.onerror = () => reject(new Error(`Could not load ${src}`));
   img.src = src;
 });
-export const loadRhythmSprites = async (stage: string): Promise<RhythmSprites> => {
-  const [note, stone, stick, target, berry, bobr] = await Promise.all(['/assets/items/totem.png', rawUrl('stone'), rawUrl('stick'), rawUrl('target'), rawUrl('berry'), rawUrl(`bobr_${stage.toLowerCase()}`)].map(load));
-  return { note, stone, stick, target, berry, bobr };
+export const loadRhythmSprites = async (stage: BobrStage, rigged = false): Promise<RhythmSprites> => {
+  const rig = rigged ? rigStageOf(stage) : undefined;
+  const [note, stone, stick, target, berry, bobr] = await Promise.all(['/assets/items/totem.png', rawUrl('stone'), rawUrl('stick'), rawUrl('target'), rawUrl('berry')].map(load).concat(rig ? readyRig(rig, ['idle', 'cheer']) : load(rawUrl(`bobr_${stage.toLowerCase()}`))));
+  return { note, stone, stick, target, berry, bobr, rig };
 };
 
 export const LANE_X = 70, LANE_TOP = 380, LANE_BOT = 640;
@@ -33,7 +36,8 @@ function plank(ctx: CanvasRenderingContext2D, y: number) {
 }
 
 /** Bóbr at his spot; `hop` runs 1 to 0 after a tap or a beat. */
-function bobr(ctx: CanvasRenderingContext2D, img: HTMLImageElement, hop: number) {
+function bobr(ctx: CanvasRenderingContext2D, sp: RhythmSprites, hop: number) {
+  const img = sp.rig ? liveRig(sp.rig, hop > 0 ? 'cheer' : 'idle', sp.bobr) : sp.bobr;
   const w = img.width, h = img.height;
   ctx.drawImage(img, 170 - w / 2, 1170 - h - Math.round(Math.sin(Math.PI * (1 - hop)) * 12) * 6 * (hop > 0 ? 1 : 0), w, h);
 }
@@ -64,7 +68,7 @@ export function drawLanes(ctx: CanvasRenderingContext2D, sp: RhythmSprites, fx: 
   }
   text(ctx, o.head, FIELD_W / 2, 200, 48);
   if (o.sub) text(ctx, o.sub, FIELD_W / 2, 820, 36);
-  bobr(ctx, sp.bobr, o.hop);
+  bobr(ctx, sp, o.hop);
   drawFx(ctx, fx);
 }
 
@@ -82,6 +86,6 @@ export function drawReflex(ctx: CanvasRenderingContext2D, sp: RhythmSprites, fx:
   o.squares.forEach((c, i) => { ctx.fillStyle = '#1a1812'; ctx.fillRect(cx - (n * w) / 2 + i * w + 4, 830, w - 8, w - 8); ctx.fillStyle = c ?? '#ffffff30'; ctx.fillRect(cx - (n * w) / 2 + i * w + 10, 836, w - 20, w - 20); });
   text(ctx, o.head, cx, 200, 48);
   if (o.sub) text(ctx, o.sub, cx, cy, o.signal ? 36 : 56);
-  bobr(ctx, sp.bobr, o.hop);
+  bobr(ctx, sp, o.hop);
   drawFx(ctx, fx);
 }

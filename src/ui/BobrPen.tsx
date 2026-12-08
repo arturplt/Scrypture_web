@@ -70,7 +70,7 @@ function usePen(root: React.RefObject<HTMLDivElement>, held: boolean, mood: Emot
     addEventListener('resize', onResize);
     const ratio = () => (typeof devicePixelRatio === 'number' && devicePixelRatio > 0 ? devicePixelRatio : 1);
     const tick = frameClock();
-    let raf = 0, shown = '', shownDy = '', shownZs = '', spots: { x: number; depth: number }[] = [], lastPos = NaN, lastW = 0, lastN = -1, gLine: number | undefined;
+    let raf = 0, shown = '', shownDy = '', shownZs = '', spots: { x: number; depth: number }[] = [], lastPos = NaN, lastW = 0, lastN = -1, gLine: number | undefined, tall: string | undefined;
     const frame = (now: number) => {
       const dt = tick(now);
       const el = root.current, w = walker.current, list = itemsRef.current;
@@ -93,6 +93,8 @@ function usePen(root: React.RefObject<HTMLDivElement>, held: boolean, mood: Emot
         penView.pos = w.pos; penView.width = W; penView.items = list; penView.ground = gLine ?? -1;
         if (!penView.hold) {   // forward in the meadow: lower and bigger (he is drawn from his feet); in front of the Start Here sign once he is past where it stands
           const H = dims.H, z = quantize(DEPTH_FAR + w.depth * DEPTH_GROW, DEPTH_STEPS), r = ratio();
+          const nh = (card as HTMLElement | null)?.dataset.nh;
+          if (nh !== tall) { tall = nh; gLine = undefined; }   // (another picture of him, so another ground line)
           if (gLine === undefined && card) gLine = parseFloat(getComputedStyle(card).getPropertyValue('--g')) || -1;   // (only the home pen has the ground line)
           penView.feet = gLine && gLine > 0 ? 1 - gLine - w.depth * DEPTH_DROP : -1;
           const dy = `${snap(w.depth * DEPTH_DROP * H, r)}px`, zs = z.toFixed(4);   // (written only when they change: each write dirties the style of everything inside)
@@ -159,8 +161,8 @@ export function BobrPen({ stage, emotion, onBobr, bobrLabel, bobrOn, talking, on
   return (
     <div className="pen" ref={root} data-act="idle" data-face="1">
       {onBobr
-        ? <div className="pen-hit" role="button" tabIndex={0} aria-label={bobrLabel} aria-pressed={bobrOn} onClick={onBobr} onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onBobr(); } }}><BobrView stage={stage} emotion={emotion} /></div>
-        : <BobrView stage={stage} emotion={emotion} />}
+        ? <div className="pen-hit" role="button" tabIndex={0} aria-label={bobrLabel} aria-pressed={bobrOn} onClick={onBobr} onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onBobr(); } }}><BobrView stage={stage} emotion={emotion} talking={talking} /></div>
+        : <BobrView stage={stage} emotion={emotion} talking={talking} />}
       {emotion === 'HUNGRY' && (hay > 0 || berry > 0) && (
         <div className="bobr-food">
           {hay > 0 && <Slot id="hay" n={hay} as="button" aria-label={t('feedAria')} title={t('feedAria')} onClick={() => actions.feedBobr()} />}

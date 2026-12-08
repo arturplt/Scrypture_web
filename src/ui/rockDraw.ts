@@ -1,7 +1,9 @@
 import { BASE_BOUNDS, BOBR_SCALE, maxSpeed, FIELD_H, FIELD_W, RETICLE_REACH, THROWER, trajectory, type BobrStage, type GameState, type HitEvent } from '../domain';
+import type { RigStage } from '../domain/rig/rig';
+import { liveRig, readyRig, rigStageOf } from './rigSprites';
 import { rawUrl } from './themes';
 
-export interface Sprites { target: HTMLImageElement; stone: HTMLImageElement; bobr: HTMLImageElement }
+export interface Sprites { target: HTMLImageElement; stone: HTMLImageElement; bobr: HTMLImageElement; /** set for the moving Bóbr */ rig?: RigStage }
 
 const load = (name: string) => new Promise<HTMLImageElement>((resolve, reject) => {
   const img = new Image();
@@ -9,9 +11,10 @@ const load = (name: string) => new Promise<HTMLImageElement>((resolve, reject) =
   img.onerror = () => reject(new Error(`Could not load ${name}`));
   img.src = rawUrl(name);
 });
-export const loadSprites = async (stage: BobrStage): Promise<Sprites> => {
-  const [target, stone, bobr] = await Promise.all([load('target'), load('stone'), load(`bobr_${stage.toLowerCase()}`)]);
-  return { target, stone, bobr };
+export const loadSprites = async (stage: BobrStage, rigged = false): Promise<Sprites> => {
+  const rig = rigged ? rigStageOf(stage) : undefined;
+  const [target, stone, bobr] = await Promise.all([load('target'), load('stone'), rig ? readyRig(rig, ['idle', 'cheer']) : load(`bobr_${stage.toLowerCase()}`)]);
+  return { target, stone, bobr, rig };
 };
 
 interface Particle { x: number; y: number; vx: number; vy: number; size: number; age: number }
@@ -67,7 +70,7 @@ export function drawGame(ctx: CanvasRenderingContext2D, s: GameState, sp: Sprite
     ctx.fillStyle = '#44412f'; ctx.fillRect(0, ground, FIELD_W, 8);
   }
 
-  ctx.drawImage(sp.bobr, THROWER.x - bw / 2, THROWER.y - bh / 2, bw, bh);
+  ctx.drawImage(sp.rig ? liveRig(sp.rig, fx.popups.length ? 'cheer' : 'idle', sp.bobr) : sp.bobr, THROWER.x - bw / 2, THROWER.y - bh / 2, bw, bh);
 
   // aiming: a short guide at the current angle, and the predicted path once there is some power
   const a = (s.angle * Math.PI) / 180;

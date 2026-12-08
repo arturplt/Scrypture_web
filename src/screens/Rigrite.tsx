@@ -9,12 +9,13 @@ import { PixelButton } from '../ui/PixelButton';
 import { PixelFrame } from '../ui/PixelFrame';
 import { PixelSlider } from '../ui/PixelSlider';
 import { prefersReducedMotion } from '../ui/reducedMotion';
+import { loadParts } from '../ui/rigSprites';
 import './rigrite.css';
 
 const KEY = 'rigrite.pivots.v1';
 const SPEEDS = [0.25, 0.5, 1, 2];
 const STAGE_NAMES = { hatchling: 'rrHatchling', young: 'rrYoung', adult: 'rrAdult', ancient: 'rrAncient' } as const;
-const MOTION_NAMES = { rest: 'rrRest', idle: 'rrIdle', walk: 'rrWalk' } as const;
+const MOTION_NAMES = { rest: 'rrRest', idle: 'rrIdle', walk: 'rrWalk', talk: 'rrTalk', wave: 'rrWave', cheer: 'rrCheer', ponder: 'rrPonder', startle: 'rrStartle', sulk: 'rrSulk', sleep: 'rrSleep' } as const;
 
 type Saved = Partial<Record<RigStage, Nudges>>;
 function load(): Saved {
@@ -29,19 +30,7 @@ function useParts(stage: RigStage) {
   const [got, setGot] = useState<{ stage: RigStage; images: Record<string, Pixels> } | null>(null);
   useEffect(() => {
     let live = true;
-    void Promise.all(RIGS[stage].parts.map(part => new Promise<[string, Pixels]>((resolve, reject) => {
-      const img = new Image();
-      img.onload = () => {
-        const c = document.createElement('canvas');
-        c.width = img.naturalWidth; c.height = img.naturalHeight;
-        const g = c.getContext('2d');
-        if (!g) return reject();
-        g.drawImage(img, 0, 0);
-        resolve([part.id, g.getImageData(0, 0, c.width, c.height)]);
-      };
-      img.onerror = reject;
-      img.src = `${import.meta.env.BASE_URL}assets/bobr-rig/${stage}/${part.id}.png`;
-    }))).then(all => { if (live) setGot({ stage, images: Object.fromEntries(all) }); }).catch(() => {});
+    void loadParts(stage).then(images => { if (live) setGot({ stage, images }); }).catch(() => {});
     return () => { live = false; };
   }, [stage]);
   return got?.stage === stage ? got.images : null;

@@ -3,8 +3,8 @@ import { turn, type Placed, type Rig } from './rig';
 
 export interface Pixels { width: number; height: number; data: Uint8ClampedArray }
 
-/** clear room around the rig's canvas, for tails and ears that swing past it */
-export const padOf = (rig: Rig) => Math.round(rig.canvas[0] / 8);
+/** clear room around the rig's canvas, for tails that swing past it and for his leaps */
+export const padOf = (rig: Rig) => Math.round(rig.canvas[0] / 5);
 
 export function raster(rig: Rig, placed: Placed[], images: Record<string, Pixels>): Pixels {
   const pad = padOf(rig), width = rig.canvas[0] + pad * 2, height = rig.canvas[1] + pad * 2;
