@@ -54,8 +54,10 @@ const GRASS: Layer[] = [
 
 /** The tree line stands two strips in: in front of the two farthest grass strips (just the meadow the trees stand in), behind the rest, which cover the feet of the trees. */
 const TREES: Layer = { src: treesUrl, cls: 'scene-trees', far: 0.5, wind: 0 };
-/** How often the wind is looked at: the grass 15 times a second, the clouds 12 (in steps: a pixel-art meadow moves in steps, and between steps nothing needs drawing). */
-const GRASS_HZ = 15, CLOUD_HZ = 12;
+/** How often the weather moves: the wind and the drifting clouds step together, 10 times a second (a pixel-art meadow moves in steps; sharing them means one redraw a step, and nothing between). */
+const WEATHER_HZ = 10;
+/** While a game has the pen (penView.hold) only the cheap, seen things move, half as often: the clouds and the nearest strips of grass and flowers. */
+const PLAY_HZ = 5, PLAY_STRIPS = 3;
 /** The weather is already under way when the page opens (the first minute of the wind is its calmest, and a meadow that starts dead still looks broken). */
 const WIND_T0 = 60;
 /** What the scene keeps for each layer, found once: the page's layer, its picture, where it is (stage 0 behind Bóbr, 1 in front of him, 2 the nearest strip), how far it has been scrolled and drawn, and what is passed on to the shader. */
@@ -144,7 +146,8 @@ function startSunGlow(canvas: HTMLCanvasElement, state: { on: boolean; up: numbe
   const t0 = performance.now();
   const frame = (now: number) => {
     raf = requestAnimationFrame(frame);
-    if (!state.on || !state.visible || now - last < 33) return;   // (only while the sun is up and the pen is seen, about 30 frames a second)
+    if (!state.on || !state.visible || now - last < 80) return;   // (only while the sun is up and the pen is seen, about 12 frames a second: the rays turn slowly)
+    if (penView.hold && last) return;   // (a game has the pen: the glow stays as it was)
     const k = Math.max(0, Math.min(1, (state.up - 0.05) / 0.45));
     if (state.still) { const key = `${state.up.toFixed(3)} ${state.corona.toFixed(2)}`; if (key === still) return; still = key; } else still = '';   // (reduced motion: one still picture)
     last = now;
@@ -290,7 +293,7 @@ export function PenScene({ intro = false }: { intro?: boolean } = {}) {
     const applyBody = (now: number) => {
       if (dirty) measure();
       if (signQ) { penView.signPeriod = signQ.period; penView.signOff = signQ.L.off ?? 0; }
-      const still = isStill(), windOn = !still && penRef.current.wind, secs = (now - t0) / 1000, r = ratio(), drift = still ? 0 : secs;
+      const still = isStill(), windOn = !still && penRef.current.wind, secs = (now - t0) / 1000, hz = penView.hold ? PLAY_HZ : WEATHER_HZ, r = ratio(), drift = still ? 0 : Math.floor(secs * hz) / hz;
       if (windOn !== windWas) { windWas = windOn; bump.current(); }
       for (const q of all) {
         if (!(q.period > 0)) continue;
@@ -348,14 +351,14 @@ export function PenScene({ intro = false }: { intro?: boolean } = {}) {
         if (eff !== q.draw.opacity) { q.draw.opacity = eff; stageDirty[q.stage] = true; }
       }
       if (!glOn || !seen) return;
-      // the wind: one weather for the pen, answered by each layer in its own way, in steps (grass 15 times a second, clouds 12): between steps nothing changes, so nothing is drawn
+      // the wind: one weather for the pen, answered by each layer in its own way, in steps: between steps nothing changes, so nothing is drawn
       for (const q of all) {
         const s = q.L.sway;
-        if (!s) continue;
-        const tick = !windOn ? 0 : Math.floor(secs * (s.kind === 1 ? GRASS_HZ : CLOUD_HZ));
+        if (!s || (penView.hold && s.kind === 1 && q.i <= lastI - PLAY_STRIPS)) continue;
+        const tick = !windOn ? 0 : Math.floor(secs * hz) * (WEATHER_HZ / hz);
         if (tick === q.tick) continue;
         q.tick = tick;
-        const t = tick / (s.kind === 1 ? GRASS_HZ : CLOUD_HZ) - s.delay + WIND_T0, w = windAt(t);
+        const t = tick / WEATHER_HZ - s.delay + WIND_T0, w = windAt(t);
         q.draw.push = w.lean * w.gust; q.draw.turb = w.turbulence; q.draw.wave = wavePhase(t, s.speed); q.draw.wave2 = wavePhase(t, s.speed * 0.63);
       }
       for (let k = 0; k < 3; k++) {

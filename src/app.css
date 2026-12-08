@@ -1056,6 +1056,7 @@ img, svg, canvas { -webkit-user-drag: none; user-drag: none; }
 @keyframes pen-burst { from { opacity: 1; transform: rotate(var(--a)) translateY(0); } to { opacity: 0; transform: rotate(var(--a)) translateY(calc(-70 * var(--u))); } }
 @media (prefers-reduced-motion: reduce) { [data-mood='happy'] .pen-board-bobr, .pen-board-stone { animation: none; } }
 .pen-card.pen-playing .pen-sign { visibility: hidden; }
+.pen-card.pen-playing .scene-fx img, .pen-card.pen-playing .ff { animation-play-state: paused; }   /* (PenScene keeps only the clouds and the front grass moving while a game is on) */
 
 /* the full-screen mark: just the symbol, still and half faded */
 .pen-full-mark { position: absolute; right: calc(6 * var(--u)); top: calc(22 * var(--u)); z-index: 10; padding: calc(6 * var(--u)); background: none; border: 0; color: #fff; opacity: .5; cursor: pointer; line-height: 0; }
