@@ -1,4 +1,4 @@
-import { calculateLevel, cleanCount, mergeBreakriteSave, mergeCounts, mergeQuizSave, mergeRhythmSave } from '../domain';
+import { calculateLevel, cleanCount, mergeBreakriteSave, mergeMaluchSave, mergeCounts, mergeQuizSave, mergeRhythmSave } from '../domain';
 import type { UserStats } from '../domain';
 import { MAX_TOMBSTONES, type AppState, type Tombstone } from './state';
 
@@ -107,7 +107,7 @@ export function mergeProfile(device: AppState, cloud: AppState, statsBase: UserS
   const have = new Set(achievements.map(x => x.id));
   for (const x of [...device.achievements, ...cloud.achievements]) if (!have.has(x.id)) { have.add(x.id); achievements.push(x); }
 
-  return { ...lead, deleted: mergeTombstones(device.deleted, cloud.deleted), stats, statsReset: Math.max(de, ce), inventory, achievements, lakesFlown: [...new Set([...device.lakesFlown, ...cloud.lakesFlown])], orbitsReached: Math.max(device.orbitsReached ?? 0, cloud.orbitsReached ?? 0), counts: mergeCounts(device.counts, cloud.counts), quiz: mergeQuizSave(device.quiz, cloud.quiz), rhythm: mergeRhythmSave(device.rhythm, cloud.rhythm), breakrite: mergeBreakriteSave(device.breakrite, cloud.breakrite) };
+  return { ...lead, deleted: mergeTombstones(device.deleted, cloud.deleted), stats, statsReset: Math.max(de, ce), inventory, achievements, lakesFlown: [...new Set([...device.lakesFlown, ...cloud.lakesFlown])], orbitsReached: Math.max(device.orbitsReached ?? 0, cloud.orbitsReached ?? 0), counts: mergeCounts(device.counts, cloud.counts), quiz: mergeQuizSave(device.quiz, cloud.quiz), rhythm: mergeRhythmSave(device.rhythm, cloud.rhythm), breakrite: mergeBreakriteSave(device.breakrite, cloud.breakrite), maluch: mergeMaluchSave(device.maluch, cloud.maluch) };
 }
 
 /** The shortlist only names open tasks that still exist. */

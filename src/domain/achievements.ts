@@ -1,6 +1,7 @@
 import { emptyRockStats, type RockStats } from './rockgame';
 import type { RhythmSave } from './rhythmsave';
 import { BREAKRITE_LEVELS, BREAKRITE_MODES, type BreakriteSave } from './breakritesave';
+import { MALUCH_LEVELS, type MaluchSave } from './maluchsave';
 import { COURSE_UNITS, RHYTHM_UNITS, mathUnitsPassed, rhythmUnitsPassed, unitsPassed, type QuizSave } from './quizsave';
 import { cleanCount } from './progress';
 import type { Achievement, AchievementCategory, Rarity, UserStats } from './types';
@@ -100,6 +101,12 @@ const DEFS: Def[] = [
   ['br_precision', 'Precision Master', 'Beat 5 Breakrite Precision boards', 'BREAKRITE', 'RARE'],
   ['br_destroyer', 'Brick Destroyer', 'Destroy 2000 bricks in Breakrite', 'BREAKRITE', 'UNCOMMON'],
   ['br_modes', 'Master of All Dams', 'Win every Breakrite mode', 'BREAKRITE', 'EPIC'],
+  ['ml_first', 'Little Engine', 'Finish a Maluchrite level', 'MALUCH', 'COMMON'],
+  ['ml_half', 'On the Road', 'Finish 5 Maluchrite levels', 'MALUCH', 'UNCOMMON'],
+  ['ml_all', 'Grand Tourer', 'Finish all 10 Maluchrite levels', 'MALUCH', 'EPIC'],
+  ['ml_rally', 'Rally 69', 'Best times of all 10 Maluchrite levels add up to under 2 minutes', 'MALUCH', 'RARE'],
+  ['ml_hill_300', 'Over the Hills', 'Drive 300 m in Maluchrite hill mode', 'MALUCH', 'UNCOMMON'],
+  ['ml_hill_1000', 'Long Way Home', 'Drive 1000 m in Maluchrite hill mode', 'MALUCH', 'EPIC'],
   ['rhythm_first', 'Metronome Beaver', 'Finish your first Rhythm & Reflex game', 'RHYTHM', 'COMMON'],
   ['rhythm_played_25', 'Groove Regular', 'Finish 25 Rhythm & Reflex games', 'RHYTHM', 'UNCOMMON'],
   ['rhythm_level_6', 'Steady Hands', 'Reach level 6 in Rhythm Rounds', 'RHYTHM', 'UNCOMMON'],
@@ -167,6 +174,7 @@ export interface AchievementContext {
   /** Rhythm & Reflex progress. */
   rhythm?: RhythmSave;
   breakrite?: BreakriteSave;
+  maluch?: MaluchSave;
   /** Lifetime counters (see COUNT_KEYS). */
   counts?: Record<string, number>;
   /** Bóbr's pen: times fed and traded with. */
@@ -200,6 +208,11 @@ export const mergeCounts = (a: Record<string, number> | undefined, b: Record<str
 /** The flown-over list holds lakes and roads (the M6): only the waters count towards the lake achievements. */
 const waterCount = (places: string[]) => places.filter(n => n !== 'M6' && !n.startsWith('ev:')).length;   // (names starting 'ev:' are things that happened in flight, kept in the same list)
 
+const maluchMet = (m: MaluchSave | undefined, met: (v: { done: number; total: number; far: number }) => boolean) => {
+  const times = Object.values(m?.best ?? {});
+  return met({ done: times.length, total: times.reduce((a, b) => a + b, 0), far: m?.far ?? 0 });
+};
+
 /** The Math course has 10 units (quiz/lore/mathcourse.ts; a test keeps this in step). */
 export const MATH_UNIT_COUNT = 10;
 const topWn = (q?: QuizSave) => Math.max(0, ...Object.values(q?.wn ?? {}));
@@ -207,7 +220,7 @@ const playable = (w: NonNullable<AchievementContext['worlds']>) => w.filter(x =>
 const hoopsFlown = (w: NonNullable<AchievementContext['worlds']>) => playable(w).reduce((n, x) => n + (x.scores ?? []).reduce((m, r) => m + r.hoops, 0), 0);
 
 /** Same rules as Android AchievementViewModel.checkAndUnlockAchievements (level checks use total XP). */
-export function isConditionMet(condition: string, { stats, maxHabitStreak, rock = emptyRockStats(), lakes = [], orbits = 0, quiz, rhythm, breakrite, counts = {}, bobr, plannerDone = 0, worlds = [] }: AchievementContext): boolean {
+export function isConditionMet(condition: string, { stats, maxHabitStreak, rock = emptyRockStats(), lakes = [], orbits = 0, quiz, rhythm, breakrite, maluch, counts = {}, bobr, plannerDone = 0, worlds = [] }: AchievementContext): boolean {
   switch (condition) {
     case 'first_task': return stats.totalTasksCompleted >= 1;
     case 'ten_tasks': return stats.totalTasksCompleted >= 10;
@@ -282,6 +295,12 @@ export function isConditionMet(condition: string, { stats, maxHabitStreak, rock 
     case 'quiz_kinds_10': return Object.values(quiz?.mastery ?? {}).filter(m => m[0] >= 10).length >= 10;
     case 'quiz_editor': return Object.keys(quiz?.fixes ?? {}).length > 0 || !!quiz?.flags.some(f => f.s === 'checked');
     case 'quiz_streak_10': return (quiz?.bestStreak ?? 0) >= 10;
+    case 'ml_first': return maluchMet(maluch, ({ done }) => done >= 1);
+    case 'ml_half': return maluchMet(maluch, ({ done }) => done >= 5);
+    case 'ml_all': return maluchMet(maluch, ({ done }) => done >= MALUCH_LEVELS);
+    case 'ml_rally': return maluchMet(maluch, ({ done, total }) => done >= MALUCH_LEVELS && total < 120000);
+    case 'ml_hill_300': return maluchMet(maluch, ({ far }) => far >= 300);
+    case 'ml_hill_1000': return maluchMet(maluch, ({ far }) => far >= 1000);
     case 'br_first': return (breakrite?.cleared ?? 0) >= 1;
     case 'br_chain': return (breakrite?.maxChain ?? 0) >= 8;
     case 'br_multi': return (breakrite?.maxBalls ?? 0) >= 9;

@@ -1,6 +1,7 @@
+import type { Draft } from '../maluch/editor';
 import {
   addXP, cleanCount, initialStats, emotionNow, BERRY_TREAT_MS, happinessNow, hungerAt, tradeFor, willTrade, type ItemId, canRefund, revokeTaskCompletion, UNDO_WINDOW_MS, applyTaskCompletion, calculateXP, checkAchievements, isConditionMet, bumpCount, completeHabit as completeHabitRule, cleanTarget, effectiveStreak,
-  MAX_CATEGORIES, setSlotTime, placeInList, withoutGroup, categoryNameFree, cleanCategoryName, isCategoryFrame, DEFAULT_CATEGORY_FRAME, completedToday, moveInList, TASK_CHEER_MS, COLLECT_CHEER_MS, GAME_CHEER_MS, MISCHIEF_MS, cleanTag, retag, habitReward, QUICK_START_MS, applyReward, applyRound, setWnLevel as setWnLevelSave, applyRhythm, applyBreakrite, cleanSensitivity, cleanGameSpeed, cleanCustom, MAX_CUSTOM, BREAKRITE_PADDLES, BREAKRITE_BALLS, type BreakriteCustom, type BreakriteReport, type BreakriteRun, COURSE_PASS_PCT, nextRhythmLevel, type RhythmResult, type RhythmCue, readLesson as readLessonSave, unitResult, finishMind, addChallenge, setChallenge, clearChecked, setFix, type Challenge, revokeReward, type RoundResult, eventReward, cleanEvent, MAX_WORKOUTS, MAX_EXERCISES, PUSHUPS, repBonusPoints, elapsedMs, newExercise, cleanWorkoutName, workoutBodyPoints, REST_CHOICES, type WeightUnit, type PlannedExercise, type Workout, placeEvent, resizeEvent, repeatEvents, seriesFrom, addDays, dayDiff, moveHabit, type HabitPlan, type Span, type RemindLead, MAX_EVENTS, pruneShortlist, shortlistWith, type NewEvent, cleanMapName, MAX_MIND_MAPS, MAX_NOTES, newNote, cleanNoteTitle, cleanNoteBody, type Note, clampNoteSize, isHexColor, normalizeRuns, runsText, type Run, type NoteAlign, cleanAligns, newMindMap, duplicateMap, type MindMap, MAX_LEVELS, MAX_WORLDS, newSavedWorld, newMoonWorld, type SavedWorld, type Block, statRewards, calculateRewards, recordGame, type RockResult, type Rewards, type Category, type Frequency, type Habit, type Priority, type Task,
+  MAX_CATEGORIES, setSlotTime, placeInList, withoutGroup, categoryNameFree, cleanCategoryName, isCategoryFrame, DEFAULT_CATEGORY_FRAME, completedToday, moveInList, TASK_CHEER_MS, COLLECT_CHEER_MS, GAME_CHEER_MS, MISCHIEF_MS, cleanTag, retag, habitReward, QUICK_START_MS, applyReward, applyRound, setWnLevel as setWnLevelSave, applyRhythm, applyBreakrite, applyMaluch, applyMaluchCustom, saveMaluchCustom, deleteMaluchCustom, applyMaluchFar, applyMaluchPipe, earnMaluch, buyMaluchPart, pickMaluchWheel, COINS_FIRST, COINS_FASTER, type MaluchPart, cleanSensitivity, cleanGameSpeed, cleanCustom, MAX_CUSTOM, BREAKRITE_PADDLES, BREAKRITE_BALLS, type BreakriteCustom, type BreakriteReport, type BreakriteRun, COURSE_PASS_PCT, nextRhythmLevel, type RhythmResult, type RhythmCue, readLesson as readLessonSave, unitResult, finishMind, addChallenge, setChallenge, clearChecked, setFix, type Challenge, revokeReward, type RoundResult, eventReward, cleanEvent, MAX_WORKOUTS, MAX_EXERCISES, PUSHUPS, repBonusPoints, elapsedMs, newExercise, cleanWorkoutName, workoutBodyPoints, REST_CHOICES, type WeightUnit, type PlannedExercise, type Workout, placeEvent, resizeEvent, repeatEvents, seriesFrom, addDays, dayDiff, moveHabit, type HabitPlan, type Span, type RemindLead, MAX_EVENTS, pruneShortlist, shortlistWith, type NewEvent, cleanMapName, MAX_MIND_MAPS, MAX_NOTES, newNote, cleanNoteTitle, cleanNoteBody, type Note, clampNoteSize, isHexColor, normalizeRuns, runsText, type Run, type NoteAlign, cleanAligns, newMindMap, duplicateMap, type MindMap, MAX_LEVELS, MAX_WORLDS, newSavedWorld, newMoonWorld, type SavedWorld, type Block, statRewards, calculateRewards, recordGame, type RockResult, type Rewards, type Category, type Frequency, type Habit, type Priority, type Task,
 } from '../domain';
 import type { LakeMapId } from '../domain';
 import { MOON_N } from '../domain/cube';
@@ -82,7 +83,7 @@ export function createStore(kv: KV | null = browserKV(), clock: () => number = D
   };
   remember(state.achievements);
 
-  const achCtx = (s: AppState) => ({ stats: s.stats, maxHabitStreak: s.habits.reduce((m, h) => Math.max(m, h.streak, h.bestStreak), 0), rock: s.rockGame.stats, lakes: s.lakesFlown, orbits: s.orbitsReached, quiz: s.quiz, rhythm: s.rhythm, breakrite: s.breakrite, counts: s.counts, bobr: s.bobr, plannerDone: s.planner.events.filter(e => e.done).length, worlds: s.worlds.list });
+  const achCtx = (s: AppState) => ({ stats: s.stats, maxHabitStreak: s.habits.reduce((m, h) => Math.max(m, h.streak, h.bestStreak), 0), rock: s.rockGame.stats, lakes: s.lakesFlown, orbits: s.orbitsReached, quiz: s.quiz, rhythm: s.rhythm, breakrite: s.breakrite, maluch: s.maluch, counts: s.counts, bobr: s.bobr, plannerDone: s.planner.events.filter(e => e.done).length, worlds: s.worlds.list });
   /** A save as it is opened: every trophy it already qualifies for (or this device has unlocked before) is simply unlocked, without a pop-up. A pop-up is for the moment something becomes true. */
   const settled = (s: AppState): AppState => {
     const ctx = achCtx(s), now = clock();
@@ -451,6 +452,51 @@ export function createStore(kv: KV | null = browserKV(), clock: () => number = D
     breakriteReport(r: BreakriteReport) {
       if (r.end === 'cleared') cheerBobr(GAME_CHEER_MS, 1);
       set(withAchievements({ ...state, breakrite: applyBreakrite(state.breakrite, r) }));
+    },
+    /** A Maluchrite level was finished in `ms`. It pays no XP or items. */
+    maluchWin(level: number, ms: number, run?: string, build?: string) {
+      const old = state.maluch.best[level];
+      let maluch = applyMaluch(state.maluch, level, ms, run, build);
+      const now = maluch.best[level];
+      if (now !== undefined && (old === undefined || now < old)) maluch = earnMaluch(maluch, old === undefined ? COINS_FIRST : COINS_FASTER);
+      if (maluch !== state.maluch) set(withAchievements({ ...state, maluch }));
+    },
+    /** Keep a drawn level. False when it was not taken (no name, or the list is full). */
+    maluchSaveLevel(id: string, name: string, map: Draft): boolean {
+      const maluch = saveMaluchCustom(state.maluch, id, name, map, clock());
+      if (maluch === state.maluch) return false;
+      set({ ...state, maluch });
+      return true;
+    },
+    maluchDeleteLevel(id: string) {
+      const maluch = deleteMaluchCustom(state.maluch, id);
+      if (maluch !== state.maluch) set({ ...state, maluch });
+    },
+    /** A drawn level was finished. It pays nothing. */
+    maluchLevelWin(id: string, ms: number, run?: string, build?: string) {
+      const maluch = applyMaluchCustom(state.maluch, id, ms, run, build);
+      if (maluch !== state.maluch) set({ ...state, maluch });
+    },
+    /** A Maluchrite hill run got this far. */
+    maluchFar(metres: number) {
+      const maluch = applyMaluchFar(state.maluch, metres);
+      if (maluch !== state.maluch) set(withAchievements({ ...state, maluch }));
+    },
+    maluchPipe(metres: number) {
+      const maluch = applyMaluchPipe(state.maluch, metres);
+      if (maluch !== state.maluch) set({ ...state, maluch });
+    },
+    maluchEarn(coins: number) {
+      const maluch = earnMaluch(state.maluch, coins);
+      if (maluch !== state.maluch) set({ ...state, maluch });
+    },
+    maluchBuy(part: MaluchPart) {
+      const maluch = buyMaluchPart(state.maluch, part);
+      if (maluch !== state.maluch) set({ ...state, maluch });
+    },
+    maluchWheel(id: string) {
+      const maluch = pickMaluchWheel(state.maluch, id);
+      if (maluch !== state.maluch) set({ ...state, maluch });
     },
     breakriteBest(): number { return state.breakrite.highScore; },
     setBreakriteOptions(o: { sensitivity?: number; speed?: number; shake?: boolean; lessFx?: boolean }) {

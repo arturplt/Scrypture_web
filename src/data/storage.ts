@@ -1,5 +1,5 @@
 import { CURRENT_VERSION, defaultState, type AppState, type ChatMessage, MAX_TOMBSTONES, type Tombstone } from './state';
-import { calculateLevel, cleanCount, sanitizeCategories, sanitizeCounts, groupsFrom, sanitizeExerciseSave, sanitizeLook, sanitizeMindMaps, sanitizePen, sanitizeNotes, sanitizeHabitExtras, sanitizePlanner, sanitizeQuizSave, sanitizeBreakriteSave, sanitizeRhythmSave, sanitizeRockSave, sanitizeSanctuarySave, sanitizeWorlds } from '../domain';
+import { calculateLevel, cleanCount, sanitizeCategories, sanitizeCounts, groupsFrom, sanitizeExerciseSave, sanitizeLook, sanitizeMindMaps, sanitizePen, sanitizeNotes, sanitizeHabitExtras, sanitizePlanner, sanitizeQuizSave, sanitizeBreakriteSave, sanitizeMaluchSave, sanitizeRhythmSave, sanitizeRockSave, sanitizeSanctuarySave, sanitizeWorlds } from '../domain';
 
 /** Older saves kept one `group` per task or habit; now it is a list `groups` (left out when empty). */
 const withGroups = (x: any) => {
@@ -107,6 +107,7 @@ export function normalize(raw: unknown, now = Date.now()): AppState {
     quiz: sanitizeQuizSave(s.quiz),
     rhythm: sanitizeRhythmSave(s.rhythm),
     breakrite: sanitizeBreakriteSave(s.breakrite),
+    maluch: sanitizeMaluchSave(s.maluch),
     orbitsReached,
     counts: sanitizeCounts(s.counts),
     statsReset: Number.isInteger(s.statsReset) && s.statsReset >= 0 ? Math.min(s.statsReset, 1e6) : 0,
