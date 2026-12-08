@@ -1044,6 +1044,8 @@ img, svg, canvas { -webkit-user-drag: none; user-drag: none; }
 .pen-scene { position: absolute; inset: 0; display: grid; grid-template-rows: minmax(0, auto) minmax(10%, 1fr); transition: opacity .3s; }
 .pen-board { min-height: 0; display: grid; grid-template-rows: minmax(0, 1fr); align-self: start; max-height: 100%; margin: calc(4 * var(--u)); }
 .pen-board-body { padding: calc(4 * var(--u)); text-shadow: calc(2 * var(--u)) calc(2 * var(--u)) 0 #000; min-height: 0; overflow-y: auto; overscroll-behavior: contain; display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: calc(6 * var(--u)); }
+.pf.pen-board.backed { padding: 0; box-sizing: border-box; }
+.pen-board.backed > .pen-board-body { margin: calc(-8 * var(--u)); }   /* (the text lies over the frame's inner part: little room is lost) */
 .pen-board-body p { margin: 0; }
 .pen-pick { display: grid; grid-template-columns: repeat(auto-fit, minmax(calc(150 * var(--u)), 1fr)); gap: calc(4 * var(--u)); }
 .pen-verdict { display: grid; gap: calc(6 * var(--u)); }

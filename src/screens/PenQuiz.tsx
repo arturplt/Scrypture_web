@@ -22,7 +22,7 @@ export function PenQuiz({ hold, onExit }: { hold: boolean; onExit: () => void })
   const over = !!s?.over && !fb;
   const back = () => { if (s?.over) saveRound(s); if (s) toMenu(); else onExit(); };
   return (
-    <PenBoard hold={hold} ok={fb ? fb.v === 'right' : null}>
+    <PenBoard backed hold={hold} ok={fb ? fb.v === 'right' : null}>
       <div className="row between">
         <span className="qz-hud">{!s ? t('quiz') : t('qzScore', { n: s.score })}</span>
         <PixelButton scale={1} size="compact" variant="red" aria-label={t('back')} onClick={back}>X</PixelButton>
