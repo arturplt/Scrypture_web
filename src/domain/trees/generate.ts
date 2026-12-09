@@ -233,7 +233,7 @@ export function generateTree(sp: Species, seed: number, shape: TreeShape = {}): 
     if (s) for (const e of [...s.sockets.tip, ...(s.sockets.mid ?? [])]) spots.push({ at: at(i, e), part: i });
   });
   const placed: P[] = [];
-  for (const { at: c, part } of shuffle(spots)) {
+  for (const { at: c, part } of sp.foliage.small.length ? shuffle(spots) : []) {
     if (placed.some(q => Math.hypot(q[0] - c[0], q[1] - c[1]) < (sp.leafGap ?? LEAF_GAP))) continue;
     placed.push(c);
     // (some hang behind the wood, in shade, so the branches show among them)

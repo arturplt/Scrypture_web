@@ -3067,6 +3067,8 @@ export const pl: Record<Key, string> = {
   "flAsh": "Jesion",
   "flBeech": "Buk",
   "flSpruce": "Świerk",
+  "flWillow": "Wierzba",
+  "flDead": "Martwe drzewo",
   "flSize": "Rozmiar",
   "flAuto": "Auto",
   "flSpot": "Miejsce w zagrodzie",

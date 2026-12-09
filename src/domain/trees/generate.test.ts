@@ -3,6 +3,9 @@ import { generateTree, type Tree } from './generate';
 import { ASH } from './ashParts';
 import { BEECH } from './beechParts';
 import { SPRUCE } from './spruceParts';
+import { WILLOW } from './willowParts';
+import { DEAD } from './deadParts';
+const FILES = Object.keys(import.meta.glob('/public/assets/trees/*/*/*.png'));
 import { BIRCH } from './birchParts';
 import { OAK } from './oakParts';
 import { PINE } from './pineParts';
@@ -140,5 +143,21 @@ describe('the spruce', () => {
   });
   it('has boughs and needles', () => {
     for (const t of spruces) { expect(t.parts.filter(p => p.kind === 'primary').length).toBeGreaterThan(2); expect(t.parts.filter(p => p.kind === 'leaves').length).toBeGreaterThan(8); }
+  });
+});
+
+describe.each([['willow', WILLOW, 8], ['dead tree', DEAD, 0]] as const)('the %s', (_n, sp, minLeaves) => {
+  const trees = SEEDS.slice(0, 40).map(s => generateTree(sp, s));
+  const w = [sp.roots, sp.collar, ...sp.middle, sp.fork, ...sp.primary, ...sp.secondary, ...sp.twig];
+  it('hangs every wood part from its joint, and every sprite file exists', () => {
+    for (const t of trees) for (const p of t.parts) {
+      expect(FILES, p.file).toContain(`/public${sp.dir}/${p.file}`);
+      if (p.kind === 'leaves') continue;
+      const s = w.find(q => q.file === p.file)!;
+      expect([p.x + (p.flip ? p.w - 1 - s.base[0] : s.base[0]), p.y + s.base[1]]).toEqual([...p.joint]);
+    }
+  });
+  it('has branches, and leaves only if the species has them', () => {
+    for (const t of trees) { expect(t.parts.filter(p => p.kind === 'primary').length).toBeGreaterThan(2); expect(t.parts.filter(p => p.kind === 'leaves').length >= minLeaves).toBe(true); if (!minLeaves) expect(t.parts.some(p => p.kind === 'leaves')).toBe(false); }
   });
 });

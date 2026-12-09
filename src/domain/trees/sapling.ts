@@ -59,7 +59,7 @@ export function sapling(sp: Species, seed: number, stage: number): Tree {
 
   // leaves: only on the ends of the wood
   let n = 0;
-  for (const e of [...ends].sort((a, b) => a.at[1] - b.at[1]))
+  for (const e of sp.foliage.small.length ? [...ends].sort((a, b) => a.at[1] - b.at[1]) : [])
     if (!parts.some(q => q.kind === 'leaves' && Math.hypot(q.joint[0] - e.at[0], q.joint[1] - e.at[1]) < 12 * s.leaf)) clump(pick(sp.foliage.small, n++), e.at, e.part, 750 + n);
 
   return { species: sp.id, seed, parts };

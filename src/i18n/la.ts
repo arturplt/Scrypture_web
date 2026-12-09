@@ -3067,6 +3067,8 @@ export const la: Record<Key, string> = {
   "flAsh": "Fraxinus",
   "flBeech": "Fagus",
   "flSpruce": "Picea",
+  "flWillow": "Salix",
+  "flDead": "Arbor mortua",
   "flSize": "Magnitudo",
   "flAuto": "Sponte",
   "flSpot": "Locus in saepto",
