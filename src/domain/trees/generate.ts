@@ -17,6 +17,7 @@ export interface Species {
   /** how the fork's foot is cut, see FOOT (default); a species whose pieces overlap little cuts it straight */ foot?: readonly number[];
   /** a weeping crown: from the ends of the branches hang strands of the twig sprites, chained end to end (the twig list's first `long` ones start a strand), `chance` per end, up to `depth` long */ curtain?: { chance: number; depth: number; long: number };
   /** the closest two leaf clumps hang, in pixels (default LEAF_GAP: pads of needles are bigger than the oak's clumps) */ leafGap?: number;
+  /** a conical crown: pairs of boughs on the trunk this many pixels apart, small at the top and long below, in place of the grown limbs */ tiers?: number;
   /** how far the leaf clumps hang below the branch ends they grow from, in pixels (a weeping crown) */ droop?: number;
   primary: readonly Branch[]; secondary: readonly Branch[]; twig: readonly Branch[];
   foliage: { small: readonly Sprite[]; medium: readonly Sprite[]; large: readonly Sprite[] };
@@ -83,6 +84,7 @@ export function generateTree(sp: Species, seed: number, shape: TreeShape = {}): 
     wood(kind, s, joint, parent, s.dir !== side, Z[kind] + int(50));
   const sideOf = (x: number): 1 | -1 => (x === cx ? (r() < 0.5 ? 1 : -1) : x > cx ? 1 : -1);
 
+  if (!sp.tiers) {
   // limbs: always one each side low down, then one or two higher
   const limbs = sp.fork.sockets.limb.map(p => at(fork, p));
   const higher = shuffle(limbs.slice(2)), extra = 1 + int(2);
@@ -122,6 +124,21 @@ export function generateTree(sp: Species, seed: number, shape: TreeShape = {}): 
     const mids = p.s.sockets.mid;
     secondaryAt(at(p.i, mids[int(mids.length)]), p.i, p.side);
     shuffle(p.s.sockets.tip).forEach((e, k) => { if (k < 2) twigAt(at(p.i, e), p.i, p.side); });
+  }
+  }
+  // ---- tiers (a spruce): a pair of boughs on the trunk every `tiers` pixels, small at the top and longer lower down, the ends of the boughs making a cone
+  if (sp.tiers) {
+    const boughs = [...sp.primary.map(b => ({ b, kind: 'primary' as const })), ...sp.secondary.map(b => ({ b, kind: 'secondary' as const }))].sort((a, c) => a.b.w - c.b.w);
+    const trunkParts = [...pieces.map(q => q.i), fork];
+    const topY = at(fork, [0, 3])[1], botY = sp.ground[1] - sp.crown.clear;
+    for (let y = topY; y < botY; y += sp.tiers + int(5) - 2) {
+      const t = (y - topY) / (botY - topY), host = trunkParts.find(i => y >= parts[i].y + 3 && y < parts[i].y + parts[i].h);
+      if (host === undefined) continue;
+      for (const side of [-1, 1] as const) {
+        const pick = boughs[Math.max(0, Math.min(boughs.length - 1, Math.round(t * (boughs.length - 1)) + int(3) - 1))];
+        branch(pick.kind, pick.b, [cx + side * (2 + int(3)), y + (side > 0 ? 3 : 0)], host, side);
+      }
+    }
   }
 
   // ---- the crown: the species' outline, which the wood grows out to
@@ -174,6 +191,7 @@ export function generateTree(sp: Species, seed: number, shape: TreeShape = {}): 
     const j = joints.splice(best.j, 1)[0], i = branch(kind, best.s, j.at, j.part, best.side);
     offer(i);
   };
+  if (!sp.tiers) {
   const AIMS = 11;
   // the middle first, straight up to the top, so the dome has no hole
   for (const k of [0.3, 0.5, 0.68, 0.86]) for (const lean of [-0.22, 0.22]) grow(inCrown(-Math.PI / 2 + lean, k), 'secondary');
@@ -183,6 +201,7 @@ export function generateTree(sp: Species, seed: number, shape: TreeShape = {}): 
   }
   // fine twigs at the ends
   for (const j of shuffle(joints).slice(0, 40)) { const s = nextTwig(), side = j.at[0] >= forkAt[0] ? 1 : -1; if (reach(s, j, side).fits) branch('twig', s, j.at, j.part, side); }
+  }
 
   // ---- weeping: strands of leafy sprigs hang from the branch ends, each hanging from the end of the one above (but belonging to the branch, so
   // they sway with it and fall with the leaves)

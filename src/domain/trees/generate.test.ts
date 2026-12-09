@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { generateTree, type Tree } from './generate';
 import { ASH } from './ashParts';
+import { BEECH } from './beechParts';
+import { SPRUCE } from './spruceParts';
 import { BIRCH } from './birchParts';
 import { OAK } from './oakParts';
 import { PINE } from './pineParts';
@@ -108,5 +110,35 @@ describe('the ash', () => {
   });
   it('has branches and leaves', () => {
     for (const t of ashes) { expect(t.parts.filter(p => p.kind === 'primary').length).toBeGreaterThan(2); expect(t.parts.filter(p => p.kind === 'leaves').length).toBeGreaterThan(8); }
+  });
+});
+
+describe('the beech', () => {
+  const beeches = SEEDS.slice(0, 40).map(s => generateTree(BEECH, s, { lengths: 1 }));
+  const w = [BEECH.roots, BEECH.collar, ...BEECH.middle, BEECH.fork, ...BEECH.primary, ...BEECH.secondary, ...BEECH.twig];
+  it('hangs every wood part from its joint', () => {
+    for (const t of beeches) for (const p of t.parts) {
+      if (p.kind === 'leaves') continue;
+      const s = w.find(q => q.file === p.file)!;
+      expect([p.x + (p.flip ? p.w - 1 - s.base[0] : s.base[0]), p.y + s.base[1]]).toEqual([...p.joint]);
+    }
+  });
+  it('has branches and leaves', () => {
+    for (const t of beeches) { expect(t.parts.filter(p => p.kind === 'primary').length).toBeGreaterThan(2); expect(t.parts.filter(p => p.kind === 'leaves').length).toBeGreaterThan(8); }
+  });
+});
+
+describe('the spruce', () => {
+  const spruces = SEEDS.slice(0, 40).map(s => generateTree(SPRUCE, s, { lengths: 2 }));
+  const w = [SPRUCE.roots, SPRUCE.collar, ...SPRUCE.middle, SPRUCE.fork, ...SPRUCE.primary, ...SPRUCE.secondary, ...SPRUCE.twig];
+  it('hangs every wood part from its joint', () => {
+    for (const t of spruces) for (const p of t.parts) {
+      if (p.kind === 'leaves') continue;
+      const s = w.find(q => q.file === p.file)!;
+      expect([p.x + (p.flip ? p.w - 1 - s.base[0] : s.base[0]), p.y + s.base[1]]).toEqual([...p.joint]);
+    }
+  });
+  it('has boughs and needles', () => {
+    for (const t of spruces) { expect(t.parts.filter(p => p.kind === 'primary').length).toBeGreaterThan(2); expect(t.parts.filter(p => p.kind === 'leaves').length).toBeGreaterThan(8); }
   });
 });

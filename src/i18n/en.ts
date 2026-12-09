@@ -3064,6 +3064,8 @@ export const en = {
   "flPine": "Pine",
   "flPoplar": "Poplar",
   "flAsh": "Ash",
+  "flBeech": "Beech",
+  "flSpruce": "Spruce",
   "flSize": "Size",
   "flAuto": "Auto",
   "flSpot": "Pen spot",

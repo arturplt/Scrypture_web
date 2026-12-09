@@ -107,7 +107,7 @@ export function Floralite() {
       <PixelFrame theme="gold_thick" scale={1} className="card fl-panel">
         <div className="small">{t('flSpecies')}</div>
         <div className="row fl-buttons">
-          {SPECIES_NAMES.map(n => <PixelButton key={n} scale={1} size="compact" className={n === species ? 'fl-on' : ''} aria-pressed={n === species} onClick={() => n !== species && setDraft(d => ({ ...defaultDesign(n, d.seed), size: d.size }))}>{t(n === 'oak' ? 'flOak' : n === 'birch' ? 'flBirch' : n === 'pine' ? 'flPine' : n === 'poplar' ? 'flPoplar' : 'flAsh')}</PixelButton>)}
+          {SPECIES_NAMES.map(n => <PixelButton key={n} scale={1} size="compact" className={n === species ? 'fl-on' : ''} aria-pressed={n === species} onClick={() => n !== species && setDraft(d => ({ ...defaultDesign(n, d.seed), size: d.size }))}>{t(n === 'oak' ? 'flOak' : n === 'birch' ? 'flBirch' : n === 'pine' ? 'flPine' : n === 'poplar' ? 'flPoplar' : n === 'ash' ? 'flAsh' : n === 'beech' ? 'flBeech' : 'flSpruce')}</PixelButton>)}
         </div>
         <div className="row between">
           <label className="row small">{t('flSeed')}
