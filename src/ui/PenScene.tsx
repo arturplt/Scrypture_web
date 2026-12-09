@@ -302,13 +302,19 @@ export function PenScene({ intro = false }: { intro?: boolean } = {}) {
       applyBody(now);
       if (pf) { pf.applyMs.push(performance.now() - pt); pf.frames++; if (signQ) pf.signStripX = signQ.x; const nq = all[all.length - 1]; pf.nearWind = [nq.draw.push, nq.draw.turb, nq.draw.wave]; }
     };
+    let bareWas = false;
+    const ground = (q: Rt) => !!q.L.plain;   // (the tree line stays: the drive stands it under the mountains)
     const applyBody = (now: number) => {
       if (dirty) measure();
       if (signQ) { penView.signPeriod = signQ.period; penView.signOff = signQ.L.off ?? 0; }
       const still = isStill(), windOn = !still && penRef.current.wind, secs = (now - t0) / 1000, hz = penView.hold ? PLAY_HZ : WEATHER_HZ, r = ratio(), drift = still ? 0 : Math.floor(secs * hz) / hz;
       if (windOn !== windWas) { windWas = windOn; bump.current(); }
+      if (penView.bare !== bareWas) {   // a game with its own ground: ours is put away, and costs nothing
+        bareWas = penView.bare; membership = true; dirty = true;   // (the game stands the mountains lower: measure them again)
+        for (const q of all) if (ground(q)) q.el.style.visibility = bareWas ? 'hidden' : '';
+      }
       for (const q of all) {
-        if (!(q.period > 0)) continue;
+        if (!(q.period > 0) || (bareWas && ground(q))) continue;
         if (q.L.oak) {
           const span = OAK_SPAN * penView.width, u = (((q.L.oak.at * penView.width - penView.pos * penView.width * q.L.far) % span) + span * 1.5) % span - span / 2;   // (from the middle of the scene)
           q.x = snap(sceneW / 2 + u - q.period / 2, r);
@@ -360,7 +366,7 @@ export function PenScene({ intro = false }: { intro?: boolean } = {}) {
         if (membership) {
           membership = false;
           stageLists.forEach(l => { l.length = 0; });
-          for (const q of all) if (q.period > 0) stageLists[q.stage].push(q.draw);
+          for (const q of all) if (q.period > 0 && !(bareWas && ground(q))) stageLists[q.stage].push(q.draw);
           stageDirty.fill(true);
         }
       }
@@ -371,7 +377,7 @@ export function PenScene({ intro = false }: { intro?: boolean } = {}) {
       }
       // the oaks: painted on their own canvases (shown by the page without WebGL), moved by the same wind; a game holds them as they are
       if (seen) for (const q of all) {
-        if (!q.tree) continue;
+        if (!q.tree || bareWas) continue;
         const design = (penRef.current.trees ?? DEFAULT_TREES)[q.L.oak!.spot];
         if (design !== q.tree.design) { const was = q.tree.version; q.tree = createPenTree(q.tree.canvas, design); q.tree.version = was; }   // (planted anew, or synced from another device)
         else if (penView.hold && q.tree.version) continue;

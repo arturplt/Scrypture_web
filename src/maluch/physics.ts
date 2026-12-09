@@ -3,15 +3,17 @@ import { BOOST_PUSH, BOOST_REFILL, specOf, type Spec } from './spec';
 import * as T from './tuning';
 
 export interface Body { x: number; y: number; vx: number; vy: number; a: number; w: number }
-export interface Car { chassis: Body; wheels: [Body, Body]; dir: 1 | -1; wait: number; crashed: boolean; spec: Spec; /** seconds of boost left, and whether it is burning */ charge: number; boosting: boolean; /** seconds of the turn-around still to be drawn */ turning: number; /** is each wheel on the ground */ touching: [boolean, boolean] }   // wheels[0] is the left one while upright, wheels[1] the right one
+export interface Car { chassis: Body; wheels: [Body, Body]; dir: 1 | -1; wait: number; crashed: boolean; spec: Spec; /** seconds of boost left, and whether it is burning */ charge: number; boosting: boolean; /** seconds of the turn-around still to be drawn */ turning: number; /** is each wheel on the ground */ touching: [boolean, boolean]; /** with a roll cage: time since the roof touched (counting down), and how long it has lain on its back */ roofed: number; down: number; /** saves the cage still has this run, and whether one is being used now */ cages: number; saving: boolean }   // wheels[0] is the left one while upright, wheels[1] the right one
 export interface Input { gas: boolean; brake: boolean; tilt: -1 | 0 | 1; boost?: boolean }
 export type Segment = readonly [ax: number, ay: number, bx: number, by: number];
 
 const body = (x: number, y: number): Body => ({ x, y, vx: 0, vy: 0, a: 0, w: 0 });
 export function newCar(x: number, y: number, dir: 1 | -1 = 1, spec: Spec = specOf()): Car {
-  return { chassis: body(x, y), wheels: [body(x - T.AXLE_X, y + T.AXLE_Y), body(x + T.AXLE_X, y + T.AXLE_Y)], dir, wait: 0, crashed: false, spec, charge: spec.boost, boosting: false, turning: 0, touching: [false, false] };
+  return { chassis: body(x, y), wheels: [body(x - T.AXLE_X, y + T.AXLE_Y), body(x + T.AXLE_X, y + T.AXLE_Y)], dir, wait: 0, crashed: false, spec, charge: spec.boost, boosting: false, turning: 0, touching: [false, false], roofed: 0, down: 0, cages: spec.cage, saving: false };
 }
 /** Face the other way: the same bodies, the other wheel now drives. */
+/** Seconds on its back before a caged car gives up, and how long a bounce off the roof may last. */
+export const ON_BACK = 3, ROOF_BOUNCE = 0.4;
 export const turn = (c: Car) => { if (!c.crashed) { c.dir = c.dir === 1 ? -1 : 1; c.turning = T.TURN_SHOW; } };
 
 /** World position of a point fixed to the chassis (x forward). */
@@ -128,5 +130,13 @@ export function step(c: Car, input: Input, ground: readonly Segment[]) {
     for (const [x, y] of T.ROOF) bodyContact(c, x, y, near);
     for (const b of all) { b.x += b.vx * h; b.y += b.vy * h; b.a += b.w * h; }
   }
-  if (!c.crashed && (touches(c, T.HEAD.x, T.HEAD.y, T.HEAD.r, near) || T.ROOF.some(([x, y]) => touches(c, x, y, T.BUMPER_R + 0.02, near)))) c.crashed = true;
+  if (c.crashed) return;
+  const roof = touches(c, T.HEAD.x, T.HEAD.y, T.HEAD.r, near) || T.ROOF.some(([x, y]) => touches(c, x, y, T.BUMPER_R + 0.02, near));
+  // a roof hit takes one of the cage's saves (none left, or no cage: that is a crash); the save lasts until it is upright again
+  if (roof && !c.saving) { if (!c.cages) { c.crashed = true; return; } c.cages--; c.saving = true; }
+  // while saved, only lying on its back ends it; a bounce does not restart the count
+  c.roofed = roof ? ROOF_BOUNCE : Math.max(0, c.roofed - T.DT);
+  c.down = c.roofed > 0 && Math.cos(c.chassis.a) < 0 ? c.down + T.DT : 0;
+  if (c.down >= ON_BACK) c.crashed = true;
+  if (!c.roofed && Math.cos(c.chassis.a) > 0) c.saving = false;
 }

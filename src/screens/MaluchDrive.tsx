@@ -3,8 +3,9 @@ import { useCallback, useEffect, useRef, useState, type PointerEvent, type React
 import { store, useAppState } from '../data/hooks';
 import { useI18n } from '../i18n/useT';
 import { PixelButton } from '../ui/PixelButton';
+import { penView } from '../ui/penView';
 import { enterFullscreen, exitFullscreen, isFullscreen, useFullscreen } from '../ui/fullscreen';
-import { draw, loadArt, type Art, type Scene } from '../maluch/draw';
+import { draw, heightAt, loadArt, type Art, type Scene } from '../maluch/draw';
 import type { Controls } from '../maluch/game';
 import { createMotor, type Motor } from '../maluch/sound';
 import type { Trick } from '../maluch/tricks';
@@ -16,7 +17,7 @@ import './maluchrite.css';
 const TRICK_KEYS = { air: 'mlAir', backflip: 'mlBackflip', frontflip: 'mlFrontflip', wheelie: 'mlWheelie', turn: 'mlAirTurn' } as const;
 type Pad = 'gas' | 'brake' | 'back' | 'fore' | 'boost';
 const KEYS: Record<string, Pad> = { arrowup: 'gas', w: 'gas', arrowdown: 'brake', s: 'brake', arrowleft: 'back', a: 'back', arrowright: 'fore', d: 'fore', shift: 'boost', x: 'boost' };
-const cameraAt = (s: Scene) => ({ x: s.car.chassis.x, y: s.car.chassis.y });
+const cameraAt = (s: Scene, pen?: boolean) => ({ x: s.car.chassis.x, y: pen ? heightAt(s.level.ground, s.car.chassis.x) : s.car.chassis.y });
 
 export interface Drive {
   /** the run on screen */
@@ -32,6 +33,8 @@ export interface Drive {
   onMenu: () => void;
   /** a finished run: the keys no longer drive */
   over: boolean;
+  /** driven inside Bóbr's pen; `hold` while he is still running to his place */
+  pen?: { hold: boolean };
 }
 
 const toggleFull = () => void (isFullscreen() ? exitFullscreen() : enterFullscreen());
@@ -40,7 +43,7 @@ export function useDrive(drive: Drive) {
   const now = useRef(drive); now.current = drive;
   const canvas = useRef<HTMLCanvasElement>(null);
   const area = useRef<HTMLDivElement>(null);
-  const cam = useRef(cameraAt(drive.scene()));
+  const cam = useRef(cameraAt(drive.scene(), !!drive.pen));
   const held = useRef(new Set<string>());   // 'gas:key', 'gas:touch': a key and a finger do not release each other
   const turning = useRef(false);
   const art = useRef<Art | null>(null);
@@ -50,11 +53,11 @@ export function useDrive(drive: Drive) {
     const ctx = canvas.current?.getContext('2d');
     if (ctx && art.current) draw(ctx, now.current.scene(), cam.current, art.current, now.current.ghost?.());
   }, []);
-  const restart = useCallback(() => { now.current.restart(); cam.current = cameraAt(now.current.scene()); turning.current = false; redraw(); }, [redraw]);
+  const restart = useCallback(() => { now.current.restart(); cam.current = cameraAt(now.current.scene(), !!now.current.pen); turning.current = false; redraw(); }, [redraw]);
   const flip = useCallback(() => { turning.current = true; }, []);   // taken by the next step, so a recording has it
 
   useEffect(() => {
-    art.current = loadArt(redraw, store.getState().maluch.wheel);
+    art.current = loadArt(redraw, store.getState().maluch.wheel, !!now.current.pen);
     const el = area.current!, c = canvas.current!;
     const fit = () => {
       const r = el.getBoundingClientRect(), dpr = window.devicePixelRatio || 1, pw = r.width * dpr, ph = r.height * dpr;
@@ -74,13 +77,16 @@ export function useDrive(drive: Drive) {
     const on = (p: Pad) => held.current.has(`${p}:key`) || held.current.has(`${p}:touch`);
     const frame = (ts: number) => {
       const dt = Math.min(0.1, Math.max(0, (ts - last) / 1000)); last = ts;
-      acc = document.hidden ? 0 : acc + dt;
+      acc = document.hidden || now.current.pen?.hold ? 0 : acc + dt;
       const input: Controls = { boost: on('boost'), gas: on('gas') || on('boost'), brake: on('brake'), tilt: ((on('fore') ? 1 : 0) - (on('back') ? 1 : 0)) as Controls['tilt'] };
       while (acc >= DT) { acc -= DT; now.current.step(turning.current ? { ...input, turn: true } : input); turning.current = false; }
       // the camera looks ahead of where the car is going
       const k = 1 - Math.exp(-4 * dt), m = cam.current, c = now.current.scene().car;
       m.x += (c.chassis.x + c.dir * 1.2 + c.chassis.vx * 0.2 - m.x) * k;
-      m.y += (c.chassis.y - m.y) * k;
+      // in the pen the sky stands still, so up and down the camera only drifts after the ground, never after the car's hops
+      if (now.current.pen) m.y += (heightAt(now.current.scene().level.ground, c.chassis.x) - m.y) * (1 - Math.exp(-2 * dt));
+      else m.y += (c.chassis.y - m.y) * k;
+      if (now.current.pen) penView.bare = true;   // the pen's sky stays put: sliding it meant redrawing it every frame
       now.current.frame(); redraw();
       const volume = store.getState().settings.volume, running = !c.crashed && !now.current.over && !document.hidden && now.current.scene().fuel !== 0;
       if (volume > 0) motor.current ??= createMotor();
@@ -90,7 +96,7 @@ export function useDrive(drive: Drive) {
     raf = requestAnimationFrame(frame);
     const hush = () => { if (document.hidden) motor.current?.set(0, false, 0); };   // no frames run while hidden
     document.addEventListener('visibilitychange', hush);
-    return () => { cancelAnimationFrame(raf); document.removeEventListener('visibilitychange', hush); motor.current?.dispose(); motor.current = null; };
+    return () => { cancelAnimationFrame(raf); document.removeEventListener('visibilitychange', hush); motor.current?.dispose(); motor.current = null; penView.bare = false; };
   }, [redraw]);
 
   useEffect(() => {
@@ -137,21 +143,38 @@ export function DriveScreen({ drive, hud, message, notice, children }: { drive: 
   const { t } = useI18n();
   const full = useFullscreen();
   const boost = useAppState(s => s.maluch.build.boost) > 0;
-  const pad = (p: Pad, label: string, name: string) => {
-    const release = () => { drive.held.current.delete(`${p}:touch`); };
-    return (
-      <PixelButton scale={1} className={`ml-pad ml-${p}`} aria-label={name}
-        onPointerDown={(e: PointerEvent<HTMLButtonElement>) => { e.currentTarget.releasePointerCapture?.(e.pointerId); drive.held.current.add(`${p}:touch`); }}
-        onPointerUp={release} onPointerLeave={release} onPointerCancel={release}>{label}</PixelButton>
-    );
+  // Each finger holds the pad it is on. It can slide straight to another; sliding off them all keeps hold of the last.
+  const fingers = useRef(new Map<number, Pad | 'turn'>());
+  const settle = () => {
+    for (const p of ['gas', 'brake', 'back', 'fore', 'boost'] as const) {
+      if ([...fingers.current.values()].includes(p)) drive.held.current.add(`${p}:touch`); else drive.held.current.delete(`${p}:touch`);
+    }
   };
+  const put = (id: number, p: Pad | 'turn') => {
+    if (fingers.current.get(id) === p) return;
+    fingers.current.set(id, p);
+    if (p === 'turn') drive.flip();   // on arriving, not on a click: a second finger makes no click while another is held
+    settle();
+  };
+  const lift = (e: PointerEvent) => { if (fingers.current.delete(e.pointerId)) settle(); };
+  const touch = (p: Pad | 'turn') => ({
+    'data-pad': p,
+    onPointerDown: (e: PointerEvent<HTMLButtonElement>) => { e.currentTarget.setPointerCapture?.(e.pointerId); put(e.pointerId, p); },
+    onPointerMove: (e: PointerEvent) => {
+      if (!fingers.current.has(e.pointerId)) return;
+      const over = document.elementFromPoint(e.clientX, e.clientY)?.closest<HTMLElement>('[data-pad]')?.dataset.pad as Pad | 'turn' | undefined;
+      if (over) put(e.pointerId, over);
+    },
+    onPointerUp: lift, onPointerCancel: lift, onLostPointerCapture: lift,
+  });
+  const pad = (p: Pad, label: string, name: string) => <PixelButton scale={1} className={`ml-pad ml-${p}`} aria-label={name} {...touch(p)}>{label}</PixelButton>;
   return (
-    <div className="screen ml" onContextMenu={e => e.preventDefault()}>
+    <div className={`screen ml${drive.pen ? ' ml-pen' : ''}${drive.pen?.hold ? ' ml-held' : ''}`} onContextMenu={e => e.preventDefault()}>
       <div className="ml-top">
-        <PixelButton scale={1} variant="red" onClick={drive.onMenu}>{t('back')}</PixelButton>
+        <PixelButton scale={1} variant="red" size={drive.pen ? 'compact' : undefined} onClick={drive.onMenu}>{t('back')}</PixelButton>
         <PixelButton scale={1} className="ml-turn-top" onClick={drive.flip}>{t('mlTurn')}</PixelButton>
-        <PixelButton scale={1} onClick={drive.restart}>{t('restart')}</PixelButton>
-        {full.supported && <PixelButton scale={1} onClick={toggleFull} aria-label={t(full.active ? 'fullscreenExit' : 'fullscreenEnter')} aria-pressed={full.active}>
+        <PixelButton scale={1} size={drive.pen ? 'compact' : undefined} onClick={drive.restart}>{t('restart')}</PixelButton>
+        {full.supported && !drive.pen && <PixelButton scale={1} onClick={toggleFull} aria-label={t(full.active ? 'fullscreenExit' : 'fullscreenEnter')} aria-pressed={full.active}>
           {/* four corners: the pixel font has no glyph for this */}
           <svg viewBox="0 0 8 8" width="16" height="16" fill="currentColor" shapeRendering="crispEdges" aria-hidden><path d="M0 0h3v1H1v2H0zM5 0h3v3H7V1H5zM0 5h1v2h2v1H0zM7 5h1v3H5V7h2z" /></svg>
         </PixelButton>}
@@ -162,11 +185,11 @@ export function DriveScreen({ drive, hud, message, notice, children }: { drive: 
         {message && <p className="ml-crash" role="status">{message}</p>}
         {notice && !message && <p className="ml-crash" role="status">{notice}</p>}
       </div>
-      <p className="ml-help muted small">{t('mlKeys')}</p>
+      {!drive.pen && <p className="ml-help muted small">{t('mlKeys')}</p>}
       {/* two thumbs: steering on the left, pedals on the right, the extras above each pair */}
       <div className="ml-pads">
         <div className="ml-thumb">
-          <PixelButton scale={1} className="ml-pad ml-wide" onClick={drive.flip}>{t('mlTurn')}</PixelButton>
+          <PixelButton scale={1} className="ml-pad ml-wide" {...touch('turn')} onClick={e => { if (e.detail === 0) drive.flip(); }}>{t('mlTurn')}</PixelButton>
           {pad('back', '↺', t('mlLeanBack'))}
           {pad('fore', '↻', t('mlLeanFore'))}
         </div>

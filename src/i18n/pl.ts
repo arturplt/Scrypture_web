@@ -2531,6 +2531,8 @@ export const pl: Record<Key, string> = {
   "mlSuspension": "Zawieszenie",
   "mlSuspensionHint": "Miękkie lądowania, większy skok",
   "mlTank": "Bak",
+  "mlCage": "Klatka bezpieczeństwa",
+  "mlCageHint": "Każdy poziom ratuje jedno uderzenie dachem na jazdę. 3 s na dachu kończą ją.",
   "mlTankHint": "Górki: paliwo starcza na dłużej",
   "mlBoost": "Dopalacz",
   "mlBoostHint": "Rakietowy zryw: Shift lub X",

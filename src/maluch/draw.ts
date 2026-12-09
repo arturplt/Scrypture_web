@@ -1,12 +1,19 @@
 /** The picture, drawn at the sprites' own resolution; CSS scales the canvas up by a whole number. */
+import grass1 from '../assets/meadow_01_distant_seamless.png';
+import grass2 from '../assets/meadow_02_middle_seamless.png';
+import grass3 from '../assets/meadow_03_near_seamless.png';
+import grass4 from '../assets/meadow_04_foreground_seamless.png';
 import { SPIKE_R, type Point } from './levels';
-import { onChassis, type Car } from './physics';
+import { ON_BACK, onChassis, type Car } from './physics';
 import { AXLE_Y, PX, TURN_SHOW, WHEEL_R } from './tuning';
 
-export interface Art { right: HTMLImageElement; left: HTMLImageElement; wheel: HTMLImageElement; front: HTMLImageElement; rear: HTMLImageElement; cone: HTMLImageElement; target: HTMLImageElement }
-export function loadArt(onLoad: () => void, wheel = 'silver_steel'): Art {
-  const img = (name: string, folder = 'maluch') => { const i = new Image(); i.onload = onLoad; i.src = `${import.meta.env.BASE_URL}assets/${folder}/${name}.png`; return i; };
-  return { right: img('side_right_body'), left: img('side_left_body'), wheel: img(`wheel_${wheel}`), front: img('front'), rear: img('rear'), cone: img('pinecone', 'items'), target: img('target', 'raw') };
+export interface Art { right: HTMLImageElement; left: HTMLImageElement; wheel: HTMLImageElement; front: HTMLImageElement; rear: HTMLImageElement; cone: HTMLImageElement; target: HTMLImageElement; /** in Bóbr's pen: its four meadow strips, far to near, the sky being left clear above them */ meadow?: Meadow[]; /** the strips stacked into one deep tile, once */ turf?: CanvasPattern }
+interface Meadow { strip: HTMLImageElement; pattern?: CanvasPattern | null }
+export function loadArt(onLoad: () => void, wheel = 'silver_steel', pen = false): Art {
+  const load = (src: string) => { const i = new Image(); i.onload = onLoad; i.src = src; return i; };
+  const img = (name: string, folder = 'maluch') => load(`${import.meta.env.BASE_URL}assets/${folder}/${name}.png`);
+  return { right: img('side_right_body'), left: img('side_left_body'), wheel: img(`wheel_${wheel}`), front: img('front'), rear: img('rear'), cone: img('pinecone', 'items'), target: img('target', 'raw'),
+    meadow: pen ? [grass1, grass2, grass3, grass4].map(src => ({ strip: load(src) })) : undefined };
 }
 /** Where the chassis centre sits in a body sprite. */
 const CENTRE_X = 67.4, CENTRE_Y = 34;
@@ -14,33 +21,115 @@ const CENTRE_X = 67.4, CENTRE_Y = 34;
 /** What there is to see: a level's run or a hill run. */
 export interface Scene { car: Car; ticks: number; taken: readonly boolean[]; /** hill mode: what is left in the tank */ fuel?: number; /** hill mode: the front of the snow slide */ slide?: number; /** the half pipe: draw heights, with a line at this record */ ruler?: number; level: { ground: readonly Point[]; platforms?: readonly (readonly Point[])[]; spikes: readonly Point[]; apples: readonly Point[]; flower?: Point; cans?: readonly Point[] } }
 
+/** Walk the screen in narrow columns, giving each the height of the ground there (screen pixels). Beyond an end it keeps the end's height. */
+function columns(track: readonly Point[], ox: number, oy: number, to: number, step: number, each: (px: number, gy: number, x: number) => void) {
+  for (let px = 0, i = 0; px < to; px += step) {
+    const x = (px - ox) / PX;
+    while (i < track.length - 2 && track[i + 1][0] <= x) i++;
+    const [ax, ay] = track[i], [bx, by] = track[i + 1];
+    each(px, Math.round(oy + (x < ax ? ay : bx === ax ? by : ay + (by - ay) * Math.min(1, (x - ax) / (bx - ax))) * PX), x);
+  }
+}
+
+type Line = readonly Point[];   // screen pixels
+
+/** Height of the ground at `x` (the pieces run in order of x). */
+export function heightAt(track: readonly Point[], x: number): number {
+  let lo = 0, hi = track.length - 1;
+  while (hi - lo > 1) { const m = (lo + hi) >> 1; if (track[m][0] <= x) lo = m; else hi = m; }
+  const [ax, ay] = track[lo], [bx, by] = track[hi];
+  return bx === ax ? by : ay + (by - ay) * Math.max(0, Math.min(1, (x - ax) / (bx - ax)));
+}
+
+/** The road itself, as far as the screen shows it. */
+function roadLine(track: readonly Point[], w: number, ox: number, oy: number): Line {
+  const left = -ox / PX - 2, right = (w - ox) / PX + 2;
+  return track.filter((p, i) => (track[i + 1]?.[0] ?? p[0]) >= left && (track[i - 1]?.[0] ?? p[0]) <= right).map(([x, y]) => [ox + x * PX, oy + y * PX] as const);
+}
+
+/** The pen's ground: where the road runs and where its mountains stand (maluchrite.css lowers them), as shares of the height. */
+const PEN_ROAD = 0.725, FOOT = 0.78;
+/** The tile of turf: as wide as the ground strip at twice its size, and deeper than any screen shows below the road. */
+const TURF_W = 346, TURF_H = 900, TURF_TOP = 36;
+
+/**
+ * One deep tile of meadow: the ground strip at twice its size on top, then the four strips, all at twice their size, again and again below it,
+ * close enough to leave no gap. Made once, so the whole ground is one fill for each piece of road however much grass it shows.
+ */
+function turfTile(meadow: readonly Meadow[]): HTMLCanvasElement | null {
+  if (!meadow.every(m => m.strip.naturalHeight)) return null;   // (the pictures are still on the way)
+  const tile = document.createElement('canvas'); tile.width = TURF_W; tile.height = TURF_H;
+  const c = tile.getContext('2d');
+  if (!c) return null;
+  c.imageSmoothingEnabled = false;
+  c.fillStyle = '#1c2e0a'; c.fillRect(0, TURF_TOP + 6, TURF_W, TURF_H);
+  const row = (picture: number, y: number, shift: number) => {
+    const { strip } = meadow[picture];
+    for (let x = (shift % TURF_W) - TURF_W; x < TURF_W; x += TURF_W) c.drawImage(strip, x, y, TURF_W, strip.naturalHeight * 2);
+  };
+  const ground = meadow[3].strip;
+  for (let k = 0, y = 36; y < TURF_H; k++) {
+    const picture = [2, 1, 3, 0][k % 4];
+    row(picture, y, k * 71);
+    y += Math.round(meadow[picture].strip.naturalHeight * 1.2);   // (just under its own height at twice the size, so they meet)
+  }
+  c.drawImage(ground, 0, 0, TURF_W, ground.naturalHeight * 2);
+  return tile;
+}
+
+/** The turf laid along the road, sheared to each piece's slope. Above the road the pen's own sky and mountains show. */
+function penGround(ctx: CanvasRenderingContext2D, art: Art, line: Line, ox: number) {
+  const w = ctx.canvas.width, h = ctx.canvas.height;
+  ctx.fillStyle = '#1c2e0a'; ctx.fillRect(0, Math.round(h * FOOT), w, h);   // under the mountains' foot, where the road dips below it
+  if (!art.turf) { const tile = turfTile(art.meadow!); if (tile) art.turf = ctx.createPattern(tile, 'repeat') ?? undefined; }
+  if (!art.turf) return;
+  ctx.fillStyle = art.turf;
+  for (let i = 1; i < line.length; i++) {
+    const [ax, ay] = line[i - 1], [bx, by] = line[i];
+    if (bx - ax < 1) continue;
+    const slope = (by - ay) / (bx - ax);
+    ctx.setTransform(1, slope, 0, 1, ox, ay - slope * (ax - ox) - TURF_TOP);
+    ctx.fillRect(ax - ox, 0, bx - ax + 1, Math.min(TURF_H, h));
+  }
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+}
+
 export function draw(ctx: CanvasRenderingContext2D, game: Scene, cam: { x: number; y: number }, art: Art, ghost?: Scene) {
   const { car, level } = game, track = level.ground;
   const w = ctx.canvas.width, h = ctx.canvas.height;
-  const ox = Math.round(w / 2 - cam.x * PX), oy = Math.round(h * 0.58 - cam.y * PX);
+  const ox = Math.round(w / 2 - cam.x * PX);
+  let oy = Math.round(h * (art.meadow ? PEN_ROAD : 0.58) - cam.y * PX);
+  // in the pen a very high jump still keeps the car on screen
+  if (art.meadow) oy = Math.round(Math.max(h * 0.1 - car.chassis.y * PX, oy));
   ctx.imageSmoothingEnabled = false;
   ctx.setTransform(1, 0, 0, 1, 0, 0);
-  ctx.fillStyle = '#7fb4e8'; ctx.fillRect(0, 0, w, h);
-  // far hills, moving slower than the road
-  for (const [depth, color, base] of [[0.15, '#8fa8c8', 0.42], [0.35, '#6d9a7a', 0.52]] as const) {
-    ctx.fillStyle = color;
-    for (let x = 0; x < w; x += 4) {
-      const u = (x + cam.x * PX * depth) / (180 * (1 + depth));
-      const y = Math.round((h * base - cam.y * PX * depth + Math.sin(u) * 26 + Math.sin(u * 2.7) * 11) / 4) * 4;
-      ctx.fillRect(x, y, 4, h - y);
+  if (art.meadow) {   // the pen's sky shows through; the same ground behind, then the road itself
+    ctx.clearRect(0, 0, w, h);
+    penGround(ctx, art, roadLine(track, w, ox, oy), ox);
+  } else {
+    ctx.fillStyle = '#7fb4e8'; ctx.fillRect(0, 0, w, h);
+    // far hills, moving slower than the road
+    for (const [depth, color, base] of [[0.15, '#8fa8c8', 0.42], [0.35, '#6d9a7a', 0.52]] as const) {
+      ctx.fillStyle = color;
+      for (let x = 0; x < w; x += 4) {
+        const u = (x + cam.x * PX * depth) / (180 * (1 + depth));
+        const y = Math.round((h * base - cam.y * PX * depth + Math.sin(u) * 26 + Math.sin(u * 2.7) * 11) / 4) * 4;
+        ctx.fillRect(x, y, 4, h - y);
+      }
     }
-  }
 
-  const ground = () => { ctx.beginPath(); track.forEach(([x, y], i) => { ctx[i ? 'lineTo' : 'moveTo'](ox + x * PX, oy + y * PX); }); };
-  ground(); ctx.lineTo(ox + track[track.length - 1][0] * PX, oy + 40 * PX); ctx.lineTo(ox + track[0][0] * PX, oy + 40 * PX); ctx.closePath();
-  ctx.fillStyle = '#6b4a2f'; ctx.fill();
-  // solid earth behind the end walls
-  const [lx, ly] = track[0], [rx, ry] = track[track.length - 1];
-  ctx.fillRect(0, oy + ly * PX, Math.max(0, ox + lx * PX), h * 4);
-  ctx.fillRect(ox + rx * PX, oy + ry * PX, Math.max(0, w - ox - rx * PX), h * 4);
-  ctx.lineJoin = 'round';
-  ground(); ctx.strokeStyle = '#2f5d22'; ctx.lineWidth = 8; ctx.stroke();
-  ground(); ctx.strokeStyle = '#6fae3b'; ctx.lineWidth = 3; ctx.stroke();
+    const ground = () => { ctx.beginPath(); track.forEach(([x, y], i) => { ctx[i ? 'lineTo' : 'moveTo'](ox + x * PX, oy + y * PX); }); };
+    ground(); ctx.lineTo(ox + track[track.length - 1][0] * PX, oy + 40 * PX); ctx.lineTo(ox + track[0][0] * PX, oy + 40 * PX); ctx.closePath();
+    ctx.fillStyle = '#6b4a2f'; ctx.fill();
+    // solid earth behind the end walls
+    const [lx, ly] = track[0], [rx, ry] = track[track.length - 1];
+    ctx.fillRect(0, oy + ly * PX, Math.max(0, ox + lx * PX), h * 4);
+    ctx.fillRect(ox + rx * PX, oy + ry * PX, Math.max(0, w - ox - rx * PX), h * 4);
+    ctx.lineJoin = 'round';
+    ground(); ctx.strokeStyle = '#2f5d22'; ctx.lineWidth = 8; ctx.stroke();
+    ground(); ctx.strokeStyle = '#6fae3b'; ctx.lineWidth = 3; ctx.stroke();
+
+  }
 
   if (game.ruler !== undefined) {   // a line every 2 m, and the record in gold
     const dpr = window.devicePixelRatio >= 2.5 ? 2 : 1;   // lines and lettering stay readable on very dense screens
@@ -128,17 +217,28 @@ export function draw(ctx: CanvasRenderingContext2D, game: Scene, cam: { x: numbe
   if (game.slide !== undefined) {   // tumbling snow, riding the ground up to its front
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     const front = Math.min(w, ox + game.slide * PX);
-    for (let px = 0, i = 0; px < front; px += 8) {
-      const x = (px - ox) / PX;
-      while (i < track.length - 2 && track[i + 1][0] < x) i++;
-      const [ax, ay] = track[i], [bx, by] = track[i + 1];
-      const gy = oy + (bx === ax ? by : ay + (by - ay) * Math.max(0, Math.min(1, (x - ax) / (bx - ax)))) * PX;
+    columns(track, ox, oy, front, 8, (px, gy, x) => {
       const nose = Math.min(1, (front - px) / (2 * PX));
       const high = Math.round((3 * PX * Math.sqrt(nose) + Math.sin(x * 3 - game.ticks / 9) * 14 + Math.sin(x * 7 + game.ticks / 5) * 8) / 4) * 4;
       ctx.fillStyle = '#e8f2ff'; ctx.fillRect(px, gy - high, 8, high + 6);
       ctx.fillStyle = '#ffffff'; ctx.fillRect(px, gy - high, 8, 8);
       ctx.fillStyle = '#a9c2e0'; ctx.fillRect(px, gy - high / 2 + ((px * 7 + game.ticks * 3) % 32), 8, 6);
+    });
+  }
+  if (car.spec.cage > 0) {   // the cage's saves left, as little squares over the car
+    ctx.setTransform(1, 0, 0, 1, Math.round(ox + car.chassis.x * PX), Math.round(oy + car.chassis.y * PX));
+    for (let i = 0; i < car.spec.cage; i++) {
+      const x = Math.round((i - (car.spec.cage - 1) / 2) * 12) - 4;
+      ctx.fillStyle = '#000'; ctx.fillRect(x, -60, 9, 9);
+      ctx.fillStyle = i < car.cages ? '#ffc531' : '#555'; ctx.fillRect(x + 2, -58, 5, 5);
     }
+  }
+  if (car.down > 0.3 && !car.crashed) {   // on its back: the seconds left
+    ctx.setTransform(1, 0, 0, 1, Math.round(ox + car.chassis.x * PX), Math.round(oy + car.chassis.y * PX));
+    ctx.font = '16px "Press Start 2P", monospace'; ctx.textAlign = 'center';
+    const left = String(Math.ceil(ON_BACK - car.down));
+    ctx.fillStyle = '#000'; ctx.fillText(left, 2, -66); ctx.fillStyle = '#ffc531'; ctx.fillText(left, 0, -68);
+    ctx.textAlign = 'start';
   }
   if (car.crashed) {
     const [x, y] = onChassis(car, 0.1, -0.9);

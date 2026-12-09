@@ -13,10 +13,10 @@ export interface MaluchGhost { ms: number; run: string; /** the upgrades it was 
 export interface MaluchSave { /** the highest reached in the half pipe, metres to a tenth */ pipe: number; rev: number; /** levels finished on earlier road layouts */ opened: number; best: Record<number, number>; ghost: Record<number, MaluchGhost>; /** the furthest in hill mode, metres */ far: number;
   /** coins ever earned (what is left to spend is this less the price of what is owned), upgrade levels, and wheels */
   earned: number; build: Record<MaluchPart, number>; wheels: string[]; wheel: string; custom: MaluchCustom[]; /** ids of deleted levels, so they stay deleted */ removed: string[] }
-export const emptyMaluchSave = (): MaluchSave => ({ pipe: 0, rev: MALUCH_REV, opened: 0, best: {}, ghost: {}, far: 0, earned: 0, build: { engine: 0, tyres: 0, suspension: 0, tank: 0, boost: 0 }, wheels: ['silver_steel'], wheel: 'silver_steel', custom: [], removed: [] });
+export const emptyMaluchSave = (): MaluchSave => ({ pipe: 0, rev: MALUCH_REV, opened: 0, best: {}, ghost: {}, far: 0, earned: 0, build: { engine: 0, tyres: 0, suspension: 0, tank: 0, boost: 0, cage: 0 }, wheels: ['silver_steel'], wheel: 'silver_steel', custom: [], removed: [] });
 
-export type MaluchPart = 'engine' | 'tyres' | 'suspension' | 'tank' | 'boost';
-export const MALUCH_PRICES: Record<MaluchPart, readonly number[]> = { engine: [60, 150, 300], tyres: [60, 150, 300], suspension: [60, 150, 300], tank: [50, 120, 250], boost: [120, 200, 350] };
+export type MaluchPart = 'engine' | 'tyres' | 'suspension' | 'tank' | 'boost' | 'cage';
+export const MALUCH_PRICES: Record<MaluchPart, readonly number[]> = { engine: [60, 150, 300], tyres: [60, 150, 300], suspension: [60, 150, 300], tank: [50, 120, 250], boost: [120, 200, 350], cage: [250, 400, 600] };
 export const MALUCH_WHEELS = [{ id: 'silver_steel', price: 0 }, { id: 'silver_multispoke', price: 80 }, { id: 'silver_three_spoke', price: 120 }, { id: 'gold_multispoke', price: 400 }] as const;
 /** Coins for finishing a level for the first time, for beating its time, and for each so many metres of a hill run. */
 export const COINS_FIRST = 50, COINS_FASTER = 10, METRES_PER_COIN = 5;
@@ -41,7 +41,7 @@ export function pickMaluchWheel(s: MaluchSave, id: string): MaluchSave {
   if (s.wheels.includes(id)) return { ...s, wheel: id };
   return maluchCoins(s) >= wheel.price ? { ...s, wheels: [...s.wheels, id], wheel: id } : s;
 }
-const MAX_RUN = 8000, RUN_RE = /^\+?[0-9a-v][0-9a-z]+(,\+?[0-9a-v][0-9a-z]+)*$/, BUILD_RE = /^[0-3]{5}$/;
+const MAX_RUN = 8000, RUN_RE = /^\+?[0-9a-v][0-9a-z]+(,\+?[0-9a-v][0-9a-z]+)*$/, BUILD_RE = /^[0-3]{5,6}$/;
 
 const ID_RE = /^[a-z0-9-]{1,40}$/;
 export function cleanMaluchCustom(raw: unknown): MaluchCustom | null {
@@ -125,7 +125,7 @@ export function sanitizeMaluchSave(raw: unknown): MaluchSave {
   if (old) s = { ...s, best: {} };
   s.opened = Math.min(MALUCH_LEVELS, Math.max(old ? finished : 0, cleanCount(r?.opened ?? 0)));
   for (const [k, v] of old ? [] : entries(r?.ghost)) { const g = v as MaluchGhost | null; if (g) s = applyMaluch(s, Number(k), g.ms, g.run, g.build); }
-  for (const p of Object.keys(s.build) as MaluchPart[]) s.build[p] = Math.min(3, cleanCount(r?.build?.[p] ?? 0));
+  for (const p of Object.keys(s.build) as MaluchPart[]) s.build[p] = Math.min(MALUCH_PRICES[p].length, cleanCount(r?.build?.[p] ?? 0));
   const owned = Array.isArray(r?.wheels) ? r.wheels : [];
   s.wheels = MALUCH_WHEELS.map(w => w.id as string).filter(id => id === 'silver_steel' || owned.includes(id));
   s.wheel = typeof r?.wheel === 'string' && s.wheels.includes(r.wheel) ? r.wheel : 'silver_steel';

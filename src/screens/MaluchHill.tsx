@@ -13,7 +13,7 @@ import { DriveScreen, useDrive, useTrickNotice, type Drive } from './MaluchDrive
 interface Hud { status: Hill['status']; far: number; fuel: number; gap: number; cones: number }
 const readHud = (g: Hill): Hud => ({ status: g.status, far: Math.floor(g.far), fuel: Math.ceil(g.fuel * 20) * 5, gap: Math.max(0, Math.floor(g.car.chassis.x - 1 - g.slide)), cones: g.cones });
 
-export function MaluchHill({ onMenu }: { onMenu: () => void }) {
+export function MaluchHill({ onMenu, pen }: { onMenu: () => void; /** played in Bóbr's pen */ pen?: { hold: boolean } }) {
   const { t } = useI18n();
   const best = useAppState(s => s.maluch.far);
   const game = useRef<Hill>(null as unknown as Hill);
@@ -48,6 +48,7 @@ export function MaluchHill({ onMenu }: { onMenu: () => void }) {
     restart: () => { keep(); begin(); tricks.clear(); setRecord(false); sync(); },
     enter: () => controls.restart(),
     onMenu,
+    pen,
     over: hud.status !== 'riding',
   };
   const controls = useDrive(drive);

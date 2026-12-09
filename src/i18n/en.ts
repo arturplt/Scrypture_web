@@ -2530,6 +2530,8 @@ export const en = {
   "mlSuspension": "Suspension",
   "mlSuspensionHint": "Softer landings, longer travel",
   "mlTank": "Fuel tank",
+  "mlCage": "Roll cage",
+  "mlCageHint": "One roof hit saved per run for each level. 3 s on your back still ends it.",
   "mlTankHint": "Hills: fuel lasts longer",
   "mlBoost": "Boost",
   "mlBoostHint": "A rocket push: Shift or X",

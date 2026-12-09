@@ -9,7 +9,7 @@ export interface PenChoice { icon: string; label: string; onClick: (from: HTMLEl
 
 /** The natural size of each sprite the disc shows (width, height), in sprite pixels: the icons are drawn at whole multiples of it, never stretched to a box. */
 const SPRITE_SIZE: Record<string, readonly [number, number]> = {
-  quiz: [116, 146], rhythm: [106, 102], joystick: [90, 93], trade: [73, 67], airplane: [109, 99], stone: [64, 64], arcade: [82, 75], timetrial: [92, 87],
+  quiz: [116, 146], rhythm: [106, 102], joystick: [90, 93], trade: [73, 67], airplane: [109, 99], stone: [64, 64], arcade: [82, 75], timetrial: [92, 87], maluch: [69, 60],
   chat_bubble_blue: [18, 18], arrow_stone_left: [16, 16],
   symbol_play: [16, 16], thropy: [78, 78], symbol_reset: [32, 32], symbol_eye: [16, 16], symbol_hand: [36, 36], pencil_yellow: [16, 16], body_active: [32, 16],
 };

@@ -2531,6 +2531,8 @@ export const la: Record<Key, string> = {
   "mlSuspension": "Suspensio",
   "mlSuspensionHint": "Casus molliores",
   "mlTank": "Olei vas",
+  "mlCage": "Cavea",
+  "mlCageHint": "Quisque gradus unum ictum tecti servat. III s in dorso cursum finiunt.",
   "mlTankHint": "Colles: oleum diutius durat",
   "mlBoost": "Impetus",
   "mlBoostHint": "Impulsus ignis: Shift vel X",

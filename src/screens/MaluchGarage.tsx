@@ -6,7 +6,7 @@ import { PARTS } from '../maluch/spec';
 
 const PART_KEYS = {
   engine: ['mlEngine', 'mlEngineHint'], tyres: ['mlTyres', 'mlTyresHint'], suspension: ['mlSuspension', 'mlSuspensionHint'],
-  tank: ['mlTank', 'mlTankHint'], boost: ['mlBoost', 'mlBoostHint'],
+  tank: ['mlTank', 'mlTankHint'], boost: ['mlBoost', 'mlBoostHint'], cage: ['mlCage', 'mlCageHint'],
 } as const satisfies Record<MaluchPart, readonly string[]>;
 const WHEEL_KEYS = { silver_steel: 'mlWheelSteel', silver_multispoke: 'mlWheelMulti', silver_three_spoke: 'mlWheelThree', gold_multispoke: 'mlWheelGold' } as const;
 
@@ -22,11 +22,11 @@ export function MaluchGarage({ onBack }: { onBack: () => void }) {
       <p className="ml-coins" role="status">{coins} {t('mlCoins')}</p>
       <p className="muted small ml-about">{t('mlEarn')}</p>
       {PARTS.map(part => {
-        const level = save.build[part], price = MALUCH_PRICES[part][level], [name, hint] = PART_KEYS[part];
+        const level = save.build[part], price = MALUCH_PRICES[part][level], [name, hint] = PART_KEYS[part], top = MALUCH_PRICES[part].length;
         return (
           <div key={part} className="ml-part">
             <div>
-              <div>{t(name)} <span className="ml-pips" aria-label={`${level}/3`}>{'■'.repeat(level)}{'□'.repeat(3 - level)}</span></div>
+              <div>{t(name)} <span className="ml-pips" aria-label={`${level}/${top}`}>{'■'.repeat(level)}{'□'.repeat(top - level)}</span></div>
               <div className="muted small">{t(hint)}</div>
             </div>
             <PixelButton scale={1} size="compact" disabled={price === undefined || coins < price} onClick={() => actions.maluchBuy(part)}>{price ?? t('mlMax')}</PixelButton>

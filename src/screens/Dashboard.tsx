@@ -124,6 +124,7 @@ export function Dashboard() {
       { icon: 'stone', label: t('rockThrowing'), onClick: () => setStep('rock') },
       { icon: 'body_active', label: t('exPushups'), onClick: () => playFree({ kind: 'pushups' }) },
       { icon: 'arcade', label: 'Breakrite', onClick: () => playFree({ kind: 'breakrite' }), onHold: () => { setStep(null); navigate('/apps/breakrite'); } },
+      { icon: 'maluch', label: 'Maluchrite', onClick: () => playFree({ kind: 'maluch' }), onHold: () => { setStep(null); navigate('/apps/maluchrite'); } },
       { icon: 'airplane', label: t('world'), onClick: from => { setStep(null); flyNow(from); }, onHold: () => { setStep(null); flyLake(); } },
       { icon: 'arrow_stone_left', label: t('back'), onClick: () => setStep('main') },
     ]

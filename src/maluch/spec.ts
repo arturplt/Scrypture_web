@@ -1,9 +1,9 @@
 /** What the garage's upgrades do to the car. Level 0 everywhere is the car as tuned. */
 import * as T from './tuning';
 
-export interface Spec { torque: number; spin: number; grip: number; spring: number; damping: number; travel: number; burn: number; boost: number }
+export interface Spec { torque: number; spin: number; grip: number; spring: number; damping: number; travel: number; burn: number; boost: number; /** roll cage: how many times a run the roof may hit the ground */ cage: number }
 /** The upgrades in the order a build code lists them. */
-export const PARTS = ['engine', 'tyres', 'suspension', 'tank', 'boost'] as const;
+export const PARTS = ['engine', 'tyres', 'suspension', 'tank', 'boost', 'cage'] as const;
 export type Part = (typeof PARTS)[number];
 export type Build = Record<Part, number>;
 
@@ -18,6 +18,7 @@ export function specOf(b: Partial<Build> = {}): Spec {
     spring: T.SPRING * (1 + 0.07 * at('suspension')), damping: T.DAMPING * (1 + 0.2 * at('suspension')), travel: T.TRAVEL + 0.02 * at('suspension'),
     burn: 1 - 0.13 * at('tank'),
     boost: BOOST_SECONDS[at('boost')],
+    cage: at('cage'),
   };
 }
 export const buildCode = (b: Partial<Build>) => PARTS.map(p => b[p] ?? 0).join('');

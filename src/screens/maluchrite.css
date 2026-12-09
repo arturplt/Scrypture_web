@@ -34,6 +34,16 @@
 .ml-tools .ml-off { filter: grayscale(1) brightness(.7); }
 .ml-warn { margin: 0; text-align: center; color: var(--gold); text-shadow: 1px 1px 0 #000; }
 .ml-mine { display: grid; gap: calc(4 * var(--u)); }
-.ml-pad.ml-gas { min-width: calc(72 * var(--u)); min-height: calc(56 * var(--u)); }
-.ml-pad.ml-boost { min-height: calc(48 * var(--u)); }
-.ml-thumb .ml-brake { align-self: end; }
+.ml-pads .ml-pad { height: calc(52 * var(--u)); min-height: calc(52 * var(--u)); display: flex; align-items: center; justify-content: center; }   /* all one height */
+.ml-pads .ml-pad.ml-gas { min-width: calc(72 * var(--u)); }
+/* in Bóbr's pen: the card is the window, and its own sky is behind */
+.pen-game .screen.ml { position: absolute; background: none; padding: calc(6 * var(--u)); transition: opacity .35s; }
+.pen-game .screen.ml.ml-held { opacity: 0; }
+.pen-game .ml-pad:not(.ml-gas) { min-width: calc(40 * var(--u)); }
+/* while driving, the pen's leaves, pollen and fireflies are put away (they hang still behind the game) */
+.pen-card:has(.ml-pen) :is(.pollen, .leaf, .ff-rig) { display: none; }
+/* and the mountains stand much lower, their peaks just above the car */
+.pen-card:has(.ml-pen) .scene-mountains { translate: 0 36%; }
+.pen-card:has(.ml-pen) .scene-trees { translate: 0 63%; }   /* with the tree line along their foot */
+/* the two lean buttons are wide ones (and Turn, over them, with them) */
+.ml-pads .ml-pad.ml-back, .ml-pads .ml-pad.ml-fore, .pen-game .ml-pads .ml-pad:is(.ml-back, .ml-fore) { min-width: calc(66 * var(--u)); }
