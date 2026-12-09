@@ -7,12 +7,12 @@ import { SPIKE_R, type Point } from './levels';
 import { ON_BACK, onChassis, type Car } from './physics';
 import { AXLE_Y, PX, TURN_SHOW, WHEEL_R } from './tuning';
 
-export interface Art { right: HTMLImageElement; left: HTMLImageElement; wheel: HTMLImageElement; front: HTMLImageElement; rear: HTMLImageElement; cone: HTMLImageElement; target: HTMLImageElement; /** in Bóbr's pen: its four meadow strips, far to near, the sky being left clear above them */ meadow?: Meadow[]; /** the strips stacked into one deep tile, once */ turf?: CanvasPattern }
+export interface Art { right: HTMLImageElement; left: HTMLImageElement; wheel: HTMLImageElement; front: HTMLImageElement; rear: HTMLImageElement; cone: HTMLImageElement; target: HTMLImageElement; /** in Bóbr's pen: its four meadow strips, far to near, the sky being left clear above them */ meadow?: Meadow[]; /** the strips stacked into one deep tile, once */ turf?: CanvasPattern; /** the pack's soil tile, for the ground in levels */ soil: HTMLImageElement; soilFill?: CanvasPattern }
 interface Meadow { strip: HTMLImageElement; pattern?: CanvasPattern | null }
 export function loadArt(onLoad: () => void, wheel = 'silver_steel', pen = false): Art {
   const load = (src: string) => { const i = new Image(); i.onload = onLoad; i.src = src; return i; };
   const img = (name: string, folder = 'maluch') => load(`${import.meta.env.BASE_URL}assets/${folder}/${name}.png`);
-  return { right: img('side_right_body'), left: img('side_left_body'), wheel: img(`wheel_${wheel}`), front: img('front'), rear: img('rear'), cone: img('pinecone', 'items'), target: img('target', 'raw'),
+  return { right: img('side_right_body'), left: img('side_left_body'), wheel: img(`wheel_${wheel}`), front: img('front'), rear: img('rear'), cone: img('pinecone', 'items'), target: img('target', 'raw'), soil: img('soil', 'terrain'),
     meadow: pen ? [grass1, grass2, grass3, grass4].map(src => ({ strip: load(src) })) : undefined };
 }
 /** Where the chassis centre sits in a body sprite. */
@@ -103,6 +103,14 @@ export function draw(ctx: CanvasRenderingContext2D, game: Scene, cam: { x: numbe
   if (art.meadow) oy = Math.round(Math.max(h * 0.1 - car.chassis.y * PX, oy));
   ctx.imageSmoothingEnabled = false;
   ctx.setTransform(1, 0, 0, 1, 0, 0);
+  /** soil that moves with the world */
+  const soil = (): string | CanvasPattern => {
+    if (!art.soil.complete || !art.soil.naturalWidth) return '#6b4a2f';
+    art.soilFill ??= ctx.createPattern(art.soil, 'repeat') ?? undefined;
+    if (!art.soilFill) return '#6b4a2f';
+    art.soilFill.setTransform(new DOMMatrix().translate(ox, oy));
+    return art.soilFill;
+  };
   if (art.meadow) {   // the pen's sky shows through; the same ground behind, then the road itself
     ctx.clearRect(0, 0, w, h);
     penGround(ctx, art, roadLine(track, w, ox, oy), ox);
@@ -120,7 +128,7 @@ export function draw(ctx: CanvasRenderingContext2D, game: Scene, cam: { x: numbe
 
     const ground = () => { ctx.beginPath(); track.forEach(([x, y], i) => { ctx[i ? 'lineTo' : 'moveTo'](ox + x * PX, oy + y * PX); }); };
     ground(); ctx.lineTo(ox + track[track.length - 1][0] * PX, oy + 40 * PX); ctx.lineTo(ox + track[0][0] * PX, oy + 40 * PX); ctx.closePath();
-    ctx.fillStyle = '#6b4a2f'; ctx.fill();
+    ctx.fillStyle = soil(); ctx.fill();
     // solid earth behind the end walls
     const [lx, ly] = track[0], [rx, ry] = track[track.length - 1];
     ctx.fillRect(0, oy + ly * PX, Math.max(0, ox + lx * PX), h * 4);
@@ -147,7 +155,7 @@ export function draw(ctx: CanvasRenderingContext2D, game: Scene, cam: { x: numbe
 
   for (const poly of level.platforms ?? []) {
     ctx.beginPath(); poly.forEach(([x, y], i) => { ctx[i ? 'lineTo' : 'moveTo'](ox + x * PX, oy + y * PX); }); ctx.closePath();
-    ctx.fillStyle = '#6b4a2f'; ctx.fill();
+    ctx.fillStyle = soil(); ctx.fill();
     ctx.strokeStyle = '#2f5d22'; ctx.lineWidth = 6; ctx.stroke();
     ctx.strokeStyle = '#6fae3b'; ctx.lineWidth = 2; ctx.stroke();
   }

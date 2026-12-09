@@ -28,7 +28,7 @@ export function unsavedWork(custom: readonly MaluchCustom[]): boolean {
 /** Put a saved level on the board. */
 export const openInEditor = (c: MaluchCustom) => keep({ draft: c.map, id: c.id });
 const TOOLS = { ground: 'mlGround', platform: 'mlPlatform', cone: 'mlCone', spike: 'mlSpike', target: 'mlTarget', start: 'mlStart', erase: 'mlErase' } as const;
-const PIECES = { hill: 'mlHillPiece', ramp: 'mlRampPiece', pit: 'mlPit', bumps: 'mlBumps', wall: 'mlWall' } as const;
+const PIECES = { hill: 'mlHillPiece', ramp: 'mlRampPiece', pit: 'mlPit', bumps: 'mlBumps', wall: 'mlWall', meadow: 'mlT_meadow', gentle: 'mlT_gentle', steepSlope: 'mlT_steepSlope', knoll: 'mlT_knoll', rolling: 'mlT_rolling', valley: 'mlT_valley', terraces: 'mlT_terraces', crest: 'mlT_crest', rough: 'mlT_rough', lopsided: 'mlT_lopsided', stairs: 'mlT_stairs', bowl: 'mlT_bowl' } as const;
 const ZOOMS = [0.25, 0.4, 0.6, 1];
 /** How far right of the start the view opens: less on a phone, so the car is on screen. */
 const ahead = () => (window.innerWidth < 600 ? 3 : 6);

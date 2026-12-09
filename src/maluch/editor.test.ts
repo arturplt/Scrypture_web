@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { drag, emptyDraft, gripAt, makeLevel, problems, readDraft, stamp, tap, LIMITS, type Stamp } from './editor';
+import { cleanDraft, drag, emptyDraft, gripAt, makeLevel, problems, readDraft, stamp, tap, LIMITS, STAMPS, type Stamp } from './editor';
 import { newGame, tick } from './game';
 import { DT } from './tuning';
 
@@ -54,5 +54,16 @@ describe('maluch map editor', () => {
     expect(readDraft(JSON.stringify(d))).toEqual(d);
     expect(readDraft('{')).toEqual(emptyDraft());
     expect(readDraft('{"ground":[[0,"a"]]}')).toEqual(emptyDraft());
+  });
+});
+
+describe('stamps', () => {
+  it('every piece runs left to right, adds a drivable slope, and survives clean-up', () => {
+    for (const k of Object.keys(STAMPS) as Stamp[]) {
+      const d = stamp(emptyDraft(), k);
+      expect(d.ground.length, k).toBeGreaterThan(emptyDraft().ground.length);
+      d.ground.slice(1).forEach((p, i) => expect(p[0], k).toBeGreaterThanOrEqual(d.ground[i][0]));
+      expect(cleanDraft(JSON.parse(JSON.stringify(d))), k).not.toBeNull();
+    }
   });
 });

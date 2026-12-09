@@ -101,6 +101,19 @@ export const STAMPS = {
   pit: { ground: [[4, 0], [6, -0.75], [6, 3], [9, 3], [9, 0], [22, 0]], spikes: [[7.5, 2.75]] },
   bumps: { ground: [[2, 0], [3, -0.5], [4, 0], [5, -0.5], [6, 0], [7, -0.5], [8, 0], [9, -0.5], [10, 0], [19, 0]], spikes: [] },
   wall: { ground: [[1.25, -0.25], [2.5, -0.75], [3.5, -1.5], [4.25, -2.5], [4.75, -3.75], [9, -3.75]], spikes: [] },
+  // the Solarpunk terrain pack's twelve modules, 6 m each; the heights are read from the pictures' top edges
+  meadow: { ground: [[6, 0]],  spikes: [] },
+  gentle: { ground: [[1.5, -0.25],  [3, -0.5],  [4.5, -1],  [6, -1]],  spikes: [] },
+  steepSlope: { ground: [[1, -0.4],  [2.5, -0.75],  [5, -1.75],  [6, -1.5]],  spikes: [] },
+  knoll: { ground: [[1, -0.5],  [2.5, -1.5],  [3.5, -1.75],  [4.5, -1.1],  [5.5, -0.4],  [6, 0]],  spikes: [] },
+  rolling: { ground: [[1, -0.75],  [2, -0.5],  [3, -0.25],  [4.5, -1],  [5.5, -0.5],  [6, 0]],  spikes: [] },
+  valley: { ground: [[1, 0],  [2, 0.75],  [3.5, 1],  [4.5, 0.4],  [5.25, -0.2],  [5.75, 0]],  spikes: [] },
+  terraces: { ground: [[1.5, -0.25],  [2, -0.75],  [3.5, -0.75],  [4, -1.25],  [6, -1.25]],  spikes: [] },
+  crest: { ground: [[1, -0.5],  [1.5, -1],  [3, -1.75],  [4, -1.25],  [4.5, -0.75],  [5.5, -0.5],  [6, 0]],  spikes: [] },
+  rough: { ground: [[1, -0.5],  [1.5, -0.25],  [2.5, -0.75],  [3, -0.25],  [4, -0.5],  [5, -0.5],  [5.5, -0.75],  [6, -0.25]],  spikes: [] },
+  lopsided: { ground: [[1, -0.5],  [2.5, -1.25],  [3.5, -1.25],  [4, -1.5],  [5, -1],  [6, 0]],  spikes: [] },
+  stairs: { ground: [[1, -0.25],  [2.5, -0.25],  [3, -1],  [4, -1],  [4.5, -1.5],  [6, -1.5]],  spikes: [] },
+  bowl: { ground: [[1, 0],  [2.5, 0.75],  [3.5, 0.6],  [4.5, 0.25],  [5, 0],  [6, 0]],  spikes: [] },
 } as const satisfies Record<string, { ground: readonly Point[]; spikes: readonly Point[] }>;
 export type Stamp = keyof typeof STAMPS;
 
