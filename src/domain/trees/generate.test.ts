@@ -1,6 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { generateTree, type Tree } from './generate';
+import { BIRCH } from './birchParts';
 import { OAK } from './oakParts';
+import { PINE } from './pineParts';
+import { POPLAR } from './poplarParts';
 
 const SEEDS = Array.from({ length: 200 }, (_, i) => i + 1);
 const trees: Tree[] = SEEDS.map(s => generateTree(OAK, s));
@@ -40,5 +43,54 @@ describe('generateTree', () => {
       const cx = OAK.ground[0], limbs = t.parts.filter(p => p.kind === 'primary');
       expect(limbs.some(p => p.joint[0] < cx) && limbs.some(p => p.joint[0] > cx)).toBe(true);
     }
+  });
+});
+
+describe('the birch', () => {
+  const birches = SEEDS.slice(0, 60).map(s => generateTree(BIRCH, s, { lengths: 2 }));
+  const bw = [BIRCH.roots, BIRCH.collar, ...BIRCH.middle, BIRCH.fork, ...BIRCH.primary, ...BIRCH.secondary, ...BIRCH.twig];
+  it('hangs every wood part from its joint and keeps all on the canvas', () => {
+    const [W, H] = BIRCH.canvas;
+    for (const t of birches) for (const p of t.parts) {
+      // (the widest limbs may lose a few pixels of fine twig at the edge; the pen leaves room at the sides for the wind)
+      expect(p.x).toBeGreaterThanOrEqual(-16); expect(p.y).toBeGreaterThanOrEqual(-16);
+      expect(p.x + p.w).toBeLessThanOrEqual(W + 16); expect(p.y + p.h).toBeLessThanOrEqual(H);
+      if (p.kind === 'leaves') continue;
+      const s = bw.find(w => w.file === p.file)!;
+      expect([p.x + (p.flip ? p.w - 1 - s.base[0] : s.base[0]), p.y + s.base[1]]).toEqual([...p.joint]);
+    }
+  });
+  it('has branches and leaves', () => {
+    for (const t of birches) { expect(t.parts.filter(p => p.kind === 'primary').length).toBeGreaterThan(2); expect(t.parts.filter(p => p.kind === 'leaves').length).toBeGreaterThan(8); }
+  });
+});
+
+describe('the pine', () => {
+  const pines = SEEDS.slice(0, 40).map(s => generateTree(PINE, s, { lengths: 2 }));
+  const pw = [PINE.roots, PINE.collar, ...PINE.middle, PINE.fork, ...PINE.primary, ...PINE.secondary, ...PINE.twig];
+  it('hangs every wood part from its joint', () => {
+    for (const t of pines) for (const p of t.parts) {
+      if (p.kind === 'leaves') continue;
+      const s = pw.find(w => w.file === p.file)!;
+      expect([p.x + (p.flip ? p.w - 1 - s.base[0] : s.base[0]), p.y + s.base[1]]).toEqual([...p.joint]);
+    }
+  });
+  it('has branches and needle pads', () => {
+    for (const t of pines) { expect(t.parts.filter(p => p.kind === 'primary').length).toBeGreaterThan(2); expect(t.parts.filter(p => p.kind === 'leaves').length).toBeGreaterThan(4); }
+  });
+});
+
+describe('the poplar', () => {
+  const poplars = SEEDS.slice(0, 40).map(s => generateTree(POPLAR, s, { lengths: 1 }));
+  const w = [POPLAR.roots, POPLAR.collar, ...POPLAR.middle, POPLAR.fork, ...POPLAR.primary, ...POPLAR.secondary, ...POPLAR.twig];
+  it('hangs every wood part from its joint', () => {
+    for (const t of poplars) for (const p of t.parts) {
+      if (p.kind === 'leaves') continue;
+      const s = w.find(q => q.file === p.file)!;
+      expect([p.x + (p.flip ? p.w - 1 - s.base[0] : s.base[0]), p.y + s.base[1]]).toEqual([...p.joint]);
+    }
+  });
+  it('has branches and plumes', () => {
+    for (const t of poplars) { expect(t.parts.filter(p => p.kind === 'primary').length).toBeGreaterThan(2); expect(t.parts.filter(p => p.kind === 'leaves').length).toBeGreaterThan(8); }
   });
 });

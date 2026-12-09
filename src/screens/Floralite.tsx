@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { actions, useAppState } from '../data/hooks';
 import { DEFAULT_PEN } from '../domain/penSettings';
-import { DEFAULT_TREES, SHAPE_LIMITS, type TreeDesign } from '../domain/trees/design';
+import { DEFAULT_TREES, SHAPE_LIMITS, SPECIES_NAMES, defaultDesign, maxLengths, type TreeDesign } from '../domain/trees/design';
 import { wavePhase, windAt } from '../domain/environmentWind';
 import { LIFE_SECONDS } from '../domain/trees/life';
 import { useI18n } from '../i18n/useT';
@@ -44,7 +44,7 @@ function exportPng(design: TreeDesign) {
       if (!b) return;
       const a = document.createElement('a');
       a.href = URL.createObjectURL(b);
-      a.download = `floralite-oak-${design.seed}.png`;
+      a.download = `floralite-${design.species}-${design.seed}.png`;
       a.click();
       setTimeout(() => URL.revokeObjectURL(a.href), 1000);
     }, 'image/png');
@@ -65,10 +65,10 @@ export function Floralite() {
   const canvas = useRef<HTMLCanvasElement>(null);
   const view = useRef({ wind, playing, age }); view.current = { wind, playing, age };
 
-  const { seed, lengths, limbs, arms, low, leaves } = draft;
+  const { species, seed, lengths, limbs, arms, low, leaves } = draft;
   useEffect(() => {
     if (!canvas.current) return;
-    const tree = createPenTree(canvas.current, { seed, lengths, limbs, arms, low, leaves, size: 1 });
+    const tree = createPenTree(canvas.current, { species, seed, lengths, limbs, arms, low, leaves, size: 1 });
     let last = performance.now();
     const step = () => {
       const now = performance.now(), v = view.current, secs = now / 1000 + 60, w = windAt(secs);
@@ -80,7 +80,7 @@ export function Floralite() {
     step();
     const id = setInterval(step, 100);
     return () => clearInterval(id);
-  }, [seed, lengths, limbs, arms, low, leaves]);
+  }, [species, seed, lengths, limbs, arms, low, leaves]);
 
   const set = (patch: Partial<TreeDesign>) => setDraft(d => ({ ...d, ...patch }));
   const choose = (i: number) => { setSpot(i); setDraft(planted[i]); };
@@ -105,6 +105,10 @@ export function Floralite() {
         </div>
       </PixelFrame>
       <PixelFrame theme="gold_thick" scale={1} className="card fl-panel">
+        <div className="small">{t('flSpecies')}</div>
+        <div className="row fl-buttons">
+          {SPECIES_NAMES.map(n => <PixelButton key={n} scale={1} size="compact" className={n === species ? 'fl-on' : ''} aria-pressed={n === species} onClick={() => n !== species && setDraft(d => ({ ...defaultDesign(n, d.seed), size: d.size }))}>{t(n === 'oak' ? 'flOak' : n === 'birch' ? 'flBirch' : n === 'pine' ? 'flPine' : 'flPoplar')}</PixelButton>)}
+        </div>
         <div className="row between">
           <label className="row small">{t('flSeed')}
             <input className="fl-seed" type="number" inputMode="numeric" min={SHAPE_LIMITS.seed[0]} max={SHAPE_LIMITS.seed[1]} value={draft.seed}
@@ -112,7 +116,7 @@ export function Floralite() {
           </label>
           <PixelButton scale={1} size="compact" onClick={() => set({ seed: Math.floor(Math.random() * 10000) })}>{t('flDice')}</PixelButton>
         </div>
-        <Row label={t('flLengths')} text={String(draft.lengths)} value={draft.lengths} min={SHAPE_LIMITS.lengths[0]} max={SHAPE_LIMITS.lengths[1]} onChange={v => set({ lengths: v })} />
+        <Row label={t('flLengths')} text={String(draft.lengths)} value={draft.lengths} min={SHAPE_LIMITS.lengths[0]} max={maxLengths(species)} onChange={v => set({ lengths: v })} />
         <Row label={t('flLow')} text={String(draft.low)} value={draft.low} min={SHAPE_LIMITS.low[0]} max={SHAPE_LIMITS.low[1]} onChange={v => set({ low: v })} />
         {/* (the leftmost step of these two lets the seed decide) */}
         <Row label={t('flLimbs')} text={auto(draft.limbs)} value={draft.limbs ?? -1} min={-1} max={SHAPE_LIMITS.limbs[1]} onChange={v => set({ limbs: v < SHAPE_LIMITS.limbs[0] ? null : v })} />

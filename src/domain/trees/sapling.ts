@@ -41,7 +41,7 @@ export function sapling(sp: Species, seed: number, stage: number): Tree {
   const foot = roots ? roots.at(sp.roots.sockets.trunk[0]) : sp.ground;
   const [thick, tall] = s.stem;
   // the straightest twig is the first shoot; a trunk length, squeezed, is every stem after it
-  const stick = sp.twig[2], trunk = sp.middle[0];
+  const stick = sp.shoot ?? sp.twig[2], trunk = sp.middle[0];
   const stem = thick
     ? put('trunk', trunk, foot, roots?.i ?? -1, false, 500, thick, tall)
     : put('trunk', stick, foot, -1, false, 500, stick.w, tall);

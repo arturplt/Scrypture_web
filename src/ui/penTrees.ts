@@ -3,6 +3,7 @@ import { FOOT, generateTree } from '../domain/trees/generate';
 import type { TreeDesign } from '../domain/trees/design';
 import { treeAtAge } from '../domain/trees/life';
 import { OAK } from '../domain/trees/oakParts';
+import { SPECIES } from '../domain/trees/species';
 import { saplings } from '../domain/trees/sapling';
 import { MAX_SWAY, treePose } from '../domain/trees/pose';
 
@@ -43,9 +44,10 @@ export interface PenTree {
 }
 
 export function createPenTree(canvas: HTMLCanvasElement, design: TreeDesign): PenTree {
-  const tree = generateTree(OAK, design.seed, design);
-  const src = (file: string) => `${OAK.dir}/${file}`;
-  const young = saplings(OAK, design.seed);
+  const sp = SPECIES[design.species] ?? OAK, foot = sp.foot ?? FOOT;
+  const tree = generateTree(sp, design.seed, design);
+  const src = (file: string) => `${sp.dir}/${file}`;
+  const young = saplings(sp, design.seed);
   const imgs = [tree, ...young].flatMap(t => t.parts.map(p => imageOf(src(p.file))));
   const full = document.createElement('canvas');   // (the tree at its own size, before it is shrunk to its age)
   full.width = canvas.width; full.height = canvas.height;
@@ -64,13 +66,13 @@ export function createPenTree(canvas: HTMLCanvasElement, design: TreeDesign): Pe
       g.clearRect(0, 0, full.width, full.height);
       for (const i of now.parts.map((_, i) => i).sort((a, b) => now.parts[a].z - now.parts[b].z)) {
         const p = now.parts[i], x = p.x + MAX_SWAY + pose[i], plain = imageOf(src(p.file)), img = p.shade ? inShade(plain, p.shade) : plain;
-        if (p.kind === 'fork') for (let c = 0; c < p.w; c++) g.drawImage(img, c, 0, 1, p.h - FOOT[c % FOOT.length], x + c, p.y, 1, p.h - FOOT[c % FOOT.length]);   // (never mirrored)
+        if (p.kind === 'fork') for (let c = 0; c < p.w; c++) g.drawImage(img, c, 0, 1, p.h - foot[c % foot.length], x + c, p.y, 1, p.h - foot[c % foot.length]);   // (never mirrored)
         else if (p.flip) { g.setTransform(-1, 0, 0, 1, x + p.w, p.y); g.drawImage(img, 0, 0, p.sw ?? p.w, p.sh ?? p.h, 0, 0, p.w, p.h); g.setTransform(1, 0, 0, 1, 0, 0); }
         else g.drawImage(img, 0, 0, p.sw ?? p.w, p.sh ?? p.h, x, p.y, p.w, p.h);
       }
       out.clearRect(0, 0, canvas.width, canvas.height);
       if (scale > 0) {   // shrunk towards where it stands
-        const gx = OAK.ground[0] + MAX_SWAY, gy = OAK.ground[1];
+        const gx = sp.ground[0] + MAX_SWAY, gy = sp.ground[1];
         out.drawImage(full, Math.round(gx * (1 - scale)), Math.round(gy * (1 - scale)), Math.round(full.width * scale), Math.round(full.height * scale));
       }
       t.version++;

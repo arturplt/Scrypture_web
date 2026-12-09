@@ -37,8 +37,10 @@ describe('saved trees', () => {
   it('falls back to the defaults and keeps what is valid, inside the limits', () => {
     expect(sanitizeTrees('x')).toEqual(DEFAULT_TREES);
     const t = sanitizeTrees([{ seed: 42, lengths: 9, limbs: 1, arms: 'lots', leaves: -2, size: 3 }]);
-    expect(t[0]).toEqual({ seed: 42, lengths: 3, limbs: 1, arms: null, low: 2, leaves: 0, size: 1.2 });
+    expect(t[0]).toEqual({ species: 'oak', seed: 42, lengths: 3, limbs: 1, arms: null, low: 2, leaves: 0, size: 1.2 });
     expect(t.slice(1)).toEqual(DEFAULT_TREES.slice(1));
+    expect(sanitizeTrees([{ species: 'birch' }, { species: 'elm' }])[0].species).toBe('birch');
+    expect(sanitizeTrees([{ species: 'birch' }, { species: 'elm' }])[1].species).toBe('oak');
   });
   it('is kept with the pen settings only once something was planted', () => {
     expect(sanitizePen({}).trees).toBeUndefined();
