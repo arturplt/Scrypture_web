@@ -17,7 +17,7 @@ export const BIRCH: Species = {
   canvas: [224, 300],
   ground: [112, 298],
   // a slender oval: the leaves hang from the fork down along the trunk, and the trunk stays bare near the ground
-  crown: { above: 40, below: 150, half: 58, widest: 0.5, clear: 40 },
+  crown: { above: 40, below: 150, half: 46, widest: 0.5, clear: 40 },
   roots: wood('roots_base', 54, 38, [26, 37], { trunk: [[26, 2]] }),
   collar: ODD,
   middle: [EVEN, ODD],

@@ -30,7 +30,7 @@ export const WILLOW: Species = {
   foot: [0],
   droop: 6,
   leafGap: 26,
-  curtain: { chance: 0.3, depth: 2, long: 6 },
+  curtain: { chance: 0.5, depth: 3, long: 6 },
   fork: wood('trunk_top_crown_connector', 77, 44, [36, 43], {
     limb: [[4, 19], [74, 18], [12, 11], [63, 6], [30, 6], [5, 15]],
     leader: [[28, 6], [52, 2]],

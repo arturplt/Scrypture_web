@@ -16,7 +16,8 @@ export const DEAD: Species = {
   canvas: [232, 300],
   ground: [116, 298],
   // a ragged, open crown: the snag's limbs stay sparse
-  crown: { above: 100, below: 80, half: 70, widest: 0.6, clear: 40 },
+  sparse: 0.5,
+  crown: { above: 110, below: 80, half: 58, widest: 0.6, clear: 40 },
   roots: wood('roots_base', 49, 34, [24, 33], { trunk: [[24, 2]] }),
   collar: ODD,
   middle: [EVEN, ODD],

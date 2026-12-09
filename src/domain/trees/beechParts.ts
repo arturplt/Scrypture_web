@@ -18,7 +18,7 @@ export const BEECH: Species = {
   canvas: [224, 300],
   ground: [112, 298],
   // a broad dome of dense leaves over a smooth grey trunk
-  crown: { above: 40, below: 115, half: 66, widest: 0.4, clear: 55 },
+  crown: { above: 80, below: 115, half: 76, widest: 0.45, clear: 55 },
   leafGap: 13,
   droop: -10,
   roots: wood('roots_base', 47, 34, [21, 32], { trunk: [[21, 3]] }),

@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { actions, useAppState } from '../data/hooks';
 import { DEFAULT_PEN } from '../domain/penSettings';
-import { DEFAULT_TREES, SHAPE_LIMITS, SPECIES_NAMES, defaultDesign, maxLengths, type TreeDesign } from '../domain/trees/design';
+import { formsOf, isRare, type FormName } from '../domain/trees/forms';
+import { DEFAULT_TREES, SHAPE_LIMITS, SPECIES_NAMES, defaultDesign, maxLengths, type SpeciesName, type TreeDesign } from '../domain/trees/design';
 import { wavePhase, windAt } from '../domain/environmentWind';
 import { LIFE_SECONDS } from '../domain/trees/life';
 import { useI18n } from '../i18n/useT';
@@ -26,31 +27,45 @@ function Row({ label, text, value, min, max, step = 1, onChange }: { label: stri
   );
 }
 
-/** Saves the grown, still tree as a transparent picture, every pixel EXPORT_SCALE across. */
-function exportPng(design: TreeDesign) {
+/** Waits (at most `ms`) until the tree has painted: its pictures come in on their own time, and a broken one never will. */
+const painted = (tree: ReturnType<typeof createPenTree>, ms: number) => new Promise<boolean>(resolve => {
+  const start = performance.now();
+  const check = () => {
+    tree.update(null, 0, 0, 0);
+    if (tree.version) resolve(true);
+    else if (performance.now() - start > ms) resolve(false);
+    else setTimeout(check, 50);
+  };
+  check();
+});
+
+/** Saves the grown, still tree as a transparent picture, every pixel EXPORT_SCALE across. Resolves false when it could not. */
+async function exportPng(design: TreeDesign): Promise<boolean> {
   const small = document.createElement('canvas');
   small.width = OAK_W; small.height = OAK_H;
-  const tree = createPenTree(small, design);
-  const done = () => {
-    tree.update(null, 0, 0, 0);
-    if (!tree.version) { setTimeout(done, 100); return; }   // (its pictures are still coming)
-    const big = document.createElement('canvas');
-    big.width = OAK_W * EXPORT_SCALE; big.height = OAK_H * EXPORT_SCALE;
-    const g = big.getContext('2d');
-    if (!g) return;
-    g.imageSmoothingEnabled = false;
-    g.drawImage(small, 0, 0, big.width, big.height);
-    big.toBlob(b => {
-      if (!b) return;
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(b);
-      a.download = `floralite-${design.species}-${design.seed}.png`;
-      a.click();
-      setTimeout(() => URL.revokeObjectURL(a.href), 1000);
-    }, 'image/png');
-  };
-  done();
+  if (!(await painted(createPenTree(small, design), 8000))) return false;
+  const big = document.createElement('canvas');
+  big.width = OAK_W * EXPORT_SCALE; big.height = OAK_H * EXPORT_SCALE;
+  const g = big.getContext('2d');
+  if (!g) return false;
+  g.imageSmoothingEnabled = false;
+  g.drawImage(small, 0, 0, big.width, big.height);
+  const blob = await new Promise<Blob | null>(r => big.toBlob(r, 'image/png'));
+  if (!blob) return false;
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `floralite-${design.species}-${design.seed}.png`;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  return true;
 }
+
+const FORM_LABEL = { upright: 'flFormUpright', leaning: 'flFormLeaning', sbend: 'flFormSbend', windswept: 'flFormWindswept', forked: 'flFormForked', multi: 'flFormMulti', pollard: 'flFormPollard', broken: 'flFormBroken', spreading: 'flFormSpreading', stunted: 'flFormStunted' } as const satisfies Record<FormName, string>;
+const SPECIES_LABEL = { oak: 'flOak', birch: 'flBirch', pine: 'flPine', poplar: 'flPoplar', ash: 'flAsh', beech: 'flBeech', spruce: 'flSpruce', willow: 'flWillow', dead: 'flDead' } as const satisfies Record<SpeciesName, string>;
+/** The preview redraws at most this often. */
+const FRAME_MS = 100;
+/** The slider step just under a free choice's lowest value, which stands for "let the seed decide". */
+const autoStep = (lim: readonly [number, number]) => lim[0] - 1;
 
 /** Floralite: shape a tree from the modular parts, watch it sway and live, and plant it in one of the pen's four oak spots. */
 export function Floralite() {
@@ -62,29 +77,54 @@ export function Floralite() {
   const [wind, setWind] = useState(!reduce);
   const [playing, setPlaying] = useState(false);
   const [age, setAge] = useState(GROWN);
+  const [busy, setBusy] = useState(false);
+  const [failed, setFailed] = useState(false);
+  const [seedText, setSeedText] = useState(String(planted[0].seed));
+  /** what was being shaped for each spot when another was chosen */
+  const drafts = useRef<Record<number, TreeDesign>>({});
   const canvas = useRef<HTMLCanvasElement>(null);
   const view = useRef({ wind, playing, age }); view.current = { wind, playing, age };
 
-  const { species, seed, lengths, limbs, arms, low, leaves } = draft;
+  const { species, form, seed, lengths, limbs, arms, low, leaves } = draft;
   useEffect(() => {
     if (!canvas.current) return;
-    const tree = createPenTree(canvas.current, { species, seed, lengths, limbs, arms, low, leaves, size: 1 });
-    let last = performance.now();
-    const step = () => {
-      const now = performance.now(), v = view.current, secs = now / 1000 + 60, w = windAt(secs);
-      if (v.playing) setAge(a => (a + (now - last) / 1000) % LIFE_SECONDS);
+    const tree = createPenTree(canvas.current, { species, form, seed, lengths, limbs, arms, low, leaves, size: 1 });
+    let last = performance.now(), frame = 0, drawn = '';
+    const tick = (now: number) => {
+      frame = requestAnimationFrame(tick);
+      const dt = now - last;
+      if (dt < FRAME_MS || document.hidden) return;
       last = now;
+      const v = view.current, secs = Date.now() / 1000, w = windAt(secs);
+      if (v.playing) { v.age = (v.age + Math.min(dt, 250) / 1000) % LIFE_SECONDS; setAge(v.age); }
+      // (a still tree with no wind has nothing to redraw until the age or the wind switch changes)
+      const key = v.wind ? '' : `${v.age}`;
+      if (key && key === drawn) return;
       if (v.wind) tree.update(v.age, w.lean * w.gust, w.turbulence, wavePhase(secs, 1.3));
       else tree.update(v.age, 0, 0, 0);
+      if (tree.version) drawn = key;   // (its pictures may still be coming)
     };
-    step();
-    const id = setInterval(step, 100);
-    return () => clearInterval(id);
-  }, [species, seed, lengths, limbs, arms, low, leaves]);
+    last = -Infinity;   // (draw at once)
+    frame = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(frame);
+  }, [species, form, seed, lengths, limbs, arms, low, leaves]);
 
   const set = (patch: Partial<TreeDesign>) => setDraft(d => ({ ...d, ...patch }));
-  const choose = (i: number) => { setSpot(i); setDraft(planted[i]); };
-  const plant = (d: TreeDesign) => { setDraft(d); actions.setSettings({ pen: { ...pen, trees: planted.map((o, i) => (i === spot ? d : o)) } }); };
+  const setSeed = (n: number) => { const seed = Math.min(SHAPE_LIMITS.seed[1], Math.max(SHAPE_LIMITS.seed[0], Math.floor(n))); set({ seed }); setSeedText(String(seed)); };
+  /** typing may leave the box empty or half done; only a whole number is taken, when the box is left or Enter is pressed */
+  const commitSeed = () => { const n = Number(seedText); if (seedText.trim() !== '' && Number.isFinite(n)) setSeed(n); else setSeedText(String(draft.seed)); };
+  const choose = (i: number) => {
+    if (i === spot) return;
+    drafts.current[spot] = draft;
+    const next = drafts.current[i] ?? planted[i];
+    setSpot(i); setDraft(next); setSeedText(String(next.seed));
+  };
+  const plant = (d: TreeDesign) => { setDraft(d); setSeedText(String(d.seed)); delete drafts.current[spot]; actions.setSettings({ pen: { ...pen, trees: planted.map((o, i) => (i === spot ? d : o)) } }); };
+  const save = async () => {
+    if (busy) return;
+    setBusy(true); setFailed(false);
+    try { setFailed(!(await exportPng(draft))); } catch { setFailed(true); } finally { setBusy(false); }
+  };
   const same = (Object.keys(draft) as (keyof TreeDesign)[]).every(k => draft[k] === planted[spot][k]);
   const auto = (v: number | null) => (v === null ? t('flAuto') : String(v));
 
@@ -107,20 +147,24 @@ export function Floralite() {
       <PixelFrame theme="gold_thick" scale={1} className="card fl-panel">
         <div className="small">{t('flSpecies')}</div>
         <div className="row fl-buttons">
-          {SPECIES_NAMES.map(n => <PixelButton key={n} scale={1} size="compact" className={n === species ? 'fl-on' : ''} aria-pressed={n === species} onClick={() => n !== species && setDraft(d => ({ ...defaultDesign(n, d.seed), size: d.size }))}>{t(n === 'oak' ? 'flOak' : n === 'birch' ? 'flBirch' : n === 'pine' ? 'flPine' : n === 'poplar' ? 'flPoplar' : n === 'ash' ? 'flAsh' : n === 'beech' ? 'flBeech' : n === 'willow' ? 'flWillow' : n === 'dead' ? 'flDead' : 'flSpruce')}</PixelButton>)}
+          {SPECIES_NAMES.map(n => <PixelButton key={n} scale={1} size="compact" className={n === species ? 'fl-on' : ''} aria-pressed={n === species} onClick={() => n !== species && setDraft(d => ({ ...defaultDesign(n, d.seed), size: d.size }))}>{t(SPECIES_LABEL[n])}</PixelButton>)}
+        </div>
+        <div className="small">{t('flForm')}</div>
+        <div className="row fl-buttons">
+          {formsOf(species).map(f => <PixelButton key={f} scale={1} size="compact" className={f === form ? 'fl-on' : ''} aria-pressed={f === form} onClick={() => set({ form: f })}>{t(FORM_LABEL[f])}{isRare(species, f) ? ' *' : ''}</PixelButton>)}
         </div>
         <div className="row between">
           <label className="row small">{t('flSeed')}
-            <input className="fl-seed" type="number" inputMode="numeric" min={SHAPE_LIMITS.seed[0]} max={SHAPE_LIMITS.seed[1]} value={draft.seed}
-              onChange={e => set({ seed: Math.min(SHAPE_LIMITS.seed[1], Math.max(0, Math.floor(Number(e.target.value) || 0))) })} />
+            <input className="fl-seed" type="number" inputMode="numeric" min={SHAPE_LIMITS.seed[0]} max={SHAPE_LIMITS.seed[1]} value={seedText}
+              onChange={e => setSeedText(e.target.value)} onBlur={commitSeed} onKeyDown={e => { if (e.key === 'Enter') commitSeed(); }} />
           </label>
-          <PixelButton scale={1} size="compact" onClick={() => set({ seed: Math.floor(Math.random() * 10000) })}>{t('flDice')}</PixelButton>
+          <PixelButton scale={1} size="compact" onClick={() => setSeed(Math.random() * 10000)}>{t('flDice')}</PixelButton>
         </div>
         <Row label={t('flLengths')} text={String(draft.lengths)} value={draft.lengths} min={SHAPE_LIMITS.lengths[0]} max={maxLengths(species)} onChange={v => set({ lengths: v })} />
         <Row label={t('flLow')} text={String(draft.low)} value={draft.low} min={SHAPE_LIMITS.low[0]} max={SHAPE_LIMITS.low[1]} onChange={v => set({ low: v })} />
         {/* (the leftmost step of these two lets the seed decide) */}
-        <Row label={t('flLimbs')} text={auto(draft.limbs)} value={draft.limbs ?? -1} min={-1} max={SHAPE_LIMITS.limbs[1]} onChange={v => set({ limbs: v < SHAPE_LIMITS.limbs[0] ? null : v })} />
-        <Row label={t('flArms')} text={auto(draft.arms)} value={draft.arms ?? 1} min={1} max={SHAPE_LIMITS.arms[1]} onChange={v => set({ arms: v < SHAPE_LIMITS.arms[0] ? null : v })} />
+        <Row label={t('flLimbs')} text={auto(draft.limbs)} value={draft.limbs ?? autoStep(SHAPE_LIMITS.limbs)} min={autoStep(SHAPE_LIMITS.limbs)} max={SHAPE_LIMITS.limbs[1]} onChange={v => set({ limbs: v < SHAPE_LIMITS.limbs[0] ? null : v })} />
+        <Row label={t('flArms')} text={auto(draft.arms)} value={draft.arms ?? autoStep(SHAPE_LIMITS.arms)} min={autoStep(SHAPE_LIMITS.arms)} max={SHAPE_LIMITS.arms[1]} onChange={v => set({ arms: v < SHAPE_LIMITS.arms[0] ? null : v })} />
         <Row label={t('flLeaves')} text={`${Math.round(draft.leaves * 100)}%`} value={draft.leaves} min={0} max={1} step={0.05} onChange={v => set({ leaves: v })} />
         <Row label={t('flSize')} text={`${Math.round(draft.size * 100)}%`} value={draft.size} min={SHAPE_LIMITS.size[0]} max={SHAPE_LIMITS.size[1]} step={0.05} onChange={v => set({ size: v })} />
       </PixelFrame>
@@ -131,9 +175,10 @@ export function Floralite() {
         </div>
         <div className="row fl-buttons">
           <PixelButton scale={1} size="compact" disabled={same} onClick={() => plant(draft)}>{t(same ? 'flPlanted' : 'flPlant')}</PixelButton>
-          <PixelButton scale={1} size="compact" variant="red" onClick={() => plant(DEFAULT_TREES[spot])}>{t('flReset')}</PixelButton>
-          <PixelButton scale={1} size="compact" onClick={() => exportPng(draft)}>{t('flExport')}</PixelButton>
+          <PixelButton scale={1} size="compact" variant="red" onClick={() => { const d = DEFAULT_TREES[spot]; setDraft(d); setSeedText(String(d.seed)); }}>{t('flReset')}</PixelButton>
+          <PixelButton scale={1} size="compact" disabled={busy} onClick={save}>{t(busy ? 'flExporting' : 'flExport')}</PixelButton>
         </div>
+        {failed && <div className="small" role="alert">{t('flExportFail')}</div>}
       </PixelFrame>
     </div>
   );

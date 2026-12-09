@@ -18,7 +18,7 @@ export const POPLAR: Species = {
   canvas: [224, 300],
   ground: [112, 298],
   // a narrow column: the limbs start low on the trunk and all point up
-  crown: { above: 30, below: 120, half: 36, widest: 0.45, clear: 60 },
+  crown: { above: 30, below: 150, half: 34, widest: 0.45, clear: 30 },
   leafGap: 14,
   droop: -12,
   roots: wood('roots_base', 37, 42, [17, 41], { trunk: [[17, 3]] }),
