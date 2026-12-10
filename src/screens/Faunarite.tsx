@@ -1,7 +1,7 @@
 import { createFlyby } from '../domain/birdFlocks';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { BIRDS, GROUPS, birdUrl, newWanderer, stepWanderer, type BirdSpecies, type GroupName, type Pose, type Wanderer } from '../domain/birds';
-import { useAppState } from '../data/hooks';
+import { actions, useAppState } from '../data/hooks';
 import { BIRD_FACTS } from '../domain/birdFacts';
 import { byGroup, caughtCount, isCaught, type BirdBook } from '../domain/birdCollection';
 import { useI18n } from '../i18n/useT';
@@ -78,7 +78,14 @@ export function Faunarite() {
   const [mode, setMode] = useState<Mode>('auto');
   const [zoom, setZoom] = useState<number>(2), [count, setCount] = useState<number>(6);
   const meadow = useRef<HTMLCanvasElement>(null), close = useRef<HTMLCanvasElement>(null);
-  const caught = useAppState(s => s.birds) ?? NONE;
+  const real = useAppState(s => s.birds) ?? NONE;
+  const coins = useAppState(s => s.inventory.bcoin ?? 0);
+  /** "show all": for a minute (it costs a BCOIN) every bird shows as if caught; nothing is saved */
+  const [peekEnd, setPeekEnd] = useState(0), [now, setNow] = useState(0);
+  useEffect(() => { if (!peekEnd) return; const id = window.setInterval(() => { const n = Date.now(); setNow(n); if (n >= peekEnd) { setPeekEnd(0); window.clearInterval(id); } }, 500); return () => window.clearInterval(id); }, [peekEnd]);
+  const peeking = peekEnd > 0 && now < peekEnd;
+  const caught = useMemo(() => (peeking ? Object.fromEntries(BIRDS.map(x => [x.id, Math.max(1, real[x.id] ?? 0)])) as BirdBook : real), [peeking, real]);
+  const showAll = () => { if (peeking || !actions.spendCoin(1)) return; const n = Date.now(); setNow(n); setPeekEnd(n + 60000); };
   const live = useRef({ pick, mode, zoom, vis, count, caught }); live.current = { pick, mode, zoom, vis, count, caught };
   /** the meadow's width in sprite pixels, as last drawn (birds are moved along when it changes) */
   const meadowW = useRef(W);
@@ -201,14 +208,15 @@ export function Faunarite() {
         </div>
       </PixelFrame>
       <PixelFrame theme="gold_thick" scale={1} className="card fn-panel">
-        <div className="small">{t('fnBirds')} ({vis.length}) · {t('fnCollection', { n: caughtCount(caught) })}</div>
+        <div className="row between"><div className="small">{t('fnBirds')} ({vis.length}) · {t('fnCollection', { n: caughtCount(real) })}</div>
+          <PixelButton scale={1} size="compact" variant={peeking || coins >= 1 ? 'green' : 'red'} disabled={peeking || coins < 1} onClick={showAll}>{peeking ? t('fnShowAllLeft', { s: Math.max(0, Math.ceil((peekEnd - now) / 1000)) }) : t('fnShowAll')}</PixelButton></div>
         <div className="row fn-buttons">
           {vis.map(i => <PixelButton key={BIRDS[i].id} scale={1} size="compact" className={i === pick ? 'fn-on' : ''} aria-pressed={i === pick} onClick={() => setPick(i)}>{isCaught(caught, BIRDS[i].id) ? BIRDS[i].name : '???'}</PixelButton>)}
         </div>
       </PixelFrame>
       <PixelFrame theme="gold_thick" scale={1} className="card fn-panel">
         <div className="row between"><b>{got ? b.name : '???'}</b><span className="small">{got ? b.latin : ''}</span></div>
-        {got ? (facts && <div className="fn-facts"><p>{facts.fact}</p><p className="small">{t('fnHabitat')}: {facts.habitat} · {t('fnDiet')}: {facts.diet} · {t('fnSize')}: {facts.sizeCm} cm · {t('fnLook')}: {facts.look}</p><p className="small">{t('fnTimes', { n: caught[b.id] })}</p></div>) : <p className="small fn-facts">{t('fnLocked')}</p>}
+        {got ? (facts && <div className="fn-facts"><p>{facts.fact}</p><p className="small">{t('fnHabitat')}: {facts.habitat} · {t('fnDiet')}: {facts.diet} · {t('fnSize')}: {facts.sizeCm} cm · {t('fnLook')}: {facts.look}</p><p className="small">{t('fnTimes', { n: real[b.id] ?? 0 })}</p></div>) : <p className="small fn-facts">{t('fnLocked')}</p>}
         <div className="fn-view fn-close" style={{ background: stageBg(closeH(zoom), true) }}>
           <canvas ref={close} className="pixel" style={{ height: closeH(zoom) }} width={W} height={closeH(zoom)} role="img" aria-label={got ? b.name : '???'} />
         </div>

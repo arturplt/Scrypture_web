@@ -2958,6 +2958,8 @@ export const pl: Record<Key, string> = {
   "penBirds": "Ptaki",
   "fnCollection": "Kolekcja: {n}/120",
   "fnLocked": "Jeszcze nie złapany. Dotknij tego ptaka, gdy przeleci lub spaceruje w zagrodzie Bóbra.",
+  "fnShowAll": "Pokaż wszystkie (1 moneta, 60 s)",
+  "fnShowAllLeft": "Wszystkie widoczne: {s} s",
   "fnHabitat": "Żyje w",
   "fnDiet": "Je",
   "fnSize": "Długość",

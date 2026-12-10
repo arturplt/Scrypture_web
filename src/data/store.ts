@@ -291,6 +291,12 @@ export function createStore(kv: KV | null = browserKV(), clock: () => number = D
       set({ ...state, inventory: { ...state.inventory, stone: state.inventory.stone - n } });
       return true;
     },
+    /** Pay BCOINs (Faunarite's "show all"). Returns false (and takes nothing) when there are not enough. */
+    spendCoin(n: number): boolean {
+      if ((state.inventory.bcoin ?? 0) < n) return false;
+      set({ ...state, inventory: { ...state.inventory, bcoin: state.inventory.bcoin - n } });
+      return true;
+    },
     /** A rock-throwing game ended: save it, pay the item drops (no XP, no stat points), check achievements. */
     finishRockGame(result: RockResult): { rewards: Rewards; newHighScore: boolean } {
       cheerBobr(GAME_CHEER_MS, 1);

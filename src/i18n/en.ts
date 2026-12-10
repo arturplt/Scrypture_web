@@ -2957,6 +2957,8 @@ export const en = {
   "penBirds": "Birds",
   "fnCollection": "Collection: {n}/120",
   "fnLocked": "Not caught yet. Tap this bird when it flies over or walks in Bóbr's pen.",
+  "fnShowAll": "Show all (1 coin, 60 s)",
+  "fnShowAllLeft": "Showing all: {s} s",
   "fnHabitat": "Lives in",
   "fnDiet": "Eats",
   "fnSize": "Length",

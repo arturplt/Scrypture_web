@@ -2958,6 +2958,8 @@ export const la: Record<Key, string> = {
   "penBirds": "Aves",
   "fnCollection": "Collectio: {n}/120",
   "fnLocked": "Nondum captus. Tange hanc avem cum in ovili Bobri volat aut ambulat.",
+  "fnShowAll": "Omnes ostende (1 nummus, 60 s)",
+  "fnShowAllLeft": "Omnes visae: {s} s",
   "fnHabitat": "Habitat",
   "fnDiet": "Edit",
   "fnSize": "Longitudo",
