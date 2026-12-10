@@ -12,6 +12,7 @@ import milkywayUrl from '../assets/milkyway.png';
 import { DEFAULT_TREES } from '../domain/trees/design';
 import { createPenTree, OAK_H, OAK_W, type PenTree } from './penTrees';
 import { birdCanvasSize, createPenBird, PEN_BIRDS, type PenBird } from './penBirds';
+import { floraUrl, PEN_FLORA } from './penFlora';
 import { createPenGl, type DrawLayer, type PenGl, type PenPerf, type Sway } from './penGl';
 import mountainsUrl from '../assets/mountainrange.png';
 import treesUrl from '../assets/treeline.png';
@@ -30,7 +31,7 @@ import grass4 from '../assets/meadow_04_foreground_seamless.png';
  * ground's speed a strip keeps (the ground and the items on it are 1).
  */
 // `wind`: how fast a strip drifts on its own, in pixels a second, whether he walks or not (the clouds)
-type Layer = { /** how see-through it is by day (1 at night: the stars must not show through it); the page's own pictures do the same in CSS */ haze?: number; src: string; cls: string; far: number; wind: number; plain?: boolean; n?: number; d?: number; flip?: boolean; off?: number; k?: string; /** how the wind moves it (WebGL only, see penGl.ts) */ sway?: Sway; /** one generated oak, not a strip: which of the four it is, and where it stands (in pen widths along a stretch of ground OAK_SPAN long, which repeats) */ oak?: { spot: number; at: number; age: number }; /** one bird wandering the ground: which species (an index into PEN_BIRDS), and where it stands (like an oak) */ bird?: { pick: number; at: number } };
+type Layer = { /** how see-through it is by day (1 at night: the stars must not show through it); the page's own pictures do the same in CSS */ haze?: number; src: string; cls: string; far: number; wind: number; plain?: boolean; n?: number; d?: number; flip?: boolean; off?: number; k?: string; /** how the wind moves it (WebGL only, see penGl.ts) */ sway?: Sway; /** one generated oak, not a strip: which of the four it is, and where it stands (in pen widths along a stretch of ground OAK_SPAN long, which repeats) */ oak?: { spot: number; at: number; age: number }; /** one bird wandering the ground: which species (an index into PEN_BIRDS), and where it stands (like an oak) */ bird?: { pick: number; at: number }; /** one still plant standing on the ground: which (an index into PEN_FLORA), and where (like an oak) */ plant?: { pick: number; at: number } };
 const SKY_LAYERS: Layer[] = [
   { src: '/assets/Clouds/pixelite-543x181-Cirrus3.png', cls: 'scene-cirrus', far: 0.01, wind: 3, sway: { kind: 2, amp: 1.7, speed: 0.22, delay: 0, cycles: 18, phase: 0.4 } },
   { src: '/assets/Clouds/pixelite-543x181-Stratocumulus2.png', cls: 'scene-strato', far: 0.025, wind: 6, sway: { kind: 2, amp: 2.1, speed: 0.26, delay: 0.3, cycles: 16, phase: 1.9 } },
@@ -80,12 +81,17 @@ const BIRD_SLOTS: [stand: number, at: number, size: number][] = [[3, 0.4, 0.3], 
 const BIRD_OVER = 2;
 const BIRD_PICKS = (() => { const left = PEN_BIRDS.map((_, i) => i); return BIRD_SLOTS.map(() => left.splice(Math.floor(Math.random() * left.length), 1)[0]); })();
 const BIRD_LAYERS: Layer[] = BIRD_SLOTS.map(([after, at, size], k): Layer => ({ src: '', cls: 'scene-grass scene-oak scene-bird', far: GRASS[after].far, wind: 0, plain: true, n: birdCanvasSize(PEN_BIRDS[BIRD_PICKS[k]])[1] * size, d: GRASS[after].d, k: `bird${k}`, bird: { pick: BIRD_PICKS[k], at } }));
-const MEADOW: Layer[] = GRASS.flatMap((g, i) => [g, ...BIRD_SLOTS.flatMap((b, k) => (b[0] + BIRD_OVER === i ? [BIRD_LAYERS[k]] : [])), ...OAKS.map((o, spot) => [...o, spot] as const).filter(o => o[0] === i).map(([, at, size, spot]): Layer => ({ src: '', cls: 'scene-grass scene-oak', far: g.far, wind: 0, plain: true, n: OAK_H * size, d: g.d, k: `oak${spot}`, oak: { spot, at, age: OAK_AGES[spot] } }))]);
+/** a steady scatter of numbers 0..1 by index (also the pollen and leaves below) */
+const rnd = (i: number, k: number) => { const x = Math.sin(i * 12.9898 + k * 78.233) * 43758.5453; return x - Math.floor(x); };
+/** The wild plants are scattered over the ground, one of each kind, nearer ones bigger: a different strip and place for each, spread by a fixed pattern (they stay where they are). Like the birds they are drawn a few strips nearer than they stand, so the grass in front does not bury them. */
+const PLANT_OVER = 2;
+const PLANT_SLOTS = PEN_FLORA.map((_, k) => { const stand = 3 + ((k * 5 + 2) % 10); return { stand, at: (k * 0.1875 + rnd(k, 31) * 0.1) % OAK_SPAN, size: 0.26 + 0.026 * stand }; });
+const PLANT_LAYERS: Layer[] = PLANT_SLOTS.map(({ stand, at, size }, k): Layer => ({ src: '', cls: 'scene-grass scene-oak scene-plant', far: GRASS[stand].far, wind: 0, plain: true, n: PEN_FLORA[k][2] * size, d: GRASS[stand].d, k: `plant${k}`, plant: { pick: k, at } }));
+const MEADOW: Layer[] = GRASS.flatMap((g, i) => [g, ...PLANT_SLOTS.flatMap((p, k) => (p.stand + PLANT_OVER === i ? [PLANT_LAYERS[k]] : [])), ...BIRD_SLOTS.flatMap((b, k) => (b[0] + BIRD_OVER === i ? [BIRD_LAYERS[k]] : [])), ...OAKS.map((o, spot) => [...o, spot] as const).filter(o => o[0] === i).map(([, at, size, spot]): Layer => ({ src: '', cls: 'scene-grass scene-oak', far: g.far, wind: 0, plain: true, n: OAK_H * size, d: g.d, k: `oak${spot}`, oak: { spot, at, age: OAK_AGES[spot] } }))]);
 const BEFORE = MEADOW.indexOf(GRASS[BEHIND_TREES]);
 const LAYERS: Layer[] = [...SKY_LAYERS, ...MEADOW.slice(0, BEFORE), TREES, ...MEADOW.slice(BEFORE)];
 
 /** Things that float about: pollen rises and wanders, leaves tumble down. Laid out once; each moves by its own CSS animation. */
-const rnd = (i: number, k: number) => { const x = Math.sin(i * 12.9898 + k * 78.233) * 43758.5453; return x - Math.floor(x); };
 const POLLEN = Array.from({ length: 14 }, (_, i) => ({ left: rnd(i, 1) * 100, bottom: rnd(i, 2) * 40, dur: 9 + rnd(i, 3) * 8, delay: -rnd(i, 4) * 17, sway: 10 + rnd(i, 5) * 22, size: 6 + rnd(i, 11) * 5 }));
 const LEAVES = Array.from({ length: 7 }, (_, i) => ({ left: rnd(i, 6) * 100, dur: 11 + rnd(i, 7) * 9, delay: -rnd(i, 8) * 20, sway: 20 + rnd(i, 9) * 40, src: i % 3 === 2 ? 'leaf_maple' : 'leaf', size: 10 + rnd(i, 10) * 6 }));
 
@@ -250,6 +256,12 @@ export function PenScene({ intro = false }: { intro?: boolean } = {}) {
       if (!L || !track || !img) return;
       rt[i] = { i, L, el, track, img, period: 0, base: 0, stage: k as 0 | 1 | 2, x: 0, placed: NaN, tick: -1, drawnScroll: NaN, drawnTick: NaN, draw: { img, top: 0, height: 0, scroll: 0, mirror: !L.plain, flip: !!L.flip, opacity: 1, sway: L.sway, push: 0, turb: 0, wave: 0, wave2: 0 } };
       if (L.bird) { const base = PEN_BIRDS[L.bird.pick], b = pickSpecies(birdsRef.current, Math.random, rt.flatMap(o => (o?.bird ? [o.bird.species().id] : [])), PEN_BIRDS.filter(x => x.frame === base.frame)), [bw, bh] = birdCanvasSize(b); (img as HTMLCanvasElement).width = bw; (img as HTMLCanvasElement).height = bh; rt[i].bird = createPenBird(img as HTMLCanvasElement, b, Math.random); rt[i].draw.sprite = { x: 0, w: 0, version: 0 }; }
+      if (L.plant) {   // (a plant: its picture is drawn on its canvas once, when it has come in)
+        const cv = img as HTMLCanvasElement, f = PEN_FLORA[L.plant.pick], pic = new Image(), q = rt[i];
+        cv.width = f[1]; cv.height = f[2]; q.draw.sprite = { x: 0, w: 0, version: 0 };
+        pic.onload = () => { const g = cv.getContext('2d'); if (!g) return; g.imageSmoothingEnabled = false; g.clearRect(0, 0, cv.width, cv.height); g.drawImage(pic, 0, 0); q.draw.sprite!.version++; q.tick = q.draw.sprite!.version; stageDirty.fill(true); };
+        pic.src = floraUrl(f[0]);
+      }
       if (L.oak) { rt[i].tree = createPenTree(img as HTMLCanvasElement, (penRef.current.trees ?? DEFAULT_TREES)[L.oak.spot]); rt[i].draw.sprite = { x: 0, w: 0, version: 0 }; }
     }));
     const all = rt.filter(Boolean);   // (ascending)
@@ -293,7 +305,7 @@ export function PenScene({ intro = false }: { intro?: boolean } = {}) {
         const op = Number.parseFloat(getComputedStyle(q.el).opacity);
         // a strip's length is exactly its picture's width as drawn (the picture scaled to the strip's height, which is not a whole number of pixels): the page's rounded widths would be a few pixels off, and the ground would jump sideways each time it wrapped round
         const img = q.img as HTMLImageElement;
-        q.period = q.L.oak ? r.height * OAK_W / OAK_H : q.L.bird ? r.height * (q.img as HTMLCanvasElement).width / (q.img as HTMLCanvasElement).height : img.naturalWidth > 0 ? img.naturalWidth * r.height / img.naturalHeight * (q.L.plain ? 1 : 2) : 0;   // (one picture-and-mirror pair; a plain strip: one picture; an oak: its width)
+        q.period = q.L.oak ? r.height * OAK_W / OAK_H : q.L.bird || q.L.plant ? r.height * (q.img as HTMLCanvasElement).width / (q.img as HTMLCanvasElement).height : img.naturalWidth > 0 ? img.naturalWidth * r.height / img.naturalHeight * (q.L.plain ? 1 : 2) : 0;   // (one picture-and-mirror pair; a plain strip: one picture; an oak: its width)
         q.base = (pr.bottom - r.bottom) / (pr.height || 1);
         const d = q.draw; d.top = r.top - pr.top; d.height = r.height; d.opacity = q.L.haze ?? (Number.isFinite(op) ? op : 1);
       });
@@ -331,7 +343,7 @@ export function PenScene({ intro = false }: { intro?: boolean } = {}) {
       }
       for (const q of all) {
         if (!(q.period > 0) || (bareWas && ground(q))) continue;
-        const o = q.L.oak ?? q.L.bird;
+        const o = q.L.oak ?? q.L.bird ?? q.L.plant;
         if (o) {
           const span = OAK_SPAN * penView.width, u = (((o.at * penView.width - penView.pos * penView.width * q.L.far) % span) + span * 1.5) % span - span / 2;   // (from the middle of the scene)
           q.x = snap(sceneW / 2 + u - q.period / 2, r);
@@ -517,6 +529,7 @@ export function PenScene({ intro = false }: { intro?: boolean } = {}) {
         <div data-i={i} className={`scene-layer ${l.cls}`} style={l.plain ? ({ '--n': l.oak ? l.n! * (pen.trees ?? DEFAULT_TREES)[l.oak.spot].size : l.n, '--d': l.d } as React.CSSProperties) : undefined}>
           <div className="scene-track">
             {l.bird ? <canvas className="pixel" />
+              : l.plant ? <canvas className="pixel" width={PEN_FLORA[l.plant.pick][1]} height={PEN_FLORA[l.plant.pick][2]} />
               : l.oak ? <canvas className="pixel" width={OAK_W} height={OAK_H} />
               : [0, 1, 2, 3, 4, 5].map(i => <img key={i} className="pixel" src={l.src} alt="" draggable={false} data-flip={l.plain ? (l.flip ? '' : undefined) : i % 2 ? '' : undefined} />)}
           </div>

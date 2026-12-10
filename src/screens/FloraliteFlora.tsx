@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { PLANT_LIMITS, PLANT_NAMES, defaultPlant, generatePlant, type PlantDesign, type PlantName, type Stage } from '../domain/flora/generate';
+import { PLANT_LIMITS, PLANT_NAMES, defaultPlant, generatePlant, type PlantDesign, type PlantName, type Stage, type Variant } from '../domain/flora/generate';
 import { useI18n } from '../i18n/useT';
 import { navigate } from '../router';
 import { PixelButton } from '../ui/PixelButton';
@@ -14,6 +14,7 @@ const PLANT_LABEL = {
   oxeye_daisy: 'flpOxeyeDaisy', red_clover: 'flpRedClover', ribwort: 'flpRibwort', meadow_buttercup: 'flpMeadowButtercup', heather: 'flpHeather', bilberry: 'flpBilberry', cotton_grass: 'flpCottonGrass', bracken: 'flpBracken',
 } as const satisfies Record<PlantName, string>;
 const STAGE_LABEL = ['flStage0', 'flStage1', 'flStage2'] as const;
+const HABIT_LABEL = ['flHabit0', 'flHabit1', 'flHabit2'] as const;
 const SEED_MAX = PLANT_LIMITS.seed[1];
 
 /** Waits (at most `ms`) until the plant has painted: its pictures come in on their own time, and a broken one never will. */
@@ -57,19 +58,19 @@ export function FloralitePlants({ modes }: { modes: ReactNode }) {
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState(false);
   const canvas = useRef<HTMLCanvasElement>(null);
-  const { species, seed, stage, count } = draft;
-  const size = useMemo(() => generatePlant(species, seed, { stage, count }).size, [species, seed, stage, count]);
+  const { species, seed, stage, count, variant } = draft;
+  const size = useMemo(() => generatePlant(species, seed, { stage, count, variant }).size, [species, seed, stage, count, variant]);
   /** the biggest whole zoom that still fits the view (about 280 by 600 of its pixels), under what was asked for */
   const shown = Math.max(1, Math.min(zoom, Math.floor(280 / size[1]), Math.floor(600 / size[0])));
 
   useEffect(() => {
     if (!canvas.current) return;
-    const plant = createPenPlant(canvas.current, { species, seed, stage, count });
+    const plant = createPenPlant(canvas.current, { species, seed, stage, count, variant });
     let frame = 0;
     const tick = () => { plant.update(); if (!plant.version) frame = requestAnimationFrame(tick); };   // (its pictures may still be coming)
     tick();
     return () => cancelAnimationFrame(frame);
-  }, [species, seed, stage, count]);
+  }, [species, seed, stage, count, variant]);
 
   const set = (patch: Partial<PlantDesign>) => setDraft(d => ({ ...d, ...patch }));
   const setSeed = (n: number) => { const v = Math.min(SEED_MAX, Math.max(PLANT_LIMITS.seed[0], Math.floor(n))); set({ seed: v }); setSeedText(String(v)); };
@@ -99,6 +100,10 @@ export function FloralitePlants({ modes }: { modes: ReactNode }) {
         <div className="small">{t('flStage')}</div>
         <div className="row fl-buttons">
           {([0, 1, 2] as Stage[]).map(s => <PixelButton key={s} scale={1} size="compact" className={s === stage ? 'fl-on' : ''} aria-pressed={s === stage} onClick={() => set({ stage: s })}>{t(STAGE_LABEL[s])}</PixelButton>)}
+        </div>
+        <div className="small">{t('flHabit')}</div>
+        <div className="row fl-buttons">
+          {([0, 1, 2] as Variant[]).map(v => <PixelButton key={v} scale={1} size="compact" className={v === variant ? 'fl-on' : ''} aria-pressed={v === variant} onClick={() => set({ variant: v })}>{t(HABIT_LABEL[v])}</PixelButton>)}
         </div>
         <div className="row between">
           <label className="row small">{t('flSeed')}
