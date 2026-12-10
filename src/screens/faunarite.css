@@ -1,0 +1,7 @@
+.fn { display: grid; gap: calc(8 * var(--u)); align-content: start; }
+.fn-view { display: flex; justify-content: center; overflow: hidden; background: linear-gradient(#5b7fc4, #c9b3a6 82%, #476013 82%, #183011); }
+.fn-view canvas { width: 100%; height: auto; image-rendering: pixelated; touch-action: manipulation; }
+.fn-close { background: linear-gradient(#7a98d0, #d6c4b6 82%, #5a7a1a 82%, #243c14); }
+.fn-panel { display: grid; gap: calc(8 * var(--u)); }
+.fn-buttons { flex-wrap: wrap; gap: calc(6 * var(--u)); }
+.fn-buttons .fn-on { filter: brightness(1.4); outline: calc(2 * var(--u)) solid var(--gold); }
