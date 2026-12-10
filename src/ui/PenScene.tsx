@@ -1,11 +1,11 @@
-import { Fragment, useEffect, useRef, useState } from 'react';
+import { Fragment, useEffect, useRef } from 'react';
 import { DEPTH_DROP, penView, SIGN_FAR } from './penView';
 import { snap } from '../domain/snap';
 import { wavePhase, windAt } from '../domain/environmentWind';
 import { onReducedMotion, prefersReducedMotion } from './reducedMotion';
 import { actions, useAppState } from '../data/hooks';
 import { useT } from '../i18n/useT';
-import { caughtCount, pickSpecies } from '../domain/birdCollection';
+import { pickSpecies } from '../domain/birdCollection';
 import { createPenFlybys } from './penFlybys';
 import { DEFAULT_PEN, penSkyTime } from '../domain/penSettings';
 import milkywayUrl from '../assets/milkyway.png';
@@ -68,7 +68,7 @@ const PLAY_HZ = 5, PLAY_STRIPS = 3;
 /** The weather is already under way when the page opens (the first minute of the wind is its calmest, and a meadow that starts dead still looks broken). */
 const WIND_T0 = 60;
 /** What the scene keeps for each layer, found once: the page's layer, its picture, where it is (stage 0 behind Bóbr, 1 in front of him, 2 the nearest strip), how far it has been scrolled and drawn, and what is passed on to the shader. */
-interface Rt { tree?: PenTree; bird?: PenBird; /** (a bird that was caught is away until then, in seconds of the scene's clock) */ caughtUntil?: number; i: number; L: Layer; el: HTMLElement; track: HTMLElement; img: HTMLImageElement | HTMLCanvasElement; period: number; base: number; stage: 0 | 1 | 2; x: number; placed: number; tick: number; drawnScroll: number; drawnTick: number; draw: DrawLayer }
+interface Rt { tree?: PenTree; bird?: PenBird; /** (a bird looked at through the binoculars does not count again until then, in seconds of the scene's clock) */ lookedUntil?: number; i: number; L: Layer; el: HTMLElement; track: HTMLElement; img: HTMLImageElement | HTMLCanvasElement; period: number; base: number; stage: 0 | 1 | 2; x: number; placed: number; tick: number; drawnScroll: number; drawnTick: number; draw: DrawLayer }
 const BEHIND_TREES = 2;   // (the two farthest strips)
 /** The oaks stand in the back of the meadow, each just behind the grass strips that follow it, at that strip's depth and speed; `size` is its pixel as a share of the grass's (nearer is bigger). */
 const OAK_SPAN = 3;
@@ -196,7 +196,6 @@ export function PenScene({ intro = false }: { intro?: boolean } = {}) {
   const caught = useAppState(st => st.birds);
   const birdsRef = useRef(caught ?? {}); birdsRef.current = caught ?? birdsRef.current;   // (the birds caught so far: the ones not caught yet come more often)
   const t = useT(), tRef = useRef(t); tRef.current = t;
-  const [note, setNote] = useState<{ text: string; key: number } | null>(null);
   const flyCv = useRef<HTMLCanvasElement>(null);
   const nightRef = useRef(0);   // (how dark it is, 0..1: set with the sky)
   const glow = useRef<HTMLCanvasElement>(null), sunState = useRef({ on: false, up: 1, visible: true, still: isStill(), corona: 0 }), sun = useRef<HTMLCanvasElement>(null), moon = useRef<HTMLCanvasElement>(null);
@@ -407,11 +406,7 @@ export function PenScene({ intro = false }: { intro?: boolean } = {}) {
       // the birds: each paints itself on its own canvas, ten times a second; at night (or with the setting off) they are gone, and with reduced motion they stand; a game holds them
       if (seen) for (const q of all) {
         if (!q.bird || bareWas || (penView.hold && q.bird.version)) continue;
-        if (q.caughtUntil && q.caughtUntil <= secs) {   // (a caught bird's place is taken, after a while, by another: one that is not caught yet comes more often)
-          q.caughtUntil = 0;
-          q.bird.setSpecies(pickSpecies(birdsRef.current, Math.random, all.flatMap(o => (o.bird ? [o.bird.species().id] : [])), PEN_BIRDS.filter(x => x.frame === q.bird!.species().frame)));
-        }
-        const away = !penRef.current.birds || nightRef.current > 0.55 || !!q.caughtUntil;
+        const away = !penRef.current.birds || nightRef.current > 0.55;
         q.bird.update(Math.floor(secs * hz) / hz === birdT ? 0 : 1 / hz, still, away);
         q.tick = q.draw.sprite!.version = q.bird.version;
       }
@@ -455,7 +450,8 @@ export function PenScene({ intro = false }: { intro?: boolean } = {}) {
     penView.apply = apply;
     // ---- birds to catch: the ones flying over (a canvas over the scene) and the ones on the ground; a tap on one catches it
     const flybys = flyCv.current ? createPenFlybys(flyCv.current, () => birdsRef.current, intro) : null;
-    let flyW = 0, flyH = 0, flyR = 0, flyLast = 0, flyAcc = 0, swallowed = -1e9, noteTimer = 0;
+    let flyW = 0, flyH = 0, flyR = 0, flyLast = 0, flyAcc = 0, swallowed = -1e9;
+    const copyOf = (c: HTMLCanvasElement) => { const o = document.createElement('canvas'); o.width = c.width; o.height = c.height; o.getContext('2d')?.drawImage(c, 0, 0); return o; };
     const nowSecs = () => (performance.now() - t0) / 1000;
     const flyTick = (now: number) => {
       if (!flybys) return;
@@ -468,10 +464,9 @@ export function PenScene({ intro = false }: { intro?: boolean } = {}) {
     };
     const hitGround = (x: number, y: number) => {
       if (bareWas || penView.hold) return null;
-      const s = nowSecs();
       let best: { q: Rt; d: number; cx: number; cy: number } | null = null;
       for (const q of all) {
-        if (!q.bird || (q.caughtUntil ?? 0) > s) continue;
+        if (!q.bird) continue;
         const b = q.bird.box(), cv = q.img as HTMLCanvasElement;
         if (!b || !(q.draw.height > 0)) continue;
         const k = q.draw.height / cv.height, w = Math.max(b.w * k, 44), h = Math.max(b.h * k, 44), cx = q.x + (b.x + b.w / 2) * k, cy = q.draw.top + (b.y + b.h / 2) * k;
@@ -481,7 +476,8 @@ export function PenScene({ intro = false }: { intro?: boolean } = {}) {
       }
       if (!best) return null;
       const { q, cx, cy } = best;
-      return { bird: q.bird!.species(), take() { q.caughtUntil = nowSecs() + 30 + Math.random() * 40; flybys?.puff(cx, cy); } };
+      const bx = q.bird!.box()!, cv = q.img as HTMLCanvasElement, fresh = (q.lookedUntil ?? 0) <= nowSecs();
+      return { bird: q.bird!.species(), fresh, look(label: string) { q.lookedUntil = nowSecs() + 20; flybys?.lens(cx, cy, copyOf(cv), bx.x, bx.y, bx.w, bx.h, label); } };
     };
     const onDown = (e: PointerEvent) => {
       if (e.button > 0 || !seen || !flybys) return;
@@ -492,11 +488,9 @@ export function PenScene({ intro = false }: { intro?: boolean } = {}) {
       const hit = flybys.hit(x, y) ?? hitGround(x, y);
       if (!hit) return;
       e.stopPropagation(); e.preventDefault(); swallowed = performance.now();
-      hit.take();
-      const book = birdsRef.current, fresh = !(book[hit.bird.id] > 0), tt = tRef.current;
-      actions.caughtBird(hit.bird.id);
-      setNote({ key: Date.now(), text: fresh ? tt('penCaughtNew', { name: hit.bird.name, n: caughtCount({ ...book, [hit.bird.id]: 1 }) }) : tt('penCaught', { name: hit.bird.name }) });
-      clearTimeout(noteTimer); noteTimer = window.setTimeout(() => setNote(null), 2600);
+      const book = birdsRef.current, first = !(book[hit.bird.id] > 0), tt = tRef.current, n = (book[hit.bird.id] ?? 0) + (hit.fresh ? 1 : 0);
+      if (hit.fresh) actions.caughtBird(hit.bird.id);   // (a sighting counts once for each bird looked at: the bird stays)
+      hit.look(first && hit.fresh ? tt('penDiscovered', { name: hit.bird.name }) : tt('penObserved', { name: hit.bird.name, n: Math.max(1, n) }));
     };
     const onClick = (e: MouseEvent) => { if (performance.now() - swallowed < 450) { e.stopPropagation(); e.preventDefault(); } };   // (the click that follows a catch is not a tap on whatever is under the bird)
     document.addEventListener('pointerdown', onDown, true);
@@ -508,7 +502,7 @@ export function PenScene({ intro = false }: { intro?: boolean } = {}) {
     };
     let raf = requestAnimationFrame(frame);
     return () => {
-      cancelAnimationFrame(raf); document.removeEventListener('pointerdown', onDown, true); document.removeEventListener('click', onClick, true); clearTimeout(noteTimer); bump.current = () => {}; io?.disconnect(); document.removeEventListener('visibilitychange', setSeen);
+      cancelAnimationFrame(raf); document.removeEventListener('pointerdown', onDown, true); document.removeEventListener('click', onClick, true); bump.current = () => {}; io?.disconnect(); document.removeEventListener('visibilitychange', setSeen);
       ro?.disconnect(); all.forEach(q => q.img.removeEventListener('load', markDirty));
       stopGl(false);
       if (penView.apply === apply) penView.apply = null;
@@ -541,7 +535,6 @@ export function PenScene({ intro = false }: { intro?: boolean } = {}) {
         {pen.particles && LEAVES.map((l, i) => <img key={`l${i}`} className="leaf pixel" src={`/assets/items/${l.src}.png`} alt="" style={{ left: `${l.left}%`, width: `calc(${l.size} * var(--u))`, animationDuration: `${l.dur}s`, animationDelay: `${l.delay}s`, ['--sway' as string]: `${l.sway}` }} />)}
       </div>
     </div>
-    {note && <div key={note.key} className="scene-note" role="status">{note.text}</div>}
     <div className="scene scene-over" ref={over} aria-hidden />   {/* (above the pen: the grass strips that are in front of Bóbr) */}
     <div className="scene scene-mid" aria-hidden />   {/* (the Start Here sign stands here: over those strips, under the nearest one) */}
     <div className="scene scene-top" ref={top} aria-hidden />

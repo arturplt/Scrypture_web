@@ -161,12 +161,12 @@ const DEFS: Def[] = [
   ['paper_hoops_100', 'Hoop Hero', 'Fly through 100 hoops in total', 'PAPERPLANE', 'RARE'],
   ['paper_dam', 'Dam Good', 'Help the beavers lay a dam', 'PAPERPLANE', 'UNCOMMON'],
   // Faunarite: birds caught by tapping them in Bóbr's pen (domain/birdCollection.ts)
-  ['bird_first', 'Quick Hands', 'Catch your first bird', 'BIRDS', 'COMMON'],
-  ['bird_10', 'Bird Watcher', 'Catch 10 different birds', 'BIRDS', 'UNCOMMON'],
-  ['bird_30', 'Twitcher', 'Catch 30 different birds', 'BIRDS', 'UNCOMMON'],
-  ['bird_60', 'Aviary Keeper', 'Catch 60 different birds', 'BIRDS', 'RARE'],
-  ['bird_all', 'Gotta Catch Them All', 'Catch all 120 birds', 'BIRDS', 'LEGENDARY'],
-  ...GROUPS.map((g): Def => [`bird_group_${g}`, `${BIRD_GROUP_TITLE[g]}`, `Catch every ${BIRD_GROUP_NAME[g]} bird`, 'BIRDS', g === 'garden' ? 'UNCOMMON' : 'RARE']),
+  ['bird_first', 'Sharp Eyes', 'Discover your first bird', 'BIRDS', 'COMMON'],
+  ['bird_10', 'Bird Watcher', 'Discover 10 different birds', 'BIRDS', 'UNCOMMON'],
+  ['bird_30', 'Twitcher', 'Discover 30 different birds', 'BIRDS', 'UNCOMMON'],
+  ['bird_60', 'Aviary Keeper', 'Discover 60 different birds', 'BIRDS', 'RARE'],
+  ['bird_all', 'Complete Field Guide', 'Discover all 120 birds', 'BIRDS', 'LEGENDARY'],
+  ...GROUPS.map((g): Def => [`bird_group_${g}`, `${BIRD_GROUP_TITLE[g]}`, `Discover every ${BIRD_GROUP_NAME[g]} bird`, 'BIRDS', g === 'garden' ? 'UNCOMMON' : 'RARE']),
 ];
 
 export const seedAchievements = (): Achievement[] =>
