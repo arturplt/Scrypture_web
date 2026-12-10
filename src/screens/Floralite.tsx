@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { actions, useAppState } from '../data/hooks';
 import { DEFAULT_PEN } from '../domain/penSettings';
 import { formsOf, isRare, type FormName } from '../domain/trees/forms';
@@ -12,6 +12,7 @@ import { PixelButton } from '../ui/PixelButton';
 import { PixelFrame } from '../ui/PixelFrame';
 import { PixelSlider } from '../ui/PixelSlider';
 import { createPenTree, OAK_H, OAK_W } from '../ui/penTrees';
+import { FloralitePlants } from './FloraliteFlora';
 import { prefersReducedMotion } from '../ui/reducedMotion';
 import './floralite.css';
 
@@ -68,8 +69,25 @@ const FRAME_MS = 100;
 /** The slider step just under a free choice's lowest value, which stands for "let the seed decide". */
 const autoStep = (lim: readonly [number, number]) => lim[0] - 1;
 
-/** Floralite: shape a tree from the modular parts, watch it sway and live, and plant it in one of the pen's four oak spots. */
+/** Floralite: shape trees (and plants) from the modular parts. The tree lab and the plant lab each keep what was being shaped when the other is looked at. */
 export function Floralite() {
+  const { t } = useI18n();
+  const [mode, setMode] = useState<'trees' | 'plants'>('trees');
+  const modes = (
+    <div className="row fl-buttons">
+      {(['trees', 'plants'] as const).map(m => <PixelButton key={m} scale={1} size="compact" className={m === mode ? 'fl-on' : ''} aria-pressed={m === mode} onClick={() => setMode(m)}>{t(m === 'trees' ? 'flModeTrees' : 'flModePlants')}</PixelButton>)}
+    </div>
+  );
+  return (
+    <>
+      <div style={{ display: mode === 'trees' ? 'contents' : 'none' }}><TreeLab modes={modes} active={mode === 'trees'} /></div>
+      {mode === 'plants' && <FloralitePlants modes={modes} />}
+    </>
+  );
+}
+
+/** Shape a tree from the modular parts, watch it sway and live, and plant it in one of the pen's four oak spots. */
+function TreeLab({ modes, active }: { modes: ReactNode; active: boolean }) {
   const { t } = useI18n();
   const pen = useAppState(s => s.settings.pen) ?? DEFAULT_PEN, reduce = useAppState(s => !!s.settings.reduceMotion) || prefersReducedMotion();
   const planted = pen.trees ?? DEFAULT_TREES;
@@ -84,7 +102,7 @@ export function Floralite() {
   /** what was being shaped for each spot when another was chosen */
   const drafts = useRef<Record<number, TreeDesign>>({});
   const canvas = useRef<HTMLCanvasElement>(null);
-  const view = useRef({ wind, playing, age }); view.current = { wind, playing, age };
+  const view = useRef({ wind, playing, age, active }); view.current = { wind, playing, age, active };
 
   const { species, form, seed, lengths, limbs, arms, low, leaves } = draft;
   const tiered = !!SPECIES[species].tiers;   // (a conical crown puts its boughs in pairs up the trunk: the low, limb and arm counts do nothing to it, so they are not offered)
@@ -94,10 +112,10 @@ export function Floralite() {
     let last = performance.now(), frame = 0, drawn = '';
     const tick = (now: number) => {
       frame = requestAnimationFrame(tick);
-      const dt = now - last;
-      if (dt < FRAME_MS || document.hidden) return;
+      const dt = now - last, v = view.current;
+      if (dt < FRAME_MS || document.hidden || !v.active) return;   // (not while the plant lab is shown)
       last = now;
-      const v = view.current, secs = Date.now() / 1000, w = windAt(secs);
+      const secs = Date.now() / 1000, w = windAt(secs);
       if (v.playing) { v.age = (v.age + Math.min(dt, 250) / 1000) % LIFE_SECONDS; setAge(v.age); }
       // (a still tree with no wind has nothing to redraw until the age or the wind switch changes)
       const key = v.wind ? '' : `${v.age}`;
@@ -136,6 +154,7 @@ export function Floralite() {
         <PixelButton scale={1} variant="red" onClick={() => navigate('/apps')}>{t('back')}</PixelButton>
         <h1 className="title">{t('floralite')}</h1>
       </div>
+      {modes}
       <div className="fl-view">
         <canvas ref={canvas} className="pixel" width={OAK_W} height={OAK_H} style={{ height: `${(draft.size / SHAPE_LIMITS.size[1]) * 100}%` }} role="img" aria-label={t('flPreview')} />
       </div>

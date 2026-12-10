@@ -1,0 +1,6271 @@
+{
+  "version": 1,
+  "coordinates": "integer pixel indices, top-left origin, x right, y down",
+  "species": {
+    "reedmace": {
+      "atlas": "reedmace/atlas.png",
+      "parts": {
+        "base": {
+          "file": "reedmace/base.png",
+          "size": [
+            8,
+            16
+          ],
+          "atlasRect": [
+            28,
+            24,
+            8,
+            16
+          ],
+          "pivot": [
+            3,
+            14
+          ],
+          "sockets": {
+            "left": [
+              2,
+              10
+            ],
+            "right": [
+              4,
+              10
+            ],
+            "mid": [
+              2,
+              9
+            ],
+            "base": [
+              3,
+              14
+            ],
+            "tip": [
+              2,
+              3
+            ],
+            "upper": [
+              2,
+              7
+            ]
+          }
+        },
+        "stalk": {
+          "file": "reedmace/stalk.png",
+          "size": [
+            8,
+            64
+          ],
+          "atlasRect": [
+            92,
+            0,
+            8,
+            64
+          ],
+          "pivot": [
+            3,
+            62
+          ],
+          "sockets": {
+            "tip": [
+              3,
+              13
+            ],
+            "mid": [
+              3,
+              39
+            ],
+            "upper": [
+              3,
+              30
+            ]
+          }
+        },
+        "stalk_lean": {
+          "file": "reedmace/stalk_lean.png",
+          "size": [
+            24,
+            48
+          ],
+          "atlasRect": [
+            148,
+            8,
+            24,
+            48
+          ],
+          "pivot": [
+            18,
+            46
+          ],
+          "sockets": {
+            "tip": [
+              4,
+              2
+            ],
+            "mid": [
+              13,
+              26
+            ],
+            "upper": [
+              10,
+              17
+            ]
+          }
+        },
+        "leaf_short": {
+          "file": "reedmace/leaf_short.png",
+          "size": [
+            16,
+            32
+          ],
+          "atlasRect": [
+            216,
+            16,
+            16,
+            32
+          ],
+          "pivot": [
+            2,
+            30
+          ],
+          "sockets": {}
+        },
+        "leaf_tall": {
+          "file": "reedmace/leaf_tall.png",
+          "size": [
+            16,
+            64
+          ],
+          "atlasRect": [
+            24,
+            64,
+            16,
+            64
+          ],
+          "pivot": [
+            7,
+            62
+          ],
+          "sockets": {}
+        },
+        "leaf_arch": {
+          "file": "reedmace/leaf_arch.png",
+          "size": [
+            64,
+            48
+          ],
+          "atlasRect": [
+            64,
+            72,
+            64,
+            48
+          ],
+          "pivot": [
+            9,
+            46
+          ],
+          "sockets": {}
+        },
+        "spike_young": {
+          "file": "reedmace/spike_young.png",
+          "size": [
+            8,
+            16
+          ],
+          "atlasRect": [
+            156,
+            88,
+            8,
+            16
+          ],
+          "pivot": [
+            3,
+            14
+          ],
+          "sockets": {}
+        },
+        "spike_mature": {
+          "file": "reedmace/spike_mature.png",
+          "size": [
+            8,
+            24
+          ],
+          "atlasRect": [
+            220,
+            84,
+            8,
+            24
+          ],
+          "pivot": [
+            3,
+            22
+          ],
+          "sockets": {}
+        },
+        "spike_split": {
+          "file": "reedmace/spike_split.png",
+          "size": [
+            16,
+            24
+          ],
+          "atlasRect": [
+            24,
+            148,
+            16,
+            24
+          ],
+          "pivot": [
+            8,
+            22
+          ],
+          "sockets": {}
+        }
+      },
+      "example": {
+        "size": [
+          92,
+          70
+        ],
+        "layers": [
+          {
+            "part": "base",
+            "parent": -1,
+            "socket": "base",
+            "flipX": false,
+            "xy": [
+              43,
+              55
+            ]
+          },
+          {
+            "part": "leaf_arch",
+            "parent": 0,
+            "socket": "left",
+            "flipX": true,
+            "xy": [
+              -9,
+              19
+            ]
+          },
+          {
+            "part": "leaf_tall",
+            "parent": 0,
+            "socket": "right",
+            "flipX": false,
+            "xy": [
+              40,
+              3
+            ]
+          },
+          {
+            "part": "leaf_short",
+            "parent": 0,
+            "socket": "mid",
+            "flipX": true,
+            "xy": [
+              32,
+              34
+            ]
+          },
+          {
+            "part": "leaf_arch",
+            "parent": 0,
+            "socket": "base",
+            "flipX": false,
+            "xy": [
+              37,
+              23
+            ]
+          },
+          {
+            "part": "stalk",
+            "parent": 0,
+            "socket": "left",
+            "flipX": false,
+            "xy": [
+              42,
+              3
+            ]
+          },
+          {
+            "part": "spike_mature",
+            "parent": 5,
+            "socket": "tip",
+            "flipX": false,
+            "xy": [
+              42,
+              -6
+            ]
+          },
+          {
+            "part": "stalk_lean",
+            "parent": 0,
+            "socket": "right",
+            "flipX": false,
+            "xy": [
+              29,
+              19
+            ]
+          },
+          {
+            "part": "spike_young",
+            "parent": 7,
+            "socket": "tip",
+            "flipX": false,
+            "xy": [
+              30,
+              7
+            ]
+          }
+        ]
+      },
+      "commonName": "Greater reedmace",
+      "scientificName": "Typha latifolia"
+    },
+    "yellow_flag_iris": {
+      "atlas": "yellow_flag_iris/atlas.png",
+      "parts": {
+        "base": {
+          "file": "yellow_flag_iris/base.png",
+          "size": [
+            16,
+            16
+          ],
+          "atlasRect": [
+            24,
+            24,
+            16,
+            16
+          ],
+          "pivot": [
+            7,
+            14
+          ],
+          "sockets": {
+            "left": [
+              5,
+              11
+            ],
+            "right": [
+              9,
+              10
+            ],
+            "mid": [
+              7,
+              10
+            ],
+            "tip": [
+              8,
+              5
+            ],
+            "upper": [
+              7,
+              8
+            ]
+          }
+        },
+        "stem": {
+          "file": "yellow_flag_iris/stem.png",
+          "size": [
+            8,
+            48
+          ],
+          "atlasRect": [
+            92,
+            8,
+            8,
+            48
+          ],
+          "pivot": [
+            3,
+            46
+          ],
+          "sockets": {
+            "upper": [
+              3,
+              23
+            ],
+            "tip": [
+              3,
+              11
+            ],
+            "mid": [
+              3,
+              30
+            ]
+          }
+        },
+        "fork": {
+          "file": "yellow_flag_iris/fork.png",
+          "size": [
+            16,
+            24
+          ],
+          "atlasRect": [
+            152,
+            20,
+            16,
+            24
+          ],
+          "pivot": [
+            7,
+            22
+          ],
+          "sockets": {
+            "tip": [
+              11,
+              6
+            ],
+            "mid": [
+              7,
+              15
+            ],
+            "upper": [
+              8,
+              12
+            ]
+          }
+        },
+        "leaf_short": {
+          "file": "yellow_flag_iris/leaf_short.png",
+          "size": [
+            8,
+            24
+          ],
+          "atlasRect": [
+            220,
+            20,
+            8,
+            24
+          ],
+          "pivot": [
+            3,
+            22
+          ],
+          "sockets": {}
+        },
+        "leaf_tall": {
+          "file": "yellow_flag_iris/leaf_tall.png",
+          "size": [
+            16,
+            48
+          ],
+          "atlasRect": [
+            24,
+            72,
+            16,
+            48
+          ],
+          "pivot": [
+            5,
+            46
+          ],
+          "sockets": {}
+        },
+        "leaf_arch": {
+          "file": "yellow_flag_iris/leaf_arch.png",
+          "size": [
+            48,
+            48
+          ],
+          "atlasRect": [
+            72,
+            72,
+            48,
+            48
+          ],
+          "pivot": [
+            7,
+            46
+          ],
+          "sockets": {}
+        },
+        "bud": {
+          "file": "yellow_flag_iris/bud.png",
+          "size": [
+            8,
+            8
+          ],
+          "atlasRect": [
+            156,
+            92,
+            8,
+            8
+          ],
+          "pivot": [
+            3,
+            6
+          ],
+          "sockets": {}
+        },
+        "flower_front": {
+          "file": "yellow_flag_iris/flower_front.png",
+          "size": [
+            24,
+            24
+          ],
+          "atlasRect": [
+            212,
+            84,
+            24,
+            24
+          ],
+          "pivot": [
+            11,
+            22
+          ],
+          "sockets": {}
+        },
+        "flower_side": {
+          "file": "yellow_flag_iris/flower_side.png",
+          "size": [
+            16,
+            16
+          ],
+          "atlasRect": [
+            24,
+            152,
+            16,
+            16
+          ],
+          "pivot": [
+            3,
+            14
+          ],
+          "sockets": {}
+        },
+        "pod_green": {
+          "file": "yellow_flag_iris/pod_green.png",
+          "size": [
+            8,
+            16
+          ],
+          "atlasRect": [
+            92,
+            152,
+            8,
+            16
+          ],
+          "pivot": [
+            3,
+            14
+          ],
+          "sockets": {}
+        },
+        "pod_split": {
+          "file": "yellow_flag_iris/pod_split.png",
+          "size": [
+            16,
+            16
+          ],
+          "atlasRect": [
+            152,
+            152,
+            16,
+            16
+          ],
+          "pivot": [
+            7,
+            14
+          ],
+          "sockets": {}
+        }
+      },
+      "example": {
+        "size": [
+          44,
+          54
+        ],
+        "layers": [
+          {
+            "part": "base",
+            "parent": -1,
+            "socket": "base",
+            "flipX": false,
+            "xy": [
+              28,
+              39
+            ]
+          },
+          {
+            "part": "leaf_arch",
+            "parent": 0,
+            "socket": "left",
+            "flipX": true,
+            "xy": [
+              -7,
+              4
+            ]
+          },
+          {
+            "part": "leaf_tall",
+            "parent": 0,
+            "socket": "right",
+            "flipX": false,
+            "xy": [
+              32,
+              3
+            ]
+          },
+          {
+            "part": "leaf_short",
+            "parent": 0,
+            "socket": "mid",
+            "flipX": true,
+            "xy": [
+              31,
+              27
+            ]
+          },
+          {
+            "part": "stem",
+            "parent": 0,
+            "socket": "left",
+            "flipX": false,
+            "xy": [
+              30,
+              4
+            ]
+          },
+          {
+            "part": "fork",
+            "parent": 4,
+            "socket": "upper",
+            "flipX": false,
+            "xy": [
+              26,
+              5
+            ]
+          },
+          {
+            "part": "bud",
+            "parent": 5,
+            "socket": "tip",
+            "flipX": false,
+            "xy": [
+              34,
+              5
+            ]
+          },
+          {
+            "part": "flower_front",
+            "parent": 4,
+            "socket": "tip",
+            "flipX": false,
+            "xy": [
+              22,
+              -7
+            ]
+          }
+        ]
+      },
+      "commonName": "Yellow flag iris",
+      "scientificName": "Iris pseudacorus"
+    },
+    "white_water_lily": {
+      "atlas": "white_water_lily/atlas.png",
+      "parts": {
+        "pad_rolled": {
+          "file": "white_water_lily/pad_rolled.png",
+          "size": [
+            8,
+            16
+          ],
+          "atlasRect": [
+            28,
+            24,
+            8,
+            16
+          ],
+          "pivot": [
+            3,
+            11
+          ],
+          "sockets": {}
+        },
+        "pad_open": {
+          "file": "white_water_lily/pad_open.png",
+          "size": [
+            32,
+            32
+          ],
+          "atlasRect": [
+            80,
+            16,
+            32,
+            32
+          ],
+          "pivot": [
+            14,
+            23
+          ],
+          "sockets": {}
+        },
+        "pad_worn": {
+          "file": "white_water_lily/pad_worn.png",
+          "size": [
+            48,
+            32
+          ],
+          "atlasRect": [
+            136,
+            16,
+            48,
+            32
+          ],
+          "pivot": [
+            24,
+            22
+          ],
+          "sockets": {}
+        },
+        "bud": {
+          "file": "white_water_lily/bud.png",
+          "size": [
+            8,
+            16
+          ],
+          "atlasRect": [
+            220,
+            24,
+            8,
+            16
+          ],
+          "pivot": [
+            3,
+            12
+          ],
+          "sockets": {}
+        },
+        "flower_half": {
+          "file": "white_water_lily/flower_half.png",
+          "size": [
+            16,
+            16
+          ],
+          "atlasRect": [
+            24,
+            88,
+            16,
+            16
+          ],
+          "pivot": [
+            7,
+            11
+          ],
+          "sockets": {}
+        },
+        "flower_open": {
+          "file": "white_water_lily/flower_open.png",
+          "size": [
+            24,
+            24
+          ],
+          "atlasRect": [
+            84,
+            84,
+            24,
+            24
+          ],
+          "pivot": [
+            11,
+            18
+          ],
+          "sockets": {}
+        }
+      },
+      "example": {
+        "size": [
+          52,
+          33
+        ],
+        "layers": [
+          {
+            "part": "pad_open",
+            "parent": -1,
+            "socket": "base",
+            "flipX": false,
+            "xy": [
+              -1,
+              2
+            ]
+          },
+          {
+            "part": "pad_worn",
+            "parent": -1,
+            "socket": "offset",
+            "flipX": false,
+            "xy": [
+              11,
+              -3
+            ]
+          },
+          {
+            "part": "flower_open",
+            "parent": -1,
+            "socket": "bloom",
+            "flipX": false,
+            "xy": [
+              10,
+              -1
+            ]
+          }
+        ]
+      },
+      "commonName": "White water-lily",
+      "scientificName": "Nymphaea alba"
+    },
+    "soft_rush": {
+      "atlas": "soft_rush/atlas.png",
+      "parts": {
+        "base_narrow": {
+          "file": "soft_rush/base_narrow.png",
+          "size": [
+            8,
+            16
+          ],
+          "atlasRect": [
+            28,
+            24,
+            8,
+            16
+          ],
+          "pivot": [
+            3,
+            14
+          ],
+          "sockets": {
+            "left": [
+              3,
+              12
+            ],
+            "right": [
+              4,
+              12
+            ],
+            "mid": [
+              3,
+              11
+            ],
+            "base": [
+              3,
+              14
+            ],
+            "tip": [
+              4,
+              7
+            ],
+            "upper": [
+              3,
+              9
+            ]
+          }
+        },
+        "base_broad": {
+          "file": "soft_rush/base_broad.png",
+          "size": [
+            8,
+            16
+          ],
+          "atlasRect": [
+            92,
+            24,
+            8,
+            16
+          ],
+          "pivot": [
+            3,
+            14
+          ],
+          "sockets": {
+            "tip": [
+              6,
+              3
+            ],
+            "mid": [
+              3,
+              9
+            ],
+            "upper": [
+              3,
+              7
+            ]
+          }
+        },
+        "shoot_short": {
+          "file": "soft_rush/shoot_short.png",
+          "size": [
+            16,
+            24
+          ],
+          "atlasRect": [
+            152,
+            20,
+            16,
+            24
+          ],
+          "pivot": [
+            10,
+            22
+          ],
+          "sockets": {
+            "tip": [
+              4,
+              3
+            ],
+            "mid": [
+              8,
+              13
+            ],
+            "upper": [
+              7,
+              10
+            ]
+          }
+        },
+        "shoot_tall": {
+          "file": "soft_rush/shoot_tall.png",
+          "size": [
+            8,
+            48
+          ],
+          "atlasRect": [
+            220,
+            8,
+            8,
+            48
+          ],
+          "pivot": [
+            3,
+            46
+          ],
+          "sockets": {
+            "upper": [
+              3,
+              26
+            ],
+            "tip": [
+              3,
+              15
+            ],
+            "mid": [
+              3,
+              32
+            ]
+          }
+        },
+        "shoot_bowed": {
+          "file": "soft_rush/shoot_bowed.png",
+          "size": [
+            24,
+            32
+          ],
+          "atlasRect": [
+            20,
+            80,
+            24,
+            32
+          ],
+          "pivot": [
+            4,
+            30
+          ],
+          "sockets": {
+            "upper": [
+              6,
+              11
+            ],
+            "tip": [
+              17,
+              1
+            ],
+            "mid": [
+              5,
+              17
+            ]
+          }
+        },
+        "shoot_dry": {
+          "file": "soft_rush/shoot_dry.png",
+          "size": [
+            8,
+            32
+          ],
+          "atlasRect": [
+            92,
+            80,
+            8,
+            32
+          ],
+          "pivot": [
+            3,
+            30
+          ],
+          "sockets": {
+            "tip": [
+              3,
+              5
+            ],
+            "mid": [
+              3,
+              18
+            ],
+            "upper": [
+              3,
+              14
+            ]
+          }
+        },
+        "flowers": {
+          "file": "soft_rush/flowers.png",
+          "size": [
+            8,
+            16
+          ],
+          "atlasRect": [
+            156,
+            88,
+            8,
+            16
+          ],
+          "pivot": [
+            3,
+            14
+          ],
+          "sockets": {}
+        },
+        "seeds": {
+          "file": "soft_rush/seeds.png",
+          "size": [
+            8,
+            8
+          ],
+          "atlasRect": [
+            220,
+            92,
+            8,
+            8
+          ],
+          "pivot": [
+            4,
+            6
+          ],
+          "sockets": {}
+        }
+      },
+      "example": {
+        "size": [
+          32,
+          34
+        ],
+        "layers": [
+          {
+            "part": "base_narrow",
+            "parent": -1,
+            "socket": "base",
+            "flipX": false,
+            "xy": [
+              12,
+              19
+            ]
+          },
+          {
+            "part": "shoot_bowed",
+            "parent": 0,
+            "socket": "left",
+            "flipX": true,
+            "xy": [
+              -4,
+              1
+            ]
+          },
+          {
+            "part": "shoot_short",
+            "parent": 0,
+            "socket": "right",
+            "flipX": false,
+            "xy": [
+              6,
+              9
+            ]
+          },
+          {
+            "part": "shoot_bowed",
+            "parent": 0,
+            "socket": "mid",
+            "flipX": true,
+            "xy": [
+              -4,
+              0
+            ]
+          },
+          {
+            "part": "shoot_dry",
+            "parent": 0,
+            "socket": "base",
+            "flipX": false,
+            "xy": [
+              12,
+              3
+            ]
+          },
+          {
+            "part": "shoot_short",
+            "parent": 0,
+            "socket": "right",
+            "flipX": false,
+            "xy": [
+              6,
+              9
+            ]
+          },
+          {
+            "part": "shoot_tall",
+            "parent": 0,
+            "socket": "left",
+            "flipX": true,
+            "xy": [
+              11,
+              -15
+            ]
+          },
+          {
+            "part": "shoot_dry",
+            "parent": 0,
+            "socket": "mid",
+            "flipX": false,
+            "xy": [
+              12,
+              0
+            ]
+          },
+          {
+            "part": "shoot_short",
+            "parent": 0,
+            "socket": "tip",
+            "flipX": true,
+            "xy": [
+              11,
+              4
+            ]
+          },
+          {
+            "part": "shoot_tall",
+            "parent": 0,
+            "socket": "left",
+            "flipX": false,
+            "xy": [
+              12,
+              -15
+            ]
+          },
+          {
+            "part": "flowers",
+            "parent": 9,
+            "socket": "upper",
+            "flipX": false,
+            "xy": [
+              12,
+              -3
+            ]
+          },
+          {
+            "part": "shoot_bowed",
+            "parent": 0,
+            "socket": "right",
+            "flipX": false,
+            "xy": [
+              12,
+              1
+            ]
+          },
+          {
+            "part": "seeds",
+            "parent": 11,
+            "socket": "upper",
+            "flipX": false,
+            "xy": [
+              14,
+              6
+            ]
+          }
+        ]
+      },
+      "commonName": "Soft rush",
+      "scientificName": "Juncus effusus"
+    },
+    "harts_tongue": {
+      "atlas": "harts_tongue/atlas.png",
+      "parts": {
+        "crown_small": {
+          "file": "harts_tongue/crown_small.png",
+          "size": [
+            16,
+            16
+          ],
+          "atlasRect": [
+            24,
+            24,
+            16,
+            16
+          ],
+          "pivot": [
+            7,
+            14
+          ],
+          "sockets": {
+            "left": [
+              5,
+              12
+            ],
+            "right": [
+              10,
+              12
+            ],
+            "tip": [
+              7,
+              7
+            ],
+            "mid": [
+              7,
+              11
+            ],
+            "base": [
+              7,
+              14
+            ],
+            "upper": [
+              8,
+              9
+            ]
+          }
+        },
+        "crown_broad": {
+          "file": "harts_tongue/crown_broad.png",
+          "size": [
+            16,
+            16
+          ],
+          "atlasRect": [
+            88,
+            24,
+            16,
+            16
+          ],
+          "pivot": [
+            7,
+            14
+          ],
+          "sockets": {
+            "tip": [
+              7,
+              7
+            ],
+            "mid": [
+              7,
+              11
+            ],
+            "upper": [
+              6,
+              9
+            ]
+          }
+        },
+        "stalk": {
+          "file": "harts_tongue/stalk.png",
+          "size": [
+            8,
+            16
+          ],
+          "atlasRect": [
+            156,
+            24,
+            8,
+            16
+          ],
+          "pivot": [
+            3,
+            14
+          ],
+          "sockets": {
+            "tip": [
+              3,
+              6
+            ],
+            "mid": [
+              3,
+              10
+            ],
+            "upper": [
+              3,
+              9
+            ]
+          }
+        },
+        "frond_upright": {
+          "file": "harts_tongue/frond_upright.png",
+          "size": [
+            16,
+            32
+          ],
+          "atlasRect": [
+            216,
+            16,
+            16,
+            32
+          ],
+          "pivot": [
+            6,
+            30
+          ],
+          "sockets": {}
+        },
+        "frond_left": {
+          "file": "harts_tongue/frond_left.png",
+          "size": [
+            48,
+            32
+          ],
+          "atlasRect": [
+            8,
+            80,
+            48,
+            32
+          ],
+          "pivot": [
+            38,
+            30
+          ],
+          "sockets": {}
+        },
+        "frond_right": {
+          "file": "harts_tongue/frond_right.png",
+          "size": [
+            48,
+            32
+          ],
+          "atlasRect": [
+            72,
+            80,
+            48,
+            32
+          ],
+          "pivot": [
+            7,
+            30
+          ],
+          "sockets": {}
+        },
+        "frond_low": {
+          "file": "harts_tongue/frond_low.png",
+          "size": [
+            32,
+            24
+          ],
+          "atlasRect": [
+            144,
+            84,
+            32,
+            24
+          ],
+          "pivot": [
+            4,
+            22
+          ],
+          "sockets": {}
+        },
+        "frond_curled": {
+          "file": "harts_tongue/frond_curled.png",
+          "size": [
+            16,
+            24
+          ],
+          "atlasRect": [
+            216,
+            84,
+            16,
+            24
+          ],
+          "pivot": [
+            7,
+            22
+          ],
+          "sockets": {}
+        },
+        "frond_underside": {
+          "file": "harts_tongue/frond_underside.png",
+          "size": [
+            16,
+            32
+          ],
+          "atlasRect": [
+            24,
+            144,
+            16,
+            32
+          ],
+          "pivot": [
+            9,
+            30
+          ],
+          "sockets": {}
+        },
+        "spore_stripes": {
+          "file": "harts_tongue/spore_stripes.png",
+          "size": [
+            16,
+            32
+          ],
+          "atlasRect": [
+            216,
+            144,
+            16,
+            32
+          ],
+          "pivot": [
+            9,
+            30
+          ],
+          "sockets": {},
+          "overlayFor": "frond_underside",
+          "sameOrigin": true
+        }
+      },
+      "example": {
+        "size": [
+          68,
+          43
+        ],
+        "layers": [
+          {
+            "part": "crown_small",
+            "parent": -1,
+            "socket": "base",
+            "flipX": false,
+            "xy": [
+              25,
+              28
+            ]
+          },
+          {
+            "part": "stalk",
+            "parent": 0,
+            "socket": "left",
+            "flipX": false,
+            "xy": [
+              27,
+              26
+            ]
+          },
+          {
+            "part": "frond_left",
+            "parent": 1,
+            "socket": "tip",
+            "flipX": false,
+            "xy": [
+              -8,
+              2
+            ]
+          },
+          {
+            "part": "stalk",
+            "parent": 0,
+            "socket": "right",
+            "flipX": true,
+            "xy": [
+              31,
+              26
+            ]
+          },
+          {
+            "part": "frond_right",
+            "parent": 3,
+            "socket": "tip",
+            "flipX": false,
+            "xy": [
+              28,
+              2
+            ]
+          },
+          {
+            "part": "stalk",
+            "parent": 0,
+            "socket": "tip",
+            "flipX": false,
+            "xy": [
+              29,
+              21
+            ]
+          },
+          {
+            "part": "frond_upright",
+            "parent": 5,
+            "socket": "tip",
+            "flipX": false,
+            "xy": [
+              26,
+              -3
+            ]
+          },
+          {
+            "part": "stalk",
+            "parent": 0,
+            "socket": "mid",
+            "flipX": true,
+            "xy": [
+              28,
+              25
+            ]
+          },
+          {
+            "part": "frond_low",
+            "parent": 7,
+            "socket": "tip",
+            "flipX": false,
+            "xy": [
+              28,
+              9
+            ]
+          },
+          {
+            "part": "stalk",
+            "parent": 0,
+            "socket": "base",
+            "flipX": false,
+            "xy": [
+              29,
+              28
+            ]
+          },
+          {
+            "part": "frond_underside",
+            "parent": 9,
+            "socket": "tip",
+            "flipX": true,
+            "xy": [
+              26,
+              4
+            ]
+          },
+          {
+            "part": "stalk",
+            "parent": 0,
+            "socket": "upper",
+            "flipX": true,
+            "xy": [
+              29,
+              23
+            ]
+          },
+          {
+            "part": "frond_curled",
+            "parent": 11,
+            "socket": "tip",
+            "flipX": false,
+            "xy": [
+              26,
+              7
+            ]
+          }
+        ]
+      },
+      "commonName": "Hart\u2019s-tongue fern",
+      "scientificName": "Asplenium scolopendrium"
+    },
+    "male_fern": {
+      "atlas": "male_fern/atlas.png",
+      "parts": {
+        "crown": {
+          "file": "male_fern/crown.png",
+          "size": [
+            16,
+            16
+          ],
+          "atlasRect": [
+            24,
+            24,
+            16,
+            16
+          ],
+          "pivot": [
+            7,
+            14
+          ],
+          "sockets": {
+            "left": [
+              3,
+              10
+            ],
+            "tip": [
+              6,
+              4
+            ],
+            "right": [
+              10,
+              10
+            ],
+            "mid": [
+              6,
+              9
+            ],
+            "upper": [
+              6,
+              7
+            ]
+          }
+        },
+        "spine_upright": {
+          "file": "male_fern/spine_upright.png",
+          "size": [
+            8,
+            48
+          ],
+          "atlasRect": [
+            92,
+            8,
+            8,
+            48
+          ],
+          "pivot": [
+            3,
+            46
+          ],
+          "sockets": {
+            "low": [
+              4,
+              38
+            ],
+            "lower": [
+              4,
+              35
+            ],
+            "mid": [
+              2,
+              32
+            ],
+            "waist": [
+              4,
+              30
+            ],
+            "upper": [
+              3,
+              26
+            ],
+            "shoulder": [
+              3,
+              23
+            ],
+            "high": [
+              4,
+              21
+            ],
+            "near_tip": [
+              3,
+              18
+            ],
+            "tip": [
+              3,
+              15
+            ]
+          }
+        },
+        "spine_left": {
+          "file": "male_fern/spine_left.png",
+          "size": [
+            48,
+            48
+          ],
+          "atlasRect": [
+            136,
+            8,
+            48,
+            48
+          ],
+          "pivot": [
+            36,
+            46
+          ],
+          "sockets": {
+            "low": [
+              34,
+              36
+            ],
+            "lower": [
+              33,
+              33
+            ],
+            "mid": [
+              31,
+              29
+            ],
+            "waist": [
+              29,
+              27
+            ],
+            "upper": [
+              26,
+              23
+            ],
+            "shoulder": [
+              22,
+              20
+            ],
+            "high": [
+              18,
+              16
+            ],
+            "near_tip": [
+              14,
+              14
+            ],
+            "tip": [
+              6,
+              10
+            ]
+          }
+        },
+        "spine_right": {
+          "file": "male_fern/spine_right.png",
+          "size": [
+            48,
+            48
+          ],
+          "atlasRect": [
+            200,
+            8,
+            48,
+            48
+          ],
+          "pivot": [
+            9,
+            46
+          ],
+          "sockets": {
+            "low": [
+              10,
+              36
+            ],
+            "lower": [
+              11,
+              33
+            ],
+            "mid": [
+              14,
+              29
+            ],
+            "waist": [
+              16,
+              26
+            ],
+            "upper": [
+              20,
+              21
+            ],
+            "shoulder": [
+              24,
+              18
+            ],
+            "high": [
+              28,
+              15
+            ],
+            "near_tip": [
+              33,
+              12
+            ],
+            "tip": [
+              40,
+              8
+            ]
+          }
+        },
+        "pinna_broad": {
+          "file": "male_fern/pinna_broad.png",
+          "size": [
+            24,
+            16
+          ],
+          "atlasRect": [
+            20,
+            88,
+            24,
+            16
+          ],
+          "pivot": [
+            5,
+            11
+          ],
+          "sockets": {}
+        },
+        "pinna_medium": {
+          "file": "male_fern/pinna_medium.png",
+          "size": [
+            16,
+            8
+          ],
+          "atlasRect": [
+            88,
+            92,
+            16,
+            8
+          ],
+          "pivot": [
+            2,
+            4
+          ],
+          "sockets": {}
+        },
+        "pinna_narrow": {
+          "file": "male_fern/pinna_narrow.png",
+          "size": [
+            16,
+            8
+          ],
+          "atlasRect": [
+            152,
+            92,
+            16,
+            8
+          ],
+          "pivot": [
+            4,
+            5
+          ],
+          "sockets": {}
+        },
+        "tip": {
+          "file": "male_fern/tip.png",
+          "size": [
+            8,
+            16
+          ],
+          "atlasRect": [
+            220,
+            88,
+            8,
+            16
+          ],
+          "pivot": [
+            3,
+            14
+          ],
+          "sockets": {}
+        },
+        "fiddlehead": {
+          "file": "male_fern/fiddlehead.png",
+          "size": [
+            16,
+            24
+          ],
+          "atlasRect": [
+            24,
+            148,
+            16,
+            24
+          ],
+          "pivot": [
+            7,
+            22
+          ],
+          "sockets": {}
+        }
+      },
+      "example": {
+        "size": [
+          72,
+          49
+        ],
+        "layers": [
+          {
+            "part": "crown",
+            "parent": -1,
+            "socket": "base",
+            "flipX": false,
+            "xy": [
+              28,
+              34
+            ]
+          },
+          {
+            "part": "spine_left",
+            "parent": 0,
+            "socket": "left",
+            "flipX": false,
+            "xy": [
+              -5,
+              -2
+            ]
+          },
+          {
+            "part": "pinna_broad",
+            "parent": 1,
+            "socket": "low",
+            "flipX": true,
+            "xy": [
+              11,
+              23
+            ]
+          },
+          {
+            "part": "pinna_broad",
+            "parent": 1,
+            "socket": "lower",
+            "flipX": false,
+            "xy": [
+              23,
+              20
+            ]
+          },
+          {
+            "part": "pinna_broad",
+            "parent": 1,
+            "socket": "mid",
+            "flipX": true,
+            "xy": [
+              8,
+              16
+            ]
+          },
+          {
+            "part": "pinna_broad",
+            "parent": 1,
+            "socket": "waist",
+            "flipX": false,
+            "xy": [
+              19,
+              14
+            ]
+          },
+          {
+            "part": "pinna_medium",
+            "parent": 1,
+            "socket": "upper",
+            "flipX": true,
+            "xy": [
+              8,
+              17
+            ]
+          },
+          {
+            "part": "pinna_medium",
+            "parent": 1,
+            "socket": "shoulder",
+            "flipX": false,
+            "xy": [
+              15,
+              14
+            ]
+          },
+          {
+            "part": "pinna_narrow",
+            "parent": 1,
+            "socket": "high",
+            "flipX": true,
+            "xy": [
+              2,
+              9
+            ]
+          },
+          {
+            "part": "pinna_narrow",
+            "parent": 1,
+            "socket": "near_tip",
+            "flipX": false,
+            "xy": [
+              5,
+              7
+            ]
+          },
+          {
+            "part": "tip",
+            "parent": 1,
+            "socket": "tip",
+            "flipX": false,
+            "xy": [
+              -2,
+              -6
+            ]
+          },
+          {
+            "part": "spine_upright",
+            "parent": 0,
+            "socket": "tip",
+            "flipX": false,
+            "xy": [
+              31,
+              -8
+            ]
+          },
+          {
+            "part": "pinna_broad",
+            "parent": 11,
+            "socket": "low",
+            "flipX": true,
+            "xy": [
+              17,
+              19
+            ]
+          },
+          {
+            "part": "pinna_broad",
+            "parent": 11,
+            "socket": "lower",
+            "flipX": false,
+            "xy": [
+              30,
+              16
+            ]
+          },
+          {
+            "part": "pinna_broad",
+            "parent": 11,
+            "socket": "mid",
+            "flipX": true,
+            "xy": [
+              15,
+              13
+            ]
+          },
+          {
+            "part": "pinna_broad",
+            "parent": 11,
+            "socket": "waist",
+            "flipX": false,
+            "xy": [
+              30,
+              11
+            ]
+          },
+          {
+            "part": "pinna_medium",
+            "parent": 11,
+            "socket": "upper",
+            "flipX": true,
+            "xy": [
+              21,
+              14
+            ]
+          },
+          {
+            "part": "pinna_medium",
+            "parent": 11,
+            "socket": "shoulder",
+            "flipX": false,
+            "xy": [
+              32,
+              11
+            ]
+          },
+          {
+            "part": "pinna_narrow",
+            "parent": 11,
+            "socket": "high",
+            "flipX": true,
+            "xy": [
+              24,
+              8
+            ]
+          },
+          {
+            "part": "pinna_narrow",
+            "parent": 11,
+            "socket": "near_tip",
+            "flipX": false,
+            "xy": [
+              30,
+              5
+            ]
+          },
+          {
+            "part": "tip",
+            "parent": 11,
+            "socket": "tip",
+            "flipX": false,
+            "xy": [
+              31,
+              -7
+            ]
+          },
+          {
+            "part": "spine_right",
+            "parent": 0,
+            "socket": "right",
+            "flipX": false,
+            "xy": [
+              29,
+              -2
+            ]
+          },
+          {
+            "part": "pinna_broad",
+            "parent": 21,
+            "socket": "low",
+            "flipX": true,
+            "xy": [
+              21,
+              23
+            ]
+          },
+          {
+            "part": "pinna_broad",
+            "parent": 21,
+            "socket": "lower",
+            "flipX": false,
+            "xy": [
+              35,
+              20
+            ]
+          },
+          {
+            "part": "pinna_broad",
+            "parent": 21,
+            "socket": "mid",
+            "flipX": true,
+            "xy": [
+              25,
+              16
+            ]
+          },
+          {
+            "part": "pinna_broad",
+            "parent": 21,
+            "socket": "waist",
+            "flipX": false,
+            "xy": [
+              40,
+              13
+            ]
+          },
+          {
+            "part": "pinna_medium",
+            "parent": 21,
+            "socket": "upper",
+            "flipX": true,
+            "xy": [
+              36,
+              15
+            ]
+          },
+          {
+            "part": "pinna_medium",
+            "parent": 21,
+            "socket": "shoulder",
+            "flipX": false,
+            "xy": [
+              51,
+              12
+            ]
+          },
+          {
+            "part": "pinna_narrow",
+            "parent": 21,
+            "socket": "high",
+            "flipX": true,
+            "xy": [
+              46,
+              8
+            ]
+          },
+          {
+            "part": "pinna_narrow",
+            "parent": 21,
+            "socket": "near_tip",
+            "flipX": false,
+            "xy": [
+              58,
+              5
+            ]
+          },
+          {
+            "part": "tip",
+            "parent": 21,
+            "socket": "tip",
+            "flipX": false,
+            "xy": [
+              66,
+              -8
+            ]
+          },
+          {
+            "part": "fiddlehead",
+            "parent": 0,
+            "socket": "mid",
+            "flipX": false,
+            "xy": [
+              27,
+              21
+            ]
+          }
+        ]
+      },
+      "commonName": "Male fern",
+      "scientificName": "Dryopteris filix-mas"
+    },
+    "bluebell": {
+      "atlas": "bluebell/atlas.png",
+      "parts": {
+        "base": {
+          "file": "bluebell/base.png",
+          "size": [
+            8,
+            8
+          ],
+          "atlasRect": [
+            28,
+            28,
+            8,
+            8
+          ],
+          "pivot": [
+            2,
+            6
+          ],
+          "sockets": {
+            "left": [
+              2,
+              5
+            ],
+            "right": [
+              4,
+              5
+            ],
+            "mid": [
+              3,
+              4
+            ],
+            "tip": [
+              3,
+              2
+            ],
+            "upper": [
+              3,
+              3
+            ]
+          }
+        },
+        "stalk_left": {
+          "file": "bluebell/stalk_left.png",
+          "size": [
+            8,
+            32
+          ],
+          "atlasRect": [
+            92,
+            16,
+            8,
+            32
+          ],
+          "pivot": [
+            4,
+            30
+          ],
+          "sockets": {
+            "tip": [
+              2,
+              3
+            ],
+            "upper": [
+              4,
+              12
+            ],
+            "shoulder": [
+              4,
+              10
+            ],
+            "mid": [
+              4,
+              18
+            ]
+          }
+        },
+        "stalk_right": {
+          "file": "bluebell/stalk_right.png",
+          "size": [
+            8,
+            32
+          ],
+          "atlasRect": [
+            156,
+            16,
+            8,
+            32
+          ],
+          "pivot": [
+            1,
+            30
+          ],
+          "sockets": {
+            "tip": [
+              5,
+              4
+            ],
+            "mid": [
+              1,
+              18
+            ],
+            "upper": [
+              1,
+              13
+            ]
+          }
+        },
+        "leaf_upright": {
+          "file": "bluebell/leaf_upright.png",
+          "size": [
+            8,
+            24
+          ],
+          "atlasRect": [
+            220,
+            20,
+            8,
+            24
+          ],
+          "pivot": [
+            2,
+            22
+          ],
+          "sockets": {}
+        },
+        "leaf_arch": {
+          "file": "bluebell/leaf_arch.png",
+          "size": [
+            32,
+            24
+          ],
+          "atlasRect": [
+            16,
+            84,
+            32,
+            24
+          ],
+          "pivot": [
+            5,
+            22
+          ],
+          "sockets": {}
+        },
+        "leaf_folded": {
+          "file": "bluebell/leaf_folded.png",
+          "size": [
+            16,
+            24
+          ],
+          "atlasRect": [
+            88,
+            84,
+            16,
+            24
+          ],
+          "pivot": [
+            1,
+            22
+          ],
+          "sockets": {}
+        },
+        "bud": {
+          "file": "bluebell/bud.png",
+          "size": [
+            8,
+            8
+          ],
+          "atlasRect": [
+            156,
+            92,
+            8,
+            8
+          ],
+          "pivot": [
+            3,
+            6
+          ],
+          "sockets": {}
+        },
+        "bell_side": {
+          "file": "bluebell/bell_side.png",
+          "size": [
+            16,
+            16
+          ],
+          "atlasRect": [
+            216,
+            88,
+            16,
+            16
+          ],
+          "pivot": [
+            5,
+            6
+          ],
+          "sockets": {}
+        },
+        "bell_down": {
+          "file": "bluebell/bell_down.png",
+          "size": [
+            16,
+            16
+          ],
+          "atlasRect": [
+            24,
+            152,
+            16,
+            16
+          ],
+          "pivot": [
+            7,
+            6
+          ],
+          "sockets": {}
+        },
+        "capsule": {
+          "file": "bluebell/capsule.png",
+          "size": [
+            8,
+            8
+          ],
+          "atlasRect": [
+            92,
+            156,
+            8,
+            8
+          ],
+          "pivot": [
+            3,
+            6
+          ],
+          "sockets": {}
+        }
+      },
+      "example": {
+        "size": [
+          28,
+          32
+        ],
+        "layers": [
+          {
+            "part": "base",
+            "parent": -1,
+            "socket": "base",
+            "flipX": false,
+            "xy": [
+              19,
+              25
+            ]
+          },
+          {
+            "part": "leaf_arch",
+            "parent": 0,
+            "socket": "left",
+            "flipX": true,
+            "xy": [
+              -5,
+              8
+            ]
+          },
+          {
+            "part": "leaf_upright",
+            "parent": 0,
+            "socket": "right",
+            "flipX": false,
+            "xy": [
+              21,
+              8
+            ]
+          },
+          {
+            "part": "leaf_folded",
+            "parent": 0,
+            "socket": "mid",
+            "flipX": true,
+            "xy": [
+              8,
+              7
+            ]
+          },
+          {
+            "part": "stalk_left",
+            "parent": 0,
+            "socket": "left",
+            "flipX": false,
+            "xy": [
+              17,
+              0
+            ]
+          },
+          {
+            "part": "bud",
+            "parent": 4,
+            "socket": "tip",
+            "flipX": false,
+            "xy": [
+              16,
+              -3
+            ]
+          },
+          {
+            "part": "bell_down",
+            "parent": 4,
+            "socket": "upper",
+            "flipX": false,
+            "xy": [
+              14,
+              6
+            ]
+          },
+          {
+            "part": "bell_side",
+            "parent": 4,
+            "socket": "shoulder",
+            "flipX": false,
+            "xy": [
+              16,
+              4
+            ]
+          },
+          {
+            "part": "bell_down",
+            "parent": 4,
+            "socket": "mid",
+            "flipX": false,
+            "xy": [
+              14,
+              12
+            ]
+          }
+        ]
+      },
+      "commonName": "Common bluebell",
+      "scientificName": "Hyacinthoides non-scripta"
+    },
+    "wood_sorrel": {
+      "atlas": "wood_sorrel/atlas.png",
+      "parts": {
+        "crown": {
+          "file": "wood_sorrel/crown.png",
+          "size": [
+            8,
+            8
+          ],
+          "atlasRect": [
+            28,
+            28,
+            8,
+            8
+          ],
+          "pivot": [
+            3,
+            6
+          ],
+          "sockets": {
+            "left": [
+              2,
+              5
+            ],
+            "right": [
+              4,
+              5
+            ],
+            "tip": [
+              3,
+              3
+            ],
+            "mid": [
+              3,
+              5
+            ],
+            "upper": [
+              3,
+              4
+            ]
+          }
+        },
+        "stalk_short": {
+          "file": "wood_sorrel/stalk_short.png",
+          "size": [
+            16,
+            16
+          ],
+          "atlasRect": [
+            88,
+            24,
+            16,
+            16
+          ],
+          "pivot": [
+            10,
+            14
+          ],
+          "sockets": {
+            "tip": [
+              4,
+              7
+            ],
+            "mid": [
+              8,
+              11
+            ],
+            "upper": [
+              6,
+              9
+            ]
+          }
+        },
+        "stalk_tall": {
+          "file": "wood_sorrel/stalk_tall.png",
+          "size": [
+            16,
+            16
+          ],
+          "atlasRect": [
+            152,
+            24,
+            16,
+            16
+          ],
+          "pivot": [
+            3,
+            14
+          ],
+          "sockets": {
+            "tip": [
+              10,
+              2
+            ],
+            "mid": [
+              6,
+              8
+            ],
+            "upper": [
+              7,
+              6
+            ]
+          }
+        },
+        "flower_stalk": {
+          "file": "wood_sorrel/flower_stalk.png",
+          "size": [
+            8,
+            24
+          ],
+          "atlasRect": [
+            220,
+            20,
+            8,
+            24
+          ],
+          "pivot": [
+            2,
+            22
+          ],
+          "sockets": {
+            "tip": [
+              3,
+              6
+            ]
+          }
+        },
+        "leaflet_left": {
+          "file": "wood_sorrel/leaflet_left.png",
+          "size": [
+            16,
+            16
+          ],
+          "atlasRect": [
+            24,
+            88,
+            16,
+            16
+          ],
+          "pivot": [
+            11,
+            14
+          ],
+          "sockets": {}
+        },
+        "leaflet_right": {
+          "file": "wood_sorrel/leaflet_right.png",
+          "size": [
+            16,
+            16
+          ],
+          "atlasRect": [
+            88,
+            88,
+            16,
+            16
+          ],
+          "pivot": [
+            4,
+            14
+          ],
+          "sockets": {}
+        },
+        "leaflet_terminal": {
+          "file": "wood_sorrel/leaflet_terminal.png",
+          "size": [
+            16,
+            16
+          ],
+          "atlasRect": [
+            152,
+            88,
+            16,
+            16
+          ],
+          "pivot": [
+            7,
+            14
+          ],
+          "sockets": {}
+        },
+        "leaflet_folded": {
+          "file": "wood_sorrel/leaflet_folded.png",
+          "size": [
+            8,
+            8
+          ],
+          "atlasRect": [
+            220,
+            92,
+            8,
+            8
+          ],
+          "pivot": [
+            3,
+            6
+          ],
+          "sockets": {}
+        },
+        "bud": {
+          "file": "wood_sorrel/bud.png",
+          "size": [
+            8,
+            8
+          ],
+          "atlasRect": [
+            28,
+            156,
+            8,
+            8
+          ],
+          "pivot": [
+            3,
+            3
+          ],
+          "sockets": {}
+        },
+        "flower_open": {
+          "file": "wood_sorrel/flower_open.png",
+          "size": [
+            16,
+            16
+          ],
+          "atlasRect": [
+            88,
+            152,
+            16,
+            16
+          ],
+          "pivot": [
+            7,
+            14
+          ],
+          "sockets": {}
+        },
+        "flower_side": {
+          "file": "wood_sorrel/flower_side.png",
+          "size": [
+            8,
+            16
+          ],
+          "atlasRect": [
+            156,
+            152,
+            8,
+            16
+          ],
+          "pivot": [
+            1,
+            14
+          ],
+          "sockets": {}
+        }
+      },
+      "example": {
+        "size": [
+          19,
+          29
+        ],
+        "layers": [
+          {
+            "part": "crown",
+            "parent": -1,
+            "socket": "base",
+            "flipX": false,
+            "xy": [
+              0,
+              22
+            ]
+          },
+          {
+            "part": "stalk_short",
+            "parent": 0,
+            "socket": "left",
+            "flipX": true,
+            "xy": [
+              -3,
+              13
+            ]
+          },
+          {
+            "part": "leaflet_left",
+            "parent": 1,
+            "socket": "tip",
+            "flipX": false,
+            "xy": [
+              -3,
+              6
+            ]
+          },
+          {
+            "part": "leaflet_right",
+            "parent": 1,
+            "socket": "tip",
+            "flipX": false,
+            "xy": [
+              4,
+              6
+            ]
+          },
+          {
+            "part": "leaflet_terminal",
+            "parent": 1,
+            "socket": "tip",
+            "flipX": false,
+            "xy": [
+              1,
+              6
+            ]
+          },
+          {
+            "part": "stalk_tall",
+            "parent": 0,
+            "socket": "right",
+            "flipX": false,
+            "xy": [
+              1,
+              13
+            ]
+          },
+          {
+            "part": "leaflet_left",
+            "parent": 5,
+            "socket": "tip",
+            "flipX": false,
+            "xy": [
+              0,
+              1
+            ]
+          },
+          {
+            "part": "leaflet_right",
+            "parent": 5,
+            "socket": "tip",
+            "flipX": false,
+            "xy": [
+              7,
+              1
+            ]
+          },
+          {
+            "part": "leaflet_terminal",
+            "parent": 5,
+            "socket": "tip",
+            "flipX": false,
+            "xy": [
+              4,
+              1
+            ]
+          },
+          {
+            "part": "flower_stalk",
+            "parent": 0,
+            "socket": "tip",
+            "flipX": false,
+            "xy": [
+              1,
+              3
+            ]
+          },
+          {
+            "part": "flower_open",
+            "parent": 9,
+            "socket": "tip",
+            "flipX": false,
+            "xy": [
+              -3,
+              -5
+            ]
+          }
+        ]
+      },
+      "commonName": "Wood sorrel",
+      "scientificName": "Oxalis acetosella"
+    },
+    "oxeye_daisy": {
+      "atlas": "oxeye_daisy/atlas.png",
+      "parts": {
+        "rosette": {
+          "file": "oxeye_daisy/rosette.png",
+          "size": [
+            16,
+            8
+          ],
+          "atlasRect": [
+            24,
+            28,
+            16,
+            8
+          ],
+          "pivot": [
+            6,
+            6
+          ],
+          "sockets": {
+            "base": [
+              6,
+              6
+            ],
+            "left": [
+              5,
+              5
+            ],
+            "right": [
+              9,
+              5
+            ],
+            "tip": [
+              5,
+              2
+            ],
+            "mid": [
+              6,
+              4
+            ],
+            "upper": [
+              7,
+              3
+            ]
+          }
+        },
+        "stem": {
+          "file": "oxeye_daisy/stem.png",
+          "size": [
+            16,
+            48
+          ],
+          "atlasRect": [
+            88,
+            8,
+            16,
+            48
+          ],
+          "pivot": [
+            7,
+            46
+          ],
+          "sockets": {
+            "mid": [
+              7,
+              32
+            ],
+            "upper": [
+              4,
+              27
+            ],
+            "tip": [
+              6,
+              16
+            ]
+          }
+        },
+        "stem_lean": {
+          "file": "oxeye_daisy/stem_lean.png",
+          "size": [
+            16,
+            32
+          ],
+          "atlasRect": [
+            152,
+            16,
+            16,
+            32
+          ],
+          "pivot": [
+            1,
+            30
+          ],
+          "sockets": {
+            "tip": [
+              12,
+              3
+            ],
+            "mid": [
+              3,
+              18
+            ],
+            "upper": [
+              8,
+              12
+            ]
+          }
+        },
+        "leaf_basal": {
+          "file": "oxeye_daisy/leaf_basal.png",
+          "size": [
+            16,
+            16
+          ],
+          "atlasRect": [
+            216,
+            24,
+            16,
+            16
+          ],
+          "pivot": [
+            6,
+            14
+          ],
+          "sockets": {}
+        },
+        "leaf_upper": {
+          "file": "oxeye_daisy/leaf_upper.png",
+          "size": [
+            8,
+            16
+          ],
+          "atlasRect": [
+            28,
+            88,
+            8,
+            16
+          ],
+          "pivot": [
+            3,
+            14
+          ],
+          "sockets": {}
+        },
+        "bud": {
+          "file": "oxeye_daisy/bud.png",
+          "size": [
+            8,
+            8
+          ],
+          "atlasRect": [
+            92,
+            92,
+            8,
+            8
+          ],
+          "pivot": [
+            3,
+            6
+          ],
+          "sockets": {}
+        },
+        "flower_front": {
+          "file": "oxeye_daisy/flower_front.png",
+          "size": [
+            16,
+            16
+          ],
+          "atlasRect": [
+            152,
+            88,
+            16,
+            16
+          ],
+          "pivot": [
+            6,
+            13
+          ],
+          "sockets": {}
+        },
+        "flower_tilt": {
+          "file": "oxeye_daisy/flower_tilt.png",
+          "size": [
+            16,
+            16
+          ],
+          "atlasRect": [
+            216,
+            88,
+            16,
+            16
+          ],
+          "pivot": [
+            5,
+            14
+          ],
+          "sockets": {}
+        },
+        "spent_head": {
+          "file": "oxeye_daisy/spent_head.png",
+          "size": [
+            8,
+            16
+          ],
+          "atlasRect": [
+            28,
+            152,
+            8,
+            16
+          ],
+          "pivot": [
+            3,
+            14
+          ],
+          "sockets": {}
+        }
+      },
+      "example": {
+        "size": [
+          13,
+          45
+        ],
+        "layers": [
+          {
+            "part": "rosette",
+            "parent": -1,
+            "socket": "base",
+            "flipX": false,
+            "xy": [
+              1,
+              38
+            ]
+          },
+          {
+            "part": "leaf_basal",
+            "parent": 0,
+            "socket": "base",
+            "flipX": true,
+            "xy": [
+              -2,
+              30
+            ]
+          },
+          {
+            "part": "leaf_basal",
+            "parent": 0,
+            "socket": "left",
+            "flipX": false,
+            "xy": [
+              0,
+              29
+            ]
+          },
+          {
+            "part": "leaf_basal",
+            "parent": 0,
+            "socket": "right",
+            "flipX": true,
+            "xy": [
+              1,
+              29
+            ]
+          },
+          {
+            "part": "stem",
+            "parent": 0,
+            "socket": "tip",
+            "flipX": false,
+            "xy": [
+              -1,
+              -6
+            ]
+          },
+          {
+            "part": "leaf_upper",
+            "parent": 4,
+            "socket": "mid",
+            "flipX": false,
+            "xy": [
+              3,
+              12
+            ]
+          },
+          {
+            "part": "leaf_upper",
+            "parent": 4,
+            "socket": "upper",
+            "flipX": true,
+            "xy": [
+              -1,
+              7
+            ]
+          },
+          {
+            "part": "flower_front",
+            "parent": 4,
+            "socket": "tip",
+            "flipX": false,
+            "xy": [
+              -1,
+              -3
+            ]
+          }
+        ]
+      },
+      "commonName": "Oxeye daisy",
+      "scientificName": "Leucanthemum vulgare"
+    },
+    "red_clover": {
+      "atlas": "red_clover/atlas.png",
+      "parts": {
+        "crown": {
+          "file": "red_clover/crown.png",
+          "size": [
+            8,
+            8
+          ],
+          "atlasRect": [
+            28,
+            28,
+            8,
+            8
+          ],
+          "pivot": [
+            4,
+            6
+          ],
+          "sockets": {
+            "left": [
+              2,
+              5
+            ],
+            "right": [
+              5,
+              5
+            ],
+            "tip": [
+              4,
+              3
+            ],
+            "mid": [
+              4,
+              5
+            ],
+            "upper": [
+              3,
+              4
+            ]
+          }
+        },
+        "stem_short": {
+          "file": "red_clover/stem_short.png",
+          "size": [
+            8,
+            16
+          ],
+          "atlasRect": [
+            92,
+            24,
+            8,
+            16
+          ],
+          "pivot": [
+            2,
+            14
+          ],
+          "sockets": {
+            "tip": [
+              3,
+              2
+            ],
+            "mid": [
+              2,
+              8
+            ],
+            "upper": [
+              2,
+              6
+            ]
+          }
+        },
+        "stem_angled": {
+          "file": "red_clover/stem_angled.png",
+          "size": [
+            16,
+            24
+          ],
+          "atlasRect": [
+            152,
+            20,
+            16,
+            24
+          ],
+          "pivot": [
+            3,
+            22
+          ],
+          "sockets": {
+            "tip": [
+              10,
+              1
+            ],
+            "mid": [
+              5,
+              12
+            ],
+            "upper": [
+              7,
+              8
+            ]
+          }
+        },
+        "branch": {
+          "file": "red_clover/branch.png",
+          "size": [
+            16,
+            16
+          ],
+          "atlasRect": [
+            216,
+            24,
+            16,
+            16
+          ],
+          "pivot": [
+            4,
+            14
+          ],
+          "sockets": {
+            "tip": [
+              4,
+              4
+            ],
+            "mid": [
+              5,
+              9
+            ],
+            "upper": [
+              5,
+              8
+            ]
+          }
+        },
+        "leaflet_left": {
+          "file": "red_clover/leaflet_left.png",
+          "size": [
+            8,
+            16
+          ],
+          "atlasRect": [
+            28,
+            88,
+            8,
+            16
+          ],
+          "pivot": [
+            6,
+            14
+          ],
+          "sockets": {}
+        },
+        "leaflet_right": {
+          "file": "red_clover/leaflet_right.png",
+          "size": [
+            16,
+            16
+          ],
+          "atlasRect": [
+            88,
+            88,
+            16,
+            16
+          ],
+          "pivot": [
+            4,
+            14
+          ],
+          "sockets": {}
+        },
+        "leaflet_terminal": {
+          "file": "red_clover/leaflet_terminal.png",
+          "size": [
+            8,
+            16
+          ],
+          "atlasRect": [
+            156,
+            88,
+            8,
+            16
+          ],
+          "pivot": [
+            3,
+            14
+          ],
+          "sockets": {}
+        },
+        "bracts": {
+          "file": "red_clover/bracts.png",
+          "size": [
+            8,
+            8
+          ],
+          "atlasRect": [
+            220,
+            92,
+            8,
+            8
+          ],
+          "pivot": [
+            3,
+            6
+          ],
+          "sockets": {}
+        },
+        "head_young": {
+          "file": "red_clover/head_young.png",
+          "size": [
+            8,
+            8
+          ],
+          "atlasRect": [
+            28,
+            156,
+            8,
+            8
+          ],
+          "pivot": [
+            4,
+            6
+          ],
+          "sockets": {}
+        },
+        "head_open": {
+          "file": "red_clover/head_open.png",
+          "size": [
+            16,
+            16
+          ],
+          "atlasRect": [
+            88,
+            152,
+            16,
+            16
+          ],
+          "pivot": [
+            7,
+            14
+          ],
+          "sockets": {}
+        },
+        "head_dry": {
+          "file": "red_clover/head_dry.png",
+          "size": [
+            16,
+            16
+          ],
+          "atlasRect": [
+            152,
+            152,
+            16,
+            16
+          ],
+          "pivot": [
+            7,
+            14
+          ],
+          "sockets": {}
+        }
+      },
+      "example": {
+        "size": [
+          24,
+          34
+        ],
+        "layers": [
+          {
+            "part": "crown",
+            "parent": -1,
+            "socket": "base",
+            "flipX": false,
+            "xy": [
+              4,
+              27
+            ]
+          },
+          {
+            "part": "stem_short",
+            "parent": 0,
+            "socket": "left",
+            "flipX": true,
+            "xy": [
+              1,
+              18
+            ]
+          },
+          {
+            "part": "leaflet_left",
+            "parent": 1,
+            "socket": "tip",
+            "flipX": false,
+            "xy": [
+              -1,
+              6
+            ]
+          },
+          {
+            "part": "leaflet_right",
+            "parent": 1,
+            "socket": "tip",
+            "flipX": false,
+            "xy": [
+              1,
+              6
+            ]
+          },
+          {
+            "part": "leaflet_terminal",
+            "parent": 1,
+            "socket": "tip",
+            "flipX": false,
+            "xy": [
+              2,
+              6
+            ]
+          },
+          {
+            "part": "stem_angled",
+            "parent": 0,
+            "socket": "right",
+            "flipX": false,
+            "xy": [
+              6,
+              10
+            ]
+          },
+          {
+            "part": "leaflet_left",
+            "parent": 5,
+            "socket": "tip",
+            "flipX": false,
+            "xy": [
+              10,
+              -3
+            ]
+          },
+          {
+            "part": "leaflet_right",
+            "parent": 5,
+            "socket": "tip",
+            "flipX": false,
+            "xy": [
+              12,
+              -3
+            ]
+          },
+          {
+            "part": "leaflet_terminal",
+            "parent": 5,
+            "socket": "tip",
+            "flipX": false,
+            "xy": [
+              13,
+              -3
+            ]
+          },
+          {
+            "part": "stem_angled",
+            "parent": 0,
+            "socket": "tip",
+            "flipX": false,
+            "xy": [
+              5,
+              8
+            ]
+          },
+          {
+            "part": "head_open",
+            "parent": 9,
+            "socket": "tip",
+            "flipX": false,
+            "xy": [
+              8,
+              -5
+            ]
+          }
+        ]
+      },
+      "commonName": "Red clover",
+      "scientificName": "Trifolium pratense"
+    },
+    "ribwort": {
+      "atlas": "ribwort/atlas.png",
+      "parts": {
+        "rosette": {
+          "file": "ribwort/rosette.png",
+          "size": [
+            8,
+            8
+          ],
+          "atlasRect": [
+            28,
+            28,
+            8,
+            8
+          ],
+          "pivot": [
+            3,
+            6
+          ],
+          "sockets": {
+            "left": [
+              2,
+              5
+            ],
+            "right": [
+              4,
+              5
+            ],
+            "mid": [
+              2,
+              5
+            ],
+            "base": [
+              3,
+              6
+            ],
+            "tip": [
+              2,
+              3
+            ],
+            "upper": [
+              3,
+              4
+            ]
+          }
+        },
+        "stalk_short": {
+          "file": "ribwort/stalk_short.png",
+          "size": [
+            8,
+            24
+          ],
+          "atlasRect": [
+            92,
+            20,
+            8,
+            24
+          ],
+          "pivot": [
+            3,
+            22
+          ],
+          "sockets": {
+            "tip": [
+              2,
+              4
+            ],
+            "mid": [
+              2,
+              14
+            ],
+            "upper": [
+              2,
+              10
+            ]
+          }
+        },
+        "stalk_tall": {
+          "file": "ribwort/stalk_tall.png",
+          "size": [
+            8,
+            32
+          ],
+          "atlasRect": [
+            156,
+            16,
+            8,
+            32
+          ],
+          "pivot": [
+            3,
+            30
+          ],
+          "sockets": {
+            "tip": [
+              3,
+              2
+            ],
+            "mid": [
+              3,
+              17
+            ],
+            "upper": [
+              3,
+              12
+            ]
+          }
+        },
+        "stalk_lean": {
+          "file": "ribwort/stalk_lean.png",
+          "size": [
+            16,
+            32
+          ],
+          "atlasRect": [
+            216,
+            16,
+            16,
+            32
+          ],
+          "pivot": [
+            10,
+            30
+          ],
+          "sockets": {
+            "tip": [
+              3,
+              4
+            ],
+            "mid": [
+              9,
+              18
+            ],
+            "upper": [
+              7,
+              13
+            ]
+          }
+        },
+        "leaf_upright": {
+          "file": "ribwort/leaf_upright.png",
+          "size": [
+            8,
+            24
+          ],
+          "atlasRect": [
+            28,
+            84,
+            8,
+            24
+          ],
+          "pivot": [
+            3,
+            22
+          ],
+          "sockets": {}
+        },
+        "leaf_arch": {
+          "file": "ribwort/leaf_arch.png",
+          "size": [
+            24,
+            24
+          ],
+          "atlasRect": [
+            84,
+            84,
+            24,
+            24
+          ],
+          "pivot": [
+            2,
+            22
+          ],
+          "sockets": {}
+        },
+        "leaf_low": {
+          "file": "ribwort/leaf_low.png",
+          "size": [
+            24,
+            8
+          ],
+          "atlasRect": [
+            148,
+            92,
+            24,
+            8
+          ],
+          "pivot": [
+            4,
+            6
+          ],
+          "sockets": {}
+        },
+        "spike_young": {
+          "file": "ribwort/spike_young.png",
+          "size": [
+            8,
+            16
+          ],
+          "atlasRect": [
+            220,
+            88,
+            8,
+            16
+          ],
+          "pivot": [
+            3,
+            14
+          ],
+          "sockets": {}
+        },
+        "spike_flowering": {
+          "file": "ribwort/spike_flowering.png",
+          "size": [
+            8,
+            8
+          ],
+          "atlasRect": [
+            28,
+            156,
+            8,
+            8
+          ],
+          "pivot": [
+            2,
+            6
+          ],
+          "sockets": {}
+        },
+        "spike_dry": {
+          "file": "ribwort/spike_dry.png",
+          "size": [
+            8,
+            8
+          ],
+          "atlasRect": [
+            92,
+            156,
+            8,
+            8
+          ],
+          "pivot": [
+            3,
+            6
+          ],
+          "sockets": {}
+        }
+      },
+      "example": {
+        "size": [
+          38,
+          35
+        ],
+        "layers": [
+          {
+            "part": "rosette",
+            "parent": -1,
+            "socket": "base",
+            "flipX": false,
+            "xy": [
+              16,
+              28
+            ]
+          },
+          {
+            "part": "leaf_arch",
+            "parent": 0,
+            "socket": "left",
+            "flipX": true,
+            "xy": [
+              -3,
+              11
+            ]
+          },
+          {
+            "part": "leaf_upright",
+            "parent": 0,
+            "socket": "right",
+            "flipX": false,
+            "xy": [
+              17,
+              11
+            ]
+          },
+          {
+            "part": "leaf_low",
+            "parent": 0,
+            "socket": "mid",
+            "flipX": true,
+            "xy": [
+              -1,
+              27
+            ]
+          },
+          {
+            "part": "leaf_arch",
+            "parent": 0,
+            "socket": "base",
+            "flipX": false,
+            "xy": [
+              17,
+              12
+            ]
+          },
+          {
+            "part": "stalk_short",
+            "parent": 0,
+            "socket": "left",
+            "flipX": false,
+            "xy": [
+              15,
+              11
+            ]
+          },
+          {
+            "part": "spike_young",
+            "parent": 5,
+            "socket": "tip",
+            "flipX": false,
+            "xy": [
+              14,
+              1
+            ]
+          },
+          {
+            "part": "stalk_tall",
+            "parent": 0,
+            "socket": "right",
+            "flipX": false,
+            "xy": [
+              17,
+              3
+            ]
+          },
+          {
+            "part": "spike_flowering",
+            "parent": 7,
+            "socket": "tip",
+            "flipX": false,
+            "xy": [
+              18,
+              -1
+            ]
+          },
+          {
+            "part": "stalk_lean",
+            "parent": 0,
+            "socket": "tip",
+            "flipX": false,
+            "xy": [
+              8,
+              1
+            ]
+          },
+          {
+            "part": "spike_dry",
+            "parent": 9,
+            "socket": "tip",
+            "flipX": false,
+            "xy": [
+              8,
+              -1
+            ]
+          }
+        ]
+      },
+      "commonName": "Ribwort plantain",
+      "scientificName": "Plantago lanceolata"
+    },
+    "meadow_buttercup": {
+      "atlas": "meadow_buttercup/atlas.png",
+      "parts": {
+        "crown": {
+          "file": "meadow_buttercup/crown.png",
+          "size": [
+            16,
+            8
+          ],
+          "atlasRect": [
+            24,
+            28,
+            16,
+            8
+          ],
+          "pivot": [
+            7,
+            6
+          ],
+          "sockets": {
+            "base": [
+              7,
+              6
+            ],
+            "left": [
+              5,
+              5
+            ],
+            "right": [
+              9,
+              5
+            ],
+            "tip": [
+              7,
+              2
+            ],
+            "mid": [
+              6,
+              4
+            ],
+            "upper": [
+              7,
+              3
+            ]
+          }
+        },
+        "stem": {
+          "file": "meadow_buttercup/stem.png",
+          "size": [
+            8,
+            32
+          ],
+          "atlasRect": [
+            92,
+            16,
+            8,
+            32
+          ],
+          "pivot": [
+            3,
+            30
+          ],
+          "sockets": {
+            "mid": [
+              3,
+              17
+            ],
+            "upper": [
+              3,
+              11
+            ],
+            "tip": [
+              3,
+              1
+            ]
+          }
+        },
+        "fork": {
+          "file": "meadow_buttercup/fork.png",
+          "size": [
+            16,
+            24
+          ],
+          "atlasRect": [
+            152,
+            20,
+            16,
+            24
+          ],
+          "pivot": [
+            7,
+            22
+          ],
+          "sockets": {
+            "tip": [
+              5,
+              9
+            ],
+            "mid": [
+              7,
+              15
+            ],
+            "upper": [
+              7,
+              12
+            ]
+          }
+        },
+        "leaf_basal": {
+          "file": "meadow_buttercup/leaf_basal.png",
+          "size": [
+            16,
+            16
+          ],
+          "atlasRect": [
+            216,
+            24,
+            16,
+            16
+          ],
+          "pivot": [
+            7,
+            14
+          ],
+          "sockets": {}
+        },
+        "leaf_upper": {
+          "file": "meadow_buttercup/leaf_upper.png",
+          "size": [
+            8,
+            16
+          ],
+          "atlasRect": [
+            28,
+            88,
+            8,
+            16
+          ],
+          "pivot": [
+            2,
+            14
+          ],
+          "sockets": {}
+        },
+        "bud": {
+          "file": "meadow_buttercup/bud.png",
+          "size": [
+            8,
+            8
+          ],
+          "atlasRect": [
+            92,
+            92,
+            8,
+            8
+          ],
+          "pivot": [
+            3,
+            6
+          ],
+          "sockets": {}
+        },
+        "flower_front": {
+          "file": "meadow_buttercup/flower_front.png",
+          "size": [
+            16,
+            16
+          ],
+          "atlasRect": [
+            152,
+            88,
+            16,
+            16
+          ],
+          "pivot": [
+            7,
+            14
+          ],
+          "sockets": {}
+        },
+        "flower_tilt": {
+          "file": "meadow_buttercup/flower_tilt.png",
+          "size": [
+            16,
+            16
+          ],
+          "atlasRect": [
+            216,
+            88,
+            16,
+            16
+          ],
+          "pivot": [
+            4,
+            14
+          ],
+          "sockets": {}
+        },
+        "seed_head": {
+          "file": "meadow_buttercup/seed_head.png",
+          "size": [
+            8,
+            8
+          ],
+          "atlasRect": [
+            28,
+            156,
+            8,
+            8
+          ],
+          "pivot": [
+            3,
+            6
+          ],
+          "sockets": {}
+        }
+      },
+      "example": {
+        "size": [
+          16,
+          45
+        ],
+        "layers": [
+          {
+            "part": "crown",
+            "parent": -1,
+            "socket": "base",
+            "flipX": false,
+            "xy": [
+              0,
+              38
+            ]
+          },
+          {
+            "part": "leaf_basal",
+            "parent": 0,
+            "socket": "base",
+            "flipX": true,
+            "xy": [
+              -1,
+              30
+            ]
+          },
+          {
+            "part": "leaf_basal",
+            "parent": 0,
+            "socket": "left",
+            "flipX": false,
+            "xy": [
+              -2,
+              29
+            ]
+          },
+          {
+            "part": "leaf_basal",
+            "parent": 0,
+            "socket": "right",
+            "flipX": true,
+            "xy": [
+              1,
+              29
+            ]
+          },
+          {
+            "part": "stem",
+            "parent": 0,
+            "socket": "tip",
+            "flipX": false,
+            "xy": [
+              4,
+              10
+            ]
+          },
+          {
+            "part": "leaf_upper",
+            "parent": 4,
+            "socket": "mid",
+            "flipX": false,
+            "xy": [
+              5,
+              13
+            ]
+          },
+          {
+            "part": "leaf_upper",
+            "parent": 4,
+            "socket": "upper",
+            "flipX": true,
+            "xy": [
+              2,
+              7
+            ]
+          },
+          {
+            "part": "flower_front",
+            "parent": 4,
+            "socket": "tip",
+            "flipX": false,
+            "xy": [
+              0,
+              -3
+            ]
+          },
+          {
+            "part": "fork",
+            "parent": 4,
+            "socket": "upper",
+            "flipX": true,
+            "xy": [
+              -1,
+              -1
+            ]
+          },
+          {
+            "part": "flower_tilt",
+            "parent": 8,
+            "socket": "tip",
+            "flipX": false,
+            "xy": [
+              5,
+              -6
+            ]
+          }
+        ]
+      },
+      "commonName": "Meadow buttercup",
+      "scientificName": "Ranunculus acris"
+    },
+    "heather": {
+      "atlas": "heather/atlas.png",
+      "parts": {
+        "base": {
+          "file": "heather/base.png",
+          "size": [
+            16,
+            16
+          ],
+          "atlasRect": [
+            24,
+            24,
+            16,
+            16
+          ],
+          "pivot": [
+            7,
+            14
+          ],
+          "sockets": {
+            "left": [
+              4,
+              12
+            ],
+            "tip": [
+              9,
+              7
+            ],
+            "right": [
+              11,
+              12
+            ],
+            "mid": [
+              7,
+              11
+            ],
+            "upper": [
+              8,
+              9
+            ]
+          }
+        },
+        "branch": {
+          "file": "heather/branch.png",
+          "size": [
+            24,
+            16
+          ],
+          "atlasRect": [
+            84,
+            24,
+            24,
+            16
+          ],
+          "pivot": [
+            4,
+            14
+          ],
+          "sockets": {
+            "low": [
+              6,
+              11
+            ],
+            "mid": [
+              7,
+              9
+            ],
+            "upper": [
+              13,
+              7
+            ],
+            "tip": [
+              18,
+              3
+            ]
+          }
+        },
+        "twig_upright": {
+          "file": "heather/twig_upright.png",
+          "size": [
+            8,
+            24
+          ],
+          "atlasRect": [
+            156,
+            20,
+            8,
+            24
+          ],
+          "pivot": [
+            3,
+            22
+          ],
+          "sockets": {
+            "low": [
+              3,
+              16
+            ],
+            "mid": [
+              4,
+              12
+            ],
+            "upper": [
+              3,
+              8
+            ],
+            "tip": [
+              3,
+              1
+            ]
+          }
+        },
+        "twig_side": {
+          "file": "heather/twig_side.png",
+          "size": [
+            16,
+            16
+          ],
+          "atlasRect": [
+            216,
+            24,
+            16,
+            16
+          ],
+          "pivot": [
+            2,
+            14
+          ],
+          "sockets": {
+            "tip": [
+              10,
+              7
+            ],
+            "mid": [
+              5,
+              11
+            ],
+            "upper": [
+              9,
+              9
+            ]
+          }
+        },
+        "spray_short": {
+          "file": "heather/spray_short.png",
+          "size": [
+            16,
+            16
+          ],
+          "atlasRect": [
+            24,
+            88,
+            16,
+            16
+          ],
+          "pivot": [
+            4,
+            14
+          ],
+          "sockets": {}
+        },
+        "spray_long": {
+          "file": "heather/spray_long.png",
+          "size": [
+            16,
+            24
+          ],
+          "atlasRect": [
+            88,
+            84,
+            16,
+            24
+          ],
+          "pivot": [
+            4,
+            22
+          ],
+          "sockets": {}
+        },
+        "tip": {
+          "file": "heather/tip.png",
+          "size": [
+            8,
+            16
+          ],
+          "atlasRect": [
+            156,
+            88,
+            8,
+            16
+          ],
+          "pivot": [
+            2,
+            14
+          ],
+          "sockets": {}
+        },
+        "flowers_sparse": {
+          "file": "heather/flowers_sparse.png",
+          "size": [
+            8,
+            16
+          ],
+          "atlasRect": [
+            220,
+            88,
+            8,
+            16
+          ],
+          "pivot": [
+            4,
+            14
+          ],
+          "sockets": {}
+        },
+        "flowers_dense": {
+          "file": "heather/flowers_dense.png",
+          "size": [
+            16,
+            24
+          ],
+          "atlasRect": [
+            24,
+            148,
+            16,
+            24
+          ],
+          "pivot": [
+            7,
+            22
+          ],
+          "sockets": {}
+        },
+        "flowers_spent": {
+          "file": "heather/flowers_spent.png",
+          "size": [
+            16,
+            24
+          ],
+          "atlasRect": [
+            88,
+            148,
+            16,
+            24
+          ],
+          "pivot": [
+            7,
+            22
+          ],
+          "sockets": {}
+        }
+      },
+      "example": {
+        "size": [
+          50,
+          46
+        ],
+        "layers": [
+          {
+            "part": "base",
+            "parent": -1,
+            "socket": "base",
+            "flipX": false,
+            "xy": [
+              20,
+              31
+            ]
+          },
+          {
+            "part": "branch",
+            "parent": 0,
+            "socket": "left",
+            "flipX": true,
+            "xy": [
+              5,
+              29
+            ]
+          },
+          {
+            "part": "twig_side",
+            "parent": 1,
+            "socket": "low",
+            "flipX": true,
+            "xy": [
+              9,
+              26
+            ]
+          },
+          {
+            "part": "spray_long",
+            "parent": 2,
+            "socket": "tip",
+            "flipX": true,
+            "xy": [
+              3,
+              11
+            ]
+          },
+          {
+            "part": "flowers_dense",
+            "parent": 2,
+            "socket": "mid",
+            "flipX": false,
+            "xy": [
+              12,
+              15
+            ]
+          },
+          {
+            "part": "twig_side",
+            "parent": 1,
+            "socket": "mid",
+            "flipX": false,
+            "xy": [
+              19,
+              24
+            ]
+          },
+          {
+            "part": "spray_short",
+            "parent": 5,
+            "socket": "tip",
+            "flipX": false,
+            "xy": [
+              25,
+              17
+            ]
+          },
+          {
+            "part": "flowers_sparse",
+            "parent": 5,
+            "socket": "mid",
+            "flipX": false,
+            "xy": [
+              20,
+              21
+            ]
+          },
+          {
+            "part": "twig_side",
+            "parent": 1,
+            "socket": "upper",
+            "flipX": true,
+            "xy": [
+              2,
+              22
+            ]
+          },
+          {
+            "part": "spray_long",
+            "parent": 8,
+            "socket": "tip",
+            "flipX": true,
+            "xy": [
+              -4,
+              7
+            ]
+          },
+          {
+            "part": "flowers_dense",
+            "parent": 8,
+            "socket": "mid",
+            "flipX": false,
+            "xy": [
+              5,
+              11
+            ]
+          },
+          {
+            "part": "tip",
+            "parent": 1,
+            "socket": "tip",
+            "flipX": false,
+            "xy": [
+              8,
+              18
+            ]
+          },
+          {
+            "part": "twig_upright",
+            "parent": 0,
+            "socket": "tip",
+            "flipX": false,
+            "xy": [
+              26,
+              16
+            ]
+          },
+          {
+            "part": "twig_side",
+            "parent": 12,
+            "socket": "low",
+            "flipX": false,
+            "xy": [
+              27,
+              18
+            ]
+          },
+          {
+            "part": "spray_long",
+            "parent": 13,
+            "socket": "tip",
+            "flipX": false,
+            "xy": [
+              33,
+              3
+            ]
+          },
+          {
+            "part": "flowers_dense",
+            "parent": 13,
+            "socket": "mid",
+            "flipX": false,
+            "xy": [
+              25,
+              7
+            ]
+          },
+          {
+            "part": "twig_side",
+            "parent": 12,
+            "socket": "mid",
+            "flipX": true,
+            "xy": [
+              17,
+              14
+            ]
+          },
+          {
+            "part": "spray_short",
+            "parent": 16,
+            "socket": "tip",
+            "flipX": true,
+            "xy": [
+              11,
+              7
+            ]
+          },
+          {
+            "part": "flowers_sparse",
+            "parent": 16,
+            "socket": "mid",
+            "flipX": false,
+            "xy": [
+              23,
+              11
+            ]
+          },
+          {
+            "part": "twig_side",
+            "parent": 12,
+            "socket": "upper",
+            "flipX": false,
+            "xy": [
+              27,
+              10
+            ]
+          },
+          {
+            "part": "spray_long",
+            "parent": 19,
+            "socket": "tip",
+            "flipX": false,
+            "xy": [
+              33,
+              -5
+            ]
+          },
+          {
+            "part": "flowers_dense",
+            "parent": 19,
+            "socket": "mid",
+            "flipX": false,
+            "xy": [
+              25,
+              -1
+            ]
+          },
+          {
+            "part": "tip",
+            "parent": 12,
+            "socket": "tip",
+            "flipX": false,
+            "xy": [
+              27,
+              3
+            ]
+          },
+          {
+            "part": "branch",
+            "parent": 0,
+            "socket": "right",
+            "flipX": false,
+            "xy": [
+              27,
+              29
+            ]
+          },
+          {
+            "part": "twig_side",
+            "parent": 23,
+            "socket": "low",
+            "flipX": true,
+            "xy": [
+              20,
+              26
+            ]
+          },
+          {
+            "part": "spray_long",
+            "parent": 24,
+            "socket": "tip",
+            "flipX": true,
+            "xy": [
+              14,
+              11
+            ]
+          },
+          {
+            "part": "flowers_dense",
+            "parent": 24,
+            "socket": "mid",
+            "flipX": false,
+            "xy": [
+              23,
+              15
+            ]
+          },
+          {
+            "part": "twig_side",
+            "parent": 23,
+            "socket": "mid",
+            "flipX": false,
+            "xy": [
+              32,
+              24
+            ]
+          },
+          {
+            "part": "spray_short",
+            "parent": 27,
+            "socket": "tip",
+            "flipX": false,
+            "xy": [
+              38,
+              17
+            ]
+          },
+          {
+            "part": "flowers_sparse",
+            "parent": 27,
+            "socket": "mid",
+            "flipX": false,
+            "xy": [
+              33,
+              21
+            ]
+          },
+          {
+            "part": "twig_side",
+            "parent": 23,
+            "socket": "upper",
+            "flipX": true,
+            "xy": [
+              27,
+              22
+            ]
+          },
+          {
+            "part": "spray_long",
+            "parent": 30,
+            "socket": "tip",
+            "flipX": true,
+            "xy": [
+              21,
+              7
+            ]
+          },
+          {
+            "part": "flowers_dense",
+            "parent": 30,
+            "socket": "mid",
+            "flipX": false,
+            "xy": [
+              30,
+              11
+            ]
+          },
+          {
+            "part": "tip",
+            "parent": 23,
+            "socket": "tip",
+            "flipX": false,
+            "xy": [
+              43,
+              18
+            ]
+          }
+        ]
+      },
+      "commonName": "Heather",
+      "scientificName": "Calluna vulgaris"
+    },
+    "bilberry": {
+      "atlas": "bilberry/atlas.png",
+      "parts": {
+        "base": {
+          "file": "bilberry/base.png",
+          "size": [
+            16,
+            16
+          ],
+          "atlasRect": [
+            24,
+            24,
+            16,
+            16
+          ],
+          "pivot": [
+            6,
+            14
+          ],
+          "sockets": {
+            "left": [
+              4,
+              12
+            ],
+            "tip": [
+              5,
+              5
+            ],
+            "right": [
+              10,
+              12
+            ],
+            "mid": [
+              7,
+              10
+            ],
+            "upper": [
+              9,
+              8
+            ]
+          }
+        },
+        "stem_angular": {
+          "file": "bilberry/stem_angular.png",
+          "size": [
+            24,
+            24
+          ],
+          "atlasRect": [
+            84,
+            20,
+            24,
+            24
+          ],
+          "pivot": [
+            3,
+            22
+          ],
+          "sockets": {
+            "mid": [
+              9,
+              12
+            ],
+            "upper": [
+              12,
+              8
+            ],
+            "tip": [
+              20,
+              1
+            ]
+          }
+        },
+        "stem_fork": {
+          "file": "bilberry/stem_fork.png",
+          "size": [
+            16,
+            24
+          ],
+          "atlasRect": [
+            152,
+            20,
+            16,
+            24
+          ],
+          "pivot": [
+            5,
+            22
+          ],
+          "sockets": {
+            "mid": [
+              6,
+              12
+            ],
+            "upper": [
+              6,
+              8
+            ],
+            "tip": [
+              2,
+              1
+            ]
+          }
+        },
+        "twig": {
+          "file": "bilberry/twig.png",
+          "size": [
+            16,
+            16
+          ],
+          "atlasRect": [
+            216,
+            24,
+            16,
+            16
+          ],
+          "pivot": [
+            3,
+            14
+          ],
+          "sockets": {
+            "tip": [
+              11,
+              5
+            ],
+            "mid": [
+              7,
+              10
+            ],
+            "upper": [
+              10,
+              8
+            ]
+          }
+        },
+        "leaf_side": {
+          "file": "bilberry/leaf_side.png",
+          "size": [
+            8,
+            16
+          ],
+          "atlasRect": [
+            28,
+            88,
+            8,
+            16
+          ],
+          "pivot": [
+            1,
+            14
+          ],
+          "sockets": {}
+        },
+        "leaf_front": {
+          "file": "bilberry/leaf_front.png",
+          "size": [
+            8,
+            16
+          ],
+          "atlasRect": [
+            92,
+            88,
+            8,
+            16
+          ],
+          "pivot": [
+            3,
+            14
+          ],
+          "sockets": {}
+        },
+        "leaf_folded": {
+          "file": "bilberry/leaf_folded.png",
+          "size": [
+            8,
+            8
+          ],
+          "atlasRect": [
+            156,
+            92,
+            8,
+            8
+          ],
+          "pivot": [
+            3,
+            6
+          ],
+          "sockets": {}
+        },
+        "flower": {
+          "file": "bilberry/flower.png",
+          "size": [
+            8,
+            8
+          ],
+          "atlasRect": [
+            220,
+            92,
+            8,
+            8
+          ],
+          "pivot": [
+            3,
+            1
+          ],
+          "sockets": {}
+        },
+        "berry_green": {
+          "file": "bilberry/berry_green.png",
+          "size": [
+            8,
+            8
+          ],
+          "atlasRect": [
+            28,
+            156,
+            8,
+            8
+          ],
+          "pivot": [
+            3,
+            4
+          ],
+          "sockets": {}
+        },
+        "berry_ripe": {
+          "file": "bilberry/berry_ripe.png",
+          "size": [
+            8,
+            8
+          ],
+          "atlasRect": [
+            92,
+            156,
+            8,
+            8
+          ],
+          "pivot": [
+            4,
+            1
+          ],
+          "sockets": {}
+        }
+      },
+      "example": {
+        "size": [
+          45,
+          39
+        ],
+        "layers": [
+          {
+            "part": "base",
+            "parent": -1,
+            "socket": "base",
+            "flipX": false,
+            "xy": [
+              14,
+              24
+            ]
+          },
+          {
+            "part": "stem_angular",
+            "parent": 0,
+            "socket": "left",
+            "flipX": true,
+            "xy": [
+              -2,
+              14
+            ]
+          },
+          {
+            "part": "twig",
+            "parent": 1,
+            "socket": "mid",
+            "flipX": true,
+            "xy": [
+              0,
+              12
+            ]
+          },
+          {
+            "part": "leaf_side",
+            "parent": 2,
+            "socket": "tip",
+            "flipX": true,
+            "xy": [
+              -2,
+              3
+            ]
+          },
+          {
+            "part": "berry_ripe",
+            "parent": 2,
+            "socket": "mid",
+            "flipX": false,
+            "xy": [
+              4,
+              21
+            ]
+          },
+          {
+            "part": "twig",
+            "parent": 1,
+            "socket": "upper",
+            "flipX": false,
+            "xy": [
+              6,
+              8
+            ]
+          },
+          {
+            "part": "leaf_front",
+            "parent": 5,
+            "socket": "tip",
+            "flipX": false,
+            "xy": [
+              14,
+              -1
+            ]
+          },
+          {
+            "part": "leaf_folded",
+            "parent": 1,
+            "socket": "tip",
+            "flipX": false,
+            "xy": [
+              -2,
+              9
+            ]
+          },
+          {
+            "part": "stem_fork",
+            "parent": 0,
+            "socket": "tip",
+            "flipX": false,
+            "xy": [
+              14,
+              7
+            ]
+          },
+          {
+            "part": "twig",
+            "parent": 8,
+            "socket": "mid",
+            "flipX": false,
+            "xy": [
+              17,
+              5
+            ]
+          },
+          {
+            "part": "leaf_front",
+            "parent": 9,
+            "socket": "tip",
+            "flipX": false,
+            "xy": [
+              25,
+              -4
+            ]
+          },
+          {
+            "part": "berry_ripe",
+            "parent": 9,
+            "socket": "mid",
+            "flipX": false,
+            "xy": [
+              20,
+              14
+            ]
+          },
+          {
+            "part": "twig",
+            "parent": 8,
+            "socket": "upper",
+            "flipX": true,
+            "xy": [
+              8,
+              1
+            ]
+          },
+          {
+            "part": "leaf_side",
+            "parent": 12,
+            "socket": "tip",
+            "flipX": true,
+            "xy": [
+              6,
+              -8
+            ]
+          },
+          {
+            "part": "leaf_folded",
+            "parent": 8,
+            "socket": "tip",
+            "flipX": false,
+            "xy": [
+              13,
+              2
+            ]
+          },
+          {
+            "part": "stem_angular",
+            "parent": 0,
+            "socket": "right",
+            "flipX": false,
+            "xy": [
+              21,
+              14
+            ]
+          },
+          {
+            "part": "twig",
+            "parent": 15,
+            "socket": "mid",
+            "flipX": true,
+            "xy": [
+              18,
+              12
+            ]
+          },
+          {
+            "part": "leaf_side",
+            "parent": 16,
+            "socket": "tip",
+            "flipX": true,
+            "xy": [
+              16,
+              3
+            ]
+          },
+          {
+            "part": "berry_ripe",
+            "parent": 16,
+            "socket": "mid",
+            "flipX": false,
+            "xy": [
+              22,
+              21
+            ]
+          },
+          {
+            "part": "twig",
+            "parent": 15,
+            "socket": "upper",
+            "flipX": false,
+            "xy": [
+              30,
+              8
+            ]
+          },
+          {
+            "part": "leaf_front",
+            "parent": 19,
+            "socket": "tip",
+            "flipX": false,
+            "xy": [
+              38,
+              -1
+            ]
+          },
+          {
+            "part": "leaf_folded",
+            "parent": 15,
+            "socket": "tip",
+            "flipX": false,
+            "xy": [
+              38,
+              9
+            ]
+          }
+        ]
+      },
+      "commonName": "Bilberry",
+      "scientificName": "Vaccinium myrtillus"
+    },
+    "cotton_grass": {
+      "atlas": "cotton_grass/atlas.png",
+      "parts": {
+        "tuft": {
+          "file": "cotton_grass/tuft.png",
+          "size": [
+            8,
+            8
+          ],
+          "atlasRect": [
+            28,
+            28,
+            8,
+            8
+          ],
+          "pivot": [
+            3,
+            6
+          ],
+          "sockets": {
+            "left": [
+              2,
+              5
+            ],
+            "right": [
+              4,
+              5
+            ],
+            "mid": [
+              3,
+              4
+            ],
+            "base": [
+              3,
+              6
+            ],
+            "tip": [
+              3,
+              2
+            ],
+            "upper": [
+              3,
+              3
+            ]
+          }
+        },
+        "stalk": {
+          "file": "cotton_grass/stalk.png",
+          "size": [
+            8,
+            32
+          ],
+          "atlasRect": [
+            92,
+            16,
+            8,
+            32
+          ],
+          "pivot": [
+            3,
+            30
+          ],
+          "sockets": {
+            "tip": [
+              3,
+              2
+            ],
+            "mid": [
+              3,
+              17
+            ],
+            "upper": [
+              3,
+              12
+            ]
+          }
+        },
+        "stalk_lean": {
+          "file": "cotton_grass/stalk_lean.png",
+          "size": [
+            16,
+            32
+          ],
+          "atlasRect": [
+            152,
+            16,
+            16,
+            32
+          ],
+          "pivot": [
+            1,
+            30
+          ],
+          "sockets": {
+            "tip": [
+              14,
+              3
+            ],
+            "mid": [
+              4,
+              18
+            ],
+            "upper": [
+              7,
+              12
+            ]
+          }
+        },
+        "fork": {
+          "file": "cotton_grass/fork.png",
+          "size": [
+            8,
+            16
+          ],
+          "atlasRect": [
+            220,
+            24,
+            8,
+            16
+          ],
+          "pivot": [
+            2,
+            14
+          ],
+          "sockets": {
+            "fork_left": [
+              4,
+              6
+            ],
+            "fork_right": [
+              5,
+              5
+            ],
+            "tip": [
+              5,
+              5
+            ],
+            "mid": [
+              2,
+              10
+            ],
+            "upper": [
+              2,
+              8
+            ]
+          }
+        },
+        "stalklet": {
+          "file": "cotton_grass/stalklet.png",
+          "size": [
+            16,
+            8
+          ],
+          "atlasRect": [
+            24,
+            92,
+            16,
+            8
+          ],
+          "pivot": [
+            5,
+            2
+          ],
+          "sockets": {
+            "tip": [
+              10,
+              6
+            ],
+            "mid": [
+              10,
+              4
+            ],
+            "upper": [
+              6,
+              2
+            ]
+          }
+        },
+        "blade_short": {
+          "file": "cotton_grass/blade_short.png",
+          "size": [
+            8,
+            24
+          ],
+          "atlasRect": [
+            92,
+            84,
+            8,
+            24
+          ],
+          "pivot": [
+            2,
+            22
+          ],
+          "sockets": {}
+        },
+        "blade_tall": {
+          "file": "cotton_grass/blade_tall.png",
+          "size": [
+            8,
+            32
+          ],
+          "atlasRect": [
+            156,
+            80,
+            8,
+            32
+          ],
+          "pivot": [
+            3,
+            30
+          ],
+          "sockets": {}
+        },
+        "blade_arch": {
+          "file": "cotton_grass/blade_arch.png",
+          "size": [
+            24,
+            24
+          ],
+          "atlasRect": [
+            212,
+            84,
+            24,
+            24
+          ],
+          "pivot": [
+            2,
+            22
+          ],
+          "sockets": {}
+        },
+        "spikelet": {
+          "file": "cotton_grass/spikelet.png",
+          "size": [
+            8,
+            8
+          ],
+          "atlasRect": [
+            28,
+            156,
+            8,
+            8
+          ],
+          "pivot": [
+            3,
+            6
+          ],
+          "sockets": {}
+        },
+        "head_compact": {
+          "file": "cotton_grass/head_compact.png",
+          "size": [
+            8,
+            16
+          ],
+          "atlasRect": [
+            92,
+            152,
+            8,
+            16
+          ],
+          "pivot": [
+            4,
+            14
+          ],
+          "sockets": {}
+        },
+        "head_loose": {
+          "file": "cotton_grass/head_loose.png",
+          "size": [
+            16,
+            16
+          ],
+          "atlasRect": [
+            152,
+            152,
+            16,
+            16
+          ],
+          "pivot": [
+            5,
+            3
+          ],
+          "sockets": {}
+        }
+      },
+      "example": {
+        "size": [
+          40,
+          44
+        ],
+        "layers": [
+          {
+            "part": "tuft",
+            "parent": -1,
+            "socket": "base",
+            "flipX": false,
+            "xy": [
+              17,
+              37
+            ]
+          },
+          {
+            "part": "blade_arch",
+            "parent": 0,
+            "socket": "left",
+            "flipX": true,
+            "xy": [
+              -2,
+              20
+            ]
+          },
+          {
+            "part": "blade_tall",
+            "parent": 0,
+            "socket": "right",
+            "flipX": false,
+            "xy": [
+              18,
+              12
+            ]
+          },
+          {
+            "part": "blade_short",
+            "parent": 0,
+            "socket": "mid",
+            "flipX": true,
+            "xy": [
+              15,
+              19
+            ]
+          },
+          {
+            "part": "blade_arch",
+            "parent": 0,
+            "socket": "base",
+            "flipX": false,
+            "xy": [
+              18,
+              21
+            ]
+          },
+          {
+            "part": "stalk",
+            "parent": 0,
+            "socket": "left",
+            "flipX": false,
+            "xy": [
+              16,
+              12
+            ]
+          },
+          {
+            "part": "fork",
+            "parent": 5,
+            "socket": "tip",
+            "flipX": false,
+            "xy": [
+              17,
+              0
+            ]
+          },
+          {
+            "part": "head_compact",
+            "parent": 6,
+            "socket": "fork_left",
+            "flipX": false,
+            "xy": [
+              17,
+              -8
+            ]
+          },
+          {
+            "part": "stalklet",
+            "parent": 6,
+            "socket": "fork_right",
+            "flipX": false,
+            "xy": [
+              17,
+              3
+            ]
+          },
+          {
+            "part": "head_loose",
+            "parent": 8,
+            "socket": "tip",
+            "flipX": false,
+            "xy": [
+              22,
+              6
+            ]
+          }
+        ]
+      },
+      "commonName": "Common cotton-grass",
+      "scientificName": "Eriophorum angustifolium"
+    },
+    "bracken": {
+      "atlas": "bracken/atlas.png",
+      "parts": {
+        "stalk_emerging": {
+          "file": "bracken/stalk_emerging.png",
+          "size": [
+            8,
+            16
+          ],
+          "atlasRect": [
+            28,
+            24,
+            8,
+            16
+          ],
+          "pivot": [
+            3,
+            14
+          ],
+          "sockets": {
+            "tip": [
+              3,
+              4
+            ],
+            "mid": [
+              3,
+              9
+            ],
+            "upper": [
+              3,
+              8
+            ]
+          }
+        },
+        "stalk_tall": {
+          "file": "bracken/stalk_tall.png",
+          "size": [
+            8,
+            32
+          ],
+          "atlasRect": [
+            92,
+            16,
+            8,
+            32
+          ],
+          "pivot": [
+            3,
+            30
+          ],
+          "sockets": {
+            "tip": [
+              3,
+              3
+            ],
+            "base": [
+              3,
+              30
+            ],
+            "mid": [
+              3,
+              18
+            ],
+            "upper": [
+              3,
+              12
+            ]
+          }
+        },
+        "spine_fork": {
+          "file": "bracken/spine_fork.png",
+          "size": [
+            24,
+            32
+          ],
+          "atlasRect": [
+            148,
+            16,
+            24,
+            32
+          ],
+          "pivot": [
+            11,
+            30
+          ],
+          "sockets": {
+            "fork_left": [
+              2,
+              2
+            ],
+            "fork_right": [
+              19,
+              2
+            ],
+            "left": [
+              9,
+              21
+            ],
+            "right": [
+              12,
+              21
+            ],
+            "tip": [
+              19,
+              2
+            ],
+            "mid": [
+              10,
+              17
+            ],
+            "upper": [
+              10,
+              12
+            ]
+          }
+        },
+        "spine_side": {
+          "file": "bracken/spine_side.png",
+          "size": [
+            24,
+            32
+          ],
+          "atlasRect": [
+            212,
+            16,
+            24,
+            32
+          ],
+          "pivot": [
+            2,
+            30
+          ],
+          "sockets": {
+            "low": [
+              5,
+              24
+            ],
+            "lower": [
+              7,
+              22
+            ],
+            "mid": [
+              8,
+              20
+            ],
+            "waist": [
+              10,
+              18
+            ],
+            "upper": [
+              12,
+              16
+            ],
+            "shoulder": [
+              14,
+              14
+            ],
+            "tip": [
+              20,
+              8
+            ]
+          }
+        },
+        "pinna_broad": {
+          "file": "bracken/pinna_broad.png",
+          "size": [
+            24,
+            16
+          ],
+          "atlasRect": [
+            20,
+            88,
+            24,
+            16
+          ],
+          "pivot": [
+            3,
+            10
+          ],
+          "sockets": {}
+        },
+        "pinna_medium": {
+          "file": "bracken/pinna_medium.png",
+          "size": [
+            16,
+            16
+          ],
+          "atlasRect": [
+            88,
+            88,
+            16,
+            16
+          ],
+          "pivot": [
+            1,
+            11
+          ],
+          "sockets": {}
+        },
+        "pinna_narrow": {
+          "file": "bracken/pinna_narrow.png",
+          "size": [
+            16,
+            8
+          ],
+          "atlasRect": [
+            152,
+            92,
+            16,
+            8
+          ],
+          "pivot": [
+            4,
+            6
+          ],
+          "sockets": {}
+        },
+        "tip": {
+          "file": "bracken/tip.png",
+          "size": [
+            8,
+            16
+          ],
+          "atlasRect": [
+            220,
+            88,
+            8,
+            16
+          ],
+          "pivot": [
+            4,
+            14
+          ],
+          "sockets": {}
+        },
+        "crozier": {
+          "file": "bracken/crozier.png",
+          "size": [
+            16,
+            24
+          ],
+          "atlasRect": [
+            24,
+            148,
+            16,
+            24
+          ],
+          "pivot": [
+            6,
+            22
+          ],
+          "sockets": {}
+        }
+      },
+      "example": {
+        "size": [
+          60,
+          85
+        ],
+        "layers": [
+          {
+            "part": "stalk_tall",
+            "parent": -1,
+            "socket": "base",
+            "flipX": false,
+            "xy": [
+              28,
+              54
+            ]
+          },
+          {
+            "part": "spine_fork",
+            "parent": 0,
+            "socket": "tip",
+            "flipX": false,
+            "xy": [
+              20,
+              27
+            ]
+          },
+          {
+            "part": "spine_side",
+            "parent": 1,
+            "socket": "fork_left",
+            "flipX": true,
+            "xy": [
+              1,
+              -1
+            ]
+          },
+          {
+            "part": "pinna_broad",
+            "parent": 2,
+            "socket": "low",
+            "flipX": false,
+            "xy": [
+              16,
+              13
+            ]
+          },
+          {
+            "part": "pinna_broad",
+            "parent": 2,
+            "socket": "lower",
+            "flipX": true,
+            "xy": [
+              -3,
+              11
+            ]
+          },
+          {
+            "part": "pinna_medium",
+            "parent": 2,
+            "socket": "mid",
+            "flipX": false,
+            "xy": [
+              15,
+              8
+            ]
+          },
+          {
+            "part": "pinna_medium",
+            "parent": 2,
+            "socket": "waist",
+            "flipX": true,
+            "xy": [
+              0,
+              6
+            ]
+          },
+          {
+            "part": "pinna_narrow",
+            "parent": 2,
+            "socket": "upper",
+            "flipX": false,
+            "xy": [
+              8,
+              9
+            ]
+          },
+          {
+            "part": "pinna_narrow",
+            "parent": 2,
+            "socket": "shoulder",
+            "flipX": true,
+            "xy": [
+              -1,
+              7
+            ]
+          },
+          {
+            "part": "tip",
+            "parent": 2,
+            "socket": "tip",
+            "flipX": false,
+            "xy": [
+              0,
+              -7
+            ]
+          },
+          {
+            "part": "spine_side",
+            "parent": 1,
+            "socket": "fork_right",
+            "flipX": false,
+            "xy": [
+              37,
+              -1
+            ]
+          },
+          {
+            "part": "pinna_broad",
+            "parent": 10,
+            "socket": "low",
+            "flipX": false,
+            "xy": [
+              39,
+              13
+            ]
+          },
+          {
+            "part": "pinna_broad",
+            "parent": 10,
+            "socket": "lower",
+            "flipX": true,
+            "xy": [
+              24,
+              11
+            ]
+          },
+          {
+            "part": "pinna_medium",
+            "parent": 10,
+            "socket": "mid",
+            "flipX": false,
+            "xy": [
+              44,
+              8
+            ]
+          },
+          {
+            "part": "pinna_medium",
+            "parent": 10,
+            "socket": "waist",
+            "flipX": true,
+            "xy": [
+              33,
+              6
+            ]
+          },
+          {
+            "part": "pinna_narrow",
+            "parent": 10,
+            "socket": "upper",
+            "flipX": false,
+            "xy": [
+              45,
+              9
+            ]
+          },
+          {
+            "part": "pinna_narrow",
+            "parent": 10,
+            "socket": "shoulder",
+            "flipX": true,
+            "xy": [
+              40,
+              7
+            ]
+          },
+          {
+            "part": "tip",
+            "parent": 10,
+            "socket": "tip",
+            "flipX": false,
+            "xy": [
+              53,
+              -7
+            ]
+          },
+          {
+            "part": "pinna_broad",
+            "parent": 1,
+            "socket": "left",
+            "flipX": true,
+            "xy": [
+              9,
+              38
+            ]
+          },
+          {
+            "part": "pinna_broad",
+            "parent": 1,
+            "socket": "right",
+            "flipX": false,
+            "xy": [
+              29,
+              38
+            ]
+          },
+          {
+            "part": "crozier",
+            "parent": 0,
+            "socket": "base",
+            "flipX": true,
+            "xy": [
+              22,
+              62
+            ]
+          }
+        ]
+      },
+      "commonName": "Bracken",
+      "scientificName": "Pteridium aquilinum",
+      "seasonalVariants": {
+        "autumn": {
+          "inherits": "bracken",
+          "pathPrefix": "bracken/autumn/",
+          "paletteMap": {
+            "#334734": "#624536",
+            "#445b38": "#78513b",
+            "#597441": "#98603b",
+            "#719049": "#af743e",
+            "#8fa64f": "#c9904c",
+            "#b3bc69": "#d9a85e",
+            "#585735": "#714b37",
+            "#7b7240": "#865638",
+            "#9b8a50": "#a47142",
+            "#b8a066": "#b48450"
+          }
+        }
+      }
+    }
+  }
+}
