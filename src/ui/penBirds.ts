@@ -6,7 +6,7 @@ export const BIRD_ROOM = 5, BIRD_ARC = 30;
 export const birdCanvasSize = (b: BirdSpecies): [number, number] => [b.frame * BIRD_ROOM, b.frame + BIRD_ARC];
 
 const images = new Map<string, HTMLImageElement>();
-const imageOf = (b: BirdSpecies) => {
+export const birdImage = (b: BirdSpecies) => {
   let i = images.get(b.id);
   if (!i) { i = new Image(); i.src = birdUrl(b); images.set(b.id, i); }
   return i;
@@ -17,16 +17,23 @@ export interface PenBird {
   /** goes up every time the picture changes (0: nothing painted yet) */ version: number;
   /** moves the bird `dt` seconds on and repaints (`still`: reduced motion, it just stands; `away`: it is not there, night or a setting) */
   update(dt: number, still: boolean, away: boolean): void;
+  /** where the bird is on its canvas now (the part to tap), in the canvas's pixels; null while it is not there */
+  box(): { x: number; y: number; w: number; h: number } | null;
+  species(): BirdSpecies;
+  /** another species in its place (it must have the same frame size, so the canvas stays as it is) */
+  setSpecies(b: BirdSpecies): void;
 }
 
-export function createPenBird(canvas: HTMLCanvasElement, b: BirdSpecies, rnd: () => number): PenBird {
-  const img = imageOf(b), g = canvas.getContext('2d');
-  const w: Wanderer = newWanderer(canvas.width * (0.3 + rnd() * 0.4), rnd);
+export function createPenBird(canvas: HTMLCanvasElement, first: BirdSpecies, rnd: () => number): PenBird {
+  let b = first, img = birdImage(b), hidden = false, standing = false;
+  const g = canvas.getContext('2d');
+  let w: Wanderer = newWanderer(canvas.width * (0.3 + rnd() * 0.4), rnd);
   let shown = '';
   const t: PenBird = {
     canvas, version: 0,
     update(dt, still, away) {
       if (!g || !img.complete || !img.naturalWidth) return;
+      hidden = away; standing = still;
       if (!still && !away) stepWanderer(w, dt, canvas.width, rnd);
       const key = away ? 'away' : still ? 'still' : `${Math.round(w.x)} ${Math.round(w.h)} ${w.frame} ${w.dir}`;
       if (key === shown) return;
@@ -41,6 +48,16 @@ export function createPenBird(canvas: HTMLCanvasElement, b: BirdSpecies, rnd: ()
         g.restore();
       }
       t.version++;
+    },
+    box() {
+      if (hidden || !img.complete || !img.naturalWidth) return null;
+      const m = b.frame * 0.2, y = canvas.height - b.ground - (standing ? 0 : w.h);   // (the frame has empty edges: the box is the bird's middle)
+      return { x: w.x - b.frame / 2 + m, y: y + b.frame * 0.25, w: b.frame - 2 * m, h: b.ground - b.frame * 0.25 };
+    },
+    species: () => b,
+    setSpecies(next) {
+      if (next.frame !== b.frame) return;
+      b = next; img = birdImage(b); w = newWanderer(canvas.width * (0.3 + rnd() * 0.4), rnd); shown = '';
     },
   };
   return t;

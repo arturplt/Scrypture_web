@@ -4,9 +4,15 @@ import { BREAKRITE_LEVELS, BREAKRITE_MODES, type BreakriteSave } from './breakri
 import { MALUCH_LEVELS, type MaluchSave } from './maluchsave';
 import { COURSE_UNITS, RHYTHM_UNITS, mathUnitsPassed, rhythmUnitsPassed, unitsPassed, type QuizSave } from './quizsave';
 import { cleanCount } from './progress';
+import { BIRDS, GROUPS, type GroupName } from './birds';
+import { byGroup, caughtCount, type BirdBook } from './birdCollection';
 import type { Achievement, AchievementCategory, Rarity, UserStats } from './types';
 
 type Def = [condition: string, title: string, description: string, category: AchievementCategory, rarity: Rarity];
+
+/** What each group of birds is called in the trophy list (the group's own names are in the Faunarite labels). */
+const BIRD_GROUP_NAME: Record<GroupName, string> = { garden: 'garden', thrushes: 'thrush and starling', finches: 'finch', woods: 'woodland', crows: 'crow', pigeons: 'pigeon and dove', meadows: 'meadow', aerial: 'swift and swallow', water: 'waterfowl', marsh: 'marsh', waders: 'wader', raptors: 'bird of prey', owls: 'owl', moor: 'moorland', gulls: 'gull', seabirds: 'seabird' };
+const BIRD_GROUP_TITLE: Record<GroupName, string> = { garden: 'Garden Gang', thrushes: 'Thrush Hour', finches: 'Finch Fan', woods: 'Woodland Walk', crows: 'Corvid Club', pigeons: 'Dovecote', meadows: 'Meadow Song', aerial: 'Sky Dancers', water: 'Duck Pond', marsh: 'Marsh Mystery', waders: 'Mudflat Walkers', raptors: 'Eyes of the Hunter', owls: 'Night Shift', moor: 'Moorland Hush', gulls: 'Gull Gathering', seabirds: 'Salt and Spray' };
 
 const DEFS: Def[] = [
   ['first_task', 'First Step', 'Complete your first task', 'TASK', 'COMMON'],
@@ -154,6 +160,13 @@ const DEFS: Def[] = [
   ['paper_worlds_3', 'World Builder', 'Make 3 worlds in Paperplane', 'PAPERPLANE', 'UNCOMMON'],
   ['paper_hoops_100', 'Hoop Hero', 'Fly through 100 hoops in total', 'PAPERPLANE', 'RARE'],
   ['paper_dam', 'Dam Good', 'Help the beavers lay a dam', 'PAPERPLANE', 'UNCOMMON'],
+  // Faunarite: birds caught by tapping them in Bóbr's pen (domain/birdCollection.ts)
+  ['bird_first', 'Quick Hands', 'Catch your first bird', 'BIRDS', 'COMMON'],
+  ['bird_10', 'Bird Watcher', 'Catch 10 different birds', 'BIRDS', 'UNCOMMON'],
+  ['bird_30', 'Twitcher', 'Catch 30 different birds', 'BIRDS', 'UNCOMMON'],
+  ['bird_60', 'Aviary Keeper', 'Catch 60 different birds', 'BIRDS', 'RARE'],
+  ['bird_all', 'Gotta Catch Them All', 'Catch all 120 birds', 'BIRDS', 'LEGENDARY'],
+  ...GROUPS.map((g): Def => [`bird_group_${g}`, `${BIRD_GROUP_TITLE[g]}`, `Catch every ${BIRD_GROUP_NAME[g]} bird`, 'BIRDS', g === 'garden' ? 'UNCOMMON' : 'RARE']),
 ];
 
 export const seedAchievements = (): Achievement[] =>
@@ -179,6 +192,8 @@ export interface AchievementContext {
   counts?: Record<string, number>;
   /** Bóbr's pen: times fed and traded with. */
   bobr?: { feedings: number; trades?: number };
+  /** Birds caught (domain/birdCollection.ts). */
+  birds?: BirdBook;
   /** Planner activities ticked done right now. */
   plannerDone?: number;
   /** Paperplane worlds (the moons do not count). */
@@ -219,8 +234,22 @@ const topWn = (q?: QuizSave) => Math.max(0, ...Object.values(q?.wn ?? {}));
 const playable = (w: NonNullable<AchievementContext['worlds']>) => w.filter(x => !x.moon);
 const hoopsFlown = (w: NonNullable<AchievementContext['worlds']>) => playable(w).reduce((n, x) => n + (x.scores ?? []).reduce((m, r) => m + r.hoops, 0), 0);
 
+/** The Faunarite trophies: a number of birds caught, or a whole group. */
+const birdMet = (condition: string, book: BirdBook) => {
+  const n = caughtCount(book);
+  switch (condition) {
+    case 'bird_first': return n >= 1;
+    case 'bird_10': return n >= 10;
+    case 'bird_30': return n >= 30;
+    case 'bird_60': return n >= 60;
+    case 'bird_all': return n >= BIRDS.length;
+  }
+  if (condition.startsWith('bird_group_')) { const g = byGroup(book).find(x => `bird_group_${x.group}` === condition); return !!g && g.caught >= g.total; }
+  return false;
+};
+
 /** Same rules as Android AchievementViewModel.checkAndUnlockAchievements (level checks use total XP). */
-export function isConditionMet(condition: string, { stats, maxHabitStreak, rock = emptyRockStats(), lakes = [], orbits = 0, quiz, rhythm, breakrite, maluch, counts = {}, bobr, plannerDone = 0, worlds = [] }: AchievementContext): boolean {
+export function isConditionMet(condition: string, { stats, maxHabitStreak, rock = emptyRockStats(), lakes = [], orbits = 0, quiz, rhythm, breakrite, maluch, counts = {}, bobr, plannerDone = 0, worlds = [], birds = {} }: AchievementContext): boolean {
   switch (condition) {
     case 'first_task': return stats.totalTasksCompleted >= 1;
     case 'ten_tasks': return stats.totalTasksCompleted >= 10;
@@ -360,7 +389,7 @@ export function isConditionMet(condition: string, { stats, maxHabitStreak, rock 
     case 'paper_worlds_3': return playable(worlds).length >= 3;
     case 'paper_hoops_100': return hoopsFlown(worlds) >= 100;
     case 'paper_dam': return playable(worlds).some(w => (w.beavers?.dams.length ?? 0) > 0);
-    default: return false;
+    default: return birdMet(condition, birds);
   }
 }
 
@@ -465,6 +494,12 @@ const TARGETS: Record<string, [value: (c: AchievementContext) => number, target:
   rock_targets_500: [c => c.rock?.totalTargetsHit ?? 0, 500],
   paper_worlds_3: [c => playable(c.worlds ?? []).length, 3],
   paper_hoops_100: [c => hoopsFlown(c.worlds ?? []), 100],
+  bird_first: [c => caughtCount(c.birds ?? {}), 1],
+  bird_10: [c => caughtCount(c.birds ?? {}), 10],
+  bird_30: [c => caughtCount(c.birds ?? {}), 30],
+  bird_60: [c => caughtCount(c.birds ?? {}), 60],
+  bird_all: [c => caughtCount(c.birds ?? {}), BIRDS.length],
+  ...Object.fromEntries(GROUPS.map(g => [`bird_group_${g}`, [(c: AchievementContext) => byGroup(c.birds ?? {}).find(x => x.group === g)!.caught, BIRDS.filter(b => b.group === g).length]])),
 };
 
 /** Progress toward a count-based achievement, or null when it has no countable progress (speed, perfect-level and distance minigame ones). */

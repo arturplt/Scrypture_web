@@ -4,3 +4,6 @@
 .fn-panel { display: grid; gap: calc(8 * var(--u)); }
 .fn-buttons { flex-wrap: wrap; gap: calc(6 * var(--u)); }
 .fn-buttons .fn-on { filter: brightness(1.4); outline: calc(2 * var(--u)) solid var(--gold); }
+
+.fn-facts { margin: 6px 0; }
+.fn-facts p { margin: 4px 0; }

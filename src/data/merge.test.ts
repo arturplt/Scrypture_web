@@ -169,3 +169,9 @@ it('taking the cloud profile keeps a trophy unlocked here', () => {
   expect(r.state.achievements.find(a => a.id === 'bobr_feed_first')!.unlocked).toBe(true);
   expect(r.raised).toBe(true);   // (so this device's profile is uploaded again)
 });
+
+it('merging saves keeps the higher count of each caught bird', () => {
+  const a = ds(1), b = ds(1);
+  a.birds = { b01: 3, b02: 1 }; b.birds = { b01: 1, b05: 2 };
+  expect(mergeSaves(a, b, null, 1, 2).birds).toEqual({ b01: 3, b02: 1, b05: 2 });
+});

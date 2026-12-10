@@ -975,3 +975,11 @@ it('what a save already qualifies for unlocks quietly: a pop-up is for the momen
   again.actions.addItem('berry', 1); again.actions.feedBerry();
   expect(again.getEvents().filter(e => e.type === 'achievement')).toHaveLength(0);
 });
+
+describe('caught birds', () => {
+  it('are counted, survive a reload, and ignore species that do not exist', () => {
+    const { s } = make();
+    s.actions.caughtBird('b01'); s.actions.caughtBird('b01'); s.actions.caughtBird('zz');
+    expect(s.getState().birds).toEqual({ b01: 2 });
+  });
+});

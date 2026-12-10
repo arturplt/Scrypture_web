@@ -15,7 +15,7 @@ const RARITY_FRAME: Record<Achievement['rarity'], string> = { COMMON: 'bronze', 
 const FOLD_KEY = 'scrypture:achOpen';   // which categories are opened (all start folded away)
 const loadFolds = (): Record<string, boolean> => { try { return JSON.parse(localStorage.getItem(FOLD_KEY) || '{}') as Record<string, boolean>; } catch { return {}; } };
 
-const GROUPS: [AchievementCategory, Key][] = [['TASK', 'chatTasks'], ['STREAK', 'groupStreaks'], ['STAT', 'groupGrowth'], ['PAPERPLANE', 'world'], ['MIND', 'quiz'], ['RHYTHM', 'rhythm'], ['BREAKRITE', 'breakrite'], ['MALUCH', 'maluchrite'], ['SPECIAL', 'groupRock'], ['EXERCISE', 'exercise'], ['NOTES', 'notes'], ['MINDMAP', 'mindMap'], ['SANCTUARY', 'sanctuary'], ['PIXELITE', 'pixelite'], ['BOBR', 'groupBobr'], ['PLANNER', 'planner']];
+const GROUPS: [AchievementCategory, Key][] = [['TASK', 'chatTasks'], ['STREAK', 'groupStreaks'], ['STAT', 'groupGrowth'], ['PAPERPLANE', 'world'], ['MIND', 'quiz'], ['RHYTHM', 'rhythm'], ['BREAKRITE', 'breakrite'], ['MALUCH', 'maluchrite'], ['SPECIAL', 'groupRock'], ['EXERCISE', 'exercise'], ['NOTES', 'notes'], ['MINDMAP', 'mindMap'], ['SANCTUARY', 'sanctuary'], ['PIXELITE', 'pixelite'], ['BOBR', 'groupBobr'], ['PLANNER', 'planner'], ['BIRDS', 'faunarite']];
 
 function Medal({ a }: { a: Achievement }) {
   const { t } = useI18n();

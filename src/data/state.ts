@@ -31,6 +31,8 @@ export interface AppState {
   rockGame: RockSave;
   /** Lake District: the named waters the plane has flown over (across all worlds), for the lake achievements. */
   lakesFlown: string[];
+  /** The birds caught by tapping them (pen and intro): species id -> times caught (domain/birdCollection.ts). */
+  birds: Record<string, number>;
   /** Paperplane: how many flights have reached orbit (across all worlds), for the orbit achievements. */
   orbitsReached: number;
   /** Lifetime counters for the app achievements (workouts done, notes made, ...): keys are listed in domain/achievements.ts (COUNT_KEYS). They only go up, so deleting things never loses progress. */
@@ -74,6 +76,7 @@ export const defaultState = (now = Date.now()): AppState => ({
   chat: [],
   rockGame: emptyRockSave(),
   lakesFlown: [],
+  birds: {},
   orbitsReached: 0,
   counts: {},
   sanctuary: emptySanctuarySave(),

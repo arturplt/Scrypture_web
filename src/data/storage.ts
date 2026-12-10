@@ -1,3 +1,4 @@
+import { sanitizeBirds } from '../domain/birdCollection';
 import { CURRENT_VERSION, defaultState, type AppState, type ChatMessage, MAX_TOMBSTONES, type Tombstone } from './state';
 import { calculateLevel, cleanCount, sanitizeCategories, sanitizeCounts, groupsFrom, sanitizeExerciseSave, sanitizeLook, sanitizeMindMaps, sanitizePen, sanitizeNotes, sanitizeHabitExtras, sanitizePlanner, sanitizeQuizSave, sanitizeBreakriteSave, sanitizeMaluchSave, sanitizeRhythmSave, sanitizeRockSave, sanitizeSanctuarySave, sanitizeWorlds } from '../domain';
 
@@ -109,6 +110,7 @@ export function normalize(raw: unknown, now = Date.now()): AppState {
     breakrite: sanitizeBreakriteSave(s.breakrite),
     maluch: sanitizeMaluchSave(s.maluch),
     orbitsReached,
+    birds: sanitizeBirds(s.birds),
     counts: sanitizeCounts(s.counts),
     statsReset: Number.isInteger(s.statsReset) && s.statsReset >= 0 ? Math.min(s.statsReset, 1e6) : 0,
     tasks: (s.tasks ?? []).map((t: any) => (t && typeof t === 'object' ? { ...withGroups(t), completionCount: t.completionCount ?? (t.completed ? 1 : 0), lastCompletedAt: t.lastCompletedAt ?? (t.completed ? t.updatedAt : undefined) } : t)),

@@ -6,6 +6,7 @@ import {
 import type { LakeMapId } from '../domain';
 import { MOON_N } from '../domain/cube';
 import type { GenParams } from '../domain/genparams';
+import { catchBird } from '../domain/birdCollection';
 import { noteXp } from './xpWhy';
 import { defaultState, type AppEvent, type AppState, type ChatMessage } from './state';
 import { newId } from './id';
@@ -83,7 +84,7 @@ export function createStore(kv: KV | null = browserKV(), clock: () => number = D
   };
   remember(state.achievements);
 
-  const achCtx = (s: AppState) => ({ stats: s.stats, maxHabitStreak: s.habits.reduce((m, h) => Math.max(m, h.streak, h.bestStreak), 0), rock: s.rockGame.stats, lakes: s.lakesFlown, orbits: s.orbitsReached, quiz: s.quiz, rhythm: s.rhythm, breakrite: s.breakrite, maluch: s.maluch, counts: s.counts, bobr: s.bobr, plannerDone: s.planner.events.filter(e => e.done).length, worlds: s.worlds.list });
+  const achCtx = (s: AppState) => ({ stats: s.stats, maxHabitStreak: s.habits.reduce((m, h) => Math.max(m, h.streak, h.bestStreak), 0), rock: s.rockGame.stats, lakes: s.lakesFlown, orbits: s.orbitsReached, quiz: s.quiz, rhythm: s.rhythm, breakrite: s.breakrite, maluch: s.maluch, counts: s.counts, bobr: s.bobr, plannerDone: s.planner.events.filter(e => e.done).length, worlds: s.worlds.list, birds: s.birds });
   /** A save as it is opened: every trophy it already qualifies for (or this device has unlocked before) is simply unlocked, without a pop-up. A pop-up is for the moment something becomes true. */
   const settled = (s: AppState): AppState => {
     const ctx = achCtx(s), now = clock();
@@ -724,6 +725,12 @@ export function createStore(kv: KV | null = browserKV(), clock: () => number = D
     flewOverLake(name: string) {
       if (state.lakesFlown.includes(name)) return;
       set(withAchievements({ ...state, lakesFlown: [...state.lakesFlown, name] }));
+    },
+    /** A bird was tapped and caught: count it (the book of birds, domain/birdCollection.ts) and check the bird achievements. */
+    caughtBird(id: string) {
+      const birds = catchBird(state.birds, id);
+      if (birds === state.birds) return;
+      set(withAchievements({ ...state, birds }));
     },
     /** A Paperplane flight reached orbit: count it, and check the orbit achievements. */
     reachedOrbit() {
