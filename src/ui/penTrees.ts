@@ -1,4 +1,5 @@
 /** A generated tree painted at its own size on a small canvas, which the pen scales up like its other pixel art. It is repainted only when it grows or the wind moves a part by a pixel. */
+import { bareFile } from '../domain/trees/bare';
 import { FOOT, generateTree } from '../domain/trees/generate';
 import type { TreeDesign } from '../domain/trees/design';
 import { treeAtAge } from '../domain/trees/life';
@@ -69,8 +70,12 @@ export function createPenTree(canvas: HTMLCanvasElement, design: TreeDesign): Pe
   const sp = SPECIES[design.species] ?? OAK, foot = sp.foot ?? FOOT;
   const tree = generateTree(sp, design.seed, design), pad = Math.floor((canvas.width - sp.canvas[0]) / 2);   // (the tree stands in the middle, so every species has room for the wind)
   const src = (file: string) => `${sp.dir}/${file}`;
+  const pictureOf = (file: string) => { const i = file !== plainOf(file) ? imageOf(src(file)) : undefined; return i && i.complete && i.naturalWidth > 0 ? i : imageOf(src(plainOf(file))); };
   const young = saplings(sp, design.seed, design.form);
-  const imgs = [tree, ...young].flatMap(t => t.parts.map(p => imageOf(src(p.file))));
+  const plainOf = (file: string) => { const o = file.replace(/_bare\.png$/, '.png'); return o !== file && bareFile(sp.id, o) === file ? o : file; };   // (only a swapped picture: the poplar's, ash's and beech's boughs are called _bare to begin with)   // (the picture a bare one stands in for)
+  const imgs = [tree, ...young].flatMap(t => t.parts.map(p => imageOf(src(plainOf(p.file)))));
+  // (the bare pictures are only a swap: they load on the side, and a part whose bare picture is not there (yet, or at all) is drawn as it is, so they never hold the tree back)
+  for (const t of [tree, ...young]) for (const p of t.parts) { const b = bareFile(sp.id, plainOf(p.file)); if (b) imageOf(src(b)); }
   const full = document.createElement('canvas');   // (the tree at its own size, before it is shrunk to its age)
   full.width = canvas.width; full.height = canvas.height;
   let shown = '';
@@ -79,7 +84,7 @@ export function createPenTree(canvas: HTMLCanvasElement, design: TreeDesign): Pe
     update(age, push, turb, wave) {
       if (!imgs.every(i => i.complete && i.naturalWidth > 0)) return;
       const { tree: now, scale } = age === null ? { tree, scale: 1 } : treeAtAge(tree, age, young);
-      const pose = treePose(now, push, turb, wave), key = `${scale}|` + now.parts.map((p, i) => `${p.file}:${p.x},${p.y},${p.w},${p.h}:${pose[i]}`).join();
+      const pose = treePose(now, push, turb, wave), key = `${scale}|` + now.parts.map((p, i) => `${pictureOf(p.file).src.slice(-12)}:${p.x},${p.y},${p.w},${p.h}:${pose[i]}`).join();
       if (key === shown) return;
       const out = canvas.getContext('2d'), g = full.getContext('2d');
       if (!out || !g) return;
@@ -87,7 +92,7 @@ export function createPenTree(canvas: HTMLCanvasElement, design: TreeDesign): Pe
       g.imageSmoothingEnabled = out.imageSmoothingEnabled = false;
       g.clearRect(0, 0, full.width, full.height);
       for (const i of now.parts.map((_, i) => i).sort((a, b) => now.parts[a].z - now.parts[b].z)) {
-        const p = now.parts[i], x = p.x + pad + pose[i], plain = imageOf(src(p.file)), img = p.shade ? inShade(plain, p.shade) : plain;
+        const p = now.parts[i], x = p.x + pad + pose[i], plain = pictureOf(p.file), img = p.shade ? inShade(plain, p.shade) : plain;
         if (p.rows) { for (let r = 0; r < p.rows.length; r++) { const o = p.rows[r]; const rowsOf = o.w < plain.naturalWidth ? spansOf(plain) : [], sp2 = rowsOf[o.sy] ?? rowsOf[o.sy - 1] ?? rowsOf[o.sy - 2] ?? rowsOf[o.sy + 1];   // (an empty row of the picture takes the one next to it, so the trunk has no gap)
           if (rowsOf.length) { if (sp2) { const width = sp2.to - sp2.from + 1, dw = Math.max(1, Math.round(width * o.w / plain.naturalWidth)), dx = x + o.x + Math.round((o.w - dw) / 2); g.drawImage(img, sp2.from, o.sy, width, 1, dx, p.y + r, dw, 1); } }
           else g.drawImage(img, 0, o.sy, plain.naturalWidth, 1, x + o.x, p.y + r, o.w, 1); } }   // (a bent or narrowing trunk, a row at a time)

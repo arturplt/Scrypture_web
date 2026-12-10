@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { DEFAULT_TREES, sanitizeTrees, SHAPE_LIMITS, type TreeShape } from './design';
+import { DEFAULT_TREES, GEN, defaultDesign, sanitizeDesign, sanitizeTrees, SHAPE_LIMITS, type TreeShape } from './design';
 import { generateTree } from './generate';
 import { OAK } from './oakParts';
 import { sanitizePen } from '../penSettings';
@@ -37,7 +37,7 @@ describe('saved trees', () => {
   it('falls back to the defaults and keeps what is valid, inside the limits', () => {
     expect(sanitizeTrees('x')).toEqual(DEFAULT_TREES);
     const t = sanitizeTrees([{ seed: 42, lengths: 9, limbs: 1, arms: 'lots', leaves: -2, size: 3 }]);
-    expect(t[0]).toEqual({ species: 'oak', form: 'upright', seed: 42, lengths: 3, limbs: 1, arms: null, low: 2, leaves: 0, size: 1.2 });
+    expect(t[0]).toEqual({ species: 'oak', form: 'upright', seed: 42, lengths: 3, limbs: 1, arms: null, low: 2, leaves: 0, size: 1.2, gen: 0 });
     expect(t.slice(1)).toEqual(DEFAULT_TREES.slice(1));
     expect(sanitizeTrees([{ species: 'birch' }, { species: 'elm' }])[0].species).toBe('birch');
     expect(sanitizeTrees([{ species: 'birch' }, { species: 'elm' }])[1].species).toBe('oak');
@@ -45,5 +45,21 @@ describe('saved trees', () => {
   it('is kept with the pen settings only once something was planted', () => {
     expect(sanitizePen({}).trees).toBeUndefined();
     expect(sanitizePen({ trees: [{ seed: 9 }] }).trees?.[0].seed).toBe(9);
+  });
+});
+
+describe('generator version', () => {
+  it('is stamped on new designs, kept on saves, and 0 on saves from before versions', () => {
+    const d = defaultDesign('oak', 6);
+    expect(d.gen).toBe(GEN);
+    expect(sanitizeDesign({ ...d }, d).gen).toBe(GEN);
+    expect(sanitizeDesign({ species: 'oak', seed: 2 }, d).gen).toBe(0);
+    expect(sanitizeDesign({ ...d, gen: 0 }, d).gen).toBe(0);
+  });
+  it('holds a number from a newer app, or junk, to what this one knows', () => {
+    const d = defaultDesign('oak', 6);
+    expect(sanitizeDesign({ ...d, gen: GEN + 5 }, d).gen).toBe(GEN);
+    expect(sanitizeDesign({ ...d, gen: -3 }, d).gen).toBe(0);
+    expect(sanitizeDesign({ ...d, gen: 'x' }, d).gen).toBe(0);
   });
 });

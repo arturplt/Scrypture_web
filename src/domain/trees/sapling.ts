@@ -22,7 +22,7 @@ const STAGES: readonly { stem: P; roots: number; twigs: number; arms: number; li
 export const SAPLING_STAGES = STAGES.length;
 
 export function sapling(sp: Species, seed: number, stage: number, form: FormName = 'upright'): Tree {
-  const s = STAGES[stage], parts: TreePart[] = [], ends: { at: P; part: number }[] = [];
+  const s = STAGES[Number.isFinite(stage) ? Math.max(0, Math.min(STAGES.length - 1, Math.floor(stage))) : 0], parts: TreePart[] = [], ends: { at: P; part: number }[] = [];
   const pick = <T,>(a: readonly T[], i: number) => a[(i + Math.floor(seed)) % a.length];
 
   /** place a part, `w` by `h` on the canvas; returns where its own pixels end up */

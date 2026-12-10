@@ -4,6 +4,7 @@ import { DEFAULT_PEN } from '../domain/penSettings';
 import { formsOf, isRare, type FormName } from '../domain/trees/forms';
 import { DEFAULT_TREES, SHAPE_LIMITS, SPECIES_NAMES, defaultDesign, maxLengths, type SpeciesName, type TreeDesign } from '../domain/trees/design';
 import { wavePhase, windAt } from '../domain/environmentWind';
+import { SPECIES } from '../domain/trees/species';
 import { LIFE_SECONDS } from '../domain/trees/life';
 import { useI18n } from '../i18n/useT';
 import { navigate } from '../router';
@@ -86,9 +87,10 @@ export function Floralite() {
   const view = useRef({ wind, playing, age }); view.current = { wind, playing, age };
 
   const { species, form, seed, lengths, limbs, arms, low, leaves } = draft;
+  const tiered = !!SPECIES[species].tiers;   // (a conical crown puts its boughs in pairs up the trunk: the low, limb and arm counts do nothing to it, so they are not offered)
   useEffect(() => {
     if (!canvas.current) return;
-    const tree = createPenTree(canvas.current, { species, form, seed, lengths, limbs, arms, low, leaves, size: 1 });
+    const tree = createPenTree(canvas.current, { species, form, seed, lengths, limbs, arms, low, leaves, size: 1, gen: draft.gen });
     let last = performance.now(), frame = 0, drawn = '';
     const tick = (now: number) => {
       frame = requestAnimationFrame(tick);
@@ -161,10 +163,10 @@ export function Floralite() {
           <PixelButton scale={1} size="compact" onClick={() => setSeed(Math.random() * 10000)}>{t('flDice')}</PixelButton>
         </div>
         <Row label={t('flLengths')} text={String(draft.lengths)} value={draft.lengths} min={SHAPE_LIMITS.lengths[0]} max={maxLengths(species)} onChange={v => set({ lengths: v })} />
-        <Row label={t('flLow')} text={String(draft.low)} value={draft.low} min={SHAPE_LIMITS.low[0]} max={SHAPE_LIMITS.low[1]} onChange={v => set({ low: v })} />
+        {!tiered && <Row label={t('flLow')} text={String(draft.low)} value={draft.low} min={SHAPE_LIMITS.low[0]} max={SHAPE_LIMITS.low[1]} onChange={v => set({ low: v })} />}
         {/* (the leftmost step of these two lets the seed decide) */}
-        <Row label={t('flLimbs')} text={auto(draft.limbs)} value={draft.limbs ?? autoStep(SHAPE_LIMITS.limbs)} min={autoStep(SHAPE_LIMITS.limbs)} max={SHAPE_LIMITS.limbs[1]} onChange={v => set({ limbs: v < SHAPE_LIMITS.limbs[0] ? null : v })} />
-        <Row label={t('flArms')} text={auto(draft.arms)} value={draft.arms ?? autoStep(SHAPE_LIMITS.arms)} min={autoStep(SHAPE_LIMITS.arms)} max={SHAPE_LIMITS.arms[1]} onChange={v => set({ arms: v < SHAPE_LIMITS.arms[0] ? null : v })} />
+        {!tiered && <Row label={t('flLimbs')} text={auto(draft.limbs)} value={draft.limbs ?? autoStep(SHAPE_LIMITS.limbs)} min={autoStep(SHAPE_LIMITS.limbs)} max={SHAPE_LIMITS.limbs[1]} onChange={v => set({ limbs: v < SHAPE_LIMITS.limbs[0] ? null : v })} />}
+        {!tiered && <Row label={t('flArms')} text={auto(draft.arms)} value={draft.arms ?? autoStep(SHAPE_LIMITS.arms)} min={autoStep(SHAPE_LIMITS.arms)} max={SHAPE_LIMITS.arms[1]} onChange={v => set({ arms: v < SHAPE_LIMITS.arms[0] ? null : v })} />}
         <Row label={t('flLeaves')} text={`${Math.round(draft.leaves * 100)}%`} value={draft.leaves} min={0} max={1} step={0.05} onChange={v => set({ leaves: v })} />
         <Row label={t('flSize')} text={`${Math.round(draft.size * 100)}%`} value={draft.size} min={SHAPE_LIMITS.size[0]} max={SHAPE_LIMITS.size[1]} step={0.05} onChange={v => set({ size: v })} />
       </PixelFrame>

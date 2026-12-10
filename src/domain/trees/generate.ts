@@ -3,6 +3,7 @@
  * deterministic: the same species and seed always give the same tree.
  */
 import type { TreeShape } from './design';
+import { bareFile } from './bare';
 import { formStems } from './forms';
 
 type P = readonly [number, number];
@@ -157,7 +158,7 @@ export function generateTree(sp: Species, seed: number, shape: TreeShape = {}): 
     wood(kind, s, joint, parent, s.dir !== side, z + int(50));
   /** the branch if it stays on the canvas where it hangs, else the longest of its kind that does (null: none does) */
   const fitted = (kind: 'primary' | 'secondary' | 'twig', s: Branch, joint: P, side: 1 | -1): Branch | null => {
-    const ok = (b: Branch) => { const bx = b.dir !== side ? b.w - 1 - b.base[0] : b.base[0], x = joint[0] - bx, y = joint[1] - b.base[1]; return x >= 0 && y >= 0 && x + b.w <= W; };
+    const ok = (b: Branch) => { const bx = b.dir !== side ? b.w - 1 - b.base[0] : b.base[0], x = joint[0] - bx, y = joint[1] - b.base[1]; return x >= 0 && y >= 0 && x + b.w <= W && y + b.h <= H; };
     return ok(s) ? s : sp[kind].filter(ok).sort((a, c) => c.w - a.w)[0] ?? null;
   };
   const sideOf = (x: number, y: number): 1 | -1 => { const m = middleAt(y); return x === m ? (r() < 0.5 ? 1 : -1) : x > m ? 1 : -1; };
@@ -239,9 +240,11 @@ export function generateTree(sp: Species, seed: number, shape: TreeShape = {}): 
         const pick = boughs[Math.max(0, Math.min(boughs.length - 1, Math.round(t * (boughs.length - 1)) + int(3) - 1))];
         // (from the middle of the trunk where it is, which a bent trunk has moved)
         const mid = at(host, [Math.floor(parts[host].w / 2), y - parts[host].y])[0];
-        const j: P = [mid + side * (int(3) - 2), y + (side > 0 ? 3 : 0)], i = branch(pick.kind, pick.b, j, host, side, Z.fork + 50);
+        const j: P = [mid + side * (int(3) - 2), y + (side > 0 ? 3 : 0)], b = fitted(pick.kind, pick.b, j, side);   // (the lowest tiers hang near the bottom: a bough that would run off the canvas is swapped for one that fits)
+        if (!b) continue;
+        const i = branch(pick.kind, b, j, host, side, Z.fork + 50);
         // (the top tiers are smaller, so the cone comes to a point)
-        if (t < 0.3) smaller(i, pick.b, j, 0.55 + 1.5 * t);   // (in front of the trunk: boughs hide it)
+        if (t < 0.3) smaller(i, b, j, 0.55 + 1.5 * t);   // (in front of the trunk: boughs hide it)
       }
     }
   }
@@ -325,12 +328,13 @@ export function generateTree(sp: Species, seed: number, shape: TreeShape = {}): 
       if (!b || q.kind === 'leaves') return;
       for (const e of [...b.sockets.tip, ...(b.sockets.mid ?? [])]) {
         if (r() > chance) continue;
-        let j = at(bi, e);
+        let j = at(bi, e), above = bi;   // (each strand hangs from the one above it, so a chain moves as a chain)
         for (let k = 0, n = 1 + int(depth); k < n; k++) {
           const s = k === 0 ? sp.twig[int(long)] : sp.twig[int(sp.twig.length)];
           const flip = r() < 0.5, x = j[0] - (flip ? s.w - 1 - s.base[0] : s.base[0]), y = j[1] - s.base[1];
           if (x < 0 || x + s.w > W || y + s.h > limit) break;
-          parts.push({ file: s.file, kind: 'leaves', x, y, w: s.w, h: s.h, flip, parent: bi, joint: j, z: Z.leaves + y + 1000 * k, sway: SWAY.leaves + k * 0.3, shade: r() < 0.35 ? 1 : 0 });
+          parts.push({ file: s.file, kind: 'leaves', x, y, w: s.w, h: s.h, flip, parent: above, joint: j, z: Z.leaves + y + 1000 * k, sway: SWAY.leaves + k * 0.3, shade: r() < 0.35 ? 1 : 0 });
+          above = parts.length - 1;
           const tip = s.sockets.tip[0];
           j = [x + (flip ? s.w - 1 - tip[0] : tip[0]), y + tip[1]];
         }
@@ -362,6 +366,13 @@ export function generateTree(sp: Species, seed: number, shape: TreeShape = {}): 
   if (density >= 1) return { species: sp.id, seed, parts };
   // (with several stems the leaves of the first come before the wood of the next, so the parents are numbered again)
   const now: number[] = [], kept: TreePart[] = [];
-  parts.forEach((p, i) => { if (p.kind !== 'leaves' || (++n * 0.618034) % 1 < density) { now[i] = kept.length; kept.push(p); } });
+  // (a hanging strand goes with the ones below it: nothing is left hanging from a part that is not there)
+  // (a part with foliage painted in it is not taken out but drawn bare, the same share of them as of the clumps: a bare willow still hangs its whips)
+  let m = 0;
+  parts.forEach((p, i) => {
+    const bare = bareFile(sp.id, p.file);
+    if (bare) { now[i] = kept.length; kept.push((++m * 0.618034) % 1 < density ? p : { ...p, file: bare }); return; }
+    if (p.kind !== 'leaves' || (p.parent < 0 || now[p.parent] !== undefined) && (++n * 0.618034) % 1 < density) { now[i] = kept.length; kept.push(p); }
+  });
   return { species: sp.id, seed, parts: kept.map(p => ({ ...p, parent: p.parent >= 0 ? now[p.parent] : -1 })) };
 }
