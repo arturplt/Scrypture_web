@@ -3,8 +3,8 @@ import grass1 from '../assets/meadow_01_distant_seamless.png';
 import grass2 from '../assets/meadow_02_middle_seamless.png';
 import grass3 from '../assets/meadow_03_near_seamless.png';
 import grass4 from '../assets/meadow_04_foreground_seamless.png';
-import { shapeOf } from './editor';
-import { SPIKE_R, type Level, type Loop, type Point } from './levels';
+import { groundY, shapeOf } from './editor';
+import { SPIKE_R, type Level, type Loop, type Point, type Wood } from './levels';
 import { BEAMS, LOOP, TRACK_IDS, isGap, type TrackId } from './trackParts';
 import { ON_BACK, onChassis, type Car } from './physics';
 import { AXLE_Y, PX, TURN_SHOW, WHEEL_R } from './tuning';
@@ -21,7 +21,7 @@ export function loadArt(onLoad: () => void, wheel = 'silver_steel', pen = false)
 const CENTRE_X = 67.4, CENTRE_Y = 34;
 
 /** What there is to see: a level's run or a hill run. */
-export interface Scene { car: Car; ticks: number; taken: readonly boolean[]; /** hill mode: what is left in the tank */ fuel?: number; /** hill mode: the front of the snow slide */ slide?: number; /** the half pipe: draw heights, with a line at this record */ ruler?: number; level: { ground: readonly Point[]; wood?: Level['wood']; floors?: Level['floors']; loops?: Level['loops']; platforms?: readonly (readonly Point[])[]; spikes: readonly Point[]; apples: readonly Point[]; flower?: Point; cans?: readonly Point[] } }
+export interface Scene { car: Car; ticks: number; taken: readonly boolean[]; /** hill mode: what is left in the tank */ fuel?: number; /** hill mode: the front of the snow slide */ slide?: number; /** the half pipe: draw heights, with a line at this record */ ruler?: number; level: { ground: readonly Point[]; wood?: Level['wood']; decks?: Level['decks']; floors?: Level['floors']; loops?: Level['loops']; platforms?: readonly (readonly Point[])[]; spikes: readonly Point[]; apples: readonly Point[]; flower?: Point; cans?: readonly Point[] } }
 
 /** Walk the screen in narrow columns, giving each the height of the ground there (screen pixels). Beyond an end it keeps the end's height. */
 function columns(track: readonly Point[], ox: number, oy: number, to: number, step: number, each: (px: number, gy: number, x: number) => void) {
@@ -159,9 +159,9 @@ export function draw(ctx: CanvasRenderingContext2D, game: Scene, cam: { x: numbe
     ctx.lineJoin = 'round';
     for (const run of runs) { ground(run); ctx.strokeStyle = '#2f5d22'; ctx.lineWidth = 8; ctx.stroke(); ground(run); ctx.strokeStyle = '#6fae3b'; ctx.lineWidth = 3; ctx.stroke(); }
 
-    if (woods.length) {
+    const decks = level.decks ?? [], floors = level.floors ?? [];
+    if (woods.length || decks.length) {
       // the floor under each stretch of track: earth with grass, and the beams stand on it
-      const floors = level.floors ?? [];
       for (const f of floors) {
         const fy = Math.round(oy + f.y * PX), fx = Math.round(ox + f.x1 * PX), fw = Math.round((f.x2 - f.x1) * PX);
         ctx.fillStyle = soil(); ctx.fillRect(fx, fy, fw, h * 4);
@@ -169,39 +169,54 @@ export function draw(ctx: CanvasRenderingContext2D, game: Scene, cam: { x: numbe
         ctx.fillStyle = '#6fae3b'; ctx.fillRect(fx, fy - 2, fw, 2);
       }
       const floorAt = (x: number) => floors.find(f => x >= f.x1 - 0.01 && x <= f.x2 + 0.01)?.y ?? 0;
+      // what a deck's beam can stand on: the floor or earth under it, or a lower deck
+      const below = (self: number, x: number, y: number) => {
+        const under = [floors.find(f => x >= f.x1 - 0.01 && x <= f.x2 + 0.01)?.y ?? groundY(track, x), ...decks.map((k, i) => (i === self ? null : groundY(k.points, x)))];
+        const stands = under.filter((v): v is number => v !== null && v > y + 1.5);
+        return stands.length ? Math.min(...stands) : y + 4;
+      };
       // a beam is the long beam sprite cut in three: its top plate, a stretch of plain wood repeated, its bottom plate (so the plates line up whatever the height); a brace on each side of its foot
       const beam = art.track.beam_l, brace = art.track.brace_left, CAP = 14, FOOT = 15, BODY_Y = 20, BODY_H = 60;
-      let lastBeam = -1e9;   // (a beam every few metres, not under every joint)
-      if (beam.complete && beam.naturalWidth) for (const p of woods) {
-        if (p.id === 'loop' || isGap(p.id)) continue;
-        const run = track.slice(p.from, p.from + p.n), cols = [run[0], run[run.length - 1], ...(run.length > 6 ? [run[Math.floor(run.length / 2)]] : [])];
-        for (const [x, y] of cols) {
-          if (x * PX - lastBeam < 130) continue;
-          lastBeam = x * PX;
-          const bx = Math.round(ox + x * PX - 14), top = Math.round(oy + y * PX) + 4, floor = Math.round(oy + floorAt(x) * PX), foot = Math.max(top + CAP, floor - FOOT);
-          if (brace.complete && brace.naturalWidth && floor - top > 130) {
-            // the brace's upright is 18 px wide and starts 2 px in: it sits behind the beam, its diagonal reaching out to the floor
-            ctx.drawImage(brace, bx + 14 - 11, floor - brace.naturalHeight);
-            ctx.save(); ctx.translate(bx + 14 + 11, 0); ctx.scale(-1, 1); ctx.drawImage(brace, 0, floor - brace.naturalHeight); ctx.restore();
+      const beams = (pts: readonly Point[], rows: readonly Wood[], stand: (x: number, y: number) => number) => {
+        let lastBeam = -1e9;   // (a beam every few metres, not under every joint)
+        if (beam.complete && beam.naturalWidth) for (const p of rows) {
+          if (p.id === 'loop' || isGap(p.id)) continue;
+          const run = pts.slice(p.from, p.from + p.n), cols = [run[0], run[run.length - 1], ...(run.length > 6 ? [run[Math.floor(run.length / 2)]] : [])];
+          for (const [x, y] of cols) {
+            if (x * PX - lastBeam < 130) continue;
+            lastBeam = x * PX;
+            const bx = Math.round(ox + x * PX - 14), top = Math.round(oy + y * PX) + 4, floor = Math.round(oy + stand(x, y) * PX), foot = Math.max(top + CAP, floor - FOOT);
+            if (brace.complete && brace.naturalWidth && floor - top > 130) {
+              // the brace's upright is 18 px wide and starts 2 px in: it sits behind the beam, its diagonal reaching out to the floor
+              ctx.drawImage(brace, bx + 14 - 11, floor - brace.naturalHeight);
+              ctx.save(); ctx.translate(bx + 14 + 11, 0); ctx.scale(-1, 1); ctx.drawImage(brace, 0, floor - brace.naturalHeight); ctx.restore();
+            }
+            for (let by = top + CAP; by < foot; by += BODY_H) { const hh = Math.min(BODY_H, foot - by); ctx.drawImage(beam, 0, BODY_Y, 29, hh, bx, by, 29, hh); }
+            ctx.drawImage(beam, 0, 0, 29, CAP, bx, top, 29, CAP);
+            ctx.drawImage(beam, 0, beam.naturalHeight - FOOT, 29, FOOT, bx, foot, 29, FOOT);
           }
-          for (let by = top + CAP; by < foot; by += BODY_H) { const hh = Math.min(BODY_H, foot - by); ctx.drawImage(beam, 0, BODY_Y, 29, hh, bx, by, 29, hh); }
-          ctx.drawImage(beam, 0, 0, 29, CAP, bx, top, 29, CAP);
-          ctx.drawImage(beam, 0, beam.naturalHeight - FOOT, 29, FOOT, bx, foot, 29, FOOT);
         }
-      }
-      for (const p of woods) {
-        if (isGap(p.id)) continue;
-        if (p.id === 'loop') { drawLoop(ctx, ox, oy, level.loops?.find(l => l.x === p.x && l.y === p.y), art.track.half_loop_left); continue; }
-        const sh = shapeOf(p.id as TrackId, p.flip), src = art.track[p.id];
-        if (!src.complete || !src.naturalWidth) continue;
-        let img: CanvasImageSource = src;
-        if (p.flip) {
-          let m = art.flipped.get(p.id);
-          if (!m) { m = document.createElement('canvas'); m.width = src.naturalWidth; m.height = src.naturalHeight; const c = m.getContext('2d')!; c.translate(m.width, 0); c.scale(-1, 1); c.drawImage(src, 0, 0); art.flipped.set(p.id, m); }
-          img = m;
+      };
+      const planks = (rows: readonly Wood[]) => {
+        for (const p of rows) {
+          if (isGap(p.id)) continue;
+          if (p.id === 'loop') { drawLoop(ctx, ox, oy, level.loops?.find(l => l.x === p.x && l.y === p.y), art.track.half_loop_left); continue; }
+          const sh = shapeOf(p.id as TrackId, p.flip), src = art.track[p.id];
+          if (!src.complete || !src.naturalWidth) continue;
+          let img: CanvasImageSource = src;
+          if (p.flip) {
+            let m = art.flipped.get(p.id);
+            if (!m) { m = document.createElement('canvas'); m.width = src.naturalWidth; m.height = src.naturalHeight; const c = m.getContext('2d')!; c.translate(m.width, 0); c.scale(-1, 1); c.drawImage(src, 0, 0); art.flipped.set(p.id, m); }
+            img = m;
+          }
+          ctx.drawImage(img, Math.round(ox + p.x * PX - sh.pts[0][0]), Math.round(oy + p.y * PX - sh.pts[0][1]));
         }
-        ctx.drawImage(img, Math.round(ox + p.x * PX - sh.pts[0][0]), Math.round(oy + p.y * PX - sh.pts[0][1]));
-      }
+      };
+      // the decks' beams go behind the main road, their planks in front of it
+      decks.forEach((k, i) => beams(k.points, k.wood, (x, y) => below(i, x, y)));
+      beams(track, woods, floorAt);
+      planks(woods);
+      for (const k of decks) planks(k.wood);
     }
   }
 

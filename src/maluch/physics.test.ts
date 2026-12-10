@@ -66,7 +66,7 @@ describe('maluch physics', () => {
     for (const level of LEVELS) {
       const c = newCar(level.start[0], level.start[1]), floor = Math.max(...level.ground.map(p => p[1]));
       let lowest = -Infinity;
-      run(c, 20, gas, level.segments, () => { for (const w of c.wheels) lowest = Math.max(lowest, w.y); });
+      run(c, 20, gas, [...level.segments, ...(level.loops ?? []).flatMap(l => l.segs.map(q => q.s))], () => { for (const w of c.wheels) lowest = Math.max(lowest, w.y); });
       expect(lowest, level.name).toBeLessThan(floor);
     }
   });

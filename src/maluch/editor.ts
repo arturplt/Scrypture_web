@@ -1,11 +1,12 @@
 /** The map editor's work, without a screen: what a drawn map is, the edits, the checks, and making a playable level of it. */
-import type { Level, Loop, Point } from './levels';
+import type { DeckRoad, Level, Loop, Point, Wood } from './levels';
 import type { Segment } from './physics';
-import { FLOOR_DROP, GAPS, LOOP, TRACK, isGap, type PieceId, type TrackId } from './trackParts';
+import { FLOOR_DROP, GAPS, LOOP, TRACK, isGap, type GapId, type PieceId, type TrackId } from './trackParts';
 import { PX } from './tuning';
 
 /** `ground` runs left to right (the end walls are added when it is played); platforms are closed shapes. Metres, y down. */
-export interface Draft { ground: Point[]; platforms: Point[][]; cones: Point[]; spikes: Point[]; target: Point; start: Point; /** wooden track pieces laid along the ground (their top edge is in `ground`); `x`, `y`: where the piece's left end is, metres */ pieces?: Piece[] }
+export interface Draft { ground: Point[]; platforms: Point[][]; cones: Point[]; spikes: Point[]; target: Point; start: Point; /** more wooden roads over the main one (built-in levels only; the editor neither draws nor keeps them) */ decks?: Deck[]; /** wooden track pieces laid along the ground (their top edge is in `ground`); `x`, `y`: where the piece's left end is, metres */ pieces?: Piece[] }
+export interface Deck { points: Point[]; pieces: Piece[] }
 export interface Piece { id: PieceId; flip: boolean; x: number; y: number }
 export type Tool = 'ground' | 'platform' | 'cone' | 'spike' | 'target' | 'start' | 'erase';
 /** Something that can be taken hold of. For a platform, `j` is the corner, or -1 for the whole of it. */
@@ -23,10 +24,9 @@ export function makeLevel(d: Draft): Level {
   const first = d.ground[0], last = d.ground[d.ground.length - 1];
   const ground: Point[] = [[first[0], first[1] - WALL], ...d.ground, [last[0], last[1] - WALL]];
   const edges = (line: readonly Point[]): Segment[] => line.slice(1).map((b, i) => [line[i][0], line[i][1], b[0], b[1]] as const);
-  const live = livePieces(d);
-  const wood = live.map(p => ({ ...p, from: d.ground.findIndex(q => q[0] === p.x && q[1] === p.y) + 1, n: piecePoints(p.id, p.flip, [p.x, p.y]).length }));
+  const live = livePieces(d), wood = woodOf(ground, live);
   // gaps and loops have no ground of their own to drive on (a loop has its own pieces, below)
-  const bare = new Set(wood.filter(p => p.id === 'loop' || isGap(p.id)).map(p => p.from));
+  const bare = new Set(wood.filter(p => isBare(p.id)).map(p => p.from));
   const spikes: Point[] = [...d.spikes];
   // the floor under each unbroken stretch of track, shut in by walls at its ends
   const floors: { x1: number; x2: number; y: number }[] = [], shut: Segment[] = [];
@@ -43,8 +43,25 @@ export function makeLevel(d: Draft): Level {
     for (const p of run) if (isGap(p.id)) for (let x = p.x + 0.4; x < p.x + GAPS[p.id] - 0.3; x += 0.6) spikes.push([round2(x), y - 0.2]);
     i = k + 1;
   }
-  const loops: Loop[] = live.filter(p => p.id === 'loop').map(p => loopAt(p.x, p.y));
-  return { name: '', ground, wood, floors, loops, platforms: d.platforms, segments: [...edges(ground).filter((_, i) => !bare.has(i)), ...shut, ...d.platforms.flatMap(p => edges([...p, p[0]]))], apples: d.cones, spikes, flower: d.target, start: d.start };
+  const roads: DeckRoad[] = (d.decks ?? []).map(k => ({ points: k.points, wood: woodOf(k.points, livePieces({ ground: k.points, pieces: k.pieces })) }));
+  const loops: Loop[] = [...live, ...roads.flatMap(k => k.wood)].filter(p => p.id === 'loop').map(p => loopAt(p.x, p.y));
+  return { name: '', ground, wood, ...(roads.length ? { decks: roads } : {}), floors, loops, platforms: d.platforms, segments: [...edges(ground).filter((_, i) => !bare.has(i)), ...shut, ...roads.flatMap(deckSegments), ...d.platforms.flatMap(p => edges([...p, p[0]]))], apples: d.cones, spikes, flower: d.target, start: d.start };
+}
+
+const isBare = (id: PieceId) => id === 'loop' || isGap(id);
+const woodOf = (pts: readonly Point[], live: readonly Piece[]): Wood[] => live.map(p => ({ ...p, from: pts.findIndex(q => q[0] === p.x && q[1] === p.y), n: piecePoints(p.id, p.flip, [p.x, p.y]).length }));
+/** How thick a plank is under its top edge, metres. */
+export const PLANK = 0.5;
+/** What a deck stops a car with: its top edge, its underside (so nothing slips up through it from below), and a face at each end and at each gap. */
+function deckSegments({ points, wood }: DeckRoad): Segment[] {
+  const bare = new Set(wood.filter(p => isBare(p.id)).map(p => p.from)), out: Segment[] = [];
+  points.slice(1).forEach(([bx, by], i) => {
+    const [ax, ay] = points[i];
+    if (!bare.has(i)) out.push([ax, ay, bx, by], [ax, ay + PLANK, bx, by + PLANK]);
+  });
+  const ends: Point[] = [points[0], points[points.length - 1], ...wood.filter(p => isGap(p.id)).flatMap(p => [[p.x, p.y], [round2(p.x + GAPS[p.id as GapId]), p.y]] as Point[])];
+  for (const [x, y] of ends) out.push([x, y, x, y + PLANK]);
+  return out;
 }
 
 /** The loop that starts at (x, y): flat runs either side of its bottom, a ring over it. The ring's low arcs only exist for the car going up one side or coming down the other. */
@@ -245,16 +262,16 @@ export function endAngle(d: Draft): number {
 /** How steep the steepest piece laid so far is, on the ladder (see TRACK). */
 export const grade = (d: Draft) => Math.max(0, ...(d.pieces ?? []).map(p => (p.id in TRACK ? TRACK[p.id as TrackId].rung : 0)));
 export const JOIN = 8;   // degrees a join may bend
-/** May this piece go on next? It must meet the road's angle without a kink, and be no more than one rung steeper than anything laid so far. A gap needs a piece of track before it (and not another gap), a loop flat road to ride into it. */
-export function fits(d: Draft, id: PieceId, flip: boolean): boolean {
+/** May this piece go on next? (`free`: whatever the ladder says, for the built-in levels.) It must meet the road's angle without a kink, and be no more than one rung steeper than anything laid so far. A gap needs a piece of track before it (and not another gap), a loop flat road to ride into it. */
+export function fits(d: Draft, id: PieceId, flip: boolean, free = false): boolean {
   const last = livePieces(d).slice(-1)[0];
   if (isGap(id)) return !!last && !isGap(last.id) && last.id !== 'loop';
   if (id === 'loop') return Math.abs(endAngle(d)) <= JOIN && !(last && last.id === 'loop');
   const s = shapeOf(id, flip);
-  return Math.abs(s.entry - endAngle(d)) <= JOIN && s.rung <= grade(d) + 1;
+  return Math.abs(s.entry - endAngle(d)) <= JOIN && (free || s.rung <= grade(d) + 1);
 }
 /** The pieces whose points all still lie in the ground in a row, unchanged. */
-export function livePieces(d: Draft): Piece[] {
+export function livePieces(d: Pick<Draft, 'ground' | 'pieces'>): Piece[] {
   return (d.pieces ?? []).filter(p => {
     const pts = piecePoints(p.id, p.flip, [p.x, p.y]), i = d.ground.findIndex(q => q[0] === p.x && q[1] === p.y);
     return i >= 0 && pts.every((q, k) => d.ground[i + k]?.[0] === q[0] && d.ground[i + k]?.[1] === q[1]);
@@ -264,8 +281,8 @@ const tidy = (d: Draft): Draft => { const live = livePieces(d); return live.leng
 export { tidy as dropBrokenPieces };
 
 /** Lay a piece after the last ground point; the same draft if it does not fit or there is no room. A target near the end goes along. */
-export function addTrack(d: Draft, id: PieceId, flip = false): Draft {
-  if (!fits(d, id, flip)) return d;
+export function addTrack(d: Draft, id: PieceId, flip = false, free = false): Draft {
+  if (!fits(d, id, flip, free)) return d;
   const [x, y] = d.ground[d.ground.length - 1], pts = piecePoints(id, flip, [x, y]), add = pts.slice(1);
   const [ex, ey] = add[add.length - 1];
   if (ex > LIMITS.reach || Math.abs(ey) > LIMITS.reach || d.ground.length + add.length > LIMITS.ground) return d;
@@ -281,18 +298,27 @@ export const EXAMPLES = {
 } as const;
 export type Example = keyof typeof EXAMPLES;
 
-/** A map made of a track (see EXAMPLES), with the start before it and the target at its end. */
-export function exampleMap(name: Example): Draft {
-  const { before, pieces } = EXAMPLES[name];
-  let d: Draft = { ground: [[-8, 0], [before, 0]], platforms: [], cones: [], spikes: [], target: [before, -0.5], start: [0, -0.75], pieces: [] };
-  for (const token of pieces.split(' ')) {
-    const cone = token.endsWith('*'), flip = token.replace('*', '').endsWith('~'), id = token.replace(/[*~]/g, '') as PieceId;
-    const from = d.ground[d.ground.length - 1], next = addTrack(d, id, flip);
-    if (next === d) throw new Error(`${name}: ${token} does not fit`);
-    d = next;
+/** Lay the pieces of a token string after the end of the road, in order (see EXAMPLES; `xN` after an id repeats the piece N times, and the cone goes over the middle of the whole run). */
+export function layTokens(d: Draft, pieces: string, label = 'track', free = false): Draft {
+  for (const token of pieces.split(/\s+/).filter(Boolean)) {
+    const m = /^([a-z0-9_]+?)(~?)(?:x(\d+))?(\*?)$/.exec(token);
+    if (!m) throw new Error(`${label}: cannot read ${token}`);
+    const [, id, flip, times, cone] = m, from = d.ground[d.ground.length - 1];
+    for (let k = Number(times ?? 1); k > 0; k--) {
+      const next = addTrack(d, id as PieceId, flip === '~', free);
+      if (next === d) throw new Error(`${label}: ${token} does not fit`);
+      d = next;
+    }
     const mid = (from[0] + d.ground[d.ground.length - 1][0]) / 2, top = groundY(d.ground, mid);
     if (cone && top !== null) d = { ...d, cones: [...d.cones, snap([mid, top - 0.75])] };
   }
+  return d;
+}
+
+/** A map made of a track (see EXAMPLES), with the start before it and the target at its end. */
+export function exampleMap(name: Example): Draft {
+  const { before, pieces } = EXAMPLES[name];
+  const d = layTokens({ ground: [[-8, 0], [before, 0]], platforms: [], cones: [], spikes: [], target: [before, -0.5], start: [0, -0.75], pieces: [] }, pieces, name);
   const [x, y] = d.ground[d.ground.length - 1];
   return { ...d, ground: [...d.ground, [round2(x + 8), y]], target: snap([x + 3, y - 0.5]) };
 }
