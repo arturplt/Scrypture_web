@@ -1,9 +1,12 @@
 /** The levels. Each ground is one line drawn left to right between two end walls. Metres; the builder takes heights as "up is positive", the data has y down. */
 import type { Segment } from './physics';
+import type { PieceId } from './trackParts';
 
 export type Point = readonly [number, number];
-export interface Level { name: string; ground: readonly Point[]; /** floating shapes (drawn maps) */ platforms?: readonly (readonly Point[])[]; segments: readonly Segment[]; apples: readonly Point[]; spikes: readonly Point[]; flower: Point; start: Point }
+export interface Level { name: string; ground: readonly Point[]; /** wooden track pieces laid in the ground: the piece, which ground point it starts at, and how many points it spans */ wood?: readonly { id: PieceId; flip: boolean; x: number; y: number; from: number; n: number }[]; /** the floor under each stretch of track: it carries the beams, and is what a car falls onto in a gap */ floors?: readonly { x1: number; x2: number; y: number }[]; loops?: readonly Loop[]; /** floating shapes (drawn maps) */ platforms?: readonly (readonly Point[])[]; segments: readonly Segment[]; apples: readonly Point[]; spikes: readonly Point[]; flower: Point; start: Point }
 
+/** A loop: its ring is cut in pieces, some of which only exist while the car is on the way up (`when` 0) or the way down (1): see `phaseOf` in game.ts. 2: always. */
+export interface Loop { x: number; y: number; cx: number; cy: number; r: number; x1: number; x2: number; segs: readonly { s: Segment; when: 0 | 1 | 2 }[] }
 export const ITEM_R = 0.28, SPIKE_R = 0.24;
 const WALL = 8;
 

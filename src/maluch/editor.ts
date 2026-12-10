@@ -1,15 +1,18 @@
 /** The map editor's work, without a screen: what a drawn map is, the edits, the checks, and making a playable level of it. */
-import type { Level, Point } from './levels';
+import type { Level, Loop, Point } from './levels';
 import type { Segment } from './physics';
+import { FLOOR_DROP, GAPS, LOOP, TRACK, isGap, type PieceId, type TrackId } from './trackParts';
+import { PX } from './tuning';
 
 /** `ground` runs left to right (the end walls are added when it is played); platforms are closed shapes. Metres, y down. */
-export interface Draft { ground: Point[]; platforms: Point[][]; cones: Point[]; spikes: Point[]; target: Point; start: Point }
+export interface Draft { ground: Point[]; platforms: Point[][]; cones: Point[]; spikes: Point[]; target: Point; start: Point; /** wooden track pieces laid along the ground (their top edge is in `ground`); `x`, `y`: where the piece's left end is, metres */ pieces?: Piece[] }
+export interface Piece { id: PieceId; flip: boolean; x: number; y: number }
 export type Tool = 'ground' | 'platform' | 'cone' | 'spike' | 'target' | 'start' | 'erase';
 /** Something that can be taken hold of. For a platform, `j` is the corner, or -1 for the whole of it. */
 export type Grip = { kind: 'ground' | 'cone' | 'spike'; i: number } | { kind: 'platform'; i: number; j: number } | { kind: 'target' | 'start' };
 
 export const SNAP = 0.25, WALL = 20;
-export const LIMITS = { ground: 300, platforms: 40, items: 60, reach: 400 };
+export const LIMITS = { ground: 500, platforms: 40, items: 60, reach: 400 };
 
 export const emptyDraft = (): Draft => ({ ground: [[-8, 0], [30, 0]], platforms: [], cones: [[10, -0.5]], spikes: [], target: [24, -0.5], start: [0, -0.75] });
 
@@ -20,7 +23,40 @@ export function makeLevel(d: Draft): Level {
   const first = d.ground[0], last = d.ground[d.ground.length - 1];
   const ground: Point[] = [[first[0], first[1] - WALL], ...d.ground, [last[0], last[1] - WALL]];
   const edges = (line: readonly Point[]): Segment[] => line.slice(1).map((b, i) => [line[i][0], line[i][1], b[0], b[1]] as const);
-  return { name: '', ground, platforms: d.platforms, segments: [...edges(ground), ...d.platforms.flatMap(p => edges([...p, p[0]]))], apples: d.cones, spikes: d.spikes, flower: d.target, start: d.start };
+  const live = livePieces(d);
+  const wood = live.map(p => ({ ...p, from: d.ground.findIndex(q => q[0] === p.x && q[1] === p.y) + 1, n: piecePoints(p.id, p.flip, [p.x, p.y]).length }));
+  // gaps and loops have no ground of their own to drive on (a loop has its own pieces, below)
+  const bare = new Set(wood.filter(p => p.id === 'loop' || isGap(p.id)).map(p => p.from));
+  const spikes: Point[] = [...d.spikes];
+  // the floor under each unbroken stretch of track, shut in by walls at its ends
+  const floors: { x1: number; x2: number; y: number }[] = [], shut: Segment[] = [];
+  for (let i = 0; i < live.length;) {
+    let k = i;
+    const end = (p: Piece) => piecePoints(p.id, p.flip, [p.x, p.y]).slice(-1)[0];
+    while (k + 1 < live.length && end(live[k])[0] === live[k + 1].x && end(live[k])[1] === live[k + 1].y) k++;
+    const run = live.slice(i, k + 1), all = run.flatMap(p => piecePoints(p.id, p.flip, [p.x, p.y])), y = round2(Math.max(...all.map(q => q[1])) + FLOOR_DROP);
+    const a = all[0], b = all[all.length - 1];
+    floors.push({ x1: a[0], x2: b[0], y });
+    shut.push([a[0], a[1], a[0], y], [a[0], y, b[0], y], [b[0], b[1], b[0], y]);
+    // a plank is thick: a gap's two edges have a face and an underside, so a wheel that sinks into the gap hits wood and does not slip under the track
+    for (const p of run) if (isGap(p.id)) { const x2 = round2(p.x + GAPS[p.id]); shut.push([p.x, p.y, p.x, p.y + 0.5], [p.x - 1.5, p.y + 0.5, p.x, p.y + 0.5], [x2, p.y, x2, p.y + 0.5], [x2, p.y + 0.5, x2 + 1.5, p.y + 0.5]); }
+    for (const p of run) if (isGap(p.id)) for (let x = p.x + 0.4; x < p.x + GAPS[p.id] - 0.3; x += 0.6) spikes.push([round2(x), y - 0.2]);
+    i = k + 1;
+  }
+  const loops: Loop[] = live.filter(p => p.id === 'loop').map(p => loopAt(p.x, p.y));
+  return { name: '', ground, wood, floors, loops, platforms: d.platforms, segments: [...edges(ground).filter((_, i) => !bare.has(i)), ...shut, ...d.platforms.flatMap(p => edges([...p, p[0]]))], apples: d.cones, spikes, flower: d.target, start: d.start };
+}
+
+/** The loop that starts at (x, y): flat runs either side of its bottom, a ring over it. The ring's low arcs only exist for the car going up one side or coming down the other. */
+export function loopAt(x: number, y: number): Loop {
+  const { r, run } = LOOP, cx = x + run, cy = y - r, segs: { s: Segment; when: 0 | 1 | 2 }[] = [];
+  segs.push({ s: [x, y, cx, y], when: 0 }, { s: [cx, y, x + 2 * run, y], when: 1 });
+  const at = (deg: number): Point => [cx + r * Math.sin(deg * Math.PI / 180), cy + r * Math.cos(deg * Math.PI / 180)];
+  for (let deg = 0; deg < 360; deg += 10) {
+    const a = at(deg), b = at(deg + 10);
+    segs.push({ s: [a[0], a[1], b[0], b[1]], when: deg < 100 ? 0 : deg >= 260 ? 1 : 2 });
+  }
+  return { x, y, cx, cy, r, x1: x, x2: x + 2 * run, segs };
 }
 
 export function inside(poly: readonly Point[], [x, y]: Point): boolean {
@@ -49,7 +85,8 @@ export function gripAt(d: Draft, p: Point, r: number): Grip | null {
 }
 
 /** Drag what is held from `from` to `to`. A ground point cannot pass its neighbours. */
-export function drag(d: Draft, g: Grip, from: Point, to: Point): Draft {
+export const drag = (d: Draft, g: Grip, from: Point, to: Point): Draft => tidy(dragRaw(d, g, from, to));
+function dragRaw(d: Draft, g: Grip, from: Point, to: Point): Draft {
   const p = snap(to);
   const set = <T,>(list: T[], i: number, v: T) => list.map((x, k) => (k === i ? v : x));
   switch (g.kind) {
@@ -70,7 +107,8 @@ export function drag(d: Draft, g: Grip, from: Point, to: Point): Draft {
 }
 
 /** A tap with a tool on empty space (or with the eraser, on anything). Returns the same draft when there is nothing to do. */
-export function tap(d: Draft, tool: Tool, at: Point, r: number): Draft {
+export const tap = (d: Draft, tool: Tool, at: Point, r: number): Draft => tidy(tapRaw(d, tool, at, r));
+function tapRaw(d: Draft, tool: Tool, at: Point, r: number): Draft {
   const p = snap(at);
   if (tool === 'erase') {
     const g = gripAt(d, at, r);
@@ -79,6 +117,12 @@ export function tap(d: Draft, tool: Tool, at: Point, r: number): Draft {
     if (g.kind === 'cone') return { ...d, cones: drop(d.cones, g.i) };
     if (g.kind === 'spike') return { ...d, spikes: drop(d.spikes, g.i) };
     if (g.kind === 'platform') return { ...d, platforms: drop(d.platforms, g.i) };
+    // a point of a wooden piece takes the whole piece out (the road runs straight from where it began to where it ended)
+    const piece = livePieces(d).find(q => { const i0 = d.ground.findIndex(r => r[0] === q.x && r[1] === q.y), n = piecePoints(q.id, q.flip, [q.x, q.y]).length; return g.i > i0 && g.i <= i0 + n - 1; });
+    if (piece) {
+      const i0 = d.ground.findIndex(r => r[0] === piece.x && r[1] === piece.y), n = piecePoints(piece.id, piece.flip, [piece.x, piece.y]).length;
+      return { ...d, ground: d.ground.filter((_, k) => k <= i0 || k >= i0 + n - 1), pieces: (d.pieces ?? []).filter(q => q !== piece) };
+    }
     return d.ground.length > 2 ? { ...d, ground: drop(d.ground, g.i) } : d;
   }
   if (tool === 'target') return { ...d, target: p };
@@ -155,13 +199,100 @@ export function cleanDraft(raw: unknown): Draft | null {
   const point = (v: unknown): v is Point => Array.isArray(v) && v.length === 2 && v.every(n => typeof n === 'number' && Number.isFinite(n));
   const points = (v: unknown, max: number) => (Array.isArray(v) ? v.filter(point).slice(0, max).map(snap) : []);
   const d = raw as Partial<Draft> | null | undefined;
-  const ground = points(d?.ground, LIMITS.ground).sort((a, b) => a[0] - b[0]);
+  const ground = (Array.isArray(d?.ground) ? d.ground.filter(point).slice(0, LIMITS.ground).map(([x, y]) => [round2(x), round2(y)] as const) : []).sort((a, b) => a[0] - b[0]);
   if (!d || ground.length < 2 || !point(d.target) || !point(d.start)) return null;
   const platforms = (Array.isArray(d.platforms) ? d.platforms : []).slice(0, LIMITS.platforms).map(p => points(p, 8)).filter(p => p.length >= 3);
-  return { ground, platforms, cones: points(d.cones, LIMITS.items), spikes: points(d.spikes, LIMITS.items), target: snap(d.target), start: snap(d.start) };
+  const pieces = (Array.isArray(d.pieces) ? d.pieces : []).slice(0, LIMITS.ground).filter((p): p is Piece => !!p && typeof p === 'object' && (p.id in TRACK || p.id in GAPS || p.id === 'loop') && typeof p.flip === 'boolean' && typeof p.x === 'number' && typeof p.y === 'number');
+  return tidy({ ...(pieces.length ? { pieces } : {}), ground, platforms, cones: points(d.cones, LIMITS.items), spikes: points(d.spikes, LIMITS.items), target: snap(d.target), start: snap(d.start) });
 }
 
 /** A stored draft, or a fresh one if it cannot be read. */
 export function readDraft(text: string | null): Draft {
   try { return cleanDraft(JSON.parse(text ?? 'null')) ?? emptyDraft(); } catch { return emptyDraft(); }
+}
+
+// ---- wooden track: pieces that go on one after another, steeper ones only after gentler ones
+
+const round2 = (v: number) => Math.round(v * 100) / 100;
+/** A plank piece as laid (mirrored for downhill): its top edge in sprite pixels from the left, and its angles. */
+export function shapeOf(id: TrackId, flip: boolean) {
+  const t = TRACK[id];
+  const pts = flip ? t.pts.map(([x, y]) => [t.w - 1 - x, y] as const).reverse() : t.pts;
+  return { w: t.w, h: t.h, pts, entry: flip ? -t.exit : t.entry, exit: flip ? -t.entry : t.exit, rung: t.rung };
+}
+/** The points of a piece whose left end is at `at`, in metres. A gap and a loop are just flat from one end to the other. */
+export function piecePoints(id: PieceId, flip: boolean, at: Point): Point[] {
+  if (id === 'loop') return [at, [round2(at[0] + 2 * LOOP.run), at[1]]];
+  if (isGap(id)) return [at, [round2(at[0] + GAPS[id]), at[1]]];
+  const { pts } = shapeOf(id, flip), [x0, y0] = pts[0];
+  return pts.map(([x, y]) => [round2(at[0] + (x - x0) / PX), round2(at[1] + (y - y0) / PX)] as const);
+}
+/** The angle the road ends at, in degrees (up to the right is positive). After a gap it is what it was before the gap. */
+export function endAngle(d: Draft): number {
+  const pieces = livePieces(d), end = d.ground[d.ground.length - 1], top = pieces[pieces.length - 1];
+  if (top) {
+    const [tx, ty] = piecePoints(top.id, top.flip, [top.x, top.y]).slice(-1)[0];
+    if (tx === end[0] && ty === end[1]) {
+      let k = pieces.length - 1;
+      while (k >= 0 && isGap(pieces[k].id)) k--;
+      const last = pieces[k];
+      return !last || last.id === 'loop' || isGap(last.id) ? 0 : shapeOf(last.id as TrackId, last.flip).exit;
+    }
+  }
+  const g = d.ground, a = g[g.length - 2], b = g[g.length - 1];
+  return Math.round(-Math.atan2(b[1] - a[1], b[0] - a[0]) * 180 / Math.PI);
+}
+/** How steep the steepest piece laid so far is, on the ladder (see TRACK). */
+export const grade = (d: Draft) => Math.max(0, ...(d.pieces ?? []).map(p => (p.id in TRACK ? TRACK[p.id as TrackId].rung : 0)));
+export const JOIN = 8;   // degrees a join may bend
+/** May this piece go on next? It must meet the road's angle without a kink, and be no more than one rung steeper than anything laid so far. A gap needs a piece of track before it (and not another gap), a loop flat road to ride into it. */
+export function fits(d: Draft, id: PieceId, flip: boolean): boolean {
+  const last = livePieces(d).slice(-1)[0];
+  if (isGap(id)) return !!last && !isGap(last.id) && last.id !== 'loop';
+  if (id === 'loop') return Math.abs(endAngle(d)) <= JOIN && !(last && last.id === 'loop');
+  const s = shapeOf(id, flip);
+  return Math.abs(s.entry - endAngle(d)) <= JOIN && s.rung <= grade(d) + 1;
+}
+/** The pieces whose points all still lie in the ground in a row, unchanged. */
+export function livePieces(d: Draft): Piece[] {
+  return (d.pieces ?? []).filter(p => {
+    const pts = piecePoints(p.id, p.flip, [p.x, p.y]), i = d.ground.findIndex(q => q[0] === p.x && q[1] === p.y);
+    return i >= 0 && pts.every((q, k) => d.ground[i + k]?.[0] === q[0] && d.ground[i + k]?.[1] === q[1]);
+  });
+}
+const tidy = (d: Draft): Draft => { const live = livePieces(d); return live.length === (d.pieces ?? []).length ? d : { ...d, pieces: live }; };
+export { tidy as dropBrokenPieces };
+
+/** Lay a piece after the last ground point; the same draft if it does not fit or there is no room. A target near the end goes along. */
+export function addTrack(d: Draft, id: PieceId, flip = false): Draft {
+  if (!fits(d, id, flip)) return d;
+  const [x, y] = d.ground[d.ground.length - 1], pts = piecePoints(id, flip, [x, y]), add = pts.slice(1);
+  const [ex, ey] = add[add.length - 1];
+  if (ex > LIMITS.reach || Math.abs(ey) > LIMITS.reach || d.ground.length + add.length > LIMITS.ground) return d;
+  const along = x - d.target[0] >= 0 && x - d.target[0] <= 8;
+  return { ...d, ground: [...d.ground, ...add], pieces: [...(d.pieces ?? []), { id, flip, x, y }], target: along ? snap([ex - 3, ey + d.target[1] - y]) : d.target };
+}
+
+/** Ready-made tracks: a piece is `id`, with `~` after it for the mirrored (downhill) one; `*` after it puts a cone over its middle. */
+export const EXAMPLES = {
+  rolling: { before: 6, pieces: 'straight_m slope_01 slope_02* slope_03 slope_04 slope_03 slope_02 slope_01 straight_m* slope_01~ slope_02~ slope_03~* slope_02~ slope_01~ straight_l curve_gentle_up* slope_04 slope_05 slope_04 slope_03 slope_02 slope_01 straight_m* slope_01~ slope_02~ slope_03~ slope_04~* slope_03~ slope_02~ slope_01~ straight_l*' },
+  summit: { before: 6, pieces: 'straight_m slope_01 slope_02 slope_03* slope_04 slope_05* slope_06 slope_07* slope_06 slope_05 curve_crest* slope_05~ slope_06~ slope_07~* slope_06~ slope_05~ curve_dip~* slope_05 slope_04* slope_03 slope_02 slope_01 straight_m* slope_01~ slope_02~ slope_03~* slope_02~ slope_01~ straight_l*' },
+  stunts: { before: 6, pieces: 'straight_l straight_l loop straight_m slope_01 slope_02 slope_03* gap_s slope_03 slope_02 slope_01 straight_m* slope_01 slope_02 slope_03 slope_04* gap_s slope_04 curve_crest* slope_05~ slope_04~ slope_03~ slope_02~ slope_01~ straight_m* slope_01 slope_02 slope_03* gap_m slope_03 slope_02 slope_01 straight_l* loop straight_m* straight_l*' },
+} as const;
+export type Example = keyof typeof EXAMPLES;
+
+/** A map made of a track (see EXAMPLES), with the start before it and the target at its end. */
+export function exampleMap(name: Example): Draft {
+  const { before, pieces } = EXAMPLES[name];
+  let d: Draft = { ground: [[-8, 0], [before, 0]], platforms: [], cones: [], spikes: [], target: [before, -0.5], start: [0, -0.75], pieces: [] };
+  for (const token of pieces.split(' ')) {
+    const cone = token.endsWith('*'), flip = token.replace('*', '').endsWith('~'), id = token.replace(/[*~]/g, '') as PieceId;
+    const from = d.ground[d.ground.length - 1], next = addTrack(d, id, flip);
+    if (next === d) throw new Error(`${name}: ${token} does not fit`);
+    d = next;
+    const mid = (from[0] + d.ground[d.ground.length - 1][0]) / 2, top = groundY(d.ground, mid);
+    if (cone && top !== null) d = { ...d, cones: [...d.cones, snap([mid, top - 0.75])] };
+  }
+  const [x, y] = d.ground[d.ground.length - 1];
+  return { ...d, ground: [...d.ground, [round2(x + 8), y]], target: snap([x + 3, y - 0.5]) };
 }

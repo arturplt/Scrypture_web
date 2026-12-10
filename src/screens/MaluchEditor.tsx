@@ -5,11 +5,12 @@ import { useI18n } from '../i18n/useT';
 import { PixelButton } from '../ui/PixelButton';
 import { Modal } from '../ui/misc';
 import { draw, loadArt, type Art } from '../maluch/draw';
-import { drag, emptyDraft, gripAt, makeLevel, problems, readDraft, stamp, tap, STAMPS, type Stamp, type Draft, type Grip, type Tool } from '../maluch/editor';
+import { addTrack, drag, emptyDraft, EXAMPLES, exampleMap, fits, gripAt, makeLevel, problems, readDraft, stamp, tap, STAMPS, type Example, type Stamp, type Draft, type Grip, type Tool } from '../maluch/editor';
 import { millis, newGame, tick, type Game } from '../maluch/game';
 import type { Point } from '../maluch/levels';
 import { specOf } from '../maluch/spec';
 import { PX } from '../maluch/tuning';
+import { GAPS, TRACK, TRACK_IDS, type GapId, type PieceId } from '../maluch/trackParts';
 import { DriveScreen, useDrive, type Drive } from './MaluchDrive';
 import { seconds } from './MaluchPlay';
 import './maluchrite.css';
@@ -53,6 +54,7 @@ function Board({ work, setWork, view, history, onMenu, onTest }: { work: Work; s
   const custom = useAppState(s => s.maluch.custom);
   const saved = custom.find(c => c.id === work.id);
   const [stamps, setStamps] = useState(false);
+  const [track, setTrack] = useState(false);
   const [naming, setNaming] = useState<string | null>(null);
   const [tool, setTool] = useState<Tool>('ground');
   const [, setLooked] = useState(0);
@@ -103,6 +105,15 @@ function Board({ work, setWork, view, history, onMenu, onTest }: { work: Work; s
     const from = next.ground[next.ground.length - 1 - STAMPS[kind].ground.length];
     view.x = from[0] + ahead(); view.y = from[1];
   };
+  /** Lay a wooden piece after the road's end and bring it into view. */
+  const addWood = (id: PieceId, flip: boolean) => {
+    const before = now.current.draft, next = addTrack(before, id, flip);
+    if (next === before) return;
+    commit(next);
+    const end = next.ground[next.ground.length - 1];
+    view.x = end[0] + ahead() - 3; view.y = end[1];
+  };
+  const loadExample = (name: Example) => { remember(now.current); setWork({ draft: exampleMap(name), id: null }); view.x = ahead(); view.y = -0.75; };
   const full = !saved && custom.length >= MALUCH_MAX_CUSTOM;
   const keepLevel = () => {
     const id = saved?.id ?? crypto.randomUUID();
@@ -175,10 +186,20 @@ function Board({ work, setWork, view, history, onMenu, onTest }: { work: Work; s
       </div>
       <div className="ml-bottom">
         {bad.length > 0 && <p className="ml-warn small" role="status">{t(bad[0] === 'cones' ? 'mlNeedCone' : 'mlBuried')}</p>}
+        {track && <div className="ml-tools ml-track" role="group" aria-label={t('mlTrack')}>
+          {(Object.keys(EXAMPLES) as Example[]).map(k => <PixelButton key={k} scale={1} size="compact" variant="red" onClick={() => loadExample(k)}>{t(k === 'rolling' ? 'mlExRolling' : k === 'summit' ? 'mlExSummit' : 'mlExStunts')}</PixelButton>)}
+          {[false, true].flatMap(flip => TRACK_IDS.filter(id => !flip || (TRACK[id].rung > 0 && id !== 'curve_crest' && id !== 'curve_dip')).map(id =>
+            <PixelButton key={id + flip} scale={1} size="compact" disabled={!fits(draft, id, flip)} aria-label={id + (flip ? ' down' : '')} onClick={() => addWood(id, flip)}>
+              <img src={`${import.meta.env.BASE_URL}assets/maluch/track/${id}.png`} alt="" style={{ height: Math.min(26, TRACK[id].h), maxWidth: 52, objectFit: 'contain', imageRendering: 'pixelated', transform: flip ? 'scaleX(-1)' : undefined }} />
+            </PixelButton>))}
+          {(Object.keys(GAPS) as GapId[]).map(id => <PixelButton key={id} scale={1} size="compact" variant="red" disabled={!fits(draft, id, false)} onClick={() => addWood(id, false)}>{`${t('mlGap')} ${GAPS[id]}`}</PixelButton>)}
+          <PixelButton scale={1} size="compact" variant="red" disabled={!fits(draft, 'loop', false)} onClick={() => addWood('loop', false)}>{t('mlLoop')}</PixelButton>
+        </div>}
         {stamps && <div className="ml-tools" role="group" aria-label={t('mlStamps')}>
           {(Object.keys(STAMPS) as Stamp[]).map(k => <PixelButton key={k} scale={1} size="compact" variant="red" onClick={() => addPiece(k)}>{t(PIECES[k])}</PixelButton>)}
         </div>}
         <div className="ml-tools">
+          <PixelButton scale={1} size="compact" aria-expanded={track} className={track ? '' : 'ml-off'} onClick={() => setTrack(!track)}>{t('mlTrack')}</PixelButton>
           <PixelButton scale={1} size="compact" aria-expanded={stamps} className={stamps ? '' : 'ml-off'} onClick={() => setStamps(!stamps)}>{t('mlStamps')}</PixelButton>
           {(Object.keys(TOOLS) as Tool[]).map(k => <PixelButton key={k} scale={1} size="compact" aria-pressed={tool === k} className={tool === k ? '' : 'ml-off'} onClick={() => setTool(k)}>{t(TOOLS[k])}</PixelButton>)}
         </div>
