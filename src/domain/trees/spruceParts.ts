@@ -20,11 +20,12 @@ export const SPRUCE: Species = {
   // a cone: widest low down, boughs drooping from a straight trunk to a pointed top
   crown: { above: 30, below: 150, half: 62, widest: 0.12, clear: 40 },
   leafGap: 16,
-  tiers: 11,
+  tiers: 9,
+  leader: { height: 112, top: 0.04, curve: 0.6, spike: 28 },
   roots: wood('roots_base', 69, 36, [34, 34], { trunk: [[34, 3]] }),
   collar: ODD,
   middle: [EVEN, ODD],
-  lengths: [1, 3],
+  lengths: [1, 2],
   shoot: wood('branch_secondary_04', 32, 23, [1, 1], { tip: [[30, 12]] }),
   foot: [0],
   fork: wood('trunk_top_crown_connector', 52, 47, [27, 46], {

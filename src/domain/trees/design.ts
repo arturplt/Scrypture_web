@@ -14,11 +14,11 @@ export interface TreeDesign extends Required<TreeShape> { /** which species (old
 export const SHAPE_LIMITS = { lengths: [0, 3], limbs: [0, 2], arms: [2, 6], low: [0, 8], leaves: [0, 1], size: [0.7, 1.2], seed: [0, 999999] } as const;
 
 /** The most trunk lengths a species takes: the tall ones (a poplar's plumes reach 130 px above its fork) would push their limbs off the top of the canvas. */
-export const maxLengths = (species: SpeciesName) => (species === 'oak' || species === 'spruce' || species === 'dead' ? SHAPE_LIMITS.lengths[1] : species === 'poplar' || species === 'ash' || species === 'beech' ? 1 : 2);
+export const maxLengths = (species: SpeciesName) => (species === 'oak' || species === 'dead' ? SHAPE_LIMITS.lengths[1] : species === 'poplar' || species === 'ash' || species === 'beech' ? 1 : 2);
 
 /** A new tree of a species with the shape that suits it: a birch is tall, so its trunk is long and bare limbs hang along it. */
 export const defaultDesign = (species: SpeciesName, seed: number): TreeDesign =>
-  ({ species, form: species === 'dead' ? 'broken' : 'upright', seed, lengths: species === 'oak' || species === 'willow' ? 0 : species === 'dead' ? 2 : species === 'spruce' ? 3 : species === 'poplar' || species === 'ash' || species === 'beech' ? 1 : 2, limbs: species === 'spruce' ? 0 : null, arms: species === 'spruce' ? 2 : null, low: species === 'birch' || species === 'poplar' || species === 'ash' || species === 'beech' ? 6 : species === 'pine' ? 4 : species === 'spruce' ? 6 : 2, leaves: species === 'birch' ? 0.4 : species === 'willow' ? 0.5 : 1, size: 1 });
+  ({ species, form: species === 'dead' ? 'broken' : 'upright', seed, lengths: species === 'oak' || species === 'willow' ? 0 : species === 'dead' ? 2 : species === 'spruce' ? 2 : species === 'poplar' || species === 'ash' || species === 'beech' ? 1 : 2, limbs: species === 'spruce' ? 0 : null, arms: species === 'spruce' ? 2 : null, low: species === 'birch' || species === 'poplar' || species === 'ash' || species === 'beech' ? 6 : species === 'pine' ? 4 : species === 'spruce' ? 6 : 2, leaves: species === 'birch' ? 0.4 : species === 'willow' ? 0.5 : 1, size: 1 });
 export const DEFAULT_TREES: readonly TreeDesign[] = [defaultDesign('oak', 6), defaultDesign('birch', 3), defaultDesign('pine', 2), defaultDesign('poplar', 5)];
 
 const num = (v: unknown, [lo, hi]: readonly [number, number], d: number, step = 1) =>

@@ -7,8 +7,8 @@ import { SPECIES } from '../domain/trees/species';
 import { saplings } from '../domain/trees/sapling';
 import { MAX_SWAY, treePose } from '../domain/trees/pose';
 
-/** The canvas a pen oak needs: the tree's own, with room at the sides for the wind. */
-export const OAK_W = OAK.canvas[0] + 2 * MAX_SWAY, OAK_H = OAK.canvas[1];
+/** The canvas a pen tree needs: the widest species' own, with room at the sides for the wind (each tree is centred on it). */
+export const OAK_W = Math.max(...Object.values(SPECIES).map(sp => sp.canvas[0])) + 2 * MAX_SWAY, OAK_H = OAK.canvas[1];
 
 const images = new Map<string, HTMLImageElement>();
 /** A leaf clump in shade: the same pixels, darkened and a little cooled; made once for each picture and shade. */
@@ -29,6 +29,28 @@ const inShade = (img: HTMLImageElement, shade: number) => {
   }
   return c;
 };
+/** For each row of a picture, where its opaque pixels start and end (null: none); made once for each picture. A narrowing trunk is drawn from these, so a thin row is never a sample of the empty edge. */
+const spans = new Map<string, ({ from: number; to: number } | null)[]>();
+const spansOf = (img: HTMLImageElement) => {
+  let s = spans.get(img.src);
+  if (!s) {
+    const c = document.createElement('canvas');
+    c.width = img.naturalWidth; c.height = img.naturalHeight;
+    const g = c.getContext('2d', { willReadFrequently: true });
+    s = [];
+    if (g) {
+      g.drawImage(img, 0, 0);
+      const d = g.getImageData(0, 0, c.width, c.height).data;
+      for (let y = 0; y < c.height; y++) {
+        let from = -1, to = -1;
+        for (let x = 0; x < c.width; x++) if (d[(y * c.width + x) * 4 + 3] > 40) { if (from < 0) from = x; to = x; }
+        s.push(from < 0 ? null : { from, to });
+      }
+    }
+    spans.set(img.src, s);
+  }
+  return s;
+};
 const imageOf = (src: string) => {
   let i = images.get(src);
   if (!i) { i = new Image(); i.src = src; images.set(src, i); }
@@ -45,9 +67,9 @@ export interface PenTree {
 
 export function createPenTree(canvas: HTMLCanvasElement, design: TreeDesign): PenTree {
   const sp = SPECIES[design.species] ?? OAK, foot = sp.foot ?? FOOT;
-  const tree = generateTree(sp, design.seed, design);
+  const tree = generateTree(sp, design.seed, design), pad = Math.floor((canvas.width - sp.canvas[0]) / 2);   // (the tree stands in the middle, so every species has room for the wind)
   const src = (file: string) => `${sp.dir}/${file}`;
-  const young = saplings(sp, design.seed);
+  const young = saplings(sp, design.seed, design.form);
   const imgs = [tree, ...young].flatMap(t => t.parts.map(p => imageOf(src(p.file))));
   const full = document.createElement('canvas');   // (the tree at its own size, before it is shrunk to its age)
   full.width = canvas.width; full.height = canvas.height;
@@ -65,14 +87,17 @@ export function createPenTree(canvas: HTMLCanvasElement, design: TreeDesign): Pe
       g.imageSmoothingEnabled = out.imageSmoothingEnabled = false;
       g.clearRect(0, 0, full.width, full.height);
       for (const i of now.parts.map((_, i) => i).sort((a, b) => now.parts[a].z - now.parts[b].z)) {
-        const p = now.parts[i], x = p.x + MAX_SWAY + pose[i], plain = imageOf(src(p.file)), img = p.shade ? inShade(plain, p.shade) : plain;
-        if (p.kind === 'fork') for (let c = 0; c < p.w; c++) g.drawImage(img, c, 0, 1, p.h - foot[c % foot.length], x + c, p.y, 1, p.h - foot[c % foot.length]);   // (never mirrored)
+        const p = now.parts[i], x = p.x + pad + pose[i], plain = imageOf(src(p.file)), img = p.shade ? inShade(plain, p.shade) : plain;
+        if (p.rows) { for (let r = 0; r < p.rows.length; r++) { const o = p.rows[r]; const rowsOf = o.w < plain.naturalWidth ? spansOf(plain) : [], sp2 = rowsOf[o.sy] ?? rowsOf[o.sy - 1] ?? rowsOf[o.sy - 2] ?? rowsOf[o.sy + 1];   // (an empty row of the picture takes the one next to it, so the trunk has no gap)
+          if (rowsOf.length) { if (sp2) { const width = sp2.to - sp2.from + 1, dw = Math.max(1, Math.round(width * o.w / plain.naturalWidth)), dx = x + o.x + Math.round((o.w - dw) / 2); g.drawImage(img, sp2.from, o.sy, width, 1, dx, p.y + r, dw, 1); } }
+          else g.drawImage(img, 0, o.sy, plain.naturalWidth, 1, x + o.x, p.y + r, o.w, 1); } }   // (a bent or narrowing trunk, a row at a time)
+        else if (p.kind === 'fork') for (let c = 0; c < p.w; c++) g.drawImage(img, c, 0, 1, p.h - foot[c % foot.length], x + c, p.y, 1, p.h - foot[c % foot.length]);   // (never mirrored)
         else if (p.flip) { g.setTransform(-1, 0, 0, 1, x + p.w, p.y); g.drawImage(img, 0, 0, p.sw ?? p.w, p.sh ?? p.h, 0, 0, p.w, p.h); g.setTransform(1, 0, 0, 1, 0, 0); }
         else g.drawImage(img, 0, 0, p.sw ?? p.w, p.sh ?? p.h, x, p.y, p.w, p.h);
       }
       out.clearRect(0, 0, canvas.width, canvas.height);
       if (scale > 0) {   // shrunk towards where it stands
-        const gx = sp.ground[0] + MAX_SWAY, gy = sp.ground[1];
+        const gx = sp.ground[0] + pad, gy = sp.ground[1];
         out.drawImage(full, Math.round(gx * (1 - scale)), Math.round(gy * (1 - scale)), Math.round(full.width * scale), Math.round(full.height * scale));
       }
       t.version++;

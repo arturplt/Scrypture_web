@@ -2,25 +2,26 @@
  * The young oak, before it is a tree: a shoot with a few leaves, then a stick with side branches, then a thin trunk that thickens every stage.
  * Built from the same sprites at their own pixel size; only stems and roots are stretched, to be thinner or longer than drawn.
  */
-import { type PartKind, type Species, type Sprite, type Tree, type TreePart, type WoodPart } from './generate';
+import { formStems, type FormName } from './forms';
+import { rng, type PartKind, type Species, type Sprite, type Tree, type TreePart, type WoodPart } from './generate';
 
 type P = readonly [number, number];
 
 /**
- * stem: how thick and tall the trunk is (0 thick: a twig, stretched to that height); roots: their size (0: none yet); twigs and arms: branches
+ * stem: how thick (a part of the species' own trunk width) and tall the trunk is (0 thick: a twig, stretched to that height); roots: their size (0: none yet); twigs and arms: branches
  * up the stem and on top; limbs: great boughs (in pairs, each pair lower); leaf: the size of the leaf clumps (a shoot's are tiny, so the stick shows).
  */
 const STAGES: readonly { stem: P; roots: number; twigs: number; arms: number; limbs: number; leaf: number }[] = [
   { stem: [0, 18], roots: 0, twigs: 0, arms: 0, limbs: 0, leaf: 0.4 },
   { stem: [0, 32], roots: 0, twigs: 2, arms: 0, limbs: 0, leaf: 0.45 },
-  { stem: [5, 40], roots: 0, twigs: 2, arms: 2, limbs: 0, leaf: 0.55 },
-  { stem: [8, 46], roots: 0.35, twigs: 2, arms: 3, limbs: 0, leaf: 0.8 },
-  { stem: [12, 54], roots: 0.55, twigs: 2, arms: 3, limbs: 2, leaf: 0.85 },
-  { stem: [18, 62], roots: 0.75, twigs: 2, arms: 6, limbs: 4, leaf: 1 },
+  { stem: [0.18, 40], roots: 0, twigs: 2, arms: 2, limbs: 0, leaf: 0.55 },
+  { stem: [0.28, 46], roots: 0.35, twigs: 2, arms: 3, limbs: 0, leaf: 0.8 },
+  { stem: [0.38, 54], roots: 0.55, twigs: 2, arms: 3, limbs: 2, leaf: 0.85 },
+  { stem: [0.48, 62], roots: 0.75, twigs: 2, arms: 6, limbs: 4, leaf: 1 },
 ];
 export const SAPLING_STAGES = STAGES.length;
 
-export function sapling(sp: Species, seed: number, stage: number): Tree {
+export function sapling(sp: Species, seed: number, stage: number, form: FormName = 'upright'): Tree {
   const s = STAGES[stage], parts: TreePart[] = [], ends: { at: P; part: number }[] = [];
   const pick = <T,>(a: readonly T[], i: number) => a[(i + Math.floor(seed)) % a.length];
 
@@ -37,25 +38,32 @@ export function sapling(sp: Species, seed: number, stage: number): Tree {
     parts.push({ file: f.file, kind: 'leaves', x: Math.round(c[0] - w / 2), y: Math.round(c[1] - h / 2), w, h, ...(s.leaf < 1 ? { sw: f.w, sh: f.h } : {}), flip: false, parent, joint: c, z, sway: 1 });
   };
 
-  const roots = s.roots ? put('roots', sp.roots, sp.ground, -1, false, 400, Math.round(sp.roots.w * s.roots), Math.round(sp.roots.h * s.roots)) : null;
-  const foot = roots ? roots.at(sp.roots.sockets.trunk[0]) : sp.ground;
-  const [thick, tall] = s.stem;
+  // a forked or many-stemmed tree starts as that many thin stems, each on its own little roots, which grow into the grown tree's stems
+  const stems = form === 'forked' || form === 'multi' ? formStems(form, rng(seed ^ 0x5bd1e995)).map(q => ({ dx: q.dx, front: q.front ? 100 : 0, size: q.size })) : [{ dx: 0, front: 0, size: 1 }];
+  const each = (n: number) => Math.ceil(n / stems.length);
   // the straightest twig is the first shoot; a trunk length, squeezed, is every stem after it
   const stick = sp.shoot ?? sp.twig[2], trunk = sp.middle[0];
-  const stem = thick
-    ? put('trunk', trunk, foot, roots?.i ?? -1, false, 500, thick, tall)
-    : put('trunk', stick, foot, -1, false, 500, stick.w, tall);
-  const top = stem.at(thick ? trunk.sockets.fork[0] : stick.sockets.tip[0]);
-  ends.push({ at: top, part: stem.i });
+  /** how thick the stem is, as a part of the species' own trunk (a narrow trunk stays narrow) */
+  for (const { dx, front, size } of stems) {
+    const thick = Math.round(s.stem[0] * trunk.w * size), tall = Math.round(s.stem[1] * (0.6 + 0.4 * size));
+    const ground: P = [sp.ground[0] + dx, sp.ground[1]];
+    const roots = s.roots ? put('roots', sp.roots, ground, -1, false, 400 + front, Math.round(sp.roots.w * s.roots), Math.round(sp.roots.h * s.roots)) : null;
+    const foot = roots ? roots.at(sp.roots.sockets.trunk[0]) : ground;
+    const stem = thick
+      ? put('trunk', trunk, foot, roots?.i ?? -1, false, 500 + front, thick, tall)
+      : put('trunk', stick, foot, -1, false, 500 + front, stick.w, tall);
+    const top = stem.at(thick ? trunk.sockets.fork[0] : stick.sockets.tip[0]);
+    ends.push({ at: top, part: stem.i });
 
-  const branch = (kind: 'primary' | 'secondary' | 'twig', list: Species['twig'], n: number, joint: P, side: 1 | -1) => {
-    const b = pick(list, n), q = put(kind, b, joint, stem.i, b.dir !== side, kind === 'primary' ? 300 : kind === 'secondary' ? 200 : 100);
-    for (const t of [...b.sockets.tip, ...(b.sockets.mid ?? [])]) ends.push({ at: q.at(t), part: q.i });
-  };
-  // side shoots up the stem, left and right in turn
-  for (let i = 0; i < s.twigs; i++) branch('twig', sp.twig, i, [foot[0], Math.round(foot[1] + (top[1] - foot[1]) * (0.55 + 0.22 * i))], i % 2 ? 1 : -1);
-  for (let i = 0; i < s.limbs; i++) branch('primary', sp.primary, i, [top[0], top[1] + (i < 2 ? 6 : 18)], i % 2 ? 1 : -1);
-  for (let i = 0; i < s.arms; i++) branch('secondary', sp.secondary, i, [top[0], top[1] + (i < 2 ? 4 : 0)], i % 2 ? 1 : -1);
+    const branch = (kind: 'primary' | 'secondary' | 'twig', list: Species['twig'], n: number, joint: P, side: 1 | -1) => {
+      const b = pick(list, n), q = put(kind, b, joint, stem.i, b.dir !== side, kind === 'primary' ? 300 : kind === 'secondary' ? 200 : 100);
+      for (const t of [...b.sockets.tip, ...(b.sockets.mid ?? [])]) ends.push({ at: q.at(t), part: q.i });
+    };
+    // side shoots up the stem, left and right in turn
+    for (let i = 0; i < (stems.length > 1 ? Math.min(s.twigs, 1) : s.twigs); i++) branch('twig', sp.twig, i, [foot[0], Math.round(foot[1] + (top[1] - foot[1]) * (0.55 + 0.22 * i))], i % 2 ? 1 : -1);
+    for (let i = 0; i < each(s.limbs); i++) branch('primary', sp.primary, i, [top[0], top[1] + (i < 2 ? 6 : 18)], i % 2 ? 1 : -1);
+    for (let i = 0; i < each(s.arms); i++) branch('secondary', sp.secondary, i, [top[0], top[1] + (i < 2 ? 4 : 0)], i % 2 ? 1 : -1);
+  }
 
   // leaves: only on the ends of the wood
   let n = 0;
@@ -65,4 +73,4 @@ export function sapling(sp: Species, seed: number, stage: number): Tree {
   return { species: sp.id, seed, parts };
 }
 
-export const saplings = (sp: Species, seed: number) => STAGES.map((_, i) => sapling(sp, seed, i));
+export const saplings = (sp: Species, seed: number, form: FormName = 'upright') => STAGES.map((_, i) => sapling(sp, seed, i, form));

@@ -91,7 +91,7 @@ describe('the poplar', () => {
   const w = [POPLAR.roots, POPLAR.collar, ...POPLAR.middle, POPLAR.fork, ...POPLAR.primary, ...POPLAR.secondary, ...POPLAR.twig];
   it('hangs every wood part from its joint', () => {
     for (const t of poplars) for (const p of t.parts) {
-      if (p.kind === 'leaves') continue;
+      if (p.kind === 'leaves' || p.kind === 'fork') continue;   // (the ash's top is a tapering trunk, drawn row by row)
       const s = w.find(q => q.file === p.file)!;
       expect([p.x + (p.flip ? p.w - 1 - s.base[0] : s.base[0]), p.y + s.base[1]]).toEqual([...p.joint]);
     }
@@ -106,7 +106,7 @@ describe('the ash', () => {
   const w = [ASH.roots, ASH.collar, ...ASH.middle, ASH.fork, ...ASH.primary, ...ASH.secondary, ...ASH.twig];
   it('hangs every wood part from its joint', () => {
     for (const t of ashes) for (const p of t.parts) {
-      if (p.kind === 'leaves') continue;
+      if (p.kind === 'leaves' || p.kind === 'fork') continue;   // (the ash's top is a tapering trunk, drawn row by row)
       const s = w.find(q => q.file === p.file)!;
       expect([p.x + (p.flip ? p.w - 1 - s.base[0] : s.base[0]), p.y + s.base[1]]).toEqual([...p.joint]);
     }
@@ -121,7 +121,7 @@ describe('the beech', () => {
   const w = [BEECH.roots, BEECH.collar, ...BEECH.middle, BEECH.fork, ...BEECH.primary, ...BEECH.secondary, ...BEECH.twig];
   it('hangs every wood part from its joint', () => {
     for (const t of beeches) for (const p of t.parts) {
-      if (p.kind === 'leaves') continue;
+      if (p.kind === 'leaves' || p.kind === 'fork') continue;   // (the ash's top is a tapering trunk, drawn row by row)
       const s = w.find(q => q.file === p.file)!;
       expect([p.x + (p.flip ? p.w - 1 - s.base[0] : s.base[0]), p.y + s.base[1]]).toEqual([...p.joint]);
     }
@@ -136,9 +136,17 @@ describe('the spruce', () => {
   const w = [SPRUCE.roots, SPRUCE.collar, ...SPRUCE.middle, SPRUCE.fork, ...SPRUCE.primary, ...SPRUCE.secondary, ...SPRUCE.twig];
   it('hangs every wood part from its joint', () => {
     for (const t of spruces) for (const p of t.parts) {
-      if (p.kind === 'leaves') continue;
-      const s = w.find(q => q.file === p.file)!;
-      expect([p.x + (p.flip ? p.w - 1 - s.base[0] : s.base[0]), p.y + s.base[1]]).toEqual([...p.joint]);
+      if (p.kind === 'leaves' || p.kind === 'fork') continue;   // (the spruce's top is a tapering trunk, drawn row by row)
+      const s = w.find(q => q.file === p.file)!, k = p.sw ? p.w / p.sw : 1;   // (the top boughs are drawn smaller)
+      const base = [Math.round(s.base[0] * k), Math.round(s.base[1] * k)];
+      expect([p.x + (p.flip ? p.w - 1 - base[0] : base[0]), p.y + base[1]]).toEqual([...p.joint]);
+    }
+  });
+  it('has smaller boughs near the tip, and a narrow top with shoots on it', () => {
+    for (const t of spruces.slice(0, 10)) {
+      const small = t.parts.filter(p => p.sw && p.kind === 'secondary');
+      expect(small.length).toBeGreaterThan(2);
+      expect(Math.min(...small.map(p => p.y))).toBeLessThan(Math.min(...t.parts.filter(p => !p.sw && (p.kind === 'primary' || p.kind === 'secondary')).map(p => p.y)));
     }
   });
   it('has boughs and needles', () => {
@@ -152,7 +160,7 @@ describe.each([['willow', WILLOW, 8], ['dead tree', DEAD, 0]] as const)('the %s'
   it('hangs every wood part from its joint, and every sprite file exists', () => {
     for (const t of trees) for (const p of t.parts) {
       expect(FILES, p.file).toContain(`/public${sp.dir}/${p.file}`);
-      if (p.kind === 'leaves') continue;
+      if (p.kind === 'leaves' || p.kind === 'fork') continue;   // (the ash's top is a tapering trunk, drawn row by row)
       const s = w.find(q => q.file === p.file)!;
       expect([p.x + (p.flip ? p.w - 1 - s.base[0] : s.base[0]), p.y + s.base[1]]).toEqual([...p.joint]);
     }

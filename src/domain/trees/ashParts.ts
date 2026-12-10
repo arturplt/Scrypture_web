@@ -18,7 +18,8 @@ export const ASH: Species = {
   canvas: [224, 300],
   ground: [112, 298],
   // an upright oval, clear of the ground on a straight trunk
-  crown: { above: 92, below: 110, half: 66, widest: 0.5, clear: 55 },
+  crown: { above: 80, below: 110, half: 66, widest: 0.5, clear: 55 },
+  leader: { height: 60, top: 0.18 },
   leafGap: 14,
   droop: -10,
   roots: wood('roots_base', 44, 33, [21, 31], { trunk: [[21, 3]] }),

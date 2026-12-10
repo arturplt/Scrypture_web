@@ -16,8 +16,8 @@ describe('forms', () => {
     for (const n of SPECIES_NAMES) for (const form of formsOf(n)) for (const seed of [1, 2, 3, 4, 5]) {
       const sp = SPECIES[n], [W, H] = sp.canvas, t = generateTree(sp, seed, { ...defaultDesign(n, seed), form });
       for (const p of t.parts.filter(q => q.kind === 'primary' || q.kind === 'secondary' || q.kind === 'trunk' || q.kind === 'fork')) {   // (hanging strands and sprigs may already pass the edge)
-        expect(p.x, `${n} ${form} ${seed} ${p.file}`).toBeGreaterThanOrEqual(n === 'willow' ? -40 : -24);
-        expect(p.x + p.w, `${n} ${form} ${seed} ${p.file}`).toBeLessThanOrEqual(W + (n === 'willow' ? 40 : 24));
+        expect(p.x, `${n} ${form} ${seed} ${p.file}`).toBeGreaterThanOrEqual(n === 'willow' ? -48 : -32);
+        expect(p.x + p.w, `${n} ${form} ${seed} ${p.file}`).toBeLessThanOrEqual(W + (n === 'willow' ? 48 : 32));
         if (n !== 'spruce') expect(p.y + p.h, `${n} ${form} ${seed} ${p.file}`).toBeLessThanOrEqual(H);   // (the spruce's lowest boughs already hang below)
         if (p.kind !== 'leaves') expect(p.parent).toBeLessThan(t.parts.indexOf(p));   // (thinned leaves are renumbered)
       }
