@@ -135,23 +135,38 @@ export const FRAME = { idle: 0, eat: 1 } as const;
 export const FLIGHT_CYCLE = [2, 3, 4, 3] as const;
 export const birdUrl = (b: BirdSpecies) => `${import.meta.env.BASE_URL}assets/birds/${b.id}.png`.replace(/^\/\//, '/');
 
+const FLY_SPEED = 60, HOP_SPEED = 14;
+/** the wings in a glide: held out flat */
+export const GLIDE_FRAME = 3, FLARE_FRAME = 4;
+
 /** A wandering bird: rests, pecks, hops, and now and then flies to another spot. Pure (the caller owns the clock). */
-export interface Wanderer { x: number; /** height above the ground */ h: number; dir: 1 | -1; pose: Pose; frame: number; t: number; until: number; tx: number; fromX: number; flyStart: number }
+export interface Wanderer { x: number; /** height above the ground */ h: number; dir: 1 | -1; pose: Pose; frame: number; t: number; until: number; tx: number; fromX: number; flyStart: number;
+  /** flight: its own speed (px a second), whether the wings are held out (a glide), when this wing phase ends and began, and the lift the flapping has built up (a bird climbs while it beats and sinks as it glides) */ speed: number; glide: boolean; phaseEnd: number; phaseStart: number; wob: number }
 
 export function newWanderer(x: number, rnd: () => number): Wanderer {
-  return { x, h: 0, dir: rnd() < 0.5 ? 1 : -1, pose: 'idle', frame: 0, t: 0, until: 0.5 + rnd() * 2, tx: x, fromX: x, flyStart: 0 };
+  return { x, h: 0, dir: rnd() < 0.5 ? 1 : -1, pose: 'idle', frame: 0, t: 0, until: 0.5 + rnd() * 2, tx: x, fromX: x, flyStart: 0, speed: FLY_SPEED, glide: false, phaseEnd: 0, phaseStart: 0, wob: 0 };
 }
 
-const FLY_SPEED = 60, HOP_SPEED = 14;
+
 /** Moves the bird `dt` seconds on in a stage `width` px wide. */
 export function stepWanderer(w: Wanderer, dt: number, width: number, rnd: () => number, forced?: Pose): void {
   w.t += dt;
   if (w.pose === 'fly') {
-    const dur = Math.max(0.6, Math.abs(w.tx - w.fromX) / FLY_SPEED), k = Math.min(1, (w.t - w.flyStart) / dur);
-    w.x = w.fromX + (w.tx - w.fromX) * k;
-    w.h = Math.sin(k * Math.PI) * 26;
-    w.frame = FLIGHT_CYCLE[Math.floor(w.t * 10) % 4];
-    if (k >= 1) { w.pose = 'idle'; w.h = 0; w.until = w.t + 0.6 + rnd() * 2; w.frame = FRAME.idle; }
+    // a flight eases off the ground and into the landing, beats its wings in bursts with glides between, climbs a little while it beats and sinks while it glides, and flares (wings up) to land
+    const dist = Math.abs(w.tx - w.fromX), dur = Math.max(0.7, dist / w.speed), el = w.t - w.flyStart, k = Math.min(1, el / dur);
+    const e = k * k * (3 - 2 * k), lift = Math.sin(Math.PI * k);
+    w.x = w.fromX + (w.tx - w.fromX) * e;
+    const approach = k > 0.8 && dur > 1.1, takeoff = el < 0.45;
+    if (w.t >= w.phaseEnd) {
+      w.glide = !w.glide;
+      w.phaseStart = w.t;
+      w.phaseEnd = w.t + (w.glide ? 0.25 + rnd() * 0.45 : 0.6 + rnd() * 0.9);
+    }
+    const gliding = !takeoff && (w.glide || approach);
+    w.wob = Math.max(-3, Math.min(3, w.wob + (gliding ? -4.5 : 7) * dt));
+    w.h = Math.max(0, lift * Math.min(26, 6 + dist * 0.18) + w.wob * Math.min(1, lift * 3));
+    w.frame = k > 0.94 ? FLARE_FRAME : gliding ? GLIDE_FRAME : FLIGHT_CYCLE[Math.floor((w.t - w.phaseStart) * 12) % 4];
+    if (k >= 1) { w.pose = 'idle'; w.h = 0; w.wob = 0; w.until = w.t + 0.6 + rnd() * 2; w.frame = FRAME.idle; }
     return;
   }
   if (forced === 'fly' || w.t >= w.until) {
@@ -159,6 +174,7 @@ export function stepWanderer(w: Wanderer, dt: number, width: number, rnd: () => 
     if (forced === 'fly' || r < 0.25) {
       const to = 14 + rnd() * (width - 28);
       w.pose = 'fly'; w.fromX = w.x; w.tx = to; w.flyStart = w.t; w.dir = to >= w.x ? 1 : -1;
+      w.speed = FLY_SPEED * (0.8 + rnd() * 0.4); w.glide = false; w.phaseStart = w.t; w.phaseEnd = w.t + 0.6 + rnd() * 0.6; w.wob = 0;
       return;
     }
     if (forced === 'eat' || (forced !== 'idle' && r < 0.6)) { w.pose = 'eat'; w.until = w.t + 1 + rnd() * 1.5; w.tx = w.x; }

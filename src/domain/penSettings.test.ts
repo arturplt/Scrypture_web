@@ -8,8 +8,8 @@ describe('pen settings', () => {
     expect(sanitizePen({ clock: 'later', minutes: 'noon', sign: 0 })).toEqual(DEFAULT_PEN);
   });
   it('keeps what is valid and rounds the set time to five minutes inside the day', () => {
-    const p = sanitizePen({ clock: 'fixed', minutes: 1003, milkyway: false, sign: false, wind: false, particles: false, fireflies: false });
-    expect(p).toEqual({ clock: 'fixed', minutes: 1005, milkyway: false, sign: false, wind: false, particles: false, fireflies: false });
+    const p = sanitizePen({ clock: 'fixed', minutes: 1003, milkyway: false, sign: false, wind: false, particles: false, fireflies: false, birds: false });
+    expect(p).toEqual({ clock: 'fixed', minutes: 1005, milkyway: false, sign: false, wind: false, particles: false, fireflies: false, birds: false });
     expect(sanitizePen({ minutes: -50 }).minutes).toBe(0);
     expect(sanitizePen({ minutes: 99999 }).minutes).toBe(1439);
     expect(sanitizePen({ minutes: 1438 }).minutes).toBe(1439);

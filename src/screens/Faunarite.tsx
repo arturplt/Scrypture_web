@@ -1,3 +1,4 @@
+import { createFlyby } from '../domain/birdFlocks';
 import { useEffect, useRef, useState } from 'react';
 import { BIRDS, GROUPS, birdUrl, newWanderer, stepWanderer, type BirdSpecies, type GroupName, type Pose, type Wanderer } from '../domain/birds';
 import { useI18n } from '../i18n/useT';
@@ -24,6 +25,8 @@ type Group = GroupName | 'all';
 const GROUP_LABEL = { all: 'fnGAll', garden: 'fnGGarden', thrushes: 'fnGThrushes', finches: 'fnGFinches', woods: 'fnGWoods', crows: 'fnGCrows', pigeons: 'fnGPigeons', meadows: 'fnGMeadows', aerial: 'fnGAerial', water: 'fnGWater', marsh: 'fnGMarsh', waders: 'fnGWaders', raptors: 'fnGRaptors', owls: 'fnGOwls', moor: 'fnGMoor', gulls: 'fnGGulls', seabirds: 'fnGSeabirds' } as const satisfies Record<Group, string>;
 /** the birds' indices in BIRDS that a group shows */
 const members = (g: Group) => BIRDS.flatMap((b, i) => (g === 'all' || b.group === g ? [i] : []));
+/** how many of the picked kind stand in the lower pen */
+const COUNTS = [1, 3, 6, 12] as const;
 const MODE_LABEL = { auto: 'fnAuto', idle: 'fnIdle', eat: 'fnEat', fly: 'fnFly' } as const;
 
 const images = new Map<string, HTMLImageElement>();
@@ -32,6 +35,19 @@ function imageOf(b: BirdSpecies, onLoad: () => void): HTMLImageElement {
   if (!img) { img = new Image(); img.src = birdUrl(b); images.set(b.id, img); }
   if (!img.complete) img.addEventListener('load', onLoad, { once: true });
   return img;
+}
+
+/** a flock crossing a stage `width` sprite pixels wide, each bird drawn at `scale` of its size */
+function drawFlyby(g: CanvasRenderingContext2D, fl: NonNullable<ReturnType<typeof createFlyby>>, img: HTMLImageElement, width: number, scale: number) {
+  if (!img.complete || !img.naturalWidth) return;
+  const f = fl.bird.frame, size = f * scale;
+  for (const m of fl.positions(width)) {
+    g.save();
+    g.translate(m.x, m.y);
+    g.scale(m.direction, 1);
+    g.drawImage(img, m.frame * f, 0, f, f, -size / 2, -size / 2, size, size);
+    g.restore();
+  }
 }
 
 function drawBird(g: CanvasRenderingContext2D, b: BirdSpecies, w: Wanderer, img: HTMLImageElement, groundY: number, zoom = 1) {
@@ -52,15 +68,17 @@ export function Faunarite() {
   const [pick, setPick] = useState(0), [group, setGroup] = useState<Group>('garden');
   const vis = members(group);
   const [mode, setMode] = useState<Mode>('auto');
-  const [zoom, setZoom] = useState<number>(2);
+  const [zoom, setZoom] = useState<number>(2), [count, setCount] = useState<number>(6);
   const meadow = useRef<HTMLCanvasElement>(null), close = useRef<HTMLCanvasElement>(null);
-  const live = useRef({ pick, mode, zoom, vis }); live.current = { pick, mode, zoom, vis };
+  const live = useRef({ pick, mode, zoom, vis, count }); live.current = { pick, mode, zoom, vis, count };
   /** the meadow's width in sprite pixels, as last drawn (birds are moved along when it changes) */
   const meadowW = useRef(W);
   const stage = useRef<Wanderer[]>([]);
-  const closeBird = useRef<Wanderer>(newWanderer(W / 2, Math.random));
+  /** the lower pen's birds (the picked kind, up to the most there can be), and how wide that stage was last drawn in sprite pixels */
+  const closeFlock = useRef<Wanderer[]>(Array.from({ length: COUNTS[COUNTS.length - 1] }, () => newWanderer(14 + Math.random() * (W - 28), Math.random)));
+  const closeW = useRef(W);
 
-  useEffect(() => { closeBird.current = newWanderer(W / 2, Math.random); }, [pick]);
+  useEffect(() => { closeFlock.current.forEach(w => Object.assign(w, newWanderer(14 + Math.random() * (closeW.current - 28), Math.random))); }, [pick]);
 
   useEffect(() => {
     const m = meadow.current, c = close.current;
@@ -69,6 +87,10 @@ export function Faunarite() {
     if (!stage.current.length) stage.current = BIRDS.map(() => newWanderer(W / 2, Math.random));
     let last = performance.now(), frame = 0, dirty = true;
     const wm = () => Math.max(60, (m.clientWidth || 1) / live.current.zoom);
+    let flyby: ReturnType<typeof createFlyby>;
+    let lastGroup = '';
+    let cooldown = 1.5;
+    let closeFly: ReturnType<typeof createFlyby>, closeCool = 4, closePick = -1;
     const redraw = () => { dirty = true; };
     const tick = (now: number) => {
       frame = requestAnimationFrame(tick);
@@ -77,8 +99,26 @@ export function Faunarite() {
       last = now;
       const v = live.current, s = Math.min(dt, 250) / 1000;
       if (!reduce) {
+        const groupKey = v.vis.join(',');
+        if (groupKey !== lastGroup) {
+          lastGroup = groupKey;
+          flyby = undefined;
+          cooldown = 1.5;
+        }
+        if (flyby) {
+          if (!flyby.step(s, wm())) flyby = undefined;
+        } else if ((cooldown -= s) <= 0) {
+          flyby = createFlyby(v.vis.map(i => BIRDS[i]));
+          cooldown = 9 + 8 * Math.random();
+        }
         v.vis.forEach(i => stepWanderer(stage.current[i], s, wm(), Math.random));
-        stepWanderer(closeBird.current, s, W, Math.random, v.mode === 'auto' ? undefined : v.mode);
+        const cw0 = Math.max(60, (c.clientWidth || 1) / v.zoom);
+        closeFlock.current.slice(0, v.count).forEach(w => stepWanderer(w, s, cw0, Math.random, v.mode === 'auto' ? undefined : v.mode));
+        // the lower pen's flock now and then lifts off together and crosses (a new kind starts the wait again)
+        if (closePick !== v.pick) { closePick = v.pick; closeFly = undefined; closeCool = 4; }
+        if (v.count < 3) closeFly = undefined;
+        else if (closeFly) { if (!closeFly.step(s, cw0)) closeFly = undefined; }
+        else if ((closeCool -= s) <= 0) { closeFly = createFlyby([BIRDS[v.pick]], Math.random, true); closeCool = 8 + 8 * Math.random(); }
         dirty = true;
       }
       if (!dirty) return;
@@ -93,17 +133,19 @@ export function Faunarite() {
       meadowW.current = Wm;
       gm.setTransform(dpr * v.zoom, 0, 0, dpr * v.zoom, 0, 0); gm.clearRect(0, 0, Wm, MH / v.zoom); gm.imageSmoothingEnabled = false;
       gc.setTransform(dpr, 0, 0, dpr, 0, 0); gc.clearRect(0, 0, cw / dpr, CH); gc.imageSmoothingEnabled = false;
+      if (!reduce && flyby) drawFlyby(gm, flyby, imageOf(flyby.bird, redraw), Wm, 0.5);
       // meadow: far birds first (small ones behind)
       v.vis.map(i => ({ b: BIRDS[i], w: stage.current[i], i })).sort((p, q) => p.w.h - q.w.h).forEach(({ b, w, i }) => {
         const img = imageOf(b, redraw);
         if (i === v.pick) { gm.fillStyle = 'rgba(255,220,75,.35)'; gm.fillRect(Math.round(w.x) - 8, GM + 2, 16, 1); }
         drawBird(gm, b, w, img, GM);
       });
-      // close-up: the picked bird in the middle, held on the spot
-      const b = BIRDS[v.pick], w = closeBird.current, keep = w.x;
-      w.x = Math.round(cw / dpr / 2);
-      drawBird(gc, b, w, imageOf(b, redraw), CG, v.zoom);
-      w.x = keep;
+      // the lower pen: a few of the picked kind, wandering together (a new width moves them along)
+      const Wc = Math.max(60, cw / dpr / v.zoom), b = BIRDS[v.pick], img = imageOf(b, redraw);
+      if (Wc !== closeW.current) { const k = Wc / closeW.current; closeFlock.current.forEach(w => { w.x *= k; w.tx *= k; w.fromX *= k; }); closeW.current = Wc; }
+      gc.setTransform(dpr * v.zoom, 0, 0, dpr * v.zoom, 0, 0);
+      closeFlock.current.slice(0, v.count).sort((p, q) => p.x - q.x).forEach(w => drawBird(gc, b, w, img, CG / v.zoom));
+      if (!reduce && closeFly && v.count >= 3) drawFlyby(gc, closeFly, img, Wc, 1);
     };
     frame = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(frame);
@@ -157,6 +199,10 @@ export function Faunarite() {
         <div className="row between"><b>{b.name}</b><span className="small">{b.latin}</span></div>
         <div className="fn-view fn-close" style={{ background: stageBg(closeH(zoom), true) }}>
           <canvas ref={close} className="pixel" style={{ height: closeH(zoom) }} width={W} height={closeH(zoom)} role="img" aria-label={b.name} />
+        </div>
+        <div className="row fn-buttons">
+          <span className="small">{t('fnCount')}</span>
+          {COUNTS.map(n => <PixelButton key={n} scale={1} size="compact" className={n === count ? 'fn-on' : ''} aria-pressed={n === count} onClick={() => setCount(n)}>{n}</PixelButton>)}
         </div>
         <div className="row fn-buttons">
           {MODES.map(m => <PixelButton key={m} scale={1} size="compact" className={m === mode ? 'fn-on' : ''} aria-pressed={m === mode} onClick={() => setMode(m)}>{t(MODE_LABEL[m])}</PixelButton>)}
