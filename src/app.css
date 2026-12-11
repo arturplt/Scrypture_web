@@ -629,7 +629,7 @@ img, svg, canvas { -webkit-user-drag: none; user-drag: none; }
 .dash .pen-card .scene-sky { height: calc(100% * var(--hz)); }
 .scene-body { position: absolute; translate: -50% 50%; width: calc(16 * 5 * var(--u)); height: auto; image-rendering: pixelated; border-radius: 50%; }
 .dash .pen-card .scene-body { width: calc(16 * 5 * 100cqw / 1080); }
-.scene-sunglow { width: calc(16 * 5 * 5 * var(--u)); mix-blend-mode: screen; border-radius: 0; image-rendering: auto; }   /* the sun shader's canvas: five sun-widths across, behind the disc (the sun is drawn after it) */
+.scene-sunglow { width: calc(16 * 5 * 5 * var(--u)); border-radius: 0; image-rendering: auto; }   /* the sun shader's canvas: five sun-widths across, behind the disc (the sun is drawn after it) */
 .dash .pen-card .scene-sunglow { width: calc(16 * 5 * 5 * 100cqw / 1080); }
 .scene-sky { z-index: 0; }   /* (its own stacking context: the disc above the glow inside it, but the whole sky behind the cloud layers drawn after it) */
 .scene-sun, .scene-moon { z-index: 1; }
@@ -1097,3 +1097,15 @@ img, svg, canvas { -webkit-user-drag: none; user-drag: none; }
 .pen-scene.fill .pen-board-body { display: flex; flex-direction: column; }
 .pen-scene.fill .pu { --pu-green: #8fd17a; flex: 1 0 auto; display: flex; flex-direction: column; gap: calc(8 * var(--u)); }
 .pen-scene.fill .pu > * { flex: none; }
+
+/* measuring the pen (see ui/penPerf.ts, `?pen=nofx,nofilter,noblend`): parts switched off to find what costs the frames */
+[data-pen-nofx] .ff-rig, [data-pen-nofx] .pollen, [data-pen-nofx] .leaf { display: none !important; }
+[data-pen-nofilter] .scene, [data-pen-nofilter] .pen .bobr-img { filter: none !important; }
+[data-pen-noblend] .pen-card * { mix-blend-mode: normal !important; }
+[data-pen-nopollen] .pollen, [data-pen-nopollen] .leaf { display: none !important; }
+[data-pen-nofly] .ff-rig { display: none !important; }
+
+/* the pollen, the leaves and the roaming fireflies are drawn by the shader pass when WebGL works (penLife.ts); the page's animated pictures are only for a browser without it */
+[data-pen-life] .scene-fx img, [data-pen-life] .ff-rig { display: none !important; }
+/* night in the front scenes is the shader's (penGl.ts): no filter pass over their canvases */
+[data-night] > .scene.scene-over[data-gl], [data-night] > .scene.scene-top[data-gl] { filter: none; }

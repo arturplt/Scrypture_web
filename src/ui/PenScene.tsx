@@ -1,4 +1,4 @@
-import { Fragment, useEffect, useRef } from 'react';
+import { Fragment, memo, useEffect, useRef } from 'react';
 import { DEPTH_DROP, penView, SIGN_FAR } from './penView';
 import { snap } from '../domain/snap';
 import { wavePhase, windAt } from '../domain/environmentWind';
@@ -13,6 +13,11 @@ import { DEFAULT_TREES } from '../domain/trees/design';
 import { createPenTree, OAK_H, OAK_W, type PenTree } from './penTrees';
 import { birdCanvasSize, createPenBird, PEN_BIRDS, type PenBird } from './penBirds';
 import { floraUrl, PEN_FLORA } from './penFlora';
+import { lifeHz, penCount, penFlag } from './penPerf';
+import { createGovernor } from './penQuality';
+import type { LifeFrame, LifeSpec } from './penLife';
+import { startPenWorker, workerSupported, type PenWorkerClient } from './penWorkerClient';
+import { PACK, type TreeCmd, type WLayer } from './penWorkerProto';
 import { createPenGl, type DrawLayer, type PenGl, type PenPerf, type Sway } from './penGl';
 import mountainsUrl from '../assets/mountainrange.png';
 import treesUrl from '../assets/treeline.png';
@@ -68,7 +73,7 @@ const PLAY_HZ = 5, PLAY_STRIPS = 3;
 /** The weather is already under way when the page opens (the first minute of the wind is its calmest, and a meadow that starts dead still looks broken). */
 const WIND_T0 = 60;
 /** What the scene keeps for each layer, found once: the page's layer, its picture, where it is (stage 0 behind Bóbr, 1 in front of him, 2 the nearest strip), how far it has been scrolled and drawn, and what is passed on to the shader. */
-interface Rt { tree?: PenTree; bird?: PenBird; /** (a bird looked at through the binoculars does not count again until then, in seconds of the scene's clock) */ lookedUntil?: number; i: number; L: Layer; el: HTMLElement; track: HTMLElement; img: HTMLImageElement | HTMLCanvasElement; period: number; base: number; stage: 0 | 1 | 2; x: number; placed: number; tick: number; drawnScroll: number; drawnTick: number; draw: DrawLayer }
+interface Rt { /** the oak's design last sent to the worker, and the version of the bird's picture last sent (and whether one is on its way) */ sentDesign?: unknown; sentBird?: number; sending?: boolean; tree?: PenTree; /** the wind step (and state) the oak was last painted for: it is painted again only when one changes */ paintedStep?: number; paintedWind?: boolean; paintedStill?: boolean; bird?: PenBird; /** (a bird looked at through the binoculars does not count again until then, in seconds of the scene's clock) */ lookedUntil?: number; i: number; L: Layer; el: HTMLElement; track: HTMLElement; img: HTMLImageElement | HTMLCanvasElement; period: number; base: number; stage: 0 | 1 | 2; x: number; placed: number; tick: number; drawnScroll: number; drawnTick: number; draw: DrawLayer }
 const BEHIND_TREES = 2;   // (the two farthest strips)
 /** The oaks stand in the back of the meadow, each just behind the grass strips that follow it, at that strip's depth and speed; `size` is its pixel as a share of the grass's (nearer is bigger). */
 const OAK_SPAN = 3;
@@ -92,8 +97,13 @@ const BEFORE = MEADOW.indexOf(GRASS[BEHIND_TREES]);
 const LAYERS: Layer[] = [...SKY_LAYERS, ...MEADOW.slice(0, BEFORE), TREES, ...MEADOW.slice(BEFORE)];
 
 /** Things that float about: pollen rises and wanders, leaves tumble down. Laid out once; each moves by its own CSS animation. */
-const POLLEN = Array.from({ length: 14 }, (_, i) => ({ left: rnd(i, 1) * 100, bottom: rnd(i, 2) * 40, dur: 9 + rnd(i, 3) * 8, delay: -rnd(i, 4) * 17, sway: 10 + rnd(i, 5) * 22, size: 6 + rnd(i, 11) * 5 }));
-const LEAVES = Array.from({ length: 7 }, (_, i) => ({ left: rnd(i, 6) * 100, dur: 11 + rnd(i, 7) * 9, delay: -rnd(i, 8) * 20, sway: 20 + rnd(i, 9) * 40, src: i % 3 === 2 ? 'leaf_maple' : 'leaf', size: 10 + rnd(i, 10) * 6 }));
+const mkPollen = (n: number) => Array.from({ length: n }, (_, i) => ({ left: rnd(i, 1) * 100, bottom: rnd(i, 2) * 40, dur: 9 + rnd(i, 3) * 8, delay: -rnd(i, 4) * 17, sway: 10 + rnd(i, 5) * 22, size: 6 + rnd(i, 11) * 5 }));
+const POLLEN = mkPollen(14);   // (the page's own pictures, for a browser without WebGL: few; the shader draws more, see LIFE_COUNTS)
+const mkLeaves = (n: number) => Array.from({ length: n }, (_, i) => ({ left: rnd(i, 6) * 100, dur: 11 + rnd(i, 7) * 9, delay: -rnd(i, 8) * 20, sway: 20 + rnd(i, 9) * 40, src: i % 3 === 2 ? 'leaf_maple' : 'leaf', size: 10 + rnd(i, 10) * 6 }));
+const LEAVES = mkLeaves(7);
+/** How many the shader draws (it makes a thousand as cheap as ten; `?life=N` scales them to test). */
+const LIFE_SCALE = Math.max(0.1, Math.min(20, Number(new URLSearchParams(typeof location === 'undefined' ? '' : location.search).get('life')) || 1));
+const LIFE_COUNTS = { pollen: Math.round(36 * LIFE_SCALE), leaves: Math.round(12 * LIFE_SCALE), insects: Math.round(18 * LIFE_SCALE) };
 
 /** the moon's disc, 16 pixels across, lit as the phase says (right side while it grows, left while it shrinks; the rest a faint earthshine) */
 function drawMoon(c: HTMLCanvasElement, phase: number, dark = false) {
@@ -133,6 +143,22 @@ const ITEM_FLIES = Array.from({ length: ITEM_FLY_COUNT }, (_, i) => ({ dx: (rnd(
 /** Fireflies that keep the Start Here sign company: a few hang about it by night and go with it as the ground slides (`off`: where, in pen widths from the sign; `top`: how high, percent of the pen's height). They are there only while the sign is. */
 const SIGN_FLIES = Array.from({ length: 5 }, (_, i) => { const z = 0.65 + rnd(i, 31) * 0.3; return { z, off: (rnd(i, 32) - 0.5) * 0.24, top: 70 + rnd(i, 33) * 22, dx: (rnd(i, 34) - 0.5) * 14, dy: (rnd(i, 35) - 0.5) * 8, dur: 8 + rnd(i, 36) * 6, delay: -rnd(i, 37) * 14, pulse: 1.6 + rnd(i, 38) * 2.2, pdelay: -rnd(i, 39) * 4 }; });
 
+/** The pollen, the leaves the roaming fireflies, and the ones that keep the sign and the items company (slots: the sign's first, then the items') are drawn by one shader pass (penLife.ts), from the same numbers the page's animated pictures use (which stay for a browser without WebGL). */
+/** Butterflies (pale moths at night) and bees wandering the meadow: more of them nearer the front; each its own colour, pace and wing beat. */
+const INSECTS: LifeSpec['insects'] = Array.from({ length: LIFE_COUNTS.insects }, (_, i) => { const z = rnd(i, 61); return { kind: (i % 3 === 2 ? 7 : 6) as 6 | 7, wx: rnd(i, 62) * FLY_SPAN * 1.7, top: 0.5 + z * 0.28 + rnd(i, 63) * 0.06, z, hue: rnd(i, 64), speed: 0.7 + rnd(i, 65) * 0.8, phase: rnd(i, 66) * 40, flap: 3.5 + rnd(i, 67) * 2.5 }; });
+const LIFE_SPEC: LifeSpec = {
+  insects: INSECTS,
+  anchored: [
+    ...SIGN_FLIES.map((f, k) => ({ slot: k, dur: f.dur, delay: f.delay, pulse: f.pulse, z: f.z, dx: f.dx, dy: f.dy })),
+    ...ITEM_FLIES.map((f, k) => ({ slot: SIGN_FLIES.length + k, dur: f.dur, delay: f.delay, pulse: f.pulse, z: f.z, dx: f.ddx, dy: f.ddy })),
+  ],
+  pollen: mkPollen(LIFE_COUNTS.pollen).map(p => ({ left: p.left / 100, bottom: p.bottom / 100, dur: p.dur, delay: p.delay, sway: p.sway, size: p.size })),
+  leaves: mkLeaves(LIFE_COUNTS.leaves).map(l => ({ left: l.left / 100, dur: l.dur, delay: l.delay, sway: l.sway, size: l.size, maple: l.src === 'leaf_maple' })),
+  flies: FLIES.map(f => ({ wx: f.wx, top: f.top / 100, dur: f.dur, delay: f.delay, pulse: f.pulse, z: f.z, dx: f.dx, dy: f.dy })),
+  pollenUrl: '/assets/items/pollen.png', leafUrl: '/assets/items/leaf.png', mapleUrl: '/assets/items/leaf_maple.png', fireflyUrl, flySpan: FLY_SPAN,
+};
+
+
 /** The sun's glow: a small fragment shader (a hot core, a corona and slowly turning rays, orange when the sun is low). Returns a stop function; with no WebGL the CSS glow around the sun is all there is. It draws only while the sun is up and the pen is on screen; with reduced motion it is one still picture, drawn again only when the sun has moved. */
 function startSunGlow(canvas: HTMLCanvasElement, state: { on: boolean; up: number; visible: boolean; still: boolean; corona: number }): () => void {
   const gl = canvas.getContext('webgl', { premultipliedAlpha: true, alpha: true, antialias: false });
@@ -154,7 +180,7 @@ function startSunGlow(canvas: HTMLCanvasElement, state: { on: boolean; up: numbe
       float rr = max(r - 0.19, 0.);
       float stream = pow(clamp(sin(a * 11. + uT * 0.2) * 0.5 + 0.5 + sin(a * 23. - uT * 0.13) * 0.25, 0., 1.), 3.);
       float cor = uCor * (exp(-rr * 14.) * 2.8 + exp(-rr * 6.) * 1.1 + stream * exp(-rr * 5.5) * 1.5) * (1.0 - smoothstep(0.6, 1.0, r));
-      gl_FragColor = vec4(col * i + vec3(0.92, 0.95, 1.) * cor, min(1., i + cor));
+      gl_FragColor = vec4(col * i + vec3(0.92, 0.95, 1.) * cor, 0.);   // (alpha 0 with colour: added to what is behind, as screen nearly does, with no blend mode for the browser to do)
     }`);
   made.prog = gl.createProgram();
   if (!made.vs || !made.fs || !made.prog) { cleanup(); return () => {}; }
@@ -185,8 +211,9 @@ function startSunGlow(canvas: HTMLCanvasElement, state: { on: boolean; up: numbe
 }
 
 /** `intro`: the onboarding's sky: a whole day in 60 s from 00:00, a new moon, so it is always an eclipse day: the eclipse is at noon, every time */
-export function PenScene({ intro = false }: { intro?: boolean } = {}) {
+export const PenScene = memo(function PenScene({ intro = false }: { intro?: boolean } = {}) {   // (memo: the page above it renders about once a second, and the scene, about 60 layers, has nothing new to show then)
   // what the player chose for the pen (Settings > Bóbr's pen), and whether motion is reduced (the phone's setting, or the app's own)
+  penCount.renders++;   // (measuring: ?perf shows how often the scene renders)
   const pen = useAppState(st => st.settings.pen) ?? DEFAULT_PEN, appReduce = useAppState(st => !!st.settings.reduceMotion);
   const penRef = useRef(pen); penRef.current = pen;
   const reduceApp = useRef(appReduce); reduceApp.current = appReduce;
@@ -232,7 +259,7 @@ export function PenScene({ intro = false }: { intro?: boolean } = {}) {
     sunState.current.still = isStill(); bump.current();
     return onReducedMotion(r => { reduceOs.current = r; sunState.current.still = isStill(); bump.current(); });
   }, [appReduce]);   // eslint-disable-line react-hooks/exhaustive-deps
-  useEffect(() => { bump.current(); }, [pen.wind]);
+  useEffect(() => { bump.current(); }, [pen.wind, pen.particles, pen.fireflies]);
   const root = useRef<HTMLDivElement>(null), over = useRef<HTMLDivElement>(null), top = useRef<HTMLDivElement>(null);
   useEffect(() => {
     // `apply` places every strip, the fireflies and the layer order from penView, once a frame. BobrPen calls it right after it has moved Bóbr (see penView.apply), so the ground and the sign are always from the same position; with no BobrPen (the onboarding) this scene runs its own loop.
@@ -267,10 +294,11 @@ export function PenScene({ intro = false }: { intro?: boolean } = {}) {
     const lastI = LAYERS.length - 1;
     const stageLists: DrawLayer[][] = [[], [], []];
     const stageDirty = [true, true, true];
-    let sceneW = 0, dirty = true, measured = false, membership = true, glOn = false, windWas = true, seen = true, inView = true;
+    let sceneW = 0, sceneH = 0, dirty = true, measured = false, membership = true, glOn = false, windWas = true, seen = true, inView = true;
 
     // ---- WebGL: one canvas per container, or the page's own pictures
     const gls: (PenGl | null)[] = [null, null, null];
+    let wk: PenWorkerClient | null = null, cancelled = false;   // (the worker that draws instead, when `?worker` and it works: see penWorkerClient.ts)
     const moveNode = (q: Rt) => {   // (the page's pictures only: a strip in front of Bóbr lives in the second scene, the nearest one in the third)
       const into = hosts[q.stage]!;
       if (q.el.parentElement === into) return;
@@ -280,15 +308,30 @@ export function PenScene({ intro = false }: { intro?: boolean } = {}) {
     const stopGl = (restore = true) => {   // (also when a context is lost: the page's pictures take over, in the right place and the right stage)
       const was = glOn && restore;
       glOn = false;
+      wk?.destroy(); wk = null;
       gls.forEach((g, k) => { g?.destroy(); gls[k] = null; });
-      hosts.forEach(h => h?.removeAttribute('data-gl'));
+      hosts.forEach(h => h?.removeAttribute('data-gl')); rootEl.parentElement?.removeAttribute('data-pen-life');
       if (!was) return;
       all.forEach(q => { moveNode(q); q.placed = q.x; q.track.style.transform = `translate3d(${q.x}px, 0, 0)`; });
     };
-    if (typeof WebGLRenderingContext !== 'undefined') {
-      hosts.forEach((h, k) => { if (h) gls[k] = createPenGl(h, k === 0 ? fx : null, () => stopGl(true)); });
-      if (gls.some(g => !g)) { gls.forEach((g, k) => { g?.destroy(); gls[k] = null; }); } else { glOn = true; hosts.forEach(h => h?.setAttribute('data-gl', '')); }
-    }
+    const startMainGl = () => {
+      if (typeof WebGLRenderingContext === 'undefined') return;
+      hosts.forEach((h, k) => { if (h) gls[k] = createPenGl(h, k === 0 ? fx : null, () => stopGl(true), k === 2 ? LIFE_SPEC : undefined); });
+      if (gls.some(g => !g)) { gls.forEach((g, k) => { g?.destroy(); gls[k] = null; }); } else { glOn = true; hosts.forEach(h => h?.setAttribute('data-gl', '')); rootEl.parentElement?.setAttribute('data-pen-life', ''); }
+    };
+    if (!penFlag('noworker') && workerSupported() && typeof WebGLRenderingContext !== 'undefined') {
+      // the worker draws (and paints the oaks); until it says it is ready the page's own pictures show. If it cannot, the page draws as before.
+      const layerInfo: WLayer[] = all.map(q => ({ i: q.i, kind: q.L.oak ? 'oak' : q.L.bird ? 'bird' : q.L.plant ? 'plant' : 'img', src: q.L.plant ? floraUrl(PEN_FLORA[q.L.plant.pick][0]) : q.L.src, mirror: !q.L.plain, flip: !!q.L.flip, sway: q.L.sway, spot: q.L.oak?.spot }));
+      const designs = [0, 1, 2, 3].map(k => (penRef.current.trees ?? DEFAULT_TREES)[k]);
+      all.forEach(q => { if (q.L.oak) q.sentDesign = designs[q.L.oak.spot]; });
+      startPenWorker({ hosts, before: fx, layers: layerInfo, life: LIFE_SPEC, designs, noupload: penFlag('noupload'), onLost: () => stopGl(true) }).then(c => {
+        if (cancelled) { c?.destroy(); return; }
+        if (!c) { startMainGl(); dirty = true; return; }
+        wk = c; glOn = true; hosts.forEach(h => h?.setAttribute('data-gl', '')); rootEl.parentElement?.setAttribute('data-pen-life', '');
+        dirty = true; membership = true; stageDirty.fill(true);
+        all.forEach(q => { if (q.bird) q.sentBird = -1; });
+      });
+    } else startMainGl();
 
     // ---- geometry, on demand
     const markDirty = () => { dirty = true; };
@@ -298,7 +341,7 @@ export function PenScene({ intro = false }: { intro?: boolean } = {}) {
     const measure = () => {
       dirty = false;
       const pr = rootEl.getBoundingClientRect();
-      sceneW = pr.width;
+      sceneW = pr.width; sceneH = pr.height; uiUnit = Number.parseFloat(getComputedStyle(rootEl).getPropertyValue('--ui')) || 1;
       all.forEach(q => {
         const r = q.el.getBoundingClientRect();
         const op = Number.parseFloat(getComputedStyle(q.el).opacity);
@@ -309,7 +352,8 @@ export function PenScene({ intro = false }: { intro?: boolean } = {}) {
         const d = q.draw; d.top = r.top - pr.top; d.height = r.height; d.opacity = q.L.haze ?? (Number.isFinite(op) ? op : 1);
       });
       measured = true; membership = true; stageDirty.fill(true);
-      gls.forEach((g, k) => g?.resize(hosts[k]!.clientWidth, hosts[k]!.clientHeight, ratio()));
+      gls.forEach((g, k) => g?.resize(hosts[k]!.clientWidth, hosts[k]!.clientHeight, ratio() * (penFlag('halfres') ? 0.5 : 1)));
+      if (wk) hosts.forEach((h, k) => wk!.resize(k, h!.clientWidth, h!.clientHeight, ratio() * (penFlag('halfres') ? 0.5 : 1)));
     };
 
     // ---- motion preference, and whether the pen is seen at all
@@ -324,12 +368,20 @@ export function PenScene({ intro = false }: { intro?: boolean } = {}) {
     const setLeft = (rig: HTMLElement, u: number) => { const v = `${((0.5 + u) * 100).toFixed(3)}%`; if (lastLeft.get(rig) !== v) { lastLeft.set(rig, v); rig.style.left = v; } };
     const setEdge = (rig: HTMLElement, e: number) => { const v = e.toFixed(2); if (lastEdge.get(rig) !== v) { lastEdge.set(rig, v); rig.style.setProperty('--edge', v); } };
 
+    // (measuring, with `?perf`: what each part of a frame's update takes, in ms, summed in `__penPerf.parts`; nothing is timed otherwise)
+    let lapAt = 0;
+    const lap = (part: string) => { const pf = (window as { __penPerf?: PenPerf }).__penPerf; if (!pf) return; const t = performance.now(); const parts = pf.parts ?? (pf.parts = {}); parts[part] = (parts[part] ?? 0) + (t - lapAt); lapAt = t; };
     const apply = (now: number) => {
       const pf = (window as { __penPerf?: PenPerf }).__penPerf, pt = pf ? performance.now() : 0;   // (a probe counts what a frame costs; nothing is measured otherwise)
-      applyBody(now);
+      quality.frame(now, seen && !penView.hold && !isStill());
+      lapAt = pt; applyBody(now); lap('tail+gl');
+      flyTick(now);   // (the birds flying over: on the same frame as everything else, not on a loop of their own)
       if (pf) { pf.applyMs.push(performance.now() - pt); pf.frames++; if (signQ) pf.signStripX = signQ.x; const nq = all[all.length - 1]; pf.nearWind = [nq.draw.push, nq.draw.turb, nq.draw.wave]; }
     };
-    let bareWas = false, birdT = -1;
+    const quality = (() => { const q = new URLSearchParams(location.search).get('quality'); return createGovernor(q === null || q === '' || !Number.isFinite(Number(q)) ? undefined : Number(q)); })();
+    let bareWas = false, birdT = -1, lifeT = 0, lifeKey = NaN, nightQ = 0;
+    const lifeFrame: LifeFrame = { density: 1, anchors: new Float32Array(LIFE_SPEC.anchored.length * 3), t: 0, pos: 0, night: 0, unit: 1, particles: true, fireflies: true };
+    let uiUnit = 1;   // (CSS pixels in one --u: read when the scene is measured, never in a frame)
     const ground = (q: Rt) => !!q.L.plain;   // (the tree line stays: the drive stands it under the mountains)
     const applyBody = (now: number) => {
       if (dirty) measure();
@@ -355,7 +407,8 @@ export function PenScene({ intro = false }: { intro?: boolean } = {}) {
         q.draw.scroll = -q.x;
         if (!glOn && q.placed !== q.x) { q.placed = q.x; q.track.style.transform = `translate3d(${q.x}px, 0, 0)`; }
       }
-      if (flyRigs.length && (penView.pos !== flyPos || penView.signX !== flySignX)) {   // (a firefly's place in the world)
+      lap('place');
+      if (!glOn && flyRigs.length && (penView.pos !== flyPos || penView.signX !== flySignX)) {   // (a firefly's place in the world)
         flyPos = penView.pos; flySignX = penView.signX;
         for (const rig of flyRigs) { const u = ((((+rig.dataset.wx! - penView.pos * (0.6 + 0.6 * +rig.dataset.z!)) % FLY_SPAN) + FLY_SPAN * 1.5) % FLY_SPAN) - FLY_SPAN / 2; setLeft(rig, u);
           // they must not show outside the pen (its edge does not clip them: their light blends with what is under it): they fade out as they come within reach of the edge, by the size of their light and how far they drift
@@ -363,7 +416,7 @@ export function PenScene({ intro = false }: { intro?: boolean } = {}) {
           setEdge(rig, edge); }
       }
       // the fireflies about the Start Here sign: with the sign (and the setting that shows it), on its place as the ground slides; away when it is not there
-      if (signRigs.length) {
+      if (!glOn && signRigs.length) {
         const on = penRef.current.sign && penView.signOn, W = penView.width || 300;
         for (const rig of signRigs) {
           if (!on) { if (rig.dataset.on !== '0') { rig.dataset.on = '0'; setEdge(rig, 0); } continue; }
@@ -373,7 +426,7 @@ export function PenScene({ intro = false }: { intro?: boolean } = {}) {
         }
       }
       // the fireflies round the items: a few for each item lying in the pen, hanging just above where it lies and going with it as the ground slides; the rest are put away
-      if (itemRigs.length) {
+      if (!glOn && itemRigs.length) {
         const items = penView.items, n = items.length, active = Math.min(itemRigs.length, n * FLIES_PER_ITEM), ground = penView.ground > 0 ? penView.ground : 0.69;
         for (let k = 0; k < itemRigs.length; k++) {
           const rig = itemRigs[k];
@@ -385,6 +438,7 @@ export function PenScene({ intro = false }: { intro?: boolean } = {}) {
           setEdge(rig, Math.max(0, Math.min(1, (0.5 - Math.abs(u) - 0.5 * m) / (0.5 * m))));   // (they fade out at the pen's edge, like the others)
         }
       }
+      lap('flies');
       // behind the bushes: a grass strip whose base is lower than Bóbr's feet is nearer than he is, so it is drawn over him (in the second scene, above the pen); the nearest strip is always above the sign and Bóbr. This is only a number per strip: the page's pictures are moved to match only when they are the ones showing.
       if (measured) {
         for (const q of all) {
@@ -398,32 +452,78 @@ export function PenScene({ intro = false }: { intro?: boolean } = {}) {
           stageDirty.fill(true);
         }
       }
+      lap('stages');
       // by day a hazy mountain range lets the sky show through a little; by night it is solid, or the stars would shine through it
       for (const q of all) if (q.L.haze !== undefined) {
         const eff = 1 - (1 - q.L.haze) * (1 - Math.round(nightRef.current * 20) / 20);
         if (eff !== q.draw.opacity) { q.draw.opacity = eff; stageDirty[q.stage] = true; }
       }
+      lap('haze');
       // the birds: each paints itself on its own canvas, ten times a second; at night (or with the setting off) they are gone, and with reduced motion they stand; a game holds them
       if (seen) for (const q of all) {
         if (!q.bird || bareWas || (penView.hold && q.bird.version)) continue;
         const away = !penRef.current.birds || nightRef.current > 0.55;
         q.bird.update(Math.floor(secs * hz) / hz === birdT ? 0 : 1 / hz, still, away);
         q.tick = q.draw.sprite!.version = q.bird.version;
+        if (wk && q.bird.version && q.sentBird !== q.bird.version && !q.sending) {
+          if (q.x + q.period < -sceneW * 0.15 || q.x > sceneW * 1.15) { q.sentBird = -1; continue; }   // (well out of sight: its picture goes over when it comes near)   // (the worker draws it: its picture goes over as a bitmap each time it changes)
+          const ver = q.bird.version, cv = q.img as HTMLCanvasElement, w0 = wk; q.sending = true;
+          createImageBitmap(cv, { premultiplyAlpha: 'premultiply', colorSpaceConversion: 'none' }).then(b => { q.sending = false; if (wk === w0) { q.sentBird = ver; w0.bitmap(q.i, ver, b); } else b.close(); }).catch(() => { q.sending = false; });
+        }
       }
       birdT = Math.floor(secs * hz) / hz;
+      lap('birds');
       // the oaks: painted on their own canvases (shown by the page without WebGL), moved by the same wind; a game holds them as they are
+      // An oak looks the same all through a wind step (a tenth of a second), so it is worked out once a step, not every frame (working out its pose was most of a frame's cost), and at most one oak a frame, so the four do not all land on the same frame.
+      let oakPaints = 0;
+      const treeCmds: TreeCmd[] = [];
+      const windStep = Math.floor(secs * hz);
       if (seen) for (const q of all) {
         if (!q.tree || bareWas) continue;
         const design = (penRef.current.trees ?? DEFAULT_TREES)[q.L.oak!.spot];
-        if (design !== q.tree.design) { const was = q.tree.version; q.tree = createPenTree(q.tree.canvas, design); q.tree.version = was; }   // (planted anew, or synced from another device)
-        else if (penView.hold && q.tree.version) continue;
+        if (design !== q.tree.design) { const was = q.tree.version; q.tree = createPenTree(q.tree.canvas, design); q.tree.version = was; q.paintedStep = -1; }   // (planted anew, or synced from another device)
+        const painted = q.tree.version > 0 || (!!wk && q.paintedStep !== undefined);   // (with the worker painting, the page's own copy never is)
+        if (design === q.tree.design && penView.hold && painted) continue;
+        if (painted && (q.x + q.period < -sceneW * 0.15 || q.x > sceneW * 1.15)) { q.paintedStep = -1; continue; }   // (an oak well out of sight is not painted; it is, at once, when it comes near)
+        if (painted && q.paintedStep === windStep && q.paintedWind === windOn && q.paintedStill === still) continue;
+        if (painted && oakPaints >= 1) continue;
+        oakPaints++; q.paintedStep = windStep; q.paintedWind = windOn; q.paintedStill = still;
         const t = Math.floor(secs * hz) / hz + WIND_T0, w = windAt(t);
         const age = still ? null : q.L.oak!.age + Math.floor(secs * hz) / hz;   // (reduced motion: they stay grown)
+        if (wk) {   // (the worker paints it: all it is told is the age and the wind; the page's own canvas is not painted while it draws)
+          const cmd: TreeCmd = { i: q.i, age, push: windOn ? w.lean * w.gust : 0, turb: windOn ? w.turbulence : 0, wave: windOn ? wavePhase(t, 1.3) : 0 };
+          if (q.sentDesign !== design) { cmd.design = design; q.sentDesign = design; }
+          treeCmds.push(cmd);
+          continue;
+        }
         if (windOn) q.tree.update(age, w.lean * w.gust, w.turbulence, wavePhase(t, 1.3));
         else q.tree.update(age, 0, 0, 0);
         q.tick = q.draw.sprite!.version = q.tree.version;
       }
+      lap('trees');
       if (!glOn || !seen) return;
+      // night: the two front scenes are darkened in their shader (a CSS filter over a canvas is a pass the browser repeats every frame); the back one holds the sky, and keeps the page's filter
+      const nq = Math.round(nightRef.current * 20) / 20;
+      if (nq !== nightQ) { nightQ = nq; stageDirty[1] = stageDirty[2] = true; }
+      // the living things (penLife.ts): they move in the shader, so all that is passed is the time. Pollen and leaves step ten times a second; the fireflies at night move smoothly, so then every frame. A game holds them still; reduced motion has none.
+      const pen = penRef.current, lifeShown = !still && !penFlag('nofx') && (pen.particles || (pen.fireflies && nightRef.current > 0.3));
+      if (!penView.hold) lifeT = secs;
+      const fly = pen.fireflies && nightRef.current > 0.3, lhz = fly ? Math.max(2, lifeHz * quality.quality.rate) : 10;   // (a full-size canvas redrawn every frame costs the browser a composite each time: the drift steps like the rest of the pen)
+      const key = !lifeShown ? -1 : Math.floor(lifeT * lhz);
+      const lifeMoved = key !== lifeKey;
+      if (lifeMoved) { lifeKey = key; stageDirty[2] = true; }
+      if (lifeShown && fly) {   // (the fireflies that keep company: the sign's, and a few round each item lying in the pen)
+        const an = lifeFrame.anchors, W = penView.width || 300, items = penView.items, n = items.length, ground = penView.ground > 0 ? penView.ground : 0.69, signOn = pen.sign && penView.signOn;
+        for (let k = 0; k < SIGN_FLIES.length; k++) { const f = SIGN_FLIES[k]; an[k * 3] = f.off + penView.signX / W; an[k * 3 + 1] = f.top / 100; an[k * 3 + 2] = signOn ? 1 : 0; }
+        const active = Math.min(ITEM_FLIES.length, n * FLIES_PER_ITEM);
+        for (let k = 0; k < ITEM_FLIES.length; k++) {
+          const o = (SIGN_FLIES.length + k) * 3, f = ITEM_FLIES[k];
+          if (k >= active) { an[o + 2] = 0; continue; }
+          const it = items[k % n];
+          an[o] = it.x - penView.pos + f.dx; an[o + 1] = ((ground + DEPTH_DROP * it.depth) * 100 - f.up) / 100; an[o + 2] = 1;
+        }
+      }
+      if (lifeShown) { lifeFrame.t = Math.floor(lifeT * lhz) / lhz; lifeFrame.pos = penView.pos; lifeFrame.night = nightRef.current; lifeFrame.unit = uiUnit; lifeFrame.density = quality.quality.density; penCount.quality = quality.quality.level; penCount.density = quality.quality.density; lifeFrame.particles = pen.particles; lifeFrame.fireflies = pen.fireflies; }
       // the wind: one weather for the pen, answered by each layer in its own way, in steps: between steps nothing changes, so nothing is drawn
       for (const q of all) {
         const s = q.L.sway;
@@ -434,13 +534,31 @@ export function PenScene({ intro = false }: { intro?: boolean } = {}) {
         const t = tick / WEATHER_HZ - s.delay + WIND_T0, w = windAt(t);
         q.draw.push = w.lean * w.gust; q.draw.turb = w.turbulence; q.draw.wave = wavePhase(t, s.speed); q.draw.wave2 = wavePhase(t, s.speed * 0.63);
       }
+      lap('wind+life');
+      if (wk) {   // the worker draws: what changed since last time goes over as numbers, all three scenes in one message
+        let mask = 0;
+        const stages: (Float64Array | null)[] = [null, null, null];
+        for (let k = 0; k < 3; k++) {
+          const list = stageLists[k];
+          let need = stageDirty[k];
+          if (!need) for (const d of list) { const q = byDraw.get(d)!; if (q.draw.scroll !== q.drawnScroll || q.tick !== q.drawnTick) { need = true; break; } }
+          if (!need) continue;
+          mask |= 1 << k;
+          const a = new Float64Array(list.length * PACK);
+          list.forEach((d, n) => { const o = n * PACK, q = byDraw.get(d)!; a[o] = q.i; a[o + 1] = d.top; a[o + 2] = d.height; a[o + 3] = d.scroll; a[o + 4] = d.opacity; a[o + 5] = d.push; a[o + 6] = d.turb; a[o + 7] = d.wave; a[o + 8] = d.wave2; a[o + 9] = d.sprite?.x ?? 0; a[o + 10] = d.sprite?.w ?? 0; q.drawnScroll = d.scroll; q.drawnTick = q.tick; });
+          stages[k] = a; stageDirty[k] = false;
+        }
+        if (mask || treeCmds.length) wk.frame(mask, stages, nightQ, windOn, lifeShown ? lifeFrame : null, treeCmds);
+        lap('wind+life');
+        return;
+      }
       for (let k = 0; k < 3; k++) {
         const g = gls[k], list = stageLists[k];
         if (!g) continue;
         let need = stageDirty[k];
         if (!need) for (const d of list) { const q = byDraw.get(d)!; if (q.draw.scroll !== q.drawnScroll || q.tick !== q.drawnTick) { need = true; break; } }
         if (!need) continue;
-        g.draw(list, windOn);
+        g.draw(list, windOn, k > 0 ? nightQ : 0, k === 2 && lifeShown ? lifeFrame : undefined);
         stageDirty[k] = false;
         for (const d of list) { const q = byDraw.get(d)!; q.drawnScroll = q.draw.scroll; q.drawnTick = q.tick; }
       }
@@ -457,7 +575,8 @@ export function PenScene({ intro = false }: { intro?: boolean } = {}) {
       if (!flybys) return;
       const dt = Math.min(0.25, Math.max(0, (now - flyLast) / 1000)); flyLast = now; flyAcc += dt;
       if (flyAcc < 1 / 30) return;
-      const w = rootEl.clientWidth, h = rootEl.clientHeight, r = ratio();
+      const w = Math.round(sceneW), h = Math.round(sceneH), r = ratio();   // (measured when the scene changes size: a layout read here, 30 times a second, was a large part of the night's cost)
+      if (!(w > 0 && h > 0)) return;
       if (w !== flyW || h !== flyH || r !== flyR) { flyW = w; flyH = h; flyR = r; flybys.resize(w, h, r); }
       flybys.update(flyAcc, seen && penRef.current.birds && nightRef.current <= 0.55 && !penView.hold && !penView.bare, isStill());
       flyAcc = 0;
@@ -498,12 +617,12 @@ export function PenScene({ intro = false }: { intro?: boolean } = {}) {
     const frame = (now: number) => {
       raf = requestAnimationFrame(frame);
       if (now - penView.drivenAt > 100) apply(now);   // (nobody else is driving: the onboarding)
-      flyTick(now);
     };
     let raf = requestAnimationFrame(frame);
     return () => {
       cancelAnimationFrame(raf); document.removeEventListener('pointerdown', onDown, true); document.removeEventListener('click', onClick, true); bump.current = () => {}; io?.disconnect(); document.removeEventListener('visibilitychange', setSeen);
       ro?.disconnect(); all.forEach(q => q.img.removeEventListener('load', markDirty));
+      cancelled = true;
       stopGl(false);
       if (penView.apply === apply) penView.apply = null;
     };
@@ -552,4 +671,4 @@ export function PenScene({ intro = false }: { intro?: boolean } = {}) {
       return <div key={`i${i}`} className={`ff-rig${pen.fireflies ? '' : ' ff-off'}`} data-item data-dx={f.dx} data-up={f.up.toFixed(1)} data-z={f.z.toFixed(2)} style={{ ['--edge' as string]: 0 }}><i className="ff ff-lit" style={st} /><i className="ff ff-glow" style={st} /><img className="ff ff-body pixel" src={fireflyUrl} alt="" draggable={false} style={st} /></div>;
     })}
   </>);
-}
+});

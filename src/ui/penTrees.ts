@@ -11,18 +11,31 @@ import { MAX_SWAY, treePose } from '../domain/trees/pose';
 /** The canvas a pen tree needs: the widest species' own, with room at the sides for the wind (each tree is centred on it). */
 export const OAK_W = Math.max(...Object.values(SPECIES).map(sp => sp.canvas[0])) + 2 * MAX_SWAY, OAK_H = OAK.canvas[1];
 
-const images = new Map<string, HTMLImageElement>();
+/** What a tree needs from its surroundings, so it can be painted by the page or by a worker (which has no <img> or <canvas>: pictures come as bitmaps, canvases as OffscreenCanvas). */
+export type CanvasLike = HTMLCanvasElement | OffscreenCanvas;
+type Ctx2 = CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D;
+/** a picture that is there when `complete` is true; in a worker `bitmap` is what is really drawn */
+export interface ImageLike { src: string; complete: boolean; naturalWidth: number; naturalHeight: number; bitmap?: ImageBitmap }
+export interface TreeEnv { imageOf(src: string): ImageLike; makeCanvas(w: number, h: number): CanvasLike }
+const pageEnv: TreeEnv = {
+  imageOf: src => { let i = pageImages.get(src); if (!i) { i = new Image(); i.src = src; pageImages.set(src, i); } return i; },
+  makeCanvas: (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; },
+};
+const pageImages = new Map<string, HTMLImageElement>();
+let env: TreeEnv = pageEnv;
+export const setTreeEnv = (e: TreeEnv) => { env = e; };
+const pic = (i: ImageLike | CanvasLike): CanvasImageSource => ((i as ImageLike).bitmap ?? i) as CanvasImageSource;
+const ctx2 = (c: CanvasLike, opts?: CanvasRenderingContext2DSettings): Ctx2 | null => (c as HTMLCanvasElement).getContext('2d', opts) as Ctx2 | null;
 /** A leaf clump in shade: the same pixels, darkened and a little cooled; made once for each picture and shade. */
-const shaded = new Map<string, HTMLCanvasElement>();
-const inShade = (img: HTMLImageElement, shade: number) => {
+const shaded = new Map<string, CanvasLike>();
+const inShade = (img: ImageLike, shade: number): ImageLike | CanvasLike => {
   const key = `${shade} ${img.src}`;
   let c = shaded.get(key);
   if (!c) {
-    c = document.createElement('canvas');
-    c.width = img.naturalWidth; c.height = img.naturalHeight;
-    const g = c.getContext('2d');
+    c = env.makeCanvas(img.naturalWidth, img.naturalHeight);
+    const g = ctx2(c);
     if (!g) return img;
-    g.drawImage(img, 0, 0);
+    g.drawImage(pic(img), 0, 0);
     g.globalCompositeOperation = 'source-atop';
     g.fillStyle = shade > 1 ? 'rgba(10, 28, 24, 0.46)' : 'rgba(14, 38, 20, 0.24)';
     g.fillRect(0, 0, c.width, c.height);
@@ -32,15 +45,14 @@ const inShade = (img: HTMLImageElement, shade: number) => {
 };
 /** For each row of a picture, where its opaque pixels start and end (null: none); made once for each picture. A narrowing trunk is drawn from these, so a thin row is never a sample of the empty edge. */
 const spans = new Map<string, ({ from: number; to: number } | null)[]>();
-const spansOf = (img: HTMLImageElement) => {
+const spansOf = (img: ImageLike) => {
   let s = spans.get(img.src);
   if (!s) {
-    const c = document.createElement('canvas');
-    c.width = img.naturalWidth; c.height = img.naturalHeight;
-    const g = c.getContext('2d', { willReadFrequently: true });
+    const c = env.makeCanvas(img.naturalWidth, img.naturalHeight);
+    const g = ctx2(c, { willReadFrequently: true });
     s = [];
     if (g) {
-      g.drawImage(img, 0, 0);
+      g.drawImage(pic(img), 0, 0);
       const d = g.getImageData(0, 0, c.width, c.height).data;
       for (let y = 0; y < c.height; y++) {
         let from = -1, to = -1;
@@ -52,21 +64,17 @@ const spansOf = (img: HTMLImageElement) => {
   }
   return s;
 };
-const imageOf = (src: string) => {
-  let i = images.get(src);
-  if (!i) { i = new Image(); i.src = src; images.set(src, i); }
-  return i;
-};
+const imageOf = (src: string): ImageLike => env.imageOf(src);
 
 export interface PenTree {
-  canvas: HTMLCanvasElement;
+  canvas: CanvasLike;
   design: TreeDesign;
   /** goes up every time the picture changes (0: nothing painted yet) */ version: number;
   /** paint the tree at this age in seconds (null: grown, and staying so) as this wind has it; does nothing when that looks the same as before */
   update(age: number | null, push: number, turb: number, wave: number): void;
 }
 
-export function createPenTree(canvas: HTMLCanvasElement, design: TreeDesign): PenTree {
+export function createPenTree(canvas: CanvasLike, design: TreeDesign): PenTree {
   const sp = SPECIES[design.species] ?? OAK, foot = sp.foot ?? FOOT;
   const tree = generateTree(sp, design.seed, design), pad = Math.floor((canvas.width - sp.canvas[0]) / 2);   // (the tree stands in the middle, so every species has room for the wind)
   const src = (file: string) => `${sp.dir}/${file}`;
@@ -76,8 +84,7 @@ export function createPenTree(canvas: HTMLCanvasElement, design: TreeDesign): Pe
   const imgs = [tree, ...young].flatMap(t => t.parts.map(p => imageOf(src(plainOf(p.file)))));
   // (the bare pictures are only a swap: they load on the side, and a part whose bare picture is not there (yet, or at all) is drawn as it is, so they never hold the tree back)
   for (const t of [tree, ...young]) for (const p of t.parts) { const b = bareFile(sp.id, plainOf(p.file)); if (b) imageOf(src(b)); }
-  const full = document.createElement('canvas');   // (the tree at its own size, before it is shrunk to its age)
-  full.width = canvas.width; full.height = canvas.height;
+  const full = env.makeCanvas(canvas.width, canvas.height);   // (the tree at its own size, before it is shrunk to its age)
   let shown = '';
   const t: PenTree = {
     canvas, design, version: 0,
@@ -86,13 +93,13 @@ export function createPenTree(canvas: HTMLCanvasElement, design: TreeDesign): Pe
       const { tree: now, scale } = age === null ? { tree, scale: 1 } : treeAtAge(tree, age, young);
       const pose = treePose(now, push, turb, wave), key = `${scale}|` + now.parts.map((p, i) => `${pictureOf(p.file).src.slice(-12)}:${p.x},${p.y},${p.w},${p.h}:${pose[i]}`).join();
       if (key === shown) return;
-      const out = canvas.getContext('2d'), g = full.getContext('2d');
+      const out = ctx2(canvas), g = ctx2(full);
       if (!out || !g) return;
       shown = key;
       g.imageSmoothingEnabled = out.imageSmoothingEnabled = false;
       g.clearRect(0, 0, full.width, full.height);
       for (const i of now.parts.map((_, i) => i).sort((a, b) => now.parts[a].z - now.parts[b].z)) {
-        const p = now.parts[i], x = p.x + pad + pose[i], plain = pictureOf(p.file), img = p.shade ? inShade(plain, p.shade) : plain;
+        const p = now.parts[i], x = p.x + pad + pose[i], plain = pictureOf(p.file), img = pic(p.shade ? inShade(plain, p.shade) : plain);
         if (p.rows) { for (let r = 0; r < p.rows.length; r++) { const o = p.rows[r]; const rowsOf = o.w < plain.naturalWidth ? spansOf(plain) : [], sp2 = rowsOf[o.sy] ?? rowsOf[o.sy - 1] ?? rowsOf[o.sy - 2] ?? rowsOf[o.sy + 1];   // (an empty row of the picture takes the one next to it, so the trunk has no gap)
           if (rowsOf.length) { if (sp2) { const width = sp2.to - sp2.from + 1, dw = Math.max(1, Math.round(width * o.w / plain.naturalWidth)), dx = x + o.x + Math.round((o.w - dw) / 2); g.drawImage(img, sp2.from, o.sy, width, 1, dx, p.y + r, dw, 1); } }
           else g.drawImage(img, 0, o.sy, plain.naturalWidth, 1, x + o.x, p.y + r, o.w, 1); } }   // (a bent or narrowing trunk, a row at a time)
@@ -103,7 +110,7 @@ export function createPenTree(canvas: HTMLCanvasElement, design: TreeDesign): Pe
       out.clearRect(0, 0, canvas.width, canvas.height);
       if (scale > 0) {   // shrunk towards where it stands
         const gx = sp.ground[0] + pad, gy = sp.ground[1];
-        out.drawImage(full, Math.round(gx * (1 - scale)), Math.round(gy * (1 - scale)), Math.round(full.width * scale), Math.round(full.height * scale));
+        out.drawImage(pic(full), Math.round(gx * (1 - scale)), Math.round(gy * (1 - scale)), Math.round(full.width * scale), Math.round(full.height * scale));
       }
       t.version++;
     },
