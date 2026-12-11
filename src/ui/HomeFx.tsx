@@ -61,8 +61,9 @@ export type SayKind = 'say' | 'xp' | 'stage' | 'nudge' | 'event' | 'task' | 'hab
  * Bóbr's speech bubble over the pen: a short line every half minute; tapping it opens the chat. It stands directly above Bóbr, following him as he
  * walks about the pen, and its frame says what kind of thing it is: a joke, a fact, an appointment, a task, a habit ...
  */
-export function BobrBubble({ text, onClick, label, live, kind = 'say' }: { text: string; onClick: () => void; label: string; live?: boolean; kind?: SayKind }) {
+export function BobrBubble({ text, onClick, label, live, kind = 'say', onDismiss }: { text: string; onClick: () => void; label: string; live?: boolean; kind?: SayKind; /** swiped sideways: send it away */ onDismiss?: () => void }) {
   const ref = useRef<HTMLButtonElement>(null);
+  const swipe = useRef<{ x: number; y: number; id: number; done: boolean } | null>(null), swiped = useRef(false);
   useLayoutEffect(() => {
     const el = ref.current, card = el?.closest<HTMLElement>('.pen-card');
     if (!el || !card) return;
@@ -80,5 +81,23 @@ export function BobrBubble({ text, onClick, label, live, kind = 'say' }: { text:
     window.addEventListener('resize', place);
     return () => { clearTimeout(later); window.removeEventListener('resize', place); };
   }, [text, kind]);
-  return <button ref={ref} type="button" className={live ? 'bobr-say bobr-say-live' : 'bobr-say'} data-kind={kind} role="status" aria-label={`${label}: ${text}`} onClick={onClick}><span>{text}</span></button>;
+  return <button ref={ref} type="button" className={live ? 'bobr-say bobr-say-live' : 'bobr-say'} data-kind={kind} role="status" aria-label={`${label}: ${text}`}
+    style={onDismiss ? { touchAction: 'none' } : undefined}
+    onPointerDown={onDismiss ? e => { swipe.current = { x: e.clientX, y: e.clientY, id: e.pointerId, done: false }; swiped.current = false; e.currentTarget.setPointerCapture(e.pointerId); e.currentTarget.style.transition = 'none'; } : undefined}
+    onPointerMove={onDismiss ? e => {   // (it follows a finger sliding to the right)
+      const w = swipe.current, el = ref.current; if (!w || !el || e.pointerId !== w.id) return;
+      const dx = Math.max(0, e.clientX - w.x);
+      if (dx > 8) swiped.current = true;
+      el.style.translate = `${dx}px 0`; el.style.opacity = String(Math.max(0.25, 1 - dx / 220));
+    } : undefined}
+    onPointerUp={onDismiss ? e => {   // (far enough: it slides off to the right and goes; not far: it slides back)
+      const w = swipe.current, el = ref.current; swipe.current = null;
+      if (!w || !el || e.pointerId !== w.id) return;
+      const dx = e.clientX - w.x;
+      el.style.transition = 'translate .2s ease-out, opacity .2s ease-out';
+      if (dx > 56) { el.style.translate = '320px 0'; el.style.opacity = '0'; window.setTimeout(onDismiss, 200); }
+      else { el.style.translate = ''; el.style.opacity = ''; }
+    } : undefined}
+    onPointerCancel={onDismiss ? () => { swipe.current = null; const el = ref.current; if (el) { el.style.transition = 'translate .2s, opacity .2s'; el.style.translate = ''; el.style.opacity = ''; } } : undefined}
+    onClick={e => { if (swiped.current) { swiped.current = false; e.preventDefault(); return; } onClick(); }}><span>{text}</span></button>;
 }

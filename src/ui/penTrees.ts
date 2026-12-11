@@ -117,3 +117,70 @@ export function createPenTree(canvas: CanvasLike, design: TreeDesign): PenTree {
   };
   return t;
 }
+
+/** each picture's opaque pixels (made once): to tell whether a point is under a leaf */
+const alphas = new Map<string, { w: number; a: Uint8Array }>();
+const alphaOf = (img: ImageLike) => {
+  let r = alphas.get(img.src);
+  if (!r) {
+    const c = env.makeCanvas(img.naturalWidth, img.naturalHeight), g = ctx2(c, { willReadFrequently: true }), a = new Uint8Array(c.width * c.height);
+    if (g) { g.drawImage(pic(img), 0, 0); const d = g.getImageData(0, 0, c.width, c.height).data; for (let i = 0; i < a.length; i++) a[i] = d[i * 4 + 3] > 40 ? 1 : 0; }
+    r = { w: c.width, a }; alphas.set(img.src, r);
+  }
+  return r;
+};
+const perches = new Map<TreeDesign, { x: number; y: number }[]>();
+/**
+ * Places a bird can sit: flat stretches of a grown tree's top outline (a cluster of leaves, a bough's tip), in the tree canvas's own pixels (null until the pictures have loaded). The wind moves the boughs by a pixel or two and the young tree is smaller; a bird on a branch is not that exact.
+ */
+export function perchPoints(design: TreeDesign): { x: number; y: number }[] | null {
+  const known = perches.get(design);
+  if (known) return known;
+  const sp = SPECIES[design.species] ?? OAK, tree = generateTree(sp, design.seed, design), pad = Math.floor((OAK_W - sp.canvas[0]) / 2), out: { x: number; y: number }[] = [];
+  // the tree's outline: the highest opaque pixel in each column, over every part; flat stretches of it are places to stand too (on a cluster of leaves, a bough's tip). A point on a bough under leaves is not one: the bird would be hidden in the foliage
+  const W = OAK_W, top = new Int16Array(W).fill(OAK_H);
+  for (const q of tree.parts) {
+    const img = imageOf(`${sp.dir}/${q.file}`);
+    if (!(img.complete && img.naturalWidth > 0)) return null;
+    const px = alphaOf(img);
+    for (let lx = 0; lx < q.w && lx < px.w; lx++) {
+      const x = q.x + pad + (q.flip ? q.w - 1 - lx : lx);
+      if (x < 0 || x >= W) continue;
+      for (let ly = 0; ly < q.h; ly++) if (px.a[ly * px.w + lx] === 1) { const y = q.y + ly; if (y >= 0 && y < top[x]) top[x] = y; break; }
+    }
+  }
+  for (let x = 6; x < W - 6; x += 5) {
+    const y = top[x];
+    if (y >= OAK_H * 0.8 || y < OAK_H * 0.1) continue;
+    let flat = true;
+    for (let d = -4; d <= 4; d++) if (Math.abs(top[x + d] - y) > 2) { flat = false; break; }
+    if (flat) out.push({ x, y });
+  }
+  perches.set(design, out);
+  return out;
+}
+
+const stems = new Map<TreeDesign, { x: number; y: number; side: -1 | 1 }[]>();
+/**
+ * Places a woodpecker can cling: the two edges of the trunk's lower half, in the tree canvas's own pixels (`side`: which edge, -1 left, 1 right; null until the pictures have loaded).
+ */
+export function stemPoints(design: TreeDesign): { x: number; y: number; side: -1 | 1 }[] | null {
+  const known = stems.get(design);
+  if (known) return known;
+  const sp = SPECIES[design.species] ?? OAK, tree = generateTree(sp, design.seed, design), pad = Math.floor((OAK_W - sp.canvas[0]) / 2), out: { x: number; y: number; side: -1 | 1 }[] = [];
+  for (const p of tree.parts) {
+    if (p.kind !== 'trunk') continue;
+    const img = imageOf(`${sp.dir}/${p.file}`);
+    if (!(img.complete && img.naturalWidth > 0)) return null;
+    const rows = spansOf(img);
+    for (let r = 4; r < p.h - 4; r += 5) {
+      const o = rows[r], y = p.y + r;
+      if (!o || y < OAK_H * 0.5 || y > sp.ground[1] - 14) continue;   // (the lower half of the trunk, above where it flares into roots)
+      const from = p.flip ? p.w - 1 - o.to : o.from, to = p.flip ? p.w - 1 - o.from : o.to;
+      if (to - from < 6) continue;
+      out.push({ x: p.x + pad + from, y, side: -1 }, { x: p.x + pad + to + 1, y, side: 1 });
+    }
+  }
+  stems.set(design, out);
+  return out;
+}

@@ -10,6 +10,8 @@ export const penView = {
   /** the sign's strip: how long it is (one picture-and-mirror pair, device-independent px) and its offset in strips, so the sign can be rounded exactly as the strip is (0: not known yet) */ signPeriod: 0, signOff: 0,
   /** the Start Here sign is standing in the pen (its fireflies come with it) */ signOn: false,
   /** the items lying in the pen right now (`x` along the ground in pen widths, `depth` which layer), for the fireflies that gather round them */ items: [] as readonly { x: number; depth: number }[],
+  /** the birds in view, for the binoculars (PenScope): PenScene fills this in. Positions are in the page's pixels; `draw` puts the bird at `zoom` times its size, centred on a device-pixel point; `observe` counts it as looked at and gives the label to show (null: nothing there to look at) */
+  scopeBirds: null as null | (() => ScopeBird[]),
   /** where the ground line is, as a share of the card's height from its top (Bóbr's feet at the back of the meadow; -1: not known yet) */ ground: -1,
 };
 
@@ -18,3 +20,5 @@ export const SIGN_FAR = 1.37;
 
 /** How far down the card (a share of its height) his feet go as he walks from the back of the meadow to the front. */
 export const DEPTH_DROP = 0.28;
+
+export interface ScopeBird { key: string; /** centre, in client pixels */ x: number; y: number; /** the bird's size on screen, in css pixels */ w: number; h: number; draw(g: CanvasRenderingContext2D, cx: number, cy: number, zoom: number, dpr: number): void; observe(): string | null }

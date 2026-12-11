@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createPenFlybys } from './penFlybys';
+import { BIRDS } from '../domain/birds';
 
 /** a canvas that only remembers what was drawn on it, and pictures that are always loaded */
 function fake() {
@@ -47,5 +48,65 @@ describe('flybys over the pen', () => {
     expect(f.hit(draws[0].dx + draws[0].size / 2, draws[0].dy + draws[0].size / 2)).not.toBeNull();
     f.update(0.1, false, false);
     expect(f.hit(draws[0].dx + draws[0].size / 2, draws[0].dy + draws[0].size / 2)).toBeNull();
+  });
+
+  it('a ground bird flies off the screen when it goes, and in from off it when it comes', () => {
+    const { canvas, draws } = fake();
+    const f = createPenFlybys(canvas, () => ({}), true, () => 0.3);
+    f.resize(400, 300, 1);
+    const bird = BIRDS[0];
+    f.leave('g1', bird, 100, 200, 2);
+    f.update(0.05, true, false);
+    expect(f.visible().map(v => v.key)).toEqual(['g1']);    // (in the sky, to be followed)
+    expect(draws.length).toBeGreaterThan(0);
+    for (let i = 0; i < 100 && f.visible().some(v => v.key === 'g1'); i++) f.update(0.1, true, false);
+    expect(f.visible().some(v => v.key === 'g1')).toBe(false);                    // (off the screen: gone)
+    let landed = false;
+    f.arrive('g2', bird, 300, 220, 2, () => { landed = true; });
+    f.update(0.05, true, false);
+    expect(landed).toBe(false);
+    expect(f.visible().find(v => v.key === 'g2')!.x).toBeGreaterThan(400);   // (from the nearer side)               // (it starts off the screen)
+    for (let i = 0; i < 100 && !landed; i++) f.update(0.1, true, false);
+    expect(landed).toBe(true);
+  });
+
+  it('one bird a day goes across with the sun, and is gone as the sun sets, not at night', () => {
+    const { canvas } = fake();
+    const f = createPenFlybys(canvas, () => ({}), false, () => 0.3);
+    f.resize(400, 300, 1);
+    const at = (x: number, day = 5) => f.update(0.05, true, false, { x, up: Math.sin(Math.PI * x), day });
+    at(0.02);
+    const first = f.visible().filter(v => v.key.startsWith('f'));
+    expect(first).toHaveLength(1);
+    const key = first[0].key, x0 = first[0].x;
+    at(0.5); at(0.5);
+    expect(f.visible()[0].key).toBe(key);               // (the same bird all day)
+    expect(f.visible()[0].x).not.toBe(x0);              // (moved on with the sun)
+    at(1.0);
+    expect(f.visible()).toHaveLength(0);                // (across: gone)
+    at(0.5);
+    expect(f.visible()).toHaveLength(0);                // (not another one the same day)
+    at(0.02, 6);
+    expect(f.visible()).toHaveLength(1);                // (the next day, the next bird)
+  });
+
+  it('a bird flies up to a branch, sits, and flies back down; it gives up when the tree is gone', () => {
+    const { canvas } = fake();
+    const f = createPenFlybys(canvas, () => ({}), true, () => 0.3);
+    f.resize(400, 300, 1);
+    let landed = false, tree: { x: number; y: number } | null = { x: 250, y: 100 };
+    f.perch('g1', BIRDS[0], 100, 250, 2, () => tree, () => ({ x: 100, y: 250 }), 2, () => { landed = true; });
+    let sat = false;
+    for (let i = 0; i < 40; i++) { f.update(0.1, true, false); const v = f.visible().find(q => q.key === 'g1'); if (v && Math.abs(v.x - 250) < 1 && v.y < 130) sat = true; }
+    expect(sat).toBe(true);                       // (it reached the branch and sat there)
+    expect(landed).toBe(false);
+    for (let i = 0; i < 80 && !landed; i++) f.update(0.1, true, false);
+    expect(landed).toBe(true);                    // (and came down again)
+    landed = false;
+    f.perch('g2', BIRDS[0], 100, 250, 2, () => tree, () => ({ x: 100, y: 250 }), 5, () => { landed = true; });
+    f.update(0.1, true, false);
+    tree = null;
+    f.update(0.1, true, false);
+    expect(landed).toBe(true);                    // (the tree slid away: it is simply down again)
   });
 });

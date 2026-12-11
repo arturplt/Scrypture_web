@@ -1,5 +1,9 @@
 import { Fragment, memo, useEffect, useRef } from 'react';
-import { DEPTH_DROP, penView, SIGN_FAR } from './penView';
+import type { BirdSpecies } from '../domain/birds';
+import { DEPTH_DROP, penView, SIGN_FAR, type ScopeBird } from './penView';
+import { scopeIsOn, setScope } from './PenScope';
+/** a bird is at least this big to tap, in css pixels */
+const MIN_TAP_CSS = 44;
 import { snap } from '../domain/snap';
 import { wavePhase, windAt } from '../domain/environmentWind';
 import { onReducedMotion, prefersReducedMotion } from './reducedMotion';
@@ -10,7 +14,7 @@ import { createPenFlybys } from './penFlybys';
 import { DEFAULT_PEN, penSkyTime } from '../domain/penSettings';
 import milkywayUrl from '../assets/milkyway.png';
 import { DEFAULT_TREES } from '../domain/trees/design';
-import { createPenTree, OAK_H, OAK_W, type PenTree } from './penTrees';
+import { perchPoints, stemPoints, createPenTree, OAK_H, OAK_W, type PenTree } from './penTrees';
 import { birdCanvasSize, createPenBird, PEN_BIRDS, type PenBird } from './penBirds';
 import { floraUrl, PEN_FLORA } from './penFlora';
 import { lifeHz, penCount, penFlag } from './penPerf';
@@ -73,7 +77,7 @@ const PLAY_HZ = 5, PLAY_STRIPS = 3;
 /** The weather is already under way when the page opens (the first minute of the wind is its calmest, and a meadow that starts dead still looks broken). */
 const WIND_T0 = 60;
 /** What the scene keeps for each layer, found once: the page's layer, its picture, where it is (stage 0 behind Bóbr, 1 in front of him, 2 the nearest strip), how far it has been scrolled and drawn, and what is passed on to the shader. */
-interface Rt { /** the oak's design last sent to the worker, and the version of the bird's picture last sent (and whether one is on its way) */ sentDesign?: unknown; sentBird?: number; sending?: boolean; tree?: PenTree; /** the wind step (and state) the oak was last painted for: it is painted again only when one changes */ paintedStep?: number; paintedWind?: boolean; paintedStill?: boolean; bird?: PenBird; /** (a bird looked at through the binoculars does not count again until then, in seconds of the scene's clock) */ lookedUntil?: number; i: number; L: Layer; el: HTMLElement; track: HTMLElement; img: HTMLImageElement | HTMLCanvasElement; period: number; base: number; stage: 0 | 1 | 2; x: number; placed: number; tick: number; drawnScroll: number; drawnTick: number; draw: DrawLayer }
+interface Rt { /** a ground bird's last `away`, and that it is flying in from off the screen (it stays hidden until it has landed) */ wasAway?: boolean; arriving?: boolean; /** when (page seconds) it next thinks of flying up to a branch */ nextPerch?: number; /** the oak's design last sent to the worker, and the version of the bird's picture last sent (and whether one is on its way) */ sentDesign?: unknown; sentBird?: number; sending?: boolean; tree?: PenTree; /** the wind step (and state) the oak was last painted for: it is painted again only when one changes */ paintedStep?: number; paintedWind?: boolean; paintedStill?: boolean; bird?: PenBird; /** (a bird looked at through the binoculars does not count again until then, in seconds of the scene's clock) */ lookedUntil?: number; i: number; L: Layer; el: HTMLElement; track: HTMLElement; img: HTMLImageElement | HTMLCanvasElement; period: number; base: number; stage: 0 | 1 | 2; x: number; placed: number; tick: number; drawnScroll: number; drawnTick: number; draw: DrawLayer }
 const BEHIND_TREES = 2;   // (the two farthest strips)
 /** The oaks stand in the back of the meadow, each just behind the grass strips that follow it, at that strip's depth and speed; `size` is its pixel as a share of the grass's (nearer is bigger). */
 const OAK_SPAN = 3;
@@ -224,7 +228,8 @@ export const PenScene = memo(function PenScene({ intro = false }: { intro?: bool
   const birdsRef = useRef(caught ?? {}); birdsRef.current = caught ?? birdsRef.current;   // (the birds caught so far: the ones not caught yet come more often)
   const t = useT(), tRef = useRef(t); tRef.current = t;
   const flyCv = useRef<HTMLCanvasElement>(null);
-  const nightRef = useRef(0);   // (how dark it is, 0..1: set with the sky)
+  const nightRef = useRef(0);
+  const sunRef = useRef<{ x: number; up: number; day: number } | null>(null);   // (where the sun is: the one bird of the day crosses the pen with it)   // (how dark it is, 0..1: set with the sky)
   const glow = useRef<HTMLCanvasElement>(null), sunState = useRef({ on: false, up: 1, visible: true, still: isStill(), corona: 0 }), sun = useRef<HTMLCanvasElement>(null), moon = useRef<HTMLCanvasElement>(null);
   useEffect(() => {   // the real sun and moon: placed by the local clock, re-placed every 15 s (they move too slowly to see)
     if (sun.current) drawSun(sun.current);
@@ -243,6 +248,7 @@ export const PenScene = memo(function PenScene({ intro = false }: { intro?: bool
       const dark = ec.cover > 0.02;   // (an eclipse: the moon is a black disc over the sun, and with it the light dims; at totality it is dusk, with fireflies, and the sun's glow stands round the disc as the corona)
       if (moon.current && (Math.abs(ph - lastPhase) > 0.002 || dark !== wasDark)) { lastPhase = ph; wasDark = dark; drawMoon(moon.current, ph, dark); moon.current.classList.toggle('eclipsing', dark); }
       const host = sun.current?.closest('.scene')?.parentElement, n = Math.max(nightness(sb), 0.62 * ec.total);
+      sunRef.current = { x: sb.x, up: sb.up, day: now.getFullYear() * 400 + now.getMonth() * 32 + now.getDate() };
       nightRef.current = n;   // night darkens the scenery (all its layers, the nearest grass too) and Bóbr, not the icons and speech bubbles over the pen
       if (host) { host.style.setProperty('--night', n.toFixed(3)); if (n > 0.005) host.dataset.night = ''; else delete host.dataset.night; if (n > 0.3) host.dataset.dark = ''; else delete host.dataset.dark; }
     };
@@ -462,7 +468,39 @@ export const PenScene = memo(function PenScene({ intro = false }: { intro?: bool
       // the birds: each paints itself on its own canvas, ten times a second; at night (or with the setting off) they are gone, and with reduced motion they stand; a game holds them
       if (seen) for (const q of all) {
         if (!q.bird || bareWas || (penView.hold && q.bird.version)) continue;
-        const away = !penRef.current.birds || nightRef.current > 0.55;
+        const awayNow = !penRef.current.birds || nightRef.current > 0.55;
+        if (q.wasAway !== awayNow) {   // a bird does not just vanish or pop up: it flies off the screen, or in from off it (when it is in view; out of view it is simply there or not)
+          const first = q.wasAway === undefined; q.wasAway = awayNow;
+          const kk = q.draw.height > 0 ? q.draw.height / (q.img as HTMLCanvasElement).height : 0;
+          if (!first && !still && flybys && kk > 0 && !(q.x + q.period < 0 || q.x > sceneW)) {
+            const sp = q.bird.species(), key = `g${q.i}:${sp.id}`;
+            const place = () => { const bx = q.bird!.box(); return bx ? { x: q.x + (bx.x + bx.w / 2) * kk, y: q.draw.top + (bx.y + sp.frame * 0.25) * kk } : null; };
+            if (awayNow) { const at = place(); if (at) flybys.leave(key, sp, at.x, at.y, kk); }
+            else {
+              q.bird.update(0, still, false);   // (shown for a moment, to see where it stands)
+              const at = place();
+              if (at) { q.arriving = true; flybys.arrive(key, sp, at.x, at.y, kk, () => { q.arriving = false; }); }
+            }
+          }
+        }
+        if (!awayNow && !q.arriving && !still && flybys && secs >= (q.nextPerch ??= secs + 6 + Math.random() * 20) && q.draw.height > 0 && q.x + q.period > 0 && q.x < sceneW) {
+          q.nextPerch = secs + 30 + Math.random() * 60;   // (now and then a bird flies up to a branch of an oak in view and sits there a while)
+          const trees = penRef.current.trees ?? DEFAULT_TREES, kk = q.draw.height / (q.img as HTMLCanvasElement).height, sp = q.bird.species(), bq = q, woodpecker = sp.id === 'b22' || sp.id === 'b23';
+          const options = all.flatMap(o => {
+            if (!o.L.oak || !(o.draw.height > 0) || o.x + o.period < sceneW * 0.05 || o.x > sceneW * 0.95) return [];
+            const pts = woodpecker ? stemPoints(trees[o.L.oak.spot]) : perchPoints(trees[o.L.oak.spot]);   // (a woodpecker clings to the trunk; the others sit on the crown)
+            return pts ? pts.map(pt => ({ o, pt: pt as { x: number; y: number; side?: -1 | 1 } })) : [];
+          }).filter(({ o, pt }) => { const px = o.x + pt.x * (o.period / OAK_W); return px > sceneW * 0.08 && px < sceneW * 0.92; });
+          if (options.length) {
+            const { o, pt } = options[Math.floor(Math.random() * options.length)];
+            const ground = () => { if (bq.x + bq.period < 0 || bq.x > sceneW || !(bq.draw.height > 0)) return null; const c = bq.bird!.centre(), k2 = bq.draw.height / (bq.img as HTMLCanvasElement).height; return { x: bq.x + c.x * k2, y: bq.draw.top + c.y * k2 }; };
+            const side = woodpecker ? pt.side : undefined, off = side ? side * (sp.ground - sp.frame / 2 + 1) * kk : 0;   // (clinging, its feet to the trunk: its middle is that far out from the edge)
+            const perch = () => (o.x + o.period < 0 || o.x > sceneW || !(o.draw.height > 0) ? null : { x: o.x + pt.x * (o.period / OAK_W) + off, y: o.draw.top + pt.y * (o.draw.height / OAK_H) });
+            const g0 = ground();
+            if (g0) { q.arriving = true; flybys.perch(`g${q.i}:${sp.id}`, sp, g0.x, g0.y, kk, perch, ground, (woodpecker ? 12 : 8) + Math.random() * 16, () => { bq.arriving = false; }, side); }
+          }
+        }
+        const away = awayNow || !!q.arriving;
         q.bird.update(Math.floor(secs * hz) / hz === birdT ? 0 : 1 / hz, still, away);
         q.tick = q.draw.sprite!.version = q.bird.version;
         if (wk && q.bird.version && q.sentBird !== q.bird.version && !q.sending) {
@@ -578,7 +616,7 @@ export const PenScene = memo(function PenScene({ intro = false }: { intro?: bool
       const w = Math.round(sceneW), h = Math.round(sceneH), r = ratio();   // (measured when the scene changes size: a layout read here, 30 times a second, was a large part of the night's cost)
       if (!(w > 0 && h > 0)) return;
       if (w !== flyW || h !== flyH || r !== flyR) { flyW = w; flyH = h; flyR = r; flybys.resize(w, h, r); }
-      flybys.update(flyAcc, seen && penRef.current.birds && nightRef.current <= 0.55 && !penView.hold && !penView.bare, isStill());
+      flybys.update(flyAcc, seen && penRef.current.birds && nightRef.current <= 0.55 && !penView.hold && !penView.bare, isStill(), sunRef.current ?? undefined);
       flyAcc = 0;
     };
     const hitGround = (x: number, y: number) => {
@@ -596,20 +634,55 @@ export const PenScene = memo(function PenScene({ intro = false }: { intro?: bool
       if (!best) return null;
       const { q, cx, cy } = best;
       const bx = q.bird!.box()!, cv = q.img as HTMLCanvasElement, fresh = (q.lookedUntil ?? 0) <= nowSecs();
-      return { bird: q.bird!.species(), fresh, look(label: string) { q.lookedUntil = nowSecs() + 20; flybys?.lens(cx, cy, copyOf(cv), bx.x, bx.y, bx.w, bx.h, label); } };
+      return { bird: q.bird!.species(), fresh, look(label: string, quiet?: boolean) { q.lookedUntil = nowSecs() + 20; if (!quiet) flybys?.lens(cx, cy, copyOf(cv), bx.x, bx.y, bx.w, bx.h, label); } };
+    };
+    /** a bird looked at: counts as a sighting once (the bird stays) and gives the label for it */
+    const sighting = (hit: { bird: BirdSpecies; fresh: boolean }) => {
+      const book = birdsRef.current, first = !(book[hit.bird.id] > 0), tt = tRef.current, n = (book[hit.bird.id] ?? 0) + (hit.fresh ? 1 : 0);
+      if (hit.fresh) actions.caughtBird(hit.bird.id);
+      return first && hit.fresh ? tt('penDiscovered', { name: hit.bird.name }) : tt('penObserved', { name: hit.bird.name, n: Math.max(1, n) });
+    };
+    // the binoculars (PenScope.tsx) ask for the birds in view, as pictures they can draw bigger, and look at one through `observe`
+    penView.scopeBirds = () => {
+      if (!flybys || bareWas || penView.hold) return [];
+      const r = rootEl.getBoundingClientRect(), out: ScopeBird[] = [];
+      for (const v of flybys.visible()) {
+        const cx = v.x, cy = v.y;
+        out.push({
+          key: v.key, x: r.left + cx, y: r.top + cy, w: v.size, h: v.size,
+          draw(g, dx, dy, zoom, dpr) { const z = v.size * zoom * dpr; g.save(); g.translate(dx, dy); if (v.flip) g.scale(-1, 1); try { g.drawImage(v.img, v.sx, 0, v.sw, v.sw, -z / 2, -z / 2, z, z); } catch { /* (not drawable yet) */ } g.restore(); },
+          observe() { const hit = flybys.hit(cx, cy); if (!hit) return null; const label = sighting(hit); hit.look(label, true); return label; },
+        });
+      }
+      for (const q of all) {
+        if (!q.bird) continue;
+        const b = q.bird.box(), cv = q.img as HTMLCanvasElement;
+        if (!b || !(q.draw.height > 0)) continue;
+        const kk = q.draw.height / cv.height, cx = q.x + (b.x + b.w / 2) * kk, cy = q.draw.top + (b.y + b.h / 2) * kk;
+        if (cx < 0 || cx > r.width || cy < 0 || cy > r.height) continue;
+        out.push({
+          key: `g${q.i}:${q.bird.species().id}`, x: r.left + cx, y: r.top + cy, w: b.w * kk, h: b.h * kk,
+          draw(g, dx, dy, zoom, dpr) { const w = b.w * kk * zoom * dpr, h = b.h * kk * zoom * dpr; try { g.drawImage(cv, b.x, b.y, b.w, b.h, dx - w / 2, dy - h / 2, w, h); } catch { /* (not drawable yet) */ } },
+          observe() { const hit = hitGround(cx, cy); if (!hit) return null; const label = sighting(hit); hit.look(label, true); return label; },
+        });
+      }
+      return out;
     };
     const onDown = (e: PointerEvent) => {
-      if (e.button > 0 || !seen || !flybys) return;
+      if (e.button > 0 || !seen || !flybys || scopeIsOn()) return;
       const r = rootEl.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
       if (x < 0 || y < 0 || x > r.width || y > r.height) return;
       const top = document.elementFromPoint(e.clientX, e.clientY);
       if (!top || !rootEl.parentElement?.contains(top)) return;   // (something else is over the pen: a window, a menu)
-      const hit = flybys.hit(x, y) ?? hitGround(x, y);
-      if (!hit) return;
+      // a bird tapped: the binoculars open on it and follow it (they look at it, and count the sighting, there)
+      let best: ScopeBird | null = null, bd = 1e9;
+      for (const b of penView.scopeBirds?.() ?? []) {
+        const d = Math.hypot(e.clientX - b.x, e.clientY - b.y);
+        if (d <= Math.max(MIN_TAP_CSS / 2, b.w / 2, b.h / 2) && d < bd) { bd = d; best = b; }
+      }
+      if (!best) return;
       e.stopPropagation(); e.preventDefault(); swallowed = performance.now();
-      const book = birdsRef.current, first = !(book[hit.bird.id] > 0), tt = tRef.current, n = (book[hit.bird.id] ?? 0) + (hit.fresh ? 1 : 0);
-      if (hit.fresh) actions.caughtBird(hit.bird.id);   // (a sighting counts once for each bird looked at: the bird stays)
-      hit.look(first && hit.fresh ? tt('penDiscovered', { name: hit.bird.name }) : tt('penObserved', { name: hit.bird.name, n: Math.max(1, n) }));
+      setScope(true, best.key);
     };
     const onClick = (e: MouseEvent) => { if (performance.now() - swallowed < 450) { e.stopPropagation(); e.preventDefault(); } };   // (the click that follows a catch is not a tap on whatever is under the bird)
     document.addEventListener('pointerdown', onDown, true);
@@ -625,6 +698,7 @@ export const PenScene = memo(function PenScene({ intro = false }: { intro?: bool
       cancelled = true;
       stopGl(false);
       if (penView.apply === apply) penView.apply = null;
+      penView.scopeBirds = null;
     };
   }, []);
   return (<>

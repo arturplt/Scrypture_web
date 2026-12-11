@@ -19,6 +19,8 @@ export interface PenBird {
   update(dt: number, still: boolean, away: boolean): void;
   /** where the bird is on its canvas now (the part to tap), in the canvas's pixels; null while it is not there */
   box(): { x: number; y: number; w: number; h: number } | null;
+  /** where the middle of the bird's picture is on its canvas (even while it is away, for a flight to or from there), in the canvas's pixels */
+  centre(): { x: number; y: number };
   species(): BirdSpecies;
   /** another species in its place (it must have the same frame size, so the canvas stays as it is) */
   setSpecies(b: BirdSpecies): void;
@@ -54,6 +56,7 @@ export function createPenBird(canvas: HTMLCanvasElement, first: BirdSpecies, rnd
       const m = b.frame * 0.2, y = canvas.height - b.ground - (standing ? 0 : w.h);   // (the frame has empty edges: the box is the bird's middle)
       return { x: w.x - b.frame / 2 + m, y: y + b.frame * 0.25, w: b.frame - 2 * m, h: b.ground - b.frame * 0.25 };
     },
+    centre() { return { x: w.x, y: canvas.height - b.ground - (standing ? 0 : w.h) + b.frame / 2 }; },
     species: () => b,
     setSpecies(next) {
       if (next.frame !== b.frame) return;

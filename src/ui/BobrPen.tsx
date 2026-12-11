@@ -9,6 +9,7 @@ import { useT } from '../i18n/useT';
 import { BobrView } from './BobrView';
 import { Slot } from './Inventory';
 import { PenDisc, type PenChoice } from './PenDisc';
+import { PenScope, useScopeOn } from './PenScope';
 import { useUi } from './useUi';
 
 /** The Start Here sign stands on the ground and slides with it; it loops once the pen plus the sign's own width has gone by, so it leaves fully out of sight on one side and walks in from the other (no jump on screen). */
@@ -138,7 +139,8 @@ function usePen(root: React.RefObject<HTMLDivElement>, held: boolean, mood: Emot
 export function BobrPen({ stage, emotion, onBobr, bobrLabel, bobrOn, talking, onSign, signLabel, choice }: { /** a speech bubble is up over him: he stands still while he talks */ talking?: boolean;  /** tapping Bóbr opens his disc: the choices stand round it as icons */ choice?: { open: boolean; items: PenChoice[]; onClose: () => void }; /** the Start Here sign on the ground */ onSign?: () => void; signLabel?: string; /** tapping Bóbr (opens / closes his disc) */ onBobr?: () => void; bobrLabel?: string; bobrOn?: boolean; stage: BobrStage; emotion: Emotion }) {
   const root = useRef<HTMLDivElement>(null);
   const t = useT(), inv = useAppState(s => s.inventory), hay = inv.hay ?? 0, berry = inv.berry ?? 0;   // (a hungry Bóbr who has come to the front shows what he could be fed)
-  const { items, collect, els } = usePen(root, !!bobrOn || !!talking || emotion === 'SLEEPY', emotion, hay > 0 || berry > 0);
+  const scopeOn = useScopeOn();   // (the binoculars are up: Bóbr stands still, out of sight)
+  const { items, collect, els } = usePen(root, !!bobrOn || !!talking || emotion === 'SLEEPY' || scopeOn, emotion, hay > 0 || berry > 0);
   const { px } = useUi();
   const [signHost, setSignHost] = useState<Element | null>(null);   // the Start Here sign stands in the scenery's own layer, between the grass strips
   useEffect(() => { setSignHost(root.current?.closest('.pen-card')?.querySelector('.scene-mid') ?? null); }, []);
@@ -171,6 +173,7 @@ export function BobrPen({ stage, emotion, onBobr, bobrLabel, bobrOn, talking, on
       )}
       {onSign && (signHost ? createPortal(signBtn, signHost) : signBtn)}
       {choice && <PenDisc open={choice.open} items={choice.items} onClose={choice.onClose} pen={root} />}
+      <PenScope pen={root} />
       {items.map(it => {
         const btn = (
         <button key={it.id} ref={e => { if (e) els.current.set(it.id, e); else els.current.delete(it.id); }} className="spawn ground" aria-label={`Collect ${it.itemId}`}

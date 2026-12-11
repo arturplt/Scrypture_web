@@ -39,6 +39,12 @@ export function createFlyby(visible: readonly BirdSpecies[], rnd = Math.random, 
       distance += dt * (pattern === 'cloud' ? 43 : 31);
       return distance < width + slots[count - 1].behind + bird.frame;
     },
+    /** puts the flock `progress` (0..1) of the way across the stage, in step with something else (the sun): it still beats its wings, but its place is not its own. False once it has crossed */
+    place(dt: number, width: number, progress: number) {
+      age += dt;
+      distance = progress * (width + slots[count - 1].behind + bird.frame);
+      return progress < 1;
+    },
     positions(width: number) {
       return slots.map(({ behind, across, phase }) => {
         const wave = Math.sin(age * 1.6 - behind / 24);

@@ -3,6 +3,7 @@ import { BobrBubble, XpStars, useXpRush, type SayKind } from '../ui/HomeFx';
 import { PenGame, type PenPlay } from '../ui/PenGame';
 import type { PlayMode } from './useRhythmPlay';
 import type { PenChoice } from '../ui/PenDisc';
+import { setScope } from '../ui/PenScope';
 import { playWorldOut } from '../ui/worldIntro';
 import { stageStart, stageGo, useStage } from '../ui/worldStage';
 import { enterWorldFromHome } from './worldEntry';
@@ -78,7 +79,8 @@ export function Dashboard() {
   const levelBar = useRef<HTMLDivElement>(null);
   /** Bóbr says something every half minute (not while the trade, his choices or a game are up). */
   const [homeSince] = useState(() => Date.now());
-  const say = saysSlot(now, homeSince);
+  const [hushed, setHushed] = useState(-2);   // (the speech slot Bóbr was swiped quiet in)
+  const sayRaw = saysSlot(now, homeSince), say = { ...sayRaw, showing: sayRaw.showing && sayRaw.slot !== hushed };
   const dayStart = startOfDay(now);
   const doneToday = tasks.filter(x => (x.lastCompletedAt ?? 0) >= dayStart).length + habits.filter(h => completedToday(h, now)).length;
   const line = say.showing ? bobrSays({ stage: bobrStage(stats.level), emotion, hour: new Date(now).getHours(), doneToday }, say.slot) : null;
@@ -103,6 +105,7 @@ export function Dashboard() {
       { icon: 'trade', label: t('trade'), onClick: () => { setStep(null); if (willTrade(emotion)) setTrading(true); else setPop({ text: t('noTradeMoodPop'), at: Date.now() }); } },
       { icon: 'chat_bubble_blue', label: t('chatButton'), onClick: () => playFree({ kind: 'chat' }), onHold: () => { setStep(null); navigate('/chat'); } },
       { icon: 'calendar', label: t('planner'), onClick: () => { setStep(null); navigate('/plan'); } },
+      { icon: 'binoculars', center: true, label: t('faunarite'), onClick: () => { setStep(null); setScope(true); }, onHold: () => { setStep(null); navigate('/apps/faunarite'); } },
     ]
     : (step ?? lastStep.current) === 'mind'
     ? [
@@ -225,7 +228,7 @@ export function Dashboard() {
           {game && penCard && <PenGame card={penCard} play={game} onClose={() => setGame(null)} />}
           {pop && <div key={pop.at} className="mood-pop" role="status">{pop.text}</div>}
           {bubbleStage ? <BobrBubble key="stage" kind="stage" live text={stg.ready ? t('penFly') : t('penLoading', { n: Math.round(stg.progress * 100) })} label={t('world')} onClick={() => { if (stg.ready) flyGo(); }} />
-            : bubbleXp ? <BobrBubble key={`xp${why!.key}`} kind="xp" text={why!.text} label={t('chatButton')} onClick={openChat} /> : bubblePlan ? <BobrBubble key={`plan${say.slot}`} kind={box.kind} text={boxText} label={t('planner')} onClick={() => (box.to === '/chat' ? openChat() : navigate(box.to))} /> : bubbleLine && line && <BobrBubble key={say.slot} text={t(line.key as Parameters<typeof t>[0], { name: userName || t('saysFriend'), n: line.n ?? 0 })} label={t('chatButton')} onClick={openChat} />}
+            : bubbleXp ? <BobrBubble key={`xp${why!.key}`} kind="xp" text={why!.text} label={t('chatButton')} onClick={openChat} onDismiss={() => setWhy(null)} /> : bubblePlan ? <BobrBubble key={`plan${say.slot}`} kind={box.kind} text={boxText} label={t('planner')} onClick={() => (box.to === '/chat' ? openChat() : navigate(box.to))} onDismiss={() => setHushed(say.slot)} /> : bubbleLine && line && <BobrBubble key={say.slot} text={t(line.key as Parameters<typeof t>[0], { name: userName || t('saysFriend'), n: line.n ?? 0 })} label={t('chatButton')} onClick={openChat} onDismiss={() => setHushed(say.slot)} />}
           {stg.id && !stg.go && stg.ready && !game && <PixelFrame as="button" theme="green_ornate" scale={1} className="pen-fly" onClick={flyGo} aria-label={t('penFly')}>{t('penFly')}</PixelFrame>}
           {rush && <XpStars key={rush.key} gain={rush.gain} from={penCard} to={levelBar.current} />}
         </PixelFrame>
