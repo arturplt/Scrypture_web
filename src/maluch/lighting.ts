@@ -1,8 +1,8 @@
-/** The day and the night: a clock that runs with the run, the light of the sun or the moon, and the pack cars shaded from their normal maps. */
+/** Time of day and sprite-space lighting for the cars and rally stage. */
 import { DT } from './tuning';
 
 /** Seconds of a run for one hour of the day, and the hour a run begins at. */
-export const HOUR_SECONDS = 10, START_HOUR = 8;
+export const HOUR_SECONDS = 10, START_HOUR = 5;
 export type Rgb = readonly [number, number, number];
 export interface Sky {
   hour: number;
@@ -30,43 +30,15 @@ export function skyAt(ticks: number): Sky {
   const up = s >= 0 ? 1 : -1;   // the moon rides the same arc half a day later
   const lx = -Math.cos(psi) * up, ly = Math.max(0.14, Math.abs(s));
   const key = mix(mix([0.4, 0.5, 0.9], [1, 0.96, 0.88], sun), [1, 0.55, 0.25], warm * sun).map(c => c * (0.3 + 0.5 * sun)) as unknown as Rgb;
-  const ambient = mix([0.18, 0.22, 0.4], mix([0.6, 0.62, 0.68], [0.62, 0.5, 0.46], warm), sun);
+  const ambient = mix([0.25, 0.29, 0.44], mix([0.6, 0.62, 0.68], [0.62, 0.5, 0.46], warm), sun);
   return {
     hour, sun, sunArc: psi, light: [lx, ly, 0.55], key, ambient, lamps: clamp((0.7 - sun) / 0.5),
     dark: [8, 12, 42, 0.64 * (1 - sun)], warm: [255, 110, 40, 0.16 * warm * sun],
   };
 }
 
-/** A car's colour map and normal map, read into numbers once, and the pictures shaded from them. */
-export interface LitMap { w: number; h: number; albedo: Uint8ClampedArray; normal: Float32Array; shaded: Map<string, HTMLCanvasElement>; last?: HTMLCanvasElement }
-export function buildLit(albedo: HTMLImageElement, normal: HTMLImageElement): LitMap | null {
-  const w = albedo.naturalWidth, h = albedo.naturalHeight;
-  if (!w || normal.naturalWidth !== w || normal.naturalHeight !== h) return null;
-  const read = (img: HTMLImageElement) => { const c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d', { willReadFrequently: true })!; x.drawImage(img, 0, 0); return x.getImageData(0, 0, w, h).data; };
-  const a = new Uint8ClampedArray(read(albedo)), n = read(normal), out = new Float32Array(w * h * 3);
-  for (let i = 0; i < w * h; i++) {
-    let x = n[i * 4] / 127.5 - 1, y = n[i * 4 + 1] / 127.5 - 1, z = n[i * 4 + 2] / 127.5 - 1;
-    const len = Math.hypot(x, y, z) || 1;
-    x /= len; y /= len; z /= len;
-    out[i * 3] = x; out[i * 3 + 1] = y; out[i * 3 + 2] = z;
-  }
-  return { w, h, albedo: a, normal: out, shaded: new Map() };
-}
-
-/** The same from a rectangle of a big atlas whose colour and normal pictures are already read. */
-export function buildLitRegion(albedo: ImageData, normal: ImageData, x0: number, y0: number, w: number, h: number): LitMap {
-  const a = new Uint8ClampedArray(w * h * 4), out = new Float32Array(w * h * 3);
-  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
-    const s = ((y0 + y) * albedo.width + x0 + x) * 4, i = y * w + x;
-    a[i * 4] = albedo.data[s]; a[i * 4 + 1] = albedo.data[s + 1]; a[i * 4 + 2] = albedo.data[s + 2]; a[i * 4 + 3] = albedo.data[s + 3];
-    let nx = normal.data[s] / 127.5 - 1, ny = normal.data[s + 1] / 127.5 - 1, nz = normal.data[s + 2] / 127.5 - 1;
-    const len = Math.hypot(nx, ny, nz) || 1;
-    out[i * 3] = nx / len; out[i * 3 + 1] = ny / len; out[i * 3 + 2] = nz / len;
-  }
-  return { w, h, albedo: a, normal: out, shaded: new Map() };
-}
-
-/** The light for something drawn before the night is laid over the world (`own` false: a steady strength, the overlay darkens it) or after (the real light). */
+/** The light for something drawn before the night overlay (steady strength),
+ * or after it (the car, foreground plants and banners get the real light). */
 export function shadeFor(s: Sky, own: boolean): Shade {
   if (own) return { light: s.light, key: s.key, ambient: s.ambient };
   const kmax = Math.max(...s.key) || 1, amean = (s.ambient[0] + s.ambient[1] + s.ambient[2]) / 3;
@@ -74,51 +46,160 @@ export function shadeFor(s: Sky, own: boolean): Shade {
 }
 
 export interface Shade {
-  /** the direction to the light in the picture's own frame (x right, y up), with its z */
+  /** Direction in sprite space, X right, Y up, Z towards us. */
   light: Rgb; key: Rgb; ambient: Rgb;
-  /** a lamp on the car: where (picture pixels, y down) and how bright */
-  lamp?: { x: number; y: number; k: number };
+  /** Positions in sprite pixels, Y down. */
+  lamp?: PointLight;
+  bulb?: PointLight;
 }
+type PointLight = { x: number; y: number; k: number };
 const q = (x: number, step: number) => Math.round(x / step) * step;
-/** The picture lit this way. Light and colours are rounded, so a car turning slowly reuses what it has. */
-/** Called at the start of each picture: whether it belongs to the running game (`live`, so shading may be spread over frames) or to a still view (the editor, which shades everything at once). */
-export function beginLighting(live: boolean) { shadeBudget.n = live ? 2 : Infinity; }
-/** Pictures a frame may still make from scratch; past it, scenery shows its last version a moment longer so the clock never stalls a frame. */
-export const shadeBudget = { n: 2 };
-export function shade(m: LitMap, s: Shade, slow = false): HTMLCanvasElement {
-  const theta = q(Math.atan2(s.light[1], s.light[0]), slow ? Math.PI / 9 : Math.PI / 18), r = q(Math.hypot(s.light[0], s.light[1]), slow ? 0.1 : 0.05);
-  const lx = Math.cos(theta) * r, ly = Math.sin(theta) * r, lz = s.light[2], len = Math.hypot(lx, ly, lz);
-  const step = slow ? 0.08 : 0.04, key = s.key.map(c => q(c, step)), amb = s.ambient.map(c => q(c, step)), lampK = s.lamp ? q(s.lamp.k, 0.2) : 0;
-  const id = [theta.toFixed(2), r, key.join(), amb.join(), lampK, lampK && s.lamp ? `${Math.round(s.lamp.x)},${Math.round(s.lamp.y)}` : ''].join('|');
+
+// Scenery updates can wait a frame. Cars always respond to steering and suspension.
+let budget = Infinity, frameNumber = 0;
+export function beginLighting(live: boolean) {
+  frameNumber++;
+  budget = live ? 2 : Infinity;
+}
+
+/** Albedo, normal and (height, depth, roughness) are stacked vertically.
+ * Read just the requested sprite, once. Avoid a full atlas readback on phones. */
+export class MaterialSheet {
+  private maps = new Map<string, LitMap>();
+  private firstFrame?: number;
+  constructor(private image: HTMLImageElement, private frames: Record<string, number[]>) {}
+
+  shaded(id: string, s: Shade, scenery = false): HTMLCanvasElement | null {
+    const frame = this.frames[id], img = this.image;
+    if (!frame || !img.complete || !img.naturalWidth) return null;
+    let m = this.maps.get(id);
+    if (!m) {
+      const [x, y, w, h] = frame, layer = img.naturalHeight / 3;
+      if (!Number.isInteger(layer) || x + w > img.naturalWidth || y + h > layer) return null;
+      if (scenery && budget !== Infinity) {
+        // On a cold start shade the car first, then small props, then the
+        // hedge and banners. Use the pre-lit art during these first six frames.
+        this.firstFrame ??= frameNumber;
+        const age = frameNumber - this.firstFrame;
+        if (budget <= 0 || (age < 6 && w * h > 2048 * age * age)) return null;
+      }
+      const c = document.createElement('canvas');
+      c.width = w; c.height = h * 3;
+      const ctx = c.getContext('2d', { willReadFrequently: true });
+      if (!ctx) return null;
+      for (let k = 0; k < 3; k++) ctx.drawImage(img, x, y + layer * k, w, h, 0, k * h, w, h);
+      m = buildLit(ctx.getImageData(0, 0, w, h * 3));
+      this.maps.set(id, m);
+    }
+    return shade(m, s, scenery);
+  }
+}
+
+interface LitMap {
+  w: number; h: number; albedo: Uint8ClampedArray;
+  normal: Float32Array; surface: Float32Array; gloss: Float32Array;
+  shaded: Map<string, HTMLCanvasElement>; last?: HTMLCanvasElement; output?: ImageData;
+}
+
+export function buildLit({ data, width: w, height }: ImageData): LitMap {
+  const h = height / 3, size = w * h, plane = size * 4;
+  const albedo = data.slice(0, plane), normal = new Float32Array(size * 3);
+  const surface = new Float32Array(size), gloss = new Float32Array(size);
+  for (let i = 0; i < size; i++) {
+    const p = i * 4, n = p + plane, t = n + plane;
+    if (!data[p + 3]) { surface[i] = -Infinity; continue; }
+    const x = data[n] - 127.5, y = data[n + 1] - 127.5, z = data[n + 2] - 127.5;
+    const inv = 1 / Math.sqrt(x * x + y * y + z * z);
+    normal[i * 3] = x * inv; normal[i * 3 + 1] = y * inv; normal[i * 3 + 2] = z * inv;
+    // Depth is in native pixels. Exaggerate fine relief for readable seams at
+    // this scale. Normals already include the local slopes in the source packs.
+    surface[i] = data[t + 1] - 128 + (data[t] - 128) / 32;
+    gloss[i] = 1 - data[t + 2] / 255;
+  }
+  return { w, h, albedo, normal, surface, gloss, shaded: new Map() };
+}
+
+function shine(nh: number) {
+  const a = nh * nh, b = a * a, c = b * b;
+  return c * c * c; // Blinn-Phong exponent 24
+}
+
+/** Short directional contact shadow. Stay inside the sprite, never sample
+ * another atlas entry or turn a wheel cutout into a shadow caster. */
+function visibility(m: LitMap, x: number, y: number, dx: number, dy: number, rise: number, z: number) {
+  const u = x + dx, v = y + dy;
+  if (u < 0 || u >= m.w || v < 0 || v >= m.h) return 1;
+  let hit = m.surface[v * m.w + u] - z - rise;
+  const a = u + 2 * dx, b = v + 2 * dy;
+  if (a >= 0 && a < m.w && b >= 0 && b < m.h) hit = Math.max(hit, m.surface[b * m.w + a] - z - 3 * rise);
+  return 1 - 0.68 * clamp((hit - 0.35) * 0.55);
+}
+
+export function shade(m: LitMap, s: Shade, scenery = false): HTMLCanvasElement {
+  const step = scenery ? 0.08 : 0.04;
+  const theta = q(Math.atan2(s.light[1], s.light[0]), scenery ? Math.PI / 12 : Math.PI / 36);
+  const r = q(Math.hypot(s.light[0], s.light[1]), 0.05), z = s.light[2];
+  const key = s.key.map(c => q(c, step)), amb = s.ambient.map(c => q(c, step));
+  const lamp = s.lamp && { ...s.lamp, k: q(s.lamp.k, 0.1) };
+  const bulb = s.bulb && { x: q(s.bulb.x, 8), y: q(s.bulb.y, 8), k: q(s.bulb.k, 0.1) };
+  const id = [theta, r, z, ...key, ...amb, lamp?.k, lamp?.x, lamp?.y, bulb?.k, bulb?.x, bulb?.y].join();
   const hit = m.shaded.get(id);
   if (hit) { m.last = hit; return hit; }
-  if (slow && m.last) { if (shadeBudget.n <= 0) return m.last; shadeBudget.n--; }
-  const L = [lx / len, ly / len, lz / len], H0 = [L[0], L[1], L[2] + 1], hl = Math.hypot(H0[0], H0[1], H0[2]), H = [H0[0] / hl, H0[1] / hl, H0[2] / hl];
-  const c = document.createElement('canvas'); c.width = m.w; c.height = m.h;
-  const ctx = c.getContext('2d')!, img = ctx.createImageData(m.w, m.h), o = img.data;
-  const strength = (key[0] + key[1] + key[2]) / 3;
-  for (let y = 0; y < m.h; y++) for (let x = 0; x < m.w; x++) {
-    const i = y * m.w + x, a = m.albedo[i * 4 + 3];
-    if (!a) continue;
-    const nx = m.normal[i * 3], ny = m.normal[i * 3 + 1], nz = m.normal[i * 3 + 2];
-    const diff = Math.max(0, nx * L[0] + ny * L[1] + nz * L[2]), spec = Math.pow(Math.max(0, nx * H[0] + ny * H[1] + nz * H[2]), 24) * 0.22 * strength;
-    let lr = 0, lg = 0, lb = 0;
-    if (lampK && s.lamp) {
-      const dx = s.lamp.x - x, dy = -(s.lamp.y - y), dz = 14, d2 = dx * dx + dy * dy + dz * dz, ndl = Math.max(0, (nx * dx + ny * dy + nz * dz) / Math.sqrt(d2)), f = lampK * ndl * 1.5 / (1 + d2 / 576);
-      lr = f; lg = f * 0.93; lb = f * 0.7;
-    }
-    o[i * 4] = m.albedo[i * 4] * (amb[0] + key[0] * diff + lr) + 255 * spec * key[0];
-    o[i * 4 + 1] = m.albedo[i * 4 + 1] * (amb[1] + key[1] * diff + lg) + 255 * spec * key[1];
-    o[i * 4 + 2] = m.albedo[i * 4 + 2] * (amb[2] + key[2] * diff + lb) + 255 * spec * key[2];
-    o[i * 4 + 3] = a;
+  if (scenery) {
+    if (budget <= 0 && m.last) return m.last;
+    budget--;
   }
+  // Reuse both canvas storage and the pixel buffer through the whole run.
+  let c: HTMLCanvasElement;
+  if (m.shaded.size >= (scenery ? 2 : 6)) {
+    const oldest = m.shaded.keys().next().value!;
+    c = m.shaded.get(oldest)!;
+    m.shaded.delete(oldest);
+  } else {
+    c = document.createElement('canvas'); c.width = m.w; c.height = m.h;
+  }
+  const ctx = c.getContext('2d')!, img = m.output ??= ctx.createImageData(m.w, m.h);
+  paint(m, img.data, theta, r, z, key, amb, bulb, lamp);
   ctx.putImageData(img, 0, 0);
-  if (m.shaded.size >= (slow ? 3 : 64)) m.shaded.delete(m.shaded.keys().next().value!);
   m.shaded.set(id, c); m.last = c;
   return c;
 }
 
-/** A picture that has no normal map (the wheels, the Maluch) darkened by the light of the hour: multiplied by one colour. */
+function paint(m: LitMap, o: Uint8ClampedArray, theta: number, r: number, z: number,
+  key: number[], amb: number[], bulb?: PointLight, lamp?: PointLight) {
+  const len = Math.hypot(r, z), lx = Math.cos(theta) * r / len, ly = Math.sin(theta) * r / len, lz = z / len;
+  const half = 1 / Math.sqrt(2 + 2 * lz);
+  const dx = Math.round(Math.cos(theta)), dy = -Math.round(Math.sin(theta)), rise = z * Math.hypot(dx, dy) / (r || 0.001);
+  const { w, h, albedo, normal, surface, gloss } = m;
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    const i = y * w + x, p = i * 4;
+    if (!albedo[p + 3]) continue;
+    const nx = normal[i * 3], ny = normal[i * 3 + 1], nz = normal[i * 3 + 2];
+    const dot = nx * lx + ny * ly + nz * lz;
+    const vis = visibility(m, x, y, dx, dy, rise, surface[i]);
+    const diff = Math.max(0, dot) * vis;
+    const spec = shine(Math.max(0, (dot + nz) * half)) * gloss[i] * 135 * vis;
+    let warm = 0, glint = 0;
+    if (bulb) {
+      // A street lamp or floodlight moves across the panels independently of
+      // the sky. Its reflection is strongest on smooth glass and paint.
+      const u = bulb.x - x, v = y - bulb.y, d = 80 - surface[i], d2 = u * u + v * v + d * d;
+      const inv = 1 / Math.sqrt(d2), ndl = (nx * u + ny * v + nz * d) * inv;
+      const power = bulb.k * 1.1 / (1 + d2 / 30000);
+      warm = power * (0.1 + Math.max(0, ndl));
+      glint = power * gloss[i] * 135 * shine(Math.max(0, (ndl + nz) / Math.sqrt(2 + 2 * d * inv)));
+    }
+    if (lamp) {
+      const u = lamp.x - x, v = y - lamp.y, d2 = u * u + v * v + 144;
+      warm += lamp.k * Math.max(0, nx * u + ny * v + nz * 12) / Math.sqrt(d2) * 1.4 / (1 + d2 / 180);
+    }
+    o[p] = albedo[p] * (amb[0] + key[0] * diff + warm) + spec * key[0] + glint;
+    o[p + 1] = albedo[p + 1] * (amb[1] + key[1] * diff + warm * 0.79) + spec * key[1] + glint * 0.85;
+    o[p + 2] = albedo[p + 2] * (amb[2] + key[2] * diff + warm * 0.47) + spec * key[2] + glint * 0.58;
+    o[p + 3] = albedo[p + 3];
+  }
+}
+
 // All instances of a sprite share the same clock. Repaint one surface as dusk changes
 // instead of allocating (and retaining) several full-width landscapes per layer.
 const tints = new WeakMap<object, { id: number; canvas: HTMLCanvasElement }>();
@@ -141,4 +222,4 @@ export function tint<T extends HTMLImageElement | HTMLCanvasElement>(img: T, rgb
   return canvas;
 }
 /** How much of the light reaches a flat picture: the sky's glow plus the key light face on. */
-export const flatTint = (s: Sky): Rgb => [0, 1, 2].map(i => clamp(s.ambient[i] + s.key[i] * s.light[2] * 0.9 + 0.25 * (1 - s.sun) * 0)) as unknown as Rgb;
+export const flatTint = (s: Sky): Rgb => [0, 1, 2].map(i => clamp(s.ambient[i] + s.key[i] * s.light[2] * 0.9)) as unknown as Rgb;

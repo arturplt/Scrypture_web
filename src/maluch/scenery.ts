@@ -17,15 +17,19 @@ export function heightAt(track: readonly Point[], x: number): number {
 }
 
 export interface SceneLevel { ground: readonly Point[]; wood?: readonly { from: number; n: number }[]; decks?: readonly { points: readonly Point[] }[]; loops?: readonly { x1: number; x2: number }[]; start?: Point; flower?: Point; spikes: readonly Point[]; cans?: readonly Point[]; apples: readonly Point[] }
-export interface View { ctx: CanvasRenderingContext2D; w: number; h: number; ox: number; oy: number; cam: { x: number; y: number }; level: SceneLevel; sky: Sky; ticks: number; rally: Rally; taken: readonly boolean[]; /** a lighter drawing for slow machines: sprites as finished, not lit from their normals */ lite?: boolean }
+export interface View { ctx: CanvasRenderingContext2D; w: number; h: number; ox: number; oy: number; cam: { x: number; y: number }; level: SceneLevel; sky: Sky; ticks: number; rally: Rally; taken: readonly boolean[]; /** limit material lighting to the road and nearby objects */ lite?: boolean }
+
 /** Lights to add over the night once it is laid: the picture, where, how strongly. */
 export type Glow = readonly [id: string, x: number, y: number, flip: number, alpha: number];
 
 const smooth = (a: number, b: number, x: number) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 
 /** Pre-lit foreground sprites still need the colour of the hour, as they sit above the night overlay. */
-function picture(v: View, id: string, own: boolean) {
-  if (!v.lite) return v.rally.shaded(id, shadeFor(v.sky, own)) ?? v.rally.cut(id);
+function picture(v: View, id: string, own: boolean, flip = 1) {
+  const s = shadeFor(v.sky, own);
+  if (flip < 0) s.light = [-s.light[0], s.light[1], s.light[2]];
+  const shaded = v.rally.shaded(id, s, v.lite);
+  if (shaded) return shaded;
   const img = v.rally.cut(id);
   return img && own ? tint(img, flatTint(v.sky)) : img;
 }
@@ -36,7 +40,7 @@ function blit(v: View, c: CanvasRenderingContext2D, id: string, sx: number, sy: 
   if (!f) return false;
   const x = Math.round(sx) - (flip < 0 ? f[2] - f[4] : f[4]), y = Math.round(sy) - f[5];
   if (x + f[2] <= 0 || x >= v.w || y + f[3] <= 0 || y >= v.h) return false;
-  const img = picture(v, id, own);
+  const img = f[6] === 'sky' ? v.rally.cut(id) : picture(v, id, own, flip);
   if (!img) return false;
   if (flip < 0) { c.save(); c.translate(x + f[2], y); c.scale(-1, 1); c.drawImage(img, 0, 0); c.restore(); } else c.drawImage(img, x, y);
   return true;
@@ -96,16 +100,16 @@ export function paintFar(v: View, c: CanvasRenderingContext2D) {
       // rows run down to the lowest road on screen; trees stand on the rows and move at their pace
       let low = y;
       for (let px = 0; px < w; px += 24) { const x = (px - v.ox) / PX, tr = v.level.ground; if (x >= tr[0][0] && x <= tr[tr.length - 1][0]) low = Math.max(low, v.oy + heightAt(tr, x) * PX); }
-      const ROW = 40, rows = Math.min(Math.ceil((Math.min(h, low) - y) / ROW), 14), TREES = ['spruce', 'oak', 'birch', 'maple'], TS = 270;
-      for (let i = 0; i < rows; i++) {
-        const d = Math.min(1.1, depth + 0.07 * (i + 1)), off = Math.round(cam.x * PX * d + i * 317), sh2 = -off % img.width, ry = y + i * ROW, srcY = img.height - ROW - ((i * 29) % 36);
+      // each row is the whole farmland picture, so its hills keep their own outline; row 0 is the ridge above, and only it keeps the big tree
+      const ROW = 56, rows = Math.min(Math.ceil((Math.min(h, low) - y) / ROW), 8), T0 = 372, T1 = 548;
+      for (let i = 1; i <= rows; i++) {
+        const d = Math.min(1.1, depth + 0.07 * i), off = Math.round(cam.x * PX * d + i * 317), sh2 = -off % img.width, top = y - img.height + i * ROW;
         for (let x = sh2 > 0 ? sh2 - img.width : sh2; x < w; x += img.width) {
-          if (i % 2) { c.save(); c.translate(x + img.width, 0); c.scale(-1, 1); c.drawImage(t, 0, srcY, img.width, ROW, 0, ry, img.width, ROW); c.restore(); }   // every other row mirrored, so the same picture is not seen twice
-          else c.drawImage(t, 0, srcY, img.width, ROW, x, ry, img.width, ROW);
-        }
-        if (i < 4) for (let k = Math.floor(off / TS) - 1; k <= Math.floor((off + w) / TS) + 1; k++) {
-          if (hash(k, 11 + i * 10) < 0.7) continue;
-          blit(v, c, TREES[Math.floor(hash(k, 12 + i * 10) * TREES.length)], k * TS + hash(k, 13 + i * 10) * (TS - 140) - off, ry + ROW - 4, true);
+          c.save();
+          if (i % 2) { c.translate(x + img.width, 0); c.scale(-1, 1); } else c.translate(x, 0);   // every other row mirrored, so the same picture is not seen twice
+          c.drawImage(t, 0, top);
+          c.drawImage(t, 700, 0, T1 - T0, img.height, T0, top, T1 - T0, img.height);   // a plain stretch where the big tree stood
+          c.restore();
         }
       }
     }
@@ -125,6 +129,7 @@ function keepOut(v: View): [number, number][] {
   return out;
 }
 const SINK = 6;   // how far props stand down into the asphalt band, so they are on the road and not on its edge
+const FOOT = 44;   // natural foreground things are rooted where the road's tile ends and the rock begins
 const GATE = 9.5;   // metres either side of a gate with no roadside things
 
 /** The gates' positions: the start line and, in a level, the finish. */
@@ -152,7 +157,7 @@ export function paintBack(v: View, glows: Glow[]) {
     }
   };
   // the village: houses and mills stand beside the road only where it runs level, each on a strip of lawn
-  const HOMES = ['farmhouse', 'barn', 'chalet', 'church', 'windmill', 'workshop', 'filling_station', 'castle'], HS = 34, night = Math.max(0, Math.min(1, (0.6 - sky.sun) * 1.6));
+  const homes: [number, number][] = [], HOMES = ['farmhouse', 'barn', 'chalet', 'church', 'windmill', 'workshop', 'filling_station', 'castle'], HS = 34, night = Math.max(0, Math.min(1, (0.6 - sky.sun) * 1.6));
   for (let k = Math.floor(left / HS) - 1; k * HS < right; k++) {
     if (hash(k, 201) < 0.3) continue;
     const id = HOMES[Math.floor(hash(k, 202) * HOMES.length)], f = frameOf(id)!, half = f[2] / PX / 2, x = k * HS + HS / 2 + (hash(k, 203) - 0.5) * Math.max(0, HS - half * 2 - 2);
@@ -178,9 +183,16 @@ export function paintBack(v: View, glows: Glow[]) {
     }
     ctx.fillRect(from, base - 4, end - from, dh);
     ctx.fillStyle = '#7dbb4c'; ctx.fillRect(start, base - 4, end - start, 2);
-    blit(v, ctx, id, sx(x), base, false);
+    blit(v, ctx, id, sx(x), base, false); homes.push([x - half - 0.5, x + half + 0.5]);
     if (night > 0.02 && rally.glow(id)) glows.push([id, sx(x), base, 1, night * (0.55 + 0.45 * hash(k, 206))]);
   }
+  // trees stand on level ground beside the road, like the other natural things
+  const TREES = ['spruce', 'oak', 'birch', 'maple'];
+  stream(11, 5, 300, 0.5, 2.2, 0.12, (x, y, k) => {
+    const id = TREES[Math.floor(hash(k, 302) * TREES.length)], half = frameOf(id)![2] / PX / 2;
+    if (homes.some(([a, b]) => x + half > a && x - half < b)) return;
+    blit(v, ctx, id, sx(x), sy(y) + 18, false);   // natural things stand on the grass strip below the asphalt
+  });
   const put = (id: string, x: number, y: number, flip = 1) => {
     const visible = blit(v, ctx, id, sx(x), sy(y) + SINK, false, flip);
     if (sky.lamps >= 0.02 && (visible || id === 'floodlight')) glows.push([id, sx(x), sy(y) + SINK, flip, sky.lamps]);
@@ -249,7 +261,7 @@ export function paintFront(v: View) {
     let lo = Infinity, hi = -Infinity;
     for (let t = -half; t <= half + 1e-6; t += 0.4) { const yy = heightAt(track, x + t); lo = Math.min(lo, yy); hi = Math.max(hi, yy); }
     if (hi - lo > 0.1) continue;
-    blit(v, ctx, id, sx(x), sy(heightAt(track, x)) + 12, true);
+    blit(v, ctx, id, sx(x), sy(heightAt(track, x)) + FOOT, true);
   }
   // the foreground: clumps of meadow and scrub from the pack's strips and single plants at double size, standing in front of the road at its edge. They belong to the world, so they move with the road and keep to level ground.
   const flatAt = (x: number, half: number) => {
@@ -259,28 +271,19 @@ export function paintFront(v: View) {
     for (let t = -half; t <= half + 1e-6; t += 0.4) { const yy = heightAt(track, x + t); lo = Math.min(lo, yy); hi = Math.max(hi, yy); }
     return hi - lo <= 0.1;
   };
-  const clumps = (id: string, slot: number, chance: number, salt: number, wmin: number, wmax: number, drop: number) => {
-    const width = frameOf(id)![2];
-    let strip;
-    for (let k = Math.floor(xl / slot); k * slot < xr; k++) {
-      if (hash(k, salt) < 1 - chance) continue;
-      const cw = Math.min(width, Math.round(wmin + hash(k, salt + 1) * (wmax - wmin))), x = k * slot + hash(k, salt + 3) * (slot - cw / PX) + cw / PX / 2;
-      const dx = Math.round(sx(x - cw / PX / 2));
-      if (dx + cw <= 0 || dx >= w || !flatAt(x, cw / PX / 2)) continue;
-      strip ??= picture(v, id, true);
-      if (!strip) return;
-      ctx.drawImage(strip, Math.floor(hash(k, salt + 2) * (width - cw)), 0, cw, strip.height, dx, Math.round(sy(heightAt(track, x))) + drop - strip.height, cw, strip.height);
+  // small plantings: two to four plants of different kinds overlapping, each rooted on its own and on level ground, so the edges are the plants' own and not a cut
+  const PLANTS_BIG = ['hazel', 'wild_rose', 'fern', 'poppies', 'wheat'], PLANTS_LOW = ['boulders', 'pine_log', 'hazel', 'fern', 'wild_rose'], SLOT = 5;
+  for (let k = Math.floor(xl / SLOT) - 1; k * SLOT < xr; k++) {
+    if (hash(k, 50) < 0.25) continue;
+    const n = 2 + Math.floor(hash(k, 51) * 3), cx = k * SLOT + hash(k, 52) * SLOT;
+    for (let j = 0; j < n; j++) {
+      const big = hash(k, 60 + j) < 0.6, list = big ? PLANTS_BIG : PLANTS_LOW, id = list[Math.floor(hash(k, 70 + j) * list.length)], f = frameOf(id)!, sc = big ? 2 : 1;
+      const x = cx + (hash(k, 80 + j) - 0.5) * 3, half = f[2] * sc / PX / 2;
+      if (sx(x + half) < 0 || sx(x - half) >= w || !flatAt(x, half)) continue;
+      const img = picture(v, id, true);
+      if (!img) continue;
+      ctx.drawImage(img, Math.round(sx(x)) - Math.round(f[2] * sc / 2), Math.round(sy(heightAt(track, x))) + FOOT - Math.round(hash(k, 90 + j) * 12) - f[3] * sc, f[2] * sc, f[3] * sc);
     }
-  };
-  clumps('near_scrub', 5.5, 0.5, 50, 90, 200, 14);
-  clumps('near_meadow', 7, 0.45, 60, 70, 170, 20);
-  const BIG = ['hazel', 'wild_rose', 'fern', 'poppies', 'wheat', 'boulders'], BS = 9;
-  for (let k = Math.floor(xl / BS); k * BS < xr; k++) {
-    if (hash(k, 70) < 0.55) continue;
-    const id = BIG[Math.floor(hash(k, 71) * BIG.length)], f = frameOf(id)!, x = k * BS + hash(k, 72) * (BS - 2) + f[2] / PX;
-    if (sx(x) + f[2] <= 0 || sx(x) - f[2] >= w || !flatAt(x, f[2] / PX)) continue;
-    const img = picture(v, id, true);
-    if (img) ctx.drawImage(img, Math.round(sx(x)) - f[2], Math.round(sy(heightAt(track, x))) + 24 - f[3] * 2, f[2] * 2, f[3] * 2);
   }
 }
 
@@ -302,14 +305,14 @@ function eachPiece(v: View, each: (px0: number, px1: number, x0: number, x1: num
 
 /** A hedge of scrub right behind the road, following it, to hide where the distant fields stop. Drawn before the earth, which covers its foot. */
 export function paintHedge(v: View) {
-  const { ctx, level, ox, rally } = v, track = level.ground;
-  const strip = rally.cut('near_scrub');
-  if (!strip) return;
-  const src = (v.lite ? null : rally.shaded('near_scrub', shadeFor(v.sky, true))) ?? strip, out = keepOut(v), CH = 96;
+  const { ctx, level, ox } = v, track = level.ground;
+  const src = picture(v, 'near_scrub', false);
+  if (!src) return;
+  const out = keepOut(v), CH = 96;
   eachPiece(v, (px0, px1, x0) => {
     for (let px = px0; px < px1;) {
       const wpx = px - ox, k = Math.floor(wpx / CH), into = wpx - k * CH, dw = Math.min(px1 - px, CH - into), x = x0 + (px - px0) / PX;
-      const hidden = hash(k, 81) < 0.12 || x < track[0][0] || x > track[track.length - 1][0] || out.some(([a, b]) => x >= a && x <= b);   // now and then a gap
+      const hidden = x < track[0][0] || x > track[track.length - 1][0] || out.some(([a, b]) => x >= a && x <= b);
       if (!hidden) ctx.drawImage(src, Math.floor(hash(k, 80) * (src.width - CH)) + into, 0, dw, src.height, px, 8 - src.height + Math.round(hash(k, 82) * 6), dw, src.height);
       px += dw;
     }
@@ -319,9 +322,9 @@ export function paintHedge(v: View) {
 /** The road's skin on each run of earth: asphalt, gravel or planks in stretches, the finish stripe at the line. */
 export function paintRoad(v: View, spans: readonly (readonly [number, number])[]): boolean {
   const { ctx, level, ox, oy, w, rally } = v, track = level.ground;
-  const tiles = { asphalt: rally.cut('asphalt_straight'), gravel: rally.cut('gravel_straight'), timber: rally.cut('timber_straight'), finish: rally.cut('asphalt_finish') };
-  if (!tiles.asphalt || !tiles.gravel || !tiles.timber || !tiles.finish) return false;
-  const T = tiles as Record<keyof typeof tiles, HTMLCanvasElement>;
+  if (!rally.ready) return false;
+  // Only shade the surfaces actually drawn, once per kind per frame.
+  const tiles: Record<string, HTMLCanvasElement> = {};
   const fin = level.flower?.[0], xl = -ox / PX - 1, xr = (w - ox) / PX + 1, seen = spans.filter(([a, b]) => b >= xl && a <= xr);   // only the runs on screen: a long hill has thousands
   const finLeft = fin === undefined ? 0 : Math.round(ox + fin * PX) - 128;
   eachPiece(v, (px0, px1, x0, x1) => {
@@ -329,18 +332,22 @@ export function paintRoad(v: View, spans: readonly (readonly [number, number])[]
     if (!seen.some(([a, b]) => x0 < b && x1 > a)) return;
     for (let px = px0; px < px1;) {
       const x = x0 + (px - px0) / PX;
-      let tile = T.asphalt, u: number, dw: number;
-      if (fin !== undefined && px >= finLeft && px < finLeft + 256) { tile = T.finish; u = px - finLeft; dw = Math.min(px1 - px, 256 - u); }
+      let id: string, u: number, dw: number;
+      if (fin !== undefined && px >= finLeft && px < finLeft + 256) { id = 'asphalt_finish'; u = px - finLeft; dw = Math.min(px1 - px, 256 - u); }
       else {
         const k = Math.floor(x / 32), r = hash(k, 20), edge = Math.ceil((ox + (k + 1) * 32 * PX));   // a stretch lasts 32 m
-        tile = r < 0.6 ? T.asphalt : r < 0.85 ? T.gravel : T.timber;
+        id = r < 0.6 ? 'asphalt_straight' : r < 0.85 ? 'gravel_straight' : 'timber_straight';
         u = (((px - ox) % 128) + 128) % 128; dw = Math.min(px1 - px, 128 - u, Math.max(1, edge - px));
         if (fin !== undefined && px < finLeft) dw = Math.min(dw, finLeft - px);
       }
+      const tile = tiles[id] ??= picture(v, id, false)!;
       ctx.drawImage(tile, u, 0, dw, tile.height, px, 0, dw, tile.height);
       px += dw;
     }
   });
-  if (fin !== undefined) { const f = frameOf('finish_stripe')!, s = rally.cut('finish_stripe'); if (s) ctx.drawImage(s, Math.round(ox + fin * PX) - f[4], Math.round(oy + heightAt(track, fin) * PX) - 1); }
+  if (fin !== undefined && fin >= xl && fin <= xr) {
+    const f = frameOf('finish_stripe')!, s = picture(v, 'finish_stripe', false);
+    if (s) ctx.drawImage(s, Math.round(ox + fin * PX) - f[4], Math.round(oy + heightAt(track, fin) * PX) - 1);
+  }
   return true;
 }

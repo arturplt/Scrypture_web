@@ -9,21 +9,21 @@ Everything draws in `draw.ts` (`draw(ctx, scene, cam, art, ghost?, mode)`), whic
 3. Earth (soil pattern), then `paintRoad` – the road's skin.
 4. Wooden track, spikes, pine cones, fuel cans.
 5. `paintBack` – houses, signs, poles, lamps, start and finish, pit and paddock props.
-6. Shadow, cars (lit on their own), `paintFront` – banners, tape, verge plants, foreground clumps.
-7. Night overlay, then lights (`glows`) added over it.
+6. Dusk and night overlays, then window and lamp glows and pools of road light.
+7. Shadows, cars with their own lighting, then `paintFront` for banners, tape and plants.
 
-`mode` is `'editor'` (shade everything at once), `'live'` (spread re-lighting over frames) or `'lite'` (no normal-map lighting at all; sprites as finished). The drive screen passes `'live'`. Nothing passes `'lite'` yet.
+The drive screen chooses `lite` for coarse pointers and `live` otherwise. Both light cars and nearby surfaces. The editor uses `lite-editor` or `editor` to shade all visible materials in a single redraw.
 
 ## `rally.ts` – the track pack's atlas
 
-One atlas, four pictures in `public/assets/maluch/rally/`: `atlas_lit.png` (finished), `atlas_albedo.png`, `atlas_normal.png` (for lighting). Emission is not loaded; see `glowRuns.json`.
+Every run outside the pen loads `atlas_lit.png` and `materials_near.png` from `public/assets/maluch/rally/`. The near sheet covers road tiles, scrub, verge plants, fuel, signs, lamps and banners. Full quality adds `materials_far.png` for buildings, trees, clouds, gates and other scenery. Sky bodies use the original art. Emission comes from `glowRuns.json`.
 
 `rally.atlas.json` holds `{ size, sprites: { id: [x, y, w, h, pivotX, pivotY, group] } }`, generated from the pack's `manifest.json`. `frameOf(id)` returns a frame; pivots are where a sprite stands (the bottom middle for things, the top for road tiles).
 
 - `Rally.cut(id)` – the finished sprite as a canvas, cached.
-- `Rally.shaded(id, shade)` – the sprite lit from its normal map, or `null` until the albedo and normal pictures have loaded (callers fall back to `cut`).
+- `Rally.shaded(id, shade, lite)` lights a mapped sprite. Callers fall back to `cut` when the material is unavailable or waiting for its first shading pass.
 - `Rally.glow(id)` – its lights (warm windows and lamps, red and green signals) as a picture to add over the night, built from `glowRuns.json`, or `null`.
-- `sharedRally(onLoad, lite)` – one instance for the page. `lite` skips loading the albedo and normal pictures.
+- `sharedRally(onLoad, lite)` shares one instance across runs and loads the far sheet only when needed.
 
 ## `scenery.ts` – what is drawn around the road
 
@@ -38,13 +38,23 @@ All functions take a `View` (`ctx, w, h, ox, oy, cam, level, sky, ticks, rally, 
 
 No people sprites (fans, marshal, photographer) are used, by decision.
 
-## `lighting.ts` – day and night, normal maps
+## `lighting.ts` and the material sheets
 
-- `skyAt(ticks)` – the clock: 10 s per game hour, starting at 8:00, with sun, key light, ambient, lamp strength, dusk and night overlays. `window.mlHour` forces an hour for debugging.
-- `buildLit` / `buildLitRegion` – read a colour and a normal picture into numbers (`LitMap`).
-- `shade(map, shade, slow?)` – the picture lit this way. Light and colours are rounded so a slowly changing hour reuses results. With `slow` (scenery) the rounding is coarser, only 3 versions are kept per sprite, and `shadeBudget` allows a few new ones per frame; the rest keep their last version a moment longer. `beginLighting(live)` sets the budget (`Infinity` in the editor).
-- `shadeFor(sky, own)` – a sprite drawn before the night overlay gets a steady light (the overlay darkens it); one drawn after gets the real light.
-- `tint` / `flatTint` – darken a picture with no normal map by the light of the hour.
+![Mobile rendering at 07:00, noon, 22:00 and under a floodlight at 22:00](maluchrite-lighting.png)
+
+The clock starts at 05:00 and advances one hour every ten seconds. Set `window.mlHour` before restarting to inspect a particular time. The examples above are software renders of the mobile drawing commands.
+
+Each car loads one `materials.png` covering left, right, front and rear. The same format serves the track. `materials.json` gives each sprite's rectangle within one of three vertically stacked planes. The first holds albedo with ambient occlusion, the second holds RGB normals with positive Y up, and the last holds height, depth and roughness in RGB. Data texels are opaque to preserve channel values during canvas readback.
+
+`MaterialSheet` reads each visible sprite once. `buildLit` normalises the normals and combines depth with fine relief. The Fiat pack supplies relative height only, so the importer uses it to approximate depth. The shader samples one and three steps towards the light for short contact shadows. Roughness controls highlights. The car transforms the sky direction and nearest active bulb into sprite space as it rotates. Separate wheels and distant field strips use the cheaper `tint` path.
+
+`shade` rounds light directions and colours to reuse recent results. It recycles up to six canvases per car view and two per scenery sprite. Live drawing allows two scenery updates per frame. The car gets the first frame after a sheet loads. Larger props become eligible over the next six frames. `shadeFor` accounts for whether the sprite sits above or below the night overlay.
+
+After updating the source packs or rebuilding the rig sprites, regenerate the runtime sheets from the project root. Supply paths to the three extracted folders in this order. The track folder must contain the matching v2 atlas.
+
+```bash
+node scripts/maluch-materials.mjs /path/to/maluch_69_pbr_2to1 /path/to/Polish_Cars_II /path/to/Mototeka_Track
+```
 
 ## `trackCache.ts`
 
@@ -71,4 +81,4 @@ node scripts/maluch-lights.mjs
 
 ## Known gaps
 
-Engine sound, brake and indicator lamps, and the dusk look have not been checked by eye. Bridge posts and braces and the slope road pieces in the pack are unused. `atlas_emission.png` is no longer loaded (the lights come from `glowRuns.json`); it is only needed to regenerate that table.
+Bridge posts, braces and slope road pieces in the pack are unused. The renderer needs `atlas_emission.png` only to regenerate the emission table. Check sustained frame rate and first-use shader work on physical phones.

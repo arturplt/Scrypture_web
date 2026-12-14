@@ -1,36 +1,32 @@
-/** The Mototeka track pack: one atlas of lit, colour, normal and emission pictures, cut into sprites by name. */
+/** Shared pre-lit sprites, packed surface maps and emission masks. */
+import materials from './materials.json';
 import atlas from './rally.atlas.json';
 import glowRuns from './glowRuns.json';
-import { buildLitRegion, shade, type LitMap, type Shade } from './lighting';
+import { MaterialSheet, type Shade } from './lighting';
 
 export type Frame = readonly [x: number, y: number, w: number, h: number, px: number, py: number, group: string];
 const FRAMES = atlas.sprites as unknown as Record<string, Frame>;
 export const frameOf = (id: string): Frame | undefined => FRAMES[id];
 
 export class Rally {
-  private images: Partial<Record<'lit' | 'albedo' | 'normal', HTMLImageElement>> = {};
-  private data = new Map<string, ImageData>();
+  private lit?: HTMLImageElement;
+  private near?: MaterialSheet;
+  private far?: MaterialSheet;
   private cuts = new Map<string, HTMLCanvasElement | null>();
-  private maps = new Map<string, LitMap>();
   private glows = new Map<string, HTMLCanvasElement | null>();
   readonly listeners = new Set<() => void>();
-  /** The finished pictures come first; the colour and normal pictures, only for lighting, follow unless this is a light drawing. The lights are a small table, not a picture. */
   load(lite: boolean) {
-    const load = (n: 'lit' | 'albedo' | 'normal') => { const i = new Image(); i.onload = () => this.listeners.forEach(f => f()); i.src = `${import.meta.env.BASE_URL}assets/maluch/rally/atlas_${n}.png`; return i; };
-    this.images.lit ??= load('lit');
-    if (!lite) { this.images.albedo ??= load('albedo'); this.images.normal ??= load('normal'); }
+    const load = (name: string) => {
+      const img = new Image();
+      img.onload = () => this.listeners.forEach(f => f());
+      img.src = `${import.meta.env.BASE_URL}assets/maluch/rally/${name}.png`;
+      return img;
+    };
+    this.lit ??= load('atlas_lit');
+    this.near ??= new MaterialSheet(load('materials_near'), materials.near);
+    if (!lite) this.far ??= new MaterialSheet(load('materials_far'), materials.far);
   }
-  private has(kind: 'lit' | 'albedo' | 'normal') { const i = this.images[kind]; return !!i && i.complete && i.naturalWidth > 0; }
-  get ready() { return this.has('lit'); }
-  private read(kind: 'albedo' | 'normal'): ImageData {
-    let d = this.data.get(kind);
-    if (!d) {
-      const img = this.images[kind]!, c = document.createElement('canvas'); c.width = img.naturalWidth; c.height = img.naturalHeight;
-      const x = c.getContext('2d', { willReadFrequently: true })!; x.drawImage(img, 0, 0);
-      this.data.set(kind, d = x.getImageData(0, 0, c.width, c.height));
-    }
-    return d;
-  }
+  get ready() { return !!this.lit?.complete && this.lit.naturalWidth > 0; }
   /** The finished picture of a sprite. */
   cut(id: string): HTMLCanvasElement | null {
     const f = FRAMES[id];
@@ -38,18 +34,17 @@ export class Rally {
     let c = this.cuts.get(id);
     if (c === undefined) {
       c = document.createElement('canvas'); c.width = f[2]; c.height = f[3];
-      c.getContext('2d')!.drawImage(this.images.lit!, f[0], f[1], f[2], f[3], 0, 0, f[2], f[3]);
+      c.getContext('2d')!.drawImage(this.lit!, f[0], f[1], f[2], f[3], 0, 0, f[2], f[3]);
       this.cuts.set(id, c);
     }
     return c;
   }
-  /** The sprite lit from its normal map, or as finished while the maps are not there. */
-  shaded(id: string, s: Shade): HTMLCanvasElement | null {
-    const f = FRAMES[id];
-    if (!f || !this.ready || !this.has('albedo') || !this.has('normal')) return null;
-    let m = this.maps.get(id);
-    if (m === undefined) this.maps.set(id, m = buildLitRegion(this.read('albedo'), this.read('normal'), f[0], f[1], f[2], f[3]));
-    return shade(m, s, true);
+  /** Phones also use the near materials. The large village, trees and distant
+   * scenery remain pre-lit on phones even after a desktop preview. */
+  shaded(id: string, s: Shade, lite = false): HTMLCanvasElement | null {
+    if (!this.ready) return null;
+    const sheet = id in materials.near ? this.near : !lite ? this.far : undefined;
+    return sheet?.shaded(id, s, true) ?? null;
   }
   /** Its lights (the emission map: warm windows and lamps, red and green signals) as a picture to add over the night. */
   glow(id: string): HTMLCanvasElement | null {

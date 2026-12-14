@@ -74,7 +74,7 @@ function Board({ work, setWork, view, history, onMenu, onTest }: { work: Work; s
     const w = Math.ceil(r.width / view.zoom), h = Math.ceil(r.height / view.zoom);
     if (c.width !== w || c.height !== h) { c.width = w; c.height = h; }
     const d = now.current.draft;
-    draw(ctx, { ...newGame(makeLevel(d)) }, view, art.current, undefined, lite ? 'lite' : 'editor');
+    draw(ctx, { ...newGame(makeLevel(d)) }, view, art.current, undefined, lite ? 'lite-editor' : 'editor');
     const o = origin(c), dot = (p: Point, color: string, size: number) => { const s = Math.round(size / view.zoom); ctx.fillStyle = color; ctx.fillRect(o.x + p[0] * PX - s / 2, o.y + p[1] * PX - s / 2, s, s); };
     ctx.fillStyle = '#00000022';   // a line every metre
     for (let x = ((o.x % PX) + PX) % PX; x < w; x += PX) ctx.fillRect(x, 0, 1 / view.zoom, h);
