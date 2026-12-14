@@ -1,9 +1,12 @@
 /** The places and things of the Mototeka track pack around the road: the sky and the distance, the road's own skin, signs and barriers and lamps, the start and finish. */
+import materials from './materials.json';
 import type { Point } from './levels';
 import { flatTint, shadeFor, tint, type Sky } from './lighting';
 import { frameOf, type Rally } from './rally';
 import { visibleRange } from './trackCache';
 import { DT, PX } from './tuning';
+import type { Weather } from './performance';
+import type { RoadKind } from './surfaces';
 
 /** A repeatable number in [0, 1) for slot `k` and purpose `n`. */
 export const hash = (k: number, n: number) => { let x = Math.imul(k * 7919 + n * 104729, 2654435761) >>> 0; x = Math.imul(x ^ (x >>> 15), 2246822519) >>> 0; return ((x ^ (x >>> 13)) >>> 0) % 100000 / 100000; };
@@ -17,7 +20,12 @@ export function heightAt(track: readonly Point[], x: number): number {
 }
 
 export interface SceneLevel { ground: readonly Point[]; wood?: readonly { from: number; n: number }[]; decks?: readonly { points: readonly Point[] }[]; loops?: readonly { x1: number; x2: number }[]; start?: Point; flower?: Point; spikes: readonly Point[]; cans?: readonly Point[]; apples: readonly Point[] }
-export interface View { ctx: CanvasRenderingContext2D; w: number; h: number; ox: number; oy: number; cam: { x: number; y: number }; level: SceneLevel; sky: Sky; ticks: number; rally: Rally; taken: readonly boolean[]; /** limit material lighting to the road and nearby objects */ lite?: boolean }
+export interface View { ctx: CanvasRenderingContext2D; w: number; h: number; ox: number; oy: number; cam: { x: number; y: number }; level: SceneLevel; sky: Sky; ticks: number; rally: Rally; taken: readonly boolean[]; /** limit material lighting to the road and nearby objects */ lite?: boolean; detail?: number; spectators?: boolean; weather?: Weather }
+
+export function roadKind(x: number): RoadKind {
+  const r = hash(Math.floor(x / 32), 20);
+  return r < 0.6 ? 'asphalt' : r < 0.85 ? 'gravel' : 'timber';
+}
 
 /** Lights to add over the night once it is laid: the picture, where, how strongly. */
 export type Glow = readonly [id: string, x: number, y: number, flip: number, alpha: number];
@@ -26,9 +34,9 @@ const smooth = (a: number, b: number, x: number) => { const t = Math.max(0, Math
 
 /** Pre-lit foreground sprites still need the colour of the hour, as they sit above the night overlay. */
 function picture(v: View, id: string, own: boolean, flip = 1) {
-  const s = shadeFor(v.sky, own);
-  if (flip < 0) s.light = [-s.light[0], s.light[1], s.light[2]];
-  const shaded = v.rally.shaded(id, s, v.lite);
+  const s = shadeFor(v.sky, own, flip);
+  const decorative = v.detail === 0 && /^(near_|hazel|wild_rose|fern|poppies|wheat|garden_fence)/.test(id);
+  const shaded = !decorative && v.rally.shaded(id, s, v.lite);
   if (shaded) return shaded;
   const img = v.rally.cut(id);
   return img && own ? tint(img, flatTint(v.sky)) : img;
@@ -42,8 +50,32 @@ function blit(v: View, c: CanvasRenderingContext2D, id: string, sx: number, sy: 
   if (x + f[2] <= 0 || x >= v.w || y + f[3] <= 0 || y >= v.h) return false;
   const img = f[6] === 'sky' ? v.rally.cut(id) : picture(v, id, own, flip);
   if (!img) return false;
-  if (flip < 0) { c.save(); c.translate(x + f[2], y); c.scale(-1, 1); c.drawImage(img, 0, 0); c.restore(); } else c.drawImage(img, x, y);
+  // Material crops retain their original gate pivot. Fallback art is full size.
+  if ((id === 'banner_start' || id === 'banner_meta') && img.width !== f[2]) {
+    const [, , , , dx, dy] = materials.near[id];
+    c.drawImage(img, x + dx, y + dy); return true;
+  }
+  if (v.detail === 2 && (f[6] === 'trees' || /^(fern|poppies|wheat|wild_rose|hazel)$/.test(id))) {
+    wind(v, img, x, y, 1);
+  } else if (id === 'fans' && v.detail) {
+    // Cheer in staggered groups. The lower legs stay on the ground.
+    const rise = Math.round(2 * Math.max(0, Math.sin(v.ticks / 13 + (x - v.ox) / 20)));
+    c.drawImage(img, 0, 0, f[2], 60, x, y - rise, f[2], 60);
+    c.drawImage(img, 0, 60, f[2], f[3] - 60, x, y + 60 - rise, f[2], f[3] - 60 + rise);
+  } else if (flip < 0) { c.save(); c.translate(x + f[2], y); c.scale(-1, 1); c.drawImage(img, 0, 0); c.restore(); } else c.drawImage(img, x, y);
+  if (id === 'warning' && v.detail && Math.floor(v.ticks / 60) % 2) {
+    c.fillStyle = '#ffc85b'; c.fillRect(x + f[4] - 3, y - 4, 6, 3);
+  }
   return true;
+}
+
+function wind(v: View, img: HTMLCanvasElement, x: number, y: number, scale: number) {
+  const { width: w, height: h } = img, split = Math.floor(h * 0.45);
+  const gust = Math.sin(v.ticks / 58 + (x - v.ox) / 85) + 0.4 * Math.sin(v.ticks / 29);
+  const shift = Math.round(gust * (v.weather === 'rain' ? 1.5 : 1)) * scale;
+  if (!shift || v.detail !== 2) { v.ctx.drawImage(img, x, y, w * scale, h * scale); return; }
+  v.ctx.drawImage(img, 0, 0, w, split, x + shift, y, w * scale, split * scale);
+  v.ctx.drawImage(img, 0, split, w, h - split, x, y + split * scale, w * scale, (h - split) * scale);
 }
 
 const skyCache: { key?: string; canvas?: HTMLCanvasElement } = {};
@@ -101,7 +133,7 @@ export function paintFar(v: View, c: CanvasRenderingContext2D) {
       let low = y;
       for (let px = 0; px < w; px += 24) { const x = (px - v.ox) / PX, tr = v.level.ground; if (x >= tr[0][0] && x <= tr[tr.length - 1][0]) low = Math.max(low, v.oy + heightAt(tr, x) * PX); }
       // each row is the whole farmland picture, so its hills keep their own outline; row 0 is the ridge above, and only it keeps the big tree
-      const ROW = 56, rows = Math.min(Math.ceil((Math.min(h, low) - y) / ROW), 8), T0 = 372, T1 = 548;
+      const ROW = 56, rows = Math.min(Math.ceil((Math.min(h, low) - y) / ROW), v.detail === 0 ? 2 : 8), T0 = 372, T1 = 548;
       for (let i = 1; i <= rows; i++) {
         const d = Math.min(1.1, depth + 0.07 * i), off = Math.round(cam.x * PX * d + i * 317), sh2 = -off % img.width, top = y - img.height + i * ROW;
         for (let x = sh2 > 0 ? sh2 - img.width : sh2; x < w; x += img.width) {
@@ -213,6 +245,11 @@ export function paintBack(v: View, glows: Glow[]) {
     blit(v, ctx, on ? 'street_lamp_on' : 'street_lamp_off', sx(x), sy(y) + SINK, false, flip);
     if (on) glows.push(['street_lamp_on', sx(x), sy(y) + SINK, flip, sky.lamps]);
   });
+  if (v.spectators && v.detail) {
+    stream(56, 15, 336, 0.65, 1.3, 0.11, (x, y) => {
+      if (!homes.some(([a, b]) => x + 1.2 > a && x - 1.2 < b)) put('fans', x, y);
+    });
+  }
   // the start: its gate, flags, a hanging bunting and the lights
   const ground = (x: number) => sy(heightAt(track, x)) + SINK;
   const gate = (x: number, id: string, flags: string) => {
@@ -229,6 +266,10 @@ export function paintBack(v: View, glows: Glow[]) {
   if (g.start >= track[0][0] + 1) { const id = `lights_${step}`, y = ground(g.start) - 178 + 56; if (blit(v, ctx, id, sx(g.start), y, false)) glows.push([id, sx(g.start), y, 1, 0.9]); }
   if (g.finish !== undefined) {
     const fx = g.finish, gy = heightAt(track, fx);
+    if (v.spectators && v.detail) {
+      blit(v, ctx, 'marshal', sx(fx - 4.5), ground(fx - 4.5), false);
+      blit(v, ctx, 'photographer', sx(fx + 4.5), ground(fx + 4.5), false, -1);
+    }
     blit(v, ctx, 'gate_finish', sx(fx), (sy(gy) + SINK), false);
     for (const [id, dx] of [['chequered_00', -3.4], ['chequered_00', 3.4]] as const) blit(v, ctx, id.replace('_00', `_0${Math.floor(ticks * DT * 1000 / 110 + (dx > 0 ? 3 : 0)) % 6}`), sx(fx + dx), (sy(gy) + SINK), false, dx > 0 ? -1 : 1);
     blit(v, ctx, 'bunting', sx(fx) - 96 + frameOf('bunting')![4], (sy(gy) + SINK) - 178 + 2, false);
@@ -282,7 +323,10 @@ export function paintFront(v: View) {
       if (sx(x + half) < 0 || sx(x - half) >= w || !flatAt(x, half)) continue;
       const img = picture(v, id, true);
       if (!img) continue;
-      ctx.drawImage(img, Math.round(sx(x)) - Math.round(f[2] * sc / 2), Math.round(sy(heightAt(track, x))) + FOOT - Math.round(hash(k, 90 + j) * 12) - f[3] * sc, f[2] * sc, f[3] * sc);
+      const px = Math.round(sx(x)) - Math.round(f[2] * sc / 2);
+      const py = Math.round(sy(heightAt(track, x))) + FOOT - Math.round(hash(k, 90 + j) * 12) - f[3] * sc;
+      if (id === 'boulders' || id === 'pine_log') ctx.drawImage(img, px, py, f[2] * sc, f[3] * sc);
+      else wind(v, img, px, py, sc);
     }
   }
 }
@@ -335,13 +379,21 @@ export function paintRoad(v: View, spans: readonly (readonly [number, number])[]
       let id: string, u: number, dw: number;
       if (fin !== undefined && px >= finLeft && px < finLeft + 256) { id = 'asphalt_finish'; u = px - finLeft; dw = Math.min(px1 - px, 256 - u); }
       else {
-        const k = Math.floor(x / 32), r = hash(k, 20), edge = Math.ceil((ox + (k + 1) * 32 * PX));   // a stretch lasts 32 m
-        id = r < 0.6 ? 'asphalt_straight' : r < 0.85 ? 'gravel_straight' : 'timber_straight';
+        const k = Math.floor(x / 32), edge = Math.ceil((ox + (k + 1) * 32 * PX));   // a stretch lasts 32 m
+        id = roadKind(x) + '_straight';
         u = (((px - ox) % 128) + 128) % 128; dw = Math.min(px1 - px, 128 - u, Math.max(1, edge - px));
         if (fin !== undefined && px < finLeft) dw = Math.min(dw, finLeft - px);
       }
       const tile = tiles[id] ??= picture(v, id, false)!;
       ctx.drawImage(tile, u, 0, dw, tile.height, px, 0, dw, tile.height);
+      if (v.weather === 'rain' && id === 'asphalt_straight') {
+        ctx.fillStyle = '#38557170'; ctx.fillRect(px, 0, dw, 6);
+        const start = 12 + Math.floor(hash(Math.floor((px - ox) / 128), 188) * 50);
+        const a = Math.max(start, u), b = Math.min(start + 49, u + dw);
+        if (b > a) {
+          ctx.fillStyle = '#a2c9de99'; ctx.fillRect(px + a - u, 2, b - a, 2);
+        }
+      }
       px += dw;
     }
   });

@@ -6,6 +6,7 @@ import { PixelButton } from '../ui/PixelButton';
 import { Modal } from '../ui/misc';
 import { exitFullscreen } from '../ui/fullscreen';
 import { MALUCH_MAX_CUSTOM, maluchCoins, maluchOpen, type MaluchCustom } from '../domain';
+import { displaySettings, lastReport, saveDisplay, weathers, type DisplaySettings, type Weather } from '../maluch/performance';
 import { LEVELS } from '../maluch/levels';
 import { MaluchEditor, openInEditor, unsavedWork } from './MaluchEditor';
 import { MaluchGarage } from './MaluchGarage';
@@ -49,6 +50,7 @@ export function Maluchrite() {
       <PixelButton scale={1} onClick={() => setLevel('editor')}>
         <span className="ml-row"><span>{t('mlEditor')}</span></span>
       </PixelButton>
+      <DisplayOptions />
       <h2 className="subtitle">{t('mlLevels')}</h2>
       {LEVELS.map((l, i) => {
         const n = i + 1, best = save.best[n];
@@ -80,4 +82,32 @@ export function Maluchrite() {
       </Modal>
     </div>
   );
+}
+
+function DisplayOptions() {
+  const { t } = useI18n();
+  const [options, set] = useState(displaySettings);
+  const [last, setLast] = useState(lastReport);
+  const update = (change: Partial<DisplaySettings>) => {
+    const next = { ...options, ...change };
+    saveDisplay(next); set(next);
+  };
+  const names = { clear: 'mlClear', rain: 'mlRain', snow: 'mlSnow', fog: 'mlFog' } as const;
+  return <details className="ml-display small" onToggle={e => { if (e.currentTarget.open) setLast(lastReport()); }}>
+    <summary>{t('mlDisplay')}</summary>
+    <label>{t('mlWeather')}
+      <select value={options.weather} onChange={e => update({ weather: e.target.value as Weather })}>
+        {weathers.map(w => <option value={w} key={w}>{t(names[w])}</option>)}
+      </select>
+    </label>
+    <label><input type="checkbox" checked={options.spectators} onChange={e => update({ spectators: e.target.checked })} />{t('mlSpectators')}</label>
+    <label><input type="checkbox" checked={options.monitor} onChange={e => update({ monitor: e.target.checked })} />{t('mlMonitor')}</label>
+    <label><input type="checkbox" checked={options.gpu} onChange={e => update({ gpu: e.target.checked })} />{t('mlGpu')}</label>
+    {options.monitor && last && <div className="ml-report">
+      <strong>{t('mlLastRun')} · {last.fps} FPS · p95 {last.p95} ms · {last.over50} &gt; 50 ms</strong>
+      {([['0–2 s', last.first2s], ['5–20 s', last.seconds5to20], [t('mlLastMinute'), last.lastMinute]] as const)
+        .map(([name, sample]) => sample?.frames > 0 && Number.isFinite(sample.fps) && Number.isFinite(sample.p95)
+          ? <div key={name}><span>{name}</span><span>{sample.fps} FPS · p95 {sample.p95} ms</span></div> : null)}
+    </div>}
+  </details>;
 }

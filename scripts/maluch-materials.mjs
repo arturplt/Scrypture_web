@@ -28,9 +28,9 @@ async function maps(dir, small = false) {
 async function pack(name, frames, width) {
   let x = 0, y = 0, row = 0;
   const rects = {};
-  for (const { id, w, h } of frames.sort((a, b) => b.h - a.h)) {
+  for (const { id, w, h, offset = [] } of frames.sort((a, b) => b.h - a.h)) {
     if (x + w > width) { y += row; x = row = 0; }
-    rects[id] = [x, y, w, h];
+    rects[id] = [x, y, w, h, ...offset];
     x += w;
     row = Math.max(row, h);
   }
@@ -82,10 +82,44 @@ async function pack(name, frames, width) {
   return rects;
 }
 
-const index = { cars: [] };
+// Horizontal runs [x,y,length] for the two brief turn poses. Emission alpha
+// is an independent indicator channel, so read it before Canvas conversion.
+function turnLights(mask, emission, left, top, front) {
+  const out = [[], []];
+  for (let y = 0; y < mask.h; y++) for (let x = 0; x < mask.w; x++) {
+    const i = (y * mask.w + x) * 4;
+    if (!mask.pixels[i + 3]) continue;
+    let lamp, blink;
+    if (emission) {
+      const p = ((top + y) * emission.w + left + x) * 4;
+      lamp = emission.pixels[p + (front ? 0 : 1)];
+      blink = emission.pixels[p + 2] || emission.pixels[p + 3];
+    } else {
+      const edge = Math.min(x, mask.w - 1 - x), red = mask.pixels[i], green = mask.pixels[i + 1];
+      // The Fiat has two headlamps and three rally lamps beneath the grille.
+      const head = edge >= 8 && edge < 19 && y >= 33 && y <= 38;
+      const spot = y >= 40 && y <= 49 && ((edge >= 19 && edge <= 26) || edge >= 30);
+      lamp = front ? (head || spot) && green > 146 : edge < 11 && y >= 36 && y <= 41 && red > 138;
+      blink = edge < 14 && green > 75 && red > 155 && (front ? y >= 41 && y <= 43 : y >= 31 && y <= 35);
+    }
+    for (let k = 0; k < 2; k++) {
+      if (!(k ? blink : lamp)) continue;
+      const a = out[k], end = a.length;
+      if (end && a[end - 2] === y && a[end - 3] + a[end - 1] === x) a[end - 1]++;
+      else a.push(x, y, 1);
+    }
+  }
+  // Shared brake/indicator lenses on vehicles with no separate amber mask.
+  if (!front && !out[1].length) out[1] = out[0];
+  return out;
+}
+
+const index = { cars: [], lights: [] };
 for (const [n, car] of [null, ...await json('cars.art')].entries()) {
   const dir = car ? 'cars/' + n + '/' : '';
   const atlas = car && await maps(join(cars, car.id, 'atlas'));
+  const emission = car && await read(join(cars, car.id, 'atlas/emission.png'));
+  const lights = {};
   const frames = [];
   for (const [id, cell] of Object.entries({ right: 14, left: 10, front: 8, rear: 12 })) {
     const side = id === 'right' || id === 'left';
@@ -95,9 +129,11 @@ for (const [n, car] of [null, ...await json('cars.art')].entries()) {
     const colour = side && car ? await read(join(base, dir, 'albedo_' + id + '.png')) : undefined;
     const left = car ? cell % 8 * 256 + 128 + car[id][0] : 0;
     const top = car ? Math.floor(cell / 8) * 256 + 128 + car[id][1] : 0;
+    if (!side) lights[id] = turnLights(mask, emission, left, top, id === 'front');
     frames.push({ id, w: mask.w, h: mask.h, mask, source, colour, left, top });
   }
   index.cars.push(await pack(dir + 'materials', frames, frames.reduce((sum, f) => sum + f.w, 0)));
+  index.lights.push(lights);
 }
 const source = await maps(join(track, 'atlas'));
 const near = [], far = [];
@@ -108,7 +144,18 @@ for (const [id, [left, top, w, h, , , group]] of Object.entries((await json('ral
   if (['near_meadow', 'gate_meta', 'gate_back', 'banner_finish'].includes(id)) continue;
   const mobile = ['fuel', 'pit', 'verge', 'foreground', 'asphalt', 'gravel', 'timber', 'signs', 'barriers', 'lights'].includes(group)
     || ['street_lamp_on', 'street_lamp_off', 'floodlight', 'finish_stripe', 'finish_tape', 'banner_start', 'banner_meta'].includes(id);
-  (mobile ? near : far).push({ id, left, top, w, h, source });
+  const frame = { id, left, top, w, h, source };
+  if (id === 'banner_start' || id === 'banner_meta') {
+    let x0 = w, y0 = h, x1 = 0, y1 = 0;
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+      if (!source.albedo.pixels[((top + y) * source.albedo.w + left + x) * 4 + 3]) continue;
+      x0 = Math.min(x0, x); y0 = Math.min(y0, y);
+      x1 = Math.max(x1, x); y1 = Math.max(y1, y);
+    }
+    if (x0 > x1) throw Error('Empty banner ' + id);
+    Object.assign(frame, { left: left + x0, top: top + y0, w: x1 - x0 + 1, h: y1 - y0 + 1, offset: [x0, y0] });
+  }
+  (mobile ? near : far).push(frame);
 }
 index.near = await pack('rally/materials_near', near, 640);
 index.far = await pack('rally/materials_far', far, 1024);

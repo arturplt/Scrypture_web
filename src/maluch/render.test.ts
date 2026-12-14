@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { loadArt } from './draw';
-import { beginLighting, buildLit, MaterialSheet, shade, skyAt, tint, type Shade } from './lighting';
+import { beginLighting, buildLit, lightingStats, MaterialSheet, shade, skyAt, tint, type Shade } from './lighting';
 import { Rally } from './rally';
 import { paintBack, type View } from './scenery';
 import { visibleRange } from './trackCache';
@@ -112,26 +112,50 @@ describe('sprite lighting', () => {
   it('lights a passing car independently of the sky and bounds cache allocations', () => {
     const { pixels, putImageData, createElement } = capture();
     const map = surface();
-    shade(map, left);
+    const before = { ...lightingStats };
+    const original = shade(map, left);
     const base = pixels();
     shade(map, left);
     expect(putImageData).toHaveBeenCalledOnce();
-    for (let x = -160; x <= 0; x += 8) shade(map, { ...left, bulb: { x, y: -48, k: 1 } });
+    for (let x = -240; x <= 0; x += 12) shade(map, { ...left, bulb: { x, y: -48, k: 1 } });
     expect(pixels()[0]).toBeGreaterThan(base[0]);
     expect(pixels()[0]).toBeGreaterThan(pixels()[2]);
-    expect(createElement).toHaveBeenCalledTimes(6);
+    expect(lightingStats.bases - before.bases).toBe(1);
+    expect(lightingStats.reflections - before.reflections).toBe(21);
+    expect(createElement).toHaveBeenCalledTimes(2);
+    const player = shade(map, { ...left, bulb: { x: 0, y: -48, k: 1 } });
+    const ghost = shade(map, { ...left, ghost: true, bulb: { x: 64, y: -48, k: 0.6 } });
+    expect(ghost).not.toBe(player);
+    expect(shade(map, left)).toBe(original);
+    expect(createElement).toHaveBeenCalledTimes(3);
+    expect(putImageData).toHaveBeenCalledTimes(23);
   });
   it('defers scenery work when the frame budget is used but still relights the car', () => {
     const { putImageData } = capture();
     const road = surface();
+    let elapsed = 0;
+    vi.stubGlobal('performance', { now: () => elapsed += 3 });
     beginLighting(true);
     const first = shade(road, right, true);
-    shade(surface(), right, true);
     expect(shade(road, left, true)).toBe(first);
     shade(surface(), left);
-    expect(putImageData).toHaveBeenCalledTimes(3);
+    expect(putImageData).toHaveBeenCalledTimes(2);
     beginLighting(true);
     expect(shade(road, left, true)).not.toBe(first);
+  });
+  it('allows a deferred oversized sprite on a fresh frame and bypasses limits for the editor', () => {
+    capture();
+    const large = buildLit({ data: new Uint8ClampedArray(256 * 120 * 12), width: 256, height: 360 } as ImageData);
+    beginLighting(false);
+    const old = shade(large, right, true);
+    for (let i = 0; i < 5; i++) {
+      beginLighting(true, 0);
+      expect(shade(large, left, true)).toBe(old);
+    }
+    beginLighting(true, 0);
+    expect(shade(large, left, true)).not.toBe(old);
+    beginLighting(false);
+    expect(shade(large, right, true)).toBe(old);
   });
   it('staggers cold scenery reads and reads only the selected material rectangle once', () => {
     const pixels = (_x: number, _y: number, width: number, height: number) =>

@@ -7,21 +7,32 @@ import { groundY, shapeOf } from './editor';
 import { SPIKE_R, type Level, type Loop, type Point, type Wood } from './levels';
 import { BEAMS, LOOP, TRACK_IDS, isGap, type TrackId } from './trackParts';
 import { ON_BACK, onChassis, type Car } from './physics';
+import { nearby, localLight, shadow, lightPool, headlight, trace } from './surfaces';
+import { displaySettings, type DisplaySettings } from './performance';
+import { createCarBatch } from './carGl';
+import { DriveEffects } from './effects';
 import materials from './materials.json';
 import { carArt } from './cars';
 import { frameOf, sharedRally, type Rally } from './rally';
 import { hash, heightAt as heightAtScenery, paintBack, paintFar, paintFront, paintHedge, paintRoad, type Glow, type View } from './scenery';
 import { visibleRange } from './trackCache';
-import { beginLighting, MaterialSheet, flatTint, shadeFor, skyAt, tint, type Rgb } from './lighting';
+import { beginLighting, MaterialSheet, flatTint, shadeFor, skyAt, tint, type Rgb, type Detail, type Shade } from './lighting';
 import { AXLE_Y, PX, TURN_SHOW, WHEEL_R } from './tuning';
 
-export interface Art { right: HTMLImageElement; left: HTMLImageElement; wheel: HTMLImageElement; front: HTMLImageElement; rear: HTMLImageElement; cone: HTMLImageElement; target: HTMLImageElement; /** in Bóbr's pen: its four meadow strips, far to near, the sky being left clear above them */ meadow?: Meadow[]; /** the strips stacked into one deep tile, once */ turf?: CanvasPattern; /** the pack's soil tile, for the ground in levels */ soil: HTMLImageElement; soilFill?: CanvasPattern; soilRock?: boolean; /** the wooden track's pieces and beams by name, and the mirrored copies made of them */ track: Record<string, HTMLImageElement>; flipped: Map<string, HTMLCanvasElement>; /** the Mototeka track pack's atlas, and the far picture (sky to village) drawn on its own and put behind the world */ atlas?: Rally; /** a pack car's lamps: a strip of headlamps, brake lamps and indicators, for each side */ lights?: { right: HTMLImageElement; left: HTMLImageElement }; maps: MaterialSheet; /** a pack car: where each of its sprites sits (offsets from the hub midpoint) and the tyre's size */ pack?: { right: readonly number[]; left: readonly number[]; front: readonly number[]; rear: readonly number[]; wheel: number } }
+export interface Art {
+  settings: DisplaySettings;
+  gpu?: ReturnType<typeof createCarBatch>;
+  effects: DriveEffects;
+  detail: Detail;
+  turnLights: typeof materials.lights[number];
+  right: HTMLImageElement; left: HTMLImageElement; wheel: HTMLImageElement; front: HTMLImageElement; rear: HTMLImageElement; cone: HTMLImageElement; target: HTMLImageElement; /** in Bóbr's pen: its four meadow strips, far to near, the sky being left clear above them */ meadow?: Meadow[]; /** the strips stacked into one deep tile, once */ turf?: CanvasPattern; /** the pack's soil tile, for the ground in levels */ soil: HTMLImageElement; soilFill?: CanvasPattern; soilRock?: boolean; /** the wooden track's pieces and beams by name, and the mirrored copies made of them */ track: Record<string, HTMLImageElement>; flipped: Map<string, HTMLCanvasElement>; /** the Mototeka track pack's atlas, and the far picture (sky to village) drawn on its own and put behind the world */ atlas?: Rally; /** a pack car's lamps: a strip of headlamps, brake lamps and indicators, for each side */ lights?: { right: HTMLImageElement; left: HTMLImageElement }; maps: MaterialSheet; /** a pack car: where each of its sprites sits (offsets from the hub midpoint) and the tyre's size */ pack?: { right: readonly number[]; left: readonly number[]; front: readonly number[]; rear: readonly number[]; wheel: number } }
 interface Meadow { strip: HTMLImageElement; pattern?: CanvasPattern | null }
 export function loadArt(onLoad: (() => void) | null, wheel = 'silver_steel', pen = false, car = 'maluch', lite = false): Art {
   const load = (src: string) => { const i = new Image(); i.onload = onLoad; i.src = src; return i; };
   const img = (name: string, folder = 'maluch') => load(`${import.meta.env.BASE_URL}assets/${folder}/${name}.png`);
   const pack = carArt(car), dir = pack ? `maluch/cars/${pack.dir}` : 'maluch';
   return { right: pack ? img('body_right', dir) : img('side_right_body'), left: pack ? img('body_left', dir) : img('side_left_body'), wheel: pack ? img('wheel', dir) : img(`wheel_${wheel}`), front: pack ? img('front', dir) : img('front'), rear: pack ? img('rear', dir) : img('rear'),
+    settings: displaySettings(), effects: new DriveEffects(), detail: 2, turnLights: materials.lights[Number(pack?.dir ?? 0)],
     atlas: pen ? undefined : sharedRally(onLoad, lite),
     maps: new MaterialSheet(img('materials', dir), materials.cars[Number(pack?.dir ?? 0)]),
     lights: pack ? { right: img('lights_right', dir), left: img('lights_left', dir) } : undefined,
@@ -32,7 +43,7 @@ export function loadArt(onLoad: (() => void) | null, wheel = 'silver_steel', pen
 const CENTRE_X = 67.4, CENTRE_Y = 34;
 
 /** What there is to see: a level's run or a hill run. */
-export interface Scene { car: Car; ticks: number; taken: readonly boolean[]; /** hill mode: what is left in the tank */ fuel?: number; /** hill mode: the front of the snow slide */ slide?: number; /** the half pipe: draw heights, with a line at this record */ ruler?: number; level: { ground: readonly Point[]; start?: Point; wood?: Level['wood']; decks?: Level['decks']; floors?: Level['floors']; loops?: Level['loops']; platforms?: readonly (readonly Point[])[]; spikes: readonly Point[]; apples: readonly Point[]; flower?: Point; cans?: readonly Point[] } }
+export interface Scene { car: Car; phase?: readonly number[]; ticks: number; taken: readonly boolean[]; /** hill mode: what is left in the tank */ fuel?: number; /** hill mode: the front of the snow slide */ slide?: number; /** the half pipe: draw heights, with a line at this record */ ruler?: number; level: { ground: readonly Point[]; segments?: Level['segments']; start?: Point; wood?: Level['wood']; decks?: Level['decks']; floors?: Level['floors']; loops?: Level['loops']; platforms?: readonly (readonly Point[])[]; spikes: readonly Point[]; apples: readonly Point[]; flower?: Point; cans?: readonly Point[] } }
 
 /** Walk the screen in narrow columns, giving each the height of the ground there (screen pixels). Beyond an end it keeps the end's height. */
 function columns(track: readonly Point[], ox: number, oy: number, to: number, step: number, each: (px: number, gy: number, x: number) => void) {
@@ -114,7 +125,10 @@ function drawLoop(ctx: CanvasRenderingContext2D, ox: number, oy: number, l: Loop
 }
 
 export function draw(ctx: CanvasRenderingContext2D, game: Scene, cam: { x: number; y: number }, art: Art, ghost?: Scene, mode: 'editor' | 'live' | 'lite' | 'lite-editor' = 'editor') {
-  beginLighting(mode === 'live' || mode === 'lite');
+  const detail = art.detail, live = mode === 'live' || mode === 'lite';
+  const weather = art.meadow || !live ? 'clear' : art.settings.weather;
+  const wet = weather === 'rain';
+  beginLighting(live, detail);
   const { car, level } = game, track = level.ground, sky = skyAt(game.ticks);
   const w = ctx.canvas.width, h = ctx.canvas.height;
   const ox = Math.round(w / 2 - cam.x * PX);
@@ -124,7 +138,9 @@ export function draw(ctx: CanvasRenderingContext2D, game: Scene, cam: { x: numbe
   ctx.imageSmoothingEnabled = false;
   ctx.setTransform(1, 0, 0, 1, 0, 0);
   const A = art.atlas, glows: Glow[] = [];
-  const view: View = { ctx, w, h, ox, oy, cam, level, sky, ticks: game.ticks, rally: A!, taken: game.taken, lite: mode === 'lite' || mode === 'lite-editor' };
+  const view: View = { ctx, w, h, ox, oy, cam, level, sky, ticks: game.ticks, rally: A!, taken: game.taken, weather, detail,
+    spectators: live && art.settings.spectators, lite: detail < 2 || mode === 'lite' || mode === 'lite-editor' };
+  if (live) art.effects.step(game, weather, detail);
   /** All stretches of ground in this frame share one pattern transform. */
   let soilThisFrame: CanvasPattern | undefined;
   const soil = (): string | CanvasPattern => {
@@ -140,7 +156,14 @@ export function draw(ctx: CanvasRenderingContext2D, game: Scene, cam: { x: numbe
     ctx.clearRect(0, 0, w, h);
     penGround(ctx, art, roadLine(track, w, ox, oy), ox);
   } else {
-    if (A) { paintFar(view, ctx); paintHedge(view); } else { ctx.fillStyle = '#7fb4e8'; ctx.fillRect(0, 0, w, h); }   // the sky and everything far away
+    if (A) {
+      paintFar(view, ctx);
+      if (weather !== 'clear') {
+        ctx.fillStyle = weather === 'fog' ? '#b7c3cd94' : wet ? '#394f6966' : '#d4e1ec40';
+        ctx.fillRect(0, 0, w, h);
+      }
+      paintHedge(view);
+    } else { ctx.fillStyle = '#7fb4e8'; ctx.fillRect(0, 0, w, h); }
     // the earth runs between the wooden pieces, which stand clear of it on beams
     const woods = level.wood ?? [];
     const runs: (readonly [number, number])[] = [];
@@ -313,32 +336,23 @@ export function draw(ctx: CanvasRenderingContext2D, game: Scene, cam: { x: numbe
   // view so the pen, editor and other runs never share a stale street light.
   const bulbs: Point[] = [];
   const flat = flatTint(sky);
-  /** Shallow pool following the road. A headlamp only reaches the surface
-   * when the car is facing it and the beam is near the ground. */
-  const roadLight = (px: number, radius: number, strength: number, beamY?: number) => {
-    const x = (px - ox) / PX;
-    if (!A || px < -radius || px > w + radius || x < track[0][0] || x > track[track.length - 1][0]) return;
-    const py = oy + heightAtScenery(track, x) * PX;
-    if (beamY !== undefined) strength *= Math.max(0, 1 - Math.abs(beamY - py) / 18);
-    if (strength < 0.02) return;
-    const slope = heightAtScenery(track, x + 0.5) - heightAtScenery(track, x - 0.5);
-    if (Math.abs(slope) > 1.4) return;
-    ctx.save();
-    ctx.setTransform(1, slope, 0, 0.15, Math.round(px), Math.round(py) + 2);
-    const pool = ctx.createRadialGradient(0, 0, 0, 0, 0, radius);
-    pool.addColorStop(0, `rgba(255,214,120,${strength})`);
-    pool.addColorStop(1, 'rgba(255,214,120,0)');
-    ctx.fillStyle = pool;
-    ctx.fillRect(-radius, -radius, radius * 2, radius * 2);
-    ctx.restore();
-  };
-  const vehicle = (v: Car) => {
+  // A distant replay still simulates. Its lights and shadow cannot reach the viewport.
+  if (ghost && (Math.abs(ghost.car.chassis.x - cam.x) * PX > w / 2 + 280 ||
+    Math.abs(oy + ghost.car.chassis.y * PX - h / 2) > h / 2 + 280)) ghost = undefined;
+  const edges = nearby(level, car.chassis.x, 6, game.phase);
+  const ghostEdges = ghost && nearby(ghost.level, ghost.car.chassis.x, 6, ghost.phase);
+  const lightFor = (v: Car) => localLight(bulbs, ox + v.chassis.x * PX, oy + v.chassis.y * PX, sky.lamps);
+  if (live && art.settings.gpu && art.gpu === undefined && art.maps.image.complete && art.maps.image.naturalWidth)
+    art.gpu = createCarBatch(art.maps);
+  const gpu = art.gpu;
+  const prepareVehicle = (v: Car) => {
     const { x, y, a } = v.chassis, cos = Math.cos(a), sin = Math.sin(a);
     const part = v.turning / TURN_SHOW, turning = part > 0.25 && part <= 0.75;
     const dir = part > 0.75 ? -v.dir : v.dir;
     const side = dir === 1 ? 'right' : 'left';
     const frame = turning ? (v.dir === -1 ? 'front' : 'rear') : side;
     const src = art[frame], off = art.pack?.[frame];
+    if (turning && !src.naturalWidth) return;
     const cx = off ? -off[0] : turning ? Math.round(src.naturalWidth / 2) : CENTRE_X;
     const cy = off ? -off[1] - Math.round(AXLE_Y * PX) : turning ? src.naturalHeight - Math.round((AXLE_Y + WHEEL_R) * PX) : CENTRE_Y;
     const g = v.spec.geo;
@@ -348,64 +362,73 @@ export function draw(ctx: CanvasRenderingContext2D, game: Scene, cam: { x: numbe
     // Transform both sources into the current sprite's frame. Directional
     // light is Y-up, the point light uses the sprite's Y-down pixel grid.
     const [lx, ly, lz] = sky.light;
-    let bulb, best = 0;
-    for (const [bx, by] of bulbs) {
-      const dx = bx - ox - x * PX, dy = by - oy - y * PX;
-      const k = sky.lamps * Math.min(1, Math.max(0, (7 - Math.hypot(dx, dy) / PX) / 4));
-      if (k > best) {
-        best = k;
-        bulb = { x: cx + dx * cos + dy * sin, y: cy - dx * sin + dy * cos, k };
-      }
-    }
+    const { k: best, dx, dy } = lightFor(v);
+    const surface = v === car ? edges : ghostEdges!;
+    const bulb = best > 0 ? { x: cx + dx * cos + dy * sin, y: cy - dx * sin + dy * cos, k: best } : undefined;
     const colour: Rgb = [flat[0] + best * 0.38, flat[1] + best * 0.28, flat[2] + best * 0.13];
     const lit = (img: HTMLImageElement) => img.complete && img.naturalWidth ? tint(img, colour) : img;
-    const body = (turning && !src.naturalWidth ? null : art.maps.shaded(frame, {
+    const shade: Shade = {
       light: [lx * cos - ly * sin, lx * sin + ly * cos, lz],
-      key: sky.key, ambient: sky.ambient, bulb,
+      key: sky.key, ambient: sky.ambient, bulb, ghost: v !== car,
       lamp: !turning && sky.lamps > 0.05 ? { x: cx + fx, y: cy + fy, k: sky.lamps } : undefined,
-    })) ?? lit(src);
-    const wheels = () => {
-      const half = (art.pack?.wheel ?? 24) / 2, wheel = lit(art.wheel);
-      for (const wh of v.wheels) sprite(wheel, wh.x, wh.y, wh.a, half, half);
     };
-    // The Fiat's wheel arches mask its tyres. The pack cars layer them on top.
-    if (!turning && !off) wheels();
-    sprite(body, x, y, a, cx, cy);
-    if (turning) return;
-    if (off) wheels();
+    const slot = gpu?.queue(frame, shade);
+    return (atlas: HTMLCanvasElement | null) => {
+      const wheels = () => {
+        const half = (art.pack?.wheel ?? 24) / 2, wheel = lit(art.wheel);
+        for (const wh of v.wheels) sprite(wheel, wh.x, wh.y, wh.a, half, half);
+      };
+      // The Fiat's wheel arches mask its tyres. The pack cars layer them on top.
+      if (!turning && !off) wheels();
+      if (atlas && gpu && slot !== undefined) {
+        const [, , width, height] = art.maps.frames[frame];
+        at(x, y); ctx.rotate(a);
+        ctx.drawImage(atlas, slot * gpu.stride, 0, width, height, -cx, -cy, width, height);
+      } else sprite(art.maps.shaded(frame, shade) ?? lit(src), x, y, a, cx, cy);
+      if (frame === 'front' || frame === 'rear') {
+        const [lamps, indicators] = art.turnLights[frame];
+        const paintMask = (runs: number[], color: string) => {
+          ctx.fillStyle = color;
+          for (let i = 0; i < runs.length; i += 3) ctx.fillRect(runs[i] - cx, runs[i + 1] - cy, runs[i + 2], 1);
+        };
+        if (frame === 'front' && sky.lamps > 0.05) paintMask(lamps, '#fff5bd');
+        if (frame === 'rear' && (v.braking || sky.lamps > 0.05)) paintMask(lamps, v.braking ? '#ff4b28' : '#b72223');
+        if (v.signal > 0) paintMask(indicators, '#ffb619');
+        return;
+      }
+      if (off) wheels();
 
-    const strip = art.lights?.[side], blink = v.signal > 0 && Math.floor(v.signal * 4) % 2 === 1;
-    at(x, y); ctx.rotate(a);
-    if (strip?.complete && strip.naturalWidth) {
-      const w = strip.naturalWidth / 3;
-      [true, v.braking, blink].forEach((on, k) => {
-        if (on) ctx.drawImage(strip, k * w, 0, w, strip.naturalHeight, -cx, -cy, w, strip.naturalHeight);
-      });
-    } else if (!off) {
-      // Native-pixel lamps anchored on the Fiat's existing lens clusters.
-      if (sky.lamps > 0.05) { ctx.fillStyle = '#fff5bd'; ctx.fillRect(fx - 1, fy - 2, 2, 4); }
-      if (v.braking || sky.lamps > 0.05) { ctx.fillStyle = v.braking ? '#ff4b28' : '#d22026'; ctx.fillRect(tx, fy, 2, 3); }
-      if (blink) { ctx.fillStyle = '#ffb619'; ctx.fillRect(fx - 1, fy + 4, 2, 2); ctx.fillRect(tx, fy - 4, 2, 3); }
-    }
-    if (sky.lamps <= 0.05 && !v.braking) return;
-    ctx.globalCompositeOperation = 'lighter';
-    if (sky.lamps > 0.05) {
-      const end = fx + dir * 100, beam = ctx.createLinearGradient(fx, 0, end, 0);
-      beam.addColorStop(0, `rgba(255,240,170,${0.5 * sky.lamps})`); beam.addColorStop(1, 'rgba(255,240,170,0)');
-      ctx.fillStyle = beam;
-      ctx.beginPath(); ctx.moveTo(fx, fy); ctx.lineTo(end, fy - 10); ctx.lineTo(end, fy + 32); ctx.closePath(); ctx.fill();
-      const reach = fx + dir * 82;
-      if (cos > 0) roadLight(ox + x * PX + reach * cos - (fy + 24) * sin, 42, 0.3 * sky.lamps,
-        oy + y * PX + reach * sin + (fy + 24) * cos);
-    }
-    if (v.braking) {
-      const glow = ctx.createRadialGradient(tx, fy, 0, tx, fy, 16);
-      glow.addColorStop(0, 'rgba(255,40,20,0.45)'); glow.addColorStop(1, 'rgba(255,40,20,0)');
-      ctx.fillStyle = glow; ctx.fillRect(tx - 16, fy - 16, 32, 32);
-    }
-    ctx.globalCompositeOperation = 'source-over';
+      const strip = art.lights?.[side], blink = v.signal > 0 && Math.floor(v.signal * 4) % 2 === 1;
+      at(x, y); ctx.rotate(a);
+      if (strip?.complete && strip.naturalWidth) {
+        const w = strip.naturalWidth / 3;
+        [true, v.braking, blink].forEach((on, k) => {
+          if (on) ctx.drawImage(strip, k * w, 0, w, strip.naturalHeight, -cx, -cy, w, strip.naturalHeight);
+        });
+      } else if (!off) {
+        // Native-pixel lamps anchored on the Fiat's existing lens clusters.
+        if (sky.lamps > 0.05) { ctx.fillStyle = '#fff5bd'; ctx.fillRect(fx - 1, fy - 2, 2, 4); }
+        if (v.braking || sky.lamps > 0.05) { ctx.fillStyle = v.braking ? '#ff4b28' : '#d22026'; ctx.fillRect(tx, fy, 2, 3); }
+        if (blink) { ctx.fillStyle = '#ffb619'; ctx.fillRect(fx - 1, fy + 4, 2, 2); ctx.fillRect(tx, fy - 4, 2, 3); }
+      }
+      if (sky.lamps <= 0.05 && !v.braking) return;
+      ctx.globalCompositeOperation = 'lighter';
+      if (sky.lamps > 0.05) {
+        const hit = headlight(ctx, surface, v, fx, fy, dir, sky.lamps);
+        lightPool(ctx, ox, oy, hit, wet ? 54 : 36, (wet ? 0.54 : 0.28) * sky.lamps);
+      }
+      if (v.braking) {
+        const glow = ctx.createRadialGradient(tx, fy, 0, tx, fy, 16);
+        glow.addColorStop(0, 'rgba(255,40,20,0.45)'); glow.addColorStop(1, 'rgba(255,40,20,0)');
+        ctx.fillStyle = glow; ctx.fillRect(tx - 16, fy - 16, 32, 32);
+        const tail = trace(surface, x + (tx * cos - fy * sin) / PX, y + (tx * sin + fy * cos) / PX, 0, 1.1);
+        lightPool(ctx, ox, oy, tail, wet ? 34 : 21, wet ? 0.46 : 0.22, '255,38,20');
+      }
+      ctx.globalCompositeOperation = 'source-over';
+    };
   };
   ctx.setTransform(1, 0, 0, 1, 0, 0);   // dusk and night over the world; the cars are lit on their own
+  if (weather === 'fog') { ctx.fillStyle = '#a2b6c437'; ctx.fillRect(0, 0, w, h); }
   for (const [r, g, b, a] of [sky.warm, sky.dark]) if (a > 0.01) { ctx.fillStyle = `rgba(${r},${g},${b},${a.toFixed(3)})`; ctx.fillRect(0, 0, w, h); }
   for (const [id, gx, gy, flip, alpha] of glows) {   // lights over the night: warm windows and lamps, red and green signals
     if (alpha < 0.02) continue;
@@ -426,43 +449,29 @@ export function draw(ctx: CanvasRenderingContext2D, game: Scene, cam: { x: numbe
       const pool = ctx.createLinearGradient(0, by, 0, gy);
       pool.addColorStop(0, `rgba(255,214,120,${(0.22 * alpha).toFixed(2)})`); pool.addColorStop(1, 'rgba(255,214,120,0)');
       ctx.fillStyle = pool; ctx.beginPath(); ctx.moveTo(bx - 2, by); ctx.lineTo(bx + 46, gy); ctx.lineTo(bx - 46, gy); ctx.closePath(); ctx.fill();
-      roadLight(bx, 74, 0.36 * alpha);
+      const x = (bx - ox) / PX;
+      const hit = trace(nearby(level, x, 1, game.phase), x, (by - oy) / PX, 0, 6);
+      lightPool(ctx, ox, oy, hit, wet ? 86 : 74, (wet ? 0.54 : 0.36) * alpha);
     }
     ctx.globalCompositeOperation = 'source-over';
   }
-  const shadowOf = (v: Car, alpha: number) => {   // a soft shadow lying on the road, thrown away from the sun or moon and bending with the road
-    const g = v.spec.geo, x = v.chassis.x;
-    // A car can sample 18 shadow points per frame. Search a local stretch once.
-    let surface = track;
-    if (track.length > 80) {
-      const reach = Math.abs(g.bumpers[0][0] - g.tail) * 1.1 + 2;
-      const [a, b] = visibleRange(track, 0, track.length - 1, x - reach, x + reach);
-      surface = track.slice(a, b + 1);
-    }
-    const y0 = groundY(surface, x);
-    if (y0 === null) return;
-    const gap = y0 - (v.chassis.y + AXLE_Y + g.wheelR);
-    if (gap < -0.4 || gap > 4) return;
-    const strength = Math.min(0.34, 0.1 + 0.3 * (sky.key[0] + sky.key[1] + sky.key[2]) / 3) * alpha * (1 - gap / 4), [lx, ly] = sky.light;
-    const stretch = 1 + Math.min(1.2, Math.abs(lx) / ly * 0.5), half = (g.bumpers[0][0] - g.tail) * 0.5 * stretch, mid = x + (lx > 0 ? -1 : 1) * Math.min(1.5, Math.abs(lx) / ly * 0.5) * 0.4 * stretch;
-    const top: [number, number][] = [], bottom: [number, number][] = [];
-    for (let i = 0; i <= 16; i++) {
-      const t = i / 8 - 1, sx = mid + t * half, sy = groundY(surface, sx);
-      if (sy === null) { if (top.length) break; continue; }
-      const thick = Math.max(1, 5 * (1 - t * t));
-      top.push([ox + sx * PX, oy + sy * PX - 1]); bottom.push([ox + sx * PX, oy + sy * PX - 1 + thick]);
-    }
-    if (top.length < 3) return;
-    ctx.setTransform(1, 0, 0, 1, 0, 0);
-    ctx.fillStyle = `rgba(0,0,0,${strength.toFixed(2)})`;
-    ctx.beginPath(); top.forEach(([px, py], i) => (i ? ctx.lineTo(px, py) : ctx.moveTo(px, py))); [...bottom].reverse().forEach(([px, py]) => ctx.lineTo(px, py)); ctx.closePath(); ctx.fill();
+  const shadowOf = (v: Car, alpha: number) => {
+    const { k, dx, dy } = lightFor(v), r = Math.hypot(dx, dy) || 1;
+    const lx = sky.light[0] * (1 - k) + dx / r * k;
+    const ly = sky.light[1] * (1 - k) - dy / r * k;
+    const strength = Math.min(0.38, 0.1 + (sky.key[0] + sky.key[1] + sky.key[2]) * 0.1 + 0.19 * k);
+    shadow(ctx, v === car ? edges : ghostEdges!, ox, oy, v, lx, ly, strength, alpha);
   };
+  if (live) art.effects.trails(view);
   if (ghost) shadowOf(ghost.car, 0.35);
   shadowOf(car, 1);
-  if (ghost) { ctx.globalAlpha = 0.35; vehicle(ghost.car); ctx.globalAlpha = 1; }
-  vehicle(car);
+  const behind = ghost && prepareVehicle(ghost.car), player = prepareVehicle(car);
+  const batch = gpu?.flush() ?? null;
+  if (behind) { ctx.globalAlpha = 0.35; behind(batch); ctx.globalAlpha = 1; }
+  player?.(batch);
   ctx.setTransform(1, 0, 0, 1, 0, 0);
   if (A) paintFront(view);   // banners, tape, verge plants and the near strips
+  art.effects.weather(view, weather);
   const { roof, head } = car.spec.geo, top = Math.round(Math.min(head.y - head.r, ...roof.map(r => r[1])) * PX);   // the highest point of the body, for what is shown over the car
   if (car.spec.boost > 0) {
     if (car.boosting) {   // flame out of the back

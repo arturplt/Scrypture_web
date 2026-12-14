@@ -10,7 +10,8 @@ Everything draws in `draw.ts` (`draw(ctx, scene, cam, art, ghost?, mode)`), whic
 4. Wooden track, spikes, pine cones, fuel cans.
 5. `paintBack` – houses, signs, poles, lamps, start and finish, pit and paddock props.
 6. Dusk and night overlays, then window and lamp glows and pools of road light.
-7. Shadows, cars with their own lighting, then `paintFront` for banners, tape and plants.
+7. Tyre marks and particles, contact shadows, cars, beams and brake glows, then `paintFront` for banners, tape and plants.
+8. Rain or snow, followed by gameplay indicators. The HUD and controls stay clear.
 
 The drive screen chooses `lite` for coarse pointers and `live` otherwise. Both light cars and nearby surfaces. The editor uses `lite-editor` or `editor` to shade all visible materials in a single redraw.
 
@@ -36,7 +37,7 @@ All functions take a `View` (`ctx, w, h, ox, oy, cam, level, sky, ticks, rally, 
 - `paintBack` – houses on level ground only (each on a lawn bank), then streams of props placed in world metres by `stream(period, offset, salt, chance, half, maxDy, ...)`. Every prop needs level ground under it (`maxDy` ≤ 0.12 m) and stays clear of the gates and of `keepOut` ranges (decks, loops, wooden track). Props stand `SINK` = 6 px down into the road band. Start gate, countdown lights, finish gate and paddock dressing are here too. Lights to add later are pushed into the `glows` list.
 - `paintFront` – banners, finish tape, verge plants, foreground clumps (cut from the pack's meadow and scrub strips) and double-size plants. All world-pinned and flat-ground only.
 
-No people sprites (fans, marshal, photographer) are used, by decision.
+Roadside spectators are off by default. Enabling them adds cheering groups and a marshal and photographer near the finish. Wind affects only the upper parts of plants and trees. Flags and warning lights use the simulation clock.
 
 ## `lighting.ts` and the material sheets
 
@@ -46,9 +47,17 @@ The clock starts at 05:00 and advances one hour every ten seconds. Set `window.m
 
 Each car loads one `materials.png` covering left, right, front and rear. The same format serves the track. `materials.json` gives each sprite's rectangle within one of three vertically stacked planes. The first holds albedo with ambient occlusion, the second holds RGB normals with positive Y up, and the last holds height, depth and roughness in RGB. Data texels are opaque to preserve channel values during canvas readback.
 
-`MaterialSheet` reads each visible sprite once. `buildLit` normalises the normals and combines depth with fine relief. The Fiat pack supplies relative height only, so the importer uses it to approximate depth. The shader samples one and three steps towards the light for short contact shadows. Roughness controls highlights. The car transforms the sky direction and nearest active bulb into sprite space as it rotates. Separate wheels and distant field strips use the cheaper `tint` path.
+`MaterialSheet` reads each visible sprite once. `buildLit` normalises the normals and combines depth with fine relief. The Fiat pack supplies relative height only, so the importer uses it to approximate depth. The shader samples one and three steps towards the light for short contact shadows. Roughness controls both highlight width and intensity. The car transforms the sky direction and a weighted position of nearby lamps into sprite space as it rotates. Separate wheels and distant field strips use the cheaper `tint` path.
 
-`shade` rounds light directions and colours to reuse recent results. It recycles up to six canvases per car view and two per scenery sprite. Live drawing allows two scenery updates per frame. The car gets the first frame after a sheet loads. Larger props become eligible over the next six frames. `shadeFor` accounts for whether the sprite sits above or below the night overlay.
+The Canvas path caches up to six base images per car view. The sky, short relief shadows and headlamp determine the base. A passing lamp changes a separate warm reflection on the paint and glass. The player and ghost have independent output buffers. Returning to an unlit stretch uses the cached base directly. The front and rear light masks are horizontal runs in `materials.json`. For the Fiat, these come from the lens colours and locations in the original sprites.
+
+Scenery uses two canvases per sprite with a shared CPU buffer. Its light changes on a common clock every 0.625 seconds. The road, signs and fuel take priority over decorations. The scenery budgets at Q2, Q1 and Q0 are 32,000, 18,000 and 10,000 pixels and 2, 1.1 and 0.65 ms per frame respectively. A large sprite can exceed the budget after five deferred frames. A cold sheet staggers the first reads and uses pre-lit art in the meantime. The editor uses an unlimited budget. Cropped banners store two additional offsets after their material rectangle.
+
+`surfaces.ts` traces the headlight fan against the local track, including gaps, bridge decks and the active loop phase. The first hit limits each ray. Contact patches sit under grounded tyres, and the longer shadow moves with the light and fades during jumps. Road light follows the slope. The pictures below show daylight, a floodlight, a climb with brake lights, and an airborne car.
+
+![Road and vehicle lighting in four fixed test scenes](maluchrite-road-lighting.png)
+
+The optional `carGl.ts` WebGL 2 path uploads the selected car sheet once and shades the player and ghost in a single instanced draw. The 2D renderer copies those native-sized regions into the scene. This keeps the wheel pivots, lighting masks and track identical between paths. Creation failure or a lost context falls back to the CPU. Extra compositing can outweigh the benefit on some devices, so this setting defaults to off.
 
 After updating the source packs or rebuilding the rig sprites, regenerate the runtime sheets from the project root. Supply paths to the three extracted folders in this order. The track folder must contain the matching v2 atlas.
 
@@ -71,6 +80,18 @@ node scripts/maluch-lights.mjs
 ## Cars
 
 `cars.ts` has the six cars (Maluch plus five from the Polish Cars pack), each with its own geometry (`Geo`), mass, power, grip and price; `cars.art.json` holds sprite offsets and sizes. Both are generated by `scripts/build-maluch-cars.py` from the pack. A build code is six upgrade digits plus an optional car letter. The campaign always uses the Maluch. Engine sound comes from the Mototeka kit synth (`mototeka.js`, wrapped in `sound.ts`, loaded on demand, with an oscillator fallback).
+
+## Display options and measurements
+
+Under **Maluchrite → Display**, select clear skies, rain, snow or fog. Clear is the default. The editor and pen keep their original weather. Rain adds wet asphalt and stronger reflected light. A single scrolling tile supplies the precipitation. Dust, skids, spray and exhaust use a bounded history that clears on restart. A filtered noise loop responds to tyre contact, surface and slip. These effects leave physics, replay inputs and course generation unchanged.
+
+![Clear, rain, snow and fog with daylight on the left and night on the right](maluchrite-weather.png)
+
+**Show FPS and timings** updates twice per second. Q2 is the full detail available for the selected device preset. Sustained slow frames lower detail through Q1 to Q0, reducing decorative work before changing anything about the car. Recovery requires a longer period of smooth frames. The simulation still runs at 120 Hz.
+
+The overlay reports frame rate, 95th percentile frame interval, actual car renderer, simulation and drawing time. R counts material reads, B counts base paints, L counts local reflection paints and kpx counts thousands of pixels submitted by the CPU material path. The display menu shows the most recent monitored run, including startup, seconds 5–20 and the final minute. The local keys are `maluchrite.display` and `maluchrite.lastRun`. These measurements stay on the device and exclude hidden tabs, the pen hold and completed runs.
+
+See [measurement results and device checks](maluchrite-improvements.md).
 
 ## Performance notes
 

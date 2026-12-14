@@ -14,6 +14,7 @@ import type { Trick } from '../maluch/tricks';
 import { uiPlay } from '../audio/uiSound';
 import { buzz } from '../audio/haptics';
 import { DT } from '../maluch/tuning';
+import { FramePacing, RunMonitor } from '../maluch/performance';
 import './maluchrite.css';
 
 const TRICK_KEYS = { air: 'mlAir', backflip: 'mlBackflip', frontflip: 'mlFrontflip', wheelie: 'mlWheelie', turn: 'mlAirTurn' } as const;
@@ -52,13 +53,22 @@ export function useDrive(drive: Drive) {
   const turning = useRef(false);
   const art = useRef<Art | null>(null);
   const motor = useRef<Motor | null>(null);
+  const meter = useRef<HTMLOutputElement>(null);
+  const monitor = useRef<RunMonitor | null>(null);
+  const [pacing] = useState(() => new FramePacing());
   const [lite] = useState(isCoarse);
 
   const redraw = useCallback(() => {
     const ctx = canvas.current?.getContext('2d', { alpha: !!now.current.pen });
     if (ctx && art.current) draw(ctx, now.current.scene(), cam.current, art.current, now.current.ghost?.(), lite ? 'lite' : 'live');
   }, [lite]);
-  const restart = useCallback(() => { now.current.restart(); cam.current = cameraAt(now.current.scene(), !!now.current.pen); turning.current = false; redraw(); }, [redraw]);
+  const restart = useCallback(() => {
+    monitor.current?.save();
+    monitor.current = art.current?.settings.monitor ? new RunMonitor() : null;
+    if (meter.current) meter.current.textContent = '';
+    now.current.restart(); cam.current = cameraAt(now.current.scene(), !!now.current.pen);
+    turning.current = false; pacing.reset(); redraw();
+  }, [redraw, pacing]);
   const flip = useCallback(() => { turning.current = true; }, []);   // taken by the next step, so a recording has it
 
   useEffect(() => {
@@ -66,6 +76,8 @@ export function useDrive(drive: Drive) {
     // used to paint dozens of frames at once and leave a listener per run on the shared atlas.
     const save = store.getState().maluch;
     art.current = loadArt(null, save.wheel, !!now.current.pen, now.current.car ?? save.car, lite);
+    const loaded = art.current;
+    monitor.current = loaded.settings.monitor ? new RunMonitor() : null;
     const el = area.current!, c = canvas.current!;
     const fit = () => {
       const r = el.getBoundingClientRect(), dpr = window.devicePixelRatio || 1, pw = r.width * dpr, ph = r.height * dpr;
@@ -78,17 +90,29 @@ export function useDrive(drive: Drive) {
     fit();
     const ro = new ResizeObserver(fit);
     ro.observe(el);
-    return () => ro.disconnect();
+    return () => {
+      monitor.current?.save();
+      loaded.gpu?.dispose();
+      ro.disconnect();
+    };
   }, [lite]);
 
   useEffect(() => {
-    let raf = 0, last = performance.now(), acc = 0;
+    let raf = 0, last = performance.now(), acc = 0, measuring = false;
     const on = (p: Pad) => held.current.has(`${p}:key`) || held.current.has(`${p}:touch`);
     const frame = (ts: number) => {
-      const dt = Math.min(0.1, Math.max(0, (ts - last) / 1000)); last = ts;
-      acc = document.hidden || now.current.pen?.hold ? 0 : acc + dt;
+      const elapsed = ts - last, dt = Math.min(0.1, Math.max(0, elapsed / 1000)); last = ts;
+      const paused = document.hidden || now.current.pen?.hold;
+      const active = !paused && !now.current.over;
+      const sample = active && measuring;
+      measuring = active;
+      if (sample) pacing.sample(elapsed);
+      if (art.current) art.current.detail = pacing.detail;
+      const perf = monitor.current, start = perf ? performance.now() : 0;
+      acc = paused ? 0 : acc + dt;
       const input: Controls = { boost: on('boost'), gas: on('gas') || on('boost'), brake: on('brake'), tilt: ((on('fore') ? 1 : 0) - (on('back') ? 1 : 0)) as Controls['tilt'] };
       while (acc >= DT) { acc -= DT; now.current.step(turning.current ? { ...input, turn: true } : input); turning.current = false; }
+      const stepped = perf ? performance.now() : 0;
       // the camera looks ahead of where the car is going
       const k = 1 - Math.exp(-4 * dt), m = cam.current, c = now.current.scene().car;
       m.x += (c.chassis.x + c.dir * 1.2 + c.chassis.vx * 0.2 - m.x) * k;
@@ -96,17 +120,29 @@ export function useDrive(drive: Drive) {
       if (now.current.pen) m.y += (heightAt(now.current.scene().level.ground, c.chassis.x) - m.y) * (1 - Math.exp(-2 * dt));
       else m.y += (c.chassis.y - m.y) * k;
       if (now.current.pen) penView.bare = true;   // the pen's sky stays put: sliding it meant redrawing it every frame
-      now.current.frame(); redraw();
+      now.current.frame();
+      const effects = art.current?.effects;
+      if (effects) effects.gas = input.gas;
+      const drawStart = perf ? performance.now() : 0;
+      redraw();
+      if (perf && sample) {
+        const line = perf.record(elapsed, stepped - start, performance.now() - drawStart, pacing.detail);
+        if (line && meter.current) meter.current.textContent = line;
+      }
       const volume = store.getState().settings.volume, running = !c.crashed && !now.current.over && !document.hidden && now.current.scene().fuel !== 0;
       if (volume > 0) motor.current ??= createMotor(carDef(now.current.car ?? store.getState().maluch.car).engine);
-      motor.current?.set(Math.abs(c.wheels[c.dir === 1 ? 0 : 1].w) / c.spec.spin, input.gas, running ? volume : 0);
+      motor.current?.set(Math.abs(c.wheels[c.dir === 1 ? 0 : 1].w) / c.spec.spin, input.gas, running ? volume : 0,
+        c.touching[0] || c.touching[1] ? effects?.surface : undefined, Math.abs(c.chassis.vx), effects?.slip);
       raf = requestAnimationFrame(frame);
     };
     raf = requestAnimationFrame(frame);
-    const hush = () => { if (document.hidden) motor.current?.set(0, false, 0); };   // no frames run while hidden
+    const hush = () => {
+      measuring = false; last = performance.now(); acc = 0; pacing.reset();
+      if (document.hidden) { held.current.clear(); motor.current?.set(0, false, 0); }
+    };
     document.addEventListener('visibilitychange', hush);
     return () => { cancelAnimationFrame(raf); document.removeEventListener('visibilitychange', hush); motor.current?.dispose(); motor.current = null; penView.bare = false; };
-  }, [redraw]);
+  }, [redraw, pacing]);
 
   useEffect(() => {
     const down = (e: KeyboardEvent) => {
@@ -128,7 +164,7 @@ export function useDrive(drive: Drive) {
     return () => { window.removeEventListener('keydown', down); window.removeEventListener('keyup', up); window.removeEventListener('blur', drop); };
   }, [flip, restart]);
 
-  return { canvas, area, held, flip, restart };
+  return { canvas, area, held, flip, restart, meter };
 }
 
 /** Name the tricks just landed, for a couple of seconds. */
@@ -156,6 +192,7 @@ export function DriveScreen({ drive, hud, message, notice, children }: { drive: 
       <div className="ml-hud small">{hud}</div>
       <div className="ml-area" ref={drive.area}>
         <canvas ref={drive.canvas} role="img" aria-label={t('maluchrite')} />
+        <output className="ml-meter" aria-live="off" ref={drive.meter} />
         {message && <p className="ml-crash" role="status">{message}</p>}
         {notice && !message && <p className="ml-crash" role="status">{notice}</p>}
       </div>
