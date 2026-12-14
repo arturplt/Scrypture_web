@@ -1,17 +1,19 @@
 /** What both ways of playing share: the canvas, the camera, the keys and touch buttons, and the loop. */
-import { useCallback, useEffect, useRef, useState, type PointerEvent, type ReactNode } from 'react';
+import { memo, useCallback, useEffect, useRef, useState, type PointerEvent, type ReactNode } from 'react';
 import { store, useAppState } from '../data/hooks';
 import { useI18n } from '../i18n/useT';
 import { PixelButton } from '../ui/PixelButton';
 import { penView } from '../ui/penView';
+import { isCoarse } from '../ui/usePhone';
 import { enterFullscreen, exitFullscreen, isFullscreen, useFullscreen } from '../ui/fullscreen';
 import { draw, heightAt, loadArt, type Art, type Scene } from '../maluch/draw';
 import type { Controls } from '../maluch/game';
+import { carDef } from '../maluch/cars';
 import { createMotor, type Motor } from '../maluch/sound';
 import type { Trick } from '../maluch/tricks';
 import { uiPlay } from '../audio/uiSound';
 import { buzz } from '../audio/haptics';
-import { DT, MAX_SPIN } from '../maluch/tuning';
+import { DT } from '../maluch/tuning';
 import './maluchrite.css';
 
 const TRICK_KEYS = { air: 'mlAir', backflip: 'mlBackflip', frontflip: 'mlFrontflip', wheelie: 'mlWheelie', turn: 'mlAirTurn' } as const;
@@ -22,6 +24,8 @@ const cameraAt = (s: Scene, pen?: boolean) => ({ x: s.car.chassis.x, y: pen ? he
 export interface Drive {
   /** the run on screen */
   scene: () => Scene;
+  /** the car on screen, when it is not the one chosen in the garage (the campaign is for the Maluch) */
+  car?: string;
   ghost?: () => Scene | undefined;
   /** one physics step with what is pressed */
   step: (c: Controls) => void;
@@ -48,29 +52,34 @@ export function useDrive(drive: Drive) {
   const turning = useRef(false);
   const art = useRef<Art | null>(null);
   const motor = useRef<Motor | null>(null);
+  const [lite] = useState(isCoarse);
 
   const redraw = useCallback(() => {
-    const ctx = canvas.current?.getContext('2d');
-    if (ctx && art.current) draw(ctx, now.current.scene(), cam.current, art.current, now.current.ghost?.());
-  }, []);
+    const ctx = canvas.current?.getContext('2d', { alpha: !!now.current.pen });
+    if (ctx && art.current) draw(ctx, now.current.scene(), cam.current, art.current, now.current.ghost?.(), lite ? 'lite' : 'live');
+  }, [lite]);
   const restart = useCallback(() => { now.current.restart(); cam.current = cameraAt(now.current.scene(), !!now.current.pen); turning.current = false; redraw(); }, [redraw]);
   const flip = useCallback(() => { turning.current = true; }, []);   // taken by the next step, so a recording has it
 
   useEffect(() => {
-    art.current = loadArt(redraw, store.getState().maluch.wheel, !!now.current.pen);
+    // The next animation frame picks up newly loaded sprites. Redrawing on every image load
+    // used to paint dozens of frames at once and leave a listener per run on the shared atlas.
+    const save = store.getState().maluch;
+    art.current = loadArt(null, save.wheel, !!now.current.pen, now.current.car ?? save.car, lite);
     const el = area.current!, c = canvas.current!;
     const fit = () => {
       const r = el.getBoundingClientRect(), dpr = window.devicePixelRatio || 1, pw = r.width * dpr, ph = r.height * dpr;
       const scale = Math.max(1, Math.min(2, Math.round(dpr)));   // device pixels per sprite pixel: 2 on dense (phone) screens, 1 on ordinary ones
-      c.width = Math.max(1, Math.ceil(pw / scale)); c.height = Math.max(1, Math.ceil(ph / scale));
+      const width = Math.max(1, Math.ceil(pw / scale)), height = Math.max(1, Math.ceil(ph / scale));
+      if (c.width !== width) c.width = width;
+      if (c.height !== height) c.height = height;
       c.style.width = `${c.width * scale / dpr}px`; c.style.height = `${c.height * scale / dpr}px`;
-      redraw();
     };
     fit();
     const ro = new ResizeObserver(fit);
     ro.observe(el);
     return () => ro.disconnect();
-  }, [redraw]);
+  }, [lite]);
 
   useEffect(() => {
     let raf = 0, last = performance.now(), acc = 0;
@@ -89,8 +98,8 @@ export function useDrive(drive: Drive) {
       if (now.current.pen) penView.bare = true;   // the pen's sky stays put: sliding it meant redrawing it every frame
       now.current.frame(); redraw();
       const volume = store.getState().settings.volume, running = !c.crashed && !now.current.over && !document.hidden && now.current.scene().fuel !== 0;
-      if (volume > 0) motor.current ??= createMotor();
-      motor.current?.set(Math.abs(c.wheels[c.dir === 1 ? 0 : 1].w) / MAX_SPIN, input.gas, running ? volume : 0);
+      if (volume > 0) motor.current ??= createMotor(carDef(now.current.car ?? store.getState().maluch.car).engine);
+      motor.current?.set(Math.abs(c.wheels[c.dir === 1 ? 0 : 1].w) / c.spec.spin, input.gas, running ? volume : 0);
       raf = requestAnimationFrame(frame);
     };
     raf = requestAnimationFrame(frame);
@@ -141,13 +150,48 @@ export function useTrickNotice() {
 
 export function DriveScreen({ drive, hud, message, notice, children }: { drive: Drive & ReturnType<typeof useDrive>; hud: ReactNode; message?: string; notice?: string; children?: ReactNode }) {
   const { t } = useI18n();
+  return (
+    <div className={`screen ml${drive.pen ? ' ml-pen' : ''}${drive.pen?.hold ? ' ml-held' : ''}`} onContextMenu={e => e.preventDefault()}>
+      <DriveTop pen={!!drive.pen} onMenu={drive.onMenu} flip={drive.flip} restart={drive.restart} />
+      <div className="ml-hud small">{hud}</div>
+      <div className="ml-area" ref={drive.area}>
+        <canvas ref={drive.canvas} role="img" aria-label={t('maluchrite')} />
+        {message && <p className="ml-crash" role="status">{message}</p>}
+        {notice && !message && <p className="ml-crash" role="status">{notice}</p>}
+      </div>
+      {!drive.pen && <p className="ml-help muted small">{t('mlKeys')}</p>}
+      <DrivePads held={drive.held} flip={drive.flip} />
+      {children}
+    </div>
+  );
+}
+
+// Distance, fuel and height can change every frame. Keep the themed buttons out of those renders.
+const DriveTop = memo(function DriveTop(drive: Pick<ReturnType<typeof useDrive>, 'flip' | 'restart'> & { pen: boolean; onMenu: () => void }) {
+  const { t } = useI18n();
   const full = useFullscreen();
+  return (
+    <div className="ml-top">
+      <PixelButton scale={1} variant="red" size={drive.pen ? 'compact' : undefined} onClick={drive.onMenu}>{t('back')}</PixelButton>
+      <PixelButton scale={1} className="ml-turn-top" onClick={drive.flip}>{t('mlTurn')}</PixelButton>
+      <PixelButton scale={1} size={drive.pen ? 'compact' : undefined} onClick={drive.restart}>{t('restart')}</PixelButton>
+      {full.supported && !drive.pen && <PixelButton scale={1} onClick={toggleFull} aria-label={t(full.active ? 'fullscreenExit' : 'fullscreenEnter')} aria-pressed={full.active}>
+        {/* four corners: the pixel font has no glyph for this */}
+        <svg viewBox="0 0 8 8" width="16" height="16" fill="currentColor" shapeRendering="crispEdges" aria-hidden><path d="M0 0h3v1H1v2H0zM5 0h3v3H7V1H5zM0 5h1v2h2v1H0zM7 5h1v3H5V7h2z" /></svg>
+      </PixelButton>}
+    </div>
+  );
+});
+
+const DrivePads = memo(function DrivePads(drive: Pick<ReturnType<typeof useDrive>, 'held' | 'flip'>) {
+  const { t } = useI18n();
   const boost = useAppState(s => s.maluch.build.boost) > 0;
   // Each finger holds the pad it is on. It can slide straight to another; sliding off them all keeps hold of the last.
   const fingers = useRef(new Map<number, Pad | 'turn'>());
   const settle = () => {
+    const pressed = [...fingers.current.values()];
     for (const p of ['gas', 'brake', 'back', 'fore', 'boost'] as const) {
-      if ([...fingers.current.values()].includes(p)) drive.held.current.add(`${p}:touch`); else drive.held.current.delete(`${p}:touch`);
+      if (pressed.includes(p)) drive.held.current.add(`${p}:touch`); else drive.held.current.delete(`${p}:touch`);
     }
   };
   const put = (id: number, p: Pad | 'turn') => {
@@ -169,37 +213,17 @@ export function DriveScreen({ drive, hud, message, notice, children }: { drive: 
   });
   const pad = (p: Pad, label: string, name: string) => <PixelButton scale={1} className={`ml-pad ml-${p}`} aria-label={name} {...touch(p)}>{label}</PixelButton>;
   return (
-    <div className={`screen ml${drive.pen ? ' ml-pen' : ''}${drive.pen?.hold ? ' ml-held' : ''}`} onContextMenu={e => e.preventDefault()}>
-      <div className="ml-top">
-        <PixelButton scale={1} variant="red" size={drive.pen ? 'compact' : undefined} onClick={drive.onMenu}>{t('back')}</PixelButton>
-        <PixelButton scale={1} className="ml-turn-top" onClick={drive.flip}>{t('mlTurn')}</PixelButton>
-        <PixelButton scale={1} size={drive.pen ? 'compact' : undefined} onClick={drive.restart}>{t('restart')}</PixelButton>
-        {full.supported && !drive.pen && <PixelButton scale={1} onClick={toggleFull} aria-label={t(full.active ? 'fullscreenExit' : 'fullscreenEnter')} aria-pressed={full.active}>
-          {/* four corners: the pixel font has no glyph for this */}
-          <svg viewBox="0 0 8 8" width="16" height="16" fill="currentColor" shapeRendering="crispEdges" aria-hidden><path d="M0 0h3v1H1v2H0zM5 0h3v3H7V1H5zM0 5h1v2h2v1H0zM7 5h1v3H5V7h2z" /></svg>
-        </PixelButton>}
+    <div className="ml-pads">
+      <div className="ml-thumb">
+        <PixelButton scale={1} className="ml-pad ml-wide" {...touch('turn')} onClick={e => { if (e.detail === 0) drive.flip(); }}>{t('mlTurn')}</PixelButton>
+        {pad('back', '↺', t('mlLeanBack'))}
+        {pad('fore', '↻', t('mlLeanFore'))}
       </div>
-      <div className="ml-hud small">{hud}</div>
-      <div className="ml-area" ref={drive.area}>
-        <canvas ref={drive.canvas} role="img" aria-label={t('maluchrite')} />
-        {message && <p className="ml-crash" role="status">{message}</p>}
-        {notice && !message && <p className="ml-crash" role="status">{notice}</p>}
+      <div className="ml-thumb">
+        {boost && <div className="ml-wide">{pad('boost', t('mlBoost'), t('mlBoost'))}</div>}
+        {pad('brake', t('mlBrake'), t('mlBrake'))}
+        {pad('gas', t('mlGas'), t('mlGas'))}
       </div>
-      {!drive.pen && <p className="ml-help muted small">{t('mlKeys')}</p>}
-      {/* two thumbs: steering on the left, pedals on the right, the extras above each pair */}
-      <div className="ml-pads">
-        <div className="ml-thumb">
-          <PixelButton scale={1} className="ml-pad ml-wide" {...touch('turn')} onClick={e => { if (e.detail === 0) drive.flip(); }}>{t('mlTurn')}</PixelButton>
-          {pad('back', '↺', t('mlLeanBack'))}
-          {pad('fore', '↻', t('mlLeanFore'))}
-        </div>
-        <div className="ml-thumb">
-          {boost && <div className="ml-wide">{pad('boost', t('mlBoost'), t('mlBoost'))}</div>}
-          {pad('brake', t('mlBrake'), t('mlBrake'))}
-          {pad('gas', t('mlGas'), t('mlGas'))}
-        </div>
-      </div>
-      {children}
     </div>
   );
-}
+});

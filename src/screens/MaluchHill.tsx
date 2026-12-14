@@ -17,9 +17,9 @@ export function MaluchHill({ onMenu, pen }: { onMenu: () => void; /** played in 
   const { t } = useI18n();
   const best = useAppState(s => s.maluch.far);
   const game = useRef<Hill>(null as unknown as Hill);
-  const build = useAppState(s => s.maluch.build);
+  const build = useAppState(s => s.maluch.build), car = useAppState(s => s.maluch.car);
   const paid = useRef(false);
-  const begin = () => { game.current = newHill(Date.now().toString(36), specOf(build)); paid.current = false; };
+  const begin = () => { game.current = newHill(Date.now().toString(36), specOf(build, car)); paid.current = false; };
   if (!game.current) begin();
   const [hud, setHud] = useState(() => readHud(game.current));
   const [record, setRecord] = useState(false);

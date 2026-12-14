@@ -3,8 +3,8 @@ import { ITEM_R, SPIKE_R, type Level, type Point } from './levels';
 import type { Segment } from './physics';
 import type { Spec } from './spec';
 import { newTrickWatch, watchTricks, type Trick, type TrickWatch } from './tricks';
-import { newCar, onChassis, step, turn, type Car, type Input } from './physics';
-import { BUMPERS, BUMPER_R, DT, HEAD, ROOF, WHEEL_R } from './tuning';
+import { newCar, step, turn, type Car, type Input } from './physics';
+import { BUMPER_R, DT } from './tuning';
 
 /** What is pressed on one step; `turn` is a single press. */
 export interface Controls extends Input { turn?: boolean }
@@ -37,14 +37,26 @@ export function segmentsOf(g: Game): readonly Segment[] {
   return got;
 }
 export const millis = (g: Game) => Math.round(g.ticks * DT * 1000);
-export const applesLeft = (g: Game) => g.taken.filter(t => !t).length;
+export function applesLeft(g: Game) {
+  let left = 0;
+  for (const taken of g.taken) if (!taken) left++;
+  return left;
+}
 
 /** Do the wheels, any edge of the body or the driver's head reach a thing of radius `r` at `p`? */
 export function reaches(car: Car, p: Point, r: number): boolean {
-  const near = (x: number, y: number, own: number) => Math.hypot(p[0] - x, p[1] - y) < own + r;
-  const [hx, hy] = onChassis(car, HEAD.x, HEAD.y);
-  return car.wheels.some(w => near(w.x, w.y, WHEEL_R)) || near(car.chassis.x, car.chassis.y, 0.35) || near(hx, hy, HEAD.r)
-    || [...BUMPERS, ...ROOF].some(([x, y]) => near(...onChassis(car, x, y), BUMPER_R));
+  const { head, bumpers, roof, wheelR } = car.spec.geo, ch = car.chassis;
+  const near = (x: number, y: number, own: number) => Math.abs(p[0] - x) < own + r && Math.hypot(p[0] - x, p[1] - y) < own + r;
+  if (near(car.wheels[0].x, car.wheels[0].y, wheelR) || near(car.wheels[1].x, car.wheels[1].y, wheelR) || near(ch.x, ch.y, 0.35)) return true;
+  const cos = Math.cos(ch.a), sin = Math.sin(ch.a);
+  const body = (x: number, y: number, radius: number) => {
+    const fx = x * car.dir;
+    return near(ch.x + fx * cos - y * sin, ch.y + fx * sin + y * cos, radius);
+  };
+  if (body(head.x, head.y, head.r)) return true;
+  for (const [x, y] of bumpers) if (body(x, y, BUMPER_R)) return true;
+  for (const [x, y] of roof) if (body(x, y, BUMPER_R)) return true;
+  return false;
 }
 
 /** After a crash the car still tumbles; after the flower everything stops. */

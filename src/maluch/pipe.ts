@@ -4,7 +4,7 @@ import type { Point } from './levels';
 import { newCar, step, turn, type Car, type Segment } from './physics';
 import type { Spec } from './spec';
 import { newTrickWatch, watchTricks, type Trick, type TrickWatch } from './tricks';
-import { DT, WHEEL_R } from './tuning';
+import { DT } from './tuning';
 
 const RADIUS = 7, FLOOR = 5, COPING = 0.4, DECK = 6, WALL = 60, SWING = 30, SETTLE = 9;
 
@@ -44,7 +44,7 @@ export function tickPipe(g: Pipe, input: Controls) {
   g.ticks++;
   if (g.car.crashed) { g.status = 'crashed'; return; }
   // the lower wheel, on the wall or in the air
-  g.height = Math.max(0, -Math.max(g.car.wheels[0].y, g.car.wheels[1].y) - WHEEL_R);
+  g.height = Math.max(0, -Math.max(g.car.wheels[0].y, g.car.wheels[1].y) - g.car.spec.geo.wheelR);
   g.top = Math.max(g.top, g.height);
   g.tricks.push(...watchTricks(g.watch, g.car));
 }

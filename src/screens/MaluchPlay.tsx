@@ -41,10 +41,10 @@ interface RaceProps { track: Level; title: string; best: number | undefined; sav
 
 function Race({ track, title, best, saved, paid, onWin, next, onMenu }: RaceProps) {
   const { t } = useI18n();
-  const build = useAppState(s => s.maluch.build);
+  const build = useAppState(s => s.maluch.build), chosen = useAppState(s => s.maluch.car), car = paid ? 'maluch' : chosen;   // the campaign's roads are drawn for the Maluch
   const game = useRef<Game>(null as unknown as Game);
   const ghost = useRef<Ghost | null>(null);
-  const begin = () => { game.current = newGame(track, specOf(build)); ghost.current = newGhost(track, saved); };
+  const begin = () => { game.current = newGame(track, specOf(build, car)); ghost.current = newGhost(track, saved); };
   if (!game.current) begin();
   const [hud, setHud] = useState(() => readHud(game.current));
   const [record, setRecord] = useState(false);
@@ -53,6 +53,7 @@ function Race({ track, title, best, saved, paid, onWin, next, onMenu }: RaceProp
 
   const drive: Drive = {
     scene: () => game.current,
+    car,
     ghost: () => ghost.current?.game,
     step: c => { tick(game.current, c); if (ghost.current) tickGhost(ghost.current); },
     frame: () => {
@@ -65,7 +66,7 @@ function Race({ track, title, best, saved, paid, onWin, next, onMenu }: RaceProp
         else {
           uiPlay('hoop', 1); buzz('level');
           setRecord(millis(g) < (best ?? Infinity));
-          onWin(millis(g), pack(g.log), buildCode(build));
+          onWin(millis(g), pack(g.log), buildCode(build, car));
           if (paid) actions.maluchEarn(g.bonus);   // tricks pay when the level is finished
         }
       }

@@ -7,25 +7,37 @@ import { groundY, shapeOf } from './editor';
 import { SPIKE_R, type Level, type Loop, type Point, type Wood } from './levels';
 import { BEAMS, LOOP, TRACK_IDS, isGap, type TrackId } from './trackParts';
 import { ON_BACK, onChassis, type Car } from './physics';
+import { carArt } from './cars';
+import { frameOf, sharedRally, type Rally } from './rally';
+import { hash, heightAt as heightAtScenery, paintBack, paintFar, paintFront, paintHedge, paintRoad, type Glow, type View } from './scenery';
+import { visibleRange } from './trackCache';
+import { beginLighting, buildLit, flatTint, shade, shadeFor, skyAt, tint, type LitMap, type Rgb } from './lighting';
 import { AXLE_Y, PX, TURN_SHOW, WHEEL_R } from './tuning';
 
-export interface Art { right: HTMLImageElement; left: HTMLImageElement; wheel: HTMLImageElement; front: HTMLImageElement; rear: HTMLImageElement; cone: HTMLImageElement; target: HTMLImageElement; /** in Bóbr's pen: its four meadow strips, far to near, the sky being left clear above them */ meadow?: Meadow[]; /** the strips stacked into one deep tile, once */ turf?: CanvasPattern; /** the pack's soil tile, for the ground in levels */ soil: HTMLImageElement; soilFill?: CanvasPattern; /** the wooden track's pieces and beams by name, and the mirrored copies made of them */ track: Record<string, HTMLImageElement>; flipped: Map<string, HTMLCanvasElement> }
+export interface Art { right: HTMLImageElement; left: HTMLImageElement; wheel: HTMLImageElement; front: HTMLImageElement; rear: HTMLImageElement; cone: HTMLImageElement; target: HTMLImageElement; /** in Bóbr's pen: its four meadow strips, far to near, the sky being left clear above them */ meadow?: Meadow[]; /** the strips stacked into one deep tile, once */ turf?: CanvasPattern; /** the pack's soil tile, for the ground in levels */ soil: HTMLImageElement; soilFill?: CanvasPattern; soilRock?: boolean; /** the wooden track's pieces and beams by name, and the mirrored copies made of them */ track: Record<string, HTMLImageElement>; flipped: Map<string, HTMLCanvasElement>; /** the Mototeka track pack's atlas, and the far picture (sky to village) drawn on its own and put behind the world */ atlas?: Rally; /** a pack car's lamps: a strip of headlamps, brake lamps and indicators, for each side */ lights?: { right: HTMLImageElement; left: HTMLImageElement }; /** a pack car's colour and normal pictures for each side, and the maps read from them once they are loaded */ maps?: Record<'right' | 'left', { albedo: HTMLImageElement; normal: HTMLImageElement; lit?: LitMap | null }>; /** a pack car: where each of its sprites sits (offsets from the hub midpoint) and the tyre's size */ pack?: { right: readonly number[]; left: readonly number[]; front: readonly number[]; rear: readonly number[]; wheel: number } }
 interface Meadow { strip: HTMLImageElement; pattern?: CanvasPattern | null }
-export function loadArt(onLoad: () => void, wheel = 'silver_steel', pen = false): Art {
+export function loadArt(onLoad: (() => void) | null, wheel = 'silver_steel', pen = false, car = 'maluch', lite = false): Art {
   const load = (src: string) => { const i = new Image(); i.onload = onLoad; i.src = src; return i; };
   const img = (name: string, folder = 'maluch') => load(`${import.meta.env.BASE_URL}assets/${folder}/${name}.png`);
-  return { right: img('side_right_body'), left: img('side_left_body'), wheel: img(`wheel_${wheel}`), front: img('front'), rear: img('rear'), cone: img('pinecone', 'items'), target: img('target', 'raw'), soil: img('soil', 'terrain'), track: Object.fromEntries([...TRACK_IDS, ...Object.keys(BEAMS), 'brace_left', 'half_loop_left'].map(n => [n, img(n, 'maluch/track')])), flipped: new Map(),
+  const pack = carArt(car), dir = `maluch/cars/${pack?.dir}`;
+  return { right: pack ? img('body_right', dir) : img('side_right_body'), left: pack ? img('body_left', dir) : img('side_left_body'), wheel: pack ? img('wheel', dir) : img(`wheel_${wheel}`), front: pack ? img('front', dir) : img('front'), rear: pack ? img('rear', dir) : img('rear'),
+    atlas: pen ? undefined : sharedRally(onLoad, lite),
+    maps: pack && !lite ? { right: { albedo: img('albedo_right', dir), normal: img('normal_right', dir) }, left: { albedo: img('albedo_left', dir), normal: img('normal_left', dir) } } : undefined,
+    lights: pack ? { right: img('lights_right', dir), left: img('lights_left', dir) } : undefined,
+    pack: pack && { right: pack.right, left: pack.left, front: pack.front, rear: pack.rear, wheel: pack.wheelSize }, cone: img('pinecone', 'items'), target: img('target', 'raw'), soil: img('soil', 'terrain'), track: Object.fromEntries([...TRACK_IDS, ...Object.keys(BEAMS), 'brace_left', 'half_loop_left'].map(n => [n, img(n, 'maluch/track')])), flipped: new Map(),
     meadow: pen ? [grass1, grass2, grass3, grass4].map(src => ({ strip: load(src) })) : undefined };
 }
 /** Where the chassis centre sits in a body sprite. */
 const CENTRE_X = 67.4, CENTRE_Y = 34;
 
 /** What there is to see: a level's run or a hill run. */
-export interface Scene { car: Car; ticks: number; taken: readonly boolean[]; /** hill mode: what is left in the tank */ fuel?: number; /** hill mode: the front of the snow slide */ slide?: number; /** the half pipe: draw heights, with a line at this record */ ruler?: number; level: { ground: readonly Point[]; wood?: Level['wood']; decks?: Level['decks']; floors?: Level['floors']; loops?: Level['loops']; platforms?: readonly (readonly Point[])[]; spikes: readonly Point[]; apples: readonly Point[]; flower?: Point; cans?: readonly Point[] } }
+export interface Scene { car: Car; ticks: number; taken: readonly boolean[]; /** hill mode: what is left in the tank */ fuel?: number; /** hill mode: the front of the snow slide */ slide?: number; /** the half pipe: draw heights, with a line at this record */ ruler?: number; level: { ground: readonly Point[]; start?: Point; wood?: Level['wood']; decks?: Level['decks']; floors?: Level['floors']; loops?: Level['loops']; platforms?: readonly (readonly Point[])[]; spikes: readonly Point[]; apples: readonly Point[]; flower?: Point; cans?: readonly Point[] } }
 
 /** Walk the screen in narrow columns, giving each the height of the ground there (screen pixels). Beyond an end it keeps the end's height. */
 function columns(track: readonly Point[], ox: number, oy: number, to: number, step: number, each: (px: number, gy: number, x: number) => void) {
-  for (let px = 0, i = 0; px < to; px += step) {
+  const left = -ox / PX;
+  const start = Math.min(track.length - 2, visibleRange(track, 0, track.length - 1, left, left)[0]);
+  for (let px = 0, i = start; px < to; px += step) {
     const x = (px - ox) / PX;
     while (i < track.length - 2 && track[i + 1][0] <= x) i++;
     const [ax, ay] = track[i], [bx, by] = track[i + 1];
@@ -35,18 +47,13 @@ function columns(track: readonly Point[], ox: number, oy: number, to: number, st
 
 type Line = readonly Point[];   // screen pixels
 
-/** Height of the ground at `x` (the pieces run in order of x). */
-export function heightAt(track: readonly Point[], x: number): number {
-  let lo = 0, hi = track.length - 1;
-  while (hi - lo > 1) { const m = (lo + hi) >> 1; if (track[m][0] <= x) lo = m; else hi = m; }
-  const [ax, ay] = track[lo], [bx, by] = track[hi];
-  return bx === ax ? by : ay + (by - ay) * Math.max(0, Math.min(1, (x - ax) / (bx - ax)));
-}
+export const heightAt = heightAtScenery;
 
 /** The road itself, as far as the screen shows it. */
 function roadLine(track: readonly Point[], w: number, ox: number, oy: number): Line {
   const left = -ox / PX - 2, right = (w - ox) / PX + 2;
-  return track.filter((p, i) => (track[i + 1]?.[0] ?? p[0]) >= left && (track[i - 1]?.[0] ?? p[0]) <= right).map(([x, y]) => [ox + x * PX, oy + y * PX] as const);
+  const [a, b] = visibleRange(track, 0, track.length - 1, left, right);
+  return track.slice(a, b + 1).map(([x, y]) => [ox + x * PX, oy + y * PX] as const);
 }
 
 /** The pen's ground: where the road runs and where its mountains stand (maluchrite.css lowers them), as shares of the height. */
@@ -105,8 +112,9 @@ function drawLoop(ctx: CanvasRenderingContext2D, ox: number, oy: number, l: Loop
   ctx.setTransform(1, 0, 0, 1, 0, 0);
 }
 
-export function draw(ctx: CanvasRenderingContext2D, game: Scene, cam: { x: number; y: number }, art: Art, ghost?: Scene) {
-  const { car, level } = game, track = level.ground;
+export function draw(ctx: CanvasRenderingContext2D, game: Scene, cam: { x: number; y: number }, art: Art, ghost?: Scene, mode: 'editor' | 'live' | 'lite' = 'editor') {
+  beginLighting(mode !== 'editor');
+  const { car, level } = game, track = level.ground, sky = skyAt(game.ticks);
   const w = ctx.canvas.width, h = ctx.canvas.height;
   const ox = Math.round(w / 2 - cam.x * PX);
   let oy = Math.round(h * (art.meadow ? PEN_ROAD : 0.58) - cam.y * PX);
@@ -114,38 +122,44 @@ export function draw(ctx: CanvasRenderingContext2D, game: Scene, cam: { x: numbe
   if (art.meadow) oy = Math.round(Math.max(h * 0.1 - car.chassis.y * PX, oy));
   ctx.imageSmoothingEnabled = false;
   ctx.setTransform(1, 0, 0, 1, 0, 0);
-  /** soil that moves with the world */
+  const A = art.atlas, glows: Glow[] = [];
+  const view: View = { ctx, w, h, ox, oy, cam, level, sky, ticks: game.ticks, rally: A!, taken: game.taken, lite: mode === 'lite' };
+  /** All stretches of ground in this frame share one pattern transform. */
+  let soilThisFrame: CanvasPattern | undefined;
   const soil = (): string | CanvasPattern => {
+    if (soilThisFrame) return soilThisFrame;
     if (!art.soil.complete || !art.soil.naturalWidth) return '#6b4a2f';
     art.soilFill ??= ctx.createPattern(art.soil, 'repeat') ?? undefined;
     if (!art.soilFill) return '#6b4a2f';
-    art.soilFill.setTransform(new DOMMatrix().translate(ox, oy));
-    return art.soilFill;
+    soilThisFrame = art.soilFill;
+    soilThisFrame.setTransform({ e: ox, f: oy });
+    return soilThisFrame;
   };
   if (art.meadow) {   // the pen's sky shows through; the same ground behind, then the road itself
     ctx.clearRect(0, 0, w, h);
     penGround(ctx, art, roadLine(track, w, ox, oy), ox);
   } else {
-    ctx.fillStyle = '#7fb4e8'; ctx.fillRect(0, 0, w, h);
-    // far hills, moving slower than the road
-    for (const [depth, color, base] of [[0.15, '#8fa8c8', 0.42], [0.35, '#6d9a7a', 0.52]] as const) {
-      ctx.fillStyle = color;
-      for (let x = 0; x < w; x += 4) {
-        const u = (x + cam.x * PX * depth) / (180 * (1 + depth));
-        const y = Math.round((h * base - cam.y * PX * depth + Math.sin(u) * 26 + Math.sin(u * 2.7) * 11) / 4) * 4;
-        ctx.fillRect(x, y, 4, h - y);
-      }
-    }
-
+    if (A) { paintFar(view, ctx); paintHedge(view); } else { ctx.fillStyle = '#7fb4e8'; ctx.fillRect(0, 0, w, h); }   // the sky and everything far away
     // the earth runs between the wooden pieces, which stand clear of it on beams
-    const woods = level.wood ?? [], woodEdge = new Set<number>();
-    for (const p of woods) for (let k = 0; k < p.n - 1; k++) woodEdge.add(p.from + k);
+    const woods = level.wood ?? [];
     const runs: (readonly [number, number])[] = [];
-    let begin = -1;
-    for (let i = 0; i < track.length - 1; i++) {
-      if (woodEdge.has(i)) { if (begin >= 0) { runs.push([begin, i]); begin = -1; } } else if (begin < 0) begin = i;
+    if (!woods.length) runs.push([0, track.length - 1]);
+    else {
+      const woodEdge = new Set<number>();
+      for (const p of woods) for (let k = 0; k < p.n - 1; k++) woodEdge.add(p.from + k);
+      let begin = -1;
+      for (let i = 0; i < track.length - 1; i++) {
+        if (woodEdge.has(i)) { if (begin >= 0) { runs.push([begin, i]); begin = -1; } } else if (begin < 0) begin = i;
+      }
+      if (begin >= 0) runs.push([begin, track.length - 1]);
     }
-    if (begin >= 0) runs.push([begin, track.length - 1]);
+    // Paint complete world-space chunks, but trace only the visible section of the soil path.
+    const roadSpans = runs.map(([a, b]) => [track[a][0], track[b][0]] as const);
+    const xl = -ox / PX - 2, xr = (w - ox) / PX + 2;
+    for (let r = 0; r < runs.length; r++) {
+      const [a, b] = runs[r];
+      if (b - a > 80) runs[r] = visibleRange(track, a, b, xl, xr);
+    }
     const ground = ([a, b]: readonly [number, number]) => { ctx.beginPath(); for (let i = a; i <= b; i++) ctx[i > a ? 'lineTo' : 'moveTo'](ox + track[i][0] * PX, oy + track[i][1] * PX); };
     for (const run of runs) {
       ground(run); ctx.lineTo(ox + track[run[1]][0] * PX, oy + 40 * PX); ctx.lineTo(ox + track[run[0]][0] * PX, oy + 40 * PX); ctx.closePath();
@@ -153,11 +167,15 @@ export function draw(ctx: CanvasRenderingContext2D, game: Scene, cam: { x: numbe
     }
     // solid earth behind the end walls
     const [lx, ly] = track[0], [rx, ry] = track[track.length - 1];
-    ctx.fillStyle = soil();
-    ctx.fillRect(0, oy + ly * PX, Math.max(0, ox + lx * PX), h * 4);
-    ctx.fillRect(ox + rx * PX, oy + ry * PX, Math.max(0, w - ox - rx * PX), h * 4);
+    const wall = (x: number, y: number, width: number) => {
+      if (width <= 0 || y >= h) return;
+      const top = Math.max(0, y);
+      ctx.fillStyle = soil(); ctx.fillRect(x, top, width, h - top);
+    };
+    wall(0, oy + ly * PX, ox + lx * PX);
+    wall(ox + rx * PX, oy + ry * PX, w - ox - rx * PX);
     ctx.lineJoin = 'round';
-    for (const run of runs) { ground(run); ctx.strokeStyle = '#2f5d22'; ctx.lineWidth = 8; ctx.stroke(); ground(run); ctx.strokeStyle = '#6fae3b'; ctx.lineWidth = 3; ctx.stroke(); }
+    if (!A || !paintRoad(view, roadSpans)) for (const run of runs) { ground(run); ctx.strokeStyle = '#2f5d22'; ctx.lineWidth = 8; ctx.stroke(); ground(run); ctx.strokeStyle = '#6fae3b'; ctx.lineWidth = 3; ctx.stroke(); }
 
     const decks = level.decks ?? [], floors = level.floors ?? [];
     if (woods.length || decks.length) {
@@ -181,10 +199,11 @@ export function draw(ctx: CanvasRenderingContext2D, game: Scene, cam: { x: numbe
         let lastBeam = -1e9;   // (a beam every few metres, not under every joint)
         if (beam.complete && beam.naturalWidth) for (const p of rows) {
           if (p.id === 'loop' || isGap(p.id)) continue;
-          const run = pts.slice(p.from, p.from + p.n), cols = [run[0], run[run.length - 1], ...(run.length > 6 ? [run[Math.floor(run.length / 2)]] : [])];
+          const cols = [pts[p.from], pts[p.from + p.n - 1], ...(p.n > 6 ? [pts[p.from + Math.floor(p.n / 2)]] : [])];
           for (const [x, y] of cols) {
             if (x * PX - lastBeam < 130) continue;
             lastBeam = x * PX;
+            if (ox + lastBeam < -128 || ox + lastBeam > w + 128) continue;
             const bx = Math.round(ox + x * PX - 14), top = Math.round(oy + y * PX) + 4, floor = Math.round(oy + stand(x, y) * PX), foot = Math.max(top + CAP, floor - FOOT);
             if (brace.complete && brace.naturalWidth && floor - top > 130) {
               // the brace's upright is 18 px wide and starts 2 px in: it sits behind the beam, its diagonal reaching out to the floor
@@ -203,13 +222,15 @@ export function draw(ctx: CanvasRenderingContext2D, game: Scene, cam: { x: numbe
           if (p.id === 'loop') { drawLoop(ctx, ox, oy, level.loops?.find(l => l.x === p.x && l.y === p.y), art.track.half_loop_left); continue; }
           const sh = shapeOf(p.id as TrackId, p.flip), src = art.track[p.id];
           if (!src.complete || !src.naturalWidth) continue;
+          const dx = Math.round(ox + p.x * PX - sh.pts[0][0]), dy = Math.round(oy + p.y * PX - sh.pts[0][1]);
+          if (dx >= w || dx + src.naturalWidth <= 0 || dy >= h || dy + src.naturalHeight <= 0) continue;
           let img: CanvasImageSource = src;
           if (p.flip) {
             let m = art.flipped.get(p.id);
             if (!m) { m = document.createElement('canvas'); m.width = src.naturalWidth; m.height = src.naturalHeight; const c = m.getContext('2d')!; c.translate(m.width, 0); c.scale(-1, 1); c.drawImage(src, 0, 0); art.flipped.set(p.id, m); }
             img = m;
           }
-          ctx.drawImage(img, Math.round(ox + p.x * PX - sh.pts[0][0]), Math.round(oy + p.y * PX - sh.pts[0][1]));
+          ctx.drawImage(img, dx, dy);
         }
       };
       // the decks' beams go behind the main road, their planks in front of it
@@ -222,16 +243,19 @@ export function draw(ctx: CanvasRenderingContext2D, game: Scene, cam: { x: numbe
 
   if (game.ruler !== undefined) {   // a line every 2 m, and the record in gold
     const dpr = window.devicePixelRatio >= 2.5 ? 2 : 1;   // lines and lettering stay readable on very dense screens
+    ctx.save();
     ctx.font = `${8 * dpr}px "Press Start 2P", monospace`;
+    ctx.setLineDash([6 * dpr, 6 * dpr]); ctx.lineWidth = dpr;
     const line = (m: number, color: string, text: string) => {
       const y = Math.round(oy - m * PX);
       if (y < 0 || y > h) return;
-      ctx.fillStyle = color;
-      for (let x = 0; x < w; x += 12 * dpr) ctx.fillRect(x, y, 6 * dpr, dpr);
+      ctx.strokeStyle = ctx.fillStyle = color;
+      ctx.beginPath(); ctx.moveTo(0, y + dpr / 2); ctx.lineTo(w, y + dpr / 2); ctx.stroke();
       ctx.fillText(text, 8 * dpr, y - 3 * dpr);
     };
     for (let m = 2; m <= 60; m += 2) line(m, '#ffffff99', `${m} m`);
     if (game.ruler > 0) line(game.ruler, '#ffc531', `${game.ruler.toFixed(1)} m ★`);
+    ctx.restore();
   }
 
   for (const poly of level.platforms ?? []) {
@@ -244,6 +268,7 @@ export function draw(ctx: CanvasRenderingContext2D, game: Scene, cam: { x: numbe
   const at = (x: number, y: number) => ctx.setTransform(1, 0, 0, 1, Math.round(ox + x * PX), Math.round(oy + y * PX));
   const dot = (x: number, y: number, r: number, color: string) => { ctx.fillStyle = color; for (let dy = -r; dy < r; dy += 2) { const half = Math.round(Math.sqrt(r * r - (dy + 1) ** 2) / 2) * 2; ctx.fillRect(x - half, y + dy, half * 2, 2); } };
   for (const [x, y] of level.spikes) {
+    if (ox + x * PX < -20 || ox + x * PX > w + 20 || oy + y * PX < -20 || oy + y * PX > h + 20) continue;
     at(x, y);
     const r = Math.round(SPIKE_R * PX);
     ctx.fillStyle = '#2b2b33';
@@ -252,17 +277,23 @@ export function draw(ctx: CanvasRenderingContext2D, game: Scene, cam: { x: numbe
   }
   // pine cones to gather (the level's `apples`) and the target to finish on (its `flower`)
   level.apples.forEach(([x, y], i) => {
-    if (game.taken[i] || !art.cone.naturalWidth) return;
+    if (game.taken[i] || !art.cone.naturalWidth || Math.abs(oy + y * PX - h / 2) > h / 2 + art.cone.naturalHeight + 4 || Math.abs(ox + x * PX - w / 2) > (w + art.cone.naturalWidth * 2) / 2 + 2) return;
     at(x, y + Math.sin(game.ticks / 24 + i) * 0.04);
-    ctx.drawImage(art.cone, -art.cone.naturalWidth / 2, -art.cone.naturalHeight / 2);
+    ctx.drawImage(art.cone, -art.cone.naturalWidth, -art.cone.naturalHeight, art.cone.naturalWidth * 2, art.cone.naturalHeight * 2);   // double size, so they can be seen
   });
   for (const [x, y] of level.cans ?? []) {
+    if (ox + x * PX < -40 || ox + x * PX > w + 40 || oy + y * PX < -50 || oy + y * PX > h + 50) continue;
     at(x, y);
+    const id = hash(Math.round(x * 4), 7) < 0.3 ? 'fuel_olive' : 'fuel_red';
+    const can = (view.lite ? null : A?.shaded(id, shadeFor(sky, false))) ?? A?.cut(id);
+    if (can) { ctx.drawImage(can, -can.width, -can.height + Math.round(Math.sin(game.ticks / 20 + x) * 2), can.width * 2, can.height * 2); continue; }
     ctx.fillStyle = '#3a0d08'; ctx.fillRect(-10, -11, 20, 24); ctx.fillRect(-8, -15, 7, 4);
     ctx.fillStyle = '#d9362b'; ctx.fillRect(-8, -9, 16, 20); ctx.fillRect(2, -14, 6, 3);
     ctx.fillStyle = '#ffc531'; ctx.fillRect(-4, -4, 8, 10);
   }
-  if (level.flower && art.target.naturalWidth) {   // faint until every cone is in
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  if (A) paintBack(view, glows);
+  if (level.flower && art.target.naturalWidth && Math.abs(ox + level.flower[0] * PX - w / 2) <= w / 2 + 16) {   // faint until every cone is in
     const [x, y] = level.flower;
     at(x, y);
     ctx.fillStyle = '#4a3620'; ctx.fillRect(-1, 12, 3, Math.round(0.5 * PX) - 12);   // its post
@@ -271,37 +302,137 @@ export function draw(ctx: CanvasRenderingContext2D, game: Scene, cam: { x: numbe
     ctx.globalAlpha = 1;
   }
 
-  const sprite = (img: HTMLImageElement, x: number, y: number, a: number, cx: number, cy: number) => {
-    if (!img.complete || !img.naturalWidth) return;
+  const sprite = (img: CanvasImageSource & { width: number; height: number }, x: number, y: number, a: number, cx: number, cy: number) => {
+    if (img instanceof HTMLImageElement && (!img.complete || !img.naturalWidth)) return;
     at(x, y);
     ctx.rotate(a);
     ctx.drawImage(img, -cx, -cy);
+  };
+  /** A picture lit as flat by the hour's light. */
+  const flat: Rgb = flatTint(sky);
+  const lit = (img: HTMLImageElement) => (img.complete && img.naturalWidth ? tint(img, flat) : img);
+  /** A pack car's body shaded from its normal map by the light of the hour, turned with the car, and by its lamps. */
+  const shadedBody = (v: Car, side: 'right' | 'left', off: readonly number[], dir: 1 | -1): HTMLCanvasElement | null => {
+    const m = art.maps?.[side];
+    if (!m) return null;
+    if (m.lit === undefined && m.albedo.complete && m.albedo.naturalWidth && m.normal.complete && m.normal.naturalWidth) m.lit = buildLit(m.albedo, m.normal);
+    if (!m.lit) return null;
+    const a = v.chassis.a, c = Math.cos(a), s = Math.sin(a), [lx, ly, lz] = sky.light, g = v.spec.geo;
+    return shade(m.lit, {
+      light: [lx * c - ly * s, lx * s + ly * c, lz], key: sky.key, ambient: sky.ambient,
+      lamp: sky.lamps > 0.05 ? { x: -off[0] + dir * (g.bumpers[0][0] - 0.12) * PX, y: -off[1] + (g.bumpers[2][1] - AXLE_Y) * PX + 3, k: sky.lamps } : undefined,
+    });
+  };
+  /** The lamps over the body: headlamps always, brake lamps while braking, indicators blinking after a turn, and a soft beam ahead. */
+  const lamps = (v: Car, dir: 1 | -1, off: readonly number[]) => {
+    const strip = art.lights?.[dir === 1 ? 'right' : 'left'];
+    if (!strip?.complete || !strip.naturalWidth) return;
+    const w = strip.naturalWidth / 3, on = [true, v.braking, v.signal > 0 && Math.floor(v.signal * 4) % 2 === 1];
+    at(v.chassis.x, v.chassis.y); ctx.rotate(v.chassis.a);
+    on.forEach((lit, k) => { if (lit) ctx.drawImage(strip, k * w, 0, w, strip.naturalHeight, off[0], off[1] + Math.round(AXLE_Y * PX), w, strip.naturalHeight); });
+    ctx.globalCompositeOperation = 'lighter';
+    const g = v.spec.geo, fx = dir * g.bumpers[0][0] * PX, fy = (g.bumpers[2][1] + 0.05) * PX;
+    const beam = ctx.createLinearGradient(fx, 0, fx + dir * 70, 0);
+    beam.addColorStop(0, `rgba(255,240,170,${(0.12 + 0.5 * sky.lamps).toFixed(2)})`); beam.addColorStop(1, 'rgba(255,240,170,0)');
+    ctx.fillStyle = beam;
+    ctx.beginPath(); ctx.moveTo(fx, fy); ctx.lineTo(fx + dir * 70, fy - 16); ctx.lineTo(fx + dir * 70, fy + 22); ctx.closePath(); ctx.fill();
+    if (v.braking) {
+      const tx = dir * g.tail * PX, glow = ctx.createRadialGradient(tx, fy, 0, tx, fy, 16);
+      glow.addColorStop(0, 'rgba(255,40,20,0.45)'); glow.addColorStop(1, 'rgba(255,40,20,0)');
+      ctx.fillStyle = glow; ctx.fillRect(tx - 16, fy - 16, 32, 32);
+    }
+    ctx.globalCompositeOperation = 'source-over';
   };
   const vehicle = (v: Car) => {
     // turning round: the old side, then the nose (swinging towards the left) or the tail (towards the right), then the new side
     const part = v.turning / TURN_SHOW;
     if (part > 0.25 && part <= 0.75) {
-      const img = v.dir === -1 ? art.front : art.rear;
-      sprite(img, v.chassis.x, v.chassis.y, v.chassis.a, Math.round(img.naturalWidth / 2), img.naturalHeight - Math.round((AXLE_Y + WHEEL_R) * PX));   // standing where the wheels stand
+      const src = v.dir === -1 ? art.front : art.rear, img = lit(src);
+      const off = art.pack?.[v.dir === -1 ? 'front' : 'rear'];
+      if (off) sprite(img, v.chassis.x, v.chassis.y, v.chassis.a, -off[0], -off[1] - Math.round(AXLE_Y * PX));
+      else sprite(img, v.chassis.x, v.chassis.y, v.chassis.a, Math.round(src.naturalWidth / 2), src.naturalHeight - Math.round((AXLE_Y + WHEEL_R) * PX));   // standing where the wheels stand
       return;
     }
     const dir = part > 0.75 ? -v.dir : v.dir;
-    for (const wh of v.wheels) sprite(art.wheel, wh.x, wh.y, wh.a, 12, 12);
-    sprite(art[dir === 1 ? 'right' : 'left'], v.chassis.x, v.chassis.y, v.chassis.a, CENTRE_X, CENTRE_Y);
+    const off = art.pack?.[dir === 1 ? 'right' : 'left'], half = (art.pack?.wheel ?? 24) / 2;
+    if (off) {   // a pack car: the body first, the tyres over it
+      const side = dir === 1 ? 'right' : 'left', body = view.lite ? lit(art[side]) : shadedBody(v, side, off, dir === 1 ? 1 : -1) ?? art[side];
+      sprite(body, v.chassis.x, v.chassis.y, v.chassis.a, -off[0], -off[1] - Math.round(AXLE_Y * PX));
+      for (const wh of v.wheels) sprite(lit(art.wheel), wh.x, wh.y, wh.a, half, half);
+      lamps(v, dir === 1 ? 1 : -1, off);
+      return;
+    }
+    for (const wh of v.wheels) sprite(lit(art.wheel), wh.x, wh.y, wh.a, 12, 12);
+    sprite(lit(art[dir === 1 ? 'right' : 'left']), v.chassis.x, v.chassis.y, v.chassis.a, CENTRE_X, CENTRE_Y);
   };
+  ctx.setTransform(1, 0, 0, 1, 0, 0);   // dusk and night over the world; the cars are lit on their own
+  for (const [r, g, b, a] of [sky.warm, sky.dark]) if (a > 0.01) { ctx.fillStyle = `rgba(${r},${g},${b},${a.toFixed(3)})`; ctx.fillRect(0, 0, w, h); }
+  for (const [id, gx, gy, flip, alpha] of glows) {   // lights over the night: warm windows and lamps, red and green signals
+    if (alpha < 0.02) continue;
+    const img = A!.glow(id), f = frameOf(id);
+    if (!img || !f) continue;
+    ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = Math.min(1, alpha);
+    if (flip < 0) {
+      ctx.save(); ctx.translate(Math.round(gx) + f[4], Math.round(gy) - f[5]); ctx.scale(-1, 1);
+      ctx.drawImage(img, 0, 0); ctx.restore();
+    } else ctx.drawImage(img, Math.round(gx) - f[4], Math.round(gy) - f[5]);
+    ctx.globalAlpha = 1;
+    if (id === 'street_lamp_on' || id === 'floodlight') {   // a halo round the bulb and a pool of light on the road
+      const bx = gx + flip * (id === 'floodlight' ? 0 : 40), by = gy - (id === 'floodlight' ? 88 : 166), a = id === 'floodlight' ? 0.6 : 0.5;
+      const halo = ctx.createRadialGradient(bx, by, 0, bx, by, 40);
+      halo.addColorStop(0, `rgba(255,214,120,${(a * alpha).toFixed(2)})`); halo.addColorStop(1, 'rgba(255,214,120,0)');
+      ctx.fillStyle = halo; ctx.fillRect(bx - 40, by - 40, 80, 80);
+      const pool = ctx.createLinearGradient(0, by, 0, gy);
+      pool.addColorStop(0, `rgba(255,214,120,${(0.22 * alpha).toFixed(2)})`); pool.addColorStop(1, 'rgba(255,214,120,0)');
+      ctx.fillStyle = pool; ctx.beginPath(); ctx.moveTo(bx - 2, by); ctx.lineTo(bx + 46, gy); ctx.lineTo(bx - 46, gy); ctx.closePath(); ctx.fill();
+    }
+    ctx.globalCompositeOperation = 'source-over';
+  }
+  const shadowOf = (v: Car, alpha: number) => {   // a soft shadow lying on the road, thrown away from the sun or moon and bending with the road
+    const g = v.spec.geo, x = v.chassis.x;
+    // A car can sample 18 shadow points per frame. Search a local stretch once.
+    let surface = track;
+    if (track.length > 80) {
+      const reach = Math.abs(g.bumpers[0][0] - g.tail) * 1.1 + 2;
+      const [a, b] = visibleRange(track, 0, track.length - 1, x - reach, x + reach);
+      surface = track.slice(a, b + 1);
+    }
+    const y0 = groundY(surface, x);
+    if (y0 === null) return;
+    const gap = y0 - (v.chassis.y + AXLE_Y + g.wheelR);
+    if (gap < -0.4 || gap > 4) return;
+    const strength = Math.min(0.34, 0.1 + 0.3 * (sky.key[0] + sky.key[1] + sky.key[2]) / 3) * alpha * (1 - gap / 4), [lx, ly] = sky.light;
+    const stretch = 1 + Math.min(1.2, Math.abs(lx) / ly * 0.5), half = (g.bumpers[0][0] - g.tail) * 0.5 * stretch, mid = x + (lx > 0 ? -1 : 1) * Math.min(1.5, Math.abs(lx) / ly * 0.5) * 0.4 * stretch;
+    const top: [number, number][] = [], bottom: [number, number][] = [];
+    for (let i = 0; i <= 16; i++) {
+      const t = i / 8 - 1, sx = mid + t * half, sy = groundY(surface, sx);
+      if (sy === null) { if (top.length) break; continue; }
+      const thick = Math.max(1, 5 * (1 - t * t));
+      top.push([ox + sx * PX, oy + sy * PX - 1]); bottom.push([ox + sx * PX, oy + sy * PX - 1 + thick]);
+    }
+    if (top.length < 3) return;
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.fillStyle = `rgba(0,0,0,${strength.toFixed(2)})`;
+    ctx.beginPath(); top.forEach(([px, py], i) => (i ? ctx.lineTo(px, py) : ctx.moveTo(px, py))); [...bottom].reverse().forEach(([px, py]) => ctx.lineTo(px, py)); ctx.closePath(); ctx.fill();
+  };
+  if (ghost) shadowOf(ghost.car, 0.35);
+  shadowOf(car, 1);
   if (ghost) { ctx.globalAlpha = 0.35; vehicle(ghost.car); ctx.globalAlpha = 1; }
   vehicle(car);
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  if (A) paintFront(view);   // banners, tape, verge plants and the near strips
+  const { roof, head } = car.spec.geo, top = Math.round(Math.min(head.y - head.r, ...roof.map(r => r[1])) * PX);   // the highest point of the body, for what is shown over the car
   if (car.spec.boost > 0) {
     if (car.boosting) {   // flame out of the back
       const flick = game.ticks % 8 < 4 ? 0 : 6;
-      const [x, y] = onChassis(car, -1.55, 0.22);
+      const [x, y] = onChassis(car, car.spec.geo.tail - 0.1, 0.22);
       at(x, y); ctx.rotate(car.chassis.a); ctx.scale(-car.dir, 1);
       ctx.fillStyle = '#ff7a1a'; ctx.fillRect(0, -5, 18 + flick, 10);
       ctx.fillStyle = '#ffd54a'; ctx.fillRect(0, -2, 10 + flick, 5);
     }
     at(car.chassis.x, car.chassis.y);   // what is left of it, over the car
-    ctx.fillStyle = '#000'; ctx.fillRect(-21, -48, 42, 7);
-    ctx.fillStyle = '#4ad2ff'; ctx.fillRect(-19, -46, Math.round(38 * car.charge / car.spec.boost), 3);
+    ctx.fillStyle = '#000'; ctx.fillRect(-21, top - 17, 42, 7);
+    ctx.fillStyle = '#4ad2ff'; ctx.fillRect(-19, top - 15, Math.round(38 * car.charge / car.spec.boost), 3);
   }
   if (game.slide !== undefined) {   // tumbling snow, riding the ground up to its front
     ctx.setTransform(1, 0, 0, 1, 0, 0);
@@ -318,15 +449,15 @@ export function draw(ctx: CanvasRenderingContext2D, game: Scene, cam: { x: numbe
     ctx.setTransform(1, 0, 0, 1, Math.round(ox + car.chassis.x * PX), Math.round(oy + car.chassis.y * PX));
     for (let i = 0; i < car.spec.cage; i++) {
       const x = Math.round((i - (car.spec.cage - 1) / 2) * 12) - 4;
-      ctx.fillStyle = '#000'; ctx.fillRect(x, -60, 9, 9);
-      ctx.fillStyle = i < car.cages ? '#ffc531' : '#555'; ctx.fillRect(x + 2, -58, 5, 5);
+      ctx.fillStyle = '#000'; ctx.fillRect(x, top - 29, 9, 9);
+      ctx.fillStyle = i < car.cages ? '#ffc531' : '#555'; ctx.fillRect(x + 2, top - 27, 5, 5);
     }
   }
   if (car.down > 0.3 && !car.crashed) {   // on its back: the seconds left
     ctx.setTransform(1, 0, 0, 1, Math.round(ox + car.chassis.x * PX), Math.round(oy + car.chassis.y * PX));
     ctx.font = '16px "Press Start 2P", monospace'; ctx.textAlign = 'center';
     const left = String(Math.ceil(ON_BACK - car.down));
-    ctx.fillStyle = '#000'; ctx.fillText(left, 2, -66); ctx.fillStyle = '#ffc531'; ctx.fillText(left, 0, -68);
+    ctx.fillStyle = '#000'; ctx.fillText(left, 2, top - 35); ctx.fillStyle = '#ffc531'; ctx.fillText(left, 0, top - 37);
     ctx.textAlign = 'start';
   }
   if (car.crashed) {

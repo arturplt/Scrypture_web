@@ -4,6 +4,7 @@ import { MALUCH_MAX_CUSTOM, MALUCH_NAME, type MaluchCustom } from '../domain';
 import { useI18n } from '../i18n/useT';
 import { PixelButton } from '../ui/PixelButton';
 import { Modal } from '../ui/misc';
+import { isCoarse } from '../ui/usePhone';
 import { draw, loadArt, type Art } from '../maluch/draw';
 import { addTrack, drag, emptyDraft, EXAMPLES, exampleMap, fits, gripAt, makeLevel, problems, readDraft, stamp, tap, STAMPS, type Example, type Stamp, type Draft, type Grip, type Tool } from '../maluch/editor';
 import { millis, newGame, tick, type Game } from '../maluch/game';
@@ -61,6 +62,7 @@ function Board({ work, setWork, view, history, onMenu, onTest }: { work: Work; s
   const look = () => setLooked(n => n + 1);
   const canvas = useRef<HTMLCanvasElement>(null);
   const art = useRef<Art | null>(null);
+  const [lite] = useState(isCoarse);
   const now = useRef(work); now.current = work;
   const press = useRef<{ id: number; x: number; y: number; moved: boolean; grip: Grip | null; from: Point; before: Draft } | null>(null);
 
@@ -72,7 +74,7 @@ function Board({ work, setWork, view, history, onMenu, onTest }: { work: Work; s
     const w = Math.ceil(r.width / view.zoom), h = Math.ceil(r.height / view.zoom);
     if (c.width !== w || c.height !== h) { c.width = w; c.height = h; }
     const d = now.current.draft;
-    draw(ctx, { ...newGame(makeLevel(d)) }, view, art.current);
+    draw(ctx, { ...newGame(makeLevel(d)) }, view, art.current, undefined, lite ? 'lite' : 'editor');
     const o = origin(c), dot = (p: Point, color: string, size: number) => { const s = Math.round(size / view.zoom); ctx.fillStyle = color; ctx.fillRect(o.x + p[0] * PX - s / 2, o.y + p[1] * PX - s / 2, s, s); };
     ctx.fillStyle = '#00000022';   // a line every metre
     for (let x = ((o.x % PX) + PX) % PX; x < w; x += PX) ctx.fillRect(x, 0, 1 / view.zoom, h);
@@ -82,11 +84,12 @@ function Board({ work, setWork, view, history, onMenu, onTest }: { work: Work; s
   };
   useEffect(paint);
   useEffect(() => {
-    art.current = loadArt(look, store.getState().maluch.wheel);
+    const loaded = loadArt(look, store.getState().maluch.wheel, false, store.getState().maluch.car, lite);
+    art.current = loaded;
     const ro = new ResizeObserver(look);
     ro.observe(canvas.current!.parentElement!);
-    return () => ro.disconnect();
-  }, []);
+    return () => { ro.disconnect(); loaded.atlas?.listeners.delete(look); };
+  }, [lite]);
 
   const remember = (before: Work) => { history.past.push(before); history.past.splice(0, history.past.length - 100); history.future = []; };
   const commit = (next: Draft, before = now.current.draft) => {
@@ -218,9 +221,9 @@ function Board({ work, setWork, view, history, onMenu, onTest }: { work: Work; s
 /** Drive the drawn map with the car as it is in the garage. Nothing is recorded or paid. */
 function TestDrive({ draft, onBack }: { draft: Draft; onBack: () => void }) {
   const { t } = useI18n();
-  const build = useAppState(s => s.maluch.build);
+  const build = useAppState(s => s.maluch.build), car = useAppState(s => s.maluch.car);
   const game = useRef<Game>(null as unknown as Game);
-  const begin = () => { game.current = newGame(makeLevel(draft), specOf(build)); };
+  const begin = () => { game.current = newGame(makeLevel(draft), specOf(build, car)); };
   if (!game.current) begin();
   const [status, setStatus] = useState(game.current.status);
   const drive: Drive = {

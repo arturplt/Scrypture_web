@@ -110,7 +110,15 @@ export function prefetchScreens() {
   const idle = (window as unknown as { requestIdleCallback?: (f: () => void) => void }).requestIdleCallback ?? ((f: () => void) => setTimeout(f, 2500));
   const order = ['Tasks', 'Habits', 'Apps', 'Games', 'Settings', 'Planner', 'Achievements', 'Chat', 'TaskDetail', 'HabitDetail', 'StartHere', 'ThemeManager', 'Notes', 'MindMaps', 'MindMapEditor', 'Pixelite', 'Sanctuary', 'Exercise', 'EmoticonManager', 'RockLeaderboard', 'RockGame', 'Breakrite', 'Maluchrite', 'Floralite', 'Faunarite', 'Rigrite'] as const;
   let i = 0;
-  const next = () => { if (i >= order.length) return; void loaders[order[i++]]().catch(() => {}).finally(() => idle(next)); };
+  const next = () => {
+    if (i >= order.length) return;
+    // Keep unrelated screen imports off the game thread during a Maluchrite run.
+    if (location.hash === '#/apps/maluchrite') {
+      window.addEventListener('hashchange', () => idle(next), { once: true });
+      return;
+    }
+    void loaders[order[i++]]().catch(() => {}).finally(() => idle(next));
+  };
   idle(next);
 }
 

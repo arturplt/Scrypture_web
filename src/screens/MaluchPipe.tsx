@@ -13,12 +13,12 @@ const readHud = (g: Pipe): Hud => ({ status: g.status, height: g.height.toFixed(
 export function MaluchPipe({ onMenu }: { onMenu: () => void }) {
   const { t } = useI18n();
   const record = useAppState(s => s.maluch.pipe);
-  const build = useAppState(s => s.maluch.build);
+  const build = useAppState(s => s.maluch.build), car = useAppState(s => s.maluch.car);
   const game = useRef<Pipe>(null as unknown as Pipe);
   const tricks = useTrickNotice();
   /** whether this try has already beaten the record (for one fanfare) */
   const beaten = useRef(false);
-  const begin = () => { game.current = newPipe(specOf(build), record); beaten.current = false; };
+  const begin = () => { game.current = newPipe(specOf(build, car), record); beaten.current = false; };
   if (!game.current) begin();
   const [hud, setHud] = useState(() => readHud(game.current));
   const sync = () => { const h = readHud(game.current); setHud(p => (p.status === h.status && p.height === h.height && p.top === h.top ? p : h)); };

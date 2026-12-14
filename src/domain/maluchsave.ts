@@ -1,4 +1,5 @@
 import { cleanDraft, type Draft } from '../maluch/editor';
+import { CARS, CAR_IDS, carDef } from '../maluch/cars';
 import { cleanCount } from './progress';
 
 /** Maluchrite save: the best time of every level finished, in milliseconds. A level opens when the one before it has a time. */
@@ -12,8 +13,8 @@ export interface MaluchGhost { ms: number; run: string; /** the upgrades it was 
 /** `ghost`: the fastest run of a level that was recorded (see maluch/replay). */
 export interface MaluchSave { /** the highest reached in the half pipe, metres to a tenth */ pipe: number; rev: number; /** levels finished on earlier road layouts */ opened: number; best: Record<number, number>; ghost: Record<number, MaluchGhost>; /** the furthest in hill mode, metres */ far: number;
   /** coins ever earned (what is left to spend is this less the price of what is owned), upgrade levels, and wheels */
-  earned: number; build: Record<MaluchPart, number>; wheels: string[]; wheel: string; custom: MaluchCustom[]; /** ids of deleted levels, so they stay deleted */ removed: string[] }
-export const emptyMaluchSave = (): MaluchSave => ({ pipe: 0, rev: MALUCH_REV, opened: 0, best: {}, ghost: {}, far: 0, earned: 0, build: { engine: 0, tyres: 0, suspension: 0, tank: 0, boost: 0, cage: 0 }, wheels: ['silver_steel'], wheel: 'silver_steel', custom: [], removed: [] });
+  earned: number; build: Record<MaluchPart, number>; wheels: string[]; wheel: string; /** cars owned (the Maluch always) and the one driven */ cars: string[]; car: string; custom: MaluchCustom[]; /** ids of deleted levels, so they stay deleted */ removed: string[] }
+export const emptyMaluchSave = (): MaluchSave => ({ pipe: 0, rev: MALUCH_REV, opened: 0, best: {}, ghost: {}, far: 0, earned: 0, build: { engine: 0, tyres: 0, suspension: 0, tank: 0, boost: 0, cage: 0 }, wheels: ['silver_steel'], wheel: 'silver_steel', cars: ['maluch'], car: 'maluch', custom: [], removed: [] });
 
 export type MaluchPart = 'engine' | 'tyres' | 'suspension' | 'tank' | 'boost' | 'cage';
 export const MALUCH_PRICES: Record<MaluchPart, readonly number[]> = { engine: [60, 150, 300], tyres: [60, 150, 300], suspension: [60, 150, 300], tank: [50, 120, 250], boost: [120, 200, 350], cage: [250, 400, 600] };
@@ -22,7 +23,8 @@ export const MALUCH_WHEELS = [{ id: 'silver_steel', price: 0 }, { id: 'silver_mu
 export const COINS_FIRST = 50, COINS_FASTER = 10, METRES_PER_COIN = 5;
 
 const spent = (s: MaluchSave) => (Object.keys(MALUCH_PRICES) as MaluchPart[]).reduce((n, p) => n + MALUCH_PRICES[p].slice(0, s.build[p]).reduce((a, b) => a + b, 0), 0)
-  + MALUCH_WHEELS.filter(w => s.wheels.includes(w.id)).reduce((n, w) => n + w.price, 0);
+  + MALUCH_WHEELS.filter(w => s.wheels.includes(w.id)).reduce((n, w) => n + w.price, 0)
+  + CARS.filter(c => s.cars.includes(c.id)).reduce((n, c) => n + c.price, 0);
 export const maluchCoins = (s: MaluchSave) => Math.max(0, s.earned - spent(s));
 
 export function earnMaluch(s: MaluchSave, coins: number): MaluchSave {
@@ -41,7 +43,13 @@ export function pickMaluchWheel(s: MaluchSave, id: string): MaluchSave {
   if (s.wheels.includes(id)) return { ...s, wheel: id };
   return maluchCoins(s) >= wheel.price ? { ...s, wheels: [...s.wheels, id], wheel: id } : s;
 }
-const MAX_RUN = 8000, RUN_RE = /^\+?[0-9a-v][0-9a-z]+(,\+?[0-9a-v][0-9a-z]+)*$/, BUILD_RE = /^[0-3]{5,6}$/;
+/** Drive another car, buying it first if need be. */
+export function pickMaluchCar(s: MaluchSave, id: string): MaluchSave {
+  if (!CAR_IDS.includes(id) || s.car === id) return s;
+  if (s.cars.includes(id)) return { ...s, car: id };
+  return maluchCoins(s) >= carDef(id).price ? { ...s, cars: [...s.cars, id], car: id } : s;
+}
+const MAX_RUN = 8000, RUN_RE = /^\+?[0-9a-v][0-9a-z]+(,\+?[0-9a-v][0-9a-z]+)*$/, BUILD_RE = /^[0-3]{5,6}[a-e]?$/;
 
 const ID_RE = /^[a-z0-9-]{1,40}$/;
 export function cleanMaluchCustom(raw: unknown): MaluchCustom | null {
@@ -129,6 +137,9 @@ export function sanitizeMaluchSave(raw: unknown): MaluchSave {
   const owned = Array.isArray(r?.wheels) ? r.wheels : [];
   s.wheels = MALUCH_WHEELS.map(w => w.id as string).filter(id => id === 'silver_steel' || owned.includes(id));
   s.wheel = typeof r?.wheel === 'string' && s.wheels.includes(r.wheel) ? r.wheel : 'silver_steel';
+  const cars = Array.isArray(r?.cars) ? r.cars : [];
+  s.cars = CAR_IDS.filter(id => id === 'maluch' || cars.includes(id));
+  s.car = typeof r?.car === 'string' && s.cars.includes(r.car) ? r.car : 'maluch';
   s.removed = (Array.isArray(r?.removed) ? r.removed : []).filter((x): x is string => typeof x === 'string' && ID_RE.test(x)).slice(-100);
   s.custom = (Array.isArray(r?.custom) ? r.custom : []).map(cleanMaluchCustom).filter((c): c is MaluchCustom => !!c && !s.removed.includes(c.id)).slice(0, MALUCH_MAX_CUSTOM);
   // times set before there were coins still pay for their levels
@@ -143,6 +154,6 @@ export function mergeMaluchSave(a: MaluchSave, b: MaluchSave): MaluchSave {
   for (const [k, g] of Object.entries(b.ghost)) s = applyMaluch(s, Number(k), g.ms, g.run, g.build);
   const build = { ...a.build };
   for (const p of Object.keys(build) as MaluchPart[]) build[p] = Math.max(a.build[p], b.build[p]);
-  const wheels = [...new Set([...a.wheels, ...b.wheels])];
-  return { ...s, opened: Math.max(a.opened, b.opened), earned: Math.max(a.earned, b.earned), build, wheels, ...mergeCustom(a, b) };
+  const wheels = [...new Set([...a.wheels, ...b.wheels])], cars = CAR_IDS.filter(id => a.cars.includes(id) || b.cars.includes(id));
+  return { ...s, cars, opened: Math.max(a.opened, b.opened), earned: Math.max(a.earned, b.earned), build, wheels, ...mergeCustom(a, b) };
 }
