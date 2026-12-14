@@ -71,4 +71,4 @@ node scripts/maluch-lights.mjs
 
 ## Known gaps
 
-Engine sound, brake and indicator lamps, and the dusk look have not been checked by eye. Bridge posts and braces and the slope road pieces in the pack are unused. The old per-file sprites in `public/assets/maluch/rally/` (everything except `atlas_*.png`) are unused and can be deleted.
+Engine sound, brake and indicator lamps, and the dusk look have not been checked by eye. Bridge posts and braces and the slope road pieces in the pack are unused. `atlas_emission.png` is no longer loaded (the lights come from `glowRuns.json`); it is only needed to regenerate that table.
