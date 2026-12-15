@@ -17,9 +17,11 @@ export interface PenPlant {
   update(): void;
 }
 
-export function createPenPlant(canvas: HTMLCanvasElement, design: PlantDesign): PenPlant {
+/** `box`: paint on a canvas of this size instead of one the plant's own size, the plant standing on its bottom edge in the middle (the pen's, so one spot can grow any plant) */
+export function createPenPlant(canvas: HTMLCanvasElement, design: PlantDesign, box?: readonly [number, number]): PenPlant {
   const plant = generatePlant(design.species, design.seed, design);
-  canvas.width = plant.size[0]; canvas.height = plant.size[1];
+  canvas.width = box ? box[0] : plant.size[0]; canvas.height = box ? box[1] : plant.size[1];
+  const ox = box ? Math.floor((box[0] - plant.size[0]) / 2) : 0, oy = box ? box[1] - plant.size[1] : 0;
   const imgs = plant.parts.map(p => imageOf(p.file));
   const t: PenPlant = {
     canvas, design, version: 0,
@@ -30,8 +32,8 @@ export function createPenPlant(canvas: HTMLCanvasElement, design: PlantDesign): 
       g.imageSmoothingEnabled = false;
       g.clearRect(0, 0, canvas.width, canvas.height);
       plant.parts.forEach((p, i) => {
-        if (p.flip) { g.setTransform(-1, 0, 0, 1, p.x + p.w, p.y); g.drawImage(imgs[i], 0, 0); g.setTransform(1, 0, 0, 1, 0, 0); }
-        else g.drawImage(imgs[i], p.x, p.y);
+        if (p.flip) { g.setTransform(-1, 0, 0, 1, ox + p.x + p.w, oy + p.y); g.drawImage(imgs[i], 0, 0); g.setTransform(1, 0, 0, 1, 0, 0); }
+        else g.drawImage(imgs[i], ox + p.x, oy + p.y);
       });
       t.version++;
     },

@@ -1,5 +1,8 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { PLANT_LIMITS, PLANT_NAMES, defaultPlant, generatePlant, type PlantDesign, type PlantName, type Stage, type Variant } from '../domain/flora/generate';
+import { actions, useAppState } from '../data/hooks';
+import { DEFAULT_PLANTS } from '../domain/flora/penPlants';
+import { DEFAULT_PEN } from '../domain/penSettings';
 import { useI18n } from '../i18n/useT';
 import { navigate } from '../router';
 import { PixelButton } from '../ui/PixelButton';
@@ -52,7 +55,10 @@ async function exportPng(design: PlantDesign): Promise<boolean> {
 /** The plant lab of Floralite: wild plants put together from the flora kit's parts, a seed at a time. */
 export function FloralitePlants({ modes }: { modes: ReactNode }) {
   const { t } = useI18n();
-  const [draft, setDraft] = useState<PlantDesign>(() => defaultPlant('reedmace', 1));
+  const pen = useAppState(s => s.settings.pen) ?? DEFAULT_PEN;
+  const planted = pen.plants ?? DEFAULT_PLANTS;
+  const [spot, setSpot] = useState(0);
+  const [draft, setDraft] = useState<PlantDesign>(() => planted[0] ?? defaultPlant('reedmace', 1));
   const [zoom, setZoom] = useState(8);
   const [seedText, setSeedText] = useState('1');
   const [busy, setBusy] = useState(false);
@@ -75,6 +81,11 @@ export function FloralitePlants({ modes }: { modes: ReactNode }) {
   const set = (patch: Partial<PlantDesign>) => setDraft(d => ({ ...d, ...patch }));
   const setSeed = (n: number) => { const v = Math.min(SEED_MAX, Math.max(PLANT_LIMITS.seed[0], Math.floor(n))); set({ seed: v }); setSeedText(String(v)); };
   const commitSeed = () => { const n = Number(seedText); if (seedText.trim() !== '' && Number.isFinite(n)) setSeed(n); else setSeedText(String(seed)); };
+  /** shows what grows on a spot (what was being shaped for the last one is let go) */
+  const choose = (i: number) => { const d = planted[i]; setSpot(i); setDraft(d); setSeedText(String(d.seed)); };
+  const same = (Object.keys(draft) as (keyof PlantDesign)[]).every(k => draft[k] === planted[spot][k]);
+  const plant = () => actions.setSettings({ pen: { ...pen, plants: planted.map((o, i) => (i === spot ? draft : o)) } });
+  const reset = () => { const d = DEFAULT_PLANTS[spot]; setDraft(d); setSeedText(String(d.seed)); };
   const save = async () => {
     if (busy) return;
     setBusy(true); setFailed(false);
@@ -120,7 +131,13 @@ export function FloralitePlants({ modes }: { modes: ReactNode }) {
           <div className="row between small"><span>{t('flZoom')}</span><b>{shown}x</b></div>
           <PixelSlider min={1} max={8} step={1} value={shown} onChange={setZoom} label={t('flZoom')} valueText={`${shown}x`} />
         </div>
+        <div className="small">{t('flSpot')}</div>
         <div className="row fl-buttons">
+          {planted.map((_, i) => <PixelButton key={i} scale={1} size="compact" className={i === spot ? 'fl-on' : ''} aria-pressed={i === spot} aria-label={`${t('flSpot')} ${i + 1}`} onClick={() => choose(i)}>{i + 1}</PixelButton>)}
+        </div>
+        <div className="row fl-buttons">
+          <PixelButton scale={1} size="compact" disabled={same} onClick={plant}>{t(same ? 'flPlanted' : 'flPlant')}</PixelButton>
+          <PixelButton scale={1} size="compact" variant="red" onClick={reset}>{t('flReset')}</PixelButton>
           <PixelButton scale={1} size="compact" disabled={busy} onClick={save}>{t(busy ? 'flExporting' : 'flExport')}</PixelButton>
         </div>
         {failed && <div className="small" role="alert">{t('flExportFail')}</div>}
