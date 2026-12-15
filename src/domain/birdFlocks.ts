@@ -36,7 +36,7 @@ export function createFlyby(visible: readonly BirdSpecies[], rnd = Math.random, 
     bird,
     step(dt: number, width: number) {
       age += dt;
-      distance += dt * (pattern === 'cloud' ? 43 : 31);
+      distance += dt * Math.max(pattern === 'cloud' ? 62 : 46, width / (pattern === 'cloud' ? 6 : 7.5));   // (a crossing takes some seven seconds, whatever the screen: it was a slow drift on a wide one)
       return distance < width + slots[count - 1].behind + bird.frame;
     },
     /** puts the flock `progress` (0..1) of the way across the stage, in step with something else (the sun): it still beats its wings, but its place is not its own. False once it has crossed */

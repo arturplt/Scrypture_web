@@ -48,19 +48,24 @@ const FIRST = [14, 28] as const, FIRST_INTRO = [5, 9] as const, GAP = [40, 90] a
 /** a bird is at least this big to tap, in css pixels */
 const MIN_TAP = 44;
 
-export function createPenFlybys(canvas: HTMLCanvasElement, book: () => BirdBook, intro: boolean, rnd: () => number = Math.random): PenFlybys {
+export function createPenFlybys(canvas: HTMLCanvasElement, book: () => BirdBook, intro: boolean, rnd: () => number = Math.random, front?: HTMLCanvasElement | null): PenFlybys {
   const g = canvas.getContext('2d');
+  /** the canvas over the grass, for what is near (a bird flying low, the ground birds taking off, landing and sitting on a branch, the binoculars' view); without one everything is on `canvas` */
+  const tc = front ?? canvas, gt = front ? front.getContext('2d') : g;
   const movers: Mover[] = [];
-  let cssW = 0, cssH = 0, dpr = 1, k = 1, fly: { f: Flyby; gone: Set<number> } | null = null, wait = 0, started = false, lens: Lens | null = null, drawn = false;
+  let cssW = 0, cssH = 0, dpr = 1, k = 1, fly: { f: Flyby; gone: Set<number>; /** a near flyer: twice the size, low, over the grass (the others are far, behind the trees) */ near: boolean } | null = null, wait = 0, started = false, lens: Lens | null = null, drawn = false;
   const between = (r: readonly [number, number]) => r[0] + rnd() * (r[1] - r[0]);
   /** css pixels in one sprite pixel */
   const scale = () => k / dpr;
+  /** the same for the flock now flying: a near one is drawn twice as big */
+  const mul = () => (fly?.near ? 2 : 1);
+  const fs = () => scale() * mul();
   /** the sprite pixels' size: 1x, one css pixel for each sprite pixel (a whole number of device pixels), never larger: the birds are far off, in the sky */
   const sizeIt = () => { k = Math.max(1, Math.round(dpr)); };
   const spots = () => {
     if (!fly) return [];
-    const s = scale(), width = cssW / s;
-    return fly.f.positions(width).map((p, i) => ({ i, p, x: p.x * s, y: (p.y - 22) * s + cssH * 0.04 }));
+    const s = fs(), width = cssW / s;
+    return fly.f.positions(width).map((p, i) => ({ i, p, x: p.x * s, y: (p.y - 22) * s + cssH * (fly!.near ? 0.22 : 0.04) }));
   };
 
   let daily: { key: number; done: boolean } | null = null;
@@ -68,13 +73,14 @@ export function createPenFlybys(canvas: HTMLCanvasElement, book: () => BirdBook,
     const b = pickSpecies(book(), r, [], BIRDS);
     // a bird that has a flock of its own flies in it; the others fly alone, or in a loose party now and then
     const f = createFlyby([b], r, true, alone || r() < 0.5 ? 1 : undefined);
-    if (f) fly = { f, gone: new Set() };
+    if (f) fly = { f, gone: new Set(), near: !!front && !alone && r() < 0.4 };
   }
 
   // the viewfinder: a figure-eight frame (sprite) laid over the pen; everything outside it is dimmed, and the bird inside is drawn twice its size
   let dimCv: HTMLCanvasElement | null = null;
 
   function drawLens(l: Lens) {
+    const g = gt, canvas = tc;
     if (!g) return;
     const hole = frameHole(), frameImg = frameSprite(), iconImg = iconSprite();
     const sc = Math.max(1, Math.round(dpr)), fw = FRAME_W * sc, fh = FRAME_H * sc;   // (the frame at a whole number of device pixels per sprite pixel)
@@ -116,6 +122,7 @@ export function createPenFlybys(canvas: HTMLCanvasElement, book: () => BirdBook,
     resize(w, h, ratio) {
       cssW = w; cssH = h; dpr = ratio; sizeIt();
       canvas.width = Math.round(w * ratio); canvas.height = Math.round(h * ratio);
+      if (front) { front.width = canvas.width; front.height = canvas.height; }
       drawn = false;
     },
     update(dt, on, still, sun) {
@@ -133,11 +140,11 @@ export function createPenFlybys(canvas: HTMLCanvasElement, book: () => BirdBook,
       else if (sun) {   // one bird a day, and it takes the whole day: it goes across with the sun
         if (!daily || daily.key !== sun.day) { daily = { key: sun.day, done: false }; fly = null; }
         if (!still && !daily.done && !fly && sun.up > 0 && sun.x > 0 && sun.x < 1) start(seeded(sun.day * 7919 + 13), true);
-        if (fly && !fly.f.place(dt, cssW / scale(), Math.max(0, Math.min(1, sun.x)))) { fly = null; daily.done = true; }
+        if (fly && !fly.f.place(dt, cssW / fs(), Math.max(0, Math.min(1, sun.x)))) { fly = null; daily.done = true; }
         if (sun.up <= 0) fly = null;
       }
       else if (!fly && !still) { wait -= dt; if (wait <= 0) { start(); wait = between(intro ? GAP_INTRO : GAP); } }
-      if (!sun && fly && !fly.f.step(dt, cssW / scale())) fly = null;
+      if (!sun && fly && !fly.f.step(dt, cssW / fs())) fly = null;
       for (let i = movers.length - 1; i >= 0; i--) {   // (the birds taking off or coming in)
         const m = movers[i]; m.t += dt;
         const q = Math.min(1, m.t / m.dur);
@@ -160,19 +167,21 @@ export function createPenFlybys(canvas: HTMLCanvasElement, book: () => BirdBook,
         }
       }
       if (lens) { lens.age += dt; if (lens.age > LENS_SECS || !on) lens = null; }
-      if (!fly && !lens && !movers.length) { if (drawn) { g.clearRect(0, 0, canvas.width, canvas.height); drawn = false; } return; }
+      if (!fly && !lens && !movers.length) { if (drawn) { g.clearRect(0, 0, canvas.width, canvas.height); gt?.clearRect(0, 0, tc.width, tc.height); drawn = false; } return; }
       drawn = true;
       g.clearRect(0, 0, canvas.width, canvas.height);
       g.imageSmoothingEnabled = false;
+      if (gt && gt !== g) { gt.clearRect(0, 0, tc.width, tc.height); gt.imageSmoothingEnabled = false; }
       if (fly) {
-        const b = fly.f.bird, img = birdImage(b), s = scale();
+        const b = fly.f.bird, img = birdImage(b), s = fs(), g = fly.near && gt ? gt : canvas.getContext('2d')!;
         if (img.complete && img.naturalWidth) for (const { p, x, y } of spots()) {
-          const dx = Math.round(x * dpr), dy = Math.round(y * dpr), size = b.frame * k;
+          const dx = Math.round(x * dpr), dy = Math.round(y * dpr), size = b.frame * k * mul();
           if (p.direction < 0) { g.save(); g.translate(dx + size, dy); g.scale(-1, 1); g.drawImage(img, p.frame * b.frame, 0, b.frame, b.frame, 0, 0, size, size); g.restore(); }
           else g.drawImage(img, p.frame * b.frame, 0, b.frame, b.frame, dx, dy, size, size);
         }
         void s;
       }
+      { const g = gt!;
       for (const m of movers) {
         const img = birdImage(m.bird); if (!(img.complete && img.naturalWidth)) continue;
         const fr = frameOf(m);
@@ -184,14 +193,15 @@ export function createPenFlybys(canvas: HTMLCanvasElement, book: () => BirdBook,
         } else if (m.dir < 0) { g.save(); g.translate(dx + size, dy); g.scale(-1, 1); g.drawImage(img, fr * m.bird.frame, 0, m.bird.frame, m.bird.frame, 0, 0, size, size); g.restore(); }
         else g.drawImage(img, fr * m.bird.frame, 0, m.bird.frame, m.bird.frame, dx, dy, size, size);
       }
+      }
       if (lens) {
-        if (lens.follow >= 0 && fly) { const sp = spots().find(q => q.i === lens!.follow); if (sp) { const h = fly.f.bird.frame * 0.5 * scale(); lens.x = sp.x + h; lens.y = sp.y + h; } }
+        if (lens.follow >= 0 && fly) { const sp = spots().find(q => q.i === lens!.follow); if (sp) { const h = fly.f.bird.frame * 0.5 * fs(); lens.x = sp.x + h; lens.y = sp.y + h; } }
         drawLens(lens);
       }
     },
     hit(x, y) {
       if (!fly) return null;
-      const f = fly, b = f.f.bird, s = scale();
+      const f = fly, b = f.f.bird, s = fs();
       let best: { i: number; d: number } | null = null;
       for (const { i, x: sx, y: sy } of spots()) {
         const w = b.frame * 0.6 * s, h = b.frame * 0.5 * s, cx = sx + b.frame * 0.5 * s, cy = sy + b.frame * 0.5 * s;
@@ -223,7 +233,7 @@ export function createPenFlybys(canvas: HTMLCanvasElement, book: () => BirdBook,
       const out: { key: string; x: number; y: number; size: number; img: CanvasImageSource; sx: number; sw: number; flip: boolean }[] = [];
       for (const m of movers) { const img = birdImage(m.bird); if (img.complete && img.naturalWidth) out.push({ key: m.key, x: m.x, y: m.y, size: m.bird.frame * m.s, img, sx: frameOf(m) * m.bird.frame, sw: m.bird.frame, flip: m.dir < 0 }); }
       if (!fly) return out;
-      const b = fly.f.bird, img = birdImage(b), s = scale();
+      const b = fly.f.bird, img = birdImage(b), s = fs();
       if (!(img.complete && img.naturalWidth)) return out;
       return out.concat(spots().map(({ i, p, x, y }) => ({ key: `f${i}:${b.id}`, x: x + b.frame * 0.5 * s, y: y + b.frame * 0.5 * s, size: b.frame * s, img, sx: p.frame * b.frame, sw: b.frame, flip: p.direction < 0 })));
     },

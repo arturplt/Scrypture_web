@@ -17,6 +17,7 @@ import { DEFAULT_TREES } from '../domain/trees/design';
 import { perchPoints, stemPoints, createPenTree, OAK_H, OAK_W, type PenTree } from './penTrees';
 import { birdCanvasSize, createPenBird, PEN_BIRDS, type PenBird } from './penBirds';
 import { floraUrl, PEN_FLORA } from './penFlora';
+import { LIFE, LIFE_SECONDS } from '../domain/trees/life';
 import { lifeHz, penCount, penFlag } from './penPerf';
 import { createGovernor } from './penQuality';
 import type { LifeFrame, LifeSpec } from './penLife';
@@ -227,7 +228,7 @@ export const PenScene = memo(function PenScene({ intro = false }: { intro?: bool
   const caught = useAppState(st => st.birds);
   const birdsRef = useRef(caught ?? {}); birdsRef.current = caught ?? birdsRef.current;   // (the birds caught so far: the ones not caught yet come more often)
   const t = useT(), tRef = useRef(t); tRef.current = t;
-  const flyCv = useRef<HTMLCanvasElement>(null);
+  const flyCv = useRef<HTMLCanvasElement>(null), flyFront = useRef<HTMLCanvasElement>(null);
   const nightRef = useRef(0);
   const sunRef = useRef<{ x: number; up: number; day: number } | null>(null);   // (where the sun is: the one bird of the day crosses the pen with it)   // (how dark it is, 0..1: set with the sky)
   const glow = useRef<HTMLCanvasElement>(null), sunState = useRef({ on: false, up: 1, visible: true, still: isStill(), corona: 0 }), sun = useRef<HTMLCanvasElement>(null), moon = useRef<HTMLCanvasElement>(null);
@@ -486,7 +487,9 @@ export const PenScene = memo(function PenScene({ intro = false }: { intro?: bool
         if (!awayNow && !q.arriving && !still && flybys && secs >= (q.nextPerch ??= secs + 6 + Math.random() * 20) && q.draw.height > 0 && q.x + q.period > 0 && q.x < sceneW) {
           q.nextPerch = secs + 30 + Math.random() * 60;   // (now and then a bird flies up to a branch of an oak in view and sits there a while)
           const trees = penRef.current.trees ?? DEFAULT_TREES, kk = q.draw.height / (q.img as HTMLCanvasElement).height, sp = q.bird.species(), bq = q, woodpecker = sp.id === 'b22' || sp.id === 'b23';
+          const sitMax = (woodpecker ? 12 : 8) + 16;
           const options = all.flatMap(o => {
+            if (o.L.oak) { const a = (((o.L.oak.age + secs) % LIFE_SECONDS) + LIFE_SECONDS) % LIFE_SECONDS; if (a < LIFE.grown + 1 || a + sitMax + 6 > LIFE.fall) return []; }   // (only a tree grown and in leaf for the whole visit: a young one is smaller, a bare one has lost the boughs the spot was found on)
             if (!o.L.oak || !(o.draw.height > 0) || o.x + o.period < sceneW * 0.05 || o.x > sceneW * 0.95) return [];
             const pts = woodpecker ? stemPoints(trees[o.L.oak.spot]) : perchPoints(trees[o.L.oak.spot]);   // (a woodpecker clings to the trunk; the others sit on the crown)
             return pts ? pts.map(pt => ({ o, pt: pt as { x: number; y: number; side?: -1 | 1 } })) : [];
@@ -605,7 +608,7 @@ export const PenScene = memo(function PenScene({ intro = false }: { intro?: bool
     const byDraw = new Map<DrawLayer, Rt>(all.map(q => [q.draw, q]));
     penView.apply = apply;
     // ---- birds to catch: the ones flying over (a canvas over the scene) and the ones on the ground; a tap on one catches it
-    const flybys = flyCv.current ? createPenFlybys(flyCv.current, () => birdsRef.current, intro) : null;
+    const flybys = flyCv.current ? createPenFlybys(flyCv.current, () => birdsRef.current, intro, Math.random, flyFront.current) : null;
     let flyW = 0, flyH = 0, flyR = 0, flyLast = 0, flyAcc = 0, swallowed = -1e9;
     const copyOf = (c: HTMLCanvasElement) => { const o = document.createElement('canvas'); o.width = c.width; o.height = c.height; o.getContext('2d')?.drawImage(c, 0, 0); return o; };
     const nowSecs = () => (performance.now() - t0) / 1000;
@@ -713,6 +716,7 @@ export const PenScene = memo(function PenScene({ intro = false }: { intro?: bool
             <canvas ref={sun} className="scene-body scene-sun" width={16} height={16} />
           </div>
         )}
+        {i === 0 && <canvas ref={flyCv} className="scene-flyby pixel" />}   {/* (the far birds that fly over: in the sky, behind the trees and the grass) */}
         <div data-i={i} className={`scene-layer ${l.cls}`} style={l.plain ? ({ '--n': l.oak ? l.n! * (pen.trees ?? DEFAULT_TREES)[l.oak.spot].size : l.n, '--d': l.d } as React.CSSProperties) : undefined}>
           <div className="scene-track">
             {l.bird ? <canvas className="pixel" />
@@ -722,7 +726,6 @@ export const PenScene = memo(function PenScene({ intro = false }: { intro?: bool
           </div>
         </div>
       </Fragment>))}
-      <canvas ref={flyCv} className="scene-flyby pixel" />   {/* (the birds that fly over: above the strips, in the sky) */}
       <div className="scene-fx">
         {pen.particles && POLLEN.map((p, i) => <img key={`p${i}`} className="pollen pixel" src="/assets/items/pollen.png" alt="" style={{ left: `${p.left}%`, bottom: `${p.bottom}%`, width: `calc(${p.size} * var(--u))`, animationDuration: `${p.dur}s`, animationDelay: `${p.delay}s`, ['--sway' as string]: `${p.sway}` }} />)}
         {pen.particles && LEAVES.map((l, i) => <img key={`l${i}`} className="leaf pixel" src={`/assets/items/${l.src}.png`} alt="" style={{ left: `${l.left}%`, width: `calc(${l.size} * var(--u))`, animationDuration: `${l.dur}s`, animationDelay: `${l.delay}s`, ['--sway' as string]: `${l.sway}` }} />)}
@@ -730,7 +733,9 @@ export const PenScene = memo(function PenScene({ intro = false }: { intro?: bool
     </div>
     <div className="scene scene-over" ref={over} aria-hidden />   {/* (above the pen: the grass strips that are in front of Bóbr) */}
     <div className="scene scene-mid" aria-hidden />   {/* (the Start Here sign stands here: over those strips, under the nearest one) */}
-    <div className="scene scene-top" ref={top} aria-hidden />
+    <div className="scene scene-top" ref={top} aria-hidden>
+      <canvas ref={flyFront} className="scene-flyby scene-flyfront pixel" />   {/* (the near birds: over all the grass, at their own depths) */}
+    </div>
     {/* night: fireflies, direct children of the pen, not inside a scene: their light blends with everything under it, the meadow and Bóbr too */}
     {FLIES.map((f, i) => {
       const st = { ['--z' as string]: f.z.toFixed(2), ['--dx' as string]: `${f.dx}cqw`, ['--dy' as string]: `${f.dy}cqw`, top: `${f.top}%`, animationDuration: `${f.dur}s, ${f.pulse}s`, animationDelay: `${f.delay}s, ${f.pdelay}s` } as React.CSSProperties;
