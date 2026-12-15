@@ -717,7 +717,7 @@ export const PenScene = memo(function PenScene({ intro = false }: { intro?: bool
           </div>
         )}
         {i === 0 && <canvas ref={flyCv} className="scene-flyby pixel" />}   {/* (the far birds that fly over: in the sky, behind the trees and the grass) */}
-        <div data-i={i} className={`scene-layer ${l.cls}`} style={l.plain ? ({ '--n': l.oak ? l.n! * (pen.trees ?? DEFAULT_TREES)[l.oak.spot].size : l.n, '--d': l.d } as React.CSSProperties) : undefined}>
+        <div data-i={i} className={`scene-layer ${l.cls}`} style={l.plain ? ({ '--n': l.oak ? l.n! * (pen.trees ?? DEFAULT_TREES)[l.oak.spot].size : l.n, '--d': l.d, '--sz': l.oak ? l.n! / OAK_H : l.plant ? l.n! / PEN_FLORA[l.plant.pick][2] : l.bird ? l.n! / birdCanvasSize(PEN_BIRDS[l.bird.pick])[1] : 1 } as React.CSSProperties) : undefined}>
           <div className="scene-track">
             {l.bird ? <canvas className="pixel" />
               : l.plant ? <canvas className="pixel" width={PEN_FLORA[l.plant.pick][1]} height={PEN_FLORA[l.plant.pick][2]} />

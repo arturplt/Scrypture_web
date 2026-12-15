@@ -8,7 +8,7 @@ import { LANGS, LANG_NAMES, type Key } from '../i18n';
 import { PenScene } from '../ui/PenScene';
 import { TEXT_SCALES, UI_SCALES } from '../domain';
 import { useUi } from '../ui/useUi';
-import { useRigSprite } from '../ui/rigSprites';
+import { SPRITE_SCALE, useRigSprite } from '../ui/rigSprites';
 import type { Motion } from '../domain/rig/motions';
 
 type Page = { kind: 'language' | 'size' | 'name' | 'story'; title: Key; message: Key };
@@ -68,7 +68,8 @@ export function Onboarding() {
       <PixelFrame theme="green_bev" scale={1} className="ob-sprite">
         <PenScene intro />
         <PixelFrame theme="green_bev" scale={1} className="ob-bubble" role="heading" aria-level={1}>{title}</PixelFrame>
-        <img className="pixel ob-bobr" src={moving ?? '/assets/raw/bobr_ancient.png'} alt="Ancient Bóbr" />
+        <img className="pixel ob-bobr" src={moving ?? '/assets/raw/bobr_ancient.png'} alt="Ancient Bóbr" onLoad={e => { e.currentTarget.style.setProperty('--nw', String(e.currentTarget.naturalWidth / (moving ? SPRITE_SCALE.ancient : 1))); }} />
+        <div className="ob-grass" aria-hidden />
       </PixelFrame>
       <PixelFrame theme="green_bev" scale={1} className="ob-body">
         {p.kind === 'size' && <p className="story short">{t(p.message)}</p>}
