@@ -1164,5 +1164,5 @@ img, svg, canvas { -webkit-user-drag: none; user-drag: none; }
 .ob-bubble { white-space: pre-line; }   /* the Starwatcher's lines keep their two lines */
 [data-night] .story-overlay .ob-bobr, .story-overlay [data-night] .ob-bobr { filter: brightness(calc(1 - 0.15 * var(--night))) drop-shadow(0 0 calc(2 * var(--u)) rgba(200, 214, 255, 0.35)); }   /* who is speaking stays readable at night (the Starwatcher's cloak is the night's own colour): a faint moonlit rim */
 /* the pond in the front of the meadow (ui/PenPond.tsx), on the line the things on the ground stand on, and the rain over the pen */
-.pen-pond { position: absolute; left: 6%; bottom: calc((1 - var(--g, 0.7)) * 111.111cqw - 30 * var(--u)); width: calc(72 * 5 * 100cqw / 1080); height: auto; image-rendering: pixelated; pointer-events: none; }
+.pen-pond { position: absolute; left: 50%; bottom: calc(15 * 6 * 100cqw / 1080 * 0.15); width: calc(72 * 5 * 100cqw / 1080); height: auto; image-rendering: pixelated; pointer-events: none; z-index: 0; }   /* in the meadow, on the sign's strip and moved with it (BobrPen): lower than the sign, so the nearest strip's grass covers its front edge */
 .pen-rain { position: absolute; inset: 0; width: 100%; height: 100%; image-rendering: pixelated; pointer-events: none; }

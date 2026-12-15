@@ -14,6 +14,8 @@ import { useUi } from './useUi';
 
 /** The Start Here sign stands on the ground and slides with it; it loops once the pen plus the sign's own width has gone by, so it leaves fully out of sight on one side and walks in from the other (no jump on screen). */
 const SIGN_AT = 0.25;
+/** where the pond lies in the meadow, in pen widths, on the sign's strip (ui/PenPond.tsx) */
+const POND_AT = -0.3;
 /** Forward in the meadow he is drawn this much lower (of the card's height) and this much bigger at depth 1; the sign stands at SIGN_DEPTH. */
 /** Forward in the meadow he grows in this many clean sizes per whole unit of scale (never in fractions, which make pixel art crawl). */
 const DEPTH_STEPS = 16;
@@ -111,15 +113,19 @@ function usePen(root: React.RefObject<HTMLDivElement>, held: boolean, mood: Emot
         lastPos = w.pos; lastW = W; lastN = list.length;
         if (!dims.sign) penView.signOn = false;
         const sign = unmoved ? null : dims.sign;
-        if (sign) {   // it lives in the scenery's own layer (between the grass strips, behind the nearest one), so the scenery's edges clip it: it wraps once it is wholly out of sight on one side, to come in from the other
-          const half = dims.signHalf + 8, r = ratio();
-          const span = (dims.sceneW || W) + half * 2, lo = -span / 2;   // (measured from the scene's middle, where the sign's box is centred)
-          const P = penView.signPeriod, off = penView.signOff;
+        const pond = unmoved ? null : card?.querySelector<HTMLElement>('.scene-mid .pen-pond');
+        if (sign || pond) {   // it lives in the scenery's own layer (between the grass strips, behind the nearest one), so the scenery's edges clip it: it wraps once it is wholly out of sight on one side, to come in from the other
+          const r = ratio(), P = penView.signPeriod, off = penView.signOff;
           let slide = snap(-w.pos * W * SIGN_FAR, r);
           if (P > 0) { const raw = w.pos * W * SIGN_FAR + off * P, k = Math.floor(raw / P); slide = snap(-(raw - k * P), r) - k * P + off * P; }   // (rounded exactly as the strip's own x is, then shifted back whole periods: continuous, but stepping in the same frames)
-          const x = lo + (((snap(SIGN_AT * W * SIGN_FAR - lo, r) + slide) % span) + span) % span;   // (the slide is snapped exactly as the strip under it is, so the sign takes each step in the same frame as its ground; two separately rounded positions step a frame apart and the sign slips)   // it slides with the ground it stands on (the grass strip at SIGN_FAR times Bóbr's own speed); the wrap is exactly one pen plus the sign's width, so it never jumps on screen
-          sign.style.transform = `translate3d(${snap(x - dims.signHalf, r)}px, 0, 0)`;   // (whole device pixels, centred by hand: -50% of an odd width is half a pixel)
-          penView.signX = x; penView.signOn = true;
+          /** the box of `half` half-width standing at `at` on the strip: its middle, from the scene's middle; it wraps once wholly out of sight on one side, to come in from the other */
+          const place = (at: number, half: number) => { const span = (dims.sceneW || W) + (half + 8) * 2, lo = -span / 2; return lo + (((snap(at * W * SIGN_FAR - lo, r) + slide) % span) + span) % span; };
+          if (sign) {
+            const x = place(SIGN_AT, dims.signHalf);
+            sign.style.transform = `translate3d(${snap(x - dims.signHalf, r)}px, 0, 0)`;   // (whole device pixels, centred by hand: -50% of an odd width is half a pixel)
+            penView.signX = x; penView.signOn = true;
+          }
+          if (pond) { const half = pond.offsetWidth / 2; pond.style.transform = `translate3d(${snap(place(POND_AT, half) - half, r)}px, 0, 0)`; }
         }
         if (!unmoved && list.length) {
           const r = ratio();
