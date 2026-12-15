@@ -128,7 +128,7 @@ describe('a runaway save comes back to whole, bounded numbers', () => {
     const { normalize } = await import('./storage');
     const s = normalize({ version: 1, user: { name: 'A', onboarded: true, tutorialSeen: true }, stats: { level: 10, totalExperiencePoints: 2.144929644337742e53, body: 4.5, mind: 1.787e52, soul: 1, totalTasksCompleted: 1.787e52 }, inventory: { bcoin: 1.2455e60, hay: 3.7 } });
     expect(s.stats.totalExperiencePoints).toBe(1_000_000_000);
-    expect(s.stats.body).toBe(4); expect(s.stats.mind).toBe(1_000_000_000); expect(s.stats.level).toBe(10);
+    expect(s.stats.body).toBe(4); expect(s.stats.mind).toBe(1_000_000_000); expect(s.stats.level).toBe(15);
     expect(s.inventory).toEqual({ bcoin: 1_000_000_000, hay: 3 });
   });
 });

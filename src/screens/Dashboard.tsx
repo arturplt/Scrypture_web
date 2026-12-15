@@ -6,12 +6,16 @@ import type { PenChoice } from '../ui/PenDisc';
 import { setScope } from '../ui/PenScope';
 import { playWorldOut } from '../ui/worldIntro';
 import { stageStart, stageGo, useStage } from '../ui/worldStage';
-import { enterWorldFromHome } from './worldEntry';
-import { useAppState, useEvents, actions } from '../data/hooks';
+import { enterWorldFromHome, takeBackFromWorld } from './worldEntry';
+import { useAppState, useEvents, useReaction, actions, store } from '../data/hooks';
 import { useNow } from '../hooks';
 import { explainXp } from '../data/xpWhy';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { DEFAULT_PEN, tradeFor, willTrade, type GameMode } from '../domain';
+import { DEFAULT_PEN, tradeFor, willTrade, hatched, sceneDue, cueLine, type GameMode, type Cue } from '../domain';
+import { eclipseCover, moonBody, sunAt } from '../domain/skybodies';
+import { EggPen } from '../ui/Egg';
+import { PenPond, pondView } from '../ui/PenPond';
+import { StoryScene, storyParams } from '../ui/StoryScene';
 import { useNavBadges } from '../ui/navBadges';
 import { NAV_DEFS } from '../ui/navItems';
 import { useT } from '../i18n/useT';
@@ -28,6 +32,13 @@ import { Inventory, TradeBar, TradeSlot } from '../ui/Inventory';
 import { frameOr } from '../ui/themes';
 
 type Ring = 'main' | 'mode' | 'rock' | 'mind' | 'rhythm';
+
+/** The knocks already told on Home (the Starwatcher says each new one once, when Home next shows: they are usually made on the task list). */
+let knocksTold = store.getState().story.knocks;
+/** What Bóbr says when a game in the pen is over. */
+const GAME_CUE: Partial<Record<PenPlay['kind'], Cue>> = { rock: 'rock', rhythm: 'rhythm', quiz: 'mindArcade', wn: 'mindArcade', pushups: 'pushups', breakrite: 'breakrite', maluch: 'maluchrite' };
+/** How long a knock or a reaction stays up. */
+const REACT_MS = 7000;
 
 /** Home as a game menu: every piece of information and every destination sits in its own frame. */
 /** Menu sprites shown big and frameless on Home (their height in interface units, 1x), by sprite name. */
@@ -50,6 +61,27 @@ export function Dashboard() {
   const emotion = emotionNow(bobr, now);
   const userName = useAppState(s => s.user.name);
   const penSet = useAppState(s => s.settings.pen) ?? DEFAULT_PEN;   // (Settings > Bóbr's pen)
+  const story = useAppState(s => s.story);
+  const names = storyParams(userName || t('saysFriend'));
+  // Between the Knocks: before he hatches the Starwatcher stands in the pen with the egg, and says each new knock
+  const [knock, setKnock] = useState<{ n: number; at: number } | null>(null);
+  useEffect(() => {
+    actions.visit();   // (coming back after a gap: he says so)
+    if (takeBackFromWorld()) actions.react('paperplane');
+  }, []);
+  const dialogUp = useEvents().some(e => e.type !== 'taskComplete');   // (a level-up or trophy dialog first: the knock is told once it is closed)
+  useEffect(() => {
+    if (dialogUp) return;
+    if (story.knocks > knocksTold) setKnock({ n: story.knocks, at: Date.now() });
+    knocksTold = story.knocks;
+  }, [story.knocks, dialogUp]);
+  const knockUp = !!knock && now - knock.at < REACT_MS;
+  const due = sceneDue(story, stats.level);
+  const egg = !hatched(story) || due === 'firstWords';   // (the hatching scene plays over the open shell)
+  const reaction = useReaction();
+  // an eclipse in the pen's sky: he says so, once for each
+  const eclipsed = eclipseCover(sunAt(new Date(now)), moonBody(new Date(now))).cover > 0.02;
+  useEffect(() => { if (eclipsed) actions.react('eclipse'); }, [eclipsed]);
 
   const [pop, setPop] = useState<{ text: string; at: number } | null>(null);   // a pop-up over the pen that fades on its own (he refuses to trade, not enough stone)
   useEffect(() => { if (!pop) return; const id = setTimeout(() => setPop(null), 1800); return () => clearTimeout(id); }, [pop]);
@@ -83,7 +115,8 @@ export function Dashboard() {
   const sayRaw = saysSlot(now, homeSince), say = { ...sayRaw, showing: sayRaw.showing && sayRaw.slot !== hushed };
   const dayStart = startOfDay(now);
   const doneToday = tasks.filter(x => (x.lastCompletedAt ?? 0) >= dayStart).length + habits.filter(h => completedToday(h, now)).length;
-  const line = say.showing ? bobrSays({ stage: bobrStage(stats.level), emotion, hour: new Date(now).getHours(), doneToday }, say.slot) : null;
+  const allDone = todaySummary({ ...planner, tasks, habits }, now).total === 0;
+  const line = say.showing ? bobrSays({ stage: bobrStage(stats.level), emotion, hour: new Date(now).getHours(), doneToday, allDone, pond: pondView(new Date(now)) }, say.slot) : null;
   /** Every rock game in the pen costs stone (the same as playing again), whether it is started from Bóbr's choices or by holding the stone. */
   const playGame = (mode: GameMode) => {
     if (game) return false;
@@ -176,8 +209,15 @@ export function Dashboard() {
   const planSlot = !!nudge || say.slot % 2 !== 0;
   // which bubble Bóbr's pen shows (at most one); while he talks he stands still, so the bubble over him never has to move
   const clear = !pop && !trading && !step && !game;
-  const bubbleStage = !!stg.id && !stg.go && !game, bubbleXp = !bubbleStage && !!why && clear, bubblePlan = !bubbleStage && !bubbleXp && say.showing && clear && (planSlot || !line), bubbleLine = !bubbleStage && !bubbleXp && !bubblePlan && !!line && clear;
-  const talking = bubbleStage || bubbleXp || bubblePlan || bubbleLine;   // (the bubble speaks the planner's line on every other turn, and every turn while something is due)
+  const bubbleStage = !!stg.id && !stg.go && !game;
+  // the Starwatcher counting a knock, or Bóbr reacting to what just happened, come before the XP and the planner
+  const bubbleKnock = !bubbleStage && knockUp && clear;
+  const reacting = !egg && !!reaction && now - reaction.at < REACT_MS;
+  const bubbleReact = !bubbleStage && !bubbleKnock && reacting && clear;
+  const bubbleXp = !bubbleStage && !bubbleKnock && !bubbleReact && !!why && clear, bubblePlan = !bubbleStage && !bubbleKnock && !bubbleReact && !bubbleXp && say.showing && clear && (planSlot || !line), bubbleLine = !bubbleStage && !bubbleKnock && !bubbleReact && !bubbleXp && !bubblePlan && !!line && clear;
+  const talking = bubbleStage || bubbleKnock || bubbleReact || bubbleXp || bubblePlan || bubbleLine;
+  /** What his line says (before he hatches, the Starwatcher waits with the egg and says how it goes). */
+  const lineText = egg ? t('st.theHandover.4') : line ? t(line.key as Parameters<typeof t>[0], names) : '';   // (the bubble speaks the planner's line on every other turn, and every turn while something is due)
   /** The menu: destination, sprite, label and an optional counter badge. */
   const menu = [
     { path: '/tasks', icon: 'task', label: t('chatTasks'), badge: badges['/tasks'] ?? null },
@@ -213,10 +253,11 @@ export function Dashboard() {
 
         <PixelFrame theme={fr(el.dashPen)} scale={1} className="card pen-card">
           <PenScene />
+          <PenPond />
           <PenFull playing={!!game} />
           <div className="pen-row" ref={penRowRef}>
             {trading ? <TradeSlot emotion={emotion} deal={deal} side="left" /> : <div className="pen-slots" />}
-            <BobrPen stage={bobrStage(stats.level)} emotion={emotion} onBobr={() => { if (trading) setTrading(false); else setStep(v => (v ? null : 'main')); }} bobrLabel={t('trade')} bobrOn={trading || !!step} talking={talking} choice={{ open: !!step && !trading && !game, items: discItems, onClose: () => setStep(null) }} onSign={penSet.sign ? () => navigate('/start') : undefined} signLabel={t('startHere')} />
+            {egg ? <EggPen knocks={story.knocks} knockKey={knock?.at ?? 0} talking={talking} /> : <BobrPen stage={bobrStage(stats.level)} emotion={emotion} onBobr={() => { if (trading) setTrading(false); else setStep(v => (v ? null : 'main')); }} bobrLabel={t('trade')} bobrOn={trading || !!step} talking={talking} choice={{ open: !!step && !trading && !game, items: discItems, onClose: () => setStep(null) }} onSign={penSet.sign ? () => navigate('/start') : undefined} signLabel={t('startHere')} />}
             {trading ? <TradeSlot emotion={emotion} deal={deal} side="right" /> : <div className="pen-slots" />}
           </div>
           <div className="pen-needs">
@@ -225,10 +266,12 @@ export function Dashboard() {
           </div>
           <div className="pen-inv"><Inventory overlay emotion={emotion} frame={el.dashInventory} onStoneHold={playStone} stoneCost={PLAY_COST_STONE} paidAt={paidAt} /></div>
           {trading && willTrade(emotion) && <TradeBar deal={deal} />}
-          {game && penCard && <PenGame card={penCard} play={game} onClose={() => setGame(null)} />}
+          {game && penCard && <PenGame card={penCard} play={game} onClose={() => { const cue = GAME_CUE[game.kind]; if (cue) actions.react(cue); setGame(null); }} />}
           {pop && <div key={pop.at} className="mood-pop" role="status">{pop.text}</div>}
           {bubbleStage ? <BobrBubble key="stage" kind="stage" live text={stg.ready ? t('penFly') : t('penLoading', { n: Math.round(stg.progress * 100) })} label={t('world')} onClick={() => { if (stg.ready) flyGo(); }} />
-            : bubbleXp ? <BobrBubble key={`xp${why!.key}`} kind="xp" text={why!.text} label={t('chatButton')} onClick={openChat} onDismiss={() => setWhy(null)} /> : bubblePlan ? <BobrBubble key={`plan${say.slot}`} kind={box.kind} text={boxText} label={t('planner')} onClick={() => (box.to === '/chat' ? openChat() : navigate(box.to))} onDismiss={() => setHushed(say.slot)} /> : bubbleLine && line && <BobrBubble key={say.slot} text={t(line.key as Parameters<typeof t>[0], { name: userName || t('saysFriend'), n: line.n ?? 0 })} label={t('chatButton')} onClick={openChat} onDismiss={() => setHushed(say.slot)} />}
+            : bubbleKnock ? <BobrBubble key={`knock${knock!.at}`} kind="stage" text={t(`st.fiveKnocks.${Math.min(4, knock!.n - 1)}` as Parameters<typeof t>[0], names)} label={t('storyStarwatcher')} onClick={() => setKnock(null)} onDismiss={() => setKnock(null)} />
+            : bubbleReact ? <BobrBubble key={`react${reaction!.at}`} kind="event" text={t(cueLine(reaction!.cue, bobrStage(stats.level), reaction!.at).key as Parameters<typeof t>[0], names)} label={t('chatButton')} onClick={openChat} />
+            : bubbleXp ? <BobrBubble key={`xp${why!.key}`} kind="xp" text={why!.text} label={t('chatButton')} onClick={openChat} onDismiss={() => setWhy(null)} /> : bubblePlan ? <BobrBubble key={`plan${say.slot}`} kind={box.kind} text={boxText} label={t('planner')} onClick={() => (box.to === '/chat' ? openChat() : navigate(box.to))} onDismiss={() => setHushed(say.slot)} /> : bubbleLine && line && <BobrBubble key={say.slot} text={lineText} label={egg ? t('storyStarwatcher') : t('chatButton')} onClick={openChat} onDismiss={() => setHushed(say.slot)} />}
           {stg.id && !stg.go && stg.ready && !game && <PixelFrame as="button" theme="green_ornate" scale={1} className="pen-fly" onClick={flyGo} aria-label={t('penFly')}>{t('penFly')}</PixelFrame>}
           {rush && <XpStars key={rush.key} gain={rush.gain} from={penCard} to={levelBar.current} />}
         </PixelFrame>
@@ -251,6 +294,7 @@ export function Dashboard() {
         </nav>
       </div>
     </div>
+    {due && !game && !dialogUp && !(due === 'firstWords' && knockUp) && <StoryScene key={due} scene={due} name={userName || t('saysFriend')} onDone={() => actions.seeScene(due)} />}
     </FrameDensity.Provider>
   );
 }

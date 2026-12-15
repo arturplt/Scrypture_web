@@ -1,6 +1,6 @@
 import { sanitizeBirds } from '../domain/birdCollection';
 import { CURRENT_VERSION, defaultState, type AppState, type ChatMessage, MAX_TOMBSTONES, type Tombstone } from './state';
-import { calculateLevel, cleanCount, sanitizeCategories, sanitizeCounts, groupsFrom, sanitizeExerciseSave, sanitizeLook, sanitizeMindMaps, sanitizePen, sanitizeNotes, sanitizeHabitExtras, sanitizePlanner, sanitizeQuizSave, sanitizeBreakriteSave, sanitizeMaluchSave, sanitizeRhythmSave, sanitizeRockSave, sanitizeSanctuarySave, sanitizeWorlds } from '../domain';
+import { calculateLevel, cleanCount, sanitizeCategories, sanitizeCounts, groupsFrom, sanitizeExerciseSave, sanitizeLook, sanitizeMindMaps, sanitizePen, sanitizeNotes, sanitizeHabitExtras, sanitizePlanner, sanitizeQuizSave, sanitizeBreakriteSave, sanitizeMaluchSave, sanitizeRhythmSave, sanitizeRockSave, sanitizeSanctuarySave, sanitizeStory, sanitizeWorlds, storyForOldSave } from '../domain';
 
 /** Older saves kept one `group` per task or habit; now it is a list `groups` (left out when empty). */
 const withGroups = (x: any) => {
@@ -80,11 +80,15 @@ export function normalize(raw: unknown, now = Date.now()): AppState {
   const worlds = sanitizeWorlds(s.worlds);
   // the lifetime orbit count; a save from before it existed starts from the orbits its worlds remember
   const orbitsReached = Number.isInteger(s.orbitsReached) && s.orbitsReached >= 0 ? Math.min(s.orbitsReached, 1e6) : worlds.list.reduce((n, w) => n + (w.orbit?.reached ?? 0), 0);
+  const stats = cleanStats({ ...d.stats, ...(isObj(s.stats) ? s.stats : {}) });
+  // a save from before the egg: whoever was already playing keeps their Bóbr (and the scenes of the stages he has passed stay unplayed)
+  const story = s.story !== undefined ? sanitizeStory(s.story) : isObj(s.user) && s.user.onboarded === true ? storyForOldSave(stats.level) : d.story;
   return {
     ...d,
     ...s,
+    story,
     user: { ...d.user, ...(isObj(s.user) ? s.user : {}) },
-    stats: cleanStats({ ...d.stats, ...(isObj(s.stats) ? s.stats : {}) }),
+    stats,
     bobr: { ...d.bobr, ...(isObj(s.bobr) ? s.bobr : {}) },
     settings: { ...d.settings, ...(isObj(s.settings) ? s.settings : {}), ...sanitizeLook(isObj(s.settings) ? s.settings : undefined),
       // starts in full screen unless the user turned it off (anything else, including old saves, means on)

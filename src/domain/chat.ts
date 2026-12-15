@@ -332,7 +332,7 @@ export function chatReply(id: string, c: ChatContext, f: ChatFlow, rand: () => n
       if (need > 0) m += `\n${t('chatToNextLevel', { need, next: stats.level + 1 })}\n`;
       m += `\n${t('body')}: ${stats.body}\n${t('mind')}: ${stats.mind}\n${t('soul')}: ${stats.soul}\n`;
       if (top > 50) m += `\n${t(topKey)} ${t('strongest')}!\n`;
-      const stage = bobrStage(stats.level) === 'HATCHLING' ? 'hatchling' : bobrStage(stats.level) === 'YOUNG' ? 'young' : 'mature';
+      const stage = ({ HATCHLING: 'hatchling', YOUNG: 'young', MATURE: 'mature', ANCIENT: 'ancient' } as const)[bobrStage(stats.level)];
       m += `\n${t('chatBobrStage', { stage: t(stage).toLowerCase() })}\n\n${t('chatTasksDone', { n: stats.totalTasksCompleted })}`;
       return same(m);
     }

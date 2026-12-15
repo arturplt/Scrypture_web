@@ -1,7 +1,7 @@
 import type { BobrStage } from './types';
 
-/** Cumulative XP needed for level i+1. Level 10 is the cap. */
-export const LEVEL_THRESHOLDS = [0, 100, 250, 450, 700, 1000, 1350, 1750, 2200, 2700] as const;
+/** Cumulative XP needed for level i+1. Level 15 is the cap (10 until Ancient Bóbr came: levels 11-15 are his). */
+export const LEVEL_THRESHOLDS = [0, 100, 250, 450, 700, 1000, 1350, 1750, 2200, 2700, 3250, 3850, 4500, 5200, 6000] as const;
 export const MAX_LEVEL = LEVEL_THRESHOLDS.length;
 
 export function calculateLevel(totalXP: number): number {
@@ -23,5 +23,5 @@ export function progressToNextLevel(level: number, totalXP: number): number {
 }
 
 export function bobrStage(level: number): BobrStage {
-  return level <= 3 ? 'HATCHLING' : level <= 6 ? 'YOUNG' : 'MATURE';
+  return level <= 3 ? 'HATCHLING' : level <= 6 ? 'YOUNG' : level <= 10 ? 'MATURE' : 'ANCIENT';
 }

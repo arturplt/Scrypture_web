@@ -983,3 +983,46 @@ describe('caught birds', () => {
     expect(s.getState().birds).toEqual({ b01: 2 });
   });
 });
+
+describe('Between the Knocks', () => {
+  it('each task or habit done knocks on the egg, five hatch it, and Bóbr reacts to what happened', () => {
+    const { s, t } = make();
+    const h = s.actions.addHabit({ title: 'Read', category: 'MIND', frequency: 'DAILY' });
+    for (let i = 0; i < 4; i++) { const x = s.actions.addTask({ title: `T${i}`, category: 'BODY', priority: 'LOW', difficulty: 1 }); s.actions.completeTask(x.id); }
+    expect(s.getState().story.knocks).toBe(4);
+    expect(s.getReaction()?.cue).toMatch(/task|achievement/);
+    t.now += 2000; s.actions.completeHabit(h.id);
+    expect(s.getState().story.knocks).toBe(5);
+    expect(s.getReaction()?.cue).toBe('habit');
+    const x = s.actions.addTask({ title: 'More', category: 'BODY', priority: 'LOW', difficulty: 1 }); s.actions.completeTask(x.id);
+    expect(s.getState().story.knocks).toBe(5);
+  });
+  it('a lapsed habit streak is noticed; coming back after days away is greeted, and the next thing done is the first one back', () => {
+    const { s, t } = make();
+    s.actions.visit();
+    const h = s.actions.addHabit({ title: 'Walk', category: 'BODY', frequency: 'DAILY' });
+    for (let d = 1; d <= 3; d++) { t.now = day(d); s.actions.completeHabit(h.id); }
+    const first = s.actions.addTask({ title: 'First', category: 'BODY', priority: 'LOW', difficulty: 1 }); s.actions.completeTask(first.id);   // (the first task's trophy out of the way)
+    t.now = day(6); s.actions.visit();
+    expect(s.getReaction()?.cue).toBe('return');
+    t.now += 2000; s.actions.completeHabit(h.id);
+    expect(s.getReaction()?.cue).toBe('brokenStreak');
+    t.now = day(20); s.actions.visit();
+    expect(s.getReaction()?.cue).toBe('longReturn');
+    t.now += 2000; const x = s.actions.addTask({ title: 'Back', category: 'BODY', priority: 'LOW', difficulty: 1 }); s.actions.completeTask(x.id);
+    expect(s.getReaction()?.cue).toBe('restart');
+  });
+  it('picking things up and feeding him are noticed; only a new bird and the first moon rock count', () => {
+    const { s, t } = make();
+    s.actions.addItem('stick'); expect(s.getReaction()?.cue).toBe('stick');
+    t.now += 2000; s.actions.addItem('moonrock'); expect(s.getReaction()?.cue).toBe('moonrock');
+    t.now += 2000; s.actions.addItem('bcoin'); s.actions.addItem('moonrock'); expect(s.getReaction()?.cue).toBe('moonrock');
+    t.now += 2000; s.actions.react('rock'); expect(s.getReaction()?.cue).toBe('rock');
+  });
+  it('a save from before the egg keeps its Bóbr; a new one starts with the egg', () => {
+    const old = normalize({ version: 1, user: { name: 'A', onboarded: true, tutorialSeen: true }, stats: { totalExperiencePoints: 3000 } });
+    expect(old.story.knocks).toBe(5);
+    expect(old.story.seen).toEqual(['firstWords', 'echo', 'oldPath']);
+    expect(normalize({ version: 1, user: { name: null, onboarded: false } }).story.knocks).toBe(0);
+  });
+});

@@ -4,6 +4,8 @@ import {
   MAX_CATEGORIES, setSlotTime, placeInList, withoutGroup, categoryNameFree, cleanCategoryName, isCategoryFrame, DEFAULT_CATEGORY_FRAME, completedToday, moveInList, TASK_CHEER_MS, COLLECT_CHEER_MS, GAME_CHEER_MS, MISCHIEF_MS, cleanTag, retag, habitReward, QUICK_START_MS, applyReward, applyRound, setWnLevel as setWnLevelSave, applyRhythm, applyBreakrite, applyMaluch, applyMaluchCustom, saveMaluchCustom, deleteMaluchCustom, applyMaluchFar, applyMaluchPipe, earnMaluch, buyMaluchPart, pickMaluchWheel, pickMaluchCar, COINS_FIRST, COINS_FASTER, type MaluchPart, cleanSensitivity, cleanGameSpeed, cleanCustom, MAX_CUSTOM, BREAKRITE_PADDLES, BREAKRITE_BALLS, type BreakriteCustom, type BreakriteReport, type BreakriteRun, COURSE_PASS_PCT, nextRhythmLevel, type RhythmResult, type RhythmCue, readLesson as readLessonSave, unitResult, finishMind, addChallenge, setChallenge, clearChecked, setFix, type Challenge, revokeReward, type RoundResult, eventReward, cleanEvent, MAX_WORKOUTS, MAX_EXERCISES, PUSHUPS, repBonusPoints, elapsedMs, newExercise, cleanWorkoutName, workoutBodyPoints, REST_CHOICES, type WeightUnit, type PlannedExercise, type Workout, placeEvent, resizeEvent, repeatEvents, seriesFrom, addDays, dayDiff, moveHabit, type HabitPlan, type Span, type RemindLead, MAX_EVENTS, pruneShortlist, shortlistWith, type NewEvent, cleanMapName, MAX_MIND_MAPS, MAX_NOTES, newNote, cleanNoteTitle, cleanNoteBody, type Note, clampNoteSize, isHexColor, normalizeRuns, runsText, type Run, type NoteAlign, cleanAligns, newMindMap, duplicateMap, type MindMap, MAX_LEVELS, MAX_WORLDS, newSavedWorld, newMoonWorld, type SavedWorld, type Block, statRewards, calculateRewards, recordGame, type RockResult, type Rewards, type Category, type Frequency, type Habit, type Priority, type Task,
 } from '../domain';
 import type { LakeMapId } from '../domain';
+import { knock, markSeen, dayStart, returnCue, type SceneId } from '../domain/story';
+import type { Cue } from '../domain/bobrLines';
 import { MOON_N } from '../domain/cube';
 import type { GenParams } from '../domain/genparams';
 import { catchBird } from '../domain/birdCollection';
@@ -37,6 +39,19 @@ export function createStore(kv: KV | null = browserKV(), clock: () => number = D
   let quickStartUsed = false;
   let events: AppEvent[] = [];
   /**
+   * What Bóbr is reacting to right now (not saved): something just happened (a task, a level-up, a stick picked up, a game over) and
+   * Home shows his line for it. When several happen at once the one that matters most stays (REACT_RANK).
+   */
+  let reaction: { cue: Cue; at: number; habit?: boolean } | null = null;
+  const REACT_RANK: Partial<Record<Cue, number>> = { levelUp: 5, achievement: 4, brokenStreak: 3, restart: 3, moonrock: 3, bird: 2 };
+  const react = (cue: Cue) => {
+    const now = clock();
+    if (reaction && now - reaction.at < 1000 && (REACT_RANK[reaction.cue] ?? 1) > (REACT_RANK[cue] ?? 1)) return;
+    reaction = { cue, at: now };
+  };
+  /** Back after a gap (Home said so): the next thing finished is "the first completion back". */
+  let cameBack = false;
+  /**
    * Completions offered for undo (transient, not saved), oldest first; the bar offers the last one, until its `until`. Taking it back
    * offers the one before it if that one's 10 s are not over. A habit keeps how it was before, which is why only the last one can be undone.
    */
@@ -61,6 +76,7 @@ export function createStore(kv: KV | null = browserKV(), clock: () => number = D
   }
   const pushEvents = (...e: AppEvent[]) => {
     events = [...events, ...e];
+    for (const x of e) if (x.type === 'levelUp') react('levelUp'); else if (x.type === 'achievement') react('achievement');
     // Bóbr reacts: cheers at a finished task or habit, plays about at a level-up or an achievement (state is saved by the set() that follows)
     const now = clock(), b = state.bobr;
     const cheer = e.some(x => x.type === 'taskComplete'), play = e.some(x => x.type === 'levelUp' || x.type === 'achievement');
@@ -176,10 +192,11 @@ export function createStore(kv: KV | null = browserKV(), clock: () => number = D
       const done: Task = { ...task, completed: true, completionCount: (task.completionCount ?? 0) + 1, lastCompletedAt: now, lastReward: { xp: task.experienceReward, statRewards: task.statRewards }, updatedAt: now };
       const r = applyTaskCompletion(state.stats, task);
       noteXp('task', r.stats.totalExperiencePoints - state.stats.totalExperiencePoints, task.title);
+      react(cameBack ? 'restart' : 'task'); cameBack = false;
       pushEvents({ type: 'taskComplete', taskId: id, xp: task.experienceReward });
       if (r.leveledUp) pushEvents({ type: 'levelUp', level: r.leveledUp });
       undoStack = [...undoStack, { taskId: id, until: now + UNDO_WINDOW_MS }].slice(-5);
-      set(withAchievements({ ...state, stats: r.stats, tasks: state.tasks.map(t => (t.id === id ? done : t)) }));
+      set(withAchievements({ ...state, stats: r.stats, story: knock(state.story), tasks: state.tasks.map(t => (t.id === id ? done : t)) }));
     },
     /**
      * Untick a completed task so it can be completed again. Within the undo window (10 s) it was a mistake, so the rewards
@@ -225,11 +242,14 @@ export function createStore(kv: KV | null = browserKV(), clock: () => number = D
       const reward = habitReward(h, next.streak, quick);
       const r = applyReward(state.stats, reward.xp, reward.statRewards);
       noteXp('habit', r.stats.totalExperiencePoints - state.stats.totalExperiencePoints, h.title);
+      // a streak that lapsed starts again at 1: he notices the gap; a long-kept one is "our usual"
+      react(h.streak > 1 && next.streak === 1 ? 'brokenStreak' : cameBack ? 'restart' : next.streak >= 3 ? 'habit2' as Cue : 'habit'); cameBack = false;
+      if (reaction) reaction.habit = true;
       undoStack = [...undoStack, { habitId: id, prev: h, prevStats: state.stats, prevQuick: quickStartUsed, until: now + UNDO_WINDOW_MS }].slice(-5);
       quickStartUsed = true;
       pushEvents({ type: 'taskComplete', taskId: id, xp: reward.xp });
       if (r.leveledUp) pushEvents({ type: 'levelUp', level: r.leveledUp });
-      set(withAchievements({ ...state, stats: r.stats, habits: state.habits.map(x => (x.id === id ? next : x)) }));
+      set(withAchievements({ ...state, stats: r.stats, story: knock(state.story), habits: state.habits.map(x => (x.id === id ? next : x)) }));
     },
     /** Take back today's completion of a habit within the undo window (10 s): streak, best streak and last-done date go back. Unlocked achievements stay. */
     undoHabit(id: string): boolean {
@@ -254,7 +274,21 @@ export function createStore(kv: KV | null = browserKV(), clock: () => number = D
     },
     addItem(itemId: string, amount = 1) {
       if (amount > 0) cheerBobr(COLLECT_CHEER_MS, 0.25);   // (picking something up, in the pen or in the world, makes him glad)
+      if (amount > 0 && (itemId === 'stick' || itemId === 'stone')) react(itemId);
+      if (amount > 0 && itemId === 'moonrock' && !(state.inventory.moonrock ?? 0)) react('moonrock');   // (the first one: none in the bag yet)
       set({ ...state, inventory: { ...state.inventory, [itemId]: cleanCount((state.inventory[itemId] ?? 0) + amount) } });
+    },
+    /** Bóbr reacts to something that happened on a screen (a game over, a flight, an eclipse): Home shows his line for it. */
+    react(cue: Cue) { react(cue); emit(); },
+    /** A story scene was played to the end. */
+    seeScene(id: SceneId) { set({ ...state, story: markSeen(state.story, id) }); },
+    /** The app was opened today: after a gap he says so, and the next thing finished is the first one back. Once per day. */
+    visit() {
+      const now = clock(), today = dayStart(now);
+      if (state.story.lastSeenDay === today) return;
+      const cue = returnCue(state.story.lastSeenDay, now);
+      if (cue) { react(cue); cameBack = true; }
+      set({ ...state, story: { ...state.story, lastSeenDay: today } });
     },
     /** Tapping a spawned item. */
     collectItem(itemId: ItemId) { actions.addItem(itemId, 1); },
@@ -262,6 +296,7 @@ export function createStore(kv: KV | null = browserKV(), clock: () => number = D
     feedBobr(): boolean {
       const now = clock(), b = state.bobr;
       if (hungerAt(b.lastInteraction, now) < 0.8 || (state.inventory.hay ?? 0) < 1) return false;
+      react('hay');
       set(withAchievements({ ...state, inventory: { ...state.inventory, hay: state.inventory.hay - 1 },
         bobr: { ...b, lastInteraction: now, happiness: 1, happinessAt: now, feedings: b.feedings + 1 } }));
       return true;
@@ -270,6 +305,7 @@ export function createStore(kv: KV | null = browserKV(), clock: () => number = D
     feedBerry(): boolean {
       const now = clock(), b = state.bobr;
       if ((state.inventory.berry ?? 0) < 1) return false;
+      react('berry');
       set(withAchievements({ ...state, inventory: { ...state.inventory, berry: state.inventory.berry - 1 },
         bobr: { ...b, lastInteraction: now, happiness: 1, happinessAt: now, feedings: b.feedings + 1, treatUntil: now + BERRY_TREAT_MS } }));
       return true;
@@ -740,6 +776,7 @@ export function createStore(kv: KV | null = browserKV(), clock: () => number = D
     caughtBird(id: string) {
       const birds = catchBird(state.birds, id);
       if (birds === state.birds) return;
+      if (!state.birds[id]) react('bird');   // a new kind for the book
       set(withAchievements({ ...state, birds }));
     },
     /** A Paperplane flight reached orbit: count it, and check the orbit achievements. */
@@ -798,6 +835,7 @@ export function createStore(kv: KV | null = browserKV(), clock: () => number = D
     isSaveBlocked: () => saveBlocked,
     isSaveFailed: () => saveFailed,
     getEvents: () => events,
+    getReaction: () => reaction,
     getUndo: () => topUndo(),
     subscribe(l: () => void) { listeners.add(l); return () => listeners.delete(l); },
     actions,

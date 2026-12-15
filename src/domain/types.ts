@@ -4,7 +4,7 @@ export type Category = 'BODY' | 'MIND' | 'SOUL'; // custom categories come later
 export type Frequency = 'DAILY' | 'WEEKLY' | 'MONTHLY';
 export type Rarity = 'COMMON' | 'UNCOMMON' | 'RARE' | 'EPIC' | 'LEGENDARY';
 export type AchievementCategory = 'TASK' | 'HABIT' | 'STREAK' | 'STAT' | 'SPECIAL' | 'EXERCISE' | 'NOTES' | 'MINDMAP' | 'SANCTUARY' | 'PIXELITE' | 'BOBR' | 'PLANNER' | 'PAPERPLANE' | 'MIND' | 'RHYTHM' | 'BREAKRITE' | 'MALUCH' | 'BIRDS';
-export type BobrStage = 'HATCHLING' | 'YOUNG' | 'MATURE';
+export type BobrStage = 'HATCHLING' | 'YOUNG' | 'MATURE' | 'ANCIENT';
 
 export interface StatRewards { body: number; mind: number; soul: number }
 

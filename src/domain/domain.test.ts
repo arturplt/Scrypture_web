@@ -23,20 +23,21 @@ describe('xp', () => {
 
 describe('levels', () => {
   it('thresholds', () => {
-    const cases: [number, number][] = [[0, 1], [99, 1], [100, 2], [249, 2], [250, 3], [700, 5], [2699, 9], [2700, 10], [99999, 10]];
+    const cases: [number, number][] = [[0, 1], [99, 1], [100, 2], [249, 2], [250, 3], [700, 5], [2699, 9], [2700, 10], [3249, 10], [3250, 11], [5999, 14], [6000, 15], [99999, 15]];
     for (const [xp, lvl] of cases) expect(calculateLevel(xp)).toBe(lvl);
   });
   it('xp to next level and cap', () => {
     expect(xpForNextLevel(1, 40)).toBe(60);
-    expect(xpForNextLevel(10, 3000)).toBe(0);
+    expect(xpForNextLevel(10, 3000)).toBe(250);   // (level 10 is no longer the cap: Ancient Bóbr's levels come after it)
+    expect(xpForNextLevel(15, 7000)).toBe(0);
   });
   it('progress is 0..1', () => {
     expect(progressToNextLevel(1, 50)).toBe(0.5);
     expect(progressToNextLevel(2, 175)).toBe(0.5);
-    expect(progressToNextLevel(10, 5000)).toBe(1);
+    expect(progressToNextLevel(15, 9000)).toBe(1);
   });
   it('bobr stage by level', () => {
-    expect([1, 3, 4, 6, 7, 10].map(bobrStage)).toEqual(['HATCHLING', 'HATCHLING', 'YOUNG', 'YOUNG', 'MATURE', 'MATURE']);
+    expect([1, 3, 4, 6, 7, 10, 11, 15].map(bobrStage)).toEqual(['HATCHLING', 'HATCHLING', 'YOUNG', 'YOUNG', 'MATURE', 'MATURE', 'ANCIENT', 'ANCIENT']);
   });
 });
 

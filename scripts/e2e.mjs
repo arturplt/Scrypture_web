@@ -161,6 +161,23 @@ const STEPS = [
     const before = JSON.parse(sessionStorage.getItem('e2e-before'));
     assert(st().tasks.length === before.tasks && st().habits.length === before.habits && st().stats.totalExperiencePoints === before.xp, 'the data changed over a reload');
     assert(!/Something broke/.test(document.body.innerText), 'the app crashed after a reload');`],
+  ['the egg hatches after five knocks', `
+    assert(st().story && st().story.knocks >= 1, 'the ticked task did not knock on the egg: ' + JSON.stringify(st().story));
+    await go('#/');
+    assert(document.querySelector('.egg-pen .pen-egg'), 'no egg in the pen before it hatches');
+    for (let i = st().story.knocks; i < 5; i++) {
+      await go('#/tasks');
+      click(/New$/, document.querySelector('main'));
+      const d = await dialog(); type(d.querySelector('input'), 'Knock ' + i); submit(d);
+      const box = await waitFor(() => document.querySelector('main input[type=checkbox][aria-label*="Knock ' + i + '"]'), 'the task Knock ' + i);
+      await dismiss(); box.click();
+      await waitFor(() => st().story.knocks === i + 1, 'knock ' + (i + 1));
+    }
+    await go('#/');
+    await waitFor(() => document.querySelector('.story-overlay'), 'the hatching scene', 15000);
+    for (let i = 0; i < 8 && document.querySelector('.story-overlay'); i++) { click(/^(Next|Close)$/, document.querySelector('.story-overlay')); await sleep(300); }
+    await waitFor(() => st().story.seen.includes('firstWords'), 'the scene to be marked seen');
+    await waitFor(() => !document.querySelector('.egg-pen') && document.querySelector('.pen .bobr-img'), 'Bóbr in the pen after hatching');`],
 ];
 
 async function main() {

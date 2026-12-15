@@ -9,7 +9,9 @@ import { PenScene } from '../ui/PenScene';
 import { PenScope, setScope } from '../ui/PenScope';
 import { TEXT_SCALES, UI_SCALES } from '../domain';
 import { useUi } from '../ui/useUi';
-import { SPRITE_SCALE, useRigSprite } from '../ui/rigSprites';
+import { SPRITE_SCALE } from '../ui/rigSprites';
+import { Egg, useStarwatcher } from '../ui/Egg';
+import { storyParams } from '../ui/StoryScene';
 import type { Motion } from '../domain/rig/motions';
 
 type Page = { kind: 'language' | 'size' | 'name' | 'story'; title: Key; message: Key };
@@ -17,14 +19,17 @@ const PAGES: Page[] = [
   { kind: 'language', title: 'chooseYourLanguage', message: 'chooseYourLanguageMessage' },
   { kind: 'size', title: 'textSize', message: 'textSample' },   // someone who needs big text should not have to find Settings first
   { kind: 'name', title: 'whatsYourName', message: 'whatsYourNameMessage' },
-  { kind: 'story', title: 'welcomeBuilder', message: 'welcomeBuilderMessage' },
-  { kind: 'story', title: 'buildYourDam', message: 'buildYourDamMessage' },
-  { kind: 'story', title: 'levelUpTitle', message: 'levelUpMessage' },
-  { kind: 'story', title: 'grimoriumTitle', message: 'grimoriumMessage' },
-  { kind: 'story', title: 'trackYourProgress', message: 'trackYourProgressMessage' },
+  // Between the Knocks: the Starwatcher hands you the moon egg (his words in the bubble, what happens under it)
+  { kind: 'story', title: 'st.theHandover.0', message: 'obKnock1' },
+  { kind: 'story', title: 'st.theHandover.1', message: 'obKnock2' },
+  { kind: 'story', title: 'st.theHandover.2', message: 'obKnock3' },
+  { kind: 'story', title: 'st.theHandover.3', message: 'obKnock4' },
+  { kind: 'story', title: 'st.theHandover.4', message: 'obKnock5' },
 ];
+/** the page the egg is in your hands from */
+const EGG_FROM = PAGES.findIndex(p => p.title === 'st.theHandover.2');
 
-/** what the ancient Bóbr does on each page, so he is not stuck on one animation */
+/** what the Starwatcher does on each page, so he is not stuck on one animation */
 const PAGE_MOTION: Motion[] = ['wave', 'idle', 'idle', 'talk', 'cheer', 'talk', 'idle', 'cheer'];
 
 const reduceMotion = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -43,7 +48,7 @@ function Typewriter({ text }: { text: string }) {
 
 export function Onboarding() {
   const [page, setPage] = useState(0);
-  const moving = useRigSprite('ancient', PAGE_MOTION[page] ?? 'idle');
+  const moving = useStarwatcher(PAGE_MOTION[page] ?? 'idle');
   const t = useT();
   const language = useAppState(s => s.settings.language);
   const textScale = useAppState(s => s.settings.textScale);
@@ -56,7 +61,7 @@ export function Onboarding() {
   const p = PAGES[page];
   const last = page === PAGES.length - 1;
   const canNext = p.kind !== 'name' || clean.length > 0;
-  const title = say ?? t(p.title, { name: clean || 'Builder' });
+  const title = say ?? t(p.title, storyParams(clean || 'Builder'));
 
   function next() {
     if (!canNext) return;
@@ -73,7 +78,8 @@ export function Onboarding() {
         <button type="button" className="ob-scope" aria-label={t('faunarite')} title={t('faunarite')} onClick={() => setScope(true)}><img className="pixel" src="/assets/binoculars/icon.png" alt="" /></button>
         <PenScope pen={pen} />
         <PixelFrame theme="green_bev" scale={1} className="ob-bubble" role="heading" aria-level={1}>{title}</PixelFrame>
-        <img className="pixel ob-bobr" src={moving ?? '/assets/raw/bobr_ancient.png'} alt="Ancient Bóbr" onLoad={e => { e.currentTarget.style.setProperty('--nw', String(e.currentTarget.naturalWidth / (moving ? SPRITE_SCALE.ancient : 1))); }} />
+        <img className="pixel ob-bobr" src={moving ?? '/assets/raw/bobr_ancient.png'} alt={t('storyStarwatcher')} onLoad={e => { e.currentTarget.style.setProperty('--nw', String(e.currentTarget.naturalWidth / (moving ? SPRITE_SCALE.ancient : 1))); }} />
+        {page >= EGG_FROM && <Egg state={0} className="story-egg" />}
         <div className="ob-grass" aria-hidden />
       </PixelFrame>
       <PixelFrame theme="green_bev" scale={1} className="ob-body">

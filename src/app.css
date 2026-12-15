@@ -1140,3 +1140,29 @@ img, svg, canvas { -webkit-user-drag: none; user-drag: none; }
 .ob-sprite .ob-bobr { bottom: calc(23 * var(--u)); }   /* his feet in the middle of the meadow (the ground is 46 units deep), not on its bottom edge */
 .ob-grass { position: absolute; left: 0; right: 0; bottom: calc(18 * var(--u)); height: calc(9 * var(--u)); z-index: 2; pointer-events: none; background: url('./assets/pen/grass2.png') repeat-x left top / auto calc(15 * var(--u)); image-rendering: pixelated; -webkit-mask-image: linear-gradient(to top, transparent 0, #000 45%); mask-image: linear-gradient(to top, transparent 0, #000 45%); }   /* the blades of a grass strip over his feet, in front of him: only its ragged top (the picture's solid base rows made a hard line across the pen), fading out at the bottom into the meadow behind */
 [data-night] .ob-grass, [data-night] .ob-bobr { filter: brightness(calc(1 - 0.5 * var(--night))) saturate(calc(1 - 0.25 * var(--night))); }   /* dark at night like the scenery around them */
+/* Between the Knocks: the egg in the pen, beside the Starwatcher (ui/Egg.tsx). It rocks once it has knocked back, harder with each knock, and jumps at a new one */
+.egg-pair { position: relative; display: inline-block; line-height: 0; }
+.egg { image-rendering: pixelated; transform-origin: 50% 100%; }
+.dash .pen-card .pen-egg { position: absolute; left: 92%; bottom: 0; width: calc(5 * 24 * 100cqw / 1080); height: auto; translate: 0 var(--dy, 0px); animation: egg-knock 0.5s steps(4) 1; }
+.pen-egg[data-egg='2'] { animation: egg-knock 0.5s steps(4) 1, egg-rock 2.4s steps(1, end) 0.5s infinite; }
+.pen-egg[data-egg='3'] { animation: egg-knock 0.5s steps(4) 1, egg-rock 1.6s steps(1, end) 0.5s infinite; }
+.pen-egg[data-egg='4'] { animation: egg-knock 0.5s steps(4) 1, egg-rock 1s steps(1, end) 0.5s infinite; }
+@keyframes egg-knock { 25% { transform: translateY(calc(-3 * var(--u))) rotate(-4deg); } 50% { transform: none; } 75% { transform: translateY(calc(-1 * var(--u))) rotate(3deg); } }
+@keyframes egg-rock { 0%, 70% { transform: none; } 76% { transform: rotate(-5deg); } 84% { transform: rotate(5deg); } 92% { transform: rotate(-3deg); } }
+@media (prefers-reduced-motion: reduce) { .pen-egg { animation: none !important; } }
+[data-night] .pen .pen-egg { filter: brightness(calc(1 - 0.4 * var(--night))); }
+.egg-pen .starwatcher { translate: 0 var(--dy, 0px); }
+/* a story scene (ui/StoryScene.tsx): over everything, laid out like the onboarding */
+.story-overlay { position: fixed; inset: 0; z-index: 1000; display: flex; flex-direction: column; background: var(--bg, #0b1a0b); padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); }
+.story-overlay > .onboarding { flex: 1 1 0; min-height: 0; width: 100%; grid-template-rows: minmax(0, 1fr) auto; padding-top: calc(6 * var(--r)); }
+.story-overlay .ob-sprite { cursor: pointer; align-self: center; width: 100%; height: min(100%, calc(420 * var(--u))); }
+.story-overlay > .onboarding { align-content: center; }
+.story-bubble { display: grid; gap: calc(3 * var(--u)); white-space: pre-line; }
+.story-who { color: var(--muted, #9fb89f); font-size: var(--fs-xs); }
+.story-line { color: var(--gold); }
+.story-egg { position: absolute; left: calc(50% + 60 * var(--u)); bottom: calc(23 * var(--u)); width: calc(48 * var(--u)); height: auto; z-index: 1; }
+.ob-bubble { white-space: pre-line; }   /* the Starwatcher's lines keep their two lines */
+[data-night] .story-overlay .ob-bobr, .story-overlay [data-night] .ob-bobr { filter: brightness(calc(1 - 0.15 * var(--night))) drop-shadow(0 0 calc(2 * var(--u)) rgba(200, 214, 255, 0.35)); }   /* who is speaking stays readable at night (the Starwatcher's cloak is the night's own colour): a faint moonlit rim */
+/* the pond in the front of the meadow (ui/PenPond.tsx), on the line the things on the ground stand on, and the rain over the pen */
+.pen-pond { position: absolute; left: 6%; bottom: calc((1 - var(--g, 0.7)) * 111.111cqw - 30 * var(--u)); width: calc(72 * 5 * 100cqw / 1080); height: auto; image-rendering: pixelated; pointer-events: none; }
+.pen-rain { position: absolute; inset: 0; width: 100%; height: 100%; image-rendering: pixelated; pointer-events: none; }

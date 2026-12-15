@@ -87,9 +87,9 @@ export function Emoticon({ emotion }: { emotion: Emotion }) {
 }
 
 /** In his pen the centre of his sprite stands here (field units) when he is at the back of the meadow: his feet, and so the horizon, follow from it. */
-const PEN_STAND_Y = FIELD_H * 0.63;
+export const PEN_STAND_Y = FIELD_H * 0.63;
 
-const FILE: Record<BobrStage, string> = { HATCHLING: 'bobr_hatchling', YOUNG: 'bobr_young', MATURE: 'bobr_mature' };
+const FILE: Record<BobrStage, string> = { HATCHLING: 'bobr_hatchling', YOUNG: 'bobr_young', MATURE: 'bobr_mature', ANCIENT: 'bobr_ancient' };
 
 export function BobrView({ stage, emotion, talking }: { stage: BobrStage; emotion: Emotion; talking?: boolean }) {
   const rig = rigStageOf(stage), { width, height } = penSize(rig), k = SPRITE_SCALE[rig];
