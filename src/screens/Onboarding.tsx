@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { actions, useAppState } from '../data/hooks';
 import { navigate } from '../router';
 import { PixelFrame } from '../ui/PixelFrame';
@@ -6,6 +6,7 @@ import { PixelButton } from '../ui/PixelButton';
 import { useT } from '../i18n/useT';
 import { LANGS, LANG_NAMES, type Key } from '../i18n';
 import { PenScene } from '../ui/PenScene';
+import { PenScope, setScope } from '../ui/PenScope';
 import { TEXT_SCALES, UI_SCALES } from '../domain';
 import { useUi } from '../ui/useUi';
 import { SPRITE_SCALE, useRigSprite } from '../ui/rigSprites';
@@ -50,6 +51,7 @@ export function Onboarding() {
   const { ui: activeUi, maxUi } = useUi();
   const [name, setName] = useState('');
   const [say, setSay] = useState<string | null>(null);   // Bóbr's reply to a tap on the locked Latin button
+  const pen = useRef<HTMLDivElement>(null);   // (the binoculars open over the picture)
   const clean = name.trim();
   const p = PAGES[page];
   const last = page === PAGES.length - 1;
@@ -66,7 +68,10 @@ export function Onboarding() {
   return (
     <div className="onboarding">
       <PixelFrame theme="green_bev" scale={1} className="ob-sprite">
+        <div ref={pen} hidden />
         <PenScene intro />
+        <button type="button" className="ob-scope" aria-label={t('faunarite')} title={t('faunarite')} onClick={() => setScope(true)}><img className="pixel" src="/assets/binoculars/icon.png" alt="" /></button>
+        <PenScope pen={pen} />
         <PixelFrame theme="green_bev" scale={1} className="ob-bubble" role="heading" aria-level={1}>{title}</PixelFrame>
         <img className="pixel ob-bobr" src={moving ?? '/assets/raw/bobr_ancient.png'} alt="Ancient Bóbr" onLoad={e => { e.currentTarget.style.setProperty('--nw', String(e.currentTarget.naturalWidth / (moving ? SPRITE_SCALE.ancient : 1))); }} />
         <div className="ob-grass" aria-hidden />

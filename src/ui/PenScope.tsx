@@ -31,7 +31,7 @@ const filterOf = (el: Element) => { const f = getComputedStyle(el.closest('.scen
 export function PenScope({ pen }: { pen: React.RefObject<HTMLElement> }) {
   const on = useScopeOn();
   const [card, setCard] = useState<Element | null>(null);
-  useEffect(() => { setCard(pen.current?.closest('.pen-card') ?? null); }, [pen]);
+  useEffect(() => { setCard(pen.current?.closest('.pen-card, .ob-sprite') ?? null); /* (the home pen's card, or the onboarding's picture) */ }, [pen]);
   const layer = useRef<HTMLDivElement>(null), cv = useRef<HTMLCanvasElement>(null), dimEl = useRef<HTMLDivElement>(null);
   const st = useRef({ fx: -1, fy: -1, drag: null as null | { dx: number; dy: number; id: number; sx: number; sy: number; moved: boolean }, follow: null as string | null, lost: 0, tapAt: null as null | [number, number] });
   useEffect(() => {   // (while the binoculars are up Bóbr and his speech are put away: the card says so)
