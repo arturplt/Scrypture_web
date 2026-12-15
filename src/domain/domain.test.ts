@@ -283,8 +283,8 @@ describe('look (appearance + accessibility)', () => {
   it('manual scale is capped so the logical screen stays usable', () => {
     expect([100, 280, 320, 390, 768, 1920].map(maxUiScale)).toEqual([1, 1, 2, 2, 3, 3]);
   });
-  it('side rail on wide layouts and on short screens only', () => {
-    expect([needsRail('compact', 844), needsRail('medium', 390), needsRail('medium', 700), needsRail('wide', 900), needsRail('compact', 300), needsRail('compact', 512)]).toEqual([false, true, false, true, false, false]);
+  it('side rail on short wide screens only (landscape phones)', () => {
+    expect([needsRail('compact', 844), needsRail('medium', 390), needsRail('medium', 700), needsRail('wide', 900), needsRail('wide', 400), needsRail('compact', 300), needsRail('compact', 512)]).toEqual([false, true, false, false, true, false, false]);
   });
   it('box meter', () => {
     expect([boxCount(0), boxCount(0.5), boxCount(1), boxCount(2), boxCount(-1), boxCount(0.04)]).toEqual([0, 5, 10, 10, 0, 0]);

@@ -212,8 +212,9 @@ textarea { resize: vertical; }
 :root[data-layout='medium'] .onboarding .langs, :root[data-layout='wide'] .onboarding .langs, :root[data-layout='medium'] .ob-sizes, :root[data-layout='wide'] .ob-sizes, :root[data-layout='medium'] .onboarding .ob-body > input, :root[data-layout='wide'] .onboarding .ob-body > input { width: 100%; max-width: calc(480 * var(--r)); justify-self: center; }
 .cards > .subtitle { grid-column: 1 / -1; }
 
+:root[data-layout='wide'] .app { max-width: calc(1360 * var(--u)); }
 :root[data-layout='medium'] .app { max-width: calc(780 * var(--u)); }
-:root[data-layout='medium'] .nav-frame { max-width: calc(748 * var(--u)); }
+:root[data-layout='medium'] .nav-frame, :root[data-layout='wide'] .nav-frame { max-width: calc(748 * var(--u)); }
 :root[data-layout='medium'] .cards,
 :root[data-layout='wide'] .cards { grid-template-columns: repeat(auto-fill, minmax(min(100%, calc(300 * var(--u))), 1fr)); align-items: start; }
 :root[data-layout='medium'] .dash,
@@ -1116,3 +1117,9 @@ img, svg, canvas { -webkit-user-drag: none; user-drag: none; }
 .scope-canvas { position: absolute; left: 0; top: 0; image-rendering: pixelated; pointer-events: none; }
 .scope-dim { position: absolute; inset: 0; background: rgba(6, 12, 8, 0.66); pointer-events: none; }
 .pen-card[data-scope] :is(.bobr-img, .bobr-say, .mood-pop) { visibility: hidden; }   /* the binoculars are up: Bóbr and his speech are put away */
+
+/* Home with nothing in the second column (the nav bar has the menu): the pen is a single column, centred, as large as the window's height lets it be (its card is 1080 wide for 1200 high; the level and the stats take about 280 units above it). It used to keep half the width, left over from the two-column grid. */
+:root[data-layout='medium'] .dash:has(> .col-b > .menu-grid:empty),
+:root[data-layout='wide'] .dash:has(> .col-b > .menu-grid:empty) { grid-template-columns: minmax(0, min(100%, max(calc(300 * var(--u)), calc((100dvh - 280 * var(--u) - var(--nav-h, 0px)) / 1.1111)))); justify-content: center; }
+:root[data-rail][data-layout='medium'] .dash:has(> .col-b > .menu-grid:empty),
+:root[data-rail][data-layout='wide'] .dash:has(> .col-b > .menu-grid:empty) { grid-template-columns: minmax(0, min(100%, max(calc(300 * var(--u)), calc((100dvh - 340 * var(--u)) / 1.1111)))); }   /* (the rail is at the side: the bar takes none of the height) */

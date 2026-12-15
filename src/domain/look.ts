@@ -158,10 +158,10 @@ export const maxUiScale = (width: number): 1 | 2 | 3 => { const n = Math.floor(w
 
 export type Layout = 'compact' | 'medium' | 'wide';
 /**
- * Side navigation rail instead of a bottom bar: on wide layouts, and on short screens that are wide enough to spare the
- * space (landscape phones). A narrow column, however short, keeps the bottom bar.
+ * Side navigation rail instead of a bottom bar: only on short screens that are wide enough to spare the space
+ * (landscape phones). Desktops and tablets, and a narrow column however short, keep the bottom bar.
  */
-export const needsRail = (layout: Layout, logicalHeight: number) => layout === 'wide' || (layout === 'medium' && logicalHeight < 520);
+export const needsRail = (layout: Layout, logicalHeight: number) => (layout === 'wide' || layout === 'medium') && logicalHeight < 520;
 
 /** Layout from the *logical* width (viewport width / interface scale): phone column, tablet, desktop. */
 export function layoutFor(logicalWidth: number): Layout {

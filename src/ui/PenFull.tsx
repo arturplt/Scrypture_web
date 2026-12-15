@@ -1,7 +1,7 @@
 import { useLayoutEffect, useState } from 'react';
 import { useI18n } from '../i18n/useT';
 
-/** The pen over the whole screen: four corner marks bobbing in the pen (no button look). The browser's own full screen is asked for too, where there is one; going back only shrinks the pen and leaves the browser as it is. */
+/** The pen over the whole screen: four corner marks bobbing in the pen (no button look). It fills the browser window only: the browser's own full screen is not used. */
 export function PenFull({ playing }: { /** a game is on: the pen goes full screen, and stays so after it */ playing: boolean }) {
   const { t } = useI18n();
   const [full, setFull] = useState(false);
@@ -11,12 +11,10 @@ export function PenFull({ playing }: { /** a game is on: the pen goes full scree
     if (!on) return;
     const root = document.documentElement;
     root.classList.add('pen-full');
-    if (!document.fullscreenElement) void root.requestFullscreen?.()?.catch(() => {});
-    const left = () => { if (!document.fullscreenElement) setFull(false); };
     const key = (e: KeyboardEvent) => { if (e.key === 'Escape') setFull(false); };
-    document.addEventListener('fullscreenchange', left); window.addEventListener('keydown', key);
+    window.addEventListener('keydown', key);
     return () => {
-      document.removeEventListener('fullscreenchange', left); window.removeEventListener('keydown', key);
+      window.removeEventListener('keydown', key);
       root.classList.remove('pen-full');
     };
   }, [on]);
