@@ -157,7 +157,7 @@ const ITEM_FLIES = Array.from({ length: ITEM_FLY_COUNT }, (_, i) => ({ dx: (rnd(
 const SIGN_FLIES = Array.from({ length: 5 }, (_, i) => { const z = 0.65 + rnd(i, 31) * 0.3; return { z, off: (rnd(i, 32) - 0.5) * 0.24, top: 70 + rnd(i, 33) * 22, dx: (rnd(i, 34) - 0.5) * 14, dy: (rnd(i, 35) - 0.5) * 8, dur: 8 + rnd(i, 36) * 6, delay: -rnd(i, 37) * 14, pulse: 1.6 + rnd(i, 38) * 2.2, pdelay: -rnd(i, 39) * 4 }; });
 
 /** The pollen, the leaves the roaming fireflies, and the ones that keep the sign and the items company (slots: the sign's first, then the items') are drawn by one shader pass (penLife.ts), from the same numbers the page's animated pictures use (which stay for a browser without WebGL). */
-/** Butterflies (pale moths at night) and bees wandering the meadow: more of them nearer the front; each its own colour, pace and wing beat. */
+/** Butterflies (moths at night) and bees wandering the meadow: more of them nearer the front; each its own colour, pace and wing beat. */
 const INSECTS: LifeSpec['insects'] = Array.from({ length: LIFE_COUNTS.insects }, (_, i) => { const z = rnd(i, 61); return { kind: (i % 3 === 2 ? 7 : 6) as 6 | 7, wx: rnd(i, 62) * FLY_SPAN * 1.7, top: 0.5 + z * 0.28 + rnd(i, 63) * 0.06, z, hue: rnd(i, 64), speed: 0.7 + rnd(i, 65) * 0.8, phase: rnd(i, 66) * 40, flap: 3.5 + rnd(i, 67) * 2.5 }; });
 const LIFE_SPEC: LifeSpec = {
   insects: INSECTS,
@@ -168,7 +168,7 @@ const LIFE_SPEC: LifeSpec = {
   pollen: mkPollen(LIFE_COUNTS.pollen).map(p => ({ left: p.left / 100, bottom: p.bottom / 100, dur: p.dur, delay: p.delay, sway: p.sway, size: p.size })),
   leaves: mkLeaves(LIFE_COUNTS.leaves).map(l => ({ left: l.left / 100, dur: l.dur, delay: l.delay, sway: l.sway, size: l.size, maple: l.src === 'leaf_maple' })),
   flies: FLIES.map(f => ({ wx: f.wx, top: f.top / 100, dur: f.dur, delay: f.delay, pulse: f.pulse, z: f.z, dx: f.dx, dy: f.dy })),
-  pollenUrl: '/assets/items/pollen.png', leafUrl: '/assets/items/leaf.png', mapleUrl: '/assets/items/leaf_maple.png', fireflyUrl, flySpan: FLY_SPAN,
+  pollenUrl: '/assets/items/pollen.png', leafUrl: '/assets/items/leaf.png', mapleUrl: '/assets/items/leaf_maple.png', lepidopteraUrl: '/assets/lepidoptera/lepidoptera.png', fireflyUrl, flySpan: FLY_SPAN,
 };
 
 

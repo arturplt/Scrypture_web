@@ -6,7 +6,7 @@
  */
 import { DAY, type PenLight } from './penLight';
 import { FRAG, VERT } from './penShaders';
-import { createPenLife, type PenLife } from './penLife';
+import { ATLAS_H, ATLAS_W, atlasUrls, createPenLife, drawAtlas, type PenLife } from './penLife';
 import { createPenTree, oakCanvasSize, OAK_H, OAK_W, setTreeEnv, type ImageLike, type PenTree } from './penTrees';
 import type { TreeDesign } from '../domain/trees/design';
 import { PACK, type FromWorker, type ToWorker, type TreeCmd, type WLayer } from './penWorkerProto';
@@ -83,8 +83,7 @@ export class PenWorkerHost {
   private async init(m: ToWorker & { t: 'init' }) {
     this.noupload = m.noupload;
     for (const L of m.layers) this.layers.set(L.i, L);
-    const atlasUrls = [m.life.pollenUrl, m.life.leafUrl, m.life.mapleUrl, m.life.fireflyUrl];
-    const atlas = Promise.all(atlasUrls.map(bitmapOf)).then(bs => { const c = new OffscreenCanvas(256, 64); const g = c.getContext('2d')!; g.imageSmoothingEnabled = false; bs.forEach((b, k) => g.drawImage(b, k * 64, 0, 64, 64)); return c as TexImageSource; });
+    const atlas = Promise.all(atlasUrls(m.life).map(bitmapOf)).then(bs => { const c = new OffscreenCanvas(ATLAS_W, ATLAS_H); const g = c.getContext('2d')!; g.imageSmoothingEnabled = false; drawAtlas(g, bs); return c as TexImageSource; });
     for (let k = 0; k < m.canvases.length; k++) {
       const canvas = m.canvases[k];
       const gl = canvas.getContext('webgl', { alpha: true, premultipliedAlpha: true, antialias: false, depth: false, stencil: false, preserveDrawingBuffer: false }) as WebGLRenderingContext | null;

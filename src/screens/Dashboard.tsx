@@ -11,7 +11,7 @@ import { useAppState, useEvents, useReaction, actions, store } from '../data/hoo
 import { useNow } from '../hooks';
 import { explainXp } from '../data/xpWhy';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { DEFAULT_PEN, tradeFor, willTrade, hatched, sceneDue, cueLine, type GameMode, type Cue } from '../domain';
+import { DEFAULT_PEN, penSkyTime, tradeFor, willTrade, hatched, sceneDue, cueLine, type GameMode, type Cue } from '../domain';
 import { eclipseCover, moonBody, sunAt } from '../domain/skybodies';
 import { EggPen } from '../ui/Egg';
 import { PenPond, pondView } from '../ui/PenPond';
@@ -116,7 +116,7 @@ export function Dashboard() {
   const dayStart = startOfDay(now);
   const doneToday = tasks.filter(x => (x.lastCompletedAt ?? 0) >= dayStart).length + habits.filter(h => completedToday(h, now)).length;
   const allDone = todaySummary({ ...planner, tasks, habits }, now).total === 0;
-  const line = say.showing ? bobrSays({ stage: bobrStage(stats.level), emotion, hour: new Date(now).getHours(), doneToday, allDone, pond: pondView(new Date(now)) }, say.slot) : null;
+  const line = say.showing ? bobrSays({ stage: bobrStage(stats.level), emotion, hour: new Date(now).getHours(), doneToday, allDone, pond: pondView(penSkyTime(penSet, now, now)) }, say.slot) : null;
   /** Every rock game in the pen costs stone (the same as playing again), whether it is started from Bóbr's choices or by holding the stone. */
   const playGame = (mode: GameMode) => {
     if (game) return false;

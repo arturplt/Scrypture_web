@@ -13,14 +13,17 @@ export interface LeafSpec { left: number; dur: number; delay: number; sway: numb
 export interface FlySpec { wx: number; top: number; dur: number; delay: number; pulse: number; z: number; dx: number; dy: number }
 /** A firefly that hangs about something that moves (the Start Here sign, an item lying in the pen): its place comes from a slot of `LifeFrame.anchors` each frame, not from the world. */
 export interface AnchoredFlySpec { slot: number; dur: number; delay: number; pulse: number; z: number; dx: number; dy: number }
-/** A butterfly (kind 6: by night a pale moth) or a bee (kind 7), drawn as a tiny pixel picture by the shader itself: it wanders over the meadow, sliding with the ground like a firefly does (`z`: how near). */
+/** A butterfly (kind 6: by night a moth; 24 species from the Lepidoptera pack's atlas) or a bee (kind 7, drawn by the shader itself as a few pixels): it wanders over the meadow, sliding with the ground like a firefly does (`z`: how near). */
 export interface InsectSpec { kind: 6 | 7; wx: number; top: number; z: number; hue: number; speed: number; phase: number; flap: number }
-export interface LifeSpec { insects: readonly InsectSpec[]; /** the ones that keep something company (their slots are 0..n-1) */ anchored: readonly AnchoredFlySpec[]; pollen: readonly PollenSpec[]; leaves: readonly LeafSpec[]; flies: readonly FlySpec[]; /** where the pictures are, and how far a firefly's world repeats (pen widths) */ pollenUrl: string; leafUrl: string; mapleUrl: string; fireflyUrl: string; flySpan: number }
+export interface LifeSpec { insects: readonly InsectSpec[]; /** the ones that keep something company (their slots are 0..n-1) */ anchored: readonly AnchoredFlySpec[]; pollen: readonly PollenSpec[]; leaves: readonly LeafSpec[]; flies: readonly FlySpec[]; /** where the pictures are, and how far a firefly's world repeats (pen widths) */ pollenUrl: string; leafUrl: string; mapleUrl: string; /** the butterflies and moths (scripts/build-lepidoptera.py) */ lepidopteraUrl: string; fireflyUrl: string; flySpan: number }
 
 /** What one frame needs. `t` seconds on the scene's clock; `pos` where Bóbr is (the fireflies slide as the ground does); `night` 0..1; `unit` CSS pixels in one `--u`. */
 export interface LifeFrame { /** how much of the ambient pollen, leaves and insects to draw, 0..1 (the quality governor's lever) */ density: number; /** three numbers a slot: where it hangs (pen widths from the middle), how high (share of the pen's height), 1 if it is there, else 0 */ anchors: Float32Array; t: number; pos: number; night: number; unit: number; particles: boolean; fireflies: boolean }
 
 export interface PenLife { draw(w: number, h: number, f: LifeFrame): void; destroy(): void }
+
+/** The life atlas: the four 64-pixel pictures in a row, and under them the butterflies and moths (252 by 198). */
+export const ATLAS_W = 256, ATLAS_H = 264;
 
 const VS = (anchors: number) => `#define ANCHORS ${Math.max(1, anchors)}
 attribute vec2 aC; attribute vec4 aP; attribute vec4 aQ; attribute float aK;
@@ -57,7 +60,13 @@ void main() {
     rot = key.z * TAU / 360.0;
   } else if (k > 5.5) {   // a butterfly or a bee: wanders about over the meadow, turns the way it goes
     float z = aQ.x, sc = 0.45 + z * 1.1, dm = W / 1080.0, bee = k > 6.5 ? 1.0 : 0.0;
-    size = (bee > 0.5 ? 6.0 * 3.0 : 9.0 * 4.0) * dm * sc;
+    size = 6.0 * 3.0 * dm * sc;
+    float lod = 0.0;
+    if (bee < 0.5) {   // a picture of 16, 8 or 4 pixels, whichever is nearest its size on screen, drawn a whole number of screen pixels to each of its own
+      float want = 40.0 * dm * sc, px = want >= 13.0 ? 16.0 : want >= 6.0 ? 8.0 : 4.0;
+      lod = px > 12.0 ? 0.0 : px > 6.0 ? 1.0 : 2.0;
+      size = max(1.0, floor(want / px + 0.5)) * px;
+    }
     // which time round the endless ground this one is (its cell): each time it comes round it is another colour, at another height, with another pace, and now and then it is not there; the same in the same place, whenever the pen is opened
     float cellf = floor((aP.x - uPos * (0.6 + 0.6 * z) + uSpan * 1.5) / uSpan);
     float h1 = fract(sin(cellf * 12.9898 + aP.w * 78.233) * 43758.5453), h2 = fract(sin(cellf * 39.346 + aP.w * 11.135) * 24634.6345);
@@ -71,7 +80,9 @@ void main() {
     ctr = vec2((0.5 + uu) * W + wob.x * W * 0.07 * (0.5 + z), (aP.y + (h2 - 0.5) * 0.1) * H + wob.y * H * 0.035 * (0.5 + z));
     float moth = uOn * 0.75;
     op = (bee > 0.5 ? uDay : max(uDay, moth)) * edge * (h1 > 0.18 ? 1.0 : 0.0);
-    xx = vec3(fract(aQ.y + h1), step(0.5, fract(uT * aQ.w)), uDay > 0.5 ? 0.0 : 1.0);
+    // which species (the 12 butterflies by day, the 12 moths by night), its wings spread or raised, and which size of picture
+    xx = vec3(floor(fract(aQ.y + h1) * 11.999) + (uDay > 0.5 ? 0.0 : 12.0), step(0.5, fract(uT * aQ.w)), lod);
+    ctr = floor(ctr + 0.5);
   } else {   // a firefly: a light on the meadow (4), a small halo (5) and its body (3), all on the same drift and pulse
     float z = aQ.x, sc = 0.45 + z * 1.1, dm = W / 1080.0;
     size = k > 4.5 ? 60.0 * dm * 1.2 * sc : k > 3.5 ? 60.0 * dm * 4.0 * sc : 64.0 * dm * 0.6 * sc;
@@ -98,6 +109,8 @@ void main() {
 }`;
 
 const FS = `precision mediump float;
+#define ATLAS_H ${ATLAS_H}.0
+#define ATLAS_Y ${64 / ATLAS_H}
 varying vec2 vUv; varying float vO; varying float vKind; varying vec3 vX;
 uniform sampler2D uTex;
 bool inR(float v, float a, float b) { return v >= a && v <= b; }
@@ -105,25 +118,20 @@ vec3 pal(float h) { return 0.5 + 0.5 * cos(6.2831853 * (h + vec3(0.0, 0.33, 0.67
 void main() {
   if (vO <= 0.002) discard;
   if (vKind < 3.5) {   // a picture from the atlas (pollen 0, leaf 1, maple 2, firefly body 3)
-    vec4 c = texture2D(uTex, vec2((vKind + vUv.x) * 0.25, vUv.y));
+    vec4 c = texture2D(uTex, vec2((vKind + vUv.x) * 0.25, vUv.y) * vec2(1.0, ATLAS_Y));
     gl_FragColor = c * vO;
-  } else if (vKind > 5.5) {   // a butterfly (a pale moth at night) or a bee, as a few pixels: the shader draws them, there is no picture
-    float bee = vKind > 6.5 ? 1.0 : 0.0, n = bee > 0.5 ? 6.0 : 9.0;
-    float col = floor(vUv.x * n), row = floor(vUv.y * n);
+  } else if (vKind > 5.5) {   // a butterfly (a moth at night), from the atlas; or a bee, as a few pixels the shader draws itself
+    if (vKind < 6.5) {   // a butterfly or a moth: its picture from the atlas (see scripts/build-lepidoptera.py: 18-pixel cells, 14 to a row, under the four pictures)
+      float px = vX.z < 0.5 ? 16.0 : vX.z < 1.5 ? 8.0 : 4.0, cell = (vX.z * 24.0 + vX.x) * 2.0 + vX.y;
+      vec2 at = vec2(mod(cell, 14.0) * 18.0, 64.0 + floor(cell / 14.0) * 18.0) + (18.0 - px) * 0.5 + floor(vUv * px * 0.9999) + 0.5;
+      vec4 t = texture2D(uTex, at / vec2(256.0, ATLAS_H));
+      if (t.a < 0.5) discard;
+      gl_FragColor = vec4(t.rgb / t.a, 1.0) * vO;
+      return;
+    }
+    float n = 6.0, col = floor(vUv.x * n), row = floor(vUv.y * n);
     vec3 c = vec3(0.0); float a = 0.0;
-    if (bee < 0.5) {
-      bool open = vX.y > 0.5, moth = vX.z > 0.5;
-      vec3 wing = moth ? vec3(0.92, 0.88, 0.74) : mix(pal(vX.x), vec3(0.95, 0.62, 0.25), 0.3) * 0.92;
-      bool body = col == 4.0 && inR(row, 1.0, 6.0);
-      bool top = inR(row, 1.0, 3.0) && (inR(col, 1.0, 3.0) || inR(col, 5.0, 7.0)) && !(row == 1.0 && (col == 1.0 || col == 7.0));
-      bool low = inR(row, 4.0, 6.0) && (inR(col, 2.0, 3.0) || inR(col, 5.0, 6.0)) && !(row == 6.0 && (col == 2.0 || col == 6.0));
-      bool shut = (col == 3.0 || col == 5.0) && inR(row, 1.0, 5.0);
-      if (body) { c = vec3(0.12, 0.08, 0.07); a = 1.0; }
-      else if (open ? (top || low) : shut) {
-        bool edge = open ? (row == 1.0 || col == 1.0 || col == 7.0 || row == 6.0) : (row == 1.0 || row == 5.0);
-        c = edge ? wing * 0.55 : (open && row == 2.0 && (col == 2.0 || col == 6.0) ? mix(wing, vec3(1.0), 0.6) : wing); a = 1.0;
-      }
-    } else {
+    {
       bool open = vX.y > 0.5;
       if (row == 3.0 && inR(col, 1.0, 4.0)) { c = (col == 1.0 || col == 3.0) ? vec3(0.98, 0.8, 0.12) : vec3(0.12, 0.09, 0.05); a = 1.0; }
       else if (row == 3.0 && col == 5.0) { c = vec3(0.2, 0.14, 0.08); a = 1.0; }
@@ -151,13 +159,21 @@ const STRIDE = 11;   // floats a vertex: corner 2, p 4, q 4, kind 1
 export function loadAtlasFromPage(urls: readonly string[]): Promise<TexImageSource> {
   const imgs = urls.map(src => { const i = new Image(); i.src = src; return i; });
   return Promise.all(imgs.map(i => i.decode().catch(() => undefined))).then(() => {
-    const c = document.createElement('canvas'); c.width = 256; c.height = 64;
+    const c = document.createElement('canvas'); c.width = ATLAS_W; c.height = ATLAS_H;
     const g = c.getContext('2d'); if (!g) throw new Error('no 2d');
     g.imageSmoothingEnabled = false;
-    imgs.forEach((i, k) => { if (i.naturalWidth > 0) g.drawImage(i, k * 64, 0, 64, 64); });
+    drawAtlas(g, imgs.map(i => (i.naturalWidth > 0 ? i : null)));
     return c;
   });
 }
+
+/** Puts the life atlas together from its five pictures (pollen, leaf, maple, firefly, then the butterflies and moths): in the page or in a worker. */
+export function drawAtlas(g: CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D, pics: readonly (CanvasImageSource | null)[]) {
+  pics.forEach((p, k) => { if (!p) return; if (k < 4) g.drawImage(p, k * 64, 0, 64, 64); else g.drawImage(p, 0, 64); });
+}
+
+/** The pictures the atlas is made of, in order. */
+export const atlasUrls = (s: LifeSpec) => [s.pollenUrl, s.leafUrl, s.mapleUrl, s.fireflyUrl, s.lepidopteraUrl];
 
 export function createPenLife(gl: WebGLRenderingContext, spec: LifeSpec, atlas?: Promise<TexImageSource>): PenLife | null {
   const verts: number[] = [];
@@ -198,7 +214,7 @@ export function createPenLife(gl: WebGLRenderingContext, spec: LifeSpec, atlas?:
 
   // the pictures: one row of four 64-pixel cells, put together when they have all come in (by the page, or by a worker: `atlas`), then one texture
   let tex: WebGLTexture | null = null, destroyed = false, source: TexImageSource | null = null;
-  (atlas ?? loadAtlasFromPage([spec.pollenUrl, spec.leafUrl, spec.mapleUrl, spec.fireflyUrl])).then(a => { source = a; }).catch(() => {});
+  (atlas ?? loadAtlasFromPage(atlasUrls(spec))).then(a => { source = a; }).catch(() => {});
   const upload = () => {
     if (tex || destroyed || !source) return;
     tex = gl.createTexture(); if (!tex) return;

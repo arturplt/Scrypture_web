@@ -1,0 +1,170 @@
+[
+ {
+  "id": "B01",
+  "slug": "peacock",
+  "name": "Peacock",
+  "scientificName": "Aglais io",
+  "group": "butterflies"
+ },
+ {
+  "id": "B02",
+  "slug": "red_admiral",
+  "name": "Red admiral",
+  "scientificName": "Vanessa atalanta",
+  "group": "butterflies"
+ },
+ {
+  "id": "B03",
+  "slug": "small_tortoiseshell",
+  "name": "Small tortoiseshell",
+  "scientificName": "Aglais urticae",
+  "group": "butterflies"
+ },
+ {
+  "id": "B04",
+  "slug": "orange_tip",
+  "name": "Orange tip",
+  "scientificName": "Anthocharis cardamines",
+  "group": "butterflies"
+ },
+ {
+  "id": "B05",
+  "slug": "brimstone",
+  "name": "Brimstone",
+  "scientificName": "Gonepteryx rhamni",
+  "group": "butterflies"
+ },
+ {
+  "id": "B06",
+  "slug": "comma",
+  "name": "Comma",
+  "scientificName": "Polygonia c-album",
+  "group": "butterflies"
+ },
+ {
+  "id": "B07",
+  "slug": "painted_lady",
+  "name": "Painted lady",
+  "scientificName": "Vanessa cardui",
+  "group": "butterflies"
+ },
+ {
+  "id": "B08",
+  "slug": "speckled_wood",
+  "name": "Speckled wood",
+  "scientificName": "Pararge aegeria",
+  "group": "butterflies"
+ },
+ {
+  "id": "B09",
+  "slug": "meadow_brown",
+  "name": "Meadow brown",
+  "scientificName": "Maniola jurtina",
+  "group": "butterflies"
+ },
+ {
+  "id": "B10",
+  "slug": "ringlet",
+  "name": "Ringlet",
+  "scientificName": "Aphantopus hyperantus",
+  "group": "butterflies"
+ },
+ {
+  "id": "B11",
+  "slug": "common_blue",
+  "name": "Common blue",
+  "scientificName": "Polyommatus icarus",
+  "group": "butterflies"
+ },
+ {
+  "id": "B12",
+  "slug": "holly_blue",
+  "name": "Holly blue",
+  "scientificName": "Celastrina argiolus",
+  "group": "butterflies"
+ },
+ {
+  "id": "M01",
+  "slug": "emperor",
+  "name": "Emperor moth",
+  "scientificName": "Saturnia pavonia",
+  "group": "moths"
+ },
+ {
+  "id": "M02",
+  "slug": "poplar_hawk",
+  "name": "Poplar hawk-moth",
+  "scientificName": "Laothoe populi",
+  "group": "moths"
+ },
+ {
+  "id": "M03",
+  "slug": "elephant_hawk",
+  "name": "Elephant hawk-moth",
+  "scientificName": "Deilephila elpenor",
+  "group": "moths"
+ },
+ {
+  "id": "M04",
+  "slug": "garden_tiger",
+  "name": "Garden tiger",
+  "scientificName": "Arctia caja",
+  "group": "moths"
+ },
+ {
+  "id": "M05",
+  "slug": "oak_eggar",
+  "name": "Oak eggar",
+  "scientificName": "Lasiocampa quercus",
+  "group": "moths"
+ },
+ {
+  "id": "M06",
+  "slug": "peppered",
+  "name": "Peppered moth",
+  "scientificName": "Biston betularia",
+  "group": "moths"
+ },
+ {
+  "id": "M07",
+  "slug": "angle_shades",
+  "name": "Angle shades",
+  "scientificName": "Phlogophora meticulosa",
+  "group": "moths"
+ },
+ {
+  "id": "M08",
+  "slug": "silver_y",
+  "name": "Silver Y",
+  "scientificName": "Autographa gamma",
+  "group": "moths"
+ },
+ {
+  "id": "M09",
+  "slug": "light_emerald",
+  "name": "Light emerald",
+  "scientificName": "Campaea margaritaria",
+  "group": "moths"
+ },
+ {
+  "id": "M10",
+  "slug": "ruby_tiger",
+  "name": "Ruby tiger",
+  "scientificName": "Phragmatobia fuliginosa",
+  "group": "moths"
+ },
+ {
+  "id": "M11",
+  "slug": "six_spot_burnet",
+  "name": "Six-spot burnet",
+  "scientificName": "Zygaena filipendulae",
+  "group": "moths"
+ },
+ {
+  "id": "M12",
+  "slug": "cinnabar",
+  "name": "Cinnabar",
+  "scientificName": "Tyria jacobaeae",
+  "group": "moths"
+ }
+]
