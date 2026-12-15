@@ -18,20 +18,27 @@ import { perchPoints, stemPoints, createPenTree, OAK_H, OAK_W, type PenTree } fr
 import { birdCanvasSize, createPenBird, PEN_BIRDS, type PenBird } from './penBirds';
 import { floraUrl, PEN_FLORA } from './penFlora';
 import { LIFE, LIFE_SECONDS } from '../domain/trees/life';
-import { lifeHz, penCount, penFlag } from './penPerf';
+import { lifeHz, penCount, penFlag, lodPin } from './penPerf';
 import { createGovernor } from './penQuality';
 import type { LifeFrame, LifeSpec } from './penLife';
 import { startPenWorker, workerSupported, type PenWorkerClient } from './penWorkerClient';
+import { lodTier, lodStep, LOD, type LodTier } from './penLod';
 import { PACK, type TreeCmd, type WLayer } from './penWorkerProto';
 import { createPenGl, type DrawLayer, type PenGl, type PenPerf, type Sway } from './penGl';
 import mountainsUrl from '../assets/mountainrange.png';
 import treesUrl from '../assets/treeline.png';
-import { eclipseCover, moonBody, moonPhase, nightness, sunAt, type Body } from '../domain/skybodies';
+import { eclipseCover, moonBody, moonLit, moonPhase, nightness, sunAt, type Body } from '../domain/skybodies';
 import fireflyUrl from '../assets/firefly.png';
-import grass1 from '../assets/meadow_01_distant_seamless.png';
-import grass2 from '../assets/meadow_02_middle_seamless.png';
-import grass3 from '../assets/meadow_03_near_seamless.png';
-import grass4 from '../assets/meadow_04_foreground_seamless.png';
+import { penLight } from './penLight';
+import tiles from '../assets/pen/tiles.json';
+import meadowUrl from '../assets/pen/meadow.png';
+import grass1 from '../assets/pen/grass1.png';
+import grass2 from '../assets/pen/grass2.png';
+import grass3 from '../assets/pen/grass3.png';
+import grass4 from '../assets/pen/grass4.png';
+
+const grassTiles = new Map([[grass1, tiles.meadow.grass1], [grass2, tiles.meadow.grass2],
+  [grass3, tiles.meadow.grass3], [grass4, tiles.meadow.grass4]]);
 
 /**
  * The scenery behind Bóbr in his pen, from the same pictures as the world view's skybox: clouds, mountains and the tree line, each a strip
@@ -78,7 +85,7 @@ const PLAY_HZ = 5, PLAY_STRIPS = 3;
 /** The weather is already under way when the page opens (the first minute of the wind is its calmest, and a meadow that starts dead still looks broken). */
 const WIND_T0 = 60;
 /** What the scene keeps for each layer, found once: the page's layer, its picture, where it is (stage 0 behind Bóbr, 1 in front of him, 2 the nearest strip), how far it has been scrolled and drawn, and what is passed on to the shader. */
-interface Rt { /** a ground bird's last `away`, and that it is flying in from off the screen (it stays hidden until it has landed) */ wasAway?: boolean; arriving?: boolean; /** when (page seconds) it next thinks of flying up to a branch */ nextPerch?: number; /** the oak's design last sent to the worker, and the version of the bird's picture last sent (and whether one is on its way) */ sentDesign?: unknown; sentBird?: number; sending?: boolean; tree?: PenTree; /** the wind step (and state) the oak was last painted for: it is painted again only when one changes */ paintedStep?: number; paintedWind?: boolean; paintedStill?: boolean; bird?: PenBird; /** (a bird looked at through the binoculars does not count again until then, in seconds of the scene's clock) */ lookedUntil?: number; i: number; L: Layer; el: HTMLElement; track: HTMLElement; img: HTMLImageElement | HTMLCanvasElement; period: number; base: number; stage: 0 | 1 | 2; x: number; placed: number; tick: number; drawnScroll: number; drawnTick: number; draw: DrawLayer }
+interface Rt { /** a ground bird's last `away`, and that it is flying in from off the screen (it stays hidden until it has landed) */ wasAway?: boolean; arriving?: boolean; /** when (page seconds) it next thinks of flying up to a branch */ nextPerch?: number; /** the oak's design last sent to the worker, and the version of the bird's picture last sent (and whether one is on its way) */ sentDesign?: unknown; sentBird?: number; sending?: boolean; tree?: PenTree; /** its level of detail (penLod.ts) and the one it was last painted at */ lod?: LodTier; paintedLod?: LodTier; /** the wind step (and state) the oak was last painted for: it is painted again only when one changes */ paintedStep?: number; paintedWind?: boolean; paintedStill?: boolean; bird?: PenBird; /** (a bird looked at through the binoculars does not count again until then, in seconds of the scene's clock) */ lookedUntil?: number; i: number; L: Layer; el: HTMLElement; track: HTMLElement; img: HTMLImageElement | HTMLCanvasElement; period: number; base: number; stage: 0 | 1 | 2; x: number; placed: number; tick: number; drawnScroll: number; drawnTick: number; draw: DrawLayer }
 const BEHIND_TREES = 2;   // (the two farthest strips)
 /** The oaks stand in the back of the meadow, each just behind the grass strips that follow it, at that strip's depth and speed; `size` is its pixel as a share of the grass's (nearer is bigger). */
 const OAK_SPAN = 3;
@@ -250,6 +257,8 @@ export const PenScene = memo(function PenScene({ intro = false }: { intro?: bool
       if (moon.current && (Math.abs(ph - lastPhase) > 0.002 || dark !== wasDark)) { lastPhase = ph; wasDark = dark; drawMoon(moon.current, ph, dark); moon.current.classList.toggle('eclipsing', dark); }
       const host = sun.current?.closest('.scene')?.parentElement, n = Math.max(nightness(sb), 0.62 * ec.total);
       sunRef.current = { x: sb.x, up: sb.up, day: now.getFullYear() * 400 + now.getMonth() * 32 + now.getDate() };
+      const light = penLight(sb, mb, moonLit(ph), n);
+      if (light.some((v, i) => v !== penView.light[i])) penView.light = light;
       nightRef.current = n;   // night darkens the scenery (all its layers, the nearest grass too) and Bóbr, not the icons and speech bubbles over the pen
       if (host) { host.style.setProperty('--night', n.toFixed(3)); if (n > 0.005) host.dataset.night = ''; else delete host.dataset.night; if (n > 0.3) host.dataset.dark = ''; else delete host.dataset.dark; }
     };
@@ -283,24 +292,49 @@ export const PenScene = memo(function PenScene({ intro = false }: { intro?: bool
     const ratio = () => (typeof devicePixelRatio === 'number' && devicePixelRatio > 0 ? devicePixelRatio : 1);
 
     // ---- the layers, once
+    const meadow = new Image();
     const rt: Rt[] = [];
     hosts.forEach((h, k) => h?.querySelectorAll<HTMLElement>(':scope > .scene-layer').forEach(el => {   // (all three scenes: a strip may already have been moved, if this runs again)
       const i = +el.dataset.i!, L = LAYERS[i], track = el.firstElementChild as HTMLElement | null, img = el.querySelector<HTMLImageElement | HTMLCanvasElement>('img, canvas');
       if (!L || !track || !img) return;
       rt[i] = { i, L, el, track, img, period: 0, base: 0, stage: k as 0 | 1 | 2, x: 0, placed: NaN, tick: -1, drawnScroll: NaN, drawnTick: NaN, draw: { img, top: 0, height: 0, scroll: 0, mirror: !L.plain, flip: !!L.flip, opacity: 1, sway: L.sway, push: 0, turb: 0, wave: 0, wave2: 0 } };
+      const tile = L.plant ? tiles.meadow[PEN_FLORA[L.plant.pick][0]] : grassTiles.get(L.src);
+      if (tile) rt[i].draw.atlas = { img: meadow, tile };
       if (L.bird) { const base = PEN_BIRDS[L.bird.pick], b = pickSpecies(birdsRef.current, Math.random, rt.flatMap(o => (o?.bird ? [o.bird.species().id] : [])), PEN_BIRDS.filter(x => x.frame === base.frame)), [bw, bh] = birdCanvasSize(b); (img as HTMLCanvasElement).width = bw; (img as HTMLCanvasElement).height = bh; rt[i].bird = createPenBird(img as HTMLCanvasElement, b, Math.random); rt[i].draw.sprite = { x: 0, w: 0, version: 0 }; }
-      if (L.plant) {   // (a plant: its picture is drawn on its canvas once, when it has come in)
-        const cv = img as HTMLCanvasElement, f = PEN_FLORA[L.plant.pick], pic = new Image(), q = rt[i];
-        cv.width = f[1]; cv.height = f[2]; q.draw.sprite = { x: 0, w: 0, version: 0 };
-        pic.onload = () => { const g = cv.getContext('2d'); if (!g) return; g.imageSmoothingEnabled = false; g.clearRect(0, 0, cv.width, cv.height); g.drawImage(pic, 0, 0); q.draw.sprite!.version++; q.tick = q.draw.sprite!.version; stageDirty.fill(true); };
-        pic.src = floraUrl(f[0]);
-      }
+      if (L.plant) rt[i].draw.sprite = { x: 0, w: 0, version: 0 };
       if (L.oak) { rt[i].tree = createPenTree(img as HTMLCanvasElement, (penRef.current.trees ?? DEFAULT_TREES)[L.oak.spot]); rt[i].draw.sprite = { x: 0, w: 0, version: 0 }; }
     }));
     const all = rt.filter(Boolean);   // (ascending)
     const lastI = LAYERS.length - 1;
     const stageLists: DrawLayer[][] = [[], [], []];
     const stageDirty = [true, true, true];
+    // postMessage clones the arrays synchronously. Keep the backing buffers between frames.
+    const packed: Float64Array[] = [];
+    const stages: (Float64Array | null)[] = [null, null, null];
+    let drawnLight = penView.light;
+    // The page's fallback pictures use the colour half. WebGL shares one texture for all 29 layers.
+    const paintPlant = (q: Rt, pic: HTMLImageElement, x: number, y: number) => {
+      const cv = q.img as HTMLCanvasElement, g = cv.getContext('2d');
+      if (!g) return;
+      g.drawImage(pic, x, y, cv.width, cv.height, 0, 0, cv.width, cv.height);
+      q.tick = ++q.draw.sprite!.version;
+      stageDirty[q.stage] = true;
+    };
+    meadow.onload = () => {
+      for (const q of all) if (q.L.plant) {
+        const [x, y] = q.draw.atlas!.tile;
+        paintPlant(q, meadow, x, y);
+      }
+      stageDirty.fill(true);
+    };
+    meadow.onerror = () => {
+      for (const q of all) if (q.L.plant) {
+        const pic = new Image();
+        pic.onload = () => paintPlant(q, pic, 0, 0);
+        pic.src = floraUrl(PEN_FLORA[q.L.plant.pick][0]);
+      }
+    };
+    meadow.src = meadowUrl;
     let sceneW = 0, sceneH = 0, dirty = true, measured = false, membership = true, glOn = false, windWas = true, seen = true, inView = true;
 
     // ---- WebGL: one canvas per container, or the page's own pictures
@@ -328,7 +362,7 @@ export const PenScene = memo(function PenScene({ intro = false }: { intro?: bool
     };
     if (!penFlag('noworker') && workerSupported() && typeof WebGLRenderingContext !== 'undefined') {
       // the worker draws (and paints the oaks); until it says it is ready the page's own pictures show. If it cannot, the page draws as before.
-      const layerInfo: WLayer[] = all.map(q => ({ i: q.i, kind: q.L.oak ? 'oak' : q.L.bird ? 'bird' : q.L.plant ? 'plant' : 'img', src: q.L.plant ? floraUrl(PEN_FLORA[q.L.plant.pick][0]) : q.L.src, mirror: !q.L.plain, flip: !!q.L.flip, sway: q.L.sway, spot: q.L.oak?.spot }));
+      const layerInfo: WLayer[] = all.map(q => ({ i: q.i, kind: q.L.oak ? 'oak' : q.L.bird ? 'bird' : q.L.plant ? 'plant' : 'img', src: q.draw.atlas ? meadowUrl : q.L.src, tile: q.draw.atlas?.tile, mirror: !q.L.plain, flip: !!q.L.flip, sway: q.L.sway, spot: q.L.oak?.spot }));
       const designs = [0, 1, 2, 3].map(k => (penRef.current.trees ?? DEFAULT_TREES)[k]);
       all.forEach(q => { if (q.L.oak) q.sentDesign = designs[q.L.oak.spot]; });
       startPenWorker({ hosts, before: fx, layers: layerInfo, life: LIFE_SPEC, designs, noupload: penFlag('noupload'), onLost: () => stopGl(true) }).then(c => {
@@ -381,6 +415,7 @@ export const PenScene = memo(function PenScene({ intro = false }: { intro?: bool
     const apply = (now: number) => {
       const pf = (window as { __penPerf?: PenPerf }).__penPerf, pt = pf ? performance.now() : 0;   // (a probe counts what a frame costs; nothing is measured otherwise)
       quality.frame(now, seen && !penView.hold && !isStill());
+      if (seen && !penView.hold && !scopeIsOn() && !intro) penView.paintBobr?.(now, isStill());
       lapAt = pt; applyBody(now); lap('tail+gl');
       flyTick(now);   // (the birds flying over: on the same frame as everything else, not on a loop of their own)
       if (pf) { pf.applyMs.push(performance.now() - pt); pf.frames++; if (signQ) pf.signStripX = signQ.x; const nq = all[all.length - 1]; pf.nearWind = [nq.draw.push, nq.draw.turb, nq.draw.wave]; }
@@ -526,23 +561,26 @@ export const PenScene = memo(function PenScene({ intro = false }: { intro?: bool
         const painted = q.tree.version > 0 || (!!wk && q.paintedStep !== undefined);   // (with the worker painting, the page's own copy never is)
         if (design === q.tree.design && penView.hold && painted) continue;
         if (painted && (q.x + q.period < -sceneW * 0.15 || q.x > sceneW * 1.15)) { q.paintedStep = -1; continue; }   // (an oak well out of sight is not painted; it is, at once, when it comes near)
-        if (painted && q.paintedStep === windStep && q.paintedWind === windOn && q.paintedStill === still) continue;
+        const kk = q.draw.height > 0 ? q.draw.height * r / OAK_H : 1e9, tier: LodTier = lodPin ?? lodTier(kk, quality.quality.lodBias, q.lod), spec = LOD[tier], step = lodStep(tier, windStep, hz), windHere = windOn && spec.wind;   // (how big it is on screen decides how much it is worth: penLod.ts)
+        q.lod = tier;
+        if (painted && q.paintedStep === step && q.paintedWind === windHere && q.paintedStill === still && q.paintedLod === tier) continue;
         if (painted && oakPaints >= 1) continue;
-        oakPaints++; q.paintedStep = windStep; q.paintedWind = windOn; q.paintedStill = still;
+        oakPaints++; q.paintedStep = step; q.paintedWind = windHere; q.paintedStill = still; q.paintedLod = tier;
         const t = Math.floor(secs * hz) / hz + WIND_T0, w = windAt(t);
         const age = still ? null : q.L.oak!.age + Math.floor(secs * hz) / hz;   // (reduced motion: they stay grown)
         if (wk) {   // (the worker paints it: all it is told is the age and the wind; the page's own canvas is not painted while it draws)
-          const cmd: TreeCmd = { i: q.i, age, push: windOn ? w.lean * w.gust : 0, turb: windOn ? w.turbulence : 0, wave: windOn ? wavePhase(t, 1.3) : 0 };
+          const cmd: TreeCmd = { i: q.i, age, push: windHere ? w.lean * w.gust : 0, turb: windHere && spec.turb ? w.turbulence : 0, wave: windHere ? wavePhase(t, 1.3) : 0, scale: spec.scale };
           if (q.sentDesign !== design) { cmd.design = design; q.sentDesign = design; }
           treeCmds.push(cmd);
           continue;
         }
-        if (windOn) q.tree.update(age, w.lean * w.gust, w.turbulence, wavePhase(t, 1.3));
+        if (windHere) q.tree.update(age, w.lean * w.gust, spec.turb ? w.turbulence : 0, wavePhase(t, 1.3));   // (the page's own canvas stays full size: it is what the page shows without WebGL)
         else q.tree.update(age, 0, 0, 0);
         q.tick = q.draw.sprite!.version = q.tree.version;
       }
       lap('trees');
       if (!glOn || !seen) return;
+      if (drawnLight !== penView.light) { drawnLight = penView.light; stageDirty.fill(true); }
       // night: the two front scenes are darkened in their shader (a CSS filter over a canvas is a pass the browser repeats every frame); the back one holds the sky, and keeps the page's filter
       const nq = Math.round(nightRef.current * 20) / 20;
       if (nq !== nightQ) { nightQ = nq; stageDirty[1] = stageDirty[2] = true; }
@@ -578,18 +616,20 @@ export const PenScene = memo(function PenScene({ intro = false }: { intro?: bool
       lap('wind+life');
       if (wk) {   // the worker draws: what changed since last time goes over as numbers, all three scenes in one message
         let mask = 0;
-        const stages: (Float64Array | null)[] = [null, null, null];
+        stages.fill(null);
         for (let k = 0; k < 3; k++) {
           const list = stageLists[k];
           let need = stageDirty[k];
           if (!need) for (const d of list) { const q = byDraw.get(d)!; if (q.draw.scroll !== q.drawnScroll || q.tick !== q.drawnTick) { need = true; break; } }
           if (!need) continue;
           mask |= 1 << k;
-          const a = new Float64Array(list.length * PACK);
+          const length = list.length * PACK;
+          if (packed[k]?.length !== length) packed[k] = new Float64Array(length);
+          const a = packed[k];
           list.forEach((d, n) => { const o = n * PACK, q = byDraw.get(d)!; a[o] = q.i; a[o + 1] = d.top; a[o + 2] = d.height; a[o + 3] = d.scroll; a[o + 4] = d.opacity; a[o + 5] = d.push; a[o + 6] = d.turb; a[o + 7] = d.wave; a[o + 8] = d.wave2; a[o + 9] = d.sprite?.x ?? 0; a[o + 10] = d.sprite?.w ?? 0; q.drawnScroll = d.scroll; q.drawnTick = q.tick; });
           stages[k] = a; stageDirty[k] = false;
         }
-        if (mask || treeCmds.length) wk.frame(mask, stages, nightQ, windOn, lifeShown ? lifeFrame : null, treeCmds);
+        if (mask || treeCmds.length) wk.frame(mask, stages, nightQ, windOn, lifeShown ? lifeFrame : null, treeCmds, penView.light);
         lap('wind+life');
         return;
       }
@@ -599,7 +639,7 @@ export const PenScene = memo(function PenScene({ intro = false }: { intro?: bool
         let need = stageDirty[k];
         if (!need) for (const d of list) { const q = byDraw.get(d)!; if (q.draw.scroll !== q.drawnScroll || q.tick !== q.drawnTick) { need = true; break; } }
         if (!need) continue;
-        g.draw(list, windOn, k > 0 ? nightQ : 0, k === 2 && lifeShown ? lifeFrame : undefined);
+        g.draw(list, windOn, k > 0 ? nightQ : 0, k === 2 && lifeShown ? lifeFrame : undefined, penView.light);
         stageDirty[k] = false;
         for (const d of list) { const q = byDraw.get(d)!; q.drawnScroll = q.draw.scroll; q.drawnTick = q.tick; }
       }
@@ -696,6 +736,7 @@ export const PenScene = memo(function PenScene({ intro = false }: { intro?: bool
     };
     let raf = requestAnimationFrame(frame);
     return () => {
+      meadow.onload = meadow.onerror = null;
       cancelAnimationFrame(raf); document.removeEventListener('pointerdown', onDown, true); document.removeEventListener('click', onClick, true); bump.current = () => {}; io?.disconnect(); document.removeEventListener('visibilitychange', setSeen);
       ro?.disconnect(); all.forEach(q => q.img.removeEventListener('load', markDirty));
       cancelled = true;

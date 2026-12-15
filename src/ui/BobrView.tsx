@@ -1,8 +1,9 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { EMOTICONS, FIELD_H, MOOD_ENTER, faceFor, faceForAct, flourishFor, stageFor, type Act, type BobrStage, type Emotion } from '../domain';
-import { useUi } from './useUi';
+import { penCanvas, penSize } from './penBobr';
+import { penView } from './penView';
 import { motionForAct } from '../domain/rig/motions';
-import { rigStageOf, useRigSprite } from './rigSprites';
+import { frameAt, rigStageOf, SPRITE_SCALE } from './rigSprites';
 import { PixelFrame } from './PixelFrame';
 
 /** Chance, at the end of each round of his frames, that he holds something up unasked. */
@@ -91,31 +92,39 @@ const PEN_STAND_Y = FIELD_H * 0.63;
 const FILE: Record<BobrStage, string> = { HATCHLING: 'bobr_hatchling', YOUNG: 'bobr_young', MATURE: 'bobr_mature' };
 
 export function BobrView({ stage, emotion, talking }: { stage: BobrStage; emotion: Emotion; talking?: boolean }) {
-  const { px } = useUi();
-  // the moving Bóbr's body follows what he does in the pen
-  const root = useRef<HTMLDivElement>(null);
-  const [act, setAct] = useState('idle');
-  useEffect(() => {
-    const pen = root.current?.closest<HTMLElement>('.pen');
-    if (!pen) return;
-    const read = () => setAct(pen.dataset.act ?? 'idle');
-    read();
-    const ob = new MutationObserver(read);
-    ob.observe(pen, { attributes: true, attributeFilter: ['data-act'] });
-    return () => ob.disconnect();
-  }, []);
-  const rig = rigStageOf(stage), moving = useRigSprite(rig, motionForAct(act, !!talking, emotion === 'SLEEPY'));
+  const rig = rigStageOf(stage), { width, height } = penSize(rig), k = SPRITE_SCALE[rig];
+  const canvas = useRef<HTMLCanvasElement>(null);
+  const [failed, setFailed] = useState<BobrStage>();
+  const state = useRef({ talking, emotion }); state.current = { talking, emotion };
+  useLayoutEffect(() => {
+    const c = canvas.current, card = c?.closest<HTMLElement>('.pen-card'), pen = c?.closest<HTMLElement>('.pen');
+    if (!c || !card || !pen) return;
+    // Native canvas, same footprint as the field sprite. Only a stage change moves the ground.
+    const nh = height * k;
+    card.style.setProperty('--nh', String(nh));
+    card.dataset.nh = String(nh);
+    card.style.setProperty('--g', String((PEN_STAND_Y + nh / 2) / FIELD_H));
+    let live = true, previous = '', start = 0;
+    let draw: typeof penView.paintBobr = null;
+    void penCanvas(rig, c).then(paint => {
+      if (!live) return;
+      draw = (now, still) => {
+        const { talking, emotion } = state.current;
+        const motion = still ? 'rest' : motionForAct(pen.dataset.act ?? 'idle', !!talking, emotion === 'SLEEPY');
+        if (motion !== previous) { previous = motion; start = now; }
+        paint(motion, frameAt(motion, now - start), pen.dataset.face === '-1' ? -1 : 1, penView.light);
+      };
+      penView.paintBobr = draw;
+    }).catch(() => { if (live) setFailed(stage); });
+    return () => { live = false; if (penView.paintBobr === draw) penView.paintBobr = null; };
+  }, [rig, stage, height, k]);
+  const size = { '--nw': width * k } as React.CSSProperties;
   return (
-    <div className="bobr" ref={root}>
+    <div className="bobr">
       <div className="bobr-top"><Emoticon emotion={emotion} /></div>
-      <img className="pixel bobr-img" data-rig={moving ? rig : undefined} src={moving ?? `/assets/raw/${FILE[stage]}.png`} width={px(220)} height={px(220)} alt="Bóbr" onLoad={e => {   // in the pen he is drawn at the size he has in the rock game, and his feet are where the game puts them
-        const img = e.currentTarget, card = img.closest<HTMLElement>('.pen-card');
-        if (!card) return;
-        img.style.setProperty('--nw', String(img.naturalWidth));
-        card.style.setProperty('--nh', String(img.naturalHeight));
-        card.dataset.nh = String(img.naturalHeight);
-        card.style.setProperty('--g', String((PEN_STAND_Y + img.naturalHeight / 2) / FIELD_H));
-      }} />
+      {failed === stage
+        ? <img className="pixel bobr-img" style={size} src={'/assets/raw/' + FILE[stage] + '.png'} alt="Bóbr" />
+        : <canvas key={rig} className="pixel bobr-img" ref={canvas} style={size} data-rig={rig} width={width} height={height} role="img" aria-label="Bóbr" />}
     </div>
   );
 }

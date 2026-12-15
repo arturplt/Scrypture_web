@@ -10,6 +10,7 @@ import { PixelFrame } from '../ui/PixelFrame';
 import { PixelButton } from '../ui/PixelButton';
 import { PixelSlider } from '../ui/PixelSlider';
 import { usePenPointer } from '../ui/usePenPointer';
+import { useEventPause } from '../ui/eventHold';
 import { Icon, Modal } from '../ui/misc';
 import { uiPlay } from '../audio/uiSound';
 import { buzz } from '../audio/haptics';
@@ -111,6 +112,7 @@ export function RockGame({ mode, embedded }: { mode: GameMode; embedded?: { hold
   }, [sprites, paused, outcome, embedded?.hold, run, redraw, sync, endGame, t]);
 
   const pause = useCallback((p: boolean) => { game.current = { ...game.current, paused: p }; setPaused(p); sync(); }, [sync]);
+  useEventPause(paused, pause, !outcome);   // (an achievement or level-up on the screen holds the game)
   // never leave a game running in a hidden tab
   useEffect(() => {
     const onHide = () => { if (document.hidden && !finished.current) pause(true); };

@@ -18,10 +18,10 @@ export function EventHost() {
   }, [event]);
 
   if (!event) return null;
-  if (event.type === 'taskComplete') return <div className="xp-toast" role="status">+{event.xp} XP</div>;
+  if (event.type === 'taskComplete') return <div className="xp-toast" role="status" style={{ zIndex: 20000 }}>+{event.xp} XP</div>;
 
   if (event.type === 'levelUp') return (
-    <Modal open onClose={actions.dismissEvent} title={t('levelUp')} theme="gold_thick">
+    <Modal open top onClose={actions.dismissEvent} title={t('levelUp')} theme="gold_thick">
       <div className="celebrate"><div className="big">{t('level').toUpperCase()} {event.level}</div><p className="muted">{t('keepBuildingYourDam')}</p></div>
       <PixelButton onClick={actions.dismissEvent}>{t('continueButton')}</PixelButton>
     </Modal>
@@ -31,7 +31,7 @@ export function EventHost() {
   const x = achievementText(t, a);
   const medal = a.rarity === 'LEGENDARY' || a.rarity === 'EPIC' ? 'gold' : a.rarity === 'RARE' ? 'silver' : 'bronze';
   return (
-    <Modal open onClose={actions.dismissEvent} title={t('achievementUnlocked')} theme="gold_thick">
+    <Modal open top onClose={actions.dismissEvent} title={t('achievementUnlocked')} theme="gold_thick">
       <div className="celebrate">
         <Icon name={`achievement_${medal}`} size={64} />
         <div>{x.title}</div>

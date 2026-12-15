@@ -3,13 +3,13 @@
  * So the meadow is as full as the device can carry: a phone settles lower than a desktop, and a hard moment (a game starting, a hot phone) costs fullness, not smoothness.
  * It looks only at the pen's own frame gaps, in windows of about 3 seconds; a window with a pause in it (a hidden tab, a game's start) is ignored. A step down needs two bad windows in a row, a step up four good ones, and there is a pause after each change. `?quality=N` pins a level for testing (0 full .. 3 least).
  */
-export interface Quality { level: number; /** share of the ambient pollen, leaves and insects drawn */ density: number; /** how much of the fireflies' step rate is kept */ rate: number }
+export interface Quality { level: number; /** share of the ambient pollen, leaves and insects drawn */ density: number; /** how much sooner the trees drop to a cheaper level of detail (penLod.ts: the size thresholds are multiplied by it) */ lodBias: number; /** how much of the fireflies' step rate is kept */ rate: number }
 
 const LEVELS: readonly Quality[] = [
-  { level: 0, density: 1, rate: 1 },
-  { level: 1, density: 0.6, rate: 1 },
-  { level: 2, density: 0.35, rate: 0.75 },
-  { level: 3, density: 0.18, rate: 0.5 },
+  { level: 0, density: 1, lodBias: 1, rate: 1 },
+  { level: 1, density: 0.6, lodBias: 1.25, rate: 1 },
+  { level: 2, density: 0.35, lodBias: 1.6, rate: 0.75 },
+  { level: 3, density: 0.18, lodBias: 2.2, rate: 0.5 },
 ];
 const WINDOW_MS = 3000, BAD_P95 = 40, GOOD_P95 = 20, DOWN_AFTER = 2, UP_AFTER = 4, COOLDOWN_MS = 6000, PAUSE_MS = 400;
 

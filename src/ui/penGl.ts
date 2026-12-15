@@ -20,6 +20,7 @@ export interface Sway { kind: 1 | 2; amp: number; speed: number; delay: number; 
 /** One layer to draw: all lengths in CSS pixels, except where it says source pixels. Kept and updated in place by the caller, frame after frame. */
 export interface DrawLayer {
   img: HTMLImageElement | HTMLCanvasElement;
+  atlas?: { img: HTMLImageElement; tile: number[] };
   /** one picture drawn once, not a strip: where its left edge is and how wide it is, and a number that goes up when the (canvas) picture changes (0: nothing to draw yet) */
   sprite?: { x: number; w: number; version: number };
   top: number; height: number;
@@ -40,10 +41,11 @@ export interface PenGl {
   /** set the size of the drawing area, in CSS pixels (nothing happens when it is the size it already has) */
   resize(w: number, h: number, dpr: number): void;
   /** draw the layers, back to front, over a cleared canvas; `night` (0..1) darkens and greys them as the CSS filter did; `life`: the pollen, leaves and fireflies over them (only a canvas made with a `LifeSpec`) */
-  draw(layers: readonly DrawLayer[], windOn: boolean, night?: number, life?: LifeFrame): void;
+  draw(layers: readonly DrawLayer[], windOn: boolean, night?: number, life?: LifeFrame, light?: PenLight): void;
   destroy(): void;
 }
 
+import { DAY, type PenLight } from './penLight';
 import { penFlag } from './penPerf';
 import { FRAG, VERT } from './penShaders';
 import { createPenLife, type LifeFrame, type LifeSpec, type PenLife } from './penLife';
@@ -101,7 +103,7 @@ export function createPenGl(host: HTMLElement, before: Element | null, onLost: (
   gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([0, 0, 1, 0, 0, 1, 1, 1]), gl.STATIC_DRAW);
   const loc = gl.getAttribLocation(prog, 'p'); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
   const U = (n: string) => gl.getUniformLocation(prog!, n);
-  const u = { view: U('uView'), rect: U('uRect'), tex: U('uTex'), pic: U('uPic'), scale: U('uScale'), scroll: U('uScroll'), mirror: U('uMirror'), flip: U('uFlip'), opacity: U('uOpacity'), night: U('uNight'), kind: U('uKind'), amp: U('uAmp'), push: U('uPush'), turb: U('uTurb'), wave: U('uWave'), wave2: U('uWave2'), phase: U('uPhase'), cycles: U('uCycles') };
+  const u = { view: U('uView'), rect: U('uRect'), tex: U('uTex'), pic: U('uPic'), tile: U('uTile'), light: U('uLight'), scale: U('uScale'), scroll: U('uScroll'), mirror: U('uMirror'), flip: U('uFlip'), opacity: U('uOpacity'), night: U('uNight'), kind: U('uKind'), amp: U('uAmp'), push: U('uPush'), turb: U('uTurb'), wave: U('uWave'), wave2: U('uWave2'), phase: U('uPhase'), cycles: U('uCycles') };
   gl.uniform1i(u.tex, 0);
   gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
   gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
@@ -164,24 +166,29 @@ export function createPenGl(host: HTMLElement, before: Element | null, onLost: (
       canvas.width = Math.max(1, Math.round(W * dpr)); canvas.height = Math.max(1, Math.round(H * dpr));
       gl.viewport(0, 0, canvas.width, canvas.height);
     },
-    draw(layers, windOn, night = 0, lifeFrame) {
+    draw(layers, windOn, night = 0, lifeFrame, light = DAY) {
       if (lost) return;
       const pf = (window as { __penPerf?: PenPerf }).__penPerf;
       if (pf) pf.stageDraws++;
       gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
       gl.uniform2f(u.view, W, H);
       gl.uniform1f(u.night, night);
+      gl.uniform4f(u.light, ...light);
+      let bound: WebGLTexture | undefined;
       for (const L of layers) {
         const img = L.img, sp = L.sprite;
         if (L.height <= 0) continue;
         const canvas = img instanceof HTMLCanvasElement;
         if (canvas ? !sp?.version || sp.x >= W || sp.x + sp.w <= 0 : !img.complete || !img.naturalWidth) continue;
         const pw = canvas ? img.width : img.naturalWidth, ph = canvas ? img.height : img.naturalHeight;
-        const tex = canvas ? paintedOf(img, sp!.version) : textureOf(img);
+        const atlas = L.atlas?.img.complete && L.atlas.img.naturalWidth ? L.atlas : undefined;
+        const tex = atlas ? textureOf(atlas.img) : canvas ? paintedOf(img, sp!.version) : textureOf(img);
         if (!tex) return;
-        gl.bindTexture(gl.TEXTURE_2D, tex);
+        if (tex !== bound) { gl.bindTexture(gl.TEXTURE_2D, tex); bound = tex; }
         gl.uniform4f(u.rect, sp ? sp.x : 0, L.top, sp ? sp.w : W, L.height);
         gl.uniform2f(u.pic, pw, ph);
+        if (atlas) gl.uniform4f(u.tile, atlas.tile[0], atlas.tile[1], 1 / atlas.img.naturalWidth, 1 / atlas.img.naturalHeight);
+        else gl.uniform4f(u.tile, 0, 0, 0, 0);
         gl.uniform1f(u.scale, L.height / ph);
         gl.uniform1f(u.scroll, sp ? 0 : L.scroll);
         gl.uniform1f(u.mirror, L.mirror ? 1 : 0); gl.uniform1f(u.flip, L.flip ? 1 : 0);

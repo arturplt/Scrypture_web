@@ -70,24 +70,28 @@ describe('flybys over the pen', () => {
     expect(landed).toBe(true);
   });
 
-  it('one bird a day goes across with the sun, and is gone as the sun sets, not at night', () => {
+  it('by day two crossings are set, there and back the other way; none at night', () => {
     const { canvas } = fake();
     const f = createPenFlybys(canvas, () => ({}), false, () => 0.3);
     f.resize(400, 300, 1);
-    const at = (x: number, day = 5) => f.update(0.05, true, false, { x, up: Math.sin(Math.PI * x), day });
-    at(0.02);
-    const first = f.visible().filter(v => v.key.startsWith('f'));
-    expect(first).toHaveLength(1);
-    const key = first[0].key, x0 = first[0].x;
-    at(0.5); at(0.5);
-    expect(f.visible()[0].key).toBe(key);               // (the same bird all day)
-    expect(f.visible()[0].x).not.toBe(x0);              // (moved on with the sun)
-    at(1.0);
-    expect(f.visible()).toHaveLength(0);                // (across: gone)
-    at(0.5);
-    expect(f.visible()).toHaveLength(0);                // (not another one the same day)
-    at(0.02, 6);
-    expect(f.visible()).toHaveLength(1);                // (the next day, the next bird)
+    const at = (x: number, day = 5, dt = 0.05) => f.update(dt, true, false, { x, up: Math.sin(Math.PI * x), day });
+    const flyers = () => f.visible().filter(v => v.key.startsWith('f'));
+    const cross = (x: number, day = 5) => { const seen: number[] = []; for (let i = 0; i < 400 && (i === 0 || flyers().length); i++) { at(x, day, 0.1); if (flyers().length) seen.push(flyers()[0].x); } return seen; };
+    at(0.05);
+    expect(flyers()).toHaveLength(0);                   // (the sun has hardly risen: not yet)
+    const a = cross(0.3);
+    expect(a.length).toBeGreaterThan(3);
+    expect(a[a.length - 1]).toBeGreaterThan(a[0]);      // (the first goes with the sun, left to right)
+    expect(a.length * 0.1).toBeLessThan(15);            // (a crossing takes seconds, not the day)
+    const b = cross(0.85);
+    expect(b.length).toBeGreaterThan(3);
+    expect(b[b.length - 1]).toBeLessThan(b[0]);         // (the second comes back)
+    at(0.9, 5, 0.1);
+    expect(flyers().filter(() => true).length).toBeLessThanOrEqual(1);
+    f.update(0.1, true, false, { x: 0.99, up: 0, day: 5 });
+    expect(flyers()).toHaveLength(0);                   // (night: none)
+    at(0.3, 6);
+    expect(flyers().length + cross(0.3, 6).length).toBeGreaterThan(0);   // (the next day, again)
   });
 
   it('a bird flies up to a branch, sits, and flies back down; it gives up when the tree is gone', () => {

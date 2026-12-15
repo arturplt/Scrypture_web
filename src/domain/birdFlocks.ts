@@ -15,14 +15,14 @@ function patternFor(b: BirdSpecies, any = false): Pattern | undefined {
 
 /** A flock crossing the stage; `any`: every species may flock (a loose party when it has no pattern of its own), not only those that do. */
 /** `howMany`: a fixed number of birds in the flock (1: a bird flying alone). */
-export function createFlyby(visible: readonly BirdSpecies[], rnd = Math.random, any = false, howMany?: number) {
+export function createFlyby(visible: readonly BirdSpecies[], rnd = Math.random, any = false, howMany?: number, heading?: -1 | 1) {
   const candidates = visible.flatMap(bird => {
     const pattern = patternFor(bird, any);
     return pattern ? [{ bird, pattern }] : [];
   });
   if (!candidates.length) return;
   const { bird, pattern } = candidates[Math.floor(rnd() * candidates.length)];
-  const direction = rnd() < 0.5 ? -1 : 1;
+  const flip = rnd() < 0.5 ? -1 : 1, direction = heading ?? flip;
   const count = howMany ?? (pattern === 'wedge' ? 7 : pattern === 'cloud' ? 16 : 3 + Math.floor(rnd() * 4));
   const slots = Array.from({ length: count }, (_, i) => {
     const rank = Math.ceil(i / 2);

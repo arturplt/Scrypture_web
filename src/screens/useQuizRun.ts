@@ -1,5 +1,6 @@
+import { eventHeld } from '../ui/eventHold';
 import { useEffect, useRef, useState } from 'react';
-import { actions, useAppState } from '../data/hooks';
+import { actions, store, useAppState } from '../data/hooks';
 import { dayBefore, masteryWeights } from '../domain';
 import { useNow } from '../hooks';
 import { useI18n } from '../i18n/useT';
@@ -132,9 +133,10 @@ export function useQuizRun() {
   // the Quickfire clock stands still while the page is out of sight
   useEffect(() => {
     let hiddenAt = 0;
-    const h = () => { if (document.hidden) hiddenAt = Date.now(); else if (hiddenAt) { if (!pausedAt.current) pausedMs.current += Date.now() - hiddenAt; hiddenAt = 0; } };
+    const h = () => { if (document.hidden || eventHeld()) hiddenAt ||= Date.now(); else if (hiddenAt) { if (!pausedAt.current) pausedMs.current += Date.now() - hiddenAt; hiddenAt = 0; } };   // (also while an achievement or level-up is on the screen)
     document.addEventListener('visibilitychange', h);
-    return () => document.removeEventListener('visibilitychange', h);
+    const off = store.subscribe(h);
+    return () => { document.removeEventListener('visibilitychange', h); off(); };
   }, []);
 
   const answer = (input: string) => {

@@ -15,6 +15,8 @@ const search = typeof location === 'undefined' ? '' : location.search;
 const params = new URLSearchParams(search);
 export const penFlags: ReadonlySet<string> = new Set((params.get('pen') ?? '').split(',').filter(Boolean));
 export const penFlag = (f: PenFlag) => penFlags.has(f);
+/** `?pen=lod2` pins every tree to a level of detail (penLod.ts), for A/B runs; undefined: by size */
+export const lodPin: 0 | 1 | 2 | 3 | undefined = ([0, 1, 2, 3] as const).find(n => penFlags.has(`lod${n}`));
 /** how often the fireflies' picture is redrawn at night (`?lifehz=30` to try another; the pen is pixel art, so a stepped drift looks right, and every redraw of a full-size canvas costs the browser a composite) */
 export const lifeHz = Math.max(4, Math.min(60, Number(params.get('lifehz')) || 8));
 export const perfOn = params.has('perf') || (typeof location !== 'undefined' && /[?&]perf\b/.test(location.hash));   // (`?perf` before the # or after it)

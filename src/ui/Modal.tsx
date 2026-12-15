@@ -9,8 +9,8 @@ const FOCUSABLE = 'button:not([disabled]), [href], input:not([disabled]), select
 
 /** Accessible dialog: labelled, Escape closes, Tab stays inside, focus returns to the opener. */
 /** `onBack` puts a Back button beside the title, where a long dialog's scrolling cannot carry it away. */
-export function Modal({ open, onClose, onBack, title, theme = 'wood_gold_gem', children }:
-  { open: boolean; onClose: () => void; onBack?: () => void; title?: string; theme?: FrameTheme | 'app' | (string & {}); children: ReactNode }) {
+export function Modal({ open, onClose, onBack, title, theme = 'wood_gold_gem', top, children }:
+  { /** over everything, the full-screen pen, the world and the games included (an achievement or a level-up must not hide under them) */ top?: boolean; open: boolean; onClose: () => void; onBack?: () => void; title?: string; theme?: FrameTheme | 'app' | (string & {}); children: ReactNode }) {
   const ref = useRef<HTMLDivElement>(null);
   const t = useT();
   const { layout } = useUi();   // on a phone the frame is drawn at 1x (still never smaller) so the content gets the room
@@ -55,7 +55,7 @@ export function Modal({ open, onClose, onBack, title, theme = 'wood_gold_gem', c
 
   if (!open) return null;
   return (
-    <div className="modal-backdrop" onClick={onClose}>
+    <div className={top ? 'modal-backdrop modal-top' : 'modal-backdrop'} onClick={onClose}>
       <PixelFrame theme={theme} scale={layout === 'compact' ? 1 : 2} className="modal" role="dialog" aria-modal="true" aria-labelledby={title ? titleId : undefined} tabIndex={-1} ref={ref}
         onClick={(e: React.MouseEvent) => e.stopPropagation()}>
         {title && (onBack

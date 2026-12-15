@@ -4,9 +4,10 @@
  * Only the newest thing sent is drawn (frames that arrive faster than the worker can draw are merged), once a refresh, in the worker's own animation frame.
  * Runs in a worker scope: nothing here may touch `document` or `window`.
  */
+import { DAY, type PenLight } from './penLight';
 import { FRAG, VERT } from './penShaders';
 import { createPenLife, type PenLife } from './penLife';
-import { createPenTree, OAK_H, OAK_W, setTreeEnv, type ImageLike, type PenTree } from './penTrees';
+import { createPenTree, oakCanvasSize, OAK_H, OAK_W, setTreeEnv, type ImageLike, type PenTree } from './penTrees';
 import type { TreeDesign } from '../domain/trees/design';
 import { PACK, type FromWorker, type ToWorker, type TreeCmd, type WLayer } from './penWorkerProto';
 
@@ -26,8 +27,9 @@ export class PenWorkerHost {
   private ctxs: Ctx[] = [];
   private layers = new Map<number, WLayer>();
   private sources = new Map<number, Source>();
-  private trees = new Map<number, { tree: PenTree; canvas: OffscreenCanvas; design: TreeDesign }>();
-  private pending: { mask: number; stages: (Float64Array | null)[]; night: number; windOn: boolean; life: import('./penLife').LifeFrame | null } | null = null;
+  /** each oak is painted at the share of its size its tier asks for (penLod.ts): one painter and canvas per size, made when first wanted; `ver` goes up whenever the picture the GPU should show changes */
+  private trees = new Map<number, { by: Map<number, { tree: PenTree; canvas: OffscreenCanvas }>; design: TreeDesign; scale: number; ver: number }>();
+  private pending: { mask: number; stages: (Float64Array | null)[]; night: number; light: PenLight; windOn: boolean; life: import('./penLife').LifeFrame | null } | null = null;
   private pendingTrees = new Map<number, TreeCmd>();
   private scheduled = false;
   private stats = { stageDraws: 0, layerDraws: 0, uploads: 0, paints: 0, paintMs: 0 };
@@ -60,7 +62,7 @@ export class PenWorkerHost {
       case 'frame': {
         const p = this.pending ?? (this.pending = this.blank());
         for (let k = 0; k < 3; k++) if (m.mask & (1 << k)) { p.mask |= 1 << k; p.stages[k] = m.stages[k]; }
-        p.night = m.night; p.windOn = m.windOn; if (m.mask & 4) p.life = m.life;   // (the life is drawn in the third scene: the others' frames do not say whether it is on)
+        p.night = m.night; p.light = m.light; p.windOn = m.windOn; if (m.mask & 4) p.life = m.life;   // (the life is drawn in the third scene: the others' frames do not say whether it is on)
         for (const c of m.trees) { if (c.design) this.setDesign(c.i, c.design); this.pendingTrees.set(c.i, { ...c, design: undefined }); }
         this.schedule();
         break;
@@ -70,12 +72,12 @@ export class PenWorkerHost {
     }
   }
 
-  private blank() { return { mask: 0, stages: [null, null, null] as (Float64Array | null)[], night: 0, windOn: false, life: null as import('./penLife').LifeFrame | null }; }
+  private blank() { return { mask: 0, stages: [null, null, null] as (Float64Array | null)[], night: 0, light: DAY, windOn: false, life: null as import('./penLife').LifeFrame | null }; }
 
   private setDesign(i: number, d: TreeDesign) {
     const t = this.trees.get(i);
     if (t && t.design === d) return;
-    if (t) { const was = t.tree.version; t.tree = createPenTree(t.canvas, d); t.tree.version = was; t.design = d; return; }
+    if (t) { for (const [sc, p] of t.by) { const was = p.tree.version; p.tree = createPenTree(p.canvas, d, sc); p.tree.version = was; } t.design = d; }
   }
 
   private async init(m: ToWorker & { t: 'init' }) {
@@ -99,7 +101,7 @@ export class PenWorkerHost {
       gl.bindBuffer(gl.ARRAY_BUFFER, buf); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([0, 0, 1, 0, 0, 1, 1, 1]), gl.STATIC_DRAW);
       const loc = gl.getAttribLocation(prog, 'p'); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
       const u: Record<string, WebGLUniformLocation | null> = {};
-      for (const n of ['uView', 'uRect', 'uTex', 'uPic', 'uScale', 'uScroll', 'uMirror', 'uFlip', 'uOpacity', 'uNight', 'uKind', 'uAmp', 'uPush', 'uTurb', 'uWave', 'uWave2', 'uPhase', 'uCycles']) u[n] = gl.getUniformLocation(prog, n);
+      for (const n of ['uView', 'uRect', 'uTex', 'uPic', 'uTile', 'uLight', 'uScale', 'uScroll', 'uMirror', 'uFlip', 'uOpacity', 'uNight', 'uKind', 'uAmp', 'uPush', 'uTurb', 'uWave', 'uWave2', 'uPhase', 'uCycles']) u[n] = gl.getUniformLocation(prog, n);
       gl.uniform1i(u.uTex, 0);
       gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
       gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
@@ -110,13 +112,23 @@ export class PenWorkerHost {
     }
     // oaks: one painted picture each, here
     for (const L of m.layers) if (L.kind === 'oak' && L.spot !== undefined) {
-      const canvas = new OffscreenCanvas(OAK_W, OAK_H), design = m.designs[L.spot];
-      this.trees.set(L.i, { tree: createPenTree(canvas, design), canvas, design });
+      const design = m.designs[L.spot], canvas = new OffscreenCanvas(OAK_W, OAK_H);
+      this.trees.set(L.i, { by: new Map([[1, { tree: createPenTree(canvas, design, 1), canvas }]]), design, scale: 1, ver: 0 });
     }
     this.post({ t: 'ready' });
-    // the pictures of the strips and plants, as bitmaps, as they arrive (a layer with no picture yet is skipped)
+    // All meadow strips and plants use one bitmap, with a single upload per context.
+    const byUrl = new Map<string, WLayer[]>();
     for (const L of m.layers) if (L.kind === 'img' || L.kind === 'plant') {
-      bitmapOf(L.src).then(b => { if (this.dead) return; this.sources.set(L.i, { src: b, w: b.width, h: b.height, version: 1 }); this.pending = this.pending ?? this.blank(); this.pending.mask |= 7; this.schedule(); }).catch(() => {});
+      const group = byUrl.get(L.src) ?? [];
+      group.push(L); byUrl.set(L.src, group);
+    }
+    for (const [url, group] of byUrl) {
+      bitmapOf(url).then(b => {
+        if (this.dead) { b.close(); return; }
+        const source = { src: b, w: b.width, h: b.height, version: 1 };
+        for (const L of group) this.sources.set(L.i, source);
+        this.pending = this.pending ?? this.blank(); this.pending.mask |= 7; this.schedule();
+      }).catch(() => { if (!this.dead && group[0].tile) this.post({ t: 'lost' }); });
     }
   }
 
@@ -155,9 +167,13 @@ export class PenWorkerHost {
       const t0 = performance.now();
       for (const cmd of this.pendingTrees.values()) {
         const t = this.trees.get(cmd.i); if (!t) continue;
-        const was = t.tree.version;
-        t.tree.update(cmd.age, cmd.push, cmd.turb, cmd.wave);
-        if (t.tree.version !== was) { this.sources.set(cmd.i, { src: t.canvas, w: t.canvas.width, h: t.canvas.height, version: t.tree.version }); mask |= 7; this.stats.paints++; }
+        const sc = cmd.scale ?? 1, switched = sc !== t.scale;
+        let p = t.by.get(sc);
+        if (!p) { const [w, h] = oakCanvasSize(sc), canvas = new OffscreenCanvas(w, h); p = { tree: createPenTree(canvas, t.design, sc), canvas }; t.by.set(sc, p); }
+        t.scale = sc;
+        const was = p.tree.version;
+        p.tree.update(cmd.age, cmd.push, cmd.turb, cmd.wave);
+        if (p.tree.version !== was || switched) { this.sources.set(cmd.i, { src: p.canvas, w: p.canvas.width, h: p.canvas.height, version: ++t.ver }); mask |= 7; if (p.tree.version !== was) this.stats.paints++; }
       }
       this.pendingTrees.clear();
       this.stats.paintMs += performance.now() - t0;
@@ -165,7 +181,7 @@ export class PenWorkerHost {
     const p = this.pending ?? (this.pending = this.blank());
     if (mask) {
       p.mask = 0;
-      for (let k = 0; k < 3; k++) if (mask & (1 << k)) { this.draw(k, p.stages[k] ?? this.lastStages[k], p.night, p.windOn, p.life); p.stages[k] = null; }
+      for (let k = 0; k < 3; k++) if (mask & (1 << k)) { this.draw(k, p.stages[k] ?? this.lastStages[k], p.night, p.windOn, p.life, p.light); p.stages[k] = null; }
     }
     const now = performance.now();
     if (now - this.statsAt > 1000) { this.statsAt = now; this.post({ t: 'stats', ...this.stats }); this.stats = { stageDraws: 0, layerDraws: 0, uploads: 0, paints: 0, paintMs: 0 }; }
@@ -173,14 +189,16 @@ export class PenWorkerHost {
 
   private lastStages: (Float64Array | null)[] = [null, null, null];
 
-  private draw(k: number, list: Float64Array | null, night: number, windOn: boolean, life: import('./penLife').LifeFrame | null) {
+  private draw(k: number, list: Float64Array | null, night: number, windOn: boolean, life: import('./penLife').LifeFrame | null, light: PenLight) {
     const c = this.ctxs[k]; if (!c) return;
     if (list) this.lastStages[k] = list;
     const gl = c.gl, W = c.W, H = c.H, u = c.u;
     this.stats.stageDraws++;
     gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
     gl.uniform2f(u.uView, W, H); gl.uniform1f(u.uNight, k > 0 ? night : 0);
+    gl.uniform4f(u.uLight, ...light);
     const n = list ? list.length / PACK : 0;
+    let bound: WebGLTexture | undefined;
     for (let q = 0; q < n; q++) {
       const o = q * PACK, i = list![o], L = this.layers.get(i), s = this.sources.get(i);
       if (!L || !s) continue;
@@ -188,11 +206,14 @@ export class PenWorkerHost {
       if (height <= 0) continue;
       const sprite = L.kind !== 'img', sx = list![o + 9], sw = list![o + 10];
       if (sprite && (sx >= W || sx + sw <= 0)) continue;
-      const tex = this.textureFor(c, i, s); if (!tex) continue;
-      gl.bindTexture(gl.TEXTURE_2D, tex);
+      const tile = L.tile, tex = this.textureFor(c, tile ? -1 : i, s); if (!tex) continue;
+      if (tex !== bound) { gl.bindTexture(gl.TEXTURE_2D, tex); bound = tex; }
       gl.uniform4f(u.uRect, sprite ? sx : 0, list![o + 1], sprite ? sw : W, height);
-      gl.uniform2f(u.uPic, s.w, s.h);
-      gl.uniform1f(u.uScale, height / s.h);
+      const pw = tile?.[2] ?? s.w, ph = tile?.[3] ?? s.h;
+      gl.uniform2f(u.uPic, pw, ph);
+      if (tile) gl.uniform4f(u.uTile, tile[0], tile[1], 1 / s.w, 1 / s.h);
+      else gl.uniform4f(u.uTile, 0, 0, 0, 0);
+      gl.uniform1f(u.uScale, height / ph);
       gl.uniform1f(u.uScroll, sprite ? 0 : list![o + 3]);
       gl.uniform1f(u.uMirror, L.mirror ? 1 : 0); gl.uniform1f(u.uFlip, L.flip ? 1 : 0);
       gl.uniform1f(u.uOpacity, list![o + 4]);

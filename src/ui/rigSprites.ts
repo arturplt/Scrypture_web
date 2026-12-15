@@ -8,7 +8,7 @@ import { useAppState } from '../data/hooks';
 import { prefersReducedMotion } from './reducedMotion';
 
 /** how many sprite pixels one rig pixel becomes: the small stages get more, so each is about as big as the drawn picture it stands in for. Whole numbers only, or his pixels come out uneven */
-const SPRITE_SCALE: Record<RigStage, number> = { hatchling: 3, young: 3, adult: 2, ancient: 2 };
+export const SPRITE_SCALE: Record<RigStage, number> = { hatchling: 3, young: 3, adult: 2, ancient: 2 };
 export const rigStageOf = (stage: BobrStage): RigStage => (stage === 'MATURE' ? 'adult' : stage === 'YOUNG' ? 'young' : 'hatchling');
 
 const parts = new Map<RigStage, Promise<Record<string, Pixels>>>();

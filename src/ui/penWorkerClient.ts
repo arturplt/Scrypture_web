@@ -1,3 +1,4 @@
+import type { PenLight } from './penLight';
 /**
  * The page's end of the pen's worker (penWorker.ts): it hands the three scenes' canvases over (transferControlToOffscreen), and then only sends numbers.
  * Opt-in for now (`?worker`): a worker draws a frame later than the page moves Bóbr and the sign, which the main-thread drawing never does.
@@ -12,7 +13,7 @@ export interface PenWorkerClient {
   canvases: HTMLCanvasElement[];
   resize(k: number, w: number, h: number, dpr: number): void;
   /** send what to draw: `mask` the scenes (bit k), `stages[k]` their packed layers, and the oaks to paint */
-  frame(mask: number, stages: (Float64Array | null)[], night: number, windOn: boolean, life: LifeFrame | null, trees: TreeCmd[]): void;
+  frame(mask: number, stages: (Float64Array | null)[], night: number, windOn: boolean, life: LifeFrame | null, trees: TreeCmd[], light: PenLight): void;
   bitmap(i: number, version: number, bitmap: ImageBitmap): void;
   destroy(): void;
 }
@@ -36,7 +37,7 @@ export function startPenWorker(o: { hosts: (HTMLElement | null)[]; before: Eleme
         client = {
           canvases,
           resize: (k, w, h, dpr) => send({ t: 'resize', k, w, h, dpr }),
-          frame: (mask, stages, night, windOn, life, trees) => send({ t: 'frame', mask, stages, night, windOn, life, trees }),
+          frame: (mask, stages, night, windOn, life, trees, light) => send({ t: 'frame', mask, stages, night, windOn, life, trees, light }),
           bitmap: (i, version, bitmap) => send({ t: 'bmp', i, version, bitmap }, [bitmap]),
           destroy: () => { send({ t: 'stop' }); setTimeout(cleanup, 50); const pf = (window as { __penPerf?: PenPerf }).__penPerf; if (pf) pf.contexts -= 3; },
         };

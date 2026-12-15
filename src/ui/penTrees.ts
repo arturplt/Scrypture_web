@@ -74,9 +74,13 @@ export interface PenTree {
   update(age: number | null, push: number, turb: number, wave: number): void;
 }
 
-export function createPenTree(canvas: CanvasLike, design: TreeDesign): PenTree {
+/** The size of the canvas a tree painted at this share of its own size (see penLod.ts) needs. */
+export const oakCanvasSize = (scale: number): [number, number] => [Math.ceil(OAK_W * scale), Math.ceil(OAK_H * scale)];
+
+/** `scale`: paint at this share of the tree's own size (1 or 0.5, for far trees); `canvas` must be `oakCanvasSize(scale)`. The parts are drawn through a transform, so what they are placed by (and what `perchPoints` finds) stays in the tree's own pixels. */
+export function createPenTree(canvas: CanvasLike, design: TreeDesign, scale = 1): PenTree {
   const sp = SPECIES[design.species] ?? OAK, foot = sp.foot ?? FOOT;
-  const tree = generateTree(sp, design.seed, design), pad = Math.floor((canvas.width - sp.canvas[0]) / 2);   // (the tree stands in the middle, so every species has room for the wind)
+  const tree = generateTree(sp, design.seed, design), pad = Math.floor((OAK_W - sp.canvas[0]) / 2);   // (the tree stands in the middle, so every species has room for the wind)
   const src = (file: string) => `${sp.dir}/${file}`;
   const pictureOf = (file: string) => { const i = file !== plainOf(file) ? imageOf(src(file)) : undefined; return i && i.complete && i.naturalWidth > 0 ? i : imageOf(src(plainOf(file))); };
   const young = saplings(sp, design.seed, design.form);
@@ -90,27 +94,28 @@ export function createPenTree(canvas: CanvasLike, design: TreeDesign): PenTree {
     canvas, design, version: 0,
     update(age, push, turb, wave) {
       if (!imgs.every(i => i.complete && i.naturalWidth > 0)) return;
-      const { tree: now, scale } = age === null ? { tree, scale: 1 } : treeAtAge(tree, age, young);
-      const pose = treePose(now, push, turb, wave), key = `${scale}|` + now.parts.map((p, i) => `${pictureOf(p.file).src.slice(-12)}:${p.x},${p.y},${p.w},${p.h}:${pose[i]}`).join();
+      const { tree: now, scale: grown } = age === null ? { tree, scale: 1 } : treeAtAge(tree, age, young);
+      const pose = treePose(now, push, turb, wave), key = `${grown}|` + now.parts.map((p, i) => `${pictureOf(p.file).src.slice(-12)}:${p.x},${p.y},${p.w},${p.h}:${pose[i]}`).join();
       if (key === shown) return;
       const out = ctx2(canvas), g = ctx2(full);
       if (!out || !g) return;
       shown = key;
       g.imageSmoothingEnabled = out.imageSmoothingEnabled = false;
-      g.clearRect(0, 0, full.width, full.height);
+      g.setTransform(scale, 0, 0, scale, 0, 0);
+      g.clearRect(0, 0, full.width / scale, full.height / scale);
       for (const i of now.parts.map((_, i) => i).sort((a, b) => now.parts[a].z - now.parts[b].z)) {
         const p = now.parts[i], x = p.x + pad + pose[i], plain = pictureOf(p.file), img = pic(p.shade ? inShade(plain, p.shade) : plain);
         if (p.rows) { for (let r = 0; r < p.rows.length; r++) { const o = p.rows[r]; const rowsOf = o.w < plain.naturalWidth ? spansOf(plain) : [], sp2 = rowsOf[o.sy] ?? rowsOf[o.sy - 1] ?? rowsOf[o.sy - 2] ?? rowsOf[o.sy + 1];   // (an empty row of the picture takes the one next to it, so the trunk has no gap)
           if (rowsOf.length) { if (sp2) { const width = sp2.to - sp2.from + 1, dw = Math.max(1, Math.round(width * o.w / plain.naturalWidth)), dx = x + o.x + Math.round((o.w - dw) / 2); g.drawImage(img, sp2.from, o.sy, width, 1, dx, p.y + r, dw, 1); } }
           else g.drawImage(img, 0, o.sy, plain.naturalWidth, 1, x + o.x, p.y + r, o.w, 1); } }   // (a bent or narrowing trunk, a row at a time)
         else if (p.kind === 'fork') for (let c = 0; c < p.w; c++) g.drawImage(img, c, 0, 1, p.h - foot[c % foot.length], x + c, p.y, 1, p.h - foot[c % foot.length]);   // (never mirrored)
-        else if (p.flip) { g.setTransform(-1, 0, 0, 1, x + p.w, p.y); g.drawImage(img, 0, 0, p.sw ?? p.w, p.sh ?? p.h, 0, 0, p.w, p.h); g.setTransform(1, 0, 0, 1, 0, 0); }
+        else if (p.flip) { g.setTransform(-scale, 0, 0, scale, scale * (x + p.w), scale * p.y); g.drawImage(img, 0, 0, p.sw ?? p.w, p.sh ?? p.h, 0, 0, p.w, p.h); g.setTransform(scale, 0, 0, scale, 0, 0); }
         else g.drawImage(img, 0, 0, p.sw ?? p.w, p.sh ?? p.h, x, p.y, p.w, p.h);
       }
       out.clearRect(0, 0, canvas.width, canvas.height);
-      if (scale > 0) {   // shrunk towards where it stands
-        const gx = sp.ground[0] + pad, gy = sp.ground[1];
-        out.drawImage(pic(full), Math.round(gx * (1 - scale)), Math.round(gy * (1 - scale)), Math.round(full.width * scale), Math.round(full.height * scale));
+      if (grown > 0) {   // shrunk towards where it stands
+        const gx = (sp.ground[0] + pad) * scale, gy = sp.ground[1] * scale;
+        out.drawImage(pic(full), Math.round(gx * (1 - grown)), Math.round(gy * (1 - grown)), Math.round(full.width * grown), Math.round(full.height * grown));
       }
       t.version++;
     },

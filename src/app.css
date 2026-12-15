@@ -692,16 +692,17 @@ img, svg, canvas { -webkit-user-drag: none; user-drag: none; }
 .pen .bobr-img { transform-origin: 50% 100%; }   /* he grows and moves about his feet */
 /* he never rotates or stretches: a nearest-neighbour sprite turned or scaled by a fraction crawls at its edges. Every act moves him in whole steps (--bs, one chunk of sprite pixels) with stepped timing, so he stays crisp. */
 .pen { --bs: calc(2 * var(--u)); }
-.pen[data-act='walk'] .bobr-img { animation: bobr-bob 0.5s steps(1, end) infinite; }
-.pen[data-act='pick'] .bobr-img { animation: bobr-bob 0.3s steps(1, end) 2; }
+/* The rig already lifts his body and plants his feet. Only move the still fallback twice a second. */
+.pen[data-act='walk'] img.bobr-img { animation: bobr-bob 0.5s steps(1, end) infinite; }
+.pen[data-act='pick'] img.bobr-img { animation: bobr-bob 0.3s steps(1, end) 2; }
 @keyframes bobr-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(calc(-1 * var(--bs))); } }
 /* what he does when he stops: each act moves him (transform composes with the translate/scale that stand him on the ground and turn him) */
-.pen[data-act='celebrate'] .bobr-img { animation: bobr-hop 0.4s steps(3) 3; }
-.pen[data-act='hop'] .bobr-img { animation: bobr-hop 0.35s steps(3) 3; }
+.pen[data-act='celebrate'] img.bobr-img { animation: bobr-hop 0.4s steps(3) 3; }
+.pen[data-act='hop'] img.bobr-img { animation: bobr-hop 0.35s steps(3) 3; }
 .pen[data-act='sit'] .bobr-img { transform: translateY(var(--bs)); }
 .pen[data-act='stretch'] .bobr-img { animation: bobr-stretch 1.4s steps(1, end) 1; }
 .pen[data-act='shiver'] .bobr-img { animation: bobr-shiver 0.12s steps(1, end) infinite; }
-.pen[data-act='startle'] .bobr-img { animation: bobr-startle 0.7s steps(3) 1; }
+.pen[data-act='startle'] img.bobr-img { animation: bobr-startle 0.7s steps(3) 1; }
 .pen[data-act='ponder'] .bobr-img { animation: bobr-ponder 2.2s steps(1, end) infinite; }
 .pen[data-act='sulk'] .bobr-img { transform: translateY(var(--bs)); }
 @keyframes bobr-hop { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(calc(-3 * var(--bs))); } }

@@ -1,4 +1,5 @@
 /** What both ways of playing share: the canvas, the camera, the keys and touch buttons, and the loop. */
+import { eventHeld } from '../ui/eventHold';
 import { memo, useCallback, useEffect, useRef, useState, type PointerEvent, type ReactNode } from 'react';
 import { store, useAppState } from '../data/hooks';
 import { useI18n } from '../i18n/useT';
@@ -102,7 +103,7 @@ export function useDrive(drive: Drive) {
     const on = (p: Pad) => held.current.has(`${p}:key`) || held.current.has(`${p}:touch`);
     const frame = (ts: number) => {
       const elapsed = ts - last, dt = Math.min(0.1, Math.max(0, elapsed / 1000)); last = ts;
-      const paused = document.hidden || now.current.pen?.hold;
+      const paused = document.hidden || now.current.pen?.hold || eventHeld();   // (an achievement or level-up on the screen holds the drive)
       const active = !paused && !now.current.over;
       const sample = active && measuring;
       measuring = active;

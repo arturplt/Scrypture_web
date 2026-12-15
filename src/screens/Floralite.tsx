@@ -11,7 +11,8 @@ import { navigate } from '../router';
 import { PixelButton } from '../ui/PixelButton';
 import { PixelFrame } from '../ui/PixelFrame';
 import { PixelSlider } from '../ui/PixelSlider';
-import { createPenTree, OAK_H, OAK_W } from '../ui/penTrees';
+import { createPenTree, oakCanvasSize, OAK_H, OAK_W } from '../ui/penTrees';
+import { LOD, type LodTier } from '../ui/penLod';
 import { FloralitePlants } from './FloraliteFlora';
 import { prefersReducedMotion } from '../ui/reducedMotion';
 import './floralite.css';
@@ -102,13 +103,15 @@ function TreeLab({ modes, active }: { modes: ReactNode; active: boolean }) {
   /** what was being shaped for each spot when another was chosen */
   const drafts = useRef<Record<number, TreeDesign>>({});
   const canvas = useRef<HTMLCanvasElement>(null);
-  const view = useRef({ wind, playing, age, active }); view.current = { wind, playing, age, active };
+  /** the pen's level of detail to look at (penLod.ts): how a far tree is painted there; saving always takes the full one */
+  const [detail, setDetail] = useState<LodTier>(0);
+  const view = useRef({ wind, playing, age, active, detail }); view.current = { wind, playing, age, active, detail };
 
   const { species, form, seed, lengths, limbs, arms, low, leaves } = draft;
   const tiered = !!SPECIES[species].tiers;   // (a conical crown puts its boughs in pairs up the trunk: the low, limb and arm counts do nothing to it, so they are not offered)
   useEffect(() => {
     if (!canvas.current) return;
-    const tree = createPenTree(canvas.current, { species, form, seed, lengths, limbs, arms, low, leaves, size: 1, gen: draft.gen });
+    const spec = LOD[detail], tree = createPenTree(canvas.current, { species, form, seed, lengths, limbs, arms, low, leaves, size: 1, gen: draft.gen }, spec.scale);
     let last = performance.now(), frame = 0, drawn = '';
     const tick = (now: number) => {
       frame = requestAnimationFrame(tick);
@@ -118,16 +121,16 @@ function TreeLab({ modes, active }: { modes: ReactNode; active: boolean }) {
       const secs = Date.now() / 1000, w = windAt(secs);
       if (v.playing) { v.age = (v.age + Math.min(dt, 250) / 1000) % LIFE_SECONDS; setAge(v.age); }
       // (a still tree with no wind has nothing to redraw until the age or the wind switch changes)
-      const key = v.wind ? '' : `${v.age}`;
+      const key = v.wind && spec.wind ? '' : `${v.age}`;
       if (key && key === drawn) return;
-      if (v.wind) tree.update(v.age, w.lean * w.gust, w.turbulence, wavePhase(secs, 1.3));
+      if (v.wind && spec.wind) tree.update(v.age, w.lean * w.gust, spec.turb ? w.turbulence : 0, wavePhase(secs, 1.3));
       else tree.update(v.age, 0, 0, 0);
       if (tree.version) drawn = key;   // (its pictures may still be coming)
     };
     last = -Infinity;   // (draw at once)
     frame = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(frame);
-  }, [species, form, seed, lengths, limbs, arms, low, leaves]);
+  }, [species, form, seed, lengths, limbs, arms, low, leaves, detail]);
 
   const set = (patch: Partial<TreeDesign>) => setDraft(d => ({ ...d, ...patch }));
   const setSeed = (n: number) => { const seed = Math.min(SHAPE_LIMITS.seed[1], Math.max(SHAPE_LIMITS.seed[0], Math.floor(n))); set({ seed }); setSeedText(String(seed)); };
@@ -156,13 +159,17 @@ function TreeLab({ modes, active }: { modes: ReactNode; active: boolean }) {
       </div>
       {modes}
       <div className="fl-view">
-        <canvas ref={canvas} className="pixel" width={OAK_W} height={OAK_H} style={{ height: `${(draft.size / SHAPE_LIMITS.size[1]) * 100}%` }} role="img" aria-label={t('flPreview')} />
+        <canvas key={detail} ref={canvas} className="pixel" width={oakCanvasSize(LOD[detail].scale)[0]} height={oakCanvasSize(LOD[detail].scale)[1]} style={{ height: `${(draft.size / SHAPE_LIMITS.size[1]) * 100}%` }} role="img" aria-label={t('flPreview')} />
       </div>
       <PixelFrame theme="gold_thick" scale={1} className="card fl-panel">
         <Row label={t('flLife')} text={`${Math.floor(age)} s`} value={age} min={0} max={LIFE_SECONDS - 1} step={0.5} onChange={v => { setPlaying(false); setAge(v); }} />
         <div className="row fl-buttons">
           <PixelButton scale={1} size="compact" aria-pressed={playing} onClick={() => setPlaying(p => !p)}>{t(playing ? 'flPause' : 'flPlay')}</PixelButton>
           <PixelButton scale={1} size="compact" aria-pressed={wind} onClick={() => setWind(w => !w)}>{t(wind ? 'flWindOn' : 'flWindOff')}</PixelButton>
+        </div>
+        <div className="small">{t('flDetail')}</div>
+        <div className="row fl-buttons">
+          {([0, 1, 2, 3] as LodTier[]).map(n => <PixelButton key={n} scale={1} size="compact" className={n === detail ? 'fl-on' : ''} aria-pressed={n === detail} onClick={() => setDetail(n)}>{t(`flDetail${n}` as 'flDetail0')}</PixelButton>)}
         </div>
       </PixelFrame>
       <PixelFrame theme="gold_thick" scale={1} className="card fl-panel">

@@ -15,6 +15,8 @@ export const FRAG = `precision highp float;
 varying vec2 vLocal;
 uniform sampler2D uTex;
 uniform vec2 uPic;
+uniform vec4 uTile; // native origin and inverse atlas size, zero for ordinary textures
+uniform vec4 uLight; // direction and warmth
 uniform float uScale, uScroll, uMirror, uFlip, uOpacity, uNight;
 uniform float uKind, uAmp, uPush, uTurb, uWave, uWave2, uPhase, uCycles;
 const float TAU = 6.2831853;
@@ -43,7 +45,21 @@ vec4 pick(float px, float py) {
   if (uMirror > 0.5 && u >= uPic.x) u = period - 1.0 - u;
   if (uFlip > 0.5) u = uPic.x - 1.0 - u;
   float v = clamp(sy, 0.0, uPic.y - 1.0);
-  return texture2D(uTex, vec2((u + 0.5) / uPic.x, (v + 0.5) / uPic.y));
+  vec2 texel = vec2(u, v) + 0.5;
+  if (uTile.z == 0.0) return texture2D(uTex, texel / uPic);
+  // The same wind-displaced texel indexes colour and relief. The mirrored strips
+  // still catch the sun on the same side as their neighbours.
+  vec2 uv = (uTile.xy + texel) * uTile.zw;
+  vec4 colour = texture2D(uTex, uv);
+  vec3 map = texture2D(uTex, uv + vec2(0.5, 0.0)).rgb;
+  vec2 n = (map.rg * 255.0 - 128.0) / 127.0;
+  n.x *= 1.0 - 2.0 * uFlip;
+  float nz = sqrt(max(0.0, 1.0 - dot(n, n)));
+  float sun = max(0.0, dot(vec3(n, nz), uLight.xyz));
+  // Low leaves receive less sky light than exposed flower heads.
+  float gain = floor(16.0 * (0.70 + 0.36 * sun + 0.19 * map.b) + 0.5) / 16.0;
+  colour.rgb *= gain + vec3(0.13, 0.0, -0.16) * uLight.w;
+  return colour;
 }
 void main() {
   float py = floor(vLocal.y / uScale);

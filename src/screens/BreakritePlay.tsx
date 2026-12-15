@@ -1,3 +1,4 @@
+import { useEventPause } from '../ui/eventHold';
 import { useCallback, useEffect, useRef, useState, type PointerEvent } from 'react';
 import { actions, useAppState } from '../data/hooks';
 import { useI18n } from '../i18n/useT';
@@ -169,6 +170,7 @@ export function Play({ start, onStart, onMenu, embedded }: { start: Start; onSta
     keys.current = { left: false, right: false, fire: false }; tap.current = false; touch.current = null;
     setPaused(p);
   }, [keep]);
+  useEventPause(paused, pause, hud.status === 'playing');   // (an achievement or level-up on the screen holds the game)
 
   useEffect(() => {
     const onHide = () => { if (document.hidden) pause(true); };

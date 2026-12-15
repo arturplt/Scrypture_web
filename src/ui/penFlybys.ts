@@ -44,7 +44,7 @@ export interface PenFlybys {
 }
 
 /** seconds between flybys: the first a little sooner, and on the intro screen sooner still */
-const FIRST = [14, 28] as const, FIRST_INTRO = [5, 9] as const, GAP = [40, 90] as const, GAP_INTRO = [16, 30] as const;
+const FIRST = [8, 18] as const, FIRST_INTRO = [5, 9] as const, GAP = [22, 50] as const, GAP_INTRO = [12, 24] as const;
 /** a bird is at least this big to tap, in css pixels */
 const MIN_TAP = 44;
 
@@ -68,11 +68,13 @@ export function createPenFlybys(canvas: HTMLCanvasElement, book: () => BirdBook,
     return fly.f.positions(width).map((p, i) => ({ i, p, x: p.x * s, y: (p.y - 22) * s + cssH * (fly!.near ? 0.22 : 0.04) }));
   };
 
-  let daily: { key: number; done: boolean } | null = null;
-  function start(r: () => number = rnd, alone = false) {
+  /** the day's two set crossings: the first once the sun is a fifth of the way across, going with it (left to right), the second at four fifths, coming back */
+  let daily: { key: number; flown: number } | null = null;
+  const DAILY_AT = [0.2, 0.8] as const;
+  function start(r: () => number = rnd, alone = false, heading?: -1 | 1) {
     const b = pickSpecies(book(), r, [], BIRDS);
     // a bird that has a flock of its own flies in it; the others fly alone, or in a loose party now and then
-    const f = createFlyby([b], r, true, alone || r() < 0.5 ? 1 : undefined);
+    const f = createFlyby([b], r, true, alone || r() < 0.5 ? 1 : undefined, heading);
     if (f) fly = { f, gone: new Set(), near: !!front && !alone && r() < 0.4 };
   }
 
@@ -137,10 +139,13 @@ export function createPenFlybys(canvas: HTMLCanvasElement, book: () => BirdBook,
           movers.splice(i, 1); m.onLand?.();
         }
       }
-      else if (sun) {   // one bird a day, and it takes the whole day: it goes across with the sun
-        if (!daily || daily.key !== sun.day) { daily = { key: sun.day, done: false }; fly = null; }
-        if (!still && !daily.done && !fly && sun.up > 0 && sun.x > 0 && sun.x < 1) start(seeded(sun.day * 7919 + 13), true);
-        if (fly && !fly.f.place(dt, cssW / fs(), Math.max(0, Math.min(1, sun.x)))) { fly = null; daily.done = true; }
+      else if (sun) {   // by day: two set crossings (there, and back the other way), and others between at random
+        if (!daily || daily.key !== sun.day) { daily = { key: sun.day, flown: 0 }; fly = null; }
+        if (!still && !fly && sun.up > 0) {
+          if (daily.flown < 2 && sun.x >= DAILY_AT[daily.flown]) { start(seeded(sun.day * 7919 + 13 + daily.flown * 101), true, daily.flown ? -1 : 1); daily.flown++; wait = between(intro ? GAP_INTRO : GAP); }
+          else { wait -= dt; if (wait <= 0) { start(); wait = between(intro ? GAP_INTRO : GAP); } }
+        }
+        if (fly && !fly.f.step(dt, cssW / fs())) fly = null;
         if (sun.up <= 0) fly = null;
       }
       else if (!fly && !still) { wait -= dt; if (wait <= 0) { start(); wait = between(intro ? GAP_INTRO : GAP); } }
