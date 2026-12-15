@@ -100,6 +100,14 @@ function DisplayOptions() {
         {weathers.map(w => <option value={w} key={w}>{t(names[w])}</option>)}
       </select>
     </label>
+    <label>{t('mlResolution')}
+      <select value={options.resolution} onChange={e => update({ resolution: Number(e.target.value) as DisplaySettings['resolution'] })}>
+        <option value={0}>{t('mlResAuto')}</option>
+        <option value={1}>{t('mlResHigh')}</option>
+        <option value={2}>{t('mlResMedium')}</option>
+        <option value={3}>{t('mlResLow')}</option>
+      </select>
+    </label>
     <label><input type="checkbox" checked={options.spectators} onChange={e => update({ spectators: e.target.checked })} />{t('mlSpectators')}</label>
     <label><input type="checkbox" checked={options.monitor} onChange={e => update({ monitor: e.target.checked })} />{t('mlMonitor')}</label>
     <label><input type="checkbox" checked={options.gpu} onChange={e => update({ gpu: e.target.checked })} />{t('mlGpu')}</label>

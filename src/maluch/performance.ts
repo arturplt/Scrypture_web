@@ -2,7 +2,7 @@ import { lightingStats, type Detail } from './lighting';
 
 export const weathers = ['clear', 'rain', 'snow', 'fog'] as const;
 export type Weather = typeof weathers[number];
-export interface DisplaySettings { weather: Weather; spectators: boolean; monitor: boolean; gpu: boolean }
+export interface DisplaySettings { weather: Weather; spectators: boolean; monitor: boolean; gpu: boolean; /** device pixels per sprite pixel: 0 picks by screen density, 1 is sharpest, 3 is chunkiest and fastest */ resolution: 0 | 1 | 2 | 3 }
 const settingsKey = 'maluchrite.display', reportKey = 'maluchrite.lastRun';
 let session: DisplaySettings | undefined;
 export function displaySettings(): DisplaySettings {
@@ -10,8 +10,9 @@ export function displaySettings(): DisplaySettings {
   try {
     const value = JSON.parse(localStorage.getItem(settingsKey) || '{}');
     return { weather: weathers.includes(value.weather) ? value.weather : 'clear',
-      spectators: value.spectators === true, monitor: value.monitor === true, gpu: value.gpu === true };
-  } catch { return { weather: 'clear', spectators: false, monitor: false, gpu: false }; }
+      spectators: value.spectators === true, monitor: value.monitor === true, gpu: value.gpu === true,
+      resolution: value.resolution === 1 || value.resolution === 2 || value.resolution === 3 ? value.resolution : 0 };
+  } catch { return { weather: 'clear', spectators: false, monitor: false, gpu: false, resolution: 0 }; }
 }
 export function saveDisplay(settings: DisplaySettings) {
   try { localStorage.setItem(settingsKey, JSON.stringify(settings)); session = undefined; } catch { session = settings; }

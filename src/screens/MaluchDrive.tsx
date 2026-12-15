@@ -14,7 +14,7 @@ import type { Trick } from '../maluch/tricks';
 import { uiPlay } from '../audio/uiSound';
 import { buzz } from '../audio/haptics';
 import { DT } from '../maluch/tuning';
-import { FramePacing, RunMonitor } from '../maluch/performance';
+import { FramePacing, RunMonitor, displaySettings } from '../maluch/performance';
 import './maluchrite.css';
 
 const TRICK_KEYS = { air: 'mlAir', backflip: 'mlBackflip', frontflip: 'mlFrontflip', wheelie: 'mlWheelie', turn: 'mlAirTurn' } as const;
@@ -81,7 +81,7 @@ export function useDrive(drive: Drive) {
     const el = area.current!, c = canvas.current!;
     const fit = () => {
       const r = el.getBoundingClientRect(), dpr = window.devicePixelRatio || 1, pw = r.width * dpr, ph = r.height * dpr;
-      const scale = Math.max(1, Math.min(2, Math.round(dpr)));   // device pixels per sprite pixel: 2 on dense (phone) screens, 1 on ordinary ones
+      const chosen = displaySettings().resolution, scale = chosen || Math.max(1, Math.min(2, Math.round(dpr)));   // device pixels per sprite pixel: 2 on dense (phone) screens, 1 on ordinary ones
       const width = Math.max(1, Math.ceil(pw / scale)), height = Math.max(1, Math.ceil(ph / scale));
       if (c.width !== width) c.width = width;
       if (c.height !== height) c.height = height;
