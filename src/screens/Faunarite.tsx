@@ -9,6 +9,7 @@ import { navigate } from '../router';
 import { PixelButton } from '../ui/PixelButton';
 import { PixelFrame } from '../ui/PixelFrame';
 import { prefersReducedMotion } from '../ui/reducedMotion';
+import { FaunariteInsects } from './FaunariteInsects';
 import './faunarite.css';
 
 const NONE: BirdBook = {};
@@ -73,6 +74,8 @@ function drawBird(g: CanvasRenderingContext2D, b: BirdSpecies, w: Wanderer, img:
 export function Faunarite() {
   const { t } = useI18n();
   const reduce = prefersReducedMotion();
+  /** the birds, or the butterflies and moths (FaunariteInsects.tsx) */
+  const [kind, setKind] = useState<'birds' | 'lep'>('birds');
   const [pick, setPick] = useState(0), [group, setGroup] = useState<Group>('garden');
   const vis = members(group);
   const [mode, setMode] = useState<Mode>('auto');
@@ -165,7 +168,7 @@ export function Faunarite() {
     };
     frame = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(frame);
-  }, [reduce]);
+  }, [reduce, kind]);   // (again when the birds come back into view: their canvases are new)
 
   /** a new group: its birds line up across the meadow, and the picked bird is one of them */
   useEffect(() => {
@@ -195,6 +198,10 @@ export function Faunarite() {
         <PixelButton scale={1} variant="red" onClick={() => navigate('/apps')}>{t('back')}</PixelButton>
         <h1 className="title">{t('faunarite')}</h1>
       </div>
+      <div className="row fn-buttons">
+        {(['birds', 'lep'] as const).map(k => <PixelButton key={k} scale={1} size="compact" className={k === kind ? 'fn-on' : ''} aria-pressed={k === kind} onClick={() => setKind(k)}>{t(k === 'birds' ? 'fnBirds' : 'fnLepidoptera')}</PixelButton>)}
+      </div>
+      {kind === 'lep' ? <FaunariteInsects /> : <>
       <div className="row fn-buttons">
         {ZOOMS.map(z => <PixelButton key={z} scale={1} size="compact" className={z === zoom ? 'fn-on' : ''} aria-pressed={z === zoom} aria-label={`${t('fnScale')} ${z}x`} onClick={() => setZoom(z)}>{z}x</PixelButton>)}
       </div>
@@ -228,6 +235,7 @@ export function Faunarite() {
           {MODES.map(m => <PixelButton key={m} scale={1} size="compact" className={m === mode ? 'fn-on' : ''} aria-pressed={m === mode} onClick={() => setMode(m)}>{t(MODE_LABEL[m])}</PixelButton>)}
         </div>
       </PixelFrame>
+      </>}
     </div>
   );
 }
