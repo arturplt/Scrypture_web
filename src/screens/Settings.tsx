@@ -4,7 +4,7 @@ import { actions, useAppState } from '../data/hooks';
 import { back, navigate } from '../router';
 import { PixelFrame } from '../ui/PixelFrame';
 import { PixelButton } from '../ui/PixelButton';
-import { CRT_LEVELS, DEFAULT_APPEARANCE, DEFAULT_PEN, PEN_CLOCKS, PEN_TIME_PRESETS, TEXT_SCALES, UI_SCALES, penClockText, type PenSettings } from '../domain';
+import { CRT_LEVELS, DEFAULT_APPEARANCE, DEFAULT_PEN, PEN_CLOCKS, PEN_TIME_PRESETS, TEXT_SCALES, UI_SCALES, VALE_REGION_COUNT, penClockText, valeNameKey, type PenSettings } from '../domain';
 import { useUi } from '../ui/useUi';
 import { enterFullscreen, exitFullscreen, useFullscreen } from '../ui/fullscreen';
 import { useT } from '../i18n/useT';
@@ -178,6 +178,24 @@ export function Settings({ openFold }: { /** the group that starts unfolded (for
       </>)}
 
       {fold('pen', t('penSettings'), <>
+        {(() => {   // the land behind the meadow: the pen's own, or one of the Long Vale's regions (stepped through, -1 being the pen's own)
+          const at = pen.backdrop ?? -1, step = (d: number) => { const n = ((at + 1 + d + VALE_REGION_COUNT + 1) % (VALE_REGION_COUNT + 1)) - 1; setPen({ backdrop: n < 0 ? undefined : n }); };
+          const name = at < 0 ? t('penBackdropClassic') : t(valeNameKey(at));
+          return (<>
+            <div className="field">{t('penBackdrop')}
+              <div className="row" role="group" aria-label={t('penBackdrop')} style={{ alignItems: 'center' }}>
+                <button className="seg" aria-label={`${t('penBackdrop')}: ${t('previous')}`} onClick={() => step(-1)}>&lt;</button>
+                <span aria-live="polite" style={{ flex: 1, textAlign: 'center' }}>{name}</span>
+                <button className="seg" aria-label={`${t('penBackdrop')}: ${t('next')}`} onClick={() => step(1)}>&gt;</button>
+              </div>
+            </div>
+            {at >= 0 && <div className="field">{t('penValeBuildings')}
+              <div className="row wrap" role="group" aria-label={t('penValeBuildings')}>
+                {[true, false].map(v => <button key={String(v)} className={`seg ${(pen.valeBuildings ?? true) === v ? 'on' : ''}`} aria-pressed={(pen.valeBuildings ?? true) === v} onClick={() => setPen({ valeBuildings: v })}>{v ? t('penOn') : t('crtOff')}</button>)}
+              </div>
+            </div>}
+          </>);
+        })()}
         {([['milkyway', 'penMilkyway'], ['sign', 'penSign'], ['wind', 'penWind'], ['particles', 'penParticles'], ['fireflies', 'penFireflies'], ['birds', 'penBirds']] as const).map(([key, label]) => (
           <div className="field" key={key}>{t(label)}
             <div className="row wrap" role="group" aria-label={t(label)}>

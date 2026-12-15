@@ -1,0 +1,120 @@
+{
+ "seed": "Bracken",
+ "time": "day",
+ "top": 4,
+ "height": 122,
+ "regions": [
+  {
+   "id": "r00",
+   "name": "West Ocean",
+   "rangesW": 512,
+   "landW": 1024,
+   "ground": 111
+  },
+  {
+   "id": "r01",
+   "name": "Palm Beach",
+   "rangesW": 512,
+   "landW": 1024,
+   "ground": 111
+  },
+  {
+   "id": "r02",
+   "name": "Desert",
+   "rangesW": 512,
+   "landW": 1024,
+   "ground": 100
+  },
+  {
+   "id": "r03",
+   "name": "Red Canyon",
+   "rangesW": 512,
+   "landW": 1024,
+   "ground": 88
+  },
+  {
+   "id": "r04",
+   "name": "Savanna",
+   "rangesW": 512,
+   "landW": 1024,
+   "ground": 101
+  },
+  {
+   "id": "r05",
+   "name": "Meadow",
+   "rangesW": 512,
+   "landW": 1024,
+   "ground": 105
+  },
+  {
+   "id": "r06",
+   "name": "Forest",
+   "rangesW": 512,
+   "landW": 1024,
+   "ground": 109
+  },
+  {
+   "id": "r07",
+   "name": "Lakes",
+   "rangesW": 512,
+   "landW": 1024,
+   "ground": 108
+  },
+  {
+   "id": "r08",
+   "name": "Wetlands",
+   "rangesW": 512,
+   "landW": 1024,
+   "ground": 111
+  },
+  {
+   "id": "r09",
+   "name": "Autumn Woods",
+   "rangesW": 512,
+   "landW": 1024,
+   "ground": 105
+  },
+  {
+   "id": "r10",
+   "name": "Taiga",
+   "rangesW": 512,
+   "landW": 1024,
+   "ground": 109
+  },
+  {
+   "id": "r11",
+   "name": "Highlands",
+   "rangesW": 512,
+   "landW": 1024,
+   "ground": 102
+  },
+  {
+   "id": "r12",
+   "name": "Tundra",
+   "rangesW": 512,
+   "landW": 1024,
+   "ground": 107
+  },
+  {
+   "id": "r13",
+   "name": "Ice Fields",
+   "rangesW": 512,
+   "landW": 1024,
+   "ground": 104
+  },
+  {
+   "id": "r14",
+   "name": "Fjords",
+   "rangesW": 512,
+   "landW": 1024,
+   "ground": 113
+  },
+  {
+   "id": "r15",
+   "name": "East Ocean",
+   "rangesW": 512,
+   "landW": 1024,
+   "ground": 110
+  }
+ ]
+}

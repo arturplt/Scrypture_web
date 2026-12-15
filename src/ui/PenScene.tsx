@@ -1,9 +1,10 @@
-import { Fragment, memo, useEffect, useRef } from 'react';
+import { Fragment, memo, useEffect, useMemo, useRef } from 'react';
 import type { BirdSpecies } from '../domain/birds';
 import { DEPTH_DROP, penView, SIGN_FAR, type ScopeBird } from './penView';
 import { scopeIsOn, setScope } from './PenScope';
 /** a bird is at least this big to tap, in css pixels */
 const MIN_TAP_CSS = 44;
+import { valeUrls } from '../domain/vale';
 import { snap } from '../domain/snap';
 import { wavePhase, windAt } from '../domain/environmentWind';
 import { onReducedMotion, prefersReducedMotion } from './reducedMotion';
@@ -107,7 +108,13 @@ const PLANT_SLOTS = DEFAULT_PLANTS.map((_, k) => { const stand = 3 + ((k * 5 + 2
 const PLANT_LAYERS: Layer[] = PLANT_SLOTS.map(({ stand, at, size }, k): Layer => ({ src: '', cls: 'scene-grass scene-oak scene-plant', far: GRASS[stand].far, wind: 0, plain: true, n: PLANT_BOX[1] * size, d: GRASS[stand].d, k: `plant${k}`, plant: { pick: k, at } }));
 const MEADOW: Layer[] = GRASS.flatMap((g, i) => [g, ...PLANT_SLOTS.flatMap((p, k) => (p.stand + PLANT_OVER === i ? [PLANT_LAYERS[k]] : [])), ...BIRD_SLOTS.flatMap((b, k) => (b[0] + BIRD_OVER === i ? [BIRD_LAYERS[k]] : [])), ...OAKS.map((o, spot) => [...o, spot] as const).filter(o => o[0] === i).map(([, at, size, spot]): Layer => ({ src: '', cls: 'scene-grass scene-oak', far: g.far, wind: 0, plain: true, n: OAK_H * size, d: g.d, k: `oak${spot}`, oak: { spot, at, age: OAK_AGES[spot] } }))]);
 const BEFORE = MEADOW.indexOf(GRASS[BEHIND_TREES]);
-const LAYERS: Layer[] = [...SKY_LAYERS, ...MEADOW.slice(0, BEFORE), TREES, ...MEADOW.slice(BEFORE)];
+const CLASSIC_LAYERS: Layer[] = [...SKY_LAYERS, ...MEADOW.slice(0, BEFORE), TREES, ...MEADOW.slice(BEFORE)];
+/** The layers with a Long Vale region behind the meadow (domain/vale.ts): its ranges take the mountains' place, its landscape the tree line's; everything else is the same. */
+function layersFor(backdrop: number | undefined, buildings: boolean): Layer[] {
+  if (backdrop === undefined) return CLASSIC_LAYERS;
+  const u = valeUrls(backdrop, buildings), mountains = SKY_LAYERS[SKY_LAYERS.length - 1];
+  return CLASSIC_LAYERS.map(l => (l === mountains ? { ...l, src: u.ranges, cls: 'scene-vale-ranges' } : l === TREES ? { ...l, src: u.land, cls: 'scene-vale-land' } : l));
+}
 
 /** Things that float about: pollen rises and wanders, leaves tumble down. Laid out once; each moves by its own CSS animation. */
 const mkPollen = (n: number) => Array.from({ length: n }, (_, i) => ({ left: rnd(i, 1) * 100, bottom: rnd(i, 2) * 40, dur: 9 + rnd(i, 3) * 8, delay: -rnd(i, 4) * 17, sway: 10 + rnd(i, 5) * 22, size: 6 + rnd(i, 11) * 5 }));
@@ -224,7 +231,14 @@ function startSunGlow(canvas: HTMLCanvasElement, state: { on: boolean; up: numbe
 }
 
 /** `intro`: the onboarding's sky: a whole day in 60 s from 00:00, a new moon, so it is always an eclipse day: the eclipse is at noon, every time */
-export const PenScene = memo(function PenScene({ intro = false }: { intro?: boolean } = {}) {   // (memo: the page above it renders about once a second, and the scene, about 60 layers, has nothing new to show then)
+/** The pen's scenery. A new backdrop (Settings > Bóbr's pen) builds it again from scratch: the scene sets everything up once. */
+export const PenScene = memo(function PenScene({ intro = false }: { intro?: boolean } = {}) {
+  const backdrop = useAppState(st => (intro ? undefined : st.settings.pen?.backdrop)), buildings = useAppState(st => st.settings.pen?.valeBuildings ?? true);
+  return <PenSceneOf key={`${backdrop ?? 'classic'}-${buildings}`} intro={intro} backdrop={backdrop} buildings={buildings} />;
+});
+
+function PenSceneOf({ intro, backdrop, buildings }: { intro: boolean; backdrop: number | undefined; buildings: boolean }) {
+  const LAYERS = useMemo(() => layersFor(backdrop, buildings), [backdrop, buildings]);   // (memo: the page above it renders about once a second, and the scene, about 60 layers, has nothing new to show then)
   // what the player chose for the pen (Settings > Bóbr's pen), and whether motion is reduced (the phone's setting, or the app's own)
   penCount.renders++;   // (measuring: ?perf shows how often the scene renders)
   const pen = useAppState(st => st.settings.pen) ?? DEFAULT_PEN, appReduce = useAppState(st => !!st.settings.reduceMotion);
@@ -785,4 +799,4 @@ export const PenScene = memo(function PenScene({ intro = false }: { intro?: bool
       return <div key={`i${i}`} className={`ff-rig${pen.fireflies ? '' : ' ff-off'}`} data-item data-dx={f.dx} data-up={f.up.toFixed(1)} data-z={f.z.toFixed(2)} style={{ ['--edge' as string]: 0 }}><i className="ff ff-lit" style={st} /><i className="ff ff-glow" style={st} /><img className="ff ff-body pixel" src={fireflyUrl} alt="" draggable={false} style={st} /></div>;
     })}
   </>);
-});
+}

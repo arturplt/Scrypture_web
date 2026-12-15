@@ -1166,3 +1166,10 @@ img, svg, canvas { -webkit-user-drag: none; user-drag: none; }
 /* the pond in the front of the meadow (ui/PenPond.tsx), on the line the things on the ground stand on, and the rain over the pen */
 .pen-pond { position: absolute; left: 50%; bottom: calc(15 * 6 * 100cqw / 1080 * 0.15); width: calc(72 * 5 * 100cqw / 1080); height: auto; image-rendering: pixelated; pointer-events: none; z-index: 0; }   /* in the meadow, on the sign's strip and moved with it (BobrPen): lower than the sign, so the nearest strip's grass covers its front edge */
 .pen-rain { position: absolute; inset: 0; width: 100%; height: 100%; image-rendering: pixelated; pointer-events: none; }
+/* A Long Vale backdrop (domain/vale.ts) instead of the mountains and the tree line: two pictures cut to the same 122 rows, 4 units to a pixel like the
+   mountains; row 113 (where the land turns solid) sits a little under the horizon, so the meadow covers the land's foot */
+.scene-vale-ranges, .scene-vale-land { height: 46%; bottom: 2%; }
+.scene-vale-ranges { opacity: calc(1 - 0.1 * (1 - var(--night, 0))); }   /* the mountains' haze (the shader does the same) */
+.pen-game-sky .scene-vale-ranges, .pen-game-sky .scene-vale-land { height: 30%; bottom: -2%; }
+.dash .pen-card .scene-vale-ranges, .dash .pen-card .scene-vale-land { height: calc(122 * 4 * 100cqw / 1080); bottom: calc(100% * (1 - var(--hz)) - 3% * var(--hz) - 13 * 4 * 100cqw / 1080); }
+.pen-card:has(.ml-pen) .scene-vale-ranges, .pen-card:has(.ml-pen) .scene-vale-land { translate: 0 40%; }
