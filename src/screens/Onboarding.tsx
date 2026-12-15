@@ -9,6 +9,7 @@ import { PenScene } from '../ui/PenScene';
 import { TEXT_SCALES, UI_SCALES } from '../domain';
 import { useUi } from '../ui/useUi';
 import { useRigSprite } from '../ui/rigSprites';
+import type { Motion } from '../domain/rig/motions';
 
 type Page = { kind: 'language' | 'size' | 'name' | 'story'; title: Key; message: Key };
 const PAGES: Page[] = [
@@ -21,6 +22,9 @@ const PAGES: Page[] = [
   { kind: 'story', title: 'grimoriumTitle', message: 'grimoriumMessage' },
   { kind: 'story', title: 'trackYourProgress', message: 'trackYourProgressMessage' },
 ];
+
+/** what the ancient Bóbr does on each page, so he is not stuck on one animation */
+const PAGE_MOTION: Motion[] = ['wave', 'idle', 'idle', 'talk', 'cheer', 'talk', 'idle', 'cheer'];
 
 const reduceMotion = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -37,13 +41,13 @@ function Typewriter({ text }: { text: string }) {
 }
 
 export function Onboarding() {
-  const moving = useRigSprite('ancient', 'wave');
+  const [page, setPage] = useState(0);
+  const moving = useRigSprite('ancient', PAGE_MOTION[page] ?? 'idle');
   const t = useT();
   const language = useAppState(s => s.settings.language);
   const textScale = useAppState(s => s.settings.textScale);
   const uiScale = useAppState(s => s.settings.uiScale);
   const { ui: activeUi, maxUi } = useUi();
-  const [page, setPage] = useState(0);
   const [name, setName] = useState('');
   const [say, setSay] = useState<string | null>(null);   // Bóbr's reply to a tap on the locked Latin button
   const clean = name.trim();
