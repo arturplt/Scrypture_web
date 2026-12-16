@@ -388,9 +388,13 @@ function PenSceneOf({ intro, valley, buildings }: { intro: boolean; valley: bool
     const ro = typeof ResizeObserver === 'function' ? new ResizeObserver(markDirty) : null;
     hosts.forEach(h => h && ro?.observe(h));
     all.forEach(q => { ro?.observe(q.el); q.img.addEventListener('load', markDirty); });   // (a picture that has just loaded changes its strip's length)
-    /** a valley canvas is as wide as VALE_SPAN scenes, in its own pixels (a new width clears it: it is painted again) */
+    /** a valley canvas is as tall as its layer and as wide as VALE_SPAN scenes, in the screen's own pixels (a new size clears it: it is painted
+     * again), so that sliding it by whole screen pixels never resamples it: a canvas pixel spread over 1.3 screen pixels made the sprites in it
+     * twitch as they slid, a column wider one frame and narrower the next */
     const valeWidth = (q: Rt, height: number) => {
-      const cv = q.img as HTMLCanvasElement, k = height / cv.height;
+      const cv = q.img as HTMLCanvasElement, tall = Math.max(1, Math.round(height * ratio()));
+      if (cv.height !== tall) { cv.height = tall; q.vs = undefined; }
+      const k = height / cv.height;
       if (!(k > 0)) return 0;
       const need = Math.max(2, Math.ceil((sceneW * VALE_SPAN) / k));
       if (cv.width !== need) { cv.width = need; q.vs = undefined; }
@@ -400,14 +404,15 @@ function PenSceneOf({ intro, valley, buildings }: { intro: boolean; valley: bool
     const placeVale = (q: Rt, r: number) => {
       const cv = q.img as HTMLCanvasElement, k = q.draw.height / cv.height, kind = q.L.vale!;
       if (!(k > 0) || !painter || cv.width < 2) return;
-      const ppw = kind === 'land' ? LAND_PX_PER_PW : kind === 'ranges' ? RANGES_PX_PER_PW : (q.L.far * penView.width) / k;   // (its own pixels in a pen width: the landscape and ranges at the Vale's plane speeds, a row at its strip's)
+      const sc = cv.height / (kind === 'row' ? ROW_H : VALE_ROWS);   // (canvas pixels a picture's pixel)
+      const ppw = kind === 'land' ? LAND_PX_PER_PW * sc : kind === 'ranges' ? RANGES_PX_PER_PW * sc : (q.L.far * penView.width) / k;   // (its pixels in a pen width: the landscape and ranges at the Vale's plane speeds, a row at its strip's)
       const view = sceneW / k, left = penView.pos * ppw - view / 2;
       let vs = q.vs;
       if (!vs || vs.ppw !== ppw || left < vs.s0 || left + view > vs.s0 + cv.width || vs.ready !== painter.ready || (kind === 'row' && (vs.built !== builtRef.current || vs.light !== penView.light))) {
         const s0 = Math.floor(left - (cv.width - view) / 2), g = cv.getContext('2d');
         if (!g) return;
-        if (kind === 'row') painter.row(g, q.L.row!, penView.pos, ppw, s0, cv.width, cv.height, builtRef.current, { light: penView.light });
-        else painter.backdrop(g, kind, s0, cv.width, buildings);
+        if (kind === 'row') painter.row(g, q.L.row!, penView.pos, ppw, s0, cv.width, cv.height, builtRef.current, { light: penView.light, scale: sc });
+        else painter.backdrop(g, kind, s0, cv.width, buildings, sc);
         vs = q.vs = { s0, ppw, ready: painter.ready, built: builtRef.current, light: penView.light };
         q.tick = ++q.draw.sprite!.version; stageDirty[q.stage] = true;
       }
@@ -428,7 +433,9 @@ function PenSceneOf({ intro, valley, buildings }: { intro: boolean; valley: bool
         const img = q.img as HTMLImageElement;
         q.period = q.L.vale ? valeWidth(q, r.height) : q.L.oak ? r.height * OAK_W / OAK_H : q.L.bird || q.L.plant ? r.height * (q.img as HTMLCanvasElement).width / (q.img as HTMLCanvasElement).height : img.naturalWidth > 0 ? img.naturalWidth * r.height / img.naturalHeight * (q.L.plain ? 1 : 2) : 0;   // (one picture-and-mirror pair; a plain strip: one picture; an oak: its width)
         q.base = (pr.bottom - r.bottom) / (pr.height || 1);
-        const d = q.draw; d.top = r.top - pr.top; d.height = r.height; d.opacity = q.L.haze ?? (Number.isFinite(op) ? op : 1);
+        const d = q.draw; d.top = r.top - pr.top; d.height = r.height;
+        if (q.L.vale && (q.img as HTMLCanvasElement).height > 1) { const h = (q.img as HTMLCanvasElement).height / ratio(); d.top += d.height - h; d.height = h; }   // (a valley canvas is drawn at exactly its own pixels, bottom where its layer's is: one canvas pixel to one screen pixel, so sliding it never resamples it)
+        d.opacity = q.L.haze ?? (Number.isFinite(op) ? op : 1);
         q.green = undefined;   // (an oak's share of green is worked out again: it sets the opacity just measured)
       });
       measured = true; membership = true; stageDirty.fill(true);
