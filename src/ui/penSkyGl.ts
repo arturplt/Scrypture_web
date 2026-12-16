@@ -7,6 +7,8 @@ export interface SkyState { /** the sun's place: 0 left .. 1 right, and how high
 
 const HORIZON = 0.84;   // (the horizon is this far down the picture's middle line: the sun's 8 % from the bottom, as the pen places it)
 const TAN_Y = 1.03;
+/** how many steps of each colour the sky has (`?dither=8` for another number, `?dither=0` for the smooth sky) */
+const DITHER = (() => { const v = new URLSearchParams(location.search).get('dither'); return v === null ? 12 : Number(v) || 0; })();
 
 /** Starts the sky on `canvas`; returns what stops it. A no-op (and `failed`) when WebGL 2 is not there. */
 export function startSkybox(canvas: HTMLCanvasElement, starsUrl: string, state: () => SkyState, failed: () => void, ready?: () => void): () => void {
@@ -40,7 +42,7 @@ export function startSkybox(canvas: HTMLCanvasElement, starsUrl: string, state: 
       raf = requestAnimationFrame(draw);
       if (now - last < 100) return;   // (10 frames a second is plenty for a sky that hardly moves)
       last = now;
-      const cw = Math.max(1, canvas.clientWidth), ch = Math.max(1, canvas.clientHeight), k = Math.min(1 / 2, 240 / Math.min(cw, ch), 400 / Math.max(cw, ch));   // (at most about 240 x 400 pixels whatever the screen: the cost stays the same on a big one, and it is chunky like the rest)
+      const cw = Math.max(1, canvas.clientWidth), ch = Math.max(1, canvas.clientHeight), k = 1 / Math.ceil(1 / Math.min(1, 700 / Math.min(cw, ch), 1100 / Math.max(cw, ch)));   // (one canvas pixel to one screen pixel, or to 2, 3 ... whole ones when the pen is bigger than about 700 x 1100: the cost stays bounded on a big screen, and the dither's cells stay square)
       const w = Math.max(1, Math.round(cw * k)), h = Math.max(1, Math.round(ch * k));
       if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
       const st = state(), tanX = TAN_Y * (w / h), p = Math.atan(HORIZON * TAN_Y);
@@ -55,7 +57,7 @@ export function startSkybox(canvas: HTMLCanvasElement, starsUrl: string, state: 
       gl.uniform3f(U('uMoonD'), 0, 0, 1); gl.uniform3f(U('uMoonR'), 0, 1, 0); gl.uniform3f(U('uMoonU'), 1, 0, 0); gl.uniform1f(U('uMoonK'), -1); gl.uniform1f(U('uMoonDist'), 60); gl.uniform1f(U('uMoonRad'), 0.27);
       gl.uniform4f(U('uNight'), 0.02, 0.03, 0.09, st.night); gl.uniform1f(U('uDay'), day * (1 - st.night)); gl.uniform1f(U('uNoon'), t * t * (3 - 2 * t));
       gl.uniform1f(U('uTime'), (now - t0) / 1000); gl.uniform1f(U('uSpin'), Math.floor((now - t0) / 1000 * 0.03 / step) * step);   // (the Milky Way turns round the sky's top, once in about three and a half minutes, a whole pixel of its rim at a time)
-      gl.uniform1f(U('uFx'), 1); gl.uniform1f(U('uHasStars'), tex ? 1 : 0); gl.uniform1f(U('uNoSun'), 1); gl.uniform1f(U('uExpo'), 0.9);
+      gl.uniform1f(U('uFx'), 1); gl.uniform1f(U('uHasStars'), tex ? 1 : 0); gl.uniform1f(U('uNoSun'), 1); gl.uniform1f(U('uExpo'), 0.9); gl.uniform1f(U('uDither'), DITHER);
       if (tex) { gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, tex); gl.uniform1i(U('uStars'), 2); gl.activeTexture(gl.TEXTURE0); }
       gl.drawArrays(gl.TRIANGLES, 0, 3);
       if (tex && ready) { ready(); ready = undefined; }   // (the first picture with its stars in)

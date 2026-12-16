@@ -374,7 +374,7 @@ export const SKY_FS = `#version 300 es
 precision highp float;
 in vec2 vN;
 uniform vec3 uF, uR, uU, uHor, uZen, uSun, uMoonD, uMoonR, uMoonU; uniform float uMoonK, uMoonDist, uMoonRad; uniform vec3 uAtm; uniform vec2 uTan, uPos; uniform vec4 uNight; uniform float uDay, uNoon, uHasStars, uHasMoon, uSpin, uTime, uFx, uSpace, uHigh, uDip;   // uSpace: 0 in the air .. 1 in space (the sky goes black, the stars come out and the layers fade)
-uniform sampler2D uMoon, uStars, uCirrus, uStrato, uCumulus, uMount, uTrees, uFarMap; uniform vec3 uBx, uBy, uBz; uniform float uHasFar; uniform vec4 uHas, uDrop; uniform float uHasT, uSea, uAltM, uEclP, uEclK, uBodyPal, uNoSun, uExpo;   /* uNoSun: 1 when the page draws the sun's disc itself */ float wobK = 1.0;   // uDrop: how far (degrees) the mountains, then the far, middle and near tree lines have sunk, the higher the eye   // uHas: which of cirrus, strato, cumulus, mountains are loaded; uHasT: the tree line
+uniform sampler2D uMoon, uStars, uCirrus, uStrato, uCumulus, uMount, uTrees, uFarMap; uniform vec3 uBx, uBy, uBz; uniform float uHasFar; uniform vec4 uHas, uDrop; uniform float uHasT, uSea, uAltM, uEclP, uEclK, uBodyPal, uNoSun, uExpo, uDither;   /* uNoSun: 1 when the page draws the sun's disc itself */ float wobK = 1.0;   // uDrop: how far (degrees) the mountains, then the far, middle and near tree lines have sunk, the higher the eye   // uHas: which of cirrus, strato, cumulus, mountains are loaded; uHasT: the tree line
 out vec4 o;
 ${SCATTER_GLSL}
 float mh3(vec3 p) { return fract(sin(dot(p, vec3(127.1, 311.7, 74.7))) * 43758.5453); }
@@ -455,6 +455,13 @@ void main() {
     nk = max(nk, 0.85 * tot);
   }
   c = mix(c, uNight.rgb, uNight.a);
+  if (uDither > 1.5) {   // the page's own pixel-art sky: the air's smooth gradient and the sun's light in a few steps (uDither of them), the edges between steps dithered with a 4 x 4 ordered pattern fixed to the picture's pixels. Only this base: the stars and the Milky Way are added after it
+    const float bay[16] = float[16](0.0, 8.0, 2.0, 10.0, 12.0, 4.0, 14.0, 6.0, 3.0, 11.0, 1.0, 9.0, 15.0, 7.0, 13.0, 5.0);
+    ivec2 gp = ivec2(mod(gl_FragCoord.xy, 4.0));
+    float th = (bay[gp.x + gp.y * 4] + 0.5) / 16.0;
+    vec3 sv = sqrt(max(c, 0.0));   // (in the square root: the steps are even to the eye, dark skies keep their steps too)
+    c = pow(floor(sv * uDither + th) / uDither, vec3(2.0));
+  }
   vec3 q = floor(ray * 150.0);
   float h = fract(sin(dot(q, vec3(12.9898, 78.233, 37.719))) * 43758.5453);
   S += vec3(0.9) * step(0.9965, h) * mix(smoothstep(0.05, 0.4, e), 1.0, uSpace) * nk * (1.0 - uHasStars);   // (the stars and the Milky Way join S, which is added last, after everything in front has dimmed it)
