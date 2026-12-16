@@ -53,8 +53,7 @@ export function EggPen({ knocks, knockKey, talking }: { knocks: number; knockKey
       <div className="bobr">
         <div className="bobr-top" />
         <div className="egg-pair">
-          {src ? <img className="pixel bobr-img starwatcher" style={{ ['--nw' as string]: width * k }} src={src} alt="" role="img" aria-label="Starwatcher" />
-            : <img className="pixel bobr-img starwatcher" style={{ ['--nw' as string]: width * k }} src="/assets/raw/bobr_ancient.png" alt="Starwatcher" />}
+          {src && <img className="pixel bobr-img starwatcher" style={{ ['--nw' as string]: width * k }} src={src} alt="" role="img" aria-label="Starwatcher" />}
           <Egg state={Math.min(5, knocks) as EggState} knockKey={knockKey} className="pen-egg" />
         </div>
       </div>

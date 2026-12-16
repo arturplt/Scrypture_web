@@ -367,14 +367,14 @@ void main() {
 }`;
 
 // the skybox: one big triangle, each pixel looks along its own ray (camera basis + field of view), so the sky holds still when the view turns and tips
-const SKY_VS = `#version 300 es
+export const SKY_VS = `#version 300 es
 out vec2 vN;
 void main() { vec2 p = vec2(float((gl_VertexID << 1) & 2), float(gl_VertexID & 2)); vN = p * 2.0 - 1.0; gl_Position = vec4(vN, 1.0, 1.0); }`;
-const SKY_FS = `#version 300 es
+export const SKY_FS = `#version 300 es
 precision highp float;
 in vec2 vN;
 uniform vec3 uF, uR, uU, uHor, uZen, uSun, uMoonD, uMoonR, uMoonU; uniform float uMoonK, uMoonDist, uMoonRad; uniform vec3 uAtm; uniform vec2 uTan, uPos; uniform vec4 uNight; uniform float uDay, uNoon, uHasStars, uHasMoon, uSpin, uTime, uFx, uSpace, uHigh, uDip;   // uSpace: 0 in the air .. 1 in space (the sky goes black, the stars come out and the layers fade)
-uniform sampler2D uMoon, uStars, uCirrus, uStrato, uCumulus, uMount, uTrees, uFarMap; uniform vec3 uBx, uBy, uBz; uniform float uHasFar; uniform vec4 uHas, uDrop; uniform float uHasT, uSea, uAltM, uEclP, uEclK, uBodyPal; float wobK = 1.0;   // uDrop: how far (degrees) the mountains, then the far, middle and near tree lines have sunk, the higher the eye   // uHas: which of cirrus, strato, cumulus, mountains are loaded; uHasT: the tree line
+uniform sampler2D uMoon, uStars, uCirrus, uStrato, uCumulus, uMount, uTrees, uFarMap; uniform vec3 uBx, uBy, uBz; uniform float uHasFar; uniform vec4 uHas, uDrop; uniform float uHasT, uSea, uAltM, uEclP, uEclK, uBodyPal, uNoSun, uExpo;   /* uNoSun: 1 when the page draws the sun's disc itself */ float wobK = 1.0;   // uDrop: how far (degrees) the mountains, then the far, middle and near tree lines have sunk, the higher the eye   // uHas: which of cirrus, strato, cumulus, mountains are loaded; uHasT: the tree line
 out vec4 o;
 ${SCATTER_GLSL}
 float mh3(vec3 p) { return fract(sin(dot(p, vec3(127.1, 311.7, 74.7))) * 43758.5453); }
@@ -423,7 +423,7 @@ void main() {
   }
   float e = clamp(-ray.z + uDip, 0.0, 1.0);                                   // height of the ray over the horizon (z is down). High up the horizon is the planet's rim, uDip below level: the whole sky (its colours, the stars' dome, the picture bands) stands on the rim, or the rays between the rim and level would all sample one row of it and streak
   float d = dot(ray, uSun), se = clamp(-uSun.z + uDip, -1.0, 1.0);   // (se: the sun's height over the rim, which is the horizon of the sky)
-  vec3 c = uFx > 0.5 ? scatter(e, d, se) : mix(uHor, uZen, pow(e, 0.5));   // (with the shaders on, the sky is the air scattering the sun's light)
+  vec3 c = uFx > 0.5 ? scatter(e, uNoSun > 0.5 ? min(d, 0.96) : d, se) : mix(uHor, uZen, pow(e, 0.5));   // (with the shaders on, the sky is the air scattering the sun's light)
   float nk = max(clamp(uNight.a / 0.7, 0.0, 1.0), uSpace);
   // from space the air is a shell round the planet (uAtm = the planet's radius, the eye's distance from its centre, the shell's scale height, in tiles): a ray that misses the ball passes through it, nearest the ball at its tangent point, where the air is thickest. It shines with the scattered sunlight of that spot (blue by day, red where the sun is setting over it, dark on the night side) and thins out exponentially with the height of the tangent point
   float amSh = 0.0; vec3 shell = vec3(0.0);
@@ -443,7 +443,8 @@ void main() {
     c += vec3(0.20, 0.45, 1.0) * uSpace * (0.35 + 0.65 * uDay) * exp(-abs(-ray.z + uDip) * 22.0);      // and a thin blue limb of air along the rim
     c += vec3(1.0, 0.78, 0.45) * (0.30 * pow(max(d, 0.0), 14.0) + 0.25 * pow(max(d, 0.0), 120.0)) * uDay * (1.0 - 0.92 * ecv);   // the sun's glow
   }
-  float sunMask = smoothstep(0.99950, 0.99960, d) * uDay;   // (the sun's disc: 0.03 rad across its radius)
+  if (uNoSun > 0.5) { float sa = acos(clamp(d, -1.0, 1.0)); c += vec3(1.0, 0.95, 0.80) * (0.75 * exp(-pow((sa - 0.05) / 0.013, 2.0)) + 0.18 * exp(-sa * 22.0)) * uDay * (1.0 - 0.92 * ecv); }   // (the page draws the sun: no wide blinding wash, only a thin bright rim of light round it)
+  float sunMask = smoothstep(0.99950, 0.99960, d) * uDay * (1.0 - uNoSun);   // (the sun's disc: 0.03 rad across its radius)
   vec3 S = vec3(1.0, 0.96, 0.8) * (1.0 + 3.0 * uFx * (1.0 - 0.8 * ecv)) * sunMask;   // (a covered sun does not bloom) c *= 1.0 - sunMask;   // the sun's disc (brighter than white when the glow pass is on, so it blooms) goes in the layer that everything in front dims: stars and moon behind it too
   float m = dot(ray, moonA);
   { // an eclipse: the sky darkens, the stars come out, and at totality the sun's corona streams round the black moon
@@ -563,6 +564,7 @@ void main() {
     c = mix(c, hz, k); S *= 1.0 - k;
   }
   c += S * Tr;
+  if (uExpo > 0.0) c = (1.0 - exp(-c * uExpo)) / (1.0 - exp(-uExpo));   // (the page's own sky: the sun's glow is squeezed, not left to blow out)
   o = vec4(c, 1.0);
 }`;
 

@@ -6,10 +6,12 @@ import { ErrorBoundary } from './ui/ErrorBoundary';
 import { registerServiceWorker } from './pwa';
 import { store } from './data/hooks';
 import { effectiveLang, loadLang } from './i18n';
+import { holdScene, sceneClear } from './ui/sceneGate';
 import './data/cloud';   // optional account sync: starts watching the save and the login
 import './bootDone';
 
 const root = createRoot(document.getElementById('root')!);
+if (!store.getState().user.onboarded) holdScene('onboarding');   // (the onboarding's scene is all loaded before the splash goes: Onboarding.tsx lets go)
 const path = location.pathname;
 
 // Dev-only tools (UI kit, sprite atlas with uploads) are loaded dynamically and never ship in production builds.
@@ -34,8 +36,9 @@ requestAnimationFrame(() => requestAnimationFrame(() => {
   const el = document.getElementById('splash');
   if (!el) return;
   const leave = () => { el.classList.add('out'); setTimeout(() => el.remove(), 500); };
+  const leaveWhenLoaded = () => { void sceneClear(20000).then(leave); };
   const started = Number(el.dataset.t);
-  if (started) setTimeout(leave, Math.max(0, 1900 - (performance.now() - started)));
-  else el.addEventListener('splashready', () => setTimeout(leave, 1900), { once: true });
+  if (started) setTimeout(leaveWhenLoaded, Math.max(0, 1900 - (performance.now() - started)));
+  else el.addEventListener('splashready', () => setTimeout(leaveWhenLoaded, 1900), { once: true });
 }));
 if (!import.meta.env.DEV) prefetchScreens();

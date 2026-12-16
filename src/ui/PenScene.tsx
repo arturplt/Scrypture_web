@@ -1,4 +1,4 @@
-import { Fragment, memo, useEffect, useRef } from 'react';
+import { Fragment, memo, useEffect, useRef, useState } from 'react';
 import type { BirdSpecies } from '../domain/birds';
 import { DEPTH_DROP, penView, SIGN_FAR, type ScopeBird } from './penView';
 import { scopeIsOn, setScope } from './PenScope';
@@ -14,6 +14,7 @@ import { actions, useAppState } from '../data/hooks';
 import { useT } from '../i18n/useT';
 import { pickSpecies } from '../domain/birdCollection';
 import { createPenFlybys } from './penFlybys';
+import { startSkybox, type SkyState } from './penSkyGl';
 import { DEFAULT_PEN, penSkyTime } from '../domain/penSettings';
 import milkywayUrl from '../assets/milkyway.png';
 import { DEFAULT_TREES } from '../domain/trees/design';
@@ -243,12 +244,14 @@ function startSunGlow(canvas: HTMLCanvasElement, state: { on: boolean; up: numbe
 
 /** `intro`: the onboarding's sky: a whole day in 60 s from 00:00, a new moon, so it is always an eclipse day: the eclipse is at noon, every time */
 /** The pen's scenery: Bóbr's valley, or (`intro`) the pen's own hills. A change of the buildings setting builds it again from scratch: the scene sets everything up once. */
-export const PenScene = memo(function PenScene({ intro = false }: { intro?: boolean } = {}) {
+export const PenScene = memo(function PenScene({ intro = false, onReady }: { intro?: boolean; /** (the onboarding) everything is loaded and drawn: the sky, the pictures, the plants and birds, the worker; called once */ onReady?: () => void } = {}) {
   const buildings = useAppState(st => st.settings.pen?.valeBuildings ?? true);
-  return <PenSceneOf key={`${intro}-${buildings}`} intro={intro} valley={!intro} buildings={buildings} />;
+  return <PenSceneOf key={`${intro}-${buildings}`} intro={intro} valley={!intro} buildings={buildings} onReady={onReady} />;
 });
 
-function PenSceneOf({ intro, valley, buildings }: { intro: boolean; valley: boolean; buildings: boolean }) {
+function PenSceneOf({ intro, valley, buildings, onReady }: { intro: boolean; valley: boolean; buildings: boolean; onReady?: () => void }) {
+  const readyRef = useRef(onReady); readyRef.current = onReady;
+  const skyReady = useRef(!intro);   // (the skybox has drawn its first picture, or cannot)
   const LAYERS = valley ? VALLEY_LAYERS : CLASSIC_LAYERS;
   const built = useAppState(st => st.valley.placed), builtRef = useRef(built); builtRef.current = built;   // (what has been built in the valley: the rows are painted again when it changes)
   // what the player chose for the pen (Settings > Bóbr's pen), and whether motion is reduced (the phone's setting, or the app's own)
@@ -264,6 +267,8 @@ function PenSceneOf({ intro, valley, buildings }: { intro: boolean; valley: bool
   const t = useT(), tRef = useRef(t); tRef.current = t;
   const flyCv = useRef<HTMLCanvasElement>(null), flyFront = useRef<HTMLCanvasElement>(null);
   const nightRef = useRef(0);
+  const skyCv = useRef<HTMLCanvasElement>(null), skyState = useRef<SkyState>({ x: 0.5, up: 0.5, night: 0 }), [boxFailed, setBoxFailed] = useState(false);   // (the onboarding's sky: Paperplane's skybox shader, penSkyGl.ts)
+  useEffect(() => (intro && skyCv.current ? startSkybox(skyCv.current, milkywayUrl, () => skyState.current, () => { skyReady.current = true; setBoxFailed(true); }, () => { skyReady.current = true; }) : undefined), [intro]);
   const sunRef = useRef<{ x: number; up: number; day: number } | null>(null);   // (where the sun is: the one bird of the day crosses the pen with it)   // (how dark it is, 0..1: set with the sky)
   const glow = useRef<HTMLCanvasElement>(null), sunState = useRef({ on: false, up: 1, visible: true, still: isStill(), corona: 0 }), sun = useRef<HTMLCanvasElement>(null), moon = useRef<HTMLCanvasElement>(null);
   useEffect(() => {   // the real sun and moon: placed by the local clock, re-placed every 15 s (they move too slowly to see)
@@ -286,6 +291,7 @@ function PenSceneOf({ intro, valley, buildings }: { intro: boolean; valley: bool
       sunRef.current = { x: sb.x, up: sb.up, day: now.getFullYear() * 400 + now.getMonth() * 32 + now.getDate() };
       const light = penLight(sb, mb, moonLit(ph), n);
       if (light.some((v, i) => v !== penView.light[i])) penView.light = light;
+      skyState.current = { x: sb.x, up: sb.up, night: n };
       nightRef.current = n;   // night darkens the scenery (all its layers, the nearest grass too) and Bóbr, not the icons and speech bubbles over the pen
       if (host) { host.style.setProperty('--night', n.toFixed(3)); if (n > 0.005) host.dataset.night = ''; else delete host.dataset.night; if (n > 0.3) host.dataset.dark = ''; else delete host.dataset.dark; }
     };
@@ -348,7 +354,7 @@ function PenSceneOf({ intro, valley, buildings }: { intro: boolean; valley: bool
 
     // ---- WebGL: one canvas per container, or the page's own pictures
     const gls: (PenGl | null)[] = [null, null, null];
-    let wk: PenWorkerClient | null = null, cancelled = false;   // (the worker that draws instead, when `?worker` and it works: see penWorkerClient.ts)
+    let wk: PenWorkerClient | null = null, cancelled = false, settled = false;   // (settled: the worker has answered, or the page draws)   // (the worker that draws instead, when `?worker` and it works: see penWorkerClient.ts)
     const moveNode = (q: Rt) => {   // (the page's pictures only: a strip in front of Bóbr lives in the second scene, the nearest one in the third)
       const into = hosts[q.stage]!;
       if (q.el.parentElement === into) return;
@@ -376,12 +382,29 @@ function PenSceneOf({ intro, valley, buildings }: { intro: boolean; valley: bool
       all.forEach(q => { if (q.L.oak) q.sentDesign = designs[q.L.oak.spot]; });
       startPenWorker({ hosts, before: fx, layers: layerInfo, life: LIFE_SPEC, designs, noupload: penFlag('noupload'), onLost: () => stopGl(true) }).then(c => {
         if (cancelled) { c?.destroy(); return; }
+        settled = true;
         if (!c) { startMainGl(); dirty = true; return; }
         wk = c; glOn = true; hosts.forEach(h => h?.setAttribute('data-gl', '')); rootEl.parentElement?.setAttribute('data-pen-life', '');
         dirty = true; membership = true; stageDirty.fill(true);
         all.forEach(q => { if (q.bird) q.sentBird = -1; if (q.plant || q.L.vale) q.sentPlant = -1; });
       });
-    } else startMainGl();
+    } else { startMainGl(); settled = true; }
+    // (the onboarding) say when everything is in: the worker (or the page's own drawing) is up, every picture has loaded, the plants and birds are painted and sent, the sky has drawn. Nothing should pop in after the splash.
+    let readyTimer = 0;
+    if (intro) {
+      let calm = 0;
+      readyTimer = window.setInterval(() => {
+        const sent = (v: number, s: number | undefined) => v > 0 && (!wk || s === v || s === -1);
+        const ok = skyReady.current && measured && settled && all.every(q => {
+          if (q.bird) return sent(q.bird.version, q.sentBird);
+          if (q.plant) return sent(q.draw.sprite?.version ?? 0, q.sentPlant) ;
+          if (q.L.src && !q.L.oak && !q.L.vale) { const im = q.img as HTMLImageElement; return im.complete && im.naturalWidth > 0; }
+          return true;
+        });
+        calm = ok ? calm + 1 : 0;
+        if (calm >= 3 && readyRef.current) { const f = readyRef.current; readyRef.current = undefined; clearInterval(readyTimer); f(); }   // (three quiet looks in a row: a frame or two has drawn it all)
+      }, 120);
+    }
 
     // ---- geometry, on demand
     const markDirty = () => { dirty = true; };
@@ -682,7 +705,7 @@ function PenSceneOf({ intro, valley, buildings }: { intro: boolean; valley: bool
           an[o] = it.x - penView.pos + f.dx; an[o + 1] = ((ground + DEPTH_DROP * it.depth) * 100 - f.up) / 100; an[o + 2] = 1;
         }
       }
-      if (lifeShown) { lifeFrame.t = Math.floor(lifeT * lhz) / lhz; lifeFrame.pos = penView.pos; lifeFrame.night = nightRef.current; lifeFrame.unit = uiUnit; lifeFrame.density = quality.quality.density; penCount.quality = quality.quality.level; penCount.density = quality.quality.density; lifeFrame.particles = pen.particles; lifeFrame.fireflies = pen.fireflies; }
+      if (lifeShown) { lifeFrame.t = Math.floor(lifeT * lhz) / lhz; lifeFrame.pos = penView.pos; lifeFrame.night = nightRef.current; lifeFrame.unit = uiUnit; lifeFrame.fixed = intro; lifeFrame.density = quality.quality.density; penCount.quality = quality.quality.level; penCount.density = quality.quality.density; lifeFrame.particles = pen.particles; lifeFrame.fireflies = pen.fireflies; }
       // the wind: one weather for the pen, answered by each layer in its own way, in steps: between steps nothing changes, so nothing is drawn
       for (const q of all) {
         const s = q.L.sway;
@@ -819,7 +842,7 @@ function PenSceneOf({ intro, valley, buildings }: { intro: boolean; valley: bool
       meadow.onload = meadow.onerror = null;
       cancelAnimationFrame(raf); document.removeEventListener('pointerdown', onDown, true); document.removeEventListener('click', onClick, true); bump.current = () => {}; io?.disconnect(); document.removeEventListener('visibilitychange', setSeen);
       ro?.disconnect(); all.forEach(q => q.img.removeEventListener('load', markDirty));
-      cancelled = true;
+      cancelled = true; clearInterval(readyTimer);
       painter?.destroy();
       stopGl(false);
       if (penView.apply === apply) penView.apply = null;
@@ -832,7 +855,8 @@ function PenSceneOf({ intro, valley, buildings }: { intro: boolean; valley: bool
       {LAYERS.map((l, i) => (<Fragment key={l.k ?? l.cls}>
         {i === 0 && (   // (the sun and the moon are behind the clouds and the mountains)
           <div className="scene-sky">
-            {pen.milkyway && <img className="scene-stars pixel" src={milkywayUrl} alt="" draggable={false} />}   {/* (the night sky: shows as it gets dark) */}
+            {intro && <canvas ref={skyCv} className="scene-skybox" />}
+            {pen.milkyway && (!intro || boxFailed) && <img className="scene-stars pixel" src={milkywayUrl} alt="" draggable={false} />}   {/* (the night sky: shows as it gets dark) */}
             <canvas ref={moon} className="scene-body scene-moon" width={16} height={16} />
             <canvas ref={glow} className="scene-body scene-sunglow" width={128} height={128} />
             <canvas ref={sun} className="scene-body scene-sun" width={16} height={16} />

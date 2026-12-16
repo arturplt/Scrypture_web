@@ -57,8 +57,8 @@ export function createPenFlybys(canvas: HTMLCanvasElement, book: () => BirdBook,
   const between = (r: readonly [number, number]) => r[0] + rnd() * (r[1] - r[0]);
   /** css pixels in one sprite pixel */
   const scale = () => k / dpr;
-  /** the same for the flock now flying: a near one is drawn twice as big */
-  const mul = () => (fly?.near ? 2 : 1);
+  /** the same for the flock now flying: every bird is 1x, near or far */
+  const mul = () => 1;
   const fs = () => scale() * mul();
   /** the sprite pixels' size: 1x, one css pixel for each sprite pixel (a whole number of device pixels), never larger: the birds are far off, in the sky */
   const sizeIt = () => { k = Math.max(1, Math.round(dpr)); };

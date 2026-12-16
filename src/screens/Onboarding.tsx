@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { actions, useAppState } from '../data/hooks';
 import { navigate } from '../router';
 import { PixelFrame } from '../ui/PixelFrame';
@@ -12,6 +12,7 @@ import { useUi } from '../ui/useUi';
 import { SPRITE_SCALE } from '../ui/rigSprites';
 import { Egg, useStarwatcher } from '../ui/Egg';
 import { storyParams } from '../ui/StoryScene';
+import { releaseScene } from '../ui/sceneGate';
 import type { Motion } from '../domain/rig/motions';
 
 type Page = { kind: 'language' | 'size' | 'name' | 'story'; title: Key; message: Key };
@@ -55,6 +56,9 @@ export function Onboarding() {
   const uiScale = useAppState(s => s.settings.uiScale);
   const { ui: activeUi, maxUi } = useUi();
   const [name, setName] = useState('');
+  const [sceneIn, setSceneIn] = useState(false), [spriteIn, setSpriteIn] = useState(false);   // (the pen is drawn, and the Starwatcher's picture is in: then the splash may go, see sceneGate.ts)
+  const onScene = useCallback(() => setSceneIn(true), []);
+  useEffect(() => { if (sceneIn && spriteIn) releaseScene('onboarding'); }, [sceneIn, spriteIn]);
   const [say, setSay] = useState<string | null>(null);   // Bóbr's reply to a tap on the locked Latin button
   const pen = useRef<HTMLDivElement>(null);   // (the binoculars open over the picture)
   const clean = name.trim();
@@ -74,11 +78,11 @@ export function Onboarding() {
     <div className="onboarding">
       <PixelFrame theme="green_bev" scale={1} className="ob-sprite">
         <div ref={pen} hidden />
-        <PenScene intro />
+        <PenScene intro onReady={onScene} />
         <button type="button" className="ob-scope" aria-label={t('faunarite')} title={t('faunarite')} onClick={() => setScope(true)}><img className="pixel" src="/assets/binoculars/icon.png" alt="" /></button>
         <PenScope pen={pen} />
         <PixelFrame theme="green_bev" scale={1} className="ob-bubble" role="heading" aria-level={1}>{title}</PixelFrame>
-        <img className="pixel ob-bobr" src={moving ?? '/assets/raw/bobr_ancient.png'} alt={t('storyStarwatcher')} onLoad={e => { e.currentTarget.style.setProperty('--nw', String(e.currentTarget.naturalWidth / (moving ? SPRITE_SCALE.ancient : 1))); }} />
+        {moving && <img className="pixel ob-bobr" src={moving} alt={t('storyStarwatcher')} onLoad={e => { e.currentTarget.style.setProperty('--nw', String(e.currentTarget.naturalWidth / SPRITE_SCALE.ancient)); setSpriteIn(true); }} />}   {/* (no stand-in picture while his rig loads: the old raw one was a different sprite) */}
         {page >= EGG_FROM && <Egg state={0} className="story-egg" />}
         <div className="ob-grass" aria-hidden />
       </PixelFrame>

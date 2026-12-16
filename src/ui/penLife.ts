@@ -18,7 +18,7 @@ export interface InsectSpec { kind: 6 | 7; wx: number; top: number; z: number; h
 export interface LifeSpec { insects: readonly InsectSpec[]; /** the ones that keep something company (their slots are 0..n-1) */ anchored: readonly AnchoredFlySpec[]; pollen: readonly PollenSpec[]; leaves: readonly LeafSpec[]; flies: readonly FlySpec[]; /** where the pictures are, and how far a firefly's world repeats (pen widths) */ pollenUrl: string; leafUrl: string; mapleUrl: string; /** the butterflies and moths (scripts/build-lepidoptera.py) */ lepidopteraUrl: string; fireflyUrl: string; flySpan: number }
 
 /** What one frame needs. `t` seconds on the scene's clock; `pos` where Bóbr is (the fireflies slide as the ground does); `night` 0..1; `unit` CSS pixels in one `--u`. */
-export interface LifeFrame { /** how much of the ambient pollen, leaves and insects to draw, 0..1 (the quality governor's lever) */ density: number; /** three numbers a slot: where it hangs (pen widths from the middle), how high (share of the pen's height), 1 if it is there, else 0 */ anchors: Float32Array; t: number; pos: number; night: number; unit: number; particles: boolean; fireflies: boolean }
+export interface LifeFrame { /** butterflies at 1x (16 pixels of the UI unit each, whatever the pen's width): the onboarding's pen */ fixed?: boolean; /** how much of the ambient pollen, leaves and insects to draw, 0..1 (the quality governor's lever) */ density: number; /** three numbers a slot: where it hangs (pen widths from the middle), how high (share of the pen's height), 1 if it is there, else 0 */ anchors: Float32Array; t: number; pos: number; night: number; unit: number; particles: boolean; fireflies: boolean }
 
 export interface PenLife { draw(w: number, h: number, f: LifeFrame): void; destroy(): void }
 
@@ -27,7 +27,7 @@ export const ATLAS_W = 256, ATLAS_H = 264;
 
 const VS = (anchors: number) => `#define ANCHORS ${Math.max(1, anchors)}
 attribute vec2 aC; attribute vec4 aP; attribute vec4 aQ; attribute float aK;
-uniform vec2 uView; uniform float uT, uU, uPos, uOn, uSpan, uDay;
+uniform vec2 uView; uniform float uT, uU, uPos, uOn, uSpan, uDay, uFix;
 uniform vec3 uAnch[ANCHORS];
 varying vec2 vUv; varying float vO; varying float vKind; varying vec3 vX;
 const float TAU = 6.2831853;
@@ -63,7 +63,7 @@ void main() {
     size = 6.0 * 3.0 * dm * sc;
     float lod = 0.0;
     if (bee < 0.5) {   // a picture of 16, 8 or 4 pixels, whichever is nearest its size on screen, drawn a whole number of screen pixels to each of its own
-      float want = 40.0 * dm * sc, px = want >= 13.0 ? 16.0 : want >= 6.0 ? 8.0 : 4.0;
+      float want = uFix > 0.5 ? 16.0 * uU : 40.0 * dm * sc, px = want >= 13.0 ? 16.0 : want >= 6.0 ? 8.0 : 4.0;
       lod = px > 12.0 ? 0.0 : px > 6.0 ? 1.0 : 2.0;
       size = max(1.0, floor(want / px + 0.5)) * px;
     }
@@ -206,7 +206,7 @@ export function createPenLife(gl: WebGLRenderingContext, spec: LifeSpec, atlas?:
   const buf = gl.createBuffer();
   if (!buf) { gl.deleteProgram(prog); return null; }
   const A = (n: string) => gl.getAttribLocation(prog, n), U = (n: string) => gl.getUniformLocation(prog, n);
-  const at = { c: A('aC'), p: A('aP'), q: A('aQ'), k: A('aK') }, u = { view: U('uView'), t: U('uT'), u: U('uU'), pos: U('uPos'), on: U('uOn'), day: U('uDay'), span: U('uSpan'), anch: U('uAnch[0]'), tex: U('uTex') };
+  const at = { c: A('aC'), p: A('aP'), q: A('aQ'), k: A('aK') }, u = { view: U('uView'), t: U('uT'), u: U('uU'), pos: U('uPos'), fix: U('uFix'), on: U('uOn'), day: U('uDay'), span: U('uSpan'), anch: U('uAnch[0]'), tex: U('uTex') };
   const prevBuf = gl.getParameter(gl.ARRAY_BUFFER_BINDING) as WebGLBuffer | null;
   gl.bindBuffer(gl.ARRAY_BUFFER, buf);
   gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(verts), gl.STATIC_DRAW);
@@ -238,7 +238,7 @@ export function createPenLife(gl: WebGLRenderingContext, spec: LifeSpec, atlas?:
       const bytes = STRIDE * 4;
       for (const [loc, size, off] of [[at.c, 2, 0], [at.p, 4, 2], [at.q, 4, 6], [at.k, 1, 10]] as const) { gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, size, gl.FLOAT, false, bytes, off * 4); }
       gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, tex);
-      gl.uniform1i(u.tex, 0); gl.uniform2f(u.view, w, h); gl.uniform1f(u.t, f.t); gl.uniform1f(u.u, f.unit); gl.uniform1f(u.pos, f.pos);
+      gl.uniform1i(u.tex, 0); gl.uniform2f(u.view, w, h); gl.uniform1f(u.t, f.t); gl.uniform1f(u.u, f.unit); gl.uniform1f(u.pos, f.pos); gl.uniform1f(u.fix, f.fixed ? 1 : 0);
       gl.uniform1f(u.on, Math.max(0, Math.min(1, (f.night - 0.3) * 1.6))); gl.uniform1f(u.span, spec.flySpan); gl.uniform1f(u.day, Math.max(0, Math.min(1, 1 - f.night * 2.5)));
       if (spec.anchored.length) gl.uniform3fv(u.anch, f.anchors);
       if (drawFireflies) { gl.blendFunc(gl.ONE, gl.ONE); gl.drawArrays(gl.TRIANGLES, 0, lights); }   // (the lights add to the scene under them)

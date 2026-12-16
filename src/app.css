@@ -632,6 +632,7 @@ img, svg, canvas { -webkit-user-drag: none; user-drag: none; }
 .dash .pen-card .scene-body { width: calc(16 * 5 * 100cqw / 1080); }
 .scene-sunglow { width: calc(16 * 5 * 5 * var(--u)); border-radius: 0; image-rendering: auto; }   /* the sun shader's canvas: five sun-widths across, behind the disc (the sun is drawn after it) */
 .dash .pen-card .scene-sunglow { width: calc(16 * 5 * 5 * 100cqw / 1080); }
+.scene-skybox { position: absolute; inset: 0; width: 100%; height: 100%; display: block; image-rendering: pixelated; }   /* (the onboarding's sky: penSkyGl.ts, Paperplane's skybox shader) */
 .scene-sky { z-index: 0; }   /* (its own stacking context: the disc above the glow inside it, but the whole sky behind the cloud layers drawn after it) */
 .scene-sun, .scene-moon { z-index: 1; }
 .ff-rig { position: absolute; top: 0; bottom: 0; width: 0; pointer-events: none; }   /* a firefly's place in the world (its left is set as Bóbr walks); no z-index or transform, so its light still blends with everything under it */
@@ -1126,10 +1127,11 @@ img, svg, canvas { -webkit-user-drag: none; user-drag: none; }
 :root[data-rail][data-layout='wide'] .dash:has(> .col-b > .menu-grid:empty) { grid-template-columns: minmax(0, min(100%, max(calc(300 * var(--u)), calc((100dvh - 340 * var(--u)) / 1.1111)))); }   /* (the rail is at the side: the bar takes none of the height) */
 
 /* The onboarding's pen: every sprite at 1x, one sprite pixel to one UI pixel (--u), on every screen (it was scaled to fit the pen's size: Bóbr between 1x and 1.6x, the grass at 6x). The scene shows what fits; a small screen shows less of the tall trees and clouds. */
-.ob-sprite .scene-grass { --gs: var(--u); }
+.ob-sprite .scene-grass { --gs: calc(2 * var(--u)); }   /* (grass and mountains 2x; birds, trees and Bóbr 1x) */
 .ob-sprite .scene-oak { --gs: calc(var(--u) / var(--sz, 1)); }   /* (the trees, plants and birds are sized as a share of the grass's pixel: this undoes it) */
 .ob-sprite .scene-cirrus, .ob-sprite .scene-strato, .ob-sprite .scene-clouds, .ob-sprite .scene-trees { height: calc(181 * var(--u)); }
-.ob-sprite .scene-mountains { height: calc(90 * var(--u)); }
+.ob-sprite .scene-mountains { height: calc(180 * var(--u)); bottom: calc(29 * var(--u)); }
+.ob-sprite .scene-trees { bottom: calc(-29 * var(--u)); }   /* (in units, not a share of the pen's height: on a big screen -11% sank the tree line behind the grass) */
 .ob-sprite .scene-body { width: calc(16 * var(--u)); }
 .ob-sprite .scene-sunglow { width: calc(16 * 5 * var(--u)); }
 .ob-sprite .ob-bobr { height: auto; width: calc(var(--nw, 168) * var(--u)); }
@@ -1181,3 +1183,6 @@ img, svg, canvas { -webkit-user-drag: none; user-drag: none; }
 .pen-build-mark { top: calc(94 * var(--u)); }
 :root.pen-full[data-layout] .pen-valley-mark { top: calc(84 * var(--u)); }
 :root.pen-full[data-layout] .pen-build-mark { top: calc(120 * var(--u)); }
+.ob-sprite .scene-sky { z-index: -1; }   /* (the skybox is opaque: behind the pen's own picture layers, which the shader draws on a canvas of its own) */
+.ob-sprite .scene-sun { opacity: 0.1; box-shadow: none; }   /* (the shader's sky has its own sun glow: the sun's sprite is only a faint hint) */
+.ob-sprite .scene-sunglow { opacity: 0.2; }   /* (the sun's own glow canvas: only a trace, the sky's rim of light does the rest) */
