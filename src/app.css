@@ -1173,3 +1173,11 @@ img, svg, canvas { -webkit-user-drag: none; user-drag: none; }
 .pen-game-sky .scene-vale-ranges, .pen-game-sky .scene-vale-land { height: 30%; bottom: -2%; }
 .dash .pen-card .scene-vale-ranges, .dash .pen-card .scene-vale-land { height: calc(122 * 4 * 100cqw / 1080); bottom: calc(100% * (1 - var(--hz)) - 3% * var(--hz) - 13 * 4 * 100cqw / 1080); }
 .pen-card:has(.ml-pen) .scene-vale-ranges, .pen-card:has(.ml-pen) .scene-vale-land { translate: 0 40%; }
+/* Bóbr's valley (domain/valley.ts, ui/penValley.ts): the ranges, the landscape and the rows of things are canvases a little wider than the scene */
+.scene-vale-ranges canvas, .scene-vale-land canvas { height: 100%; width: auto; flex: none; image-rendering: pixelated; }
+/* the ground takes the colour of the region (the shader does it with WebGL; this is for the page's own pictures) */
+.scene > .scene-grass:not(.scene-oak), .scene-ground { filter: var(--ground-filter, none); }
+.pen-valley-mark { top: calc(58 * var(--u)); }
+.pen-build-mark { top: calc(94 * var(--u)); }
+:root.pen-full[data-layout] .pen-valley-mark { top: calc(84 * var(--u)); }
+:root.pen-full[data-layout] .pen-build-mark { top: calc(120 * var(--u)); }

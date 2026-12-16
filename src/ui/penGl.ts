@@ -28,6 +28,7 @@ export interface DrawLayer {
   /** a picture and its mirror image alternate (clouds, mountains), or one picture repeats (grass) */ mirror: boolean;
   /** the picture is turned round */ flip: boolean;
   opacity: number;
+  /** the valley's ground colour (domain/valley.ts groundAt): rgb and how much of it; none, or a zero strength, leaves the picture as it is */ tint?: readonly [number, number, number, number];
   sway?: Sway;
   /** the wind on this layer right now: a steady lean (signed, -1..1), how much of the swaying shows (0..1) and where its wave is (radians, 0..2π) */
   push: number; turb: number; wave: number; /** a second wave, at its own speed (another bounded angle: never a multiple of the first, which would jump when that wraps) */ wave2: number;
@@ -103,7 +104,7 @@ export function createPenGl(host: HTMLElement, before: Element | null, onLost: (
   gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([0, 0, 1, 0, 0, 1, 1, 1]), gl.STATIC_DRAW);
   const loc = gl.getAttribLocation(prog, 'p'); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
   const U = (n: string) => gl.getUniformLocation(prog!, n);
-  const u = { view: U('uView'), rect: U('uRect'), tex: U('uTex'), pic: U('uPic'), tile: U('uTile'), light: U('uLight'), scale: U('uScale'), scroll: U('uScroll'), mirror: U('uMirror'), flip: U('uFlip'), opacity: U('uOpacity'), night: U('uNight'), kind: U('uKind'), amp: U('uAmp'), push: U('uPush'), turb: U('uTurb'), wave: U('uWave'), wave2: U('uWave2'), phase: U('uPhase'), cycles: U('uCycles') };
+  const u = { view: U('uView'), rect: U('uRect'), tex: U('uTex'), pic: U('uPic'), tile: U('uTile'), light: U('uLight'), scale: U('uScale'), scroll: U('uScroll'), mirror: U('uMirror'), flip: U('uFlip'), opacity: U('uOpacity'), tint: U('uTint'), night: U('uNight'), kind: U('uKind'), amp: U('uAmp'), push: U('uPush'), turb: U('uTurb'), wave: U('uWave'), wave2: U('uWave2'), phase: U('uPhase'), cycles: U('uCycles') };
   gl.uniform1i(u.tex, 0);
   gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
   gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
@@ -193,6 +194,7 @@ export function createPenGl(host: HTMLElement, before: Element | null, onLost: (
         gl.uniform1f(u.scroll, sp ? 0 : L.scroll);
         gl.uniform1f(u.mirror, L.mirror ? 1 : 0); gl.uniform1f(u.flip, L.flip ? 1 : 0);
         gl.uniform1f(u.opacity, L.opacity);
+        const tn = L.tint; gl.uniform4f(u.tint, tn?.[0] ?? 1, tn?.[1] ?? 1, tn?.[2] ?? 1, tn?.[3] ?? 0);
         const s = L.sway;
         gl.uniform1f(u.kind, s && windOn ? s.kind : 0);
         if (s) { gl.uniform1f(u.amp, s.amp); gl.uniform1f(u.push, L.push); gl.uniform1f(u.turb, L.turb); gl.uniform1f(u.wave, L.wave); gl.uniform1f(u.wave2, L.wave2); gl.uniform1f(u.phase, s.phase); gl.uniform1f(u.cycles, s.cycles); }

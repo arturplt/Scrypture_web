@@ -17,10 +17,8 @@ describe('Long Vale backdrops', () => {
     });
     expect(valeUrls(3, false).land).toBe('/assets/vale/r03_land_wild.png');
   });
-  it('keeps a backdrop only when it is a region', () => {
-    expect(sanitizePen({}).backdrop).toBeUndefined();
-    expect(sanitizePen({ backdrop: 5 }).backdrop).toBe(5);
-    for (const bad of [-1, 16, 2.5, '3', null]) expect(sanitizePen({ backdrop: bad }).backdrop).toBeUndefined();
+  it('keeps the buildings switch only when it is one', () => {
+    expect((sanitizePen({ backdrop: 5 }) as unknown as Record<string, unknown>).backdrop).toBeUndefined();   // (the old single backdrop: the valley took its place)
     expect(sanitizePen({ valeBuildings: false }).valeBuildings).toBe(false);
     expect(sanitizePen({ valeBuildings: 'no' }).valeBuildings).toBeUndefined();
   });

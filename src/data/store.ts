@@ -9,8 +9,10 @@ import type { Cue } from '../domain/bobrLines';
 import { MOON_N } from '../domain/cube';
 import type { GenParams } from '../domain/genparams';
 import { catchBird } from '../domain/birdCollection';
+import { MAX_PLACED, sanitizePaid, shortOf, wrapValley, TOMBSTONE_KIND as VALLEY_TOMB, type Built } from '../domain/valley';
+import type { Cost } from '../domain/catalog';
 import { noteXp } from './xpWhy';
-import { defaultState, type AppEvent, type AppState, type ChatMessage } from './state';
+import { defaultState, MAX_TOMBSTONES, type AppEvent, type AppState, type ChatMessage } from './state';
 import { newId } from './id';
 import { sealed, tracked } from './track';
 import { STORAGE_KEY, browserKV, exportJSON, importJSON, readSaved, sanitizeChat, saveState, type KV } from './storage';
@@ -325,6 +327,51 @@ export function createStore(kv: KV | null = browserKV(), clock: () => number = D
     spendStone(n: number): boolean {
       if ((state.inventory.stone ?? 0) < n) return false;
       set({ ...state, inventory: { ...state.inventory, stone: state.inventory.stone - n } });
+      return true;
+    },
+    // ---- Bóbr's valley (domain/valley.ts)
+    /** Where Bóbr is along the valley, kept as he walks (an open pen saves it now and then). */
+    setValleyPos(x: number) {
+      if (!Number.isFinite(x)) return;
+      const pos = wrapValley(x);
+      if (Math.abs(pos - state.valley.pos) < 0.01) return;
+      set({ ...state, valley: { ...state.valley, pos } });
+    },
+    /** Send Bóbr somewhere along the valley (the map): an open pen moves him there. */
+    travel(x: number) {
+      if (!Number.isFinite(x)) return;
+      set({ ...state, valley: { ...state.valley, pos: wrapValley(x), trip: state.valley.trip + 1 } });
+    },
+    /** Build something: pay `cost` from the bag and stand it at `x`, `depth`. Returns its id, or null (and takes nothing) when the bag is short or the valley is full. */
+    buildPlace(entry: string, cost: Cost, x: number, depth: number, flip = false): string | null {
+      if (!Number.isFinite(x) || !Number.isFinite(depth) || state.valley.placed.length >= MAX_PLACED) return null;
+      if (Object.keys(shortOf(cost, state.inventory)).length) return null;
+      const inventory = { ...state.inventory };
+      const paid = sanitizePaid(cost);
+      for (const [id, n] of Object.entries(paid)) inventory[id] = cleanCount((inventory[id] ?? 0) - (n ?? 0));
+      const id = genId();
+      const built: Built = { id, entry, x: wrapValley(x), depth: Math.min(1, Math.max(0, depth)), ...(flip ? { flip: true } : {}), paid, at: clock() };
+      set({ ...state, inventory, valley: { ...state.valley, placed: [...state.valley.placed, built] } });
+      return id;
+    },
+    /** Move something built (or turn it round). */
+    buildMove(id: string, x: number, depth: number, flip?: boolean) {
+      if (!Number.isFinite(x) || !Number.isFinite(depth) || !state.valley.placed.some(p => p.id === id)) return;
+      const placed = state.valley.placed.map((p): Built => {
+        if (p.id !== id) return p;
+        const { flip: was, ...rest } = p, turned = flip ?? !!was;
+        return { ...rest, x: wrapValley(x), depth: Math.min(1, Math.max(0, depth)), ...(turned ? { flip: true } : {}), at: clock() };
+      });
+      set({ ...state, valley: { ...state.valley, placed } });
+    },
+    /** Take something built away: all it cost goes back in the bag. */
+    buildRemove(id: string): boolean {
+      const p = state.valley.placed.find(q => q.id === id);
+      if (!p) return false;
+      const inventory = { ...state.inventory };
+      for (const [k, n] of Object.entries(p.paid)) inventory[k] = cleanCount((inventory[k] ?? 0) + (n ?? 0));
+      const deleted = [...state.deleted, { kind: VALLEY_TOMB, id, at: clock() }].slice(-MAX_TOMBSTONES);
+      set({ ...state, inventory, deleted, valley: { ...state.valley, placed: state.valley.placed.filter(q => q.id !== id) } });
       return true;
     },
     /** Pay BCOINs (Faunarite's "show all"). Returns false (and takes nothing) when there are not enough. */

@@ -7,8 +7,8 @@ import type { Sway } from './penGl';
 /** What stays the same about a layer for good (sent once): which picture it is and how it is drawn. `kind`: a strip of the scenery, one oak (painted by the worker), one bird (a bitmap the page sends when it changes), one plant (a picture of its own). */
 export interface WLayer { i: number; kind: 'img' | 'oak' | 'bird' | 'plant'; src: string; tile?: number[]; mirror: boolean; flip: boolean; sway?: Sway; /** which of the pen's oaks */ spot?: number }
 /** A layer's numbers for one frame, packed: this many numbers each, in this order */
-export const PACK = 11;
-export const packed = ['i', 'top', 'height', 'scroll', 'opacity', 'push', 'turb', 'wave', 'wave2', 'spriteX', 'spriteW'] as const;
+export const PACK = 15;
+export const packed = ['i', 'top', 'height', 'scroll', 'opacity', 'push', 'turb', 'wave', 'wave2', 'spriteX', 'spriteW', 'tintR', 'tintG', 'tintB', 'tintA'] as const;
 /** An oak to paint this frame: at this age (seconds; null: grown) in this wind; `design` only when it is new or has changed */
 /** `scale`: the share of its own size it is painted at (penLod.ts; 1 when not given) */
 export interface TreeCmd { i: number; design?: TreeDesign; age: number | null; push: number; turb: number; wave: number; scale?: number }

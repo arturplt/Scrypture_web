@@ -17,6 +17,7 @@ uniform sampler2D uTex;
 uniform vec2 uPic;
 uniform vec4 uTile; // native origin and inverse atlas size, zero for ordinary textures
 uniform vec4 uLight; // direction and warmth
+uniform vec4 uTint; // the valley's ground: its brightness coloured towards rgb, by a (0: as it is)
 uniform float uScale, uScroll, uMirror, uFlip, uOpacity, uNight;
 uniform float uKind, uAmp, uPush, uTurb, uWave, uWave2, uPhase, uCycles;
 const float TAU = 6.2831853;
@@ -64,6 +65,7 @@ vec4 pick(float px, float py) {
 void main() {
   float py = floor(vLocal.y / uScale);
   vec4 c = pick(floor((vLocal.x + uScroll) / uScale), py) * uOpacity;
+  if (uTint.a > 0.0) c.rgb = mix(c.rgb, min(vec3(dot(c.rgb, vec3(0.2126, 0.7152, 0.0722))) * uTint.rgb, vec3(c.a)), uTint.a);   // (premultiplied: kept within its alpha)
   if (uNight > 0.0) {   // night: as the page's filter did (brightness, then saturation), here so the browser has no filter pass over the canvas
     c.rgb *= 1.0 - 0.5 * uNight;
     c.rgb = mix(vec3(dot(c.rgb, vec3(0.2126, 0.7152, 0.0722))), c.rgb, 1.0 - 0.25 * uNight);

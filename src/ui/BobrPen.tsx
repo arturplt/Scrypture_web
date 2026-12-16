@@ -4,7 +4,8 @@ import { newWalker, stepWalker } from '../domain/wander';
 import { frameClock, quantize, snap } from '../domain/snap';
 import { DEPTH_DROP, penView, SIGN_FAR } from './penView';
 import { ITEM_SPRITE, MAX_SPAWNED, SPAWN_MAX_MS, SPAWN_MIN_MS, SPAWN_TTL_MS, HOME_ITEMS, type BobrStage, type Emotion, type ItemId } from '../domain';
-import { actions, useAppState } from '../data/hooks';
+import { actions, store, useAppState } from '../data/hooks';
+import { greenAt } from '../domain/valley';
 import { useT } from '../i18n/useT';
 import { BobrView } from './BobrView';
 import { Slot } from './Inventory';
@@ -40,7 +41,7 @@ function usePen(root: React.RefObject<HTMLDivElement>, held: boolean, mood: Emot
   const [items, setItems] = useState<Spawned[]>([]);
   const itemsRef = useRef<Spawned[]>([]); itemsRef.current = items;
   const els = useRef(new Map<number, HTMLElement>());
-  const walker = useRef(newWalker());
+  const walker = useRef((() => { const w = newWalker(); w.pos = store.getState().valley.pos; return w; })());   // (where he was along the valley last time)
   const counter = useRef(0);
 
   const collect = useCallback((it: Spawned) => {
@@ -48,6 +49,19 @@ function usePen(root: React.RefObject<HTMLDivElement>, held: boolean, mood: Emot
     actions.collectItem(it.itemId);
   }, []);
 
+  // the map sent him somewhere: he is there, and what lay about where he was is left behind
+  const trip = useAppState(s => s.valley.trip), tripWas = useRef(trip);
+  useEffect(() => {
+    if (trip === tripWas.current) return;
+    tripWas.current = trip; walker.current.pos = store.getState().valley.pos; setItems([]);
+  }, [trip]);
+  // where he is along the valley is kept now and then as he walks, and when the pen closes
+  useEffect(() => {
+    const save = () => actions.setValleyPos(walker.current.pos);
+    const id = setInterval(save, 5000);
+    addEventListener('pagehide', save);
+    return () => { clearInterval(id); removeEventListener('pagehide', save); save(); };
+  }, []);
   useEffect(() => {
     let timer: ReturnType<typeof setTimeout>;
     const ttls = new Set<ReturnType<typeof setTimeout>>();
@@ -125,7 +139,7 @@ function usePen(root: React.RefObject<HTMLDivElement>, held: boolean, mood: Emot
             sign.style.transform = `translate3d(${snap(x - dims.signHalf, r)}px, 0, 0)`;   // (whole device pixels, centred by hand: -50% of an odd width is half a pixel)
             penView.signX = x; penView.signOn = true;
           }
-          if (pond) { const half = pond.offsetWidth / 2; pond.style.transform = `translate3d(${snap(place(POND_AT, half) - half, r)}px, 0, 0)`; }
+          if (pond) { const half = pond.offsetWidth / 2; pond.style.transform = `translate3d(${snap(place(POND_AT, half) - half, r)}px, 0, 0)`; const g = greenAt(w.pos).toFixed(2); if (pond.dataset.green !== g) { pond.dataset.green = g; pond.style.opacity = g; pond.style.visibility = g === '0.00' ? 'hidden' : ''; } }   // (the pond lies only in the green parts of the valley)
         }
         if (!unmoved && list.length) {
           const r = ratio();

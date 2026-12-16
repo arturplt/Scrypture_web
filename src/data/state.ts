@@ -1,5 +1,5 @@
 import type { Achievement, CustomCategory, Habit, Task, UserStats } from '../domain';
-import { DEFAULT_LOOK, DEFAULT_PEN, emptyExerciseSave, emptyMindMaps, emptyNotes, emptyPlanner, emptyQuizSave, emptyBreakriteSave, emptyMaluchSave, emptyRhythmSave, emptyRockSave, emptySanctuarySave, emptyWorlds, emptyStory, initialStats, seedAchievements, type ExerciseSave, type Look, type PenSettings, type MindMapsSave, type NotesSave, type PlannerSave, type QuizSave, type BreakriteSave, type MaluchSave, type RhythmSave, type RockSave, type SanctuarySave, type StorySave, type WorldsSave } from '../domain';
+import { DEFAULT_LOOK, DEFAULT_PEN, emptyExerciseSave, emptyMindMaps, emptyNotes, emptyPlanner, emptyQuizSave, emptyBreakriteSave, emptyMaluchSave, emptyRhythmSave, emptyRockSave, emptySanctuarySave, emptyWorlds, emptyStory, emptyValley, initialStats, seedAchievements, type ExerciseSave, type Look, type PenSettings, type MindMapsSave, type NotesSave, type PlannerSave, type QuizSave, type BreakriteSave, type MaluchSave, type RhythmSave, type RockSave, type SanctuarySave, type StorySave, type ValleySave, type WorldsSave } from '../domain';
 
 export interface ChatMessage {
   id: string;
@@ -58,6 +58,8 @@ export interface AppState {
   worlds: WorldsSave;
   /** Between the Knocks: the egg's knocks, the story scenes played, the last visit (domain/story.ts). */
   story: StorySave;
+  /** Bóbr's valley: where he is along it and what has been built there (domain/valley.ts). */
+  valley: ValleySave;
   bobr: { happiness: number; happinessAt: number; lastInteraction: number; feedings: number; /** accepted trades (absent in older saves) */ trades?: number; /** excited until then: a berry was just eaten */ treatUntil?: number; /** playful until then: a level-up or an achievement */ mischiefUntil?: number };
   settings: { frameTheme: string; language: 'EN' | 'LA' | 'PL'; fullscreen: boolean; /** sound volume 0..1 (0 = off) */ volume: number; /** switch off animations */ reduceMotion?: boolean; /** stronger text and border colours */ highContrast?: boolean; /** vibrate on taps that matter (unset = on) */ haptics?: boolean; /** Bóbr's pen: screen filter, sky clock, scenery (see domain/penSettings.ts) */ pen?: PenSettings } & Look;
 }
@@ -92,6 +94,7 @@ export const defaultState = (now = Date.now()): AppState => ({
   maluch: emptyMaluchSave(),
   worlds: emptyWorlds(),
   story: emptyStory(),
+  valley: emptyValley(),
   bobr: { happiness: 1, happinessAt: now, lastInteraction: now, feedings: 0 },
   settings: { frameTheme: 'green_bev', language: 'EN', fullscreen: true, volume: 0.7, reduceMotion: false, highContrast: false, haptics: true, pen: DEFAULT_PEN, ...DEFAULT_LOOK },
 });

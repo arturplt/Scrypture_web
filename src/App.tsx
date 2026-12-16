@@ -62,6 +62,9 @@ const loaders = {
   Maluchrite: () => import('./screens/Maluchrite'),
   Floralite: () => import('./screens/Floralite'),
   Faunarite: () => import('./screens/Faunarite'),
+  ValleyMap: () => import('./screens/ValleyMap'),
+  Build: () => import('./screens/Build'),
+  Catalog: () => import('./screens/Catalog'),
   Rigrite: () => import('./screens/Rigrite'),
   MindMapEditor: () => import('./screens/MindMapEditor'),
   Notes: () => import('./screens/Notes'),
@@ -97,6 +100,9 @@ const Breakrite = lz(loaders.Breakrite, 'Breakrite');
 const Maluchrite = lz(loaders.Maluchrite, 'Maluchrite');
 const Floralite = lz(loaders.Floralite, 'Floralite');
 const Faunarite = lz(loaders.Faunarite, 'Faunarite');
+const ValleyMap = lz(loaders.ValleyMap, 'ValleyMap');
+const Build = lz(loaders.Build, 'Build');
+const Catalog = lz(loaders.Catalog, 'Catalog');
 const Rigrite = lz(loaders.Rigrite, 'Rigrite');
 const MindMapEditor = lz(loaders.MindMapEditor, 'MindMapEditor');
 const Notes = lz(loaders.Notes, 'Notes');
@@ -108,7 +114,7 @@ const RockGame = lz(loaders.RockGame, 'RockGame');
 /** Home is the only screen in the first download. Once it is up and the app is idle, fetch the other screens one by one in the background so opening them is instant; the big WebGL ones (the world, its generator) wait to be asked for. */
 export function prefetchScreens() {
   const idle = (window as unknown as { requestIdleCallback?: (f: () => void) => void }).requestIdleCallback ?? ((f: () => void) => setTimeout(f, 2500));
-  const order = ['Tasks', 'Habits', 'Apps', 'Games', 'Settings', 'Planner', 'Achievements', 'Chat', 'TaskDetail', 'HabitDetail', 'StartHere', 'ThemeManager', 'Notes', 'MindMaps', 'MindMapEditor', 'Pixelite', 'Sanctuary', 'Exercise', 'EmoticonManager', 'RockLeaderboard', 'RockGame', 'Breakrite', 'Maluchrite', 'Floralite', 'Faunarite', 'Rigrite'] as const;
+  const order = ['Tasks', 'Habits', 'Apps', 'Games', 'Settings', 'Planner', 'Achievements', 'Chat', 'TaskDetail', 'HabitDetail', 'StartHere', 'ThemeManager', 'Notes', 'MindMaps', 'MindMapEditor', 'Pixelite', 'Sanctuary', 'Exercise', 'EmoticonManager', 'RockLeaderboard', 'RockGame', 'Breakrite', 'Maluchrite', 'Floralite', 'Faunarite', 'Rigrite', 'ValleyMap', 'Build', 'Catalog'] as const;
   let i = 0;
   const next = () => {
     if (i >= order.length) return;
@@ -146,6 +152,9 @@ function Screen({ route }: { route: string }) {
   if (route === '/apps/maluchrite') return <Maluchrite />;
   if (route === '/apps/floralite') return <Floralite />;
   if (route === '/apps/faunarite') return <Faunarite />;
+  if (route === '/apps/valley') return <ValleyMap />;
+  if (route === '/build') return <Build />;
+  if (route === '/apps/catalog') return <Catalog />;
   if (route === '/apps/rigrite') return <Rigrite />;
   if (route === '/apps/quiz') return <Suspense fallback={<ArcadeLoading />}><MindArcade /></Suspense>;
   if (route === '/apps/mindmap') return <MindMaps />;

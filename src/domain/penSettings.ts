@@ -1,7 +1,6 @@
 import { sanitizeTrees, type TreeDesign } from './trees/design';
 import { sanitizePlants } from './flora/penPlants';
 import type { PlantDesign } from './flora/generate';
-import { VALE_REGION_COUNT } from './vale';
 
 /** What the player chooses about Bóbr's pen (Settings > Bóbr's pen): the sky's clock, and which scenery shows. Pure, so it can be validated and tested. */
 
@@ -20,8 +19,7 @@ export interface PenSettings {
   /** birds wandering the meadow by day (Faunarite's) */ birds: boolean;
   /** the four oaks as shaped in Floralite (unset: the ones it came with) */ trees?: TreeDesign[];
   /** the wild plants as shaped in Floralite, one for each plant spot (unset: the ones it came with) */ plants?: PlantDesign[];
-  /** the land behind the meadow: one of the Long Vale's 16 regions (domain/vale.ts), or unset for the pen's own mountains and tree line */ backdrop?: number;
-  /** with a Long Vale backdrop: its villages, towers and boats (false: the land alone) */ valeBuildings?: boolean;
+  /** the valley's landscape with its villages, towers and boats (false: the land alone; domain/valley.ts) */ valeBuildings?: boolean;
 }
 
 export const DEFAULT_PEN: PenSettings = { clock: 'real', minutes: 12 * 60, milkyway: true, sign: true, wind: true, particles: true, fireflies: true, birds: true };
@@ -45,7 +43,6 @@ export function sanitizePen(raw: unknown): PenSettings {
     particles: bool(o.particles, DEFAULT_PEN.particles), fireflies: bool(o.fireflies, DEFAULT_PEN.fireflies), birds: bool(o.birds, DEFAULT_PEN.birds),
     ...(Array.isArray(o.trees) ? { trees: sanitizeTrees(o.trees) } : {}),
     ...(Array.isArray(o.plants) ? { plants: sanitizePlants(o.plants) } : {}),
-    ...(Number.isInteger(o.backdrop) && (o.backdrop as number) >= 0 && (o.backdrop as number) < VALE_REGION_COUNT ? { backdrop: o.backdrop as number } : {}),
     ...(typeof o.valeBuildings === 'boolean' ? { valeBuildings: o.valeBuildings } : {}),
   };
 }

@@ -12,6 +12,8 @@ export * from './bobrLines';
 export * from './penWeather';
 export * from './lepidoptera';
 export * from './vale';
+export * from './valley';
+export * from './catalog';
 export * from './emoticons';
 export * from './tasks';
 export * from './categories';

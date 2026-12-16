@@ -1,4 +1,5 @@
 /** Combining a received save with this device's: pure, and the same whichever way the save arrived. */
+import { mergeValley, TOMBSTONE_KIND as VALLEY_TOMB } from '../domain/valley';
 import { MAX_WORLDS, SESSIONS_KEPT, mergeStory, type CustomCategory, type Note, type RockSave, type SavedWorld } from '../domain';
 import { hashOf } from './items';
 import { AREAS, mergeProfile, mergeTombstones, pruneShortlist } from './merge';
@@ -111,6 +112,7 @@ export function planMerge(mine: AppState, incoming: AppState, pick?: string[]): 
     worlds: { ...out.worlds, list: kept },
     rockGame: mergeRock(mine.rockGame, theirs.rockGame),
     story: mergeStory(mine.story, theirs.story),
+    valley: mergeValley(mine.valley, theirs.valley, new Set(deleted.filter(d => d.kind === VALLEY_TOMB).map(d => d.id))),
     // how this device is set up stays, unless there was nothing here
     rhythm: fresh ? out.rhythm : { ...out.rhythm, offsetMs: mine.rhythm.offsetMs, cue: mine.rhythm.cue },
   };
