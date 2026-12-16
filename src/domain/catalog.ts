@@ -1,7 +1,7 @@
 /**
  * The object catalog: everything that can be built in Bóbr's valley (/build), on two shelves. The Vale shelf is the Long Vale generator's own
  * sprites (buildings, trees in their seasons' colours, plants, rocks, props); the studio shelf is the Environment Studio's illustrated props;
- * the Tales shelf is the Eight Tales pack's sprites (its lodge and belfry, its friends, its little things). The studio's and the Tales' sprites
+ * the Tales shelf is the Eight Tales pack's sprites (its lodge and belfry, its friends, its little things). The illustrated shelves' sprites
  * come with normal maps (`normals`: one page for each sprite page), and the pen lights them by the sun and the moon (ui/catalogLight.ts).
  * scripts/build-catalog.mjs makes both (public/assets/catalog: sprite pages and a JSON for each shelf), and they are fetched when needed
  * (`loadCatalog`). Each entry costs items from Bóbr's bag by what it is made of and how big it is (`costOf`).
@@ -14,7 +14,15 @@ export const SHELVES: readonly Shelf[] = ['vale', 'studio', 'tales'];
 export const CATEGORIES = ['buildings', 'trees', 'plants', 'rocks', 'props', 'lights', 'structure', 'friends'] as const;
 export type CatalogCategory = (typeof CATEGORIES)[number];
 export type Cost = Partial<Record<ItemId, number>>;
-export interface CatalogEntry {
+type LodFrame = readonly [page: number, x: number, y: number, width: number, height: number];
+interface ReducedFrames { lod1?: LodFrame; lod2?: LodFrame }
+/** Pick by drawn size, leaving the original pivot, footprint and cost untouched. */
+export function reducedTier(entry: ReducedFrames, scale: number) {
+  if (scale <= 0.35 && entry.lod2) return 'lod2';
+  if (scale <= 0.65 && entry.lod1) return 'lod1';
+  return undefined;
+}
+export interface CatalogEntry extends ReducedFrames {
   id: string; shelf: Shelf; name: string; category: CatalogCategory;
   /** what it is made of (its cost follows from it) */ mat: string;
   /** which sprite page, and where on it: [x, y, w, h] */ page: number; rect: readonly [number, number, number, number];
@@ -28,8 +36,8 @@ export interface Catalog { entries: CatalogEntry[]; byId: Map<string, CatalogEnt
 
 export interface TalesShelfJson { pages: number; normals?: boolean; entries: { id: string; key: string; name: string; cat: string; mat: string; emits?: boolean; page: number; rect: number[]; pivot: number[] }[] }
 /** the JSON scripts/build-catalog.mjs writes */
-export interface ValeShelfJson { seed: string; pages: number; entries: { id: string; name: string; cat: string; mat: string; type: string; form: string; leaf?: string; variant?: number; page: number; rect: number[]; pivot: number[] }[] }
-export interface StudioShelfJson { pages: number[]; normals?: boolean; entries: { id: string; name: string; cat: string; set: string; mat: string; emits?: boolean; page: number; rect: number[]; pivot: number[] }[] }
+export interface ValeShelfJson { seed: string; normals?: boolean; pages: number; entries: (ReducedFrames & { id: string; name: string; cat: string; mat: string; type: string; form: string; leaf?: string; variant?: number; page: number; rect: number[]; pivot: number[] })[] }
+export interface StudioShelfJson { pages: number[]; normals?: boolean; entries: (ReducedFrames & { id: string; name: string; cat: string; set: string; mat: string; emits?: boolean; page: number; rect: number[]; pivot: number[] })[] }
 
 const STUDIO_CATEGORY: Record<string, CatalogCategory> = { VEG: 'plants', PRP: 'props', RCK: 'rocks', LGT: 'lights', 'ARC-S': 'structure', 'ARC-W': 'structure' };
 const MAX_EACH = 12;
@@ -60,8 +68,8 @@ export function costOf(mat: string, w: number, h: number, opts: { emits?: boolea
 /** the shelves, as entries with their costs */
 export function buildCatalog(vale: ValeShelfJson, studio: StudioShelfJson, tales?: TalesShelfJson): Catalog {
   const entries: CatalogEntry[] = [
-    ...vale.entries.map((e): CatalogEntry => ({ id: e.id, shelf: 'vale', name: e.name, category: (CATEGORIES as readonly string[]).includes(e.cat) ? e.cat as CatalogCategory : 'props', mat: e.mat, page: e.page, rect: e.rect as unknown as CatalogEntry['rect'], pivot: e.pivot as unknown as CatalogEntry['pivot'], type: e.type, form: e.form, leaf: e.leaf, variant: e.variant, cost: costOf(e.mat, e.rect[2], e.rect[3]) })),
-    ...studio.entries.map((e): CatalogEntry => ({ id: e.id, shelf: 'studio', name: e.name, category: STUDIO_CATEGORY[e.cat] ?? 'props', mat: e.mat, page: e.page, rect: e.rect as unknown as CatalogEntry['rect'], pivot: e.pivot as unknown as CatalogEntry['pivot'], set: e.set, emits: e.emits, cost: costOf(e.mat, e.rect[2], e.rect[3], { emits: e.emits, name: e.name }) })),
+    ...vale.entries.map((e): CatalogEntry => ({ lod1: e.lod1, lod2: e.lod2, id: e.id, shelf: 'vale', name: e.name, category: (CATEGORIES as readonly string[]).includes(e.cat) ? e.cat as CatalogCategory : 'props', mat: e.mat, page: e.page, rect: e.rect as unknown as CatalogEntry['rect'], pivot: e.pivot as unknown as CatalogEntry['pivot'], type: e.type, form: e.form, leaf: e.leaf, variant: e.variant, cost: costOf(e.mat, e.rect[2], e.rect[3]) })),
+    ...studio.entries.map((e): CatalogEntry => ({ lod1: e.lod1, lod2: e.lod2, id: e.id, shelf: 'studio', name: e.name, category: STUDIO_CATEGORY[e.cat] ?? 'props', mat: e.mat, page: e.page, rect: e.rect as unknown as CatalogEntry['rect'], pivot: e.pivot as unknown as CatalogEntry['pivot'], set: e.set, emits: e.emits, cost: costOf(e.mat, e.rect[2], e.rect[3], { emits: e.emits, name: e.name }) })),
     ...(tales?.entries ?? []).map((e): CatalogEntry => ({ id: e.id, shelf: 'tales', name: e.name, category: (CATEGORIES as readonly string[]).includes(e.cat) ? e.cat as CatalogCategory : 'props', mat: e.mat, page: e.page, rect: e.rect as unknown as CatalogEntry['rect'], pivot: e.pivot as unknown as CatalogEntry['pivot'], key: e.key, emits: e.emits, cost: costOf(e.mat, e.rect[2], e.rect[3], { emits: e.emits, name: e.name }) })),
   ];
   const valePages = Array.from({ length: vale.pages }, (_, k) => `/assets/catalog/vale-${k}.png`);
@@ -73,7 +81,7 @@ export function buildCatalog(vale: ValeShelfJson, studio: StudioShelfJson, tales
   }
   const talesPages = Array.from({ length: tales?.pages ?? 0 }, (_, k) => `/assets/catalog/tales-${k}.png`);
   const talesNormals = tales?.normals ? talesPages.map(u => u.replace(/\.png$/, '-n.png')) : [];
-  return { entries, byId: new Map(entries.map(e => [e.id, e])), pages: { vale: valePages, studio: studioPages, tales: talesPages }, normals: { vale: [], studio: studioNormals, tales: talesNormals } };
+  return { entries, byId: new Map(entries.map(e => [e.id, e])), pages: { vale: valePages, studio: studioPages, tales: talesPages }, normals: { vale: vale.normals ? valePages.map(u => u.replace(/\.png$/, '-n.png')) : [], studio: studioNormals, tales: talesNormals } };
 }
 
 let loading: Promise<Catalog> | null = null;

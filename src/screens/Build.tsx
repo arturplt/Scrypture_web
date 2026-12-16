@@ -4,7 +4,8 @@ import { CATEGORIES, SHELVES, type CatalogCategory, type CatalogEntry, type Shel
 import { moonBody, moonLit, moonPhase, sunAt } from '../domain/skybodies';
 import { ITEM_IDS, ITEM_LABEL, ITEM_SPRITE, type ItemId } from '../domain/bobr';
 import { valeNameKey } from '../domain/vale';
-import { DEPTH_ROWS, groundAt, LAND_PX_PER_PW, MAX_PLACED, RANGES_PX_PER_PW, regionAt, shortOf, type Built } from '../domain/valley';
+import { groundRegion } from '../domain/ground';
+import { DEPTH_ROWS, LAND_PX_PER_PW, MAX_PLACED, RANGES_PX_PER_PW, regionAt, type Built } from '../domain/valley';
 import type { Key } from '../i18n';
 import { useI18n } from '../i18n/useT';
 import { navigate } from '../router';
@@ -17,10 +18,9 @@ import './valley.css';
 
 /** The view: a stretch of the valley drawn in the Vale's own pixels (every sprite at its own size), CW wide and CH tall: the sky, the ranges and
  * the landscape behind (BACK_Y from the top), the ground, and the four rows of things with their feet on FEET. PPW pixels make a pen width. */
-const CW = 720, CH = 300, BACK_Y = 56, PPW = 360;
+const CW_MAX = 720, CH = 300, BACK_Y = 56, PPW = 360;
 const FEET = [196, 224, 254, 288];
 const SKY = ['#3b95ca', '#99dbed', '#fff4c9'];
-const SOIL = [0x47, 0x60, 0x13], SOIL2 = [0x18, 0x30, 0x11];
 /** how many entries the list shows before "show more" */
 const PAGE = 48;
 
@@ -46,13 +46,6 @@ export const SHELF_KEY: Record<Shelf, Key> = { vale: 'bdVale', studio: 'bdStudio
 function viewLight() {
   const now = new Date(), s = sunAt(now);
   return penLight({ x: Math.min(0.9, Math.max(0.1, s.x)), up: Math.max(0.2, s.up) }, moonBody(now), moonLit(moonPhase(now)), 0);
-}
-
-/** The ground's colour at `x`: the meadow's soil, coloured as the pen colours its grass (domain/valley.ts groundAt). */
-function soil(x: number, base: number[]) {
-  const [r, g, b, s] = groundAt(x), l = (0.2126 * base[0] + 0.7152 * base[1] + 0.0722 * base[2]);
-  const mix = (c: number, k: number) => Math.round(Math.min(255, c * (1 - s) + Math.min(255, l * k) * s));
-  return `rgb(${mix(base[0], r)},${mix(base[1], g)},${mix(base[2], b)})`;
 }
 
 /** /build: Bóbr's valley around where he is, and the catalog of what can be built there, paid for from his bag; what was built can be moved, turned round or taken back (all it cost comes back). */
@@ -84,7 +77,23 @@ export function Build() {
     if (e) { setShelf(e.shelf); setCat('all'); setTool(e); }
   }, [catalog]);
 
-  // ---- the view
+  // ---- the view: shown at a whole number of device pixels to a canvas pixel (nearest-neighbour at another size doubles some pixels and not others, which looks like sub-pixel movement)
+  const box = useRef<HTMLDivElement>(null);
+  const [CW, setCW] = useState(CW_MAX), [shownW, setShownW] = useState(0);   // (the view is as wide as the frame, whole device pixels to a canvas pixel: it shows more or less of the valley, never a shrunken or stretched picture)
+  useEffect(() => {
+    const el = box.current; if (!el) return;
+    const fit = () => {
+      const dpr = window.devicePixelRatio || 1, avail = Math.floor(el.clientWidth * dpr);
+      if (avail < 100) return;
+      const k = Math.max(1, Math.ceil(avail / CW_MAX)), w = Math.floor(avail / k);
+      setCW(w); setShownW((w * k) / dpr);
+    };
+    fit();
+    const ro = new ResizeObserver(fit); ro.observe(el);
+    window.addEventListener('resize', fit);
+    return () => { ro.disconnect(); window.removeEventListener('resize', fit); };
+  }, []);
+
   useEffect(() => {
     const c = cv.current, g = c?.getContext('2d');
     if (!c || !g || !painter) return;
@@ -97,16 +106,21 @@ export function Build() {
     painter.backdrop(og, 'ranges', Math.round(viewX * RANGES_PX_PER_PW - CW / 2), CW, buildings); g.drawImage(off, 0, 0, CW, ROW_H, 0, BACK_Y, CW, ROW_H);
     painter.backdrop(og, 'land', Math.round(viewX * LAND_PX_PER_PW - CW / 2), CW, buildings); g.drawImage(off, 0, 0, CW, ROW_H, 0, BACK_Y, CW, ROW_H);
     const top = BACK_Y + 113, ground = g.createLinearGradient(0, top, 0, CH);
-    ground.addColorStop(0, soil(viewX, SOIL)); ground.addColorStop(1, soil(viewX, SOIL2));
+    const [upper, lower] = groundRegion(viewX).soil;
+    ground.addColorStop(0, upper); ground.addColorStop(1, lower);
     g.fillStyle = ground; g.fillRect(0, top, CW, CH - top);
     const s0 = Math.round(viewX * PPW - CW / 2);
+    for (let y = top + 5; y <= CH + 6; y += 6) {
+      painter.ground(g, s0, CW, PPW, y, Math.min(3, Math.floor((y - top) / 34)));
+    }
     for (let row = 0; row < ROWS; row++) {
+      if (row === 2) painter.ponds(g, s0, CW, PPW, FEET[1] - 20, 56);
       painter.row(og, row, viewX, PPW, s0, CW, ROW_H, placed, { selected: sel, light });
       g.drawImage(off, 0, 0, CW, ROW_H, 0, FEET[row] - ROW_H + 1, CW, ROW_H);
     }
     const bx = Math.round((pos - viewX) * PPW + CW / 2), bobr = bobrImg.current;   // Bóbr, where he is (over everything: he is a marker here), at a quarter of his size
     if (bobr?.complete && bobr.naturalWidth && Math.abs(bx - CW / 2) < CW) { const w = Math.round(bobr.naturalWidth / 4), h = Math.round(bobr.naturalHeight / 4); g.drawImage(bobr, bx - (w >> 1), FEET[1] - h, w, h); }
-  }, [painter, ready, viewX, placed, sel, pos, buildings, light]);
+  }, [painter, ready, viewX, placed, sel, pos, buildings, light, CW]);
 
   /** the canvas pixel under a pointer */
   const at = (e: React.PointerEvent<HTMLCanvasElement>) => { const r = e.currentTarget.getBoundingClientRect(); return { cx: ((e.clientX - r.left) / r.width) * CW, cy: ((e.clientY - r.top) / r.height) * CH }; };
@@ -132,9 +146,7 @@ export function Build() {
     e.currentTarget.setPointerCapture(e.pointerId);
     if (tool) {   // place what was picked
       if (placed.length >= MAX_PLACED) { setNote(t('bdFull')); return; }
-      const short = shortOf(tool.cost, inv);
-      if (Object.keys(short).length) { setNote(t('bdShort', { items: Object.entries(short).map(([k, n]) => `${n} ${ITEM_LABEL[k as ItemId]}`).join(', ') })); return; }
-      const id = actions.buildPlace(tool.id, tool.cost, xAt(cx), DEPTH_ROWS[rowAt(cy)], false);
+      const id = actions.buildPlace(tool.id, {}, xAt(cx), DEPTH_ROWS[rowAt(cy)], false);
       if (id) { setSel(id); setNote(''); }
       return;
     }
@@ -148,7 +160,7 @@ export function Build() {
     if (!d.moved && Math.abs(dx) < 4) return;
     d.moved = true;
     if (d.id) { const b = placed.find(p => p.id === d.id); if (b) actions.buildMove(b.id, d.px + dx / PPW, DEPTH_ROWS[rowAt(cy)]); }
-    else setViewX(d.view0 - dx / PPW);
+    else setViewX(Math.round(d.view0 * PPW - dx) / PPW);   // (a whole canvas pixel at a time)
   };
   const onUp = () => { drag.current = null; };
   const selected = placed.find(p => p.id === sel) ?? null, selEntry = selected && catalog ? catalog.byId.get(selected.entry) ?? null : null;
@@ -173,8 +185,8 @@ export function Build() {
       </div>
       <PixelFrame theme="gold_thick" scale={1} className="card bd-panel">
         <div className="row between small"><b>{t(valeNameKey(here))}</b><span>{t('vmBuilt', { n: placed.length })}</span></div>
-        <div className="bd-view">
-          <canvas ref={cv} className="pixel" width={CW} height={CH} role="img" aria-label={t('bdView')} onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp} />
+        <div className="bd-view" ref={box}>
+          <canvas ref={cv} className="pixel" style={shownW ? { width: shownW } : undefined} width={CW} height={CH} role="img" aria-label={t('bdView')} onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp} />
         </div>
         <div className="row wrap bd-tools">
           <PixelButton scale={1} size="compact" aria-label={t('bdLeft')} onClick={() => setViewX(x => x - 0.5)}>&lt;</PixelButton>
@@ -215,12 +227,9 @@ export function Build() {
         <div className="small">{catalog ? (list.length ? t('bdCount', { n: list.length }) : t('bdNone')) : '…'}</div>
         <div className="bd-list">
           {list.slice(0, shown).map(e => {
-            const can = !Object.keys(shortOf(e.cost, inv)).length;
             return (
-              <button key={e.id} type="button" className={`bd-entry${tool?.id === e.id ? ' fn-on' : ''}${can ? '' : ' bd-dim'}`} aria-pressed={tool?.id === e.id} onClick={() => { setTool(tool?.id === e.id ? null : e); setSel(null); setNote(''); }}>
+              <button key={e.id} type="button" className={`bd-entry${tool?.id === e.id ? ' fn-on' : ''}`} title={entryName(e, t)} aria-label={entryName(e, t)} aria-pressed={tool?.id === e.id} onClick={() => { setTool(tool?.id === e.id ? null : e); setSel(null); setNote(''); }}>
                 <Thumb e={e} url={catalog!.pages[e.shelf][e.page]} />
-                <span className="bd-name">{entryName(e, t)}</span>
-                <Cost cost={e.cost} />
               </button>
             );
           })}
@@ -233,10 +242,10 @@ export function Build() {
 
 /** a sprite from its page, fitted into the thumbnail box (whole-pixel steps where it fits, so the pixel art stays crisp) */
 export function Thumb({ e, url }: { e: CatalogEntry; url: string }) {
-  const [x, y, w, h] = e.rect, box = 56, k = Math.min(box / w, box / h), s = k >= 1 ? Math.floor(k) : k;
+  const [x, y, w, h] = e.rect;
   return (
-    <span className="bd-thumb" aria-hidden>
-      <span className="pixel" style={{ width: w, height: h, backgroundImage: `url(${url})`, backgroundPosition: `-${x}px -${y}px`, transform: `scale(${s})` }} />
+    <span className="bd-thumb" aria-hidden style={{ width: w, height: h }}>
+      <span className="pixel" style={{ width: w, height: h, backgroundImage: `url(${url})`, backgroundPosition: `-${x}px -${y}px` }} />
     </span>
   );
 }

@@ -1,0 +1,775 @@
+{
+  "atlas": "atlas.png",
+  "stride": 71,
+  "channels": "Left half colour, right half normal X, normal Y, relief",
+  "regions": [
+    {
+      "id": "r00",
+      "name": "West Ocean",
+      "kind": "shingle",
+      "soil": [
+        "#577682",
+        "#253d49"
+      ],
+      "sway": false,
+      "tiles": [
+        {
+          "file": "r00_distant.png",
+          "rect": [
+            0,
+            0,
+            155,
+            9
+          ]
+        },
+        {
+          "file": "r00_middle.png",
+          "rect": [
+            0,
+            9,
+            160,
+            15
+          ]
+        },
+        {
+          "file": "r00_near.png",
+          "rect": [
+            0,
+            24,
+            155,
+            21
+          ]
+        },
+        {
+          "file": "r00_foreground.png",
+          "rect": [
+            0,
+            45,
+            173,
+            26
+          ]
+        }
+      ]
+    },
+    {
+      "id": "r01",
+      "name": "Palm Beach",
+      "kind": "sand",
+      "soil": [
+        "#d9aa68",
+        "#996c46"
+      ],
+      "sway": false,
+      "tiles": [
+        {
+          "file": "r01_distant.png",
+          "rect": [
+            0,
+            71,
+            155,
+            9
+          ]
+        },
+        {
+          "file": "r01_middle.png",
+          "rect": [
+            0,
+            80,
+            160,
+            15
+          ]
+        },
+        {
+          "file": "r01_near.png",
+          "rect": [
+            0,
+            95,
+            155,
+            21
+          ]
+        },
+        {
+          "file": "r01_foreground.png",
+          "rect": [
+            0,
+            116,
+            173,
+            26
+          ]
+        }
+      ]
+    },
+    {
+      "id": "r02",
+      "name": "Desert",
+      "kind": "dune",
+      "soil": [
+        "#d88138",
+        "#9b4c28"
+      ],
+      "sway": false,
+      "tiles": [
+        {
+          "file": "r02_distant.png",
+          "rect": [
+            0,
+            142,
+            155,
+            9
+          ]
+        },
+        {
+          "file": "r02_middle.png",
+          "rect": [
+            0,
+            151,
+            160,
+            15
+          ]
+        },
+        {
+          "file": "r02_near.png",
+          "rect": [
+            0,
+            166,
+            155,
+            21
+          ]
+        },
+        {
+          "file": "r02_foreground.png",
+          "rect": [
+            0,
+            187,
+            173,
+            26
+          ]
+        }
+      ]
+    },
+    {
+      "id": "r03",
+      "name": "Red Canyon",
+      "kind": "strata",
+      "soil": [
+        "#ad502f",
+        "#6b3030"
+      ],
+      "sway": false,
+      "tiles": [
+        {
+          "file": "r03_distant.png",
+          "rect": [
+            0,
+            213,
+            155,
+            9
+          ]
+        },
+        {
+          "file": "r03_middle.png",
+          "rect": [
+            0,
+            222,
+            160,
+            15
+          ]
+        },
+        {
+          "file": "r03_near.png",
+          "rect": [
+            0,
+            237,
+            155,
+            21
+          ]
+        },
+        {
+          "file": "r03_foreground.png",
+          "rect": [
+            0,
+            258,
+            173,
+            26
+          ]
+        }
+      ]
+    },
+    {
+      "id": "r04",
+      "name": "Savanna",
+      "kind": "grass",
+      "soil": [
+        "#a17831",
+        "#604023"
+      ],
+      "sway": true,
+      "tiles": [
+        {
+          "file": "r04_distant.png",
+          "rect": [
+            0,
+            284,
+            155,
+            9
+          ]
+        },
+        {
+          "file": "r04_middle.png",
+          "rect": [
+            0,
+            293,
+            160,
+            15
+          ]
+        },
+        {
+          "file": "r04_near.png",
+          "rect": [
+            0,
+            308,
+            155,
+            21
+          ]
+        },
+        {
+          "file": "r04_foreground.png",
+          "rect": [
+            0,
+            329,
+            173,
+            26
+          ]
+        }
+      ]
+    },
+    {
+      "id": "r05",
+      "name": "Meadow",
+      "kind": "meadow",
+      "soil": [
+        "#537213",
+        "#263f0d"
+      ],
+      "sway": true,
+      "tiles": [
+        {
+          "file": "r05_distant.png",
+          "rect": [
+            0,
+            355,
+            155,
+            9
+          ]
+        },
+        {
+          "file": "r05_middle.png",
+          "rect": [
+            0,
+            364,
+            160,
+            15
+          ]
+        },
+        {
+          "file": "r05_near.png",
+          "rect": [
+            0,
+            379,
+            155,
+            21
+          ]
+        },
+        {
+          "file": "r05_foreground.png",
+          "rect": [
+            0,
+            400,
+            173,
+            26
+          ]
+        }
+      ]
+    },
+    {
+      "id": "r06",
+      "name": "Forest",
+      "kind": "wood",
+      "soil": [
+        "#405b24",
+        "#1a3424"
+      ],
+      "sway": true,
+      "tiles": [
+        {
+          "file": "r06_distant.png",
+          "rect": [
+            0,
+            426,
+            155,
+            9
+          ]
+        },
+        {
+          "file": "r06_middle.png",
+          "rect": [
+            0,
+            435,
+            160,
+            15
+          ]
+        },
+        {
+          "file": "r06_near.png",
+          "rect": [
+            0,
+            450,
+            155,
+            21
+          ]
+        },
+        {
+          "file": "r06_foreground.png",
+          "rect": [
+            0,
+            471,
+            173,
+            26
+          ]
+        }
+      ]
+    },
+    {
+      "id": "r07",
+      "name": "Lakes",
+      "kind": "grass",
+      "soil": [
+        "#547c36",
+        "#254635"
+      ],
+      "sway": true,
+      "tiles": [
+        {
+          "file": "r07_distant.png",
+          "rect": [
+            0,
+            497,
+            155,
+            9
+          ]
+        },
+        {
+          "file": "r07_middle.png",
+          "rect": [
+            0,
+            506,
+            160,
+            15
+          ]
+        },
+        {
+          "file": "r07_near.png",
+          "rect": [
+            0,
+            521,
+            155,
+            21
+          ]
+        },
+        {
+          "file": "r07_foreground.png",
+          "rect": [
+            0,
+            542,
+            173,
+            26
+          ]
+        }
+      ]
+    },
+    {
+      "id": "r08",
+      "name": "Wetlands",
+      "kind": "fen",
+      "soil": [
+        "#54642d",
+        "#253c2f"
+      ],
+      "sway": true,
+      "tiles": [
+        {
+          "file": "r08_distant.png",
+          "rect": [
+            0,
+            568,
+            155,
+            9
+          ]
+        },
+        {
+          "file": "r08_middle.png",
+          "rect": [
+            0,
+            577,
+            160,
+            15
+          ]
+        },
+        {
+          "file": "r08_near.png",
+          "rect": [
+            0,
+            592,
+            155,
+            21
+          ]
+        },
+        {
+          "file": "r08_foreground.png",
+          "rect": [
+            0,
+            613,
+            173,
+            26
+          ]
+        }
+      ]
+    },
+    {
+      "id": "r09",
+      "name": "Autumn Woods",
+      "kind": "leaves",
+      "soil": [
+        "#a74c23",
+        "#592a21"
+      ],
+      "sway": true,
+      "tiles": [
+        {
+          "file": "r09_distant.png",
+          "rect": [
+            0,
+            639,
+            155,
+            9
+          ]
+        },
+        {
+          "file": "r09_middle.png",
+          "rect": [
+            0,
+            648,
+            160,
+            15
+          ]
+        },
+        {
+          "file": "r09_near.png",
+          "rect": [
+            0,
+            663,
+            155,
+            21
+          ]
+        },
+        {
+          "file": "r09_foreground.png",
+          "rect": [
+            0,
+            684,
+            173,
+            26
+          ]
+        }
+      ]
+    },
+    {
+      "id": "r10",
+      "name": "Taiga",
+      "kind": "needles",
+      "soil": [
+        "#3a5846",
+        "#1b3031"
+      ],
+      "sway": true,
+      "tiles": [
+        {
+          "file": "r10_distant.png",
+          "rect": [
+            0,
+            710,
+            155,
+            9
+          ]
+        },
+        {
+          "file": "r10_middle.png",
+          "rect": [
+            0,
+            719,
+            160,
+            15
+          ]
+        },
+        {
+          "file": "r10_near.png",
+          "rect": [
+            0,
+            734,
+            155,
+            21
+          ]
+        },
+        {
+          "file": "r10_foreground.png",
+          "rect": [
+            0,
+            755,
+            173,
+            26
+          ]
+        }
+      ]
+    },
+    {
+      "id": "r11",
+      "name": "Highlands",
+      "kind": "heath",
+      "soil": [
+        "#745960",
+        "#443546"
+      ],
+      "sway": true,
+      "tiles": [
+        {
+          "file": "r11_distant.png",
+          "rect": [
+            0,
+            781,
+            155,
+            9
+          ]
+        },
+        {
+          "file": "r11_middle.png",
+          "rect": [
+            0,
+            790,
+            160,
+            15
+          ]
+        },
+        {
+          "file": "r11_near.png",
+          "rect": [
+            0,
+            805,
+            155,
+            21
+          ]
+        },
+        {
+          "file": "r11_foreground.png",
+          "rect": [
+            0,
+            826,
+            173,
+            26
+          ]
+        }
+      ]
+    },
+    {
+      "id": "r12",
+      "name": "Tundra",
+      "kind": "frost",
+      "soil": [
+        "#91776b",
+        "#524857"
+      ],
+      "sway": false,
+      "tiles": [
+        {
+          "file": "r12_distant.png",
+          "rect": [
+            0,
+            852,
+            155,
+            9
+          ]
+        },
+        {
+          "file": "r12_middle.png",
+          "rect": [
+            0,
+            861,
+            160,
+            15
+          ]
+        },
+        {
+          "file": "r12_near.png",
+          "rect": [
+            0,
+            876,
+            155,
+            21
+          ]
+        },
+        {
+          "file": "r12_foreground.png",
+          "rect": [
+            0,
+            897,
+            173,
+            26
+          ]
+        }
+      ]
+    },
+    {
+      "id": "r13",
+      "name": "Ice Fields",
+      "kind": "ice",
+      "soil": [
+        "#619ed8",
+        "#35589a"
+      ],
+      "sway": false,
+      "tiles": [
+        {
+          "file": "r13_distant.png",
+          "rect": [
+            0,
+            923,
+            155,
+            9
+          ]
+        },
+        {
+          "file": "r13_middle.png",
+          "rect": [
+            0,
+            932,
+            160,
+            15
+          ]
+        },
+        {
+          "file": "r13_near.png",
+          "rect": [
+            0,
+            947,
+            155,
+            21
+          ]
+        },
+        {
+          "file": "r13_foreground.png",
+          "rect": [
+            0,
+            968,
+            173,
+            26
+          ]
+        }
+      ]
+    },
+    {
+      "id": "r14",
+      "name": "Fjords",
+      "kind": "slate",
+      "soil": [
+        "#546884",
+        "#263850"
+      ],
+      "sway": false,
+      "tiles": [
+        {
+          "file": "r14_distant.png",
+          "rect": [
+            0,
+            994,
+            155,
+            9
+          ]
+        },
+        {
+          "file": "r14_middle.png",
+          "rect": [
+            0,
+            1003,
+            160,
+            15
+          ]
+        },
+        {
+          "file": "r14_near.png",
+          "rect": [
+            0,
+            1018,
+            155,
+            21
+          ]
+        },
+        {
+          "file": "r14_foreground.png",
+          "rect": [
+            0,
+            1039,
+            173,
+            26
+          ]
+        }
+      ]
+    },
+    {
+      "id": "r15",
+      "name": "East Ocean",
+      "kind": "shingle",
+      "soil": [
+        "#75616a",
+        "#3f384a"
+      ],
+      "sway": false,
+      "tiles": [
+        {
+          "file": "r15_distant.png",
+          "rect": [
+            0,
+            1065,
+            155,
+            9
+          ]
+        },
+        {
+          "file": "r15_middle.png",
+          "rect": [
+            0,
+            1074,
+            160,
+            15
+          ]
+        },
+        {
+          "file": "r15_near.png",
+          "rect": [
+            0,
+            1089,
+            155,
+            21
+          ]
+        },
+        {
+          "file": "r15_foreground.png",
+          "rect": [
+            0,
+            1110,
+            173,
+            26
+          ]
+        }
+      ]
+    }
+  ]
+}

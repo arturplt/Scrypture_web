@@ -3,6 +3,7 @@
  * pictures for Bóbr's pen: for each region its mountain ranges and its landscape (with and without buildings), by day, cropped to what
  * shows above the pen's meadow. The pen swaps them in for its own mountains and tree line (domain/vale.ts, ui/PenScene.tsx).
  *
+ *   node scripts/build-vale-depth.mjs              (after updating the catalogue LODs)
  *   node scripts/build-vale-backdrops.mjs [seed]     (default seed: Bracken)
  *
  * Writes public/assets/vale/r00_ranges.png .. r15_land_wild.png and vale.json.
@@ -10,15 +11,15 @@
 import { readFileSync, mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import vm from 'node:vm';
 import sharp from 'sharp';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const seed = process.argv[2] || 'Bracken';
-const ctx = vm.createContext({ Math, Uint32Array, Uint8ClampedArray, Map, Set, Array, Object, String, Number, Boolean, JSON, Symbol });
-ctx.globalThis = ctx;
-vm.runInContext(readFileSync(join(ROOT, 'scripts/vendor/long-vale-world.js'), 'utf8'), ctx);
-const V = ctx.ScryptureWorld;
+// The standalone viewer uses the same bank and placement code.
+globalThis.ScryptureDepthSprites = JSON.parse(readFileSync(join(ROOT, 'public/assets/vale/depth-sprites.json'), 'utf8'));
+await import('./vendor/vale-depth.js');
+await import('./vendor/long-vale-world.js');
+const V = globalThis.ScryptureWorld;
 
 /** a canvas that only keeps its pixels */
 const factory = (w, h) => { const c = { width: w, height: h, data: null }; c.getContext = () => ({ createImageData: (a, b) => ({ width: a, height: b, data: new Uint8ClampedArray(a * b * 4) }), putImageData: im => { c.data = im.data; } }); return c; };

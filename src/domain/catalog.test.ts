@@ -2,11 +2,26 @@ import { describe, expect, it } from 'vitest';
 import valeRaw from '../../public/assets/catalog/vale.json?raw';
 import studioRaw from '../../public/assets/catalog/studio.json?raw';
 import talesRaw from '../../public/assets/catalog/tales.json?raw';
-import { buildCatalog, CATEGORIES, costOf, type StudioShelfJson, type TalesShelfJson, type ValeShelfJson } from './catalog';
+import { buildCatalog, reducedTier, CATEGORIES, costOf, type StudioShelfJson, type TalesShelfJson, type ValeShelfJson } from './catalog';
 
 const catalog = buildCatalog(JSON.parse(valeRaw) as ValeShelfJson, JSON.parse(studioRaw) as StudioShelfJson, JSON.parse(talesRaw) as TalesShelfJson);
 
 describe('the catalog', () => {
+  it('pairs the illustrated Vale pages with their normal maps', () => {
+    expect(catalog.byId.get('v-logs')?.rect.slice(2)).toEqual([61, 38]);
+    for (const e of catalog.entries.filter(x => x.shelf === 'vale')) {
+      expect(catalog.normals.vale[e.page]).toBe(`/assets/catalog/vale-${e.page}-n.png`);
+    }
+  });
+  it('keeps full artwork up close and uses smaller pages at distance', () => {
+    for (const e of catalog.entries) {
+      expect(reducedTier(e, 1)).toBeUndefined();
+      if (e.shelf === 'tales') { expect(reducedTier(e, 0.25)).toBeUndefined(); continue; }
+      expect(reducedTier(e, 0.5)).toBe('lod1');
+      expect(reducedTier(e, 0.25)).toBe('lod2');
+      expect(e.lod2?.slice(3)).toEqual(e.rect.slice(2).map(d => Math.ceil(d / 4)));
+    }
+  });
   it('has the Tales shelf: its friends, its buildings, and normal maps for the studio and the Tales', () => {
     const tales = catalog.entries.filter(e => e.shelf === 'tales');
     expect(tales.length).toBe(62);

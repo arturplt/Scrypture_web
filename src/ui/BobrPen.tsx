@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { newWalker, stepWalker } from '../domain/wander';
+import { DEPTH_SPEED, newWalker, PICK_DEPTH, REACH, stepWalker, WALK_SPEED } from '../domain/wander';
 import { frameClock, quantize, snap } from '../domain/snap';
 import { DEPTH_DROP, penView, SIGN_FAR } from './penView';
 import { ITEM_SPRITE, MAX_SPAWNED, SPAWN_MAX_MS, SPAWN_MIN_MS, SPAWN_TTL_MS, HOME_ITEMS, type BobrStage, type Emotion, type ItemId } from '../domain';
@@ -80,13 +80,34 @@ function usePen(root: React.RefObject<HTMLDivElement>, held: boolean, mood: Emot
 
     // What is measured is measured once and again only when something changes size (a layout read every frame is what made frames late): the card, the scene, the sign.
     const dims = { dirty: true, W: 300, H: 333, sceneW: 0, signHalf: 0, itemHalf: 0, sign: null as HTMLElement | null };
-    const card0 = root.current?.closest('.pen-card') ?? null;
+    const card0 = (root.current?.closest('.pen-card') ?? null) as HTMLElement | null;
     const ro = typeof ResizeObserver === 'function' ? new ResizeObserver(() => { dims.dirty = true; }) : null;
     if (card0) ro?.observe(card0); if (root.current) ro?.observe(root.current);
     const onResize = () => { dims.dirty = true; };
     addEventListener('resize', onResize);
     const ratio = () => (typeof devicePixelRatio === 'number' && devicePixelRatio > 0 ? devicePixelRatio : 1);
     const tick = frameClock();
+    const keys = new Set<string>(); let steered = false, lastTaken = -1;
+    const keyOf = (e: KeyboardEvent) => { const t = e.target as HTMLElement | null; if (e.ctrlKey || e.metaKey || e.altKey || t?.closest('input, textarea, select, [contenteditable="true"]')) return ''; const k = e.key.toLowerCase(); return k.length === 1 && 'wasd'.includes(k) ? k : ''; };
+    const onKeyDown = (e: KeyboardEvent) => { const k = keyOf(e); if (k) keys.add(k); };
+    const onKeyUp = (e: KeyboardEvent) => { keys.delete(e.key.toLowerCase()); };
+    const onBlur = () => keys.clear();
+    addEventListener('keydown', onKeyDown); addEventListener('keyup', onKeyUp); addEventListener('blur', onBlur);
+    // tap and slide: press on the pen and drag, and he walks the way the finger has gone from where it touched (left or right along the valley, up or down into the meadow); lift to let him go
+    const SLIDE = 12;
+    let pid = -1, ox = 0, oy = 0, slid = false;
+    const setTouch = (k: string, on: boolean) => { if (on) keys.add(k); else keys.delete(k); };
+    const onDown = (e: PointerEvent) => { const t = e.target as Element | null; if (e.button > 0 || pid >= 0 || t?.closest('button, a, input, select, textarea, [role="button"], .emoticon, .disc-layer, .disc-floor, .pen-inv, .pen-needs, .pen-hit')) return; pid = e.pointerId; ox = e.clientX; oy = e.clientY; slid = false; };
+    const onMove = (e: PointerEvent) => {
+      if (e.pointerId !== pid) return;
+      const dx = e.clientX - ox, dy = e.clientY - oy;
+      if (!slid && Math.hypot(dx, dy) < SLIDE) return;
+      if (!slid) { slid = true; try { card0?.setPointerCapture(pid); } catch { /* gone */ } }
+      setTouch('d', dx > SLIDE); setTouch('a', dx < -SLIDE); setTouch('s', dy > SLIDE); setTouch('w', dy < -SLIDE);
+    };
+    const onUp = (e: PointerEvent) => { if (e.pointerId !== pid) return; pid = -1; for (const k of 'wasd') keys.delete(k); if (slid) { const eat = (c: Event) => { c.stopPropagation(); c.preventDefault(); }; card0?.addEventListener('click', eat, { capture: true, once: true }); setTimeout(() => card0?.removeEventListener('click', eat, true), 0); } slid = false; };
+    card0?.addEventListener('pointerdown', onDown); card0?.addEventListener('pointermove', onMove); card0?.addEventListener('pointerup', onUp); card0?.addEventListener('pointercancel', onUp);
+    const touchWas = (card0 as HTMLElement | null)?.style.touchAction ?? ''; if (card0) (card0 as HTMLElement).style.touchAction = 'none';
     let raf = 0, shown = '', shownDy = '', shownZs = '', spots: { x: number; depth: number }[] = [], lastPos = NaN, lastW = 0, lastN = -1, gLine: number | undefined, tall: string | undefined;
     const frame = (now: number) => {
       const dt = tick(now);
@@ -104,8 +125,19 @@ function usePen(root: React.RefObject<HTMLDivElement>, held: boolean, mood: Emot
         if (!still && !penView.hold && !heldRef.current) {
           while (spots.length < list.length) spots.push({ x: 0, depth: 0 }); spots.length = list.length;   // (one list reused every frame, not a new one)
           list.forEach((i, k) => { spots[k].x = i.x; spots[k].depth = i.depth; });
-          const got = stepWalker(w, dt, spots, Math.random, moodRef.current, foodRef.current);
-          if (got >= 0) collect(list[got]);
+          const dx = (keys.has('d') ? 1 : 0) - (keys.has('a') ? 1 : 0), dz = (keys.has('s') ? 1 : 0) - (keys.has('w') ? 1 : 0);
+          if (dx || dz) {   // W A S D: he walks where he is steered (A left, D right, W back into the meadow, S forward); the wandering waits until he is let go
+            steered = true;
+            if (dx) { w.dir = dx as 1 | -1; w.face = w.dir; w.pos += dx * WALK_SPEED * dt; }
+            w.depth = Math.min(1, Math.max(0, w.depth + dz * DEPTH_SPEED * dt)); w.depthTo = w.depth; w.goal = null;
+            w.act = 'walk'; w.t = 1;
+            const at = list.findIndex(it => Math.abs(it.x - w.pos) <= REACH && Math.abs(it.depth - w.depth) <= PICK_DEPTH);
+            if (at >= 0 && list[at].id !== lastTaken) { lastTaken = list[at].id; collect(list[at]); }
+          } else {
+            if (steered) { steered = false; w.act = 'idle'; w.t = 0.4; }
+            const got = stepWalker(w, dt, spots, Math.random, moodRef.current, foodRef.current);
+            if (got >= 0) collect(list[got]);
+          }
         }
         penView.pos = w.pos; penView.width = W; penView.items = list; penView.ground = gLine ?? -1;
         if (!penView.hold) {   // forward in the meadow: lower and bigger (he is drawn from his feet); in front of the Start Here sign once he is past where it stands
@@ -150,7 +182,7 @@ function usePen(root: React.RefObject<HTMLDivElement>, held: boolean, mood: Emot
       raf = requestAnimationFrame(frame);
     };
     raf = requestAnimationFrame(frame);
-    return () => { clearTimeout(timer); ttls.forEach(clearTimeout); cancelAnimationFrame(raf); ro?.disconnect(); removeEventListener('resize', onResize); };
+    return () => { clearTimeout(timer); ttls.forEach(clearTimeout); cancelAnimationFrame(raf); ro?.disconnect(); removeEventListener('resize', onResize); removeEventListener('keydown', onKeyDown); removeEventListener('keyup', onKeyUp); removeEventListener('blur', onBlur); card0?.removeEventListener('pointerdown', onDown); card0?.removeEventListener('pointermove', onMove); card0?.removeEventListener('pointerup', onUp); card0?.removeEventListener('pointercancel', onUp); if (card0) (card0 as HTMLElement).style.touchAction = touchWas; };
   }, [root, collect]);
 
   return { items, collect, els };

@@ -20,7 +20,7 @@ export interface Sway { kind: 1 | 2; amp: number; speed: number; delay: number; 
 /** One layer to draw: all lengths in CSS pixels, except where it says source pixels. Kept and updated in place by the caller, frame after frame. */
 export interface DrawLayer {
   img: HTMLImageElement | HTMLCanvasElement;
-  atlas?: { img: HTMLImageElement; tile: number[] };
+  atlas?: { img: HTMLImageElement; tile: number[]; /** the neighbouring biome's tile row (y) dithered in, and how much of it (0..1) */ y2?: number; mix?: number };
   /** one picture drawn once, not a strip: where its left edge is and how wide it is, and a number that goes up when the (canvas) picture changes (0: nothing to draw yet) */
   sprite?: { x: number; w: number; version: number };
   top: number; height: number;
@@ -104,7 +104,7 @@ export function createPenGl(host: HTMLElement, before: Element | null, onLost: (
   gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([0, 0, 1, 0, 0, 1, 1, 1]), gl.STATIC_DRAW);
   const loc = gl.getAttribLocation(prog, 'p'); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
   const U = (n: string) => gl.getUniformLocation(prog!, n);
-  const u = { view: U('uView'), rect: U('uRect'), tex: U('uTex'), pic: U('uPic'), tile: U('uTile'), light: U('uLight'), scale: U('uScale'), scroll: U('uScroll'), mirror: U('uMirror'), flip: U('uFlip'), opacity: U('uOpacity'), tint: U('uTint'), night: U('uNight'), kind: U('uKind'), amp: U('uAmp'), push: U('uPush'), turb: U('uTurb'), wave: U('uWave'), wave2: U('uWave2'), phase: U('uPhase'), cycles: U('uCycles') };
+  const u = { view: U('uView'), rect: U('uRect'), tex: U('uTex'), pic: U('uPic'), tile: U('uTile'), tile2: U('uTile2'), light: U('uLight'), scale: U('uScale'), scroll: U('uScroll'), mirror: U('uMirror'), flip: U('uFlip'), opacity: U('uOpacity'), tint: U('uTint'), night: U('uNight'), kind: U('uKind'), amp: U('uAmp'), push: U('uPush'), turb: U('uTurb'), wave: U('uWave'), wave2: U('uWave2'), phase: U('uPhase'), cycles: U('uCycles') };
   gl.uniform1i(u.tex, 0);
   gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
   gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
@@ -190,6 +190,7 @@ export function createPenGl(host: HTMLElement, before: Element | null, onLost: (
         gl.uniform2f(u.pic, pw, ph);
         if (atlas) gl.uniform4f(u.tile, atlas.tile[0], atlas.tile[1], 1 / atlas.img.naturalWidth, 1 / atlas.img.naturalHeight);
         else gl.uniform4f(u.tile, 0, 0, 0, 0);
+        gl.uniform2f(u.tile2, atlas?.y2 ?? 0, atlas?.mix ?? 0);
         gl.uniform1f(u.scale, L.height / ph);
         gl.uniform1f(u.scroll, sp ? 0 : L.scroll);
         gl.uniform1f(u.mirror, L.mirror ? 1 : 0); gl.uniform1f(u.flip, L.flip ? 1 : 0);

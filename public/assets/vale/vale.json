@@ -30,7 +30,7 @@
    "name": "Red Canyon",
    "rangesW": 512,
    "landW": 1024,
-   "ground": 88
+   "ground": 87
   },
   {
    "id": "r04",
@@ -51,7 +51,7 @@
    "name": "Forest",
    "rangesW": 512,
    "landW": 1024,
-   "ground": 109
+   "ground": 108
   },
   {
    "id": "r07",
@@ -100,7 +100,7 @@
    "name": "Ice Fields",
    "rangesW": 512,
    "landW": 1024,
-   "ground": 104
+   "ground": 103
   },
   {
    "id": "r14",

@@ -11,7 +11,7 @@
  *
  *   node scripts/build-catalog.mjs <path to environment_studio> <path to Scrypture_Eight_Tales_Normals> [seed]    (default seed: Bracken)
  */
-import { copyFileSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, copyFileSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
@@ -110,6 +110,23 @@ function pack(items, size) {
   }
   return pages;
 }
+// V3 ships the illustrated Vale alongside the studio catalogue. The sprite IDs
+// are stable even when the seed changes the distribution of plants.
+const illustrated = join(studio, 'web', 'vale.json');
+if (existsSync(illustrated)) {
+  const data = JSON.parse(readFileSync(illustrated, 'utf8'));
+  const available = new Set(data.entries.map(e => e.id));
+  const missing = [...entries.keys()].filter(id => !available.has(id));
+  if (missing.length) throw Error('Missing Vale illustrations: ' + missing.join(', '));
+  for (let i = 0; i < data.pages; i++) {
+    for (const suffix of data.normals ? ['', '-n'] : ['']) {
+      const file = 'vale-' + i + suffix + '.png';
+      copyFileSync(join(studio, 'web', file), join(out, file));
+    }
+  }
+  writeFileSync(join(out, 'vale.json'), JSON.stringify({ ...data, seed }) + '\n');
+  console.log('illustrated Vale', data.entries.length);
+} else {
 const pics = [...entries.values()].map(e => ({ e, ...render(e) }));
 const pages = pack(pics, 1024);
 for (const [k, p] of pages.entries()) {
@@ -120,6 +137,8 @@ for (const [k, p] of pages.entries()) {
 const valeJson = pics.map(({ e, page, x, y, w, h, pivot }) => ({ id: e.id, name: e.name, cat: e.cat, mat: e.mat, type: e.type, form: e.form, ...(e.color >= 0 ? { leaf: LEAVES[e.color] } : {}), ...(e.variant ? { variant: e.variant + 1 } : {}), page, rect: [x, y, w, h], pivot }));
 writeFileSync(join(out, 'vale.json'), JSON.stringify({ seed, pages: pages.length, entries: valeJson }) + '\n');
 console.log('vale shelf', valeJson.length, 'entries,', pages.length, 'pages');
+
+}
 
 // ---- the studio shelf: its props, from its own albedo atlases (copied whole)
 const cat = JSON.parse(readFileSync(join(studio, 'assets/catalogue.json'), 'utf8'));
@@ -161,3 +180,9 @@ const floraOut = flora.map(({ o, e }) => [round2(o.x / PW), round2(Math.min(1, M
 const stops = natural.stops.map(s => ({ x: round2(s.x / PW), type: s.type, name: s.name, region: V.biomes.findIndex(b => b.name === s.region) }));
 writeFileSync(join(ROOT, 'public/assets/vale/valley.json'), JSON.stringify({ seed, flora: floraOut, stops }) + '\n');
 console.log('valley', floraOut.length, 'flora,', stops.length, 'stops');
+
+// Only version-matched legacy pages can be sampled with this layout.
+if (existsSync(illustrated) && existsSync(join(studio, 'web/legacy'))) {
+  const { packCatalogLods } = await import('./catalog-lods.mjs');
+  await packCatalogLods(out, join(studio, 'web/legacy'));
+}

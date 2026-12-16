@@ -100,7 +100,7 @@ export class PenWorkerHost {
       gl.bindBuffer(gl.ARRAY_BUFFER, buf); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([0, 0, 1, 0, 0, 1, 1, 1]), gl.STATIC_DRAW);
       const loc = gl.getAttribLocation(prog, 'p'); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
       const u: Record<string, WebGLUniformLocation | null> = {};
-      for (const n of ['uView', 'uRect', 'uTex', 'uPic', 'uTile', 'uLight', 'uScale', 'uScroll', 'uMirror', 'uFlip', 'uOpacity', 'uTint', 'uNight', 'uKind', 'uAmp', 'uPush', 'uTurb', 'uWave', 'uWave2', 'uPhase', 'uCycles']) u[n] = gl.getUniformLocation(prog, n);
+      for (const n of ['uView', 'uRect', 'uTex', 'uPic', 'uTile', 'uTile2', 'uLight', 'uScale', 'uScroll', 'uMirror', 'uFlip', 'uOpacity', 'uTint', 'uNight', 'uKind', 'uAmp', 'uPush', 'uTurb', 'uWave', 'uWave2', 'uPhase', 'uCycles']) u[n] = gl.getUniformLocation(prog, n);
       gl.uniform1i(u.uTex, 0);
       gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
       gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
@@ -210,15 +210,16 @@ export class PenWorkerHost {
       gl.uniform4f(u.uRect, sprite ? sx : 0, list![o + 1], sprite ? sw : W, height);
       const pw = tile?.[2] ?? s.w, ph = tile?.[3] ?? s.h;
       gl.uniform2f(u.uPic, pw, ph);
-      if (tile) gl.uniform4f(u.uTile, tile[0], tile[1], 1 / s.w, 1 / s.h);
+      if (tile) gl.uniform4f(u.uTile, tile[0], list![o + 15], 1 / s.w, 1 / s.h);
       else gl.uniform4f(u.uTile, 0, 0, 0, 0);
+      gl.uniform2f(u.uTile2, list![o + 17], list![o + 18]);
       gl.uniform1f(u.uScale, height / ph);
       gl.uniform1f(u.uScroll, sprite ? 0 : list![o + 3]);
       gl.uniform1f(u.uMirror, L.mirror ? 1 : 0); gl.uniform1f(u.uFlip, L.flip ? 1 : 0);
       gl.uniform1f(u.uOpacity, list![o + 4]);
       gl.uniform4f(u.uTint, list![o + 11], list![o + 12], list![o + 13], list![o + 14]);
       const sw2 = L.sway;
-      gl.uniform1f(u.uKind, sw2 && windOn ? sw2.kind : 0);
+      gl.uniform1f(u.uKind, sw2 && windOn ? list![o + 16] : 0);
       if (sw2) { gl.uniform1f(u.uAmp, sw2.amp); gl.uniform1f(u.uPush, list![o + 5]); gl.uniform1f(u.uTurb, list![o + 6]); gl.uniform1f(u.uWave, list![o + 7]); gl.uniform1f(u.uWave2, list![o + 8]); gl.uniform1f(u.uPhase, sw2.phase); gl.uniform1f(u.uCycles, sw2.cycles); }
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
       this.stats.layerDraws++;

@@ -15,20 +15,23 @@ export interface FlySpec { wx: number; top: number; dur: number; delay: number; 
 export interface AnchoredFlySpec { slot: number; dur: number; delay: number; pulse: number; z: number; dx: number; dy: number }
 /** A butterfly (kind 6: by night a moth; 24 species from the Lepidoptera pack's atlas) or a bee (kind 7, drawn by the shader itself as a few pixels): it wanders over the meadow, sliding with the ground like a firefly does (`z`: how near). */
 export interface InsectSpec { kind: 6 | 7; wx: number; top: number; z: number; hue: number; speed: number; phase: number; flap: number }
-export interface LifeSpec { insects: readonly InsectSpec[]; /** the ones that keep something company (their slots are 0..n-1) */ anchored: readonly AnchoredFlySpec[]; pollen: readonly PollenSpec[]; leaves: readonly LeafSpec[]; flies: readonly FlySpec[]; /** where the pictures are, and how far a firefly's world repeats (pen widths) */ pollenUrl: string; leafUrl: string; mapleUrl: string; /** the butterflies and moths (scripts/build-lepidoptera.py) */ lepidopteraUrl: string; fireflyUrl: string; flySpan: number }
+export interface LifeSpec { /** how many trees shed pollen and leaves (a slot each in `LifeFrame.trees`), and how much of each a tree sheds */ trees: number; treePollen: number; treeLeaves: number; insects: readonly InsectSpec[]; /** the ones that keep something company (their slots are 0..n-1) */ anchored: readonly AnchoredFlySpec[]; pollen: readonly PollenSpec[]; leaves: readonly LeafSpec[]; flies: readonly FlySpec[]; /** where the pictures are, and how far a firefly's world repeats (pen widths) */ pollenUrl: string; leafUrl: string; mapleUrl: string; /** the butterflies and moths (scripts/build-lepidoptera.py) */ lepidopteraUrl: string; fireflyUrl: string; flySpan: number }
 
 /** What one frame needs. `t` seconds on the scene's clock; `pos` where Bóbr is (the fireflies slide as the ground does); `night` 0..1; `unit` CSS pixels in one `--u`. */
-export interface LifeFrame { /** butterflies at 1x (16 pixels of the UI unit each, whatever the pen's width): the onboarding's pen */ fixed?: boolean; /** how much of the ambient pollen, leaves and insects to draw, 0..1 (the quality governor's lever) */ density: number; /** three numbers a slot: where it hangs (pen widths from the middle), how high (share of the pen's height), 1 if it is there, else 0 */ anchors: Float32Array; t: number; pos: number; night: number; unit: number; particles: boolean; fireflies: boolean }
+export interface LifeFrame { /** butterflies at 1x (16 pixels of the UI unit each, whatever the pen's width): the onboarding's pen */ fixed?: boolean; /** how much of the ambient pollen, leaves and insects to draw, 0..1 (the quality governor's lever) */ density: number; /** three numbers a slot: where it hangs (pen widths from the middle), how high (share of the pen's height), 1 if it is there, else 0 */ anchors: Float32Array; /** eight numbers a tree (a slot of `LifeSpec.trees`): where its crown is (from the middle, in pen widths), how high (share of the pen's height), where it stands (the same), the crown's half-width (pen widths), then how much pollen falls, how many leaves, and two spare */ trees: Float32Array; t: number; pos: number; night: number; unit: number; particles: boolean; fireflies: boolean }
 
 export interface PenLife { draw(w: number, h: number, f: LifeFrame): void; destroy(): void }
 
 /** The life atlas: the four 64-pixel pictures in a row, and under them the butterflies and moths (252 by 198). */
 export const ATLAS_W = 256, ATLAS_H = 264;
 
-const VS = (anchors: number) => `#define ANCHORS ${Math.max(1, anchors)}
+const VS = (anchors: number, trees: number) => `#define ANCHORS ${Math.max(1, anchors)}
+#define TREES ${Math.max(1, trees)}
 attribute vec2 aC; attribute vec4 aP; attribute vec4 aQ; attribute float aK;
 uniform vec2 uView; uniform float uT, uU, uPos, uOn, uSpan, uDay, uFix;
 uniform vec3 uAnch[ANCHORS];
+uniform vec4 uTree[TREES * 2];
+float hash1(float n) { return fract(sin(n * 12.9898) * 43758.5453); }
 varying vec2 vUv; varying float vO; varying float vKind; varying vec3 vX;
 const float TAU = 6.2831853;
 vec3 leafAt(float u) {   // (x in sways, y in percent of the height, turn in degrees): the keyframes of the old leaf-fall animation, each interval in 24 steps
@@ -44,20 +47,27 @@ float ease(float x) { return x * x * (3.0 - 2.0 * x); }
 void main() {
   float W = uView.x, H = uView.y, k = aK;
   vec2 ctr; float size, rot = 0.0, op = 1.0, face = 1.0; vec3 xx = vec3(0.0);
-  if (k < 0.5) {   // pollen: rises, sways, fades in and out
-    float u = fract((uT + aP.w) / aP.z), v = floor(u * 48.0) / 48.0;
+  if (k < 0.5) {   // pollen: it comes off the crown of a grown tree and drifts down through the air, swaying, fading in and out
+    float cyc = floor((uT + aP.w) / aP.z), u = fract((uT + aP.w) / aP.z), v = floor(u * 48.0) / 48.0;
+    int e = int(-aP.x - 0.5);
+    vec4 a = uTree[e * 2], b = uTree[e * 2 + 1];
     size = aQ.y * uU;
-    float sw = aQ.x * uU, x, y;
-    if (v < 0.5) { float s = floor(v * 2.0 * 24.0) / 24.0; x = sw * s; y = -40.0 * s; }
-    else { float s = floor((v - 0.5) * 2.0 * 24.0) / 24.0; x = sw * (1.0 - 1.4 * s); y = -40.0 - 50.0 * s; }
-    ctr = vec2(aP.x * W + size * 0.5 + x, H - aP.y * H - size * 0.5 + y * uU);
-    op = 0.9 * clamp(v / 0.15, 0.0, 1.0) * clamp((1.0 - v) / 0.15, 0.0, 1.0);
-  } else if (k < 2.5) {   // a leaf (or a maple leaf): tumbles down the whole pen
-    float u = fract((uT + aP.w) / aP.z);
+    float h1 = hash1(cyc * 3.1 + aQ.z), h2 = hash1(cyc * 7.7 + aQ.z * 5.3), fall = max(0.0, a.z - a.y);
+    float sx = a.x + (h1 - 0.5) * 2.0 * a.w, sy = a.y + (h2 - 0.4) * 0.5 * fall;
+    float run = 0.6 * (a.z - sy) * v;
+    ctr = vec2((0.5 + sx) * W + aQ.x * uU * sin(v * TAU * 1.5 + h1 * TAU), (sy + 0.0) * H + run * H);
+    op = 0.9 * clamp(v / 0.12, 0.0, 1.0) * clamp((1.0 - v) / 0.3, 0.0, 1.0) * b.x;
+  } else if (k < 2.5) {   // a leaf (or a maple leaf): it lets go of a tree that is shedding and tumbles to the ground
+    float cyc = floor((uT + aP.w) / aP.z), u = fract((uT + aP.w) / aP.z);
+    int e = int(-aP.x - 0.5);
+    vec4 a = uTree[e * 2], b = uTree[e * 2 + 1];
     size = aQ.y * uU;
+    float h1 = hash1(cyc * 3.1 + aQ.z), h2 = hash1(cyc * 7.7 + aQ.z * 5.3), fall = max(0.0, a.z - a.y);
+    float sx = a.x + (h1 - 0.5) * 2.0 * a.w, sy = a.y + (h2 - 0.5) * 0.5 * fall;
     vec3 key = leafAt(u);
-    ctr = vec2(aP.x * W + size * 0.5 + key.x * aQ.x * uU, -0.06 * H + size * 0.5 + key.y * H / 100.0);
+    ctr = vec2((0.5 + sx) * W + key.x * aQ.x * uU, (sy + min(1.0, key.y / 100.0) * (a.z - sy)) * H);
     rot = key.z * TAU / 360.0;
+    op = clamp((1.0 - u) / 0.1, 0.0, 1.0) * step(h1, b.y);   // (only as many leaves as the tree is shedding at the moment)
   } else if (k > 5.5) {   // a butterfly or a bee: wanders about over the meadow, turns the way it goes
     float z = aQ.x, sc = 0.45 + z * 1.1, dm = W / 1080.0, bee = k > 6.5 ? 1.0 : 0.0;
     size = 6.0 * 3.0 * dm * sc;
@@ -191,6 +201,9 @@ export function createPenLife(gl: WebGLRenderingContext, spec: LifeSpec, atlas?:
   const lists: [number, number[], number[]][][] = [
     spec.pollen.map(p => [0, [p.left, p.bottom, p.dur, p.delay], [p.sway, p.size, 0, 0]]),
     spec.leaves.map(l => [l.maple ? 2 : 1, [l.left, 0, l.dur, l.delay], [l.sway, l.size, 0, 0]]),
+    // what the trees shed: each has its own pollen and leaves, laid out by a fixed scatter (the same every time the pen opens)
+    Array.from({ length: spec.trees * spec.treePollen }, (_, i): [number, number[], number[]] => { const e = Math.floor(i / spec.treePollen), r = (n: number) => { const x = Math.sin((i + 1) * 12.9898 + n * 78.233) * 43758.5453; return x - Math.floor(x); }; return [0, [-(e + 1), 0, 10 + r(1) * 8, r(2) * 18], [6 + r(3) * 14, 6 + r(4) * 5, r(5) * 50, 0]]; }),
+    Array.from({ length: spec.trees * spec.treeLeaves }, (_, i): [number, number[], number[]] => { const e = Math.floor(i / spec.treeLeaves), r = (n: number) => { const x = Math.sin((i + 1) * 39.346 + n * 11.135) * 43758.5453; return x - Math.floor(x); }; return [r(6) < 0.3 ? 2 : 1, [-(e + 1), 0, 7 + r(1) * 4, r(2) * 11], [20 + r(3) * 30, 10 + r(4) * 6, r(5) * 50, 0]]; }),
     spec.insects.map(i => [i.kind, [i.wx, i.top, 0, i.phase], [i.z, i.hue, i.speed, i.flap]]),
   ];
   // (taken in turn, so that drawing only the first part of the run, when the quality governor asks for less, thins every kind evenly)
@@ -198,7 +211,7 @@ export function createPenLife(gl: WebGLRenderingContext, spec: LifeSpec, atlas?:
   const rest = verts.length / STRIDE - lights - bodies;
 
   const compile = (type: number, src: string) => { const s = gl.createShader(type); if (!s) return null; gl.shaderSource(s, src); gl.compileShader(s); if (gl.getShaderParameter(s, gl.COMPILE_STATUS)) return s; console.warn(`[pen] life shader did not compile: ${gl.getShaderInfoLog(s)}`); gl.deleteShader(s); return null; };
-  const vs = compile(gl.VERTEX_SHADER, VS(spec.anchored.length)), fs = compile(gl.FRAGMENT_SHADER, FS), prog = gl.createProgram();
+  const vs = compile(gl.VERTEX_SHADER, VS(spec.anchored.length, spec.trees)), fs = compile(gl.FRAGMENT_SHADER, FS), prog = gl.createProgram();
   if (!vs || !fs || !prog) return null;
   gl.attachShader(prog, vs); gl.attachShader(prog, fs); gl.linkProgram(prog);
   gl.deleteShader(vs); gl.deleteShader(fs);
@@ -206,7 +219,7 @@ export function createPenLife(gl: WebGLRenderingContext, spec: LifeSpec, atlas?:
   const buf = gl.createBuffer();
   if (!buf) { gl.deleteProgram(prog); return null; }
   const A = (n: string) => gl.getAttribLocation(prog, n), U = (n: string) => gl.getUniformLocation(prog, n);
-  const at = { c: A('aC'), p: A('aP'), q: A('aQ'), k: A('aK') }, u = { view: U('uView'), t: U('uT'), u: U('uU'), pos: U('uPos'), fix: U('uFix'), on: U('uOn'), day: U('uDay'), span: U('uSpan'), anch: U('uAnch[0]'), tex: U('uTex') };
+  const at = { c: A('aC'), p: A('aP'), q: A('aQ'), k: A('aK') }, u = { view: U('uView'), t: U('uT'), u: U('uU'), pos: U('uPos'), fix: U('uFix'), on: U('uOn'), day: U('uDay'), span: U('uSpan'), anch: U('uAnch[0]'), tree: U('uTree[0]'), tex: U('uTex') };
   const prevBuf = gl.getParameter(gl.ARRAY_BUFFER_BINDING) as WebGLBuffer | null;
   gl.bindBuffer(gl.ARRAY_BUFFER, buf);
   gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(verts), gl.STATIC_DRAW);
@@ -241,6 +254,7 @@ export function createPenLife(gl: WebGLRenderingContext, spec: LifeSpec, atlas?:
       gl.uniform1i(u.tex, 0); gl.uniform2f(u.view, w, h); gl.uniform1f(u.t, f.t); gl.uniform1f(u.u, f.unit); gl.uniform1f(u.pos, f.pos); gl.uniform1f(u.fix, f.fixed ? 1 : 0);
       gl.uniform1f(u.on, Math.max(0, Math.min(1, (f.night - 0.3) * 1.6))); gl.uniform1f(u.span, spec.flySpan); gl.uniform1f(u.day, Math.max(0, Math.min(1, 1 - f.night * 2.5)));
       if (spec.anchored.length) gl.uniform3fv(u.anch, f.anchors);
+      if (spec.trees) gl.uniform4fv(u.tree, f.trees);
       if (drawFireflies) { gl.blendFunc(gl.ONE, gl.ONE); gl.drawArrays(gl.TRIANGLES, 0, lights); }   // (the lights add to the scene under them)
       gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
       const keep = Math.max(0, Math.min(rest, Math.round(rest / 6 * f.density) * 6)), first = drawFireflies ? lights : lights + bodies, count = (drawFireflies ? bodies : 0) + (sprites ? keep : 0);

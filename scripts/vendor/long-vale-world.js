@@ -1463,9 +1463,31 @@ function landscape(p,s,base,time,full,structures){
      let shade=mix(tint[0],B[1],.51);
      p.oval(u+3,v,Math.floor(height*.49),1,shade)
     }
-    ridgeTree(p,u,v,height,tint,r(1,1e7),kind)
+    const seed=r(1,1e7),depth=root.ScryptureDepth,choices=depth?.pool(k,true);
+    if(choices?.length){
+     depth.draw(p,choices[seed%choices.length],layer<2?2:1,u,v+1,height+layer*3,seed,c=>grade(c,time),mix,M.fog[0],B[1],[.52,.37,.22,.10][layer]);
+    }else ridgeTree(p,u,v,height,tint,seed,kind)
    }
   })
+  // Biome-specific low clusters fill the spaces between tree silhouettes and
+  // give even arid and glacial slopes a textured, receding scale.
+  const depth=root.ScryptureDepth;
+  if(depth)cells(base,N,32,64,(x,i)=>{
+   const r=random(hash(S,i,8831));
+   for(let j=0;j<(layer<2?2:4);j++){
+    const u=x+r(0,31);if(u<-48||u>=T+48)continue;
+    const a=at(u),k=a.c.index,choices=depth.pool(k,false);
+    if(!choices.length||k===0||k===15)continue;
+    const v=floor(u)+r(3,layer<2?8:12);
+    if(v>=a.water-2||v>=192)continue;
+    if(scenes.some(b=>b.layer===layer&&Math.abs(b.u-u)<36))continue;
+    const patch=field(S+899,u+base,64,N);
+    if(r(0,99)>[52,68,80,88][layer]+patch*25)continue;
+    const seed=hash(S,i,j+5671);
+    const h=r(3+layer*2,7+layer*4);
+    depth.draw(p,choices[seed%choices.length],layer<2?2:1,u,v,h,seed,c=>grade(c,time),mix,M.fog[0],a.colors[1],[.52,.36,.20,.09][layer]);
+   }
+  });
  }
  for(let x=0;x<T;x++){
   let a=at(x),v=a.water;if(v>=H)continue;
@@ -1492,6 +1514,15 @@ function landscape(p,s,base,time,full,structures){
   let y=v+(boat?11+(b.seed%17):b.t==='berg'?6:1);
   vignette(p,b.t,b.seed,b.u,y,time,M.fog[0],boat?.08:.17,null,true)
  }
+ // Sparse rock islets and ice floes sit on the distant sea plane.
+ if(root.ScryptureDepth)cells(base,N,256,70,(x,i)=>{
+  const r=random(hash(s,i,1983)),u=x+r(36,220);
+  if(u<-52||u>=T+52)return;
+  const a=at(u),k=a.c.index;
+  if(![0,14,15].includes(k)||a.water>158||scenes.some(b=>Math.abs(b.u-u)<85))return;
+  const id=r.pick(k===0?['skerry','breaker']:['skerry','ice','slab','breaker']);
+  root.ScryptureDepth.draw(p,id,2,u,a.water+r(5,22),r(8,15),hash(s,i,46),c=>grade(c,time),mix,M.fog[0],L.sea[2],.28);
+ });
  stillWater(p,s,base,span,N,time,at)
 }
 const groundRamps={

@@ -13,17 +13,17 @@
 .vm-bobr { position: absolute; bottom: 4%; width: calc(28 * var(--u)); translate: -50% 0; pointer-events: none; filter: drop-shadow(0 calc(2 * var(--u)) 0 #1b1424); }
 .vm-go { align-items: center; gap: calc(6 * var(--u)); }
 .vm-stops { gap: calc(4 * var(--u)); }
-.bd-view { line-height: 0; border: calc(2 * var(--u)) solid #1b1424; }
-.bd-view canvas { width: 100%; height: auto; image-rendering: pixelated; touch-action: none; cursor: crosshair; }
+.bd-view { line-height: 0; display: flex; justify-content: center; border: calc(2 * var(--u)) solid #1b1424; }
+.bd-view canvas { max-width: 100%; width: 100%; height: auto; image-rendering: pixelated; touch-action: none; cursor: crosshair; }
 .bd-tools { align-items: center; gap: calc(4 * var(--u)); }
 .bd-sel { display: grid; gap: calc(4 * var(--u)); }
 .bd-note { color: #ffb4a0; }
 .bd-bag { gap: calc(4 * var(--u)); }
-.bd-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, calc(210 * var(--u))), 1fr)); gap: calc(4 * var(--u)); }
-.bd-entry { display: grid; grid-template-columns: auto 1fr; grid-template-rows: auto auto; gap: 2px calc(6 * var(--u)); align-items: center; text-align: left; padding: calc(4 * var(--u)); background: #1b1424; border: calc(2 * var(--u)) solid #3a2c46; color: inherit; font: inherit; font-size: var(--fs-small, 0.8em); cursor: pointer; }
+.bd-list { display: flex; flex-wrap: wrap; align-items: flex-end; gap: calc(4 * var(--u)); }
+.bd-entry { display: flex; align-items: flex-end; max-width: 100%; overflow: hidden; text-align: left; padding: calc(4 * var(--u)); background: #1b1424; border: calc(2 * var(--u)) solid #3a2c46; color: inherit; font: inherit; font-size: var(--fs-small, 0.8em); cursor: pointer; }
 .bd-entry.fn-on { border-color: var(--gold); }
 .bd-entry.bd-dim { opacity: .5; }
-.bd-thumb { grid-row: span 2; width: 56px; height: 56px; display: flex; align-items: flex-end; justify-content: center; overflow: hidden; background: #2a2236; }
+.bd-thumb { flex: none; display: flex; align-items: flex-end; justify-content: center; overflow: hidden; background: #2a2236; }
 .bd-thumb > span { flex: none; transform-origin: 50% 100%; image-rendering: pixelated; background-repeat: no-repeat; }
 .bd-name { overflow: hidden; word-break: normal; overflow-wrap: normal; }
 .bd-cost { display: flex; flex-wrap: wrap; gap: calc(4 * var(--u)); align-items: center; }

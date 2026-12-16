@@ -1111,6 +1111,8 @@ img, svg, canvas { -webkit-user-drag: none; user-drag: none; }
 
 /* the pollen, the leaves and the roaming fireflies are drawn by the shader pass when WebGL works (penLife.ts); the page's animated pictures are only for a browser without it */
 [data-pen-life] .scene-fx img, [data-pen-life] .ff-rig { display: none !important; }
+/* until the pen knows it has no WebGL, the page's own pollen, leaves and fireflies stay hidden: they used to show for the second the pen took to start, then vanish */
+[data-pen-wait] .pollen, [data-pen-wait] .leaf, [data-pen-wait] .ff-rig, [data-pen-wait] .scene-layer { visibility: hidden; }
 /* night in the front scenes is the shader's (penGl.ts): no filter pass over their canvases */
 [data-night] > .scene.scene-over[data-gl], [data-night] > .scene.scene-top[data-gl] { filter: none; }
 

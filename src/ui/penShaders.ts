@@ -15,6 +15,7 @@ export const FRAG = `precision highp float;
 varying vec2 vLocal;
 uniform sampler2D uTex;
 uniform vec2 uPic;
+uniform vec2 uTile2; // the neighbouring biome's tile row and the share of it dithered in
 uniform vec4 uTile; // native origin and inverse atlas size, zero for ordinary textures
 uniform vec4 uLight; // direction and warmth
 uniform vec4 uTint; // the valley's ground: its brightness coloured towards rgb, by a (0: as it is)
@@ -50,7 +51,9 @@ vec4 pick(float px, float py) {
   if (uTile.z == 0.0) return texture2D(uTex, texel / uPic);
   // The same wind-displaced texel indexes colour and relief. The mirrored strips
   // still catch the sun on the same side as their neighbours.
-  vec2 uv = (uTile.xy + texel) * uTile.zw;
+  vec2 org = uTile.xy;
+  if (uTile2.y > 0.0 && fract(sin(dot(floor(texel), vec2(12.9898, 78.233))) * 43758.5453) < uTile2.y) org.y = uTile2.x;   // (a pixel of the strip's own picture is the neighbour's or not, the same every frame)
+  vec2 uv = (org + texel) * uTile.zw;
   vec4 colour = texture2D(uTex, uv);
   vec3 map = texture2D(uTex, uv + vec2(0.5, 0.0)).rgb;
   vec2 n = (map.rg * 255.0 - 128.0) / 127.0;
