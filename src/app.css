@@ -16,13 +16,13 @@
 .emoticon-text { position: relative; line-height: 1; white-space: nowrap; text-shadow: calc(1 * var(--u)) calc(1 * var(--u)) 0 #000a; }
 .bobr-img { max-width: 100%; height: auto; }
 
-.nav { position: fixed; left: 0; right: 0; bottom: 0; z-index: 800; display: flex; justify-content: center; padding: 0 calc(16 * var(--u)) calc(8 * var(--u) + env(safe-area-inset-bottom)); pointer-events: none; }
-.nav-frame { pointer-events: auto; display: flex; flex-wrap: wrap; gap: calc(4 * var(--u)); justify-content: space-around; width: 100%; max-width: calc(448 * var(--u)); padding: calc(4 * var(--u)) calc(4 * var(--u)); }
-.nav-btn { flex: 1 1 calc(40 * var(--u)); min-width: 0; position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: calc(2 * var(--u)); background: none; border: calc(6 * var(--u)) solid transparent; border-radius: var(--radius); padding: 0; cursor: pointer; -webkit-tap-highlight-color: transparent; image-rendering: pixelated; }
+.nav { position: fixed; left: 0; right: 0; bottom: 0; z-index: 800; display: flex; justify-content: center; padding: 0 calc(16 * var(--u)) calc(4 * var(--u) + env(safe-area-inset-bottom)); pointer-events: none; }
+.nav-frame { pointer-events: auto; display: flex; flex-wrap: wrap; gap: calc(4 * var(--u)); justify-content: space-around; width: 100%; max-width: calc(448 * var(--u)); padding: calc(1 * var(--u)) calc(4 * var(--u)); }   /* (compact: the pen gets the room) */
+.nav-btn { flex: 1 1 calc(40 * var(--u)); min-width: 0; position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: calc(2 * var(--u)); background: none; border: calc(3 * var(--u)) solid transparent; border-radius: var(--radius); padding: 0; cursor: pointer; -webkit-tap-highlight-color: transparent; image-rendering: pixelated; }
 /* how the active tab is marked: outline (default), glow, plate (wooden chip), underline, lift */
 .nav-frame[data-active='outline'] .nav-btn.active { border-color: var(--gold); background: #0004; border-radius: var(--radius); }
 .nav-frame[data-active='glow'] .nav-btn.active img { filter: drop-shadow(0 0 calc(3 * var(--u)) var(--gold)) brightness(1.15); }
-.nav-frame[data-active='plate'] .nav-btn.active { border-image: var(--plate, url(/assets/raw/box_wood.png)) 3 fill / calc(6 * var(--u)) / 0 stretch; }
+.nav-frame[data-active='plate'] .nav-btn.active { border-image: var(--plate, url(/assets/raw/box_wood.png)) 3 fill / calc(3 * var(--u)) / 0 stretch; }
 .nav-frame[data-active='underline'] .nav-btn.active::after { content: ''; position: absolute; left: 15%; right: 15%; bottom: calc(-4 * var(--u)); height: calc(4 * var(--u)); background: var(--gold); }
 .nav-frame[data-active='lift'] .nav-btn.active { transform: translateY(calc(-4 * var(--u))); }
 .nav-frame[data-active='lift'] .nav-btn.active img { filter: drop-shadow(0 calc(4 * var(--u)) 0 #0006); }
@@ -178,7 +178,7 @@ textarea { resize: vertical; }
 .langs { display: grid; gap: calc(8 * var(--u)); }
 .langs .seg { min-height: calc(40 * var(--u)); }
 .langs.cols { grid-template-columns: repeat(auto-fit, minmax(calc(56 * var(--u)), 1fr)); }
-.nav-btn { flex: 1 1 calc(40 * var(--u)); min-width: 0; position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: calc(2 * var(--u)); background: none; border: calc(6 * var(--u)) solid transparent; border-radius: var(--radius); padding: 0; cursor: pointer; -webkit-tap-highlight-color: transparent; image-rendering: pixelated; }
+.nav-btn { flex: 1 1 calc(40 * var(--u)); min-width: 0; position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: calc(2 * var(--u)); background: none; border: calc(3 * var(--u)) solid transparent; border-radius: var(--radius); padding: 0; cursor: pointer; -webkit-tap-highlight-color: transparent; image-rendering: pixelated; }
 .pcheck { min-height: calc(40 * var(--u)); }
 .skip { position: absolute; left: calc(-999 * var(--u)); top: 0; background: var(--gold); color: var(--bg-3); padding: calc(8 * var(--u)) calc(12 * var(--u)); z-index: 40; }
 .skip:focus { left: calc(8 * var(--u)); top: calc(8 * var(--u)); }
@@ -722,7 +722,7 @@ img, svg, canvas { -webkit-user-drag: none; user-drag: none; }
 .nav-frame[data-slide] .nav-btn.active::after { display: none; }
 .nav-frame[data-slide] .nav-btn { z-index: 1; }
 .nav-sel { position: absolute; z-index: 0; box-sizing: border-box; pointer-events: none; opacity: 0; transition: left .48s cubic-bezier(.3,1.5,.5,1), top .48s cubic-bezier(.3,1.5,.5,1), width .48s cubic-bezier(.3,1.5,.5,1), height .48s cubic-bezier(.3,1.5,.5,1), opacity .2s; image-rendering: pixelated; }
-.nav-frame[data-active='outline'] .nav-sel { border: calc(6 * var(--u)) solid var(--gold); background: #0004; border-radius: var(--radius); }
+.nav-frame[data-active='outline'] .nav-sel { border: calc(3 * var(--u)) solid var(--gold); background: #0004; border-radius: var(--radius); }
 .nav-frame[data-active='plate'] .nav-sel { border: calc(3 * var(--ps, 2) * var(--u)) solid transparent; border-image: var(--plate, url(/assets/raw/box_wood.png)) 3 fill / calc(3 * var(--ps, 2) * var(--u)) / 0 stretch; }
 .nav-frame[data-active='underline'] .nav-sel::after { content: ''; position: absolute; left: 15%; right: 15%; bottom: calc(-4 * var(--u)); height: calc(4 * var(--u)); background: var(--gold); }
 :root[data-motion='reduce'] .nav-sel { transition: none; }
@@ -787,7 +787,7 @@ img, svg, canvas { -webkit-user-drag: none; user-drag: none; }
 /* ---- Bóbr's pen has the rock game's proportions (1080 x 1200), so starting a game changes nothing in the layout: the same scenery stays, he walks to
    his place, the field fades in. --g: where his feet are in the field (the tree line and the meadow start there); BobrView refines it from his sprite. ---- */
 .dash .col-a { container-type: inline-size; }   /* (its width is the pen card's: the card's height follows from it, in a way a grid track can size itself to) */
-.dash .pen-card { --g: 0.69; --hz: calc(var(--g) - 0.04); height: calc(100cqw * 1200 / 1080); align-self: start; min-height: 0; }
+.dash .pen-card { --g: 0.69; --hz: calc(var(--g) - 0.04); height: calc(100cqw * 1200 / 1080 + 92 * var(--u)); align-self: start; min-height: 0; }
 .dash .pen-card .scene-cirrus { top: 0; height: calc(34% * var(--hz)); }
 .dash .pen-card .scene-strato { top: calc(6% * var(--hz)); height: calc(42% * var(--hz)); }
 .dash .pen-card .scene-clouds { top: calc(10% * var(--hz)); height: calc(60% * var(--hz)); }
@@ -1077,19 +1077,21 @@ img, svg, canvas { -webkit-user-drag: none; user-drag: none; }
 :root.pen-full[data-layout] .screen.dash > .col-a { display: block; width: 100%; }
 :root.pen-full[data-layout] .screen.dash > .col-b, :root.pen-full[data-layout] .dash .level-card, :root.pen-full[data-layout] .dash .stats3, :root.pen-full[data-layout] .dash .nudge, :root.pen-full[data-layout] .app > .nav { display: none; }
 :root.pen-full[data-layout] .app { grid-template-columns: minmax(0, 1fr); max-width: none; }
-:root.pen-full[data-layout] .app > .content { grid-column: 1; padding: 0; overflow: hidden; }
-:root.pen-full[data-layout] .dash .pen-card { --cw: min(100dvw, 90dvh); width: 100dvw; height: 100dvh; margin: 0 0 0 calc(50% - 50dvw); }
-:root.pen-full[data-layout] .dash .pen-card .pen { margin-bottom: calc((1 - var(--g)) * 100dvh - 28 * var(--u)); }
-:root.pen-full[data-layout] .dash .pen-card .pen-sign { bottom: calc((var(--g) - 0.87) * 100dvh); }
+:root.pen-full[data-layout] .app > .content { grid-column: 1; padding: 0 0 calc(44 * var(--u)); overflow: hidden; }   /* (room under the pen for the inventory) */
+:root.pen-full[data-layout] .dash .pen-card { --cw: min(100dvw, 90dvh); --fh: calc(100dvh - 44 * var(--u)); width: 100dvw; height: var(--fh); margin: 0 0 0 calc(50% - 50dvw); }
+:root.pen-full[data-layout] .dash .pen-card .pen { margin-bottom: calc((1 - var(--g)) * var(--fh) - 28 * var(--u)); }
+:root.pen-full[data-layout] .dash .pen-card .pen-sign { bottom: calc((var(--g) - 0.87) * var(--fh)); }
 :root.pen-full[data-layout] .dash .pen-card .scene-mid .pen-sign { bottom: calc(15 * 6 * var(--cw) / 1080 * 0.4); }
-:root.pen-full[data-layout] .dash .pen-card .scene-mid .spawn.ground { bottom: calc((1 - var(--g) - var(--idepth, 0) * 0.28) * 100dvh - 8 * var(--u)); }
+:root.pen-full[data-layout] .dash .pen-card .scene-mid .spawn.ground { bottom: calc((1 - var(--g) - var(--idepth, 0) * var(--drop, 0.28)) * var(--fh) - 8 * var(--u)); }
 :root.pen-full[data-layout] .dash .pen-card .scene-body { width: calc(16 * 5 * var(--cw) / 1080); }
 :root.pen-full[data-layout] .dash .pen-card .scene-sunglow { width: calc(16 * 5 * 5 * var(--cw) / 1080); }
 :root.pen-full[data-layout] .dash .pen-card .scene-grass { --gs: calc(6 * var(--cw) / 1080); }
 :root.pen-full[data-layout] .dash .pen-needs { transform: translateY(calc(20 * var(--u))); }
 :root.pen-full[data-layout] .dash .pen-card .bobr-say { top: calc(62 * var(--u)); }
-:root.pen-full[data-layout] .dash .pen-inv { transform: translateY(-100%); }
+:root.pen-full[data-layout] .pen-card .pen-row { clip-path: inset(calc(-40 * var(--u)) 0 calc(-80 * var(--u)) 0); }
+:root.pen-full[data-layout] .dash .pen-inv { top: 100%; transform: none; }   /* (under the pen, not over its foot) */
 :root.pen-full[data-layout] .pen-full-mark { top: calc(48 * var(--u)); }
+:root.pen-full[data-layout] .save-icon { bottom: calc(52 * var(--u) + env(safe-area-inset-bottom)); }   /* (above the inventory under the pen, not over it) */
 .pen-card.pen-playing > .pen-full-mark { display: none; }
 :root.pen-full[data-layout] .dash .pen-card .bobr-top { transform: translate(-50%, calc(26 * var(--u))); }
 :root.pen-full .pen-card.pen-playing > .pen-inv, :root.pen-full .pen-card.pen-playing > .pen-needs { visibility: hidden; }

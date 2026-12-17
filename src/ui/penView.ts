@@ -3,6 +3,7 @@ import { DAY } from './penLight';
 /** Where Bóbr stands in his pen's endless world (in pen widths) and how wide the pen is in pixels: written by BobrPen every frame, read by PenScene to slide the scenery. */
 export const penView = {
   pos: 0, width: 300,
+  /** how far down the card his feet go at the front of the meadow (a share of its height): the card's `--drop`, less when the ground line is low (full screen) */ drop: 0.28,
   light: DAY,
   paintBobr: null as null | ((now: number, still: boolean) => void),
   /** a game draws its own ground: the meadow, the oaks and the tree line are put away */ bare: false,

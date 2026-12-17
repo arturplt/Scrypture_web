@@ -108,7 +108,7 @@ function usePen(root: React.RefObject<HTMLDivElement>, held: boolean, mood: Emot
     const onUp = (e: PointerEvent) => { if (e.pointerId !== pid) return; pid = -1; for (const k of 'wasd') keys.delete(k); if (slid) { const eat = (c: Event) => { c.stopPropagation(); c.preventDefault(); }; card0?.addEventListener('click', eat, { capture: true, once: true }); setTimeout(() => card0?.removeEventListener('click', eat, true), 0); } slid = false; };
     card0?.addEventListener('pointerdown', onDown); card0?.addEventListener('pointermove', onMove); card0?.addEventListener('pointerup', onUp); card0?.addEventListener('pointercancel', onUp);
     const touchWas = (card0 as HTMLElement | null)?.style.touchAction ?? ''; if (card0) (card0 as HTMLElement).style.touchAction = 'none';
-    let raf = 0, shown = '', shownDy = '', shownZs = '', spots: { x: number; depth: number }[] = [], lastPos = NaN, lastW = 0, lastN = -1, gLine: number | undefined, tall: string | undefined;
+    let lastG = 0, raf = 0, shown = '', shownDy = '', shownZs = '', spots: { x: number; depth: number }[] = [], lastPos = NaN, lastW = 0, lastN = -1, gLine: number | undefined, tall: string | undefined;
     const frame = (now: number) => {
       const dt = tick(now);
       const el = root.current, w = walker.current, list = itemsRef.current;
@@ -116,8 +116,8 @@ function usePen(root: React.RefObject<HTMLDivElement>, held: boolean, mood: Emot
         const card = el.closest('.pen-card');
         if (!dims.sign || !dims.sign.isConnected) { dims.sign = card?.querySelector<HTMLElement>('.scene-mid .pen-sign') ?? el.querySelector<HTMLElement>('.pen-sign') ?? null; if (dims.sign) { ro?.observe(dims.sign); dims.dirty = true; } }
         if (dims.dirty) {
-          dims.dirty = false;
-          dims.W = card?.clientWidth || el.clientWidth || 300; dims.H = card?.clientHeight || dims.W * 1.11;
+          dims.dirty = false; gLine = undefined;   // (the layout changed, full screen perhaps: the ground line and the drop are read again)
+                    dims.W = card?.clientWidth || el.clientWidth || 300; dims.H = card?.clientHeight || dims.W * 1.11;
           dims.sceneW = card?.querySelector('.scene')?.getBoundingClientRect().width ?? 0; dims.signHalf = (dims.sign?.offsetWidth ?? 0) / 2; dims.itemHalf = 0;
         }
         const W = dims.W;
@@ -145,12 +145,13 @@ function usePen(root: React.RefObject<HTMLDivElement>, held: boolean, mood: Emot
           const nh = (card as HTMLElement | null)?.dataset.nh;
           if (nh !== tall) { tall = nh; gLine = undefined; }   // (another picture of him, so another ground line)
           if (gLine === undefined && card) gLine = parseFloat(getComputedStyle(card).getPropertyValue('--g')) || -1;   // (only the home pen has the ground line)
-          penView.feet = gLine && gLine > 0 ? 1 - gLine - w.depth * DEPTH_DROP : -1;
-          const dy = `${snap(w.depth * DEPTH_DROP * H, r)}px`, zs = z.toFixed(4);   // (written only when they change: each write dirties the style of everything inside)
+          if (gLine && gLine > 0 && lastG !== gLine) { lastG = gLine; penView.drop = gLine <= 0.7 ? DEPTH_DROP : (1 - gLine) * 0.8; (card as HTMLElement | null)?.style.setProperty('--drop', String(penView.drop)); }   // (a low ground line, on a phone: less ground to walk down, so the drop is smaller and he stops above the inventory)
+          penView.feet = gLine && gLine > 0 ? 1 - gLine - w.depth * penView.drop : -1;
+          const dy = `${snap(w.depth * penView.drop * H, r)}px`, zs = z.toFixed(4);   // (written only when they change: each write dirties the style of everything inside)
           if (dy !== shownDy) { shownDy = dy; el.style.setProperty('--dy', dy); }
           if (zs !== shownZs) { shownZs = zs; el.style.setProperty('--zs', zs); }
           const front = w.depth > SIGN_DEPTH;
-          if (el.dataset.front !== String(front)) { el.dataset.front = String(front); const hit = el.querySelector<HTMLElement>('.pen-hit'); if (hit) hit.style.zIndex = front ? '2' : '0'; (card as HTMLElement | null)?.style.setProperty('--row-z', front ? '5' : '1'); }   // (past the sign, he is drawn over the sign's layer too)
+          if (el.dataset.front !== String(front)) { el.dataset.front = String(front); const hit = el.querySelector<HTMLElement>('.pen-hit'); if (hit) hit.style.zIndex = front ? '2' : '0'; (card as HTMLElement | null)?.style.setProperty('--row-z', front ? '7' : '1'); }   // (past the sign, he is drawn over the sign's layer too)
         }
         const look = `${w.act} ${w.face}`;
         if (look !== shown) { shown = look; el.dataset.act = w.act; el.dataset.face = String(w.face); }

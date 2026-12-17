@@ -88,7 +88,7 @@ void main() {
     vec2 wob = vec2(sin(tt * 0.8 * sp) + 0.45 * sin(tt * 1.9 * sp + 1.3), 0.5 * sin(tt * 1.1 * sp + 2.0) + 0.35 * sin(tt * 2.3 * sp));
     face = cos(tt * 0.8 * sp) + 0.85 * cos(tt * 1.9 * sp + 1.3);
     ctr = vec2((0.5 + uu) * W + wob.x * W * 0.07 * (0.5 + z), (aP.y + (h2 - 0.5) * 0.1) * H + wob.y * H * 0.035 * (0.5 + z));
-    float moth = uOn * 0.75;
+    float moth = uOn;
     op = (bee > 0.5 ? uDay : max(uDay, moth)) * edge * (h1 > 0.18 ? 1.0 : 0.0);
     // which species (the 12 butterflies by day, the 12 moths by night), its wings spread or raised, and which size of picture
     xx = vec3(floor(fract(aQ.y + h1) * 11.999) + (uDay > 0.5 ? 0.0 : 12.0), step(0.5, fract(uT * aQ.w)), lod);
@@ -108,7 +108,7 @@ void main() {
     else d = mix(vec2(-0.7 * dd.x, dd.y), vec2(0.0), ease((ph - 0.65) / 0.35));
     float pul = 0.5 - 0.5 * cos(TAU * (uT - fract(aP.x * 13.7) * 4.0) / aQ.w);
     ctr = vec2((0.5 + uu) * W, top * H) + d;
-    op = (0.35 + 0.65 * pul) * (0.45 + z * 0.55) * uOn * edge * there;
+    op = (0.3 + 0.55 * pul) * (0.4 + z * 0.5) * uOn * edge * there;
   }
   vec2 c = aC * size;
   float cs = cos(rot), sn = sin(rot);
@@ -153,11 +153,11 @@ void main() {
   } else {   // a light: a soft round gradient, added to what is there
     float r = length(vUv - 0.5) * 2.0;
     vec3 c0, c1, c2; float a0, a1;
-    if (vKind < 4.5) { c0 = vec3(190., 255., 90.) / 255.; c1 = vec3(150., 230., 60.) / 255.; c2 = vec3(140., 220., 50.) / 255.; a0 = 0.6; a1 = 0.24; }
-    else { c0 = vec3(215., 255., 120.) / 255.; c1 = vec3(170., 235., 70.) / 255.; c2 = vec3(150., 220., 60.) / 255.; a0 = 0.5; a1 = 0.14; }
+    if (vKind < 4.5) { c0 = vec3(190., 255., 90.) / 255.; c1 = vec3(150., 230., 60.) / 255.; c2 = vec3(140., 220., 50.) / 255.; a0 = 0.34; a1 = 0.13; }
+    else { c0 = vec3(215., 255., 120.) / 255.; c1 = vec3(170., 235., 70.) / 255.; c2 = vec3(150., 220., 60.) / 255.; a0 = 0.28; a1 = 0.08; }
     float a = r < 0.636 ? mix(a0, a1, r / 0.636) : mix(a1, 0.0, clamp((r - 0.636) / 0.354, 0.0, 1.0));
     vec3 c = r < 0.636 ? mix(c0, c1, r / 0.636) : mix(c1, c2, clamp((r - 0.636) / 0.354, 0.0, 1.0));
-    gl_FragColor = vec4(c * a * vO * 0.9, 0.0);
+    gl_FragColor = vec4(c * a * vO * 0.8, 0.0);
   }
 }`;
 

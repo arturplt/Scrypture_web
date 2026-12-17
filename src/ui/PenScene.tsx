@@ -1,6 +1,6 @@
 import { Fragment, memo, useEffect, useRef, useState } from 'react';
 import type { BirdSpecies } from '../domain/birds';
-import { DEPTH_DROP, penView, SIGN_FAR, type ScopeBird } from './penView';
+import { penView, SIGN_FAR, type ScopeBird } from './penView';
 import { scopeIsOn, setScope } from './PenScope';
 /** a bird is at least this big to tap, in css pixels */
 const MIN_TAP_CSS = 44;
@@ -587,7 +587,7 @@ function PenSceneOf({ intro, valley, buildings, onReady }: { intro: boolean; val
           rig.dataset.on = '1';
           const it = items[k % n], u = it.x - penView.pos + +rig.dataset.dx!, z = +rig.dataset.z!, m = 0.078 * (0.45 + 1.1 * z) + 0.12 * (0.5 + z);
           setLeft(rig, u);
-          rig.style.setProperty('--ft', ((ground + DEPTH_DROP * it.depth) * 100 - +rig.dataset.up!).toFixed(1));
+          rig.style.setProperty('--ft', ((ground + penView.drop * it.depth) * 100 - +rig.dataset.up!).toFixed(1));
           setEdge(rig, Math.max(0, Math.min(1, (0.5 - Math.abs(u) - 0.5 * m) / (0.5 * m))));   // (they fade out at the pen's edge, like the others)
         }
       }
@@ -729,7 +729,7 @@ function PenSceneOf({ intro, valley, buildings, onReady }: { intro: boolean; val
           const o = (SIGN_FLIES.length + k) * 3, f = ITEM_FLIES[k];
           if (k >= active) { an[o + 2] = 0; continue; }
           const it = items[k % n];
-          an[o] = it.x - penView.pos + f.dx; an[o + 1] = ((ground + DEPTH_DROP * it.depth) * 100 - f.up) / 100; an[o + 2] = 1;
+          an[o] = it.x - penView.pos + f.dx; an[o + 1] = ((ground + penView.drop * it.depth) * 100 - f.up) / 100; an[o + 2] = 1;
         }
       }
       if (lifeShown && lifeMoved) {   // what the trees shed: a tree in its prime (grown, not yet turning) lets go of pollen; one that is dying lets its leaves go; the conifers do neither
