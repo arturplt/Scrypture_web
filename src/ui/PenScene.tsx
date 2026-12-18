@@ -1004,8 +1004,7 @@ function PenSceneOf({ intro, valley, buildings, onReady }: { intro: boolean; val
       cancelled = true; clearInterval(readyTimer);
       painter?.destroy();
       stopGl(false);
-      if (penView.apply === apply) penView.apply = null;
-      penView.scopeBirds = null;
+      if (penView.apply === apply) { penView.apply = null; penView.scopeBirds = null; }
     };
   }, []);
   return (<>

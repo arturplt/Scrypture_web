@@ -11,7 +11,7 @@ import type { GenParams } from '../domain/genparams';
 import { catchBird } from '../domain/birdCollection';
 import { sanitizePen } from '../domain/penSettings';
 import { calendarDay, growSpec, harvest as harvestPlant, plant as plantGrow, settleGrowth } from '../domain/flora/growth';
-import { MAX_PLACED, sanitizePaid, shortOf, wrapValley, TOMBSTONE_KIND as VALLEY_TOMB, type Built } from '../domain/valley';
+import { MAX_PLACED, type Colonies, sanitizePaid, shortOf, wrapValley, TOMBSTONE_KIND as VALLEY_TOMB, type Built } from '../domain/valley';
 import type { Cost } from '../domain/catalog';
 import { noteXp } from './xpWhy';
 import { defaultState, MAX_TOMBSTONES, type AppEvent, type AppState, type ChatMessage } from './state';
@@ -334,6 +334,14 @@ export function createStore(kv: KV | null = browserKV(), clock: () => number = D
       return true;
     },
     // ---- Bóbr's valley (domain/valley.ts)
+    savePenColonies(changes:Colonies) {
+      const colonies={...state.valley.colonies};
+      let changed=false;
+      for(const [id,c] of Object.entries(changes)){
+        if(!colonies[+id]||colonies[+id].at<=c.at){colonies[+id]=c;changed=true;}
+      }
+      if(changed)set({...state,valley:{...state.valley,colonies}});
+    },
     /** Where Bóbr is along the valley, kept as he walks (an open pen saves it now and then). */
     setValleyPos(x: number) {
       if (!Number.isFinite(x)) return;

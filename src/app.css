@@ -1190,3 +1190,23 @@ img, svg, canvas { -webkit-user-drag: none; user-drag: none; }
 .ob-sprite .scene-sky { z-index: -1; }   /* (the skybox is opaque: behind the pen's own picture layers, which the shader draws on a canvas of its own) */
 .ob-sprite .scene-sun { opacity: 0.1; box-shadow: none; }   /* (the shader's sky has its own sun glow: the sun's sprite is only a faint hint) */
 .ob-sprite .scene-sunglow { opacity: 0.2; }   /* (the sun's own glow canvas: only a trace, the sky's rim of light does the rest) */
+
+/* The native Pen projects the rig and the valley through one physical pixel grid. */
+:root .dash .pen-card:has(.native-world) .pen .bobr-img {
+  position: absolute; translate: none; scale: var(--face,1) 1; transform: none;
+  animation: none; image-rendering: pixelated;
+}
+.pen-card:has(.native-world) .pen-row { clip-path: none; }
+.pen-card .native-items .pen-sign { bottom: calc(100% - var(--world-floor) + 12px) !important; }
+.pen-card .native-items .pen-sign img { width: calc(90px * var(--world-unit)); }
+.pen-card .native-items .spawn.ground {
+  bottom: calc(100% - var(--world-floor) + (12px - 16px * var(--idepth)) * var(--world-unit)) !important;
+}
+.pen-card .native-items .spawn.ground img {
+  animation: none; scale: none; width: calc(32px * var(--world-unit)); height: auto;
+}
+.pen-card[data-below] .native-items { visibility: hidden; }
+.pen-card .world-return {
+  position: absolute; z-index: 12; top: 14%; left: 12px; padding: 7px 10px;
+  font: inherit; color: #ffe29f; background: #27202c; border: 2px solid #ae8056; cursor: pointer;
+}

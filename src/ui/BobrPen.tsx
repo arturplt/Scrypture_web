@@ -5,6 +5,7 @@ import { frameClock, quantize, snap } from '../domain/snap';
 import { DEPTH_DROP, penView, SIGN_FAR } from './penView';
 import { ITEM_SPRITE, MAX_SPAWNED, SPAWN_MAX_MS, SPAWN_MIN_MS, SPAWN_TTL_MS, HOME_ITEMS, type BobrStage, type Emotion, type ItemId } from '../domain';
 import { actions, store, useAppState } from '../data/hooks';
+import { CHUNK } from '../domain/penWorld';
 import { greenAt } from '../domain/valley';
 import { useT } from '../i18n/useT';
 import { BobrView } from './BobrView';
@@ -95,14 +96,16 @@ function usePen(root: React.RefObject<HTMLDivElement>, held: boolean, mood: Emot
     addEventListener('keydown', onKeyDown); addEventListener('keyup', onKeyUp); addEventListener('blur', onBlur);
     // tap and slide: press on the pen and drag, and he walks the way the finger has gone from where it touched (left or right along the valley, up or down into the meadow); lift to let him go
     const SLIDE = 12;
-    let pid = -1, ox = 0, oy = 0, slid = false;
+    let pid = -1, ox = 0, oy = 0, prevX = 0, prevY = 0, vertical = false, slid = false;
     const setTouch = (k: string, on: boolean) => { if (on) keys.add(k); else keys.delete(k); };
-    const onDown = (e: PointerEvent) => { const t = e.target as Element | null; if (e.button > 0 || pid >= 0 || t?.closest('button, a, input, select, textarea, [role="button"], .emoticon, .disc-layer, .disc-floor, .pen-inv, .pen-needs, .pen-hit')) return; pid = e.pointerId; ox = e.clientX; oy = e.clientY; slid = false; };
+    const onDown = (e: PointerEvent) => { const t = e.target as Element | null; if (e.button > 0 || pid >= 0 || t?.closest('button, a, input, select, textarea, [role="button"], .emoticon, .disc-layer, .disc-floor, .pen-inv, .pen-needs, .pen-hit')) return; pid = e.pointerId; prevX = ox = e.clientX; prevY = oy = e.clientY; vertical = false; slid = false; };
     const onMove = (e: PointerEvent) => {
       if (e.pointerId !== pid) return;
       const dx = e.clientX - ox, dy = e.clientY - oy;
       if (!slid && Math.hypot(dx, dy) < SLIDE) return;
-      if (!slid) { slid = true; try { card0?.setPointerCapture(pid); } catch { /* gone */ } }
+      if (!slid) { vertical = !!penView.pan && Math.abs(dy) > Math.abs(dx); slid = true; try { card0?.setPointerCapture(pid); } catch { /* gone */ } }
+      if (vertical) { penView.pan?.(prevY - e.clientY); prevY = e.clientY; return; }
+      if (penView.exploring) { penView.panX?.(prevX - e.clientX); prevX = e.clientX; return; }
       setTouch('d', dx > SLIDE); setTouch('a', dx < -SLIDE); setTouch('s', dy > SLIDE); setTouch('w', dy < -SLIDE);
     };
     const onUp = (e: PointerEvent) => { if (e.pointerId !== pid) return; pid = -1; for (const k of 'wasd') keys.delete(k); if (slid) { const eat = (c: Event) => { c.stopPropagation(); c.preventDefault(); }; card0?.addEventListener('click', eat, { capture: true, once: true }); setTimeout(() => card0?.removeEventListener('click', eat, true), 0); } slid = false; };
@@ -120,9 +123,9 @@ function usePen(root: React.RefObject<HTMLDivElement>, held: boolean, mood: Emot
                     dims.W = card?.clientWidth || el.clientWidth || 300; dims.H = card?.clientHeight || dims.W * 1.11;
           dims.sceneW = card?.querySelector('.scene')?.getBoundingClientRect().width ?? 0; dims.signHalf = (dims.sign?.offsetWidth ?? 0) / 2; dims.itemHalf = 0;
         }
-        const W = dims.W;
-        if (heldRef.current && w.act !== 'idle') { w.act = 'idle'; w.t = 0.6; }   // (stops the wiggle too)
-        if (!still && !penView.hold && !heldRef.current) {
+        const W = penView.worldUnit ? CHUNK * penView.worldUnit : dims.W;
+        if ((heldRef.current || penView.exploring) && w.act !== 'idle') { w.act = 'idle'; w.t = 0.6; }   // (stops the wiggle too)
+        if (!still && !penView.hold && !heldRef.current && !penView.exploring) {
           while (spots.length < list.length) spots.push({ x: 0, depth: 0 }); spots.length = list.length;   // (one list reused every frame, not a new one)
           list.forEach((i, k) => { spots[k].x = i.x; spots[k].depth = i.depth; });
           const dx = (keys.has('d') ? 1 : 0) - (keys.has('a') ? 1 : 0), dz = (keys.has('s') ? 1 : 0) - (keys.has('w') ? 1 : 0);
@@ -139,7 +142,7 @@ function usePen(root: React.RefObject<HTMLDivElement>, held: boolean, mood: Emot
             if (got >= 0) collect(list[got]);
           }
         }
-        penView.pos = w.pos; penView.width = W; penView.items = list; penView.ground = gLine ?? -1;
+        penView.depth = w.depth; penView.pos = w.pos; penView.width = W; penView.items = list; penView.ground = gLine ?? -1;
         if (!penView.hold) {   // forward in the meadow: lower and bigger (he is drawn from his feet); in front of the Start Here sign once he is past where it stands
           const H = dims.H, z = quantize(DEPTH_FAR + w.depth * DEPTH_GROW, DEPTH_STEPS), r = ratio();
           const nh = (card as HTMLElement | null)?.dataset.nh;
@@ -168,7 +171,7 @@ function usePen(root: React.RefObject<HTMLDivElement>, held: boolean, mood: Emot
           /** the box of `half` half-width standing at `at` on the strip: its middle, from the scene's middle; it wraps once wholly out of sight on one side, to come in from the other */
           const place = (at: number, half: number) => { const span = (dims.sceneW || W) + (half + 8) * 2, lo = -span / 2; return lo + (((snap(at * W * SIGN_FAR - lo, r) + slide) % span) + span) % span; };
           if (sign) {
-            const x = place(SIGN_AT, dims.signHalf);
+            const x = penView.worldUnit ? (Math.round((0.46 - w.pos + 3 * Math.round((w.pos - 0.46) / 3)) * CHUNK) * penView.worldUnit) : place(SIGN_AT, dims.signHalf);
             sign.style.transform = `translate3d(${snap(x - dims.signHalf, r)}px, 0, 0)`;   // (whole device pixels, centred by hand: -50% of an odd width is half a pixel)
             penView.signX = x; penView.signOn = true;
           }
@@ -196,7 +199,7 @@ export function BobrPen({ stage, emotion, onBobr, bobrLabel, bobrOn, talking, on
   const { items, collect, els } = usePen(root, !!bobrOn || !!talking || emotion === 'SLEEPY' || scopeOn, emotion, hay > 0 || berry > 0);
   const { px } = useUi();
   const [signHost, setSignHost] = useState<Element | null>(null);   // the Start Here sign stands in the scenery's own layer, between the grass strips
-  useEffect(() => { setSignHost(root.current?.closest('.pen-card')?.querySelector('.scene-mid') ?? null); }, []);
+  useEffect(() => { setSignHost(root.current?.closest('.pen-card')?.querySelector('.scene-mid') ?? null); });
   // Bóbr's click area: exactly his picture as drawn, wherever he has walked and whatever is drawn over him (the hit box of his picture does not follow him forward). A click on the card inside it, that is not on a button or the emoticon, counts as a tap on him.
   const onBobrRef = useRef(onBobr); onBobrRef.current = onBobr;
   useEffect(() => {

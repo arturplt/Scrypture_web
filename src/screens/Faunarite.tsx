@@ -78,7 +78,7 @@ export function Faunarite() {
   const { t } = useI18n();
   const reduce = prefersReducedMotion();
   /** the birds, or the butterflies and moths (FaunariteInsects.tsx) */
-  const [kind, setKind] = useState<'birds' | 'lep' | 'wild' | 'stages' | 'fishing'>('birds');
+  const [kind, setKind] = useState<'birds' | 'lep' | 'wild' | 'stages' | 'fishing'>('wild');
   const [pick, setPick] = useState(0), [group, setGroup] = useState<Group>('garden');
   const vis = members(group);
   const [mode, setMode] = useState<Mode>('auto');

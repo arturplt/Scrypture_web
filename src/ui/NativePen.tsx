@@ -1,0 +1,571 @@
+import { useLayoutEffect, useRef, useState } from 'react';
+import { actions, store } from '../data/hooks';
+import {
+  CHUNK,
+  generateChunk,
+  grid,
+  randomStream,
+  type Resident,
+  setBed,
+  settleResidents,
+  stepResidents,
+  wrapChunk,
+} from '../domain/penWorld';
+import { DEFAULT_PEN, penSkyTime } from '../domain/penSettings';
+import { moonBody, moonLit, moonPhase, nightness, sunAt } from '../domain/skybodies';
+import { type Colonies, type ColonySave, regionAt, valleyDelta } from '../domain/valley';
+import { createValleyPainter } from './penValley';
+import { penView, type ScopeBird } from './penView';
+import { penLight } from './penLight';
+import { scopeIsOn, setScope } from './PenScope';
+import { wildOn } from './penPerf';
+import { cutaway, extendGallery, extendWarren, oval, room, type Stamp } from './penCutaway';
+import { createSurface } from './penSurface';
+import { actorFrame, blitActor, sleepMark } from './penResidents';
+import { useT } from '../i18n/useT';
+
+import { skyAt as starSky, type Sky } from '../domain/constellations';
+import { colonySave, createColony, growColony, nursery, warrenWorks } from '../domain/penColony';
+import { stageUrl } from '../domain/lifeStages';
+import { createFlyby } from '../domain/birdFlocks';
+import { BIRDS, birdUrl } from '../domain/birds';
+import type { PenPerf } from './penGl';
+
+function makeChunk(index: number, saved: ColonySave | undefined, day: number) {
+  const data = generateChunk(index);
+  const population = createColony(data, saved, day);
+  const soil = cutaway(data, !generateChunk(index - 1).water, !generateChunk(index + 1).water);
+  if (population.dig > 0) extendGallery(soil, data, 0, population.dig);
+  if (population.warren > 0) extendWarren(soil, warrenWorks(data), 0, population.warren);
+  return { data, soil, population, animals: population.animals, etched: population.dig, dug: population.warren, settled: false, dirty: false };
+}
+type Hit = { x: number; y: number; w: number; h: number; kind: string; key: string };
+export function NativePen() {
+  const canvas = useRef<HTMLCanvasElement>(null);
+  const [location, setLocation] = useState('');
+  const t = useT(), leave = useRef(() => {});
+  useLayoutEffect(() => mountNativePen(canvas.current!, setLocation, leave), []);
+  return (
+    <>
+      <div className='scene native-world'>
+        <canvas className='scene-gl' ref={canvas} />
+      </div>
+      <div className='scene scene-mid native-items' />
+      {location && <button type='button' className='world-return' onClick={() => leave.current()}>↑ {t('back')}</button>}
+    </>
+  );
+}
+
+export function mountNativePen(cv: HTMLCanvasElement, setLocation: (place: string) => void, leave: { current: () => void }) {
+  const host = cv.parentElement!, card = host.closest<HTMLElement>('.pen-card')!, g = cv.getContext('2d')!;
+  const painter = createValleyPainter(() => {}), surface = createSurface(painter);
+  const chunks = new Map<number, ReturnType<typeof makeChunk>>(), images = new Map<string, HTMLImageElement>();
+  const previous = new WeakMap<Resident, { img: HTMLImageElement; f: ReturnType<typeof actorFrame> }>();
+  const pending: Colonies = {};
+  const snapshot = (entry: ReturnType<typeof makeChunk>) => {
+    if (!entry.dirty) return;
+    pending[entry.data.id] = colonySave(entry.data, entry.population, Date.now());
+    entry.dirty = false;
+  };
+  const save = () => {
+    chunks.forEach(snapshot);
+    if (Object.keys(pending).length) {
+      actions.savePenColonies({ ...pending });
+      for (const id of Object.keys(pending)) delete pending[+id];
+    }
+  };
+  let lastSave = 0, month = 0, day = 0, nextFlight = 9;
+  let flock: ReturnType<typeof createFlyby>;
+  const image = (url: string) => {
+    let img = images.get(url);
+    if (!img) {
+      img = new Image();
+      img.src = url;
+      images.set(url, img);
+    }
+    if (images.size > 160) images.delete(images.keys().next().value!);
+    return img.complete && img.naturalWidth ? img : null;
+  };
+  const stamp: Stamp = (id, x, y) => {
+    const e = painter.catalog?.byId.get(id), page = e && painter.page(e);
+    if (!e || !page) return;
+    const [u, v, w, h] = e.rect;
+    g.drawImage(page, u, v, w, h, x - e.pivot[0], y - e.pivot[1], w, h);
+  };
+  const layer = document.createElement('canvas'), lg = layer.getContext('2d')!;
+  let offsetX = 0, offsetY = 0, unit = 1, W = 0, H = 0, dpr = 0, dirty = true, avatar: HTMLCanvasElement | null = null;
+  let sky: Sky = { stars: [], lines: [] };
+  let last = 0, clock = 0, acc = 0, skyAt = -Infinity, night = 0, sunX = 0, sunUp = 0;
+  let depth = 0, horizontal = 0, inside = '', trip = store.getState().valley.trip;
+  const hits: Hit[] = [], targets: { a: Resident; key: string; x: number; y: number; w: number; h: number }[] = [];
+  const start = Date.now();
+  let visible = true;
+  const observer = typeof IntersectionObserver === 'function'
+    ? new IntersectionObserver((entries) => {
+      visible = entries[0]?.isIntersecting ?? true;
+    })
+    : null;
+  observer?.observe(host);
+  const ro = new ResizeObserver(() => {
+    dirty = true;
+  });
+  ro.observe(host);
+  const change = (kind: string, offset = 0) => {
+    inside = kind;
+    depth = offset;
+    if (!offset) horizontal = 0;
+    penView.exploring = !!kind || offset > 0;
+    setLocation(kind || (offset ? 'below' : ''));
+    card.toggleAttribute('data-below', penView.exploring);
+  };
+  leave.current = () => change('');
+  const scroll = (dy: number) => {
+    if (!inside && !scopeIsOn()) change('', Math.max(0, Math.min(610, Math.round(depth + dy / unit))));
+  };
+  penView.pan = scroll;
+  penView.panX = (dx) => {
+    if (depth) horizontal += Math.round(dx / unit);
+    else if (inside) {
+      horizontal = Math.max(
+        -Math.min(130, W / 2 - 36),
+        Math.min(Math.min(130, W / 2 - 36), horizontal - Math.round(dx / unit)),
+      );
+    }
+  };
+  const key = (e: KeyboardEvent) => {
+    if (scopeIsOn() || (e.target as Element)?.closest?.('input,textarea,select,[contenteditable],[role=dialog]')) return;
+    if (e.key === 'Escape' && penView.exploring) {
+      e.stopImmediatePropagation();
+      leave.current();
+    }
+    if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') penView.panX?.(e.key === 'ArrowRight' ? -10 : 10);
+    if (e.key === 'Enter' && !inside && !(e.target as Element)?.closest?.('button,a,[role=button]')) {
+      const nearest = hits.filter((h) =>
+        h.x > 0 && h.x < W && h.y > 0 && h.y < H
+      ).sort((a, b) => Math.abs(a.x - W / 2) - Math.abs(b.x - W / 2))[0];
+      if (nearest) {
+        enter(nearest);
+      }
+    }
+    if (e.key === 'PageDown' || e.key === 'PageUp') {
+      scroll(e.key === 'PageDown' ? 90 : -90);
+      e.preventDefault();
+    }
+  };
+  const wheel = (e: WheelEvent) => {
+    if (e.shiftKey || document.documentElement.classList.contains('pen-full')) {
+      e.preventDefault();
+      scroll(e.deltaY);
+    }
+  };
+  const scopes = (): ScopeBird[] => {
+    const rect = cv.getBoundingClientRect();
+    return targets.map(({ a, key, x, y, w, h }) => ({
+      key,
+      x: rect.left + x * unit,
+      y: rect.top + y * unit,
+      w: w * unit,
+      h: h * unit,
+      draw(ctx, cx, cy, zoom, ratio) {
+        const f = actorFrame(a, clock), img = image(f.url);
+        if (!img) return;
+        ctx.save();
+        ctx.translate(cx, cy);
+        const k = Math.max(1, Math.round(unit * zoom * ratio));
+        ctx.scale(k, k);
+        blitActor(ctx, img, f, 0, f.foot - Math.floor(f.h / 2), a.dir);
+        ctx.restore();
+      },
+      observe() {
+        const { id, name, zone } = a.species;
+        if (zone === 'bird' && clock >= a.seenUntil) {
+          a.seenUntil = clock + 20;
+          actions.caughtBird(id);
+        }
+        return name;
+      },
+    }));
+  };
+  const enter = (hit: Hit) => {
+    if (hit.kind === 'below') {
+      change('', Math.max(0, Math.round(depth + hit.y - H * 0.32 + 60)));
+      horizontal += Math.round(hit.x - W / 2);
+    } else change(hit.kind);
+  };
+  const click = (e: MouseEvent) => {
+    if (scopeIsOn() || (e.target as Element).closest('button,a,.emoticon,.disc-layer,.pen-needs,.pen-inv')) return;
+    const rect = cv.getBoundingClientRect(), x = (e.clientX - rect.left) / unit, y = (e.clientY - rect.top) / unit;
+    const b = avatar?.getBoundingClientRect();
+    if (b && e.clientX >= b.left && e.clientX < b.right && e.clientY >= b.top && e.clientY < b.bottom) return;
+    const hit = hits.find((p) => Math.abs(x - p.x) < p.w / 2 && Math.abs(y - p.y) < p.h / 2);
+    if (hit) {
+      enter(hit);
+      return;
+    }
+    const animal = targets.find((p) =>
+      Math.abs(x - p.x) < Math.max(10, p.w * 0.4) && Math.abs(y - p.y) < Math.max(10, p.h * 0.38)
+    );
+    if (animal) setScope(true, animal.key);
+  };
+  const draw = (now: number) => {
+    if (!visible || document.hidden || penView.hold) return;
+    const st = store.getState(), settings = st.settings.pen ?? DEFAULT_PEN;
+    if (trip !== st.valley.trip) {
+      trip = st.valley.trip;
+      leave.current();
+    }
+    const still = !!st.settings.reduceMotion || matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (dirty || devicePixelRatio !== dpr || !avatar?.isConnected) {
+      dpr = devicePixelRatio || 1;
+      dirty = false;
+      const size = grid(host.clientWidth, host.clientHeight, dpr);
+      unit = size.unit;
+      W = size.width;
+      H = size.height;
+      cv.width = layer.width = W;
+      cv.height = H;
+      layer.height = 240;
+      cv.style.width = W * unit + 'px';
+      cv.style.height = H * unit + 'px';
+      g.imageSmoothingEnabled = lg.imageSmoothingEnabled = false;
+      const base = host.getBoundingClientRect();
+      const sx = Math.round(base.left * dpr) / dpr - base.left, sy = Math.round(base.top * dpr) / dpr - base.top;
+      cv.style.left = sx + 'px';
+      cv.style.top = sy + 'px';
+      avatar = card.querySelector<HTMLCanvasElement>('canvas.bobr-img');
+      if (avatar) {
+        const box = avatar.offsetParent?.getBoundingClientRect();
+        offsetX = sx + base.left - (box?.left ?? 0);
+        offsetY = sy + base.top - (box?.top ?? 0);
+        avatar.style.width = avatar.width * unit + 'px';
+      }
+      card.style.setProperty('--world-unit', String(unit));
+    }
+    if (!W || !H) return;
+    const dt = still ? 0 : Math.min(.1, (now - last) / 1000);
+    last = now;
+    clock += dt;
+    acc += dt;
+    const ticks = Math.floor(acc * 20);
+    acc -= ticks / 20;
+    if (now - skyAt > 250) {
+      skyAt = now;
+      const date = penSkyTime(settings, Date.now(), start), sun = sunAt(date), moon = moonBody(date, false);
+      month = date.getMonth();
+      day = Math.floor(date.getTime() / 86400000);
+      night = nightness(sun);
+      if (night > .3) sky = starSky(date);
+      sunX = sun.up > 0 ? sun.x : moon.x;
+      sunUp = Math.max(sun.up, moon.up);
+      penView.light = penLight(sun, moon, moonLit(moonPhase(date)), night);
+      card.style.setProperty('--night', String(night));
+      card.toggleAttribute('data-night', night > 0.005);
+    }
+    if (!scopeIsOn()) penView.paintBobr?.(now, still);
+    const pos = penView.pos + (depth ? horizontal / CHUNK : 0),
+      mid = Math.floor(W / 2),
+      left = Math.round(pos * CHUNK) - mid;
+    const floor = Math.round(H * (inside ? .67 : .63)) - depth;
+    const feet = floor + (inside ? 12 : -19 + Math.round(penView.depth * 16));
+    penView.worldUnit = unit;
+    card.style.setProperty('--world-floor', floor * unit + 'px');
+    if (avatar) {
+      avatar.style.visibility = depth && (Math.abs(horizontal) + avatar.width / 2 > W / 2 || feet < avatar.height)
+        ? 'hidden'
+        : '';
+      avatar.style.left = offsetX + (mid + (inside ? horizontal : -horizontal) - Math.floor(avatar.width / 2)) * unit + 'px';
+      avatar.style.top = offsetY + (feet - avatar.height) * unit + 'px';
+    }
+    hits.length = targets.length = 0;
+    if (inside) {
+      room(g, W, H, stamp, !['cottage', 'lodge', 'oak'].includes(inside), night);
+      return;
+    }
+    const skyH = Math.max(0, floor - 40);
+    for (let j = 0; j < 20; j++) {
+      g.fillStyle = 'rgb(' + Math.round((83 + j * 7) * (1 - night * .88)) + ',' +
+        Math.round((146 + j * 4) * (1 - night * .88)) + ',' + Math.round((203 + j) * (1 - night * .72)) + ')';
+      g.fillRect(0, Math.floor(j * skyH / 20), W, Math.ceil(skyH / 20) + 1);
+    }
+    if (night > .35 && settings.milkyway) {
+      // Real figures, projected for the real hour: south in the middle, the whole horizon across.
+      const fade = Math.min(1, (night - .35) / .4);
+      g.fillStyle = 'rgba(190,210,255,' + (.2 * fade).toFixed(3) + ')';
+      for (const [p, q] of sky.lines) {
+        const x0 = p.x * W, y0 = p.y * skyH, x1 = q.x * W, y1 = q.y * skyH, n = Math.ceil(Math.hypot(x1 - x0, y1 - y0) / 3);
+        for (let k = 1; k < n; k++) g.fillRect(Math.round(x0 + (x1 - x0) * k / n), Math.round(y0 + (y1 - y0) * k / n), 1, 1);
+      }
+      g.globalAlpha = fade;
+      for (const st of sky.stars) {
+        const x = Math.round(st.x * W), y = Math.round(st.y * skyH);
+        g.fillStyle = st.mag < 1 ? '#fff4d8' : '#f4f1ff';
+        g.fillRect(x, y, 1, 1);
+        if (st.mag < 2.6) g.fillRect(x - 1, y, 3, 1), g.fillRect(x, y - 1, 1, 3);
+        if (st.mag < .9) g.fillRect(x - 2, y, 5, 1), g.fillRect(x, y - 2, 1, 5);
+      }
+      g.globalAlpha = 1;
+    }
+    if (sunUp > 0) {
+      oval(g, Math.round(W * sunX), Math.round(skyH * (1 - sunUp * .7)), 11, 11, night > .5 ? '#e6e9df' : '#ffe696');
+    }
+    if (floor > 0) {
+      const cloud = image('/assets/Clouds/pixelite-134x40-Stratocumulus_s.png');
+      const shift = Math.floor((settings.wind ? clock * 2 : 0) - left / 10);
+      if (cloud) {
+        for (let j = ((shift % 296) + 296) % 296 - 296; j < W; j += 296) g.drawImage(cloud, j, Math.round(skyH * .24));
+      }
+    }
+    const buildings = settings.valeBuildings ?? true;
+    let perches: ReturnType<typeof surface> | undefined;
+    if (floor > 0) {
+      for (const kind of ['ranges', 'land'] as const) {
+        painter.backdrop(lg, kind, Math.round(pos * CHUNK / (kind === 'ranges' ? 4 : 2)) - mid, W, buildings);
+        g.drawImage(layer, 0, floor - 165);
+      }
+      perches = surface(g, left, floor, W, st.valley.placed, settings, penView.light, clock);
+      for (const b of st.valley.placed) {
+        if (painter.catalog?.byId.get(b.entry)?.category === 'buildings') {
+          hits.push({
+            kind: b.entry,
+            key: b.id,
+            x: mid + Math.round(valleyDelta(b.x, pos) * CHUNK),
+            y: floor - 43,
+            w: 44,
+            h: 60,
+          });
+        }
+      }
+    }
+    g.fillStyle = '#211f30';
+    g.fillRect(0, floor, W, H);
+    const lo = Math.floor((left - 60) / CHUNK), hi = Math.floor((left + W + 60) / CHUNK);
+    for (let index = lo; index <= hi; index++) {
+      const id = wrapChunk(index), x = index * CHUNK - left;
+
+      let entry = chunks.get(id);
+      if (!entry) {
+        entry = makeChunk(id, pending[id] ?? st.valley.colonies?.[id], day);
+        chunks.set(id, entry);
+      }
+      const { data: c, soil } = entry;
+      g.drawImage(soil, x, floor);
+      if (c.water) {
+        stamp(c.marine ? 'w-MAR-048' : 'w-AQU-040', x + 44, floor + 132);
+        stamp(c.marine ? 'w-MAR-049' : 'w-AQU-041', x + 220, floor + 128);
+        g.fillStyle = '#b1e4d8';
+        g.fillRect(x, floor, 256, 1);
+        for (let i = 0; i < 8; i++) {
+          g.fillRect(x + 12 + 30 * i + Math.round(5 * Math.sin(clock + i)), floor + 3 + (i * 13) % 17, 10, 1);
+        }
+      }
+      for (const p of c.chambers) if (p.prop) stamp(p.prop, x + p.x, floor + p.y + p.ry - 4);
+      if (!c.marine && c.region >= 4 && c.region <= 11) {
+        for (const patch of c.food) {
+          for (let j = 0; j < Math.floor(patch.amount * 5); j++) {
+            g.fillStyle = '#536533';
+            g.fillRect(x + patch.x + j * 3, floor + patch.y - 3 - j % 3, 1, 4 + j % 3);
+            g.fillStyle = j % 2 ? '#f3c054' : '#f8e7ba';
+            g.fillRect(x + patch.x + j * 3 - 1, floor + patch.y - 4 - j % 3, 3, 2);
+          }
+        }
+      }
+      for (const entrance of c.entrances) {
+        const ex = x + entrance.x, ey = floor + entrance.y;
+        if (!c.water) {
+          oval(g, ex, ey - 2, 19, 10, '#725039');
+          oval(g, ex, ey - 2, 13, 8, '#211925');
+        } else oval(g, ex, ey, 12, 8, '#142436');
+        hits.push({ kind: 'below', key: 'hole' + id, x: ex, y: ey, w: 42, h: 34 });
+      }
+      if (c.building && (buildings || c.building !== 'cottage')) {
+        const dx = x + c.door;
+        if (['oak', 'lodge'].includes(c.building)) stamp('t-' + c.building, dx, floor - 21);
+        else {for (const suffix of ['opening', 'albedo']) {
+            const img = image('/assets/entrances/' + c.building + '_' + suffix + '.png');
+            if (img) g.drawImage(img, dx - 48, floor - 115);
+          }}
+        hits.push({ kind: c.building, key: 'door' + id, x: dx, y: floor - 55, w: 62, h: 76 });
+      }
+      const branches = perches?.get(id);
+      // Give each bird its own roost, even while the tree art is loading.
+      const variant = (c.seed >>> 0) % 3;
+      const roosts: { x: number; y: number }[] = [];
+      for (const a of entry.animals) {
+        if (a.shelter !== 'nest') continue;
+        const k = (a.slot + variant) % 3;
+        const perch = branches?.find((p) =>
+          roosts.every((other) => Math.abs(p.x - other.x) > 40 || Math.abs(p.y - other.y) > 38)
+        );
+        const nest = perch ?? { x: a.slot === 14 ? 85 : a.slot === 15 ? 172 : c.food[k].x, y: a.slot >= 14 ? -12 : -23 };
+        roosts.push(nest);
+        if (settings.birds && (entry.population.parent?.shelter === 'nest' ? entry.population.parent === a : a.slot === 0)) {
+          const art = perch
+            ? ['w-HAB-055', 'w-HAB-058', 'w-HAB-059'][variant]
+            : c.water && !c.marine
+            ? 'w-HAB-065'
+            : variant === 1
+            ? 'w-HAB-064'
+            : 'w-HAB-063';
+          stamp(art, x + nest.x, floor + nest.y + 14);
+        }
+        a.perch = perch;
+        setBed(a, nest);
+      }
+      const dark = night > .52;
+      if (!entry.settled || still) {
+        settleResidents(entry.animals, dark);
+        entry.settled = true;
+      }
+      const population = entry.population;
+      for (let k = 0; k < ticks; k++) {
+        stepResidents(c, entry.animals, dark, .05);
+        growColony(c, population, .05);
+        entry.dirty = true;
+      }
+      if (population.dig - entry.etched >= .01 || (population.dig === 1 && entry.etched < 1)) {
+        extendGallery(soil, c, entry.etched, population.dig);
+        entry.etched = population.dig;
+      }
+      if (population.warren - entry.dug >= .02 || (population.warren >= 3 && entry.dug < 3)) {
+        extendWarren(soil, warrenWorks(c), entry.dug, population.warren);
+        entry.dug = population.warren;
+      }
+      for (const a of entry.animals) {
+        if (a.species.zone === 'bird' ? !settings.birds : !wildOn) continue;
+        const ax = x + Math.round(a.x), ay = floor + Math.round(a.y);
+        if (ax < -64 || ax > W + 64 || ay < -32 || ay > H + 80) continue;
+        let f = actorFrame(a, clock), img = image(f.url);
+        if (img) previous.set(a, { img, f });
+        else {
+          const lastFrame = previous.get(a);
+          if (!lastFrame) continue;
+          ({ img, f } = lastFrame);
+        }
+        blitActor(g, img, f, ax, ay, a.dir);
+        if (a.state === 'sleep') sleepMark(g, ax + Math.round(f.w * .23), ay - Math.round(f.foot * .8) - 4, clock + a.slot);
+        targets.push({ a, key: id + '-' + a.slot + '-' + a.species.id, x: ax, y: ay - f.foot + f.h / 2, w: f.w, h: f.h });
+      }
+      const young = nursery(population, c);
+      if (young && (population.parent?.species.zone === 'bird' ? settings.birds : wildOn)) {
+        const art = image(stageUrl(young.clip.id, 1));
+        const w = young.clip.cell[1], h = young.clip.h[1];
+        if (art) {
+          g.drawImage(
+            art,
+            young.frame * w,
+            0,
+            w,
+            h,
+            x + Math.round(young.x) + 8 - Math.floor(w / 2),
+            floor + Math.round(young.y) - h + 5,
+            w,
+            h,
+          );
+        }
+      }
+    }
+    for (const [id, entry] of chunks) {
+      if (Math.abs(valleyDelta(id, pos)) > W / CHUNK / 2 + 2) {
+        snapshot(entry);
+        chunks.delete(id);
+      }
+    }
+    if (clock - lastSave >= 20) {
+      lastSave = clock;
+      save();
+    }
+    // Travelling flocks are visitors. Resident birds keep their nests through the season.
+    if (settings.birds && !still && floor > 100 && night < .52) {
+      if (!flock && clock >= nextFlight) {
+        nextFlight = clock + 45;
+        const region = regionAt(pos).region;
+        const spring = month >= 2 && month <= 4, autumn = month >= 7 && month <= 10;
+        const ids = [7, 8, 14, 12].includes(region)
+          ? ['b70', 'b72']
+          : [1, 4, 5, 6, 9, 11].includes(region)
+          ? ['b53', 'b54', 'b56']
+          : [];
+        if (spring || autumn) {
+          flock = createFlyby(
+            BIRDS.filter((b) => ids.includes(b.id)),
+            randomStream(day + Math.floor(clock)),
+            true,
+            5,
+            spring ? 1 : -1,
+          );
+        }
+      }
+      if (flock) {
+        const b = flock.bird, img = image(birdUrl(b)), w = b.frame;
+        if (!flock.step(dt, W)) flock = undefined;
+        else if (img) {
+          for (const p of flock.positions(W)) {
+            blitActor(
+              g,
+              img,
+              { url: img.src, w, h: w, sx: p.frame * w, sy: 0, foot: w / 2 },
+              p.x,
+              p.y + Math.round(floor * .18),
+              p.direction,
+            );
+          }
+        }
+      }
+    } else flock = undefined;
+    if (night > 0) {
+      g.fillStyle = 'rgba(10,16,45,' + night * .52 + ')';
+      g.fillRect(0, 0, W, H);
+    }
+    if ((night > .4 ? settings.fireflies : settings.particles) && floor > 0) {
+      g.fillStyle = night > .4 ? '#ffda79' : '#fff6bb';
+      for (let i = 0; i < W / 24; i++) {
+        g.fillRect(
+          Math.round((i * 97 + clock * 3) % W),
+          floor - 45 - Math.round(14 * Math.sin(clock + i) + i * 23 % 68),
+          2,
+          1,
+        );
+      }
+    }
+  };
+  penView.scopeBirds = scopes;
+  const profile = (window as { __penPerf?: PenPerf }).__penPerf;
+  penView.apply = profile
+    ? (now) => {
+      if (!visible || document.hidden || penView.hold) return;
+      const start = performance.now();
+      draw(now);
+      profile.frames++;
+      profile.applyMs.push(performance.now() - start);
+      profile.animalDraws = (profile.animalDraws ?? 0) + targets.length;
+    }
+    : draw;
+  window.addEventListener('pagehide', save);
+  card.addEventListener('click', click);
+  card.addEventListener('wheel', wheel, { passive: false });
+  window.addEventListener('keydown', key);
+  return () => {
+    window.removeEventListener('pagehide', save);
+    save();
+    card.removeEventListener('click', click);
+    card.removeEventListener('wheel', wheel);
+    window.removeEventListener('keydown', key);
+    if (avatar) {
+      avatar.style.visibility = '';
+      avatar.style.width = '';
+      avatar.style.left = '';
+      avatar.style.top = '';
+    }
+    observer?.disconnect();
+    ro.disconnect();
+    painter.destroy();
+    penView.pan = null;
+    penView.panX = null;
+    penView.exploring = false;
+    penView.worldUnit = 0;
+    penView.apply = null;
+    penView.scopeBirds = null;
+    delete card.dataset.below;
+    delete card.dataset.night;
+  };
+}

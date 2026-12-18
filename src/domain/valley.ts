@@ -87,8 +87,51 @@ export interface ValleyLayout { seed: string; flora: Flora[]; stops: ValleyStop[
 // ---- what is built there, in the save
 /** Something built in the valley: which catalog entry, where (pen widths, 0..VALLEY_PW) and how far forward (0..1), and what was paid (all of it comes back when it is taken away). */
 export interface Built { id: string; entry: string; x: number; depth: number; flip?: boolean; paid: Partial<Record<ItemId, number>>; at: number }
+export interface ColonySave {
+  at: number;
+  visit: number;
+  food: number[];
+  hunger: number[];
+  dig: number;
+  /** passages a rabbit warren has dug, 0..3 (nursery, second chamber, bolt-hole) */
+  warren?: number;
+  family?: { parent: string; age: number };
+}
+export type Colonies = Record<number, ColonySave>;
 /** `pos`: where Bóbr is; `trip`: goes up each time he is sent somewhere (the map), so an open pen moves him there */
-export interface ValleySave { pos: number; trip: number; placed: Built[] }
+export interface ValleySave {
+  pos: number;
+  trip: number;
+  placed: Built[];
+  colonies?: Colonies;
+}
+
+/** Keep the simulation out of saved state. A cohort seed, food, family and
+ * excavation progress reconstruct each occupied section after eviction. */
+export function sanitizeColonies(raw: unknown): Colonies {
+  const out: Colonies = {};
+  if (!isObj(raw)) return out;
+  const valid = (v: unknown, max: number) => typeof v === 'number' && Number.isFinite(v) ? Math.max(0, Math.min(max, v)) : 0;
+  const levels = (v: unknown, n: number) => Array.isArray(v) ? v.slice(0, n).map((x) => valid(x, 1)) : [];
+  for (let i = 0; i < VALLEY_PW; i++) {
+    const item = raw[i];
+    if (!isObj(item) || !Number.isSafeInteger(item.at)) continue;
+    const f = item.family;
+    const family = isObj(f) && typeof f.parent === 'string' && /^[a-z0-9-]{1,24}$/i.test(f.parent)
+      ? { parent: f.parent, age: valid(f.age, 180) }
+      : undefined;
+    out[i] = {
+      at: valid(item.at, Number.MAX_SAFE_INTEGER),
+      visit: Math.floor(valid(item.visit, 100000)),
+      food: levels(item.food, 3),
+      hunger: levels(item.hunger, 16),
+      dig: valid(item.dig, 1),
+      ...(valid(item.warren, 3) ? { warren: valid(item.warren, 3) } : {}),
+      ...(family ? { family } : {}),
+    };
+  }
+  return out;
+}
 export const MAX_PLACED = 400;
 /** the four rows things stand in, far to near: a placed thing's depth is one of these */
 export const DEPTH_ROWS = [0.125, 0.375, 0.625, 0.875] as const;
@@ -118,13 +161,18 @@ export function sanitizeValley(raw: unknown): ValleySave {
     seen.add(p.id);
     return [{ id: p.id, entry: p.entry, x: wrapValley(p.x), depth: Math.min(1, Math.max(0, p.depth)), ...(p.flip === true ? { flip: true } : {}), paid: sanitizePaid(p.paid), at: typeof p.at === 'number' && Number.isFinite(p.at) ? p.at : 0 }];
   }).slice(0, MAX_PLACED);
-  return { pos, trip, placed };
+  const colonies=sanitizeColonies(raw.colonies);
+  return { pos, trip, placed, ...(Object.keys(colonies).length?{colonies}:{}) };
 }
 /** Two saves of the valley: where he is from `lead` (the side changed last); what is built on either side stays, unless it was taken away (`gone`: the ids with a tombstone). */
 export function mergeValley(lead: ValleySave, other: ValleySave, gone: ReadonlySet<string>): ValleySave {
   const byId = new Map<string, Built>();
   for (const p of [...other.placed, ...lead.placed]) if (!gone.has(p.id)) { const m = byId.get(p.id); if (!m || p.at >= m.at) byId.set(p.id, p); }
-  return { ...lead, placed: [...byId.values()].sort((a, b) => a.at - b.at).slice(-MAX_PLACED) };
+  const colonies={...other.colonies};
+  for(const [key,entry] of Object.entries(lead.colonies??{})){
+    if(!colonies[+key]||entry.at>=colonies[+key].at)colonies[+key]=entry;
+  }
+  return { ...lead,...(Object.keys(colonies).length?{colonies}:{}), placed: [...byId.values()].sort((a, b) => a.at - b.at).slice(-MAX_PLACED) };
 }
 /** what a cost needs from the bag that is not there (an empty object: it can be paid) */
 export function shortOf(cost: Partial<Record<ItemId, number>>, inventory: Record<string, number>): Partial<Record<ItemId, number>> {

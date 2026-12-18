@@ -1,0 +1,128 @@
+import { afterEach, expect, it, vi } from 'vitest';
+import sharp from 'sharp';
+import { type Activity, generateChunk, residents, roster } from '../domain/penWorld';
+import { actorFrame } from './penResidents';
+import { penView } from './penView';
+import { mountNativePen } from './NativePen';
+
+const settings = vi.hoisted(() => ({ pen: { clock: 'fixed', minutes: 0, birds: true, wind: false } }));
+vi.mock(
+  '../data/hooks',
+  () => ({
+    actions: { savePenColonies: vi.fn() },
+    store: { getState: () => ({ settings, valley: { trip: 0, placed: [] } }) },
+  }),
+);
+vi.mock('./PenScope', () => ({ scopeIsOn: () => false, setScope: vi.fn() }));
+vi.mock('../i18n/useT', () => ({ useT: () => {} }));
+vi.mock('./penValley', () => ({ createValleyPainter: () => ({ backdrop() {}, destroy() {} }) }));
+vi.mock('./penSurface', () => ({ createSurface: () => () => new Map() }));
+afterEach(() => vi.unstubAllGlobals());
+
+it('can draw every animal pose at 1× without sampling outside a file', async () => {
+  const base = residents(generateChunk(44))[0];
+  const frames = new Map<string, { w: number; h: number }>();
+  for (const species of roster) {
+    for (const state of ['feed', 'alert', 'sleep', 'roam', 'flee', 'fly'] as Activity[]) {
+      const f = actorFrame({ ...base, state, species, phase: .999, target: { x: 0, y: 0 } }, .25);
+      if (state === 'sleep') expect(actorFrame({ ...base, state, species }, 3.5)).toEqual(f);
+      const bounds = frames.get(f.url);
+      frames.set(f.url, { w: Math.max(f.sx + f.w, bounds?.w ?? 0), h: Math.max(f.sy + f.h, bounds?.h ?? 0) });
+    }
+  }
+  for (const [file, rect] of frames) {
+    const m = await sharp('public' + file).metadata();
+    expect(m.width, file).toBeGreaterThanOrEqual(rect.w);
+    expect(m.height, file).toBeGreaterThanOrEqual(rect.h);
+  }
+}, 30000);
+
+it('navigates the cottage and tunnel cutaway without moving the saved anchor, then releases the scene', () => {
+  const listeners = new Map<string, (e: unknown) => void>();
+  const events = {
+    addEventListener: (name: string, fn: (e: unknown) => void) => listeners.set(name, fn),
+    removeEventListener: (name: string) => listeners.delete(name),
+  };
+  const style = { setProperty() {} };
+  const rect = () => ({ left: 0, top: 0, right: 0, bottom: 0 });
+  const avatar = { width: 48, height: 44, style: {}, isConnected: true, getBoundingClientRect: rect };
+  const card = { ...events, style, dataset: {}, toggleAttribute() {}, querySelector: () => avatar };
+  const host = { clientWidth: 400, clientHeight: 400, getBoundingClientRect: rect, closest: () => card };
+  const drawImage = vi.fn();
+  let marks = 0;
+  const context = {
+    drawImage,
+    fillStyle: '',
+    fillRect(_x: number, _y: number, w: number, h: number) {
+      if (this.fillStyle === '#f7e7b0' && w === 5 && h === 1) marks++;
+    },
+    save() {},
+    restore() {},
+    translate() {},
+    scale() {},
+  };
+  const cv = { parentElement: host, style, getBoundingClientRect: rect, getContext: () => context };
+  vi.stubGlobal('document', { createElement: () => ({ getContext: () => context }) });
+  vi.stubGlobal('window', events);
+  vi.stubGlobal(
+    'ResizeObserver',
+    class {
+      observe() {}
+      disconnect() {}
+    },
+  );
+  vi.stubGlobal(
+    'Image',
+    class {
+      complete = true;
+      naturalWidth = 1;
+    },
+  );
+  vi.stubGlobal('matchMedia', () => ({ matches: false }));
+  vi.stubGlobal('devicePixelRatio', 1);
+  const leave = { current: () => {} }, places: string[] = [];
+  penView.pos = 44;
+  const stop = mountNativePen(cv as unknown as HTMLCanvasElement, (v) => places.push(v), leave);
+  try {
+    penView.apply!(1000);
+    // Nighttime still has the rabbits, sleeping in the burrow, and birds on roosts.
+    const seen = penView.scopeBirds!();
+    expect(seen.some((a) => a.key.startsWith('43-') && a.key.endsWith('ACT-M02-02'))).toBe(true);
+    expect(seen.some((a) => /^44-\d+-b/.test(a.key))).toBe(true);
+    expect(marks).toBeGreaterThan(0);
+
+    const click = (clientX: number, clientY: number) =>
+      listeners.get('click')!({ clientX, clientY, target: { closest: () => false } });
+    click(278, 197);
+    expect(places[places.length - 1]).toBe('cottage');
+    penView.apply!(1100);
+    leave.current();
+    penView.apply!(1200);
+    click(200 + generateChunk(44).route[0].x, 252);
+    expect(places[places.length - 1]).toBe('below');
+    penView.pan?.(200);
+    penView.panX?.(60);
+    penView.apply!(1300);
+    leave.current();
+    penView.apply!(1400);
+    // Evict the starting chunks, revisit, and exercise fractional device-pixel scaling.
+    penView.pos = 60;
+    penView.apply!(1500);
+    vi.stubGlobal('devicePixelRatio', 2.625);
+    penView.pos = 44;
+    penView.apply!(1600);
+    expect(penView.scopeBirds!().some((a) => a.key.startsWith('43-') && a.key.endsWith('ACT-M02-02'))).toBe(true);
+    expect(penView.exploring).toBe(false);
+    expect(penView.pos).toBe(44);
+    expect(drawImage.mock.calls.length).toBeGreaterThan(20);
+    for (const call of drawImage.mock.calls) {
+      expect(call.slice(1).every(Number.isInteger)).toBe(true);
+      if (call.length === 9) expect(call.slice(3, 5)).toEqual(call.slice(7, 9));
+    }
+  } finally {
+    stop();
+    penView.pos = 0;
+  }
+  expect(penView.apply).toBeNull();
+  expect(listeners.size).toBe(0);
+});
