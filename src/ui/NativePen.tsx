@@ -15,7 +15,7 @@ import { DEFAULT_PEN, penSkyTime } from '../domain/penSettings';
 import { moonBody, moonLit, moonPhase, nightness, sunAt } from '../domain/skybodies';
 import { type Colonies, type ColonySave, DEPTH_ROWS, regionAt, roomChunk, roomKey, roomLevel, valleyDelta } from '../domain/valley';
 import { penDay } from '../domain/penDay';
-import { bodyScale, lane } from './penScale';
+import { bodyScale, depth as depthOf } from './penScale';
 import { eaves, lodgers, mouseHole } from './penLodgers';
 import { createValleyPainter } from './penValley';
 import { penView, type ScopeBird } from './penView';
@@ -664,13 +664,16 @@ export function mountNativePen(cv: HTMLCanvasElement, setLocation: (place: strin
         entry.stored = population.larder;
         entry.dirty = true;
       }
-      // Big animals keep to a lane further back and are drawn first, so the small ones pass in front of them.
-      const back = entry.animals.some((a) => lane(a.species.name)) ? [...entry.animals].sort((p, q) => lane(q.species.name) - lane(p.species.name)) : entry.animals;
-      for (const a of back) {
+      // Nobody crowds the front edge: each animal keeps its own lane and drifts a little in depth as it walks,
+      // the big ones further back, and the far ones are drawn first so the near ones pass in front.
+      const onGround = (a: Resident) => a.y <= 4 && (a.species.zone === 'land' || a.species.zone === 'shore' || (a.species.zone === 'bird' && ['feed', 'roam', 'rest'].includes(a.state) && a.y > -2));
+      const back = (a: Resident) => onGround(a) ? Math.round(depthOf(a.species.name, a.slot, a.x) * Math.min(1, 1 - Math.max(0, a.y) / 4)) : 0;   // (eases out to nothing over the first pixels of a burrow, so nobody pops)
+      const order = [...entry.animals].sort((p, q) => back(q) - back(p));
+      for (const a of order) {
         if (a.species.zone === 'bird' ? !settings.birds : !wildOn) continue;
         if (statusOf(a.species, env.month) === 'away' || departed.has(a)) continue;
         const walker = a.species.zone === 'land' || a.species.zone === 'shore', sc = walker ? bodyScale(a.species.name) : 1;
-        const ax = x + Math.round(a.x), ay = floor + Math.round(a.y) - (walker && a.y <= .5 ? lane(a.species.name) : 0);
+        const ax = x + Math.round(a.x), ay = floor + Math.round(a.y) - back(a);
         if (ax < -64 || ax > W + 64 || ay < -32 || ay > H + 80) continue;
         let f = actorFrame(a, clock), img = image(f.url);
         if (img) previous.set(a, { img, f });
