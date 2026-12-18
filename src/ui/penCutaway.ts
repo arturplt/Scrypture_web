@@ -211,34 +211,37 @@ export function restock(cv: HTMLCanvasElement, work: WarrenWork, n: number) {
   }
 }
 
-/** An entrance on the ground. A sett throws its soil out in heaps either side; a den hides under ferns and roots; water burrows open from the bank. */
-export function mouth(g: Brush, x: number, y: number, kind: 'plain' | 'sett' | 'den' | 'water', seed: number, idle = 0) {
+/** An entrance on the ground, built from the world's own sprites round a dark hole: small stones at a warren, boulders and spoil heaps at a sett, roots and a hollow stump over a den; water burrows open from the bank. */
+export function mouth(g: Brush, x: number, y: number, kind: 'plain' | 'sett' | 'den' | 'water', seed: number, idle = 0, stamp?: Stamp) {
   if (kind === 'water') {
     oval(g, x, y, 12, 8, '#142436');
     return;
   }
+  const n = Math.abs(Math.floor(seed)), two = (k: number) => String(k).padStart(2, '0');
   if (kind === 'sett') {
-    oval(g, x - 22, y - 1, 13, 5, '#7a5238');
-    oval(g, x + 21, y - 1, 11, 4, '#7a5238');
-    oval(g, x - 22, y - 3, 8, 2, '#9a6b46');
-    oval(g, x + 21, y - 3, 6, 2, '#9a6b46');
+    oval(g, x - 24, y - 1, 13, 5, '#7a5238');
+    oval(g, x + 24, y - 1, 11, 4, '#7a5238');
+    oval(g, x - 24, y - 3, 8, 2, '#9a6b46');
+    oval(g, x + 24, y - 3, 6, 2, '#9a6b46');
   }
   oval(g, x, y - 2, kind === 'den' ? 15 : 19, kind === 'den' ? 8 : 10, '#725039');
   oval(g, x, y - 2, kind === 'den' ? 9 : 13, kind === 'den' ? 5 : 8, '#211925');
-  if (idle >= 1) neglected(g, x, y, Math.min(1, idle / 3), seed);
-  if (kind === 'den') {
-    // Fronds and a root across the opening; most of the hole stays dark behind them.
-    const r = randomStream(seed * 977 + 13);
-    for (let i = -14; i <= 14; i += 2) {
-      const h = 5 + Math.floor(r() * 9);
-      g.fillStyle = r() < .35 ? '#4e7f36' : '#355a29';
-      g.fillRect(x + i, y - 1 - h, 1, h);
-      if (r() < .4) g.fillRect(x + i + (r() < .5 ? -1 : 1), y - h, 1, 2);
+  if (stamp) {
+    if (kind === 'plain') {
+      stamp('s-RCK-02-' + two(1 + n % 6), x - 19, y + 2);
+      stamp('s-RCK-02-' + two(1 + (n + 3) % 6), x + 18, y + 2);
+    } else if (kind === 'sett') {
+      stamp('s-RCK-03-' + two(1 + n % 4), x - 33, y + 3);
+      stamp('s-RCK-03-' + two(1 + (n + 2) % 4), x + 33, y + 3);
+      stamp('s-RCK-02-' + two(1 + (n + 1) % 6), x + 17, y + 2);
+    } else {
+      // Roots arch over the opening and a hollow stump stands beside it.
+      stamp('s-VEG-03-' + two(1 + n % 3), x, y + 1);
+      stamp('s-VEG-18-03', x + 27, y + 2);
+      stamp('s-RCK-02-' + two(1 + (n + 4) % 6), x - 24, y + 2);
     }
-    g.fillStyle = '#5b3a29';
-    g.fillRect(x - 11, y - 5, 22, 1);
-    g.fillRect(x - 6, y - 4, 3, 2);
   }
+  if (idle >= 1) neglected(g, x, y, Math.min(1, idle / 3), seed);
 }
 
 // A burrow nobody has used for days: leaves drift into the mouth and a cobweb is slung across it.
