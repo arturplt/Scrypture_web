@@ -1,4 +1,5 @@
 import { digTip, type WarrenWork } from '../domain/penColony';
+import { soilFeatures } from '../domain/penSoil';
 import { CHUNK, type Chunk, type Point, randomStream } from '../domain/penWorld';
 
 type Brush = CanvasRenderingContext2D;
@@ -25,6 +26,43 @@ function passage(g: Brush, points: Point[], radius: number, color: string) {
         : Math.round(1.7 * Math.sin(x * .12 + y * .067) + 1.25 * Math.sin(y * .19 - x * .058));
       oval(g, x, y, radius + rough, radius + rough, color);
     }
+  }
+}
+// Stones, tree roots and a groundwater seam: drawn into the soil before any burrow is cut, so the burrows go round them.
+function features(g: Brush, c: Chunk, colors: string[]) {
+  const f = soilFeatures(c), r = randomStream(c.seed ^ 0x2b1d);
+  if (f.seam) {
+    for (let x = 0; x < 256; x++) {
+      const top = f.seam.y + Math.round(2 * Math.sin(x / 9));
+      g.fillStyle = '#2f5568';
+      g.fillRect(x, top, 1, f.seam.h);
+      g.fillStyle = '#5fa3b6';
+      g.fillRect(x, top, 1, 1);
+      if (r() < .08) g.fillRect(x, top + 2 + Math.floor(r() * (f.seam.h - 3)), 1 + Math.floor(r() * 3), 1);
+    }
+  }
+  for (const o of f.roots) {
+    let x = o.x;
+    for (let y = 0; y < o.len; y++) {
+      g.fillStyle = y < 4 ? '#3a241f' : '#5a3a2c';
+      g.fillRect(x, y, Math.max(1, 4 - Math.floor(y / 30)), 1);
+      if (y % 4 === 0) x += o.lean + (r() < .3 ? Math.floor(r() * 3) - 1 : 0);
+      if (y > 12 && r() < .05) {
+        const dir = r() < .5 ? -1 : 1;
+        for (let k = 1; k < 8 + Math.floor(r() * 9); k++) {
+          g.fillStyle = '#4a3024';
+          g.fillRect(x + dir * k, y + (k >> 2), 1, 1);
+        }
+      }
+    }
+  }
+  const stone = c.region >= 12 ? ['#8aa3b5', '#a9c0cf', '#5d7388'] : ['#8a7f86', '#aaa0a5', '#5c5360'];
+  for (const k of f.rocks) {
+    oval(g, k.x, k.y, k.r + 2, Math.round(k.r * .72) + 2, colors[3]);
+    oval(g, k.x, k.y, k.r, Math.round(k.r * .72), stone[0]);
+    oval(g, k.x - 2, k.y - 2, Math.round(k.r * .6), Math.round(k.r * .4), stone[1]);
+    g.fillStyle = stone[2];
+    g.fillRect(k.x - 1, k.y + Math.round(k.r * .72) - 2, Math.max(2, k.r - 2), 2);
   }
 }
 export function cutaway(c: Chunk, bankLeft = false, bankRight = false) {
@@ -62,6 +100,7 @@ export function cutaway(c: Chunk, bankLeft = false, bankRight = false) {
       if (roll(5) === 0) g.fillRect(x - 3, y, 5, 1);
     }
   }
+  features(g, c, colors);
   if (c.water) {
     for (let y = 0; y < 142; y++) {
       g.fillStyle = ['#70c4bd', '#398d98', '#297085', '#215268', '#19374e'][Math.min(4, Math.floor(y / 29))];
@@ -148,9 +187,28 @@ export function extendWarren(cv: HTMLCanvasElement, works: WarrenWork[], from: n
       const end = w.points[w.points.length - 1];
       oval(g, end.x, end.y - 4, w.chamber.rx + 3, w.chamber.ry + 3, '#63392e');
       oval(g, end.x, end.y - 4, w.chamber.rx, w.chamber.ry, '#1c1825');
-      oval(g, end.x, end.y + w.chamber.ry - 11, w.chamber.rx - 7, 4, '#674032');
+      oval(g, end.x, end.y + w.chamber.ry - 11, w.chamber.rx - 7, 4, w.wet ? '#3f6e86' : '#674032');
+      if (w.wet) oval(g, end.x - 3, end.y + w.chamber.ry - 12, Math.round((w.chamber.rx - 7) * .6), 1, '#7fc0cf');
     }
   });
+}
+
+/** Redraw a larder chamber with `n` stores (nuts, berries, roots) lying on its floor. */
+export function restock(cv: HTMLCanvasElement, work: WarrenWork, n: number) {
+  if (!work.chamber) return;
+  const g = cv.getContext('2d')!, end = work.points[work.points.length - 1], { rx, ry } = work.chamber;
+  oval(g, end.x, end.y - 4, rx, ry, '#1c1825');
+  oval(g, end.x, end.y + ry - 11, rx - 7, 4, work.wet ? '#3f6e86' : '#674032');
+  const kinds = ['#c2793a', '#8d3b49', '#d8b64e', '#5f8f4a'];
+  for (let i = 0; i < n; i++) {
+    const x = end.x - rx + 14 + Math.round((2 * rx - 28) * (i + .5) / 4), y = end.y + ry - 13 - (i % 2);
+    g.fillStyle = '#3c2a22';
+    g.fillRect(x - 1, y + 1, 7, 2);
+    g.fillStyle = kinds[i % 4];
+    g.fillRect(x, y - 2, 5, 3);
+    g.fillStyle = '#ffffff55';
+    g.fillRect(x + 1, y - 2, 2, 1);
+  }
 }
 
 /** An entrance on the ground. A sett throws its soil out in heaps either side; a den hides under ferns and roots; water burrows open from the bank. */

@@ -26,22 +26,25 @@ export function actorFrame(a: Resident, time: number) {
   }
   const animal = wildlife.get(id)!;
   const pose = animal.poses;
-  if (pose && (a.state === 'sleep' || a.state === 'feed' || a.state === 'alert')) {
-    const labels = a.state === 'sleep'
+  // Grooming nods between the feeding pose and standing; a stretch is the standing frame, longer and a little lower.
+  const st = a.state === 'groom' ? (Math.floor(time * 3) % 2 ? 'feed' : 'rest') : a.state === 'stretch' ? 'rest' : a.state;
+  const stretch = a.state === 'stretch' ? 1.14 : undefined;
+  if (pose && (st === 'sleep' || st === 'feed' || st === 'alert')) {
+    const labels = st === 'sleep'
       ? /^(sleep|curled|tuck|folded|closed)$/i
-      : a.state === 'feed'
+      : st === 'feed'
       ? /^(forage|feed)$/i
       : /^(alert|raised)$/i;
     let i = pose.labels.findIndex((v) => labels.test(v));
-    if (i < 0 && a.state === 'sleep') i = pose.labels.findIndex((v) => /^(at rest|rest|low)$/i.test(v));
+    if (i < 0 && st === 'sleep') i = pose.labels.findIndex((v) => /^(at rest|rest|low)$/i.test(v));
     if (i >= 0) {
       const w = pose.cell[1], h = pose.h[1];
-      return { url: wildUrl(id, 'poses', 1), sx: i * w, sy: 0, w, h, foot: h - 1 };
+      return { url: wildUrl(id, 'poses', 1), sx: i * w, sy: 0, w, h, foot: h - 1, ...(stretch ? { stretch } : {}) };
     }
   }
   const action = a.state === 'flee' || a.state === 'chase' ? 'run' : 'walk';
   const clip = animal.clips[action], [w, h] = clip.cell[1];
-  const phase = ['rest', 'sleep', 'alert', 'feed'].includes(a.state) ? 0 : a.phase;
+  const phase = ['rest', 'sleep', 'alert', 'feed', 'groom', 'stretch'].includes(a.state) ? 0 : a.phase;
   return {
     url: wildUrl(id, action, 1),
     sx: Math.floor(phase * clip.n) % clip.n * w,
@@ -49,6 +52,7 @@ export function actorFrame(a: Resident, time: number) {
     w,
     h,
     foot: Math.round(h * 0.88),
+    ...(stretch ? { stretch } : {}),
   };
 }
 export function blitActor(
@@ -62,7 +66,7 @@ export function blitActor(
   const left = -Math.floor(f.w / 2);
   g.save();
   g.translate(x, y);
-  g.scale(dir, 1);
+  g.scale(dir * (f.stretch ?? 1), f.stretch ? .94 : 1);
   g.drawImage(img, f.sx, f.sy, f.w, f.h, left, -f.foot, f.w, f.h);
   g.restore();
 }

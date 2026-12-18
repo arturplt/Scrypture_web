@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { colonySave, createColony, digTip, growColony, nursery, warrenWorks, WARREN_STAGES } from './penColony';
 import { generateChunk, settleResidents, stepResidents } from './penWorld';
+import { soilFeatures } from './penSoil';
 import { emptyValley, mergeValley, sanitizeValley, type Furnishing } from './valley';
 import { createStore } from '../data/store';
 import { normalize } from '../data/storage';
@@ -126,5 +127,55 @@ describe('persistent Pen colonies', () => {
       }
       expect(p.works).toHaveLength(WARREN_STAGES);
     }
+  });
+  it('digs lake lodges from the bank with a second door on the lake floor', () => {
+    const id = Array.from({ length: 160 }, (_, i) => i).find((n) => {
+      const c = generateChunk(n), p = c.water && c.home === 'lodge' ? createColony(c) : undefined;
+      return !!p?.parent && /beaver|otter/i.test(p.parent.species.name);
+    });
+    expect(id).toBeDefined();
+    const c = generateChunk(id!), works = warrenWorks(c);
+    expect(works).toHaveLength(WARREN_STAGES);
+    const door = works.find((w) => w.surface)!;
+    expect(door.surface!.y).toBeGreaterThanOrEqual(128);
+    expect(door.surface!.y).toBeLessThanOrEqual(136);
+    expect(works.filter((w) => w.chamber).every((w) => w.points.slice(-1)[0].y > 146)).toBe(true);
+  });
+
+  it('digs round stones, and stones and roots slow the digging', () => {
+    let slower = 0, checked = 0;
+    for (let n = 0; n < 60; n++) {
+      const c = generateChunk(n), f = soilFeatures(c);
+      if (c.home === 'reef') continue;
+      const works = warrenWorks(c);
+      for (const w of works) {
+        expect(w.effort).toBeGreaterThanOrEqual(1);
+        if (w.effort > 1.3) slower++;
+        for (const q of w.points.slice(1, w.surface ? -1 : undefined)) {
+          for (const k of f.rocks) expect(Math.hypot(q.x - k.x, q.y - k.y) + 1.5).toBeGreaterThanOrEqual(k.r);
+        }
+        checked++;
+      }
+    }
+    expect(checked).toBeGreaterThan(50);
+    expect(slower).toBeGreaterThan(0);
+  });
+
+  it('gives an abandoned burrow to another family and keeps the rooms already dug', () => {
+    const week = 1000 + 7 * 24 * 3600 * 1000;
+    const id = Array.from({ length: 200 }, (_, i) => i).find((n) => {
+      const c = generateChunk(n), p = createColony(c);
+      return !c.water && p.works.length > 0 && createColony(generateChunk(n), colonySave(c, { ...p, warren: 2 }, 1000), 0, week).takenOver;
+    })!;
+    expect(id).toBeDefined();
+    const c = generateChunk(id), first = createColony(c);
+    const saved = colonySave(c, { ...first, warren: 2, age: 90 }, 1000);
+    expect(createColony(generateChunk(id), saved, 0, 2000).takenOver).toBe(false);
+    const later = createColony(generateChunk(id), saved, 0, week);
+    expect(later.takenOver).toBe(true);
+    expect(later.parent!.species.id).not.toBe(saved.family!.parent);
+    expect(later.age).toBe(0);
+    expect(later.warren).toBe(2);
+    expect(colonySave(c, later, week).moved).toBe(1);
   });
 });

@@ -93,9 +93,13 @@ export interface ColonySave {
   food: number[];
   hunger: number[];
   dig: number;
-  /** passages a rabbit warren has dug, 0..3 (nursery, second chamber, bolt-hole) */
+  /** passages the burrowers have dug, 0..3 (see warrenWorks) */
   warren?: number;
   family?: { parent: string; age: number };
+  /** how many times the burrow was left and taken over by another family */
+  moved?: number;
+  /** food the parents have stored in the dug larder, 0..4 */
+  larder?: number;
 }
 export type Colonies = Record<number, ColonySave>;
 /** Something placed inside an entrance's room: its catalog entry, and where its foot stands (pixels from the room's middle; from the floor line, down is positive). */
@@ -133,6 +137,8 @@ export function sanitizeColonies(raw: unknown): Colonies {
       hunger: levels(item.hunger, 16),
       dig: valid(item.dig, 1),
       ...(valid(item.warren, 3) ? { warren: valid(item.warren, 3) } : {}),
+      ...(Math.floor(valid(item.moved, 99)) ? { moved: Math.floor(valid(item.moved, 99)) } : {}),
+      ...(Math.floor(valid(item.larder, 4)) ? { larder: Math.floor(valid(item.larder, 4)) } : {}),
       ...(family ? { family } : {}),
     };
   }

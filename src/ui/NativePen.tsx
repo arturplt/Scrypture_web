@@ -19,14 +19,14 @@ import { penView, type ScopeBird } from './penView';
 import { penLight } from './penLight';
 import { scopeIsOn, setScope } from './PenScope';
 import { wildOn } from './penPerf';
-import { cutaway, extendGallery, extendWarren, mouth, oval, type Stamp } from './penCutaway';
+import { cutaway, extendGallery, extendWarren, mouth, oval, restock, type Stamp } from './penCutaway';
 import { room } from './penRooms';
 import { createSurface } from './penSurface';
 import { actorFrame, blitActor, sleepMark } from './penResidents';
 import { useT } from '../i18n/useT';
 
 import { skyAt as starSky, type Sky } from '../domain/constellations';
-import { colonySave, createColony, growColony, nursery, warrenWorks } from '../domain/penColony';
+import { colonySave, createColony, growColony, larderWork, nursery, warrenWorks } from '../domain/penColony';
 import { stageUrl } from '../domain/lifeStages';
 import { createFlyby } from '../domain/birdFlocks';
 import { BIRDS, birdUrl } from '../domain/birds';
@@ -38,7 +38,9 @@ function makeChunk(index: number, saved: ColonySave | undefined, day: number) {
   const soil = cutaway(data, !generateChunk(index - 1).water, !generateChunk(index + 1).water);
   if (population.dig > 0) extendGallery(soil, data, 0, population.dig);
   if (population.warren > 0) extendWarren(soil, warrenWorks(data), 0, population.warren);
-  return { data, soil, population, animals: population.animals, etched: population.dig, dug: population.warren, settled: false, dirty: false };
+  const store = larderWork(population.works, population.warren);
+  if (store && population.larder) restock(soil, store, population.larder);
+  return { data, soil, population, animals: population.animals, etched: population.dig, dug: population.warren, stored: population.larder, settled: false, dirty: population.takenOver };
 }
 type Hit = { x: number; y: number; w: number; h: number; kind: string; key: string };
 export function NativePen() {
@@ -576,6 +578,13 @@ export function mountNativePen(cv: HTMLCanvasElement, setLocation: (place: strin
       if (population.warren - entry.dug >= .02 || (population.warren >= 3 && entry.dug < 3)) {
         extendWarren(soil, warrenWorks(c), entry.dug, population.warren);
         entry.dug = population.warren;
+        entry.stored = -1;
+      }
+      if (population.larder !== entry.stored) {
+        const store = larderWork(population.works, population.warren);
+        if (store) restock(soil, store, population.larder);
+        entry.stored = population.larder;
+        entry.dirty = true;
       }
       for (const a of entry.animals) {
         if (a.species.zone === 'bird' ? !settings.birds : !wildOn) continue;

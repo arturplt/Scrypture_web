@@ -150,7 +150,9 @@ export type Activity =
   | 'exit'
   | 'swim'
   | 'fly'
-  | 'dig';
+  | 'dig'
+  | 'groom'
+  | 'stretch';
 export interface Resident extends Point {
   species: Species;
   state: Activity;
@@ -282,6 +284,7 @@ export function spaceBeds(animals: Resident[]) {
   }
 }
 
+import { mindOf, tickNeeds, wanderX } from './penMind';
 export function stepResidents(c: Chunk, animals: Resident[], night: boolean, dt: number) {
   for (const p of c.food) p.amount = Math.min(1, p.amount + dt / 42);
   for (const a of animals) {
@@ -294,6 +297,8 @@ export function stepResidents(c: Chunk, animals: Resident[], night: boolean, dt:
       a.target = { x: point.x, y: point.y };
     };
     const canGraze = !s.hunter && (zone === 'land' || zone === 'bird' || zone === 'shore');
+    const mind = mindOf(a), ground = zone === 'land' || zone === 'shore';
+    tickNeeds(mind, a, animals, dt);
     a.hunger = Math.min(1, a.hunger + dt * (a.state === 'sleep' ? .004 : .021));
     if (a.state === 'feed') {
       const p = c.food[a.patch], bite = Math.min(a.hunger, dt * .34, p?.amount ?? 1);
@@ -305,11 +310,11 @@ export function stepResidents(c: Chunk, animals: Resident[], night: boolean, dt:
     } else if (a.state !== 'forage') a.patch = -1;
     const underground = ['enter', 'exit', 'sleep', 'dig'].includes(a.state);
     const danger = zone === 'land' && !s.hunter && !underground &&
-      animals.find((b) => b.species.hunter && b.state !== 'sleep' && b.y <= 0 && Math.abs(b.x - a.x) < 46);
+      animals.find((b) => b.species.hunter && b.state !== 'sleep' && b.y <= 0 && Math.abs(b.x - a.x) < 46 * (1.35 - .7 * mind.bold));
     a.remaining -= dt;
     const arrived = Math.hypot(a.x - a.target.x, a.y - a.target.y) < 0.5;
     if (a.state === 'sleep') {
-      if (active && a.remaining <= 0) {
+      if (active && a.remaining <= 0 && mind.energy > .7) {
         if (a.shelter === 'burrow') {
           a.node = path.length - 2;
           set('exit', Infinity, path[a.node]);
@@ -320,7 +325,7 @@ export function stepResidents(c: Chunk, animals: Resident[], night: boolean, dt:
       if (arrived) {
         const entering = a.state === 'enter';
         if (entering && a.node === path.length - 1) set('sleep', active ? 3 + r() * 4 : 0, path[a.node]);
-        else if (!entering && a.node === 0) set('rest', .3);
+        else if (!entering && a.node === 0) set(ground ? 'stretch' : 'rest', ground ? 1.1 : .3);
         else {
           a.node += entering ? 1 : -1;
           set(a.state, Infinity, path[a.node]);
@@ -341,10 +346,15 @@ export function stepResidents(c: Chunk, animals: Resident[], night: boolean, dt:
         a.node = a.node === 1 ? 0 : 1;
         set('dig', Infinity, path[a.node]);
       }
-    } else if (danger && a.state !== 'flee' && a.state !== 'alert') {
-      set('alert', 0.25);
+    } else if (ground && a.shelter === 'burrow' && mind.energy < .1 && !danger && a.state !== 'flee' && a.state !== 'alert') {
+      // Spent: go below for a nap.
+      set('return', Infinity, path[0]);
+    } else if ((danger || (mind.fear > .6 && ground)) && a.state !== 'flee' && a.state !== 'alert') {
+      mind.fear = Math.max(mind.fear, danger ? .7 : 0);
+      set('alert', 0.25 + (1 - mind.bold) * .1);
     } else if (a.state === 'alert' && a.remaining <= 0) {
       set('flee', 1.6, { x: danger && danger.x > a.x ? 20 : 236, y: 0 });
+      mind.fear = 1;
     } else if (a.state === 'flee' && (arrived || a.remaining <= 0) && /rabbit|mouse|vole|rat|shrew/i.test(s.name)) {
       set('return', Infinity, path[0]);
     } else if (a.state === 'forage' && arrived) {
@@ -357,7 +367,8 @@ export function stepResidents(c: Chunk, animals: Resident[], night: boolean, dt:
         );
       // A shared patch can be exhausted. Pick the nearest one with a meal left.
       let patch = -1, best = Infinity;
-      if (canGraze && a.hunger > .58) {
+      const wary = mind.fear > .5 && a.hunger < .85;
+      if (canGraze && (a.hunger > .58 || mind.thirst > .62) && !wary) {
         for (let i = 0; i < c.food.length; i++) {
           const p = c.food[i], distance = Math.abs(p.x - a.x);
           if (p.amount > .35 && distance < best) {
@@ -366,8 +377,13 @@ export function stepResidents(c: Chunk, animals: Resident[], night: boolean, dt:
           }
         }
       }
-      const x = 24 + r() * 208;
-      if (patch !== -1) {
+      const x = ground ? wanderX(mind, a, animals, r) : 24 + r() * 208;
+      const drink = patch === -1 && ground && c.water && mind.thirst > .62 && !wary;
+      if (drink) {
+        // Down to the water's edge: the bank at either end of a lake.
+        set('forage', Infinity, { x: a.x < 128 ? 26 : 230, y: 0 });
+        a.patch = -1;
+      } else if (patch !== -1) {
         a.patch = patch;
         set('forage', Infinity, c.food[patch]);
       } else if (zone === 'bird' && a.state === 'fly' && a.y >= -16) set('feed', 1 + r() * 3);
@@ -379,13 +395,14 @@ export function stepResidents(c: Chunk, animals: Resident[], night: boolean, dt:
       } else if (zone === 'air' || (zone === 'bird' && (a.state === 'perch' || r() < 0.65))) {
         set('fly', 4, { x, y: -30 - r() * 82 });
       } else if (r() < 0.55 || a.y < -20) set(zone === 'bird' ? 'fly' : 'roam', 5, { x, y: zone === 'bird' ? -r() * 14 : 0 });
+      else if (ground && r() < .3) set(r() < .65 ? 'groom' : 'stretch', 1.4 + r() * 2);
       else set(canGraze ? 'rest' : r() < 0.4 ? 'feed' : 'rest', 1 + r() * 4);
     }
     // Walkers and feeding birds belong on the ground line: a food patch or a
     // roaming point above it only sets how far along they go, never how high.
     if (
       (zone === 'land' || zone === 'shore' || (zone === 'bird' && (a.state === 'feed' || a.state === 'roam'))) &&
-      ['feed', 'rest', 'roam', 'forage', 'stalk', 'chase', 'alert'].includes(a.state) && a.target.y < 0
+      ['feed', 'rest', 'roam', 'forage', 'stalk', 'chase', 'alert', 'groom', 'stretch'].includes(a.state) && a.target.y < 0
     ) a.target = { x: a.target.x, y: 0 };
     const dx = a.target.x - a.x, dy = a.target.y - a.y, d = Math.hypot(dx, dy);
     const speed = ['return', 'enter', 'exit'].includes(a.state)
@@ -400,7 +417,7 @@ export function stepResidents(c: Chunk, animals: Resident[], night: boolean, dt:
       ? 6
       : a.state === 'stalk'
       ? 9
-      : 19;
+      : 19 * (ground ? .55 + .45 * Math.min(1, mind.energy / .4) : 1);
     if (d > 0) {
       const step = Math.min(dt * speed, d);
       a.x += dx * step / d;

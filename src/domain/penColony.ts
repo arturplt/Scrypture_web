@@ -1,5 +1,7 @@
 import { LIFE_STAGES } from './lifeStages';
 import { type Chunk, type Point, randomStream, type Resident, residents, setBed } from './penWorld';
+import { mindOf } from './penMind';
+import { clearOf, effort, soilFeatures } from './penSoil';
 import type { ColonySave } from './valley';
 
 const normalName = (s: string) =>
@@ -18,8 +20,12 @@ export interface WarrenWork {
   radius: number;
   /** the chamber at the end of the new passage; absent for a loop or a way out */
   chamber?: { rx: number; ry: number };
-  /** where the passage comes out on the ground, when it does */
+  /** where the passage comes out on the ground (or on the lake floor), when it does */
   surface?: Point;
+  /** how many times longer than plain soil this takes to dig (stones, roots, wet seams, depth) */
+  effort: number;
+  /** the chamber floor sits in groundwater */
+  wet?: boolean;
 }
 
 // What a pair digs, in order, by what the chunk's home is. Rabbits: a nursery off
@@ -36,8 +42,19 @@ export function warrenWorks(c: Chunk): WarrenWork[] {
   const lower = { x: clamp(fork.x - side * pick(30, 64)), y: Math.max(bed.y, fork.y) + pick(30, 52) };
   const out = { x: clamp(bed.x + side * pick(30, 60)), y: 0 };
   const bend = (a: Point, b: Point) => ({ x: Math.round((a.x + b.x) / 2) + pick(-9, 9), y: Math.round((a.y + b.y) / 2) + pick(-6, 6) });
-  let list: WarrenWork[];
-  if (c.home === 'sett') {
+  type Plan = Omit<WarrenWork, 'effort' | 'wet'>;
+  let list: Plan[];
+  if (c.water) {
+    // Lake dwellers: a dry nursery in the bank, a second door from the lake floor, a cache chamber for stores.
+    const dry = { x: clamp(fork.x + side * pick(34, 62)), y: fork.y + pick(20, 34) };
+    const door = { x: clamp(mid.x - side * pick(50, 90)), y: pick(128, 136) };
+    const cache = { x: clamp(mid.x + side * pick(40, 70)), y: mid.y + pick(26, 40) };
+    list = [
+      { points: [fork, bend(fork, dry), dry], radius: 10, chamber: { rx: 29, ry: 16 } },
+      { points: [bed, bend(bed, door), { x: door.x, y: door.y + 28 }, door], radius: 10, surface: door },
+      { points: [mid, bend(mid, cache), cache], radius: 9, chamber: { rx: 22, ry: 14 } },
+    ];
+  } else if (c.home === 'sett') {
     const deep = { x: clamp(bed.x - side * pick(30, 70)), y: bed.y + pick(44, 62) };
     const way = { x: clamp(mid.x + side * pick(70, 110)), y: 0 };
     list = [
@@ -62,9 +79,18 @@ export function warrenWorks(c: Chunk): WarrenWork[] {
     ];
   }
   const round = (q: Point) => ({ x: Math.round(q.x), y: Math.round(q.y) });
-  return list.map((w) => ({ ...w, points: w.points.map(round), ...(w.surface ? { surface: round(w.surface) } : {}) }));
+  const seam = soilFeatures(c).seam;
+  return list.map((w) => {
+    // Stones are dug round: every new waypoint moves clear of them, but the old gallery it starts from and the surface stay put.
+    const last = w.points.length - 1;
+    const points = w.points.map((q, i) => i === 0 || (w.surface && i === last) ? round(q) : clearOf(c, q, w.chamber && i === last ? w.chamber.rx * .5 : w.radius + 2));
+    const end = points[last], wet = !!(w.chamber && seam && end.y + w.chamber.ry - 11 >= seam.y && end.y + w.chamber.ry - 11 <= seam.y + seam.h + 8);
+    return { ...w, points, ...(w.surface ? { surface: points[last] } : {}), effort: effort(c, points, w.radius), ...(wet ? { wet } : {}) };
+  });
 }
-export const isRabbitry = (c: Chunk, parent?: Resident) => !!parent && !c.water && /rabbit|badger|red fox/i.test(parent.species.name);
+// Who digs: rabbits, badgers and foxes in the soil, beavers and otters into the lake bank.
+export const isDigger = (c: Chunk, parent?: Resident) =>
+  !!parent && (c.water ? c.home === 'lodge' && /beaver|otter/i.test(parent.species.name) : /rabbit|badger|red fox/i.test(parent.species.name));
 
 // The way down to a dug chamber: the parent's own route up to where the new passage branches off.
 function pathVia(c: Chunk, work: WarrenWork) {
@@ -101,14 +127,28 @@ function relative(c: Chunk, parent: Resident, slot: number, nursery?: WarrenWork
 
 // One household per chunk. Retain the adults and one grown offspring so
 // revisiting a well-fed colony cannot cause unbounded population growth.
-export function createColony(c: Chunk, saved?: ColonySave, initialVisit = 0) {
+export const LARDER_MAX = 4;
+const STOCK_SECONDS = 25;
+/** The dug chamber that holds the stores: the last one dug (the den's larder, the lodge's cache), once it exists. */
+export function larderWork(works: WarrenWork[], warren: number) {
+  for (let i = Math.min(works.length, Math.floor(warren)) - 1; i >= 0; i--) if (works[i].chamber) return works[i];
+  return undefined;
+}
+export const ABANDON_AFTER = 3 * 24 * 3600 * 1000;
+export function createColony(c: Chunk, saved?: ColonySave, initialVisit = 0, now = Date.now()) {
   const visit = saved?.visit ?? initialVisit;
   const animals = residents(c, visit);
   const eligible = animals.filter((a) => stagesFor(a));
-  const parent = eligible.find((a) => a.species.id === saved?.family?.parent) ??
-    eligible.find((a) => a.shelter === 'burrow') ?? eligible[0];
-  const age = parent && saved?.family?.parent === parent.species.id ? saved.family.age : 0;
-  const warren = isRabbitry(c, parent) ? Math.min(WARREN_STAGES, saved?.warren ?? 0) : 0;
+  const owner = eligible.find((a) => a.species.id === saved?.family?.parent);
+  // A burrow left alone for days is abandoned: another burrower of the neighbourhood moves into the dug rooms and starts its own family there.
+  const strangers = eligible.filter((a) => a.shelter === 'burrow' && isDigger(c, a) && a.species.id !== saved?.family?.parent);
+  const moved = saved?.moved ?? 0;
+  const squatter = saved && owner && (saved.warren ?? 0) >= 1 && now - saved.at > ABANDON_AFTER && strangers.length ? strangers[moved % strangers.length] : undefined;
+  const parent = squatter ?? owner ?? eligible.find((a) => a.shelter === 'burrow') ?? eligible[0];
+  const age = !squatter && parent && saved?.family?.parent === parent.species.id ? saved.family.age : 0;
+  const warren = isDigger(c, parent) ? Math.min(WARREN_STAGES, saved?.warren ?? 0) : 0;
+  const larder = Math.min(LARDER_MAX, saved?.larder ?? 0), stock = 0;
+  const tenants = moved + (squatter ? 1 : 0);
   const partner = parent ? relative(c, parent, 14) : undefined;
   if (partner) animals.push(partner);
   if (parent && age >= GROWN) animals.push(relative(c, parent, 15, warren >= 1 ? warrenWorks(c)[0] : undefined));
@@ -128,7 +168,7 @@ export function createColony(c: Chunk, saved?: ColonySave, initialVisit = 0) {
     mole.y = bed.y;
     mole.target = bed;
   }
-  return { animals, visit, parent, partner, age, mole, dig, warren, works: isRabbitry(c, parent) ? warrenWorks(c) : [] };
+  return { animals, visit, parent, partner, age, mole, dig, warren, tenants, larder, stock, takenOver: !!squatter, works: isDigger(c, parent) ? warrenWorks(c) : [] };
 }
 export type Colony = ReturnType<typeof createColony>;
 
@@ -138,6 +178,8 @@ export function colonySave(c: Chunk, p: Colony, at: number): ColonySave {
     visit: p.visit,
     dig: p.dig,
     ...(p.warren ? { warren: Math.round(p.warren * 1000) / 1000 } : {}),
+    ...(p.tenants ? { moved: p.tenants } : {}),
+    ...(p.larder ? { larder: p.larder } : {}),
     food: c.food.map((f) => Math.round(f.amount * 1000) / 1000),
     hunger: p.animals.map((a) => Math.round(a.hunger * 1000) / 1000),
     ...(p.parent ? { family: { parent: p.parent.species.id, age: p.age } } : {}),
@@ -161,12 +203,12 @@ export function growColony(c: Chunk, p: Colony, dt: number) {
       mole.target = mole.path[0];
     }
   }
-  if (isRabbitry(c, parent) && partner && p.warren < WARREN_STAGES && (p.warren >= 1 || p.age > 0)) {
+  if (isDigger(c, parent) && partner && p.warren < WARREN_STAGES && (p.warren >= 1 || p.age > 0)) {
     // Both rabbits work the soil while they are up, fed and not frightened.
-    const calm = [parent!, partner].every((a) => a.hunger < .5 && ['rest', 'roam', 'feed', 'forage'].includes(a.state));
+    const calm = [parent!, partner].every((a) => a.hunger < .5 && ['rest', 'roam', 'feed', 'forage', 'groom', 'stretch'].includes(a.state));
     if (calm) {
       const before = p.warren;
-      p.warren = Math.min(WARREN_STAGES, p.warren + dt / STAGE_SECONDS);
+      p.warren = Math.min(WARREN_STAGES, p.warren + dt / STAGE_SECONDS / (p.works[Math.min(WARREN_STAGES - 1, Math.floor(p.warren))]?.effort ?? 1));
       // The first completed chamber becomes the nursery: the grown young sleep there.
       if (before < 1 && p.warren >= 1) {
         const kit = p.animals.find((a) => a.slot === 15);
@@ -175,6 +217,30 @@ export function growColony(c: Chunk, p: Colony, dt: number) {
           kit.path = pathVia(c, work);
           setBed(kit, end);
         }
+      }
+    }
+  }
+  if (parent && partner) {
+    // Parents keep to the ground round the nursery while the young are in it.
+    const young = p.age > 0 && p.age < GROWN, bed = parent.path[parent.path.length - 1];
+    for (const a of [parent, partner]) {
+      const m = mindOf(a);
+      m.home = young ? bed.x : m.home;
+      m.range = young ? Math.min(m.range, 46) : m.range;
+    }
+    // Stores: well-fed parents put food by in the larder; a hungry one eats from it before foraging.
+    const larder = larderWork(p.works, p.warren);
+    if (larder) {
+      const fed = [parent, partner].every((a) => a.hunger < .3 && ['rest', 'roam', 'feed', 'groom', 'stretch'].includes(a.state));
+      p.stock = fed ? p.stock + dt : 0;
+      if (p.stock >= STOCK_SECONDS && p.larder < LARDER_MAX) {
+        p.larder++;
+        p.stock = 0;
+      }
+      const hungry = [parent, partner].find((a) => a.hunger > .72 && a.state !== 'flee');
+      if (hungry && p.larder > 0) {
+        hungry.hunger = Math.max(0, hungry.hunger - .45);
+        p.larder--;
       }
     }
   }
