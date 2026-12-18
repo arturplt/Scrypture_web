@@ -18,6 +18,8 @@ export interface Env {
   /** 0 flat .. 1 a ridge just upwind: the mountain-wave source, for a wind blowing towards `windDir` */ ridge?(x: number, y: number, windDir: number): number;
   biome?(x: number, y: number): Biome;
   /** the weather controller's pull towards a preset (see weatherController.ts): applied last, so natural weather and a forced one blend smoothly */ bias?(t: number): AtmosBias | null;
+  /** added to the air last, after any preset's pull (the inspector's manual sliders; all zero normally) */ offset?: { humidity: number; instability: number; temperature: number; front: number };
+  /** multiplies how many formations the air grows (1 = as the weather says); the inspector's coverage slider */ coverage?: number;
   /** multiplies how fast everything drifts (a scene may want clouds to move visibly faster than real wind); default 1 */ windGain?: number;
 }
 
@@ -38,8 +40,10 @@ export const heating = (hour: number) => (hour <= 6 || hour >= 21 ? 0 : Math.sin
 // ---- the wind: mean vector plus bounded wobbles, so position and velocity are both closed forms --------------------------------------------
 const WOB = [[5400, 0.0], [13000, 1.7], [31000, 4.1]] as const;   // periods (s) and phases
 function wobbleAmp(seed: number, i: number) { return 0.18 + 0.2 * noise1(i * 3.1, seed + 40); }
+/** Development only: turns and scales the mean wind (moving every cloud, since positions are the wind's integral). Neutral unless the inspector changes it. */
+export const windTweak = { rot: 0, scale: 1 };
 function meanWind(seed: number): [number, number] {
-  const dir = noise1(11.3, seed + 31) * Math.PI * 2, sp = 4 + 7 * noise1(5.7, seed + 32);
+  const dir = noise1(11.3, seed + 31) * Math.PI * 2 + windTweak.rot, sp = (4 + 7 * noise1(5.7, seed + 32)) * windTweak.scale;
   return [Math.cos(dir) * sp, Math.sin(dir) * sp];
 }
 /** How far the air has travelled by weather time `t` (m), in `out`. */
@@ -92,6 +96,8 @@ export function atmosAt(env: Env, t: number, x: number, y: number, out: Atmos = 
   out.front = front;
   const b = env.bias?.(t);
   if (b && b.w > 0) { const w = b.w; out.humidity = lerp(out.humidity, b.humidity, w); out.humidityHigh = lerp(out.humidityHigh, b.humidityHigh, w); out.instability = lerp(out.instability, b.instability, w); out.front = lerp(out.front, b.front, w); out.temperature = lerp(out.temperature, b.temperature + 8 * (diurnal - 0.4), w); }
+  const o = env.offset;
+  if (o) { out.humidity = clamp(out.humidity + o.humidity); out.humidityHigh = clamp(out.humidityHigh + o.humidity * 0.6); out.instability = clamp(out.instability + o.instability); out.front = clamp(out.front + o.front); out.temperature += o.temperature; }
   out.windDir = dir; out.windSpeed = speed; out.hour = hour; out.season = warm;
   return out;
 }

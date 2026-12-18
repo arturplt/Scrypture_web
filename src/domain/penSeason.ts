@@ -1,4 +1,4 @@
-import { rainAt, showersOn } from './penWeather';
+import { rainAt, showersOn, snowingNow } from './penWeather';
 import type { Species } from './penWorld';
 
 // The year and the weather as the Pen's wildlife meet them. All pure: the same date and place always give the same answer.
@@ -36,7 +36,7 @@ export interface Env {
 export function envAt(t: number, month: number, cold = false): Env {
   const warmth = Math.max(0, warmthOf(month) - (cold ? .25 : 0)), season = seasonOf(month);
   const rain = rainAt(t);
-  const snowing = rain > 0 && warmth < .22;
+  const snowing = rain > 0 && (snowingNow() ?? warmth < .22);
   const drought = (season === 'summer' || month === 8) && hash(weekOf(t), 3) < .22;
   const flood = showersOn(t).length >= 2 && rain > 0 && !snowing;
   const wet = rain > 0 ? 1.25 : 1;

@@ -37,6 +37,8 @@ import { stageUrl } from '../domain/lifeStages';
 import { createFlyby } from '../domain/birdFlocks';
 import { BIRDS, birdUrl } from '../domain/birds';
 import type { PenPerf } from './penGl';
+import { createNativeSky } from './nativeSky';
+import { penFlag } from './penPerf';
 
 // Bóbr's own sprite is drawn on a much larger sheet than the wildlife; he is shown at this share of it so he stands about as big as the animals he lives among.
 const BOBR_SCALE = .6;
@@ -63,7 +65,7 @@ export function NativePen() {
         <canvas className='scene-gl' ref={canvas} />
       </div>
       <div className='scene scene-mid native-items' />
-      {location && <button type='button' className='world-return' onClick={() => leave.current()}>↑ {t('back')}</button>}
+      {location && <button type='button' className='world-return' onClick={() => leave.current()}>{location === 'above' ? '↓' : '↑'} {t('back')}</button>}
     </>
   );
 }
@@ -120,6 +122,7 @@ export function mountNativePen(cv: HTMLCanvasElement, setLocation: (place: strin
   const say = (text: string, x: number, y: number) => { flash = { text, x, y, until: clock + 3.2 }; };
   const hits: Hit[] = [], targets: { a: Resident; key: string; x: number; y: number; w: number; h: number }[] = [];
   const start = Date.now();
+  const nativeSky = penFlag('oldclouds') ? null : createNativeSky(host);   // (the clouds, from the shared atmosphere: src/atmosphere)
   let visible = true;
   const observer = typeof IntersectionObserver === 'function'
     ? new IntersectionObserver((entries) => {
@@ -135,8 +138,8 @@ export function mountNativePen(cv: HTMLCanvasElement, setLocation: (place: strin
     inside = kind;
     depth = offset;
     if (!offset) horizontal = 0;
-    penView.exploring = !!kind || offset > 0;
-    setLocation(kind || (offset ? 'below' : ''));
+    penView.exploring = !!kind || offset !== 0;
+    setLocation(kind || (offset > 0 ? 'below' : offset < 0 ? 'above' : ''));
     card.toggleAttribute('data-below', penView.exploring);
   };
   let fade = 0;
@@ -148,7 +151,7 @@ export function mountNativePen(cv: HTMLCanvasElement, setLocation: (place: strin
   };
   leave.current = () => insideRoom >= 0 && roomLevel(insideRoom) > 0 ? goLevel(0) : change('');
   const scroll = (dy: number) => {
-    if (!inside && !scopeIsOn()) change('', Math.max(0, Math.min(610, Math.round(depth + dy / unit))));
+    if (!inside && !scopeIsOn()) change('', Math.max(-Math.round(H * 0.6), Math.min(610, Math.round(depth + dy / unit))));   // (below 0: looking up, the floor drops and more sky shows)
   };
   if (import.meta.env.DEV) {   // (a test hook: walk into an entrance without finding its door)
     (window as unknown as { __penEnter?: (kind: string, id: number) => void }).__penEnter = (kind, id) => {
@@ -437,6 +440,7 @@ export function mountNativePen(cv: HTMLCanvasElement, setLocation: (place: strin
       env = envAt(Date.now(), new Date().getMonth(), [12, 13].includes(regionAt(penView.pos).region));
       day = Math.floor(date.getTime() / 86400000);
       night = nightness(sun);
+      nativeSky?.setTime(date, night);
       if (night > .3) sky = starSky(date);
       sunX = sun.up > 0 ? sun.x : moon.x;
       sunUp = Math.max(sun.up, moon.up);
@@ -529,10 +533,12 @@ export function mountNativePen(cv: HTMLCanvasElement, setLocation: (place: strin
       oval(g, Math.round(W * sunX), Math.round(skyH * (1 - sunUp * .7)), 11, 11, night > .5 ? '#e6e9df' : '#ffe696');
     }
     if (floor > 0) {
-      const cloud = image('/assets/Clouds/pixelite-134x40-Stratocumulus_s.png');
-      const shift = Math.floor((settings.wind ? clock * 2 : 0) - left / 10);
-      if (cloud) {
-        for (let j = ((shift % 296) + 296) % 296 - 296; j < W; j += 296) g.drawImage(cloud, j, Math.round(skyH * .24));
+      if (!nativeSky?.draw(g, W, skyH, left, still)) {   // (until the sky is ready, or if it cannot run: the one old cloud)
+        const cloud = image('/assets/Clouds/pixelite-134x40-Stratocumulus_s.png');
+        const shift = Math.floor((settings.wind ? clock * 2 : 0) - left / 10);
+        if (cloud) {
+          for (let j = ((shift % 296) + 296) % 296 - 296; j < W; j += 296) g.drawImage(cloud, j, Math.round(skyH * .24));
+        }
       }
     }
     const buildings = settings.valeBuildings ?? true;
@@ -885,6 +891,7 @@ export function mountNativePen(cv: HTMLCanvasElement, setLocation: (place: strin
     }
     observer?.disconnect();
     ro.disconnect();
+    nativeSky?.dispose();
     painter.destroy();
     penView.pan = null;
     penView.panX = null;

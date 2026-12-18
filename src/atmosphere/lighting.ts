@@ -20,8 +20,9 @@ export interface LightState {
   /** a lightning flash 0..1, and where on the sky (0..1 across) */ flash: number; flashX: number;
   /** tonal bands (2..8): the lit amount is rounded to this many steps */ bands: number;
   /** 0..1 night */ night: number;
+  /** the host darkens the whole scene at night itself (the pen's CSS filter): the clouds then keep a day-like exposure so they are not dimmed twice */ hostDims: boolean;
 }
-export const newLight = (): LightState => ({ sunDir: [0, 0.5, 0.5], moonDir: [0, 0.5, 0.5], sunCol: [1, 1, 1], sunK: 1, moonCol: [0.5, 0.6, 1], moonK: 0, ambCol: [0.6, 0.7, 1], ambK: 0.5, rimCol: [1, 0.7, 0.4], rimK: 0, storm: 0, flash: 0, flashX: 0.5, bands: 5, night: 0 });
+export const newLight = (): LightState => ({ sunDir: [0, 0.5, 0.5], moonDir: [0, 0.5, 0.5], sunCol: [1, 1, 1], sunK: 1, moonCol: [0.5, 0.6, 1], moonK: 0, ambCol: [0.6, 0.7, 1], ambK: 0.5, rimCol: [1, 0.7, 0.4], rimK: 0, storm: 0, flash: 0, flashX: 0.5, bands: 5, night: 0, hostDims: false });
 
 const norm = (v: Vec3): Vec3 => { const l = Math.hypot(v[0], v[1], v[2]) || 1; v[0] /= l; v[1] /= l; v[2] /= l; return v; };
 
@@ -39,7 +40,7 @@ const AMB_DAY: Vec3 = [0.62, 0.74, 1], AMB_DUSK: Vec3 = [0.6, 0.5, 0.78], AMB_NI
 const RIM_GOLD: Vec3 = [1, 0.72, 0.32];
 const T: Vec3 = [0, 0, 0];
 
-export interface LightInput { sun: SkyBody; moon: SkyBody; /** 0..1 how lit the moon is */ moonLit: number; /** 0..1 */ night: number; /** how much of the sun the clouds let through (0 hidden .. 1 clear) */ sunVisibility: number; /** 0..1 how stormy the sky looks */ storm: number; flash?: number; flashX?: number; bands?: number }
+export interface LightInput { sun: SkyBody; moon: SkyBody; /** 0..1 how lit the moon is */ moonLit: number; /** 0..1 */ night: number; /** how much of the sun the clouds let through (0 hidden .. 1 clear) */ sunVisibility: number; /** 0..1 how stormy the sky looks */ storm: number; flash?: number; flashX?: number; bands?: number; hostDims?: boolean }
 
 /** Fills `out` for the current sky. Allocation-free. */
 export function computeLight(i: LightInput, out: LightState = newLight()): LightState {
@@ -52,7 +53,7 @@ export function computeLight(i: LightInput, out: LightState = newLight()): Light
   lerp3(AMB_DAY, AMB_DUSK, low * (1 - i.night), T); lerp3(T, AMB_NIGHT, i.night, out.ambCol); lerp3(out.ambCol, AMB_STORM, i.storm * (1 - i.night * 0.6), out.ambCol);
   out.ambK = lerp(0.62, 0.3, i.night) * (1 - 0.2 * i.storm);
   out.rimCol = RIM_GOLD; out.rimK = low * (1 - i.night) * smooth(-0.05, 0.05, i.sun.up) * (0.4 + 0.6 * i.sunVisibility);
-  out.storm = clamp(i.storm); out.flash = clamp(i.flash ?? 0); out.flashX = i.flashX ?? 0.5; out.bands = i.bands ?? 5; out.night = clamp(i.night);
+  out.storm = clamp(i.storm); out.flash = clamp(i.flash ?? 0); out.flashX = i.flashX ?? 0.5; out.bands = i.bands ?? 5; out.night = clamp(i.night); out.hostDims = !!i.hostDims;
   return out;
 }
 
@@ -60,8 +61,9 @@ export function computeLight(i: LightInput, out: LightState = newLight()): Light
 export function flatTint(l: LightState, density: number, out: Vec3 = [1, 1, 1]): Vec3 {
   const sun = l.sunK * (1 - density * 0.35), moon = l.moonK;
   for (let c = 0; c < 3; c++) {
-    const lit = l.sunCol[c] * sun + l.moonCol[c] * moon + l.ambCol[c] * l.ambK * 0.6 + l.flash * 0.9;
-    const base = lerp(1, 0.55, l.storm * density) * lerp(1, 0.72, l.night);
+    let lit = l.sunCol[c] * sun + l.moonCol[c] * moon + l.ambCol[c] * l.ambK * 0.6 + l.flash * 0.9;
+    if (l.hostDims) lit = Math.max(lit, 0.5 * (1 - 0.5 * l.storm));
+    const base = lerp(1, 0.55, l.storm * density) * (l.hostDims ? 1 : lerp(1, 0.72, l.night));
     out[c] = quant(clamp(base * (0.45 + 0.75 * lit), 0, 1.25), l.bands * 2);
   }
   return out;
@@ -69,3 +71,10 @@ export function flatTint(l: LightState, density: number, out: Vec3 = [1, 1, 1]):
 /** Rounds to a number of steps (never fewer than 2): the tonal bands. */
 export const quant = (v: number, steps: number) => Math.round(v * steps) / steps;
 export const relightAmount = (n: Vec3, l: Vec3) => (n[0] * l[0] + n[1] * l[1] + n[2] * l[2]) - (n[0] * BAKED[0] + n[1] * BAKED[1] + n[2] * BAKED[2]);
+
+/** The colour the far clouds fade towards: the horizon's: pale blue by day, peach at dawn and dusk, near-black blue at night. */
+export function skyHaze(l: LightState, out: Vec3 = [0, 0, 0]): Vec3 {
+  const low = l.rimK, day: Vec3 = [0.72, 0.84, 0.98], dusk: Vec3 = [0.98, 0.7, 0.55], night: Vec3 = [0.07, 0.1, 0.22];
+  lerp3(day, dusk, clamp(low * 1.3), T); lerp3(T, night, l.night, out);
+  const s = 1 - 0.35 * l.storm; out[0] *= s; out[1] *= s; out[2] *= s; return out;
+}

@@ -182,7 +182,7 @@ export function createPenGl(host: HTMLElement, before: Element | null, onLost: (
       let bound: WebGLTexture | undefined;
       for (const L of layers) {
         const img = L.img, sp = L.sprite;
-        if (L.height <= 0) continue;
+        if (L.height <= 0 || L.opacity <= 0) continue;   // (a layer a scene has replaced, or faded out entirely)
         const canvas = img instanceof HTMLCanvasElement;
         if (canvas ? !sp?.version || sp.x >= W || sp.x + sp.w <= 0 : !img.complete || !img.naturalWidth) continue;
         const pw = canvas ? img.width : img.naturalWidth, ph = canvas ? img.height : img.naturalHeight;

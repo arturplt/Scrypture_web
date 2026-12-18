@@ -11,7 +11,7 @@
 import { PerfPanel, tone, v, type Section } from '../screens/perfpanel';
 import type { PenPerf } from './penGl';
 
-export type PenFlag = 'noworker' | 'nofx' | 'nopollen' | 'nofly' | 'nofilter' | 'noblend' | 'noupload' | 'halfres' | 'wild' | 'nowild' | 'eco' | 'nobirdupload' | 'vindex' | 'noenvlru' | 'nogrow' | 'nopondplants';
+export type PenFlag = 'noworker' | 'nofx' | 'nopollen' | 'nofly' | 'nofilter' | 'noblend' | 'noupload' | 'halfres' | 'wild' | 'nowild' | 'eco' | 'nobirdupload' | 'vindex' | 'noenvlru' | 'nogrow' | 'nopondplants' | 'oldclouds';
 const search = typeof location === 'undefined' ? '' : location.search;
 const params = new URLSearchParams(search);
 export const penFlags: ReadonlySet<string> = new Set((params.get('pen') ?? '').split(',').filter(Boolean));

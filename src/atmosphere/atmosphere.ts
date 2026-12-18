@@ -15,7 +15,7 @@ import { clamp, hash01, smooth } from './rng';
 export interface AtmosphereInit {
   seed: number; hourAt(t: number): number; season: number;
   terrain?: Env['terrain']; water?: Env['water']; ridge?: Env['ridge']; biome?: Env['biome']; windGain?: number;
-  quality?: QualityName; /** let the frame-time governor choose */ auto?: boolean;
+  quality?: QualityName; /** let the governor choose, from the cost (ms) the host reports each frame: change down above `slowMs`, up below `fastMs` */ auto?: boolean | { slowMs: number; fastMs: number };
   /** weather time at start (s) */ t0?: number;
 }
 /** What a scene says about the sky each frame. */
@@ -33,12 +33,15 @@ export class Atmosphere {
   private tMask = -1e9; private sunVis = 1;
   private readonly tmpA = newAtmos(); private readonly tmpW: [number, number] = [0, 0];
   timers = { sim: 0, shadow: 0, light: 0 };
+  /** manual nudges (the inspector): hours added to the clock the weather uses, and additive offsets to the air */
+  hourOffset = 0; readonly offset = { humidity: 0, instability: 0, temperature: 0, front: 0 };
 
   private constructor(init: AtmosphereInit, atlas: CloudAtlas, alphas?: FrameAlpha[]) {
     const c = this.controller;
-    this.env = { seed: init.seed, hourAt: init.hourAt, season: init.season, terrain: init.terrain, water: init.water, ridge: init.ridge, biome: init.biome, windGain: init.windGain, bias: t => c.biasAt(t) };
+    const hourAt = init.hourAt;
+    this.env = { seed: init.seed, hourAt: t => (((hourAt(t) + this.hourOffset) % 24) + 24) % 24, offset: this.offset, season: init.season, terrain: init.terrain, water: init.water, ridge: init.ridge, biome: init.biome, windGain: init.windGain, bias: t => c.biasAt(t) };
     this.atlas = atlas; this.quality = QUALITY[init.quality ?? 'high'];
-    this.governor = init.auto ? new QualityGovernor(this.quality.name) : null;
+    this.governor = init.auto ? new QualityGovernor(this.quality.name, 'low', 'ultra', typeof init.auto === 'object' ? init.auto.slowMs : 22, typeof init.auto === 'object' ? init.auto.fastMs : 12) : null;
     this.sim = new CloudSim(this.env, atlas.manifest, { budget: this.quality.spriteBudget, layers: this.quality.layers });
     this.sim.t = init.t0 ?? 0;
     this.alphas = alphas ?? alphaFromImage(atlas.manifest, atlas.color);
@@ -114,12 +117,13 @@ export class Atmosphere {
     return clamp(l.ambK * 0.45 * (1 - this.getCloudCoverage(x, y) * 0.35) + l.sunK * (1 - sh) * 0.62 + l.moonK * 0.12 * (1 - sh) + l.flash * 0.3);
   }
   /** Rain or snow strength at the point, 0..1. */
-  getPrecipitation(x: number, y: number): number {
+  /** `reach` (m) widens the search: "is it raining under any cloud within this far of here" (a side-view scene asks for what is on screen). */
+  getPrecipitation(x: number, y: number, reach = 0): number {
     let p = 0; const P = this.sim.precip;
-    for (let i = 0; i < this.sim.precipN; i++) { const c = P[i], d = Math.hypot(c.x - x, c.y - y); if (d < c.r) p = Math.max(p, c.intensity * (1 - smooth(c.r * 0.55, c.r, d))); }
+    for (let i = 0; i < this.sim.precipN; i++) { const c = P[i], d = Math.max(0, Math.hypot(c.x - x, c.y - y) - reach); if (d < c.r) p = Math.max(p, c.intensity * (1 - smooth(c.r * 0.55, c.r, d))); }
     return p;
   }
-  isSnowing(x: number, y: number): boolean { return this.getPrecipitation(x, y) > 0.02 && atmosAt(this.env, this.sim.t, x, y, this.tmpA).temperature < 1; }
+  isSnowing(x: number, y: number, reach = 0): boolean { return this.getPrecipitation(x, y, reach) > 0.02 && atmosAt(this.env, this.sim.t, x, y, this.tmpA).temperature < 1; }
   /** The wind (m/s) at an altitude (m), as x, y and its speed. */
   getWindAtAltitude(alt: number): { x: number; y: number; speed: number } {
     const s = steer(this.env.seed, this.sim.t, this.tmpW), k = windFactor(alt) * (this.env.windGain ?? 1);
@@ -143,6 +147,8 @@ export class Atmosphere {
     if (!s || s.v !== 1 || s.seed !== this.env.seed) return;
     this.controller.load(s.controller); this.sim.regenerate(); this.sim.seek(s.t);
   }
+  /** Makes the sky the preset's *now*: the pull is dated far enough back that every cloud already obeys it (a development tool: the natural way is `controller.set`, which eases in). */
+  forceWeather(p: Preset | null) { this.controller.set(p, this.sim.t - 4800, 1); this.regenerate(); }
   /** Forced regeneration (the inspector): forget every plan so the sky is built again from the same rules. */
   regenerate() { this.sim.regenerate(); this.sim.seek(this.sim.t); }
   stageName(s: Stage) { return STAGE_NAMES[s]; }

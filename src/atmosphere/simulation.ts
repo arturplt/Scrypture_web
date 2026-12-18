@@ -4,7 +4,7 @@
  * renderer interpolates between movement steps. Positions are closed-form functions of weather time, so a long pause, a hidden tab or a
  * quality change cannot make the sky differ: the next step simply asks "where is everything at t".
  */
-import { FAMILIES, FAMILY_IDS, layerOf, LAYERS, type FamilyId } from './defs';
+import { FAMILIES, FAMILY_IDS, layerOf, type FamilyId } from './defs';
 import { buildCatalog, cellSizeOf, EPOCH, MAX_CHILDREN, MAX_LIFE, planFormation, SLOTS, type Catalog, type Plan } from './generator';
 import type { CloudManifest } from './atlas';
 import { frameShift, windFactor, type Env } from './weather';
@@ -47,6 +47,8 @@ export class CloudSim {
   readonly env: Env; readonly manifest: CloudManifest; readonly catalog: Catalog;
   opts: SimOptions;
   view: View = { x0: -4000, y0: -4000, x1: 4000, y1: 4000 };
+  /** a view of its own for each altitude layer (a side-view scene slides each layer by its own parallax); null: every layer uses `view` */
+  layerViews: readonly View[] | null = null;
   readonly records = new Records(512);
   /** indexes into `records` of the sprites to draw (within the budget), sorted far to near */
   draw: Int32Array = new Int32Array(512); drawN = 0;
@@ -69,7 +71,9 @@ export class CloudSim {
     this.famIndex = {} as Record<FamilyId, number>; FAMILY_IDS.forEach((f, i) => { this.famIndex[f] = i; });
   }
 
-  setView(v: View) { this.view = v; }
+  setView(v: View) { this.view = v; this.layerViews = null; }
+  setLayerViews(v: readonly View[]) { this.layerViews = v; }
+  private viewOf(layer: number): View { return this.layerViews?.[layer] ?? this.view; }
   /** Forget every plan and formation (a new seed, or a forced regeneration). */
   regenerate() { this.plans.clear(); for (const f of this.active.values()) this.pool.push(f); this.active.clear(); this.list.length = 0; this.tRefresh = this.tLife = this.tMove = -1e9; }
 
@@ -92,12 +96,12 @@ export class CloudSim {
 
   // ---- 1 Hz: which formations exist around the view ---------------------------------------------------------------------------------------
   private refresh(t: number) {
-    const act = this.active, v = this.view; this.tick++;
+    const act = this.active; this.tick++;
     const e0 = Math.floor((t - MAX_LIFE) / EPOCH), e1 = Math.floor(t / EPOCH);
     for (const fam of FAMILY_IDS) {
       const def = FAMILIES[fam], cell = cellSizeOf(def), k = def.windInfluence * windFactor((def.altitude[0] + def.altitude[1]) / 2);
       frameShift(this.env, t, k, this.shift);
-      const margin = Math.max(...def.kinds.map(kd => kd.spread[1])) * 0.6 + 4000;
+      const margin = Math.max(...def.kinds.map(kd => kd.spread[1])) * 0.6 + 4000, v = this.familyView(fam);
       const cx0 = Math.floor((v.x0 - this.shift[0] - margin) / cell), cx1 = Math.floor((v.x1 - this.shift[0] + margin) / cell);
       const cy0 = Math.floor((v.y0 - this.shift[1] - margin) / cell), cy1 = Math.floor((v.y1 - this.shift[1] + margin) / cell);
       if ((cx1 - cx0 + 1) * (cy1 - cy0 + 1) > 400) continue;   // (a view this wide is a planning mistake; skip rather than stall)
@@ -106,6 +110,7 @@ export class CloudSim {
         let p = this.plans.get(key);
         if (p === undefined) { p = planFormation(this.env, this.catalog, this.manifest, fam, cx, cy, e, s); this.plans.set(key, p); }
         if (!p || t < p.birth || t > p.birth + p.life) continue;
+        if (this.layerViews) { frameShift(this.env, t, p.k, this.shift); const lv = this.layerViews[p.layer]; if (p.fx + this.shift[0] + p.radius < lv.x0 || p.fx + this.shift[0] - p.radius > lv.x1 || p.fy + this.shift[1] + p.radius < lv.y0 || p.fy + this.shift[1] - p.radius > lv.y1) continue; }
         let f = act.get(p.id);
         if (!f) {
           if (act.size >= this.opts.maxFormations) continue;
@@ -117,6 +122,15 @@ export class CloudSim {
     for (const [id, f] of act) if (f.seen !== this.tick) { act.delete(id); this.pool.push(f); }
     this.list.length = 0; for (const f of act.values()) this.list.push(f); this.list.sort((a, b) => a.plan.id - b.plan.id);
     if (this.plans.size > 6000) this.plans.clear();
+  }
+
+  /** The area a family's cells must cover: the whole view, or (per-layer views) the union of the views of the layers it can live in. */
+  private familyView(fam: FamilyId): View {
+    if (!this.layerViews) return this.view;
+    const def = FAMILIES[fam], lo = layerOf(def.altitude[1]), hi = layerOf(def.altitude[0]);
+    const u = { ...this.layerViews[lo] };
+    for (let l = lo + 1; l <= hi; l++) { const w = this.layerViews[l]; u.x0 = Math.min(u.x0, w.x0); u.y0 = Math.min(u.y0, w.y0); u.x1 = Math.max(u.x1, w.x1); u.y1 = Math.max(u.y1, w.y1); }
+    return u;
   }
 
   // ---- 4 Hz: the stage of life, how much is revealed, what falls ----------------------------------------------------------------------------
@@ -144,7 +158,7 @@ export class CloudSim {
 
   // ---- 15 Hz: where everything is; builds the sprite records and the draw list ---------------------------------------------------------------
   private move(t: number) {
-    const R = this.records, v = this.view; let n = 0, culled = 0, pi = 0;
+    const R = this.records; let n = 0, culled = 0, pi = 0;
     this.prevMoveAt = this.moveAt;
     for (const f of this.list) {
       const p = f.plan, def = FAMILIES[p.family];
@@ -156,8 +170,9 @@ export class CloudSim {
         c.x = f.wx + Math.cos(p.axis) * wv * fall * 0.4; c.y = f.wy + Math.sin(p.axis) * wv * fall * 0.4;
       }
       if (f.reveal <= 0.001 || f.stage === Stage.Dormant) continue;
+      const v = this.viewOf(p.layer);
       if (f.wx + p.radius < v.x0 || f.wx - p.radius > v.x1 || f.wy + p.radius < v.y0 || f.wy - p.radius > v.y1) { culled += p.children.length; continue; }
-      const nc = p.children.length, layerBase = LAYERS.length;
+      const nc = p.children.length;
       for (let i = 0; i < nc && i < MAX_CHILDREN; i++) {
         const c = p.children[i], fr = this.manifest.frames[c.frame], cd = FAMILIES[c.family];
         const rev = clamp((f.reveal - c.order * 0.8) / 0.2);
@@ -168,7 +183,7 @@ export class CloudSim {
         const alt = p.alt + c.dalt;
         R.x[n] = cxw; R.y[n] = cyw; R.px[n] = (Number.isNaN(f.px) ? f.wx : f.px) + c.dx; R.py[n] = (Number.isNaN(f.py) ? f.wy : f.py) + c.dy; R.alt[n] = alt;
         R.frame[n] = c.frame; R.flip[n] = c.flip ? 1 : 0; R.reveal[n] = rev; R.density[n] = cd.density * (f.stage === Stage.Precipitating ? 1 : 0.95);
-        R.layer[n] = layerOf(alt, layerBase); R.form[n] = p.id; R.fam[n] = this.famIndex[c.family]; R.order[n] = c.order;
+        R.layer[n] = p.layer; R.form[n] = p.id; R.fam[n] = this.famIndex[c.family]; R.order[n] = c.order;
         R.seed[n] = (p.id ^ Math.imul(i + 1, 0x9e3779b1)) >>> 0;
         n++;
       }

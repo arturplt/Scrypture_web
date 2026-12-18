@@ -632,6 +632,11 @@ img, svg, canvas { -webkit-user-drag: none; user-drag: none; }
 .dash .pen-card .scene-body { width: calc(16 * 5 * 100cqw / 1080); }
 .scene-sunglow { width: calc(16 * 5 * 5 * var(--u)); border-radius: 0; image-rendering: auto; }   /* the sun shader's canvas: five sun-widths across, behind the disc (the sun is drawn after it) */
 .dash .pen-card .scene-sunglow { width: calc(16 * 5 * 5 * 100cqw / 1080); }
+.scene-atmo { position: absolute; left: 0; right: 0; top: 0; width: 100%; height: 60%; pointer-events: none; image-rendering: pixelated; z-index: 0; }   /* the clouds (src/atmosphere): their own canvas between the sky and the mountains; the old cloud strips are put away while it runs */
+.dash .pen-card .scene-atmo { height: calc(100% * var(--hz)); }
+.pen-game-sky .scene-atmo { height: 100%; }
+.scene[data-atmo] .scene-cirrus, .scene[data-atmo] .scene-strato, .scene[data-atmo] .scene-clouds { opacity: 0; visibility: hidden; }
+.scene-precip { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; image-rendering: pixelated; }   /* rain and snow over the meadow */
 .scene-skybox { position: absolute; inset: 0; width: 100%; height: 100%; display: block; image-rendering: pixelated; }   /* (the onboarding's sky: penSkyGl.ts, Paperplane's skybox shader) */
 .scene-sky { z-index: 0; }   /* (its own stacking context: the disc above the glow inside it, but the whole sky behind the cloud layers drawn after it) */
 .scene-sun, .scene-moon { z-index: 1; }

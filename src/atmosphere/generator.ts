@@ -6,7 +6,7 @@
  * each with a small offset from its centre: layouts build isolated clouds, groups, streets, banks, broken and continuous overcast, fronts,
  * storm cells, mountain caps and valley mist.
  */
-import { FAMILIES, FAMILY_IDS, inRange, type FamilyDef, type FamilyId, type Layout } from './defs';
+import { FAMILIES, FAMILY_IDS, inRange, layerOf, type FamilyDef, type FamilyId, type Layout } from './defs';
 import type { CloudManifest } from './atlas';
 import { atmosAt, frameShift, newAtmos, windFactor, type Atmos, type Env } from './weather';
 import { clamp, hash01, hash32, lerp, makeRng } from './rng';
@@ -19,7 +19,7 @@ export const MAX_LIFE = 4200;
 
 export interface Child { family: FamilyId; /** index into manifest.frames */ frame: number; dx: number; dy: number; dalt: number; flip: boolean; /** when in the formation's growth it appears (0..1): the first to appear are the last to go */ order: number }
 export interface Plan {
-  id: number; family: FamilyId; layout: Layout; epoch: number; slot: number;
+  id: number; /** which of the six altitude layers the whole formation lives in */ layer: number; family: FamilyId; layout: Layout; epoch: number; slot: number;
   /** position in the air frame (m) */ fx: number; fy: number; alt: number; birth: number; life: number;
   /** how much of the 3 km wind moves it */ k: number; radius: number; /** width of the whole spread along the wind axis, and its direction */ axis: number;
   /** 0..1 how wet the air was at birth: rainy formations and thick banks */ wet: number; rains: boolean; snows: boolean; lightning: number;
@@ -74,7 +74,7 @@ export function planFormation(env: Env, cat: Catalog, manifest: CloudManifest, f
   }
   const wet = Math.max(A.humidity, A.front);
   if (suit <= 0.001) return null;
-  const chance = Math.pow(suit, 0.55) * lerp(def.coverage[0], def.coverage[1], clamp((wet - 0.3) / 0.6)) * (family === 'cumulonimbus' ? 0.9 : 1);
+  const chance = (env.coverage ?? 1) * Math.pow(suit, 0.7) * lerp(def.coverage[0], def.coverage[1], clamp((wet - 0.3) / 0.6)) * (family === 'cumulonimbus' ? 0.9 : 1);
   if (h(5) >= chance) return null;
   // pick a layout, favouring the ones whose fullness matches how wet it is
   const kinds = def.kinds; let tot = 0; const ws = kinds.map(kd => { const w = kd.weight * (1.2 - Math.abs(kd.fullness - wet)); tot += w; return w; });
@@ -89,7 +89,7 @@ export function planFormation(env: Env, cat: Catalog, manifest: CloudManifest, f
   for (const c of children) radius = Math.max(radius, Math.hypot(c.dx, c.dy) + (manifest.frames[c.frame].w * FAMILIES[c.family].pixelMetres) / 2);
   const cold = A.temperature < 1;
   return {
-    id: base | 1, family, layout: kind.layout, epoch, slot, fx, fy, alt, birth, life, k, radius, axis, wet,
+    id: base | 1, layer: layerOf(alt), family, layout: kind.layout, epoch, slot, fx, fy, alt, birth, life, k, radius, axis, wet,
     rains: def.precipitation > 0 && rng() < def.precipitation * clamp(wet * 1.2) && wet > 0.55, snows: cold, lightning: def.lightning * A.instability, children,
   };
 }

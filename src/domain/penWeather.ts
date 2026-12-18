@@ -20,8 +20,17 @@ export function showersOn(t: number): Shower[] {
   });
 }
 
+/** While the shared atmosphere is running it decides the rain (clouds make it); this hook returns its strength at the time, or null to use the dated showers below. */
+let rainSource: ((t: number) => number | null) | null = null;
+export const setRainSource = (f: ((t: number) => number | null) | null) => { rainSource = f; };
+/** And whether what falls is snow (the air's own temperature), or null to use the season's rule. */
+let snowSource: (() => boolean | null) | null = null;
+export const setSnowSource = (f: (() => boolean | null) | null) => { snowSource = f; };
+export const snowingNow = (): boolean | null => snowSource?.() ?? null;
+
 /** How hard it rains at `t`: 0 (dry) .. 1, easing in and out over two minutes at each end of a shower. */
 export function rainAt(t: number): number {
+  const live = rainSource?.(t); if (live != null) return Math.min(1, live * 1.15);
   for (const s of showersOn(t)) {
     if (t < s.start || t >= s.end) continue;
     return Math.min(1, (t - s.start) / (2 * MIN), (s.end - t) / (2 * MIN));

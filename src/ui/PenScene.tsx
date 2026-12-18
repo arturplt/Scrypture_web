@@ -42,6 +42,7 @@ import { PACK, type TreeCmd, type WLayer } from './penWorkerProto';
 import { createPenGl, type DrawLayer, type PenGl, type PenPerf, type Sway } from './penGl';
 import mountainsUrl from '../assets/mountainrange.png';
 import treesUrl from '../assets/treeline.png';
+import { startPenAtmosphere } from './penAtmosphere';
 import { eclipseCover, moonBody, moonLit, moonPhase, nightness, sunAt, type Body } from '../domain/skybodies';
 import fireflyUrl from '../assets/firefly.png';
 import { penLight } from './penLight';
@@ -305,6 +306,7 @@ function PenSceneOf({ intro, valley, buildings, onReady }: { intro: boolean; val
   const t = useT(), tRef = useRef(t); tRef.current = t;
   const flyCv = useRef<HTMLCanvasElement>(null), flyFront = useRef<HTMLCanvasElement>(null);
   const nightRef = useRef(0);
+  const atmoCv = useRef<HTMLCanvasElement>(null), precipCv = useRef<HTMLCanvasElement>(null), [atmoOn, setAtmoOn] = useState(() => !penFlag('oldclouds'));   // (the sky's clouds from the shared atmosphere, src/atmosphere; `?pen=oldclouds`, or any failure, brings the old cloud strips back)
   const skyCv = useRef<HTMLCanvasElement>(null), skyState = useRef<SkyState>({ x: 0.5, up: 0.5, night: 0 }), [boxFailed, setBoxFailed] = useState(false);   // (the onboarding's sky: Paperplane's skybox shader, penSkyGl.ts)
   useEffect(() => (intro && skyCv.current ? startSkybox(skyCv.current, milkywayUrl, () => skyState.current, () => { skyReady.current = true; setBoxFailed(true); }, () => { skyReady.current = true; }) : undefined), [intro]);
   const sunRef = useRef<{ x: number; up: number; day: number } | null>(null);   // (where the sun is: the one bird of the day crosses the pen with it)   // (how dark it is, 0..1: set with the sky)
@@ -342,6 +344,13 @@ function PenSceneOf({ intro, valley, buildings, onReady }: { intro: boolean; val
     const id = setInterval(update, test > 0 || intro || pen.clock === 'fast' ? 100 : pen.clock === 'fixed' ? 60000 : 15000);
     return () => { clearInterval(id); stopGlow(); };
   }, [pen.clock, pen.minutes, intro]);   // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => {   // the sky's clouds, rain and snow: the shared atmosphere (src/atmosphere), drawn on two canvases of the page
+    const clouds = atmoCv.current, precip = precipCv.current;
+    if (!atmoOn || !clouds || !precip) return;
+    const t0 = Date.now(), test = Number(new URLSearchParams(location.search).get('sky')) || 0;
+    const clock = () => (intro ? new Date() : test > 0 ? new Date(t0 + ((Date.now() - t0) / (test * 1000)) * 86400000) : penSkyTime(penRef.current, Date.now(), t0));
+    return startPenAtmosphere({ clouds, precip, clock, pos: () => penView.pos, width: () => penView.width, still: isStill, hold: () => penView.hold, night: () => nightRef.current, ground: () => (penView.ground > 0 ? penView.ground : 0.69) }, () => setAtmoOn(false));
+  }, [atmoOn, intro]);   // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {   // reduced motion: the phone's setting (watched while the page is open) or the app's own
     sunState.current.still = isStill(); bump.current();
     return onReducedMotion(r => { reduceOs.current = r; sunState.current.still = isStill(); bump.current(); });
@@ -1008,7 +1017,7 @@ function PenSceneOf({ intro, valley, buildings, onReady }: { intro: boolean; val
     };
   }, []);
   return (<>
-    <div className="scene" ref={root} aria-hidden>
+    <div className="scene" ref={root} aria-hidden data-atmo={atmoOn ? '' : undefined}>
       <div className="scene-ground" />   {/* (drawn first, behind everything: the sky must not show under the grass; in the pen it is the soil colour between the strips) */}
       {LAYERS.map((l, i) => (<Fragment key={l.k ?? l.cls}>
         {i === 0 && (   // (the sun and the moon are behind the clouds and the mountains)
@@ -1020,6 +1029,7 @@ function PenSceneOf({ intro, valley, buildings, onReady }: { intro: boolean; val
             <canvas ref={sun} className="scene-body scene-sun" width={16} height={16} />
           </div>
         )}
+        {i === 0 && atmoOn && <canvas ref={atmoCv} className="scene-atmo" />}   {/* (the clouds: over the sun and moon, under the mountains) */}
         {i === 0 && <canvas ref={flyCv} className="scene-flyby pixel" />}   {/* (the far birds that fly over: in the sky, behind the trees and the grass) */}
         <div data-i={i} className={`scene-layer ${l.cls}`} style={l.plain ? ({ '--n': l.oak ? l.n! * (pen.trees ?? DEFAULT_TREES)[l.oak.spot].size : l.n, '--d': l.d, '--sz': l.oak ? l.n! / OAK_H : l.plant ? l.n! / PLANT_BOX[1] : l.vale ? l.n! / ROW_H : l.bird ? l.n! / birdCanvasSize(PEN_BIRDS[l.bird.pick])[1] : l.animal ? l.n! / ANIMAL_CANVAS[1] : 1 } as React.CSSProperties) : undefined}>
           <div className="scene-track">
@@ -1031,6 +1041,7 @@ function PenSceneOf({ intro, valley, buildings, onReady }: { intro: boolean; val
         </div>
       </Fragment>))}
       <div className="scene-fx">
+        {atmoOn && <canvas ref={precipCv} className="scene-precip" />}
         {pen.particles && POLLEN.map((p, i) => <img key={`p${i}`} className="pollen pixel" src="/assets/items/pollen.png" alt="" style={{ left: `${p.left}%`, bottom: `${p.bottom}%`, width: `calc(${p.size} * var(--u))`, animationDuration: `${p.dur}s`, animationDelay: `${p.delay}s`, ['--sway' as string]: `${p.sway}` }} />)}
         {pen.particles && LEAVES.map((l, i) => <img key={`l${i}`} className="leaf pixel" src={`/assets/items/${l.src}.png`} alt="" style={{ left: `${l.left}%`, width: `calc(${l.size} * var(--u))`, animationDuration: `${l.dur}s`, animationDelay: `${l.delay}s`, ['--sway' as string]: `${l.sway}` }} />)}
       </div>
