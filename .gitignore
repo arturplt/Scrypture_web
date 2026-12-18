@@ -14,3 +14,13 @@ dist/
 .claude/worktrees/
 
 .certs/
+
+# downloaded art packs, previews and renders (not source)
+/*.zip
+/*.gif
+/*_Preview.png
+/*_Sheet.png
+/Fishing_Motion.png
+/Fishing_Tackle.png
+/generated_images/
+__pycache__/
