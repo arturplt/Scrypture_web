@@ -180,7 +180,7 @@ export function residents(c: Chunk, visit = 0): Resident[] {
       if (out.some((a) => a.species === species)) continue;
       const point = zone === 'soil' ? { ...c.route[c.route.length - 2] } : {
         x: 28 + random() * 200,
-        y: zone === 'water' ? 30 + random() * 51 : zone === 'air' || zone === 'bird' ? -38 - random() * 65 : -random() * 18,
+        y: zone === 'water' ? 30 + random() * 51 : zone === 'air' || zone === 'bird' ? -38 - random() * 65 : 0,
       };
       const shelter = zone === 'bird'
         ? 'nest'
@@ -378,9 +378,15 @@ export function stepResidents(c: Chunk, animals: Resident[], night: boolean, dt:
         set('perch', 4 + Math.hypot(a.perch.x - a.x, a.perch.y - a.y) / 44, a.perch);
       } else if (zone === 'air' || (zone === 'bird' && (a.state === 'perch' || r() < 0.65))) {
         set('fly', 4, { x, y: -30 - r() * 82 });
-      } else if (r() < 0.55 || a.y < -20) set(zone === 'bird' ? 'fly' : 'roam', 5, { x, y: -r() * 14 });
+      } else if (r() < 0.55 || a.y < -20) set(zone === 'bird' ? 'fly' : 'roam', 5, { x, y: zone === 'bird' ? -r() * 14 : 0 });
       else set(canGraze ? 'rest' : r() < 0.4 ? 'feed' : 'rest', 1 + r() * 4);
     }
+    // Walkers and feeding birds belong on the ground line: a food patch or a
+    // roaming point above it only sets how far along they go, never how high.
+    if (
+      (zone === 'land' || zone === 'shore' || (zone === 'bird' && (a.state === 'feed' || a.state === 'roam'))) &&
+      ['feed', 'rest', 'roam', 'forage', 'stalk', 'chase', 'alert'].includes(a.state) && a.target.y < 0
+    ) a.target = { x: a.target.x, y: 0 };
     const dx = a.target.x - a.x, dy = a.target.y - a.y, d = Math.hypot(dx, dy);
     const speed = ['return', 'enter', 'exit'].includes(a.state)
       ? (zone === 'bird' || zone === 'air' ? 64 : 35)

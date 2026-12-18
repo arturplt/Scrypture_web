@@ -27,6 +27,7 @@ import { Chip, Icon, StatBox } from '../ui/misc';
 import { BobrPen } from '../ui/BobrPen';
 import { PenScene } from '../ui/PenScene';
 import { NativePen } from '../ui/NativePen';
+import { PenBuilder } from '../ui/PenBuilder';
 import { penFlags } from '../ui/penPerf';
 import { PenFull } from '../ui/PenFull';
 import { clearPenRequest, peekPenRequest } from '../ui/penRequest';
@@ -254,7 +255,7 @@ export function Dashboard() {
         </div>
 
         <PixelFrame theme={fr(el.dashPen)} scale={1} className="card pen-card">
-          {egg || game || penFlags.has("classic") ? <><PenScene /><PenPond /></> : <NativePen />}
+          {egg || game || penFlags.has("classic") ? <><PenScene /><PenPond /></> : <><NativePen /><PenBuilder /></>}
           <PenFull playing={!!game} />
           <div className="pen-row" ref={penRowRef}>
             {trading ? <TradeSlot emotion={emotion} deal={deal} side="left" /> : <div className="pen-slots" />}

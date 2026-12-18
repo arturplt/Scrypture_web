@@ -114,4 +114,16 @@ describe('native Pen', () => {
       expect(animals.every((a) => a.x >= 0 && a.x <= 256 && Number.isFinite(a.y))).toBe(true);
     }
   });
+  it('keeps walking animals on the ground line instead of floating over food patches', () => {
+    const c = generateChunk(43), animals = residents(c);
+    for (const a of animals) a.hunger = .9;
+    let worst = 0;
+    for (let i = 0; i < 2400; i++) {
+      stepResidents(c, animals, false, .05);
+      for (const a of animals) {
+        if (a.species.zone === 'land' && ['rest', 'roam', 'feed', 'forage'].includes(a.state)) worst = Math.min(worst, a.y);
+      }
+    }
+    expect(worst).toBeGreaterThan(-2);
+  });
 });

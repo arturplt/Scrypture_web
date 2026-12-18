@@ -13,7 +13,7 @@ import {
 } from '../domain/penWorld';
 import { DEFAULT_PEN, penSkyTime } from '../domain/penSettings';
 import { moonBody, moonLit, moonPhase, nightness, sunAt } from '../domain/skybodies';
-import { type Colonies, type ColonySave, regionAt, valleyDelta } from '../domain/valley';
+import { type Colonies, type ColonySave, DEPTH_ROWS, regionAt, valleyDelta } from '../domain/valley';
 import { createValleyPainter } from './penValley';
 import { penView, type ScopeBird } from './penView';
 import { penLight } from './penLight';
@@ -95,6 +95,7 @@ export function mountNativePen(cv: HTMLCanvasElement, setLocation: (place: strin
   const layer = document.createElement('canvas'), lg = layer.getContext('2d')!;
   let offsetX = 0, offsetY = 0, unit = 1, W = 0, H = 0, dpr = 0, dirty = true, avatar: HTMLCanvasElement | null = null;
   let sky: Sky = { stars: [], lines: [] };
+  let viewLeft = 0;
   let last = 0, clock = 0, acc = 0, skyAt = -Infinity, night = 0, sunX = 0, sunUp = 0;
   let depth = 0, horizontal = 0, inside = '', trip = store.getState().valley.trip;
   const hits: Hit[] = [], targets: { a: Resident; key: string; x: number; y: number; w: number; h: number }[] = [];
@@ -118,7 +119,10 @@ export function mountNativePen(cv: HTMLCanvasElement, setLocation: (place: strin
     setLocation(kind || (offset ? 'below' : ''));
     card.toggleAttribute('data-below', penView.exploring);
   };
-  leave.current = () => change('');
+  leave.current = () => {
+    penView.build.tool = null;
+    change('');
+  };
   const scroll = (dy: number) => {
     if (!inside && !scopeIsOn()) change('', Math.max(0, Math.min(610, Math.round(depth + dy / unit))));
   };
@@ -193,10 +197,21 @@ export function mountNativePen(cv: HTMLCanvasElement, setLocation: (place: strin
     } else change(hit.kind);
   };
   const click = (e: MouseEvent) => {
-    if (scopeIsOn() || (e.target as Element).closest('button,a,.emoticon,.disc-layer,.pen-needs,.pen-inv')) return;
+    if (scopeIsOn() || (e.target as Element).closest('button,a,.emoticon,.disc-layer,.pen-needs,.pen-inv,.pen-build')) return;
     const rect = cv.getBoundingClientRect(), x = (e.clientX - rect.left) / unit, y = (e.clientY - rect.top) / unit;
     const b = avatar?.getBoundingClientRect();
     if (b && e.clientX >= b.left && e.clientX < b.right && e.clientY >= b.top && e.clientY < b.bottom) return;
+    const { tool, row } = penView.build;
+    if (tool && !inside && !depth) {
+      // Free building: the menu's pick goes where the pen was tapped, in the chosen row.
+      const at = (viewLeft + x) / CHUNK;
+      if (tool === 'erase') {
+        const near = store.getState().valley.placed.map((p) => ({ p, d: Math.abs(valleyDelta(p.x, at)) * CHUNK }))
+          .filter((o) => o.d < 22).sort((a, b) => a.d - b.d)[0];
+        if (near) actions.buildRemove(near.p.id);
+      } else actions.buildPlace(tool, {}, at, DEPTH_ROWS[row]);
+      return;
+    }
     const hit = hits.find((p) => Math.abs(x - p.x) < p.w / 2 && Math.abs(y - p.y) < p.h / 2);
     if (hit) {
       enter(hit);
@@ -265,6 +280,7 @@ export function mountNativePen(cv: HTMLCanvasElement, setLocation: (place: strin
     const pos = penView.pos + (depth ? horizontal / CHUNK : 0),
       mid = Math.floor(W / 2),
       left = Math.round(pos * CHUNK) - mid;
+    viewLeft = left;
     const floor = Math.round(H * (inside ? .67 : .63)) - depth;
     const feet = floor + (inside ? 12 : -19 + Math.round(penView.depth * 16));
     penView.worldUnit = unit;

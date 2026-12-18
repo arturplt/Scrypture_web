@@ -1210,3 +1210,29 @@ img, svg, canvas { -webkit-user-drag: none; user-drag: none; }
   position: absolute; z-index: 12; top: 14%; left: 12px; padding: 7px 10px;
   font: inherit; color: #ffe29f; background: #27202c; border: 2px solid #ae8056; cursor: pointer;
 }
+
+/* The Pen's own build menu: a side panel of grouped items; building here is free. */
+.pen-build { position: absolute; top: 6px; right: 6px; bottom: 54px; z-index: 30; display: flex; flex-direction: column; align-items: flex-end; gap: 4px; pointer-events: none; max-height: calc(100% - 60px); }
+.pen-build > * { pointer-events: auto; }
+.pb-toggle, .pb-bar button, .pb-head, .pb-more { font: inherit; font-size: 8px; color: #f7e7b0; background: #2a2236e6; border: 2px solid #5a4670; padding: 4px 6px; cursor: pointer; }
+.pb-toggle { align-self: flex-end; }
+.pb-panel { width: min(150px, 46%); min-height: 0; flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 3px; padding: 4px; background: #171621ee; border: 2px solid #5a4670; }
+.pb-bar { display: flex; flex-wrap: wrap; gap: 2px; }
+.pb-bar .fn-on, .pb-toggle[aria-expanded='true'] { border-color: #f3c054; }
+.pb-head { width: 100%; display: flex; justify-content: space-between; text-align: left; }
+.pb-n { opacity: .6; }
+.pb-l1 { margin-left: 4px; } .pb-l2 { margin-left: 8px; }
+.pb-body { display: flex; flex-direction: column; gap: 3px; padding-top: 3px; }
+.pb-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(44px, 1fr)); gap: 3px; }
+.pb-grid .bd-entry { justify-content: center; align-items: center; min-height: 44px; }
+.pb-note { font-size: 8px; padding: 4px; }
+.pb-n { white-space: nowrap; margin-left: 4px; }
+.pb-head { align-items: center; min-height: 30px; } .pb-ico { display: flex; align-items: center; min-width: 0; }
+.pb-panel .input { font-size: 10px; text-align: center; }
+
+/* The Pen's quick-build mark sits under the Build mark, in the same style; its panel opens below it. */
+.pen-build { display: contents; }
+.pen-quick-mark { top: calc(130 * var(--u)); }
+:root.pen-full[data-layout] .pen-quick-mark { top: calc(156 * var(--u)); }
+.pen-build .pb-panel { position: absolute; right: calc(6 * var(--u)); top: calc(166 * var(--u)); bottom: 54px; z-index: 30; }
+:root.pen-full[data-layout] .pen-build .pb-panel { top: calc(192 * var(--u)); }
