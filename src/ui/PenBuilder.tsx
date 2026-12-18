@@ -51,10 +51,14 @@ export function PenBuilder() {
   }, [open, catalog]);
   useEffect(() => {
     penView.build.tool = open ? tool : null;
+    penView.build.open = open;
+    if (!open || tool) penView.build.selected = null;
     penView.build.row = row;
   }, [open, tool, row]);
   useEffect(() => () => {
     penView.build.tool = null;
+    penView.build.open = false;
+    penView.build.selected = null;
   }, []);
   const tree = useMemo(() => (catalog ? group(catalog) : null), [catalog]);
   const found = useMemo(() => {

@@ -3054,6 +3054,8 @@ export const en = {
   "bdWorld": "World",
   "bdFauna": "Animals",
   "catalog": "Catalog",
+  "rooms": "Rooms",
+  "roomsHint": "Every entrance's room, by day and by night",
   "catalogHint": "Everything that can be built in the valley, and what pays for it",
   "ctItems": "Bóbr's items",
   "ctObjects": "Things to build",

@@ -3055,6 +3055,8 @@ export const pl: Record<Key, string> = {
   "bdWorld": "Świat",
   "bdFauna": "Zwierzęta",
   "catalog": "Katalog",
+  "rooms": "Pokoje",
+  "roomsHint": "Pokój za każdym wejściem, w dzień i w nocy",
   "catalogHint": "Wszystko, co można zbudować w dolinie, i czym za to zapłacić",
   "ctItems": "Rzeczy Bobra",
   "ctObjects": "Rzeczy do zbudowania",

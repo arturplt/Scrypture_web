@@ -2,7 +2,8 @@ import { digTip, type WarrenWork } from '../domain/penColony';
 import { CHUNK, type Chunk, type Point, randomStream } from '../domain/penWorld';
 
 type Brush = CanvasRenderingContext2D;
-export type Stamp = (id: string, x: number, y: number) => void;
+/** Draw a catalog sprite with its foot at (x, y), or with its top-left corner there when `corner` is set; gives its size once its page is loaded. */
+export type Stamp = (id: string, x: number, y: number, corner?: boolean) => { w: number; h: number; px: number; py: number } | undefined;
 
 // Each scanline is a solid run. Canvas arcs and diagonal strokes would add
 // partially covered pixels to the walls when the camera moves.
@@ -106,42 +107,6 @@ export function cutaway(c: Chunk, bankLeft = false, bankRight = false) {
     }
   }
   return cv;
-}
-
-export function room(g: Brush, w: number, h: number, stamp: Stamp, stone: boolean, night: number) {
-  const x = Math.floor(w / 2), floor = Math.round(h * 0.67);
-  g.fillStyle = '#171621';
-  g.fillRect(0, 0, w, h);
-  for (let j = 0; j < 14; j++) {
-    for (let i = -5; i < 5; i++) {
-      g.fillStyle = stone ? (j % 2 ? '#454154' : '#494459') : (j % 2 ? '#694032' : '#714635');
-      g.fillRect(x + 64 * i + (j % 2) * 32, floor - 182 + j * 13, 63, 12);
-    }
-  }
-  for (let i = 0; i < 7; i++) {
-    g.fillStyle = i % 2 ? '#825338' : '#916142';
-    g.fillRect(x - 256, floor + 10 * i, 512, 9);
-  }
-  for (const dx of [-172, 0, 172]) {
-    g.fillStyle = '#38222a';
-    g.fillRect(x + dx - 6, floor - 184, 12, 187);
-    g.fillStyle = '#ae7041';
-    g.fillRect(x + dx - 5, floor - 182, 2, 182);
-  }
-  for (const dx of [-84, 84]) {
-    g.fillStyle = '#31202a';
-    g.fillRect(x + dx - 26, floor - 143, 52, 61);
-    g.fillStyle = night > 0.5 ? '#38577b' : '#8ac8cc';
-    for (const a of [-21, 2]) for (const b of [-138, -111]) g.fillRect(x + dx + a, floor + b, 19, 24);
-    g.fillStyle = '#b87442';
-    g.fillRect(x + dx - 30, floor - 84, 60, 4);
-  }
-  stamp('t-lantern', x, floor - 110);
-  stamp('t-rug', x, floor + 41);
-  stamp(stone ? 'w-HOM-123' : 't-table', x - 88, floor + 6);
-  stamp('t-chair', x + 78, floor + 8);
-  stamp('w-HOM-154', x + 125, floor - 104);
-  stamp('w-HOM-125', x - 117, floor + 12);
 }
 
 // Etch only the new section of the mole's run on the cached soil canvas.

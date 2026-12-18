@@ -11,7 +11,7 @@ import type { GenParams } from '../domain/genparams';
 import { catchBird } from '../domain/birdCollection';
 import { sanitizePen } from '../domain/penSettings';
 import { calendarDay, growSpec, harvest as harvestPlant, plant as plantGrow, settleGrowth } from '../domain/flora/growth';
-import { MAX_PLACED, type Colonies, sanitizePaid, shortOf, wrapValley, TOMBSTONE_KIND as VALLEY_TOMB, type Built } from '../domain/valley';
+import { MAX_FURNISHINGS, MAX_PLACED, type Colonies, type Furnishing, sanitizePaid, shortOf, wrapValley, TOMBSTONE_KIND as VALLEY_TOMB, type Built } from '../domain/valley';
 import type { Cost } from '../domain/catalog';
 import { noteXp } from './xpWhy';
 import { defaultState, MAX_TOMBSTONES, type AppEvent, type AppState, type ChatMessage } from './state';
@@ -334,6 +334,39 @@ export function createStore(kv: KV | null = browserKV(), clock: () => number = D
       return true;
     },
     // ---- Bóbr's valley (domain/valley.ts)
+    /** Furnish an entrance's room (free); returns the new id. */
+    roomPlace(room: number, entry: string, x: number, y: number, flip = false): string | null {
+      const list = state.valley.rooms?.[room] ?? [];
+      if (!Number.isFinite(x) || !Number.isFinite(y) || list.length >= MAX_FURNISHINGS) return null;
+      const id = genId(), f: Furnishing = { id, entry, x: Math.max(-400, Math.min(400, x)), y: Math.max(-240, Math.min(160, y)), ...(flip ? { flip: true as const } : {}), at: clock() };
+      set({ ...state, valley: { ...state.valley, rooms: { ...state.valley.rooms, [room]: [...list, f] } } });
+      return id;
+    },
+    /** Put back something taken away (undo): same id, and its tombstone is forgotten. */
+    buildRestore(b: Built): boolean {
+      if (state.valley.placed.some(p => p.id === b.id) || state.valley.placed.length >= MAX_PLACED) return false;
+      set({ ...state, deleted: state.deleted.filter(d => !(d.kind === VALLEY_TOMB && d.id === b.id)), valley: { ...state.valley, placed: [...state.valley.placed, { ...b, at: clock() }] } });
+      return true;
+    },
+    roomRestore(room: number, f: Furnishing): boolean {
+      const list = state.valley.rooms?.[room] ?? [];
+      if (list.some(g => g.id === f.id) || list.length >= MAX_FURNISHINGS) return false;
+      set({ ...state, valley: { ...state.valley, rooms: { ...state.valley.rooms, [room]: [...list, { ...f, at: clock() }] } } });
+      return true;
+    },
+    /** Move something in a room. */
+    roomMove(room: number, id: string, x: number, y: number) {
+      const list = state.valley.rooms?.[room];
+      if (!list?.some(f => f.id === id) || !Number.isFinite(x) || !Number.isFinite(y)) return;
+      const next = list.map((f): Furnishing => f.id === id ? { ...f, x: Math.max(-400, Math.min(400, x)), y: Math.max(-240, Math.min(160, y)), at: clock() } : f);
+      set({ ...state, valley: { ...state.valley, rooms: { ...state.valley.rooms, [room]: next } } });
+    },
+    roomRemove(room: number, id: string): boolean {
+      const list = state.valley.rooms?.[room];
+      if (!list?.some(f => f.id === id)) return false;
+      set({ ...state, valley: { ...state.valley, rooms: { ...state.valley.rooms, [room]: list.filter(f => f.id !== id) } } });
+      return true;
+    },
     savePenColonies(changes:Colonies) {
       const colonies={...state.valley.colonies};
       let changed=false;

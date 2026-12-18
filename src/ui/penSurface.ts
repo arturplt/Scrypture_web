@@ -8,6 +8,7 @@ import { createPenTree, OAK_H, OAK_W, type PenTree, perchPoints } from './penTre
 import { createPenPlant, type PenPlant } from './penPlants';
 import type { ValleyPainter } from './penValley';
 import type { PenLight } from './penLight';
+import { penView } from './penView';
 
 // Cache the stationary scenery separately from the rigged Floralite specimens.
 // A margin on both sides lets the camera walk without rebuilding four rows.
@@ -29,7 +30,7 @@ export function createSurface(painter: ValleyPainter) {
     light: PenLight,
     time: number,
   ) => {
-    const key = light.join(',');
+    const key = light.join(',') + '|' + (penView.build.selected ?? '');
     if (
       strip.width !== w + 192 || left < origin || left + w > origin + strip.width || revision !== painter.ready ||
       previous !== built || key !== previousLight
@@ -43,7 +44,7 @@ export function createSurface(painter: ValleyPainter) {
       painter.path(rg, origin, strip.width);
       sg.drawImage(row, 0, strip.height - 61);
       for (let i = 0; i < 4; i++) {
-        painter.row(rg, i, (left + w / 2) / CHUNK, CHUNK, origin, strip.width, row.height, built, { scale: 1, light });
+        painter.row(rg, i, (left + w / 2) / CHUNK, CHUNK, origin, strip.width, row.height, built, { scale: 1, light, selected: penView.build.selected });
         sg.drawImage(row, 0, 2 + i * 8);
       }
     }

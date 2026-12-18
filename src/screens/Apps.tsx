@@ -32,6 +32,7 @@ const GROUPS: { title: Key; apps: App[] }[] = [
     { path: '/build', icon: 'stick', name: 'build', hint: 'buildHint' },
     { path: '/apps/valley', icon: 'binoculars', name: 'valleyMap', hint: 'valleyMapHint' },
     { path: '/apps/catalog', icon: 'book', name: 'catalog', hint: 'catalogHint' },
+    { path: '/apps/rooms', icon: 'home', name: 'rooms', hint: 'roomsHint' },
     { path: '/games', icon: 'joystick', name: 'games', hint: 'gamesHint' },
     { path: '/apps/breakrite', icon: 'arcade', name: 'breakrite', hint: 'breakriteHint' },
     { path: '/apps/maluchrite', icon: 'joystick', name: 'maluchrite', hint: 'maluchriteHint' },

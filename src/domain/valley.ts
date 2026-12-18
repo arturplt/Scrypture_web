@@ -98,12 +98,18 @@ export interface ColonySave {
   family?: { parent: string; age: number };
 }
 export type Colonies = Record<number, ColonySave>;
+/** Something placed inside an entrance's room: its catalog entry, and where its foot stands (pixels from the room's middle; from the floor line, down is positive). */
+export interface Furnishing { id: string; entry: string; x: number; y: number; flip?: true; at: number }
+/** the rooms' furnishings, by the chunk the entrance stands in */
+export type Rooms = Record<number, Furnishing[]>
+export const MAX_FURNISHINGS = 60;
 /** `pos`: where Bóbr is; `trip`: goes up each time he is sent somewhere (the map), so an open pen moves him there */
 export interface ValleySave {
   pos: number;
   trip: number;
   placed: Built[];
   colonies?: Colonies;
+  rooms?: Rooms;
 }
 
 /** Keep the simulation out of saved state. A cohort seed, food, family and
@@ -148,6 +154,24 @@ export function sanitizePaid(raw: unknown): Partial<Record<ItemId, number>> {
   for (const id of ITEM_IDS) { const n = raw[id]; if (Number.isInteger(n) && (n as number) > 0) out[id] = Math.min(n as number, 999); }
   return out;
 }
+export function sanitizeRooms(raw: unknown): Rooms {
+  const out: Rooms = {};
+  if (!isObj(raw)) return out;
+  const num = (v: unknown, lo: number, hi: number) => typeof v === 'number' && Number.isFinite(v) ? Math.min(hi, Math.max(lo, v)) : null;
+  for (let i = 0; i < VALLEY_PW; i++) {
+    const list = raw[i], seen = new Set<string>();
+    if (!Array.isArray(list)) continue;
+    const items = list.flatMap((f): Furnishing[] => {
+      if (!isObj(f) || typeof f.id !== 'string' || !f.id || f.id.length > 40 || seen.has(f.id)) return [];
+      const x = num(f.x, -400, 400), y = num(f.y, -240, 160);
+      if (typeof f.entry !== 'string' || !ENTRY_ID.test(f.entry) || x === null || y === null) return [];
+      seen.add(f.id);
+      return [{ id: f.id, entry: f.entry, x, y, ...(f.flip === true ? { flip: true as const } : {}), at: num(f.at, 0, Number.MAX_SAFE_INTEGER) ?? 0 }];
+    }).slice(0, MAX_FURNISHINGS);
+    if (items.length) out[i] = items;
+  }
+  return out;
+}
 export function sanitizeValley(raw: unknown): ValleySave {
   const d = emptyValley();
   if (!isObj(raw)) return d;
@@ -162,7 +186,8 @@ export function sanitizeValley(raw: unknown): ValleySave {
     return [{ id: p.id, entry: p.entry, x: wrapValley(p.x), depth: Math.min(1, Math.max(0, p.depth)), ...(p.flip === true ? { flip: true } : {}), paid: sanitizePaid(p.paid), at: typeof p.at === 'number' && Number.isFinite(p.at) ? p.at : 0 }];
   }).slice(0, MAX_PLACED);
   const colonies=sanitizeColonies(raw.colonies);
-  return { pos, trip, placed, ...(Object.keys(colonies).length?{colonies}:{}) };
+  const rooms = sanitizeRooms(raw.rooms);
+  return { pos, trip, placed, ...(Object.keys(colonies).length?{colonies}:{}), ...(Object.keys(rooms).length ? { rooms } : {}) };
 }
 /** Two saves of the valley: where he is from `lead` (the side changed last); what is built on either side stays, unless it was taken away (`gone`: the ids with a tombstone). */
 export function mergeValley(lead: ValleySave, other: ValleySave, gone: ReadonlySet<string>): ValleySave {
@@ -172,7 +197,13 @@ export function mergeValley(lead: ValleySave, other: ValleySave, gone: ReadonlyS
   for(const [key,entry] of Object.entries(lead.colonies??{})){
     if(!colonies[+key]||entry.at>=colonies[+key].at)colonies[+key]=entry;
   }
-  return { ...lead,...(Object.keys(colonies).length?{colonies}:{}), placed: [...byId.values()].sort((a, b) => a.at - b.at).slice(-MAX_PLACED) };
+  const rooms: Rooms = {};
+  for (const key of new Set([...Object.keys(other.rooms ?? {}), ...Object.keys(lead.rooms ?? {})])) {
+    const byFurn = new Map<string, Furnishing>();
+    for (const f of [...(other.rooms?.[+key] ?? []), ...(lead.rooms?.[+key] ?? [])]) { const m = byFurn.get(f.id); if (!m || f.at >= m.at) byFurn.set(f.id, f); }
+    rooms[+key] = [...byFurn.values()].sort((a, b) => a.at - b.at).slice(-MAX_FURNISHINGS);
+  }
+  return { ...lead,...(Object.keys(colonies).length?{colonies}:{}), ...(Object.keys(rooms).length ? { rooms } : {}), placed: [...byId.values()].sort((a, b) => a.at - b.at).slice(-MAX_PLACED) };
 }
 /** what a cost needs from the bag that is not there (an empty object: it can be paid) */
 export function shortOf(cost: Partial<Record<ItemId, number>>, inventory: Record<string, number>): Partial<Record<ItemId, number>> {

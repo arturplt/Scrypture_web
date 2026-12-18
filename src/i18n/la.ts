@@ -3055,6 +3055,8 @@ export const la: Record<Key, string> = {
   "bdWorld": "Mundus",
   "bdFauna": "Animalia",
   "catalog": "Catalogus",
+  "rooms": "Cubicula",
+  "roomsHint": "Cubiculum post omnem aditum, interdiu et noctu",
   "catalogHint": "Omnia quae in valle aedificari possunt, et quibus solvuntur",
   "ctItems": "Res Castoris",
   "ctObjects": "Res aedificandae",

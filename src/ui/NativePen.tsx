@@ -19,7 +19,8 @@ import { penView, type ScopeBird } from './penView';
 import { penLight } from './penLight';
 import { scopeIsOn, setScope } from './PenScope';
 import { wildOn } from './penPerf';
-import { cutaway, extendGallery, extendWarren, oval, room, type Stamp } from './penCutaway';
+import { cutaway, extendGallery, extendWarren, oval, type Stamp } from './penCutaway';
+import { room } from './penRooms';
 import { createSurface } from './penSurface';
 import { actorFrame, blitActor, sleepMark } from './penResidents';
 import { useT } from '../i18n/useT';
@@ -86,16 +87,17 @@ export function mountNativePen(cv: HTMLCanvasElement, setLocation: (place: strin
     if (images.size > 160) images.delete(images.keys().next().value!);
     return img.complete && img.naturalWidth ? img : null;
   };
-  const stamp: Stamp = (id, x, y) => {
+  const stamp: Stamp = (id, x, y, corner) => {
     const e = painter.catalog?.byId.get(id), page = e && painter.page(e);
     if (!e || !page) return;
     const [u, v, w, h] = e.rect;
-    g.drawImage(page, u, v, w, h, x - e.pivot[0], y - e.pivot[1], w, h);
+    g.drawImage(page, u, v, w, h, corner ? x : x - e.pivot[0], corner ? y : y - e.pivot[1], w, h);
+    return { w, h, px: e.pivot[0], py: e.pivot[1] };
   };
   const layer = document.createElement('canvas'), lg = layer.getContext('2d')!;
   let offsetX = 0, offsetY = 0, unit = 1, W = 0, H = 0, dpr = 0, dirty = true, avatar: HTMLCanvasElement | null = null;
   let sky: Sky = { stars: [], lines: [] };
-  let viewLeft = 0;
+  let viewLeft = 0, viewFloor = 0, insideRoom = -1, suppress = false;
   let last = 0, clock = 0, acc = 0, skyAt = -Infinity, night = 0, sunX = 0, sunUp = 0;
   let depth = 0, horizontal = 0, inside = '', trip = store.getState().valley.trip;
   const hits: Hit[] = [], targets: { a: Resident; key: string; x: number; y: number; w: number; h: number }[] = [];
@@ -119,13 +121,16 @@ export function mountNativePen(cv: HTMLCanvasElement, setLocation: (place: strin
     setLocation(kind || (offset ? 'below' : ''));
     card.toggleAttribute('data-below', penView.exploring);
   };
-  leave.current = () => {
-    penView.build.tool = null;
-    change('');
-  };
+  leave.current = () => change('');
   const scroll = (dy: number) => {
     if (!inside && !scopeIsOn()) change('', Math.max(0, Math.min(610, Math.round(depth + dy / unit))));
   };
+  if (import.meta.env.DEV) {   // (a test hook: walk into an entrance without finding its door)
+    (window as unknown as { __penEnter?: (kind: string, id: number) => void }).__penEnter = (kind, id) => {
+      insideRoom = id;
+      change(kind);
+    };
+  }
   penView.pan = scroll;
   penView.panX = (dx) => {
     if (depth) horizontal += Math.round(dx / unit);
@@ -138,6 +143,18 @@ export function mountNativePen(cv: HTMLCanvasElement, setLocation: (place: strin
   };
   const key = (e: KeyboardEvent) => {
     if (scopeIsOn() || (e.target as Element)?.closest?.('input,textarea,select,[contenteditable],[role=dialog]')) return;
+    if (penView.build.open) {
+      if ((e.ctrlKey || e.metaKey) && !e.shiftKey && e.key.toLowerCase() === 'z') {
+        e.preventDefault();
+        undo.pop()?.();
+        return;
+      }
+      if ((e.key === 'Delete' || e.key === 'Backspace') && penView.build.selected) {
+        e.preventDefault();
+        takeBack(penView.build.selected, inside ? insideRoom : -1);
+        return;
+      }
+    }
     if (e.key === 'Escape' && penView.exploring) {
       e.stopImmediatePropagation();
       leave.current();
@@ -194,22 +211,45 @@ export function mountNativePen(cv: HTMLCanvasElement, setLocation: (place: strin
     if (hit.kind === 'below') {
       change('', Math.max(0, Math.round(depth + hit.y - H * 0.32 + 60)));
       horizontal += Math.round(hit.x - W / 2);
-    } else change(hit.kind);
+    } else {
+      insideRoom = hit.key.startsWith('door') ? +hit.key.slice(4) : -1;
+      change(hit.kind);
+    }
   };
   const click = (e: MouseEvent) => {
+    if (suppress) {
+      suppress = false;
+      return;
+    }
     if (scopeIsOn() || (e.target as Element).closest('button,a,.emoticon,.disc-layer,.pen-needs,.pen-inv,.pen-build')) return;
     const rect = cv.getBoundingClientRect(), x = (e.clientX - rect.left) / unit, y = (e.clientY - rect.top) / unit;
     const b = avatar?.getBoundingClientRect();
     if (b && e.clientX >= b.left && e.clientX < b.right && e.clientY >= b.top && e.clientY < b.bottom) return;
     const { tool, row } = penView.build;
+    if (tool && inside && insideRoom >= 0) {
+      // Furnishing a room: the foot goes where it was tapped, measured from the room's middle and floor line.
+      const fx = Math.round(x - Math.floor(W / 2)), fy = Math.round(y - Math.round(H * .67));
+      if (tool === 'erase') {
+        const near = (store.getState().valley.rooms?.[insideRoom] ?? []).map((f) => ({ f, d: Math.hypot(f.x - fx, f.y - fy + 18) }))
+          .filter((o) => o.d < 34).sort((a, b) => a.d - b.d)[0];
+        if (near) takeBack(near.f.id, insideRoom);
+      } else {
+        const made = actions.roomPlace(insideRoom, tool, fx, fy), at = insideRoom;
+        if (made) remember(() => void actions.roomRemove(at, made));
+      }
+      return;
+    }
     if (tool && !inside && !depth) {
       // Free building: the menu's pick goes where the pen was tapped, in the chosen row.
       const at = (viewLeft + x) / CHUNK;
       if (tool === 'erase') {
         const near = store.getState().valley.placed.map((p) => ({ p, d: Math.abs(valleyDelta(p.x, at)) * CHUNK }))
           .filter((o) => o.d < 22).sort((a, b) => a.d - b.d)[0];
-        if (near) actions.buildRemove(near.p.id);
-      } else actions.buildPlace(tool, {}, at, DEPTH_ROWS[row]);
+        if (near) takeBack(near.p.id, -1);
+      } else {
+        const made = actions.buildPlace(tool, {}, at, DEPTH_ROWS[row]);
+        if (made) remember(() => void actions.buildRemove(made));
+      }
       return;
     }
     const hit = hits.find((p) => Math.abs(x - p.x) < p.w / 2 && Math.abs(y - p.y) < p.h / 2);
@@ -221,6 +261,86 @@ export function mountNativePen(cv: HTMLCanvasElement, setLocation: (place: strin
       Math.abs(x - p.x) < Math.max(10, p.w * 0.4) && Math.abs(y - p.y) < Math.max(10, p.h * 0.38)
     );
     if (animal) setScope(true, animal.key);
+  };
+  // Build mode with nothing in hand: pick something up and drag it. Sideways moves it along; up and down moves it between depths outdoors, or within the room indoors.
+  // Undo (Ctrl+Z) for what was built, moved or taken back here; Delete takes back what is picked up.
+  const undo: (() => void)[] = [];
+  const remember = (back: () => void) => {
+    undo.push(back);
+    if (undo.length > 60) undo.shift();
+  };
+  const takeBack = (id: string, room: number) => {
+    const st = store.getState().valley;
+    if (room >= 0) {
+      const f = st.rooms?.[room]?.find((x) => x.id === id);
+      if (f && actions.roomRemove(room, id)) remember(() => void actions.roomRestore(room, f));
+    } else {
+      const b = st.placed.find((x) => x.id === id);
+      if (b && actions.buildRemove(id)) remember(() => void actions.buildRestore(b));
+    }
+    if (penView.build.selected === id) penView.build.selected = null;
+  };
+  type Drag = { room: boolean; id: string; sx: number; sy: number; x: number; y: number; row: number; depth: number; moved: boolean };
+  let drag: Drag | null = null;
+  const pickAt = (px: number, py: number): { room: boolean; id: string; x: number; y: number; row: number; depth: number } | null => {
+    const entry = (id: string) => painter.catalog?.byId.get(id);
+    const inside_ = (e: NonNullable<ReturnType<typeof entry>>, fx: number, fy: number) => {
+      const [, , w, h] = e.rect;
+      return px >= fx - e.pivot[0] && px <= fx - e.pivot[0] + w && py >= fy - e.pivot[1] && py <= fy - e.pivot[1] + h;
+    };
+    if (inside && insideRoom >= 0) {
+      const cx = Math.floor(W / 2), base = Math.round(H * .67);
+      for (const f of [...(store.getState().valley.rooms?.[insideRoom] ?? [])].sort((a, b) => b.y - a.y)) {
+        const e = entry(f.entry);
+        if (e && inside_(e, cx + f.x, base + f.y)) return { room: true, id: f.id, x: f.x, y: f.y, row: 0, depth: 0 };
+      }
+      return null;
+    }
+    if (inside || depth) return null;
+    const mid = Math.floor(W / 2);
+    for (const b of [...store.getState().valley.placed].sort((a, c) => c.depth - a.depth)) {
+      const e = entry(b.entry), row = Math.min(3, Math.floor(b.depth * 4));
+      const fx = valleyDelta(b.x, (viewLeft + mid) / CHUNK) * CHUNK + mid, fy = viewFloor - 31 + row * 8;
+      if (e && inside_(e, fx, fy)) return { room: false, id: b.id, x: b.x, y: 0, row, depth: b.depth };
+    }
+    return null;
+  };
+  const down = (e: PointerEvent) => {
+    const b = penView.build;
+    if (!b.open || b.tool || scopeIsOn() || (e.target as Element).closest('button,a,.emoticon,.disc-layer,.pen-needs,.pen-inv,.pen-build')) return;
+    const rect = cv.getBoundingClientRect(), x = (e.clientX - rect.left) / unit, y = (e.clientY - rect.top) / unit;
+    const hit = pickAt(x, y);
+    b.selected = hit?.id ?? null;
+    if (!hit) return;
+    drag = { ...hit, sx: e.clientX, sy: e.clientY, moved: false };
+    suppress = true;
+    e.stopPropagation();
+    e.preventDefault();
+  };
+  const move = (e: PointerEvent) => {
+    if (!drag) return;
+    if (e.pointerType === 'mouse' && !e.buttons) {   // (the button came up where nothing saw it)
+      up();
+      return;
+    }
+    const dx = (e.clientX - drag.sx) / unit, dy = (e.clientY - drag.sy) / unit;
+    if (Math.abs(dx) + Math.abs(dy) >= 1) drag.moved = true;
+    if (drag.room) actions.roomMove(insideRoom, drag.id, Math.round(drag.x + dx), Math.round(drag.y + dy));
+    else actions.buildMove(drag.id, drag.x + dx / CHUNK, DEPTH_ROWS[Math.max(0, Math.min(3, drag.row + Math.round(dy / 10)))]);
+    e.stopPropagation();
+  };
+  const up = () => {
+    if (drag?.moved) {
+      const { room, id, x, y, depth } = drag, at = insideRoom;
+      remember(() => {
+        if (room) actions.roomMove(at, id, x, y);
+        else actions.buildMove(id, x, depth);
+      });
+    }
+    drag = null;
+    setTimeout(() => {
+      suppress = false;   // (a drag that ends off the pen sends no click)
+    }, 0);
   };
   const draw = (now: number) => {
     if (!visible || document.hidden || penView.hold) return;
@@ -282,6 +402,7 @@ export function mountNativePen(cv: HTMLCanvasElement, setLocation: (place: strin
       left = Math.round(pos * CHUNK) - mid;
     viewLeft = left;
     const floor = Math.round(H * (inside ? .67 : .63)) - depth;
+    viewFloor = floor;
     const feet = floor + (inside ? 12 : -19 + Math.round(penView.depth * 16));
     penView.worldUnit = unit;
     card.style.setProperty('--world-floor', floor * unit + 'px');
@@ -294,7 +415,18 @@ export function mountNativePen(cv: HTMLCanvasElement, setLocation: (place: strin
     }
     hits.length = targets.length = 0;
     if (inside) {
-      room(g, W, H, stamp, !['cottage', 'lodge', 'oak'].includes(inside), night);
+      room(g, W, H, stamp, inside, night);
+      const furniture = store.getState().valley.rooms?.[insideRoom];
+      if (furniture) {
+        const cx = Math.floor(W / 2), base = Math.round(H * .67);
+        for (const f of [...furniture].sort((a, b) => a.y - b.y)) {
+          const size = stamp(f.entry, cx + f.x, base + f.y);
+          if (size && f.id === penView.build.selected) {
+            g.strokeStyle = '#ffe14a';
+            g.strokeRect(cx + f.x - size.px - .5, base + f.y - size.py - .5, size.w + 1, size.h + 1);
+          }
+        }
+      }
       return;
     }
     const skyH = Math.max(0, floor - 40);
@@ -558,12 +690,20 @@ export function mountNativePen(cv: HTMLCanvasElement, setLocation: (place: strin
     : draw;
   window.addEventListener('pagehide', save);
   card.addEventListener('click', click);
+  card.addEventListener('pointerdown', down, true);
+  window.addEventListener('pointermove', move, true);
+  window.addEventListener('pointerup', up, true);
+  window.addEventListener('pointercancel', up, true);
   card.addEventListener('wheel', wheel, { passive: false });
   window.addEventListener('keydown', key);
   return () => {
     window.removeEventListener('pagehide', save);
     save();
     card.removeEventListener('click', click);
+    card.removeEventListener('pointerdown', down, true);
+    window.removeEventListener('pointermove', move, true);
+    window.removeEventListener('pointerup', up, true);
+    window.removeEventListener('pointercancel', up, true);
     card.removeEventListener('wheel', wheel);
     window.removeEventListener('keydown', key);
     if (avatar) {

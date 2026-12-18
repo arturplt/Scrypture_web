@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { colonySave, createColony, digTip, growColony, nursery, warrenWorks, WARREN_STAGES } from './penColony';
 import { generateChunk, settleResidents, stepResidents } from './penWorld';
-import { emptyValley, mergeValley, sanitizeValley } from './valley';
+import { emptyValley, mergeValley, sanitizeValley, type Furnishing } from './valley';
 import { createStore } from '../data/store';
 import { normalize } from '../data/storage';
 
@@ -93,5 +93,14 @@ describe('persistent Pen colonies', () => {
     expect(merged.colonies?.[43].dig).toBe(1);
     expect(Object.keys(merged.colonies!)).toEqual(['43', '44']);
     expect(sanitizeValley(emptyValley())).toEqual(emptyValley());
+  });
+  it('keeps room furnishings bounded, valid and merged by id', () => {
+    const f = (id: string, at: number, extra: object = {}): Furnishing => ({ id, entry: 'w-HOM-163', x: 10, y: 4, at, ...extra });
+    const clean = sanitizeValley({ rooms: { 8: [f('a', 1), { ...f('b', 2), entry: '../x' }, { ...f('c', 3), x: 9999 }], 999: [f('z', 1)] } });
+    expect(Object.keys(clean.rooms!)).toEqual(['8']);
+    expect(clean.rooms![8].map((r) => r.id)).toEqual(['a', 'c']);
+    expect(clean.rooms![8][1].x).toBe(400);
+    const merged = mergeValley({ ...emptyValley(), rooms: { 8: [f('a', 5, { x: 20 })] } }, { ...emptyValley(), rooms: { 8: [f('a', 1), f('d', 2)] } }, new Set());
+    expect(merged.rooms![8].map((r) => [r.id, r.x])).toEqual([['d', 10], ['a', 20]]);
   });
 });
