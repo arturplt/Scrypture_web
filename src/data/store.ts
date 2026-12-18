@@ -11,6 +11,7 @@ import type { GenParams } from '../domain/genparams';
 import { catchBird } from '../domain/birdCollection';
 import { sanitizePen } from '../domain/penSettings';
 import { calendarDay, growSpec, harvest as harvestPlant, plant as plantGrow, settleGrowth } from '../domain/flora/growth';
+import { addNote, type FieldAct } from '../domain/fieldNotes';
 import { MAX_FURNISHINGS, MAX_PLACED, type Colonies, type Furnishing, sanitizePaid, shortOf, wrapValley, TOMBSTONE_KIND as VALLEY_TOMB, type Built } from '../domain/valley';
 import type { Cost } from '../domain/catalog';
 import { noteXp } from './xpWhy';
@@ -106,7 +107,7 @@ export function createStore(kv: KV | null = browserKV(), clock: () => number = D
   };
   remember(state.achievements);
 
-  const achCtx = (s: AppState) => ({ stats: s.stats, maxHabitStreak: s.habits.reduce((m, h) => Math.max(m, h.streak, h.bestStreak), 0), rock: s.rockGame.stats, lakes: s.lakesFlown, orbits: s.orbitsReached, quiz: s.quiz, rhythm: s.rhythm, breakrite: s.breakrite, maluch: s.maluch, counts: s.counts, bobr: s.bobr, plannerDone: s.planner.events.filter(e => e.done).length, worlds: s.worlds.list, birds: s.birds });
+  const achCtx = (s: AppState) => ({ stats: s.stats, maxHabitStreak: s.habits.reduce((m, h) => Math.max(m, h.streak, h.bestStreak), 0), rock: s.rockGame.stats, lakes: s.lakesFlown, orbits: s.orbitsReached, quiz: s.quiz, rhythm: s.rhythm, breakrite: s.breakrite, maluch: s.maluch, counts: s.counts, bobr: s.bobr, plannerDone: s.planner.events.filter(e => e.done).length, worlds: s.worlds.list, birds: s.birds, field: s.valley.field });
   /** A save as it is opened: every trophy it already qualifies for (or this device has unlocked before) is simply unlocked, without a pop-up. A pop-up is for the moment something becomes true. */
   const settled = (s: AppState): AppState => {
     const ctx = achCtx(s), now = clock();
@@ -366,6 +367,11 @@ export function createStore(kv: KV | null = browserKV(), clock: () => number = D
       if (!list?.some(f => f.id === id)) return false;
       set({ ...state, valley: { ...state.valley, rooms: { ...state.valley.rooms, [room]: list.filter(f => f.id !== id) } } });
       return true;
+    },
+    /** Something the player watched an animal do, or evidence they found of it (domain/fieldNotes.ts): the notebook grows, and the wildlife trophies are checked. */
+    fieldNote(species: string, act: FieldAct | null, rare = false) {
+      const field = addNote(state.valley.field, species, act, clock(), rare);
+      set(withAchievements({ ...state, valley: { ...state.valley, field } }));
     },
     savePenColonies(changes:Colonies) {
       const colonies={...state.valley.colonies};

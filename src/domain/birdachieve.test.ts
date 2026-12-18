@@ -8,7 +8,7 @@ const ctx = (birds: Record<string, number>) => ({ stats: initialStats(), maxHabi
 
 describe('bird trophies', () => {
   it('has one for each number and one for each group', () => {
-    const ids = seedAchievements().filter(a => a.category === 'BIRDS').map(a => a.id);
+    const ids = seedAchievements().filter(a => a.category === 'BIRDS' && a.id.startsWith('bird_')).map(a => a.id);
     expect(ids).toHaveLength(5 + GROUPS.length);
     expect(new Set(ids).size).toBe(ids.length);
   });

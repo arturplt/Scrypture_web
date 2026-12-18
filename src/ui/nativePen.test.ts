@@ -9,7 +9,7 @@ const settings = vi.hoisted(() => ({ pen: { clock: 'fixed', minutes: 0, birds: t
 vi.mock(
   '../data/hooks',
   () => ({
-    actions: { savePenColonies: vi.fn() },
+    actions: { savePenColonies: vi.fn(), fieldNote: vi.fn(), caughtBird: vi.fn() },
     store: { getState: () => ({ settings, valley: { trip: 0, placed: [] } }) },
   }),
 );

@@ -15,6 +15,7 @@ import { DEFAULT_PEN, penSkyTime } from '../domain/penSettings';
 import { moonBody, moonLit, moonPhase, nightness, sunAt } from '../domain/skybodies';
 import { type Colonies, type ColonySave, DEPTH_ROWS, regionAt, roomChunk, roomKey, roomLevel, valleyDelta } from '../domain/valley';
 import { penDay } from '../domain/penDay';
+import { actOf, RARE_SPECIES } from '../domain/fieldNotes';
 import { bodyScale, depth as depthOf } from './penScale';
 import { eaves, lodgers, mouseHole } from './penLodgers';
 import { createValleyPainter } from './penValley';
@@ -29,7 +30,7 @@ import { actorFrame, blitActor, sleepMark } from './penResidents';
 import { useT } from '../i18n/useT';
 
 import { skyAt as starSky, type Sky } from '../domain/constellations';
-import { departed } from '../domain/penMind';
+import { departed, mindOf } from '../domain/penMind';
 import { envAt, statusOf, type Env } from '../domain/penSeason';
 import { colonySave, createColony, growColony, larderWork, nursery, warrenWorks } from '../domain/penColony';
 import { stageUrl } from '../domain/lifeStages';
@@ -111,6 +112,12 @@ export function mountNativePen(cv: HTMLCanvasElement, setLocation: (place: strin
   let viewLeft = 0, viewFloor = 0, insideRoom = -1, suppress = false;
   let last = 0, clock = 0, acc = 0, skyAt = -Infinity, night = 0, sunX = 0, sunUp = 0;
   let depth = 0, horizontal = 0, inside = '', trip = store.getState().valley.trip;
+  // Evidence the animals leave: tracks where they walk, signs where they fed. Fades in a couple of minutes; a tap on one names its maker and goes in the field notes.
+  type Mark = { x: number; back: number; kind: 'track' | 'feed'; species: string; name: string; born: number };
+  const marks = new Map<number, Mark[]>(), lastPrint = new WeakMap<Resident, number>(), lastFeed = new WeakMap<Resident, number>();
+  const markHits: { x: number; y: number; mark: Mark }[] = [];
+  let flash: { text: string; x: number; y: number; until: number } | null = null;
+  const say = (text: string, x: number, y: number) => { flash = { text, x, y, until: clock + 3.2 }; };
   const hits: Hit[] = [], targets: { a: Resident; key: string; x: number; y: number; w: number; h: number }[] = [];
   const start = Date.now();
   let visible = true;
@@ -217,17 +224,27 @@ export function mountNativePen(cv: HTMLCanvasElement, setLocation: (place: strin
         ctx.restore();
       },
       observe() {
-        const { id, name, zone } = a.species;
-        if (zone === 'bird' && clock >= a.seenUntil) {
+        const { id, name, zone } = a.species, m = mindOf(a);
+        if (clock >= a.seenUntil) {
           a.seenUntil = clock + 20;
-          actions.caughtBird(id);
+          if (zone === 'bird') actions.caughtBird(id);
+          const act = actOf(a.state), rare = RARE_SPECIES.test(name);
+          actions.fieldNote(id, act, rare);
+          const entry = chunks.get(+key.split('-')[0]);
+          if (entry && entry.population.parent === a && nursery(entry.population, entry.data)) actions.fieldNote(id, 'young', rare);
         }
-        return name;
+        // What it is doing and what is on its mind, in a few words.
+        const word = a.state === 'feed' || a.state === 'forage' ? 'feeding' : a.state === 'sleep' ? 'asleep' : a.state === 'flee' ? 'fleeing' : a.state === 'groom' ? 'grooming' : a.state === 'stretch' ? 'stretching' : a.state === 'stalk' || a.state === 'chase' ? 'hunting' : a.state === 'alert' ? 'alert' : a.state === 'dig' ? 'digging' : '';
+        const mood = m.fear > .5 ? 'afraid' : a.hunger > .7 ? 'hungry' : m.thirst > .7 ? 'thirsty' : m.energy < .2 ? 'tired' : m.bold > .75 ? 'bold' : m.bold < .35 ? 'timid' : m.curious > .75 ? 'curious' : '';
+        return [name, word, mood].filter(Boolean).join(' · ');
       },
     }));
   };
   const enter = (hit: Hit) => {
     if (hit.kind === 'below') {
+      // Looking into a burrow: its owner goes in the notebook as seen at home.
+      const home = hit.key.startsWith('hole') ? chunks.get(+hit.key.slice(4))?.population.parent : undefined;
+      if (home && !departed.has(home)) actions.fieldNote(home.species.id, 'burrow', RARE_SPECIES.test(home.species.name));
       change('', Math.max(0, Math.round(depth + hit.y - H * 0.32 + 60)));
       horizontal += Math.round(hit.x - W / 2);
     } else if (hit.kind === 'way') goLevel(+hit.key.slice(2));
@@ -282,7 +299,14 @@ export function mountNativePen(cv: HTMLCanvasElement, setLocation: (place: strin
     const animal = targets.find((p) =>
       Math.abs(x - p.x) < Math.max(10, p.w * 0.4) && Math.abs(y - p.y) < Math.max(10, p.h * 0.38)
     );
-    if (animal) setScope(true, animal.key);
+    if (animal) { setScope(true, animal.key); return; }
+    // Tracks and feeding signs: a tap reads them (who made them) and writes them in the field notes.
+    const sign = markHits.find((p) => Math.abs(x - p.x) < 9 && Math.abs(y - p.y) < 7);
+    if (sign) {
+      const m = sign.mark;
+      actions.fieldNote(m.species, m.kind === 'track' ? 'tracks' : 'feeding', RARE_SPECIES.test(m.name));
+      say(m.name + (m.kind === 'track' ? ' tracks' : ' feeding sign'), sign.x, sign.y - 8);
+    }
   };
   // Build mode with nothing in hand: pick something up and drag it. Sideways moves it along; up and down moves it between depths outdoors, or within the room indoors.
   // Undo (Ctrl+Z) for what was built, moved or taken back here; Delete takes back what is picked up.
@@ -438,7 +462,7 @@ export function mountNativePen(cv: HTMLCanvasElement, setLocation: (place: strin
       avatar.style.left = offsetX + (mid + (inside ? horizontal : -horizontal) - Math.floor(bw / 2)) * unit + 'px';
       avatar.style.top = offsetY + (feet - bh) * unit + 'px';
     }
-    hits.length = targets.length = 0;
+    hits.length = targets.length = markHits.length = 0;
     if (inside) {
       const at = { chunk: roomChunk(insideRoom), level: roomLevel(insideRoom) };
       for (const w of room(g, W, H, stamp, inside, night, at)) hits.push({ kind: 'way', key: 'go' + w.go, x: w.x, y: w.y, w: w.w, h: w.h });
@@ -669,6 +693,40 @@ export function mountNativePen(cv: HTMLCanvasElement, setLocation: (place: strin
       const onGround = (a: Resident) => a.y <= 4 && (a.species.zone === 'land' || a.species.zone === 'shore' || (a.species.zone === 'bird' && ['feed', 'roam', 'rest'].includes(a.state) && a.y > -2));
       const back = (a: Resident) => onGround(a) ? Math.round(depthOf(a.species.name, a.slot, a.x) * Math.min(1, 1 - Math.max(0, a.y) / 4)) : 0;   // (eases out to nothing over the first pixels of a burrow, so nobody pops)
       const order = [...entry.animals].sort((p, q) => back(q) - back(p));
+      // Evidence: a walker leaves prints every few steps, anything that fed leaves a sign. They fade out over a couple of minutes.
+      {
+        const list = marks.get(id) ?? [];
+        for (const a of entry.animals) {
+          if (!onGround(a) || departed.has(a) || (a.species.zone === 'bird' ? !settings.birds : !wildOn)) continue;
+          const walker = a.species.zone === 'land' || a.species.zone === 'shore';
+          if (walker && (a.state === 'roam' || a.state === 'forage' || a.state === 'flee') && Math.abs(a.x - (lastPrint.get(a) ?? -1e4)) > 22) {
+            lastPrint.set(a, a.x);
+            list.push({ x: a.x, back: back(a), kind: 'track', species: a.species.id, name: a.species.name, born: clock });
+          }
+          if ((a.state === 'feed' || a.state === 'forage') && clock - (lastFeed.get(a) ?? -1e4) > 40) {
+            lastFeed.set(a, clock);
+            list.push({ x: a.x + a.dir * 6, back: back(a), kind: 'feed', species: a.species.id, name: a.species.name, born: clock });
+          }
+        }
+        while (list.length && (clock - list[0].born > 150 || list.length > 20)) list.shift();
+        if (list.length) marks.set(id, list); else marks.delete(id);
+        for (const m of list) {
+          const mx = x + Math.round(m.x), my = floor + 1 - m.back, fade = Math.min(1, (150 - (clock - m.born)) / 40);
+          if (mx < -8 || mx > W + 8) continue;
+          g.globalAlpha = .75 * fade;
+          if (m.kind === 'track') {
+            g.fillStyle = '#4a3322';
+            g.fillRect(mx, my, 1, 1); g.fillRect(mx + 2, my - 1, 1, 1); g.fillRect(mx + 3, my + 1, 1, 1); g.fillRect(mx + 5, my, 1, 1);
+          } else {
+            g.fillStyle = '#c9b06a';
+            g.fillRect(mx, my, 2, 1); g.fillRect(mx + 3, my - 1, 1, 1); g.fillRect(mx - 2, my, 1, 1);
+            g.fillStyle = '#6a8a3a';
+            g.fillRect(mx + 1, my - 1, 1, 1);
+          }
+          g.globalAlpha = 1;
+          markHits.push({ x: mx + 2, y: my, mark: m });
+        }
+      }
       for (const a of order) {
         if (a.species.zone === 'bird' ? !settings.birds : !wildOn) continue;
         if (statusOf(a.species, env.month) === 'away' || departed.has(a)) continue;
@@ -778,6 +836,15 @@ export function mountNativePen(cv: HTMLCanvasElement, setLocation: (place: strin
           1,
         );
       }
+    }
+    if (flash && flash.until > clock) {
+      g.save();
+      g.font = '8px "Press Start 2P", monospace'; g.textAlign = 'center'; g.textBaseline = 'middle';
+      const tw = Math.round(g.measureText(flash.text).width), bx = Math.min(Math.max(flash.x - tw / 2 - 3, 1), W - tw - 7), by = Math.max(1, flash.y - 6);
+      g.globalAlpha = Math.min(1, (flash.until - clock) / .5);
+      g.fillStyle = 'rgba(20,38,24,.88)'; g.fillRect(Math.round(bx), Math.round(by), tw + 6, 12);
+      g.fillStyle = '#ffe982'; g.fillText(flash.text, Math.round(bx + 3 + tw / 2), Math.round(by + 6));
+      g.restore();
     }
   };
   penView.scopeBirds = scopes;

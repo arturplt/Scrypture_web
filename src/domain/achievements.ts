@@ -6,6 +6,7 @@ import { COURSE_UNITS, RHYTHM_UNITS, mathUnitsPassed, rhythmUnitsPassed, unitsPa
 import { cleanCount } from './progress';
 import { BIRDS, GROUPS, type GroupName } from './birds';
 import { byGroup, caughtCount, type BirdBook } from './birdCollection';
+import { fieldStats, type Field } from './fieldNotes';
 import type { Achievement, AchievementCategory, Rarity, UserStats } from './types';
 
 type Def = [condition: string, title: string, description: string, category: AchievementCategory, rarity: Rarity];
@@ -166,6 +167,16 @@ const DEFS: Def[] = [
   ['bird_30', 'Twitcher', 'Discover 30 different birds', 'BIRDS', 'UNCOMMON'],
   ['bird_60', 'Aviary Keeper', 'Discover 60 different birds', 'BIRDS', 'RARE'],
   ['bird_all', 'Complete Field Guide', 'Discover all 120 birds', 'BIRDS', 'LEGENDARY'],
+  // The Pen's field notebook: watching animals, following their tracks, finding who lives where
+  ['field_first', 'First Entry', 'Watch an animal through the binoculars and write it up', 'BIRDS', 'COMMON'],
+  ['field_10', 'Naturalist', 'Record 10 different animals', 'BIRDS', 'UNCOMMON'],
+  ['field_30', 'Field Biologist', 'Record 30 different animals', 'BIRDS', 'RARE'],
+  ['field_acts_25', 'Behaviour Notes', 'Record 25 different behaviours across your animals', 'BIRDS', 'UNCOMMON'],
+  ['field_tracks_5', 'Tracker', 'Follow the tracks of 5 different animals', 'BIRDS', 'UNCOMMON'],
+  ['field_dens_3', 'Home Visit', 'Find 3 different animals at home in their burrows', 'BIRDS', 'UNCOMMON'],
+  ['field_young', 'Nursery Watch', 'See a family with young', 'BIRDS', 'UNCOMMON'],
+  ['field_hunt', 'Food Chain', 'Watch a hunter stalk or chase its prey', 'BIRDS', 'RARE'],
+  ['field_rare', 'Rare Encounter', 'Record a rare animal', 'BIRDS', 'RARE'],
   ...GROUPS.map((g): Def => [`bird_group_${g}`, `${BIRD_GROUP_TITLE[g]}`, `Discover every ${BIRD_GROUP_NAME[g]} bird`, 'BIRDS', g === 'garden' ? 'UNCOMMON' : 'RARE']),
 ];
 
@@ -194,6 +205,8 @@ export interface AchievementContext {
   bobr?: { feedings: number; trades?: number };
   /** Birds caught (domain/birdCollection.ts). */
   birds?: BirdBook;
+  /** The Pen's field notebook (domain/fieldNotes.ts). */
+  field?: Field;
   /** Planner activities ticked done right now. */
   plannerDone?: number;
   /** Paperplane worlds (the moons do not count). */
@@ -235,7 +248,23 @@ const playable = (w: NonNullable<AchievementContext['worlds']>) => w.filter(x =>
 const hoopsFlown = (w: NonNullable<AchievementContext['worlds']>) => playable(w).reduce((n, x) => n + (x.scores ?? []).reduce((m, r) => m + r.hoops, 0), 0);
 
 /** The Faunarite trophies: a number of birds caught, or a whole group. */
-const birdMet = (condition: string, book: BirdBook) => {
+const fieldMet = (condition: string, field: Field | undefined) => {
+  const f = fieldStats(field);
+  switch (condition) {
+    case 'field_first': return f.species >= 1;
+    case 'field_10': return f.species >= 10;
+    case 'field_30': return f.species >= 30;
+    case 'field_acts_25': return f.pairs >= 25;
+    case 'field_tracks_5': return f.tracked >= 5;
+    case 'field_dens_3': return f.dens >= 3;
+    case 'field_young': return f.young >= 1;
+    case 'field_hunt': return f.hunts >= 1;
+    case 'field_rare': return Object.values(field ?? {}).some((n) => n.rare);
+  }
+  return false;
+};
+const birdMet = (condition: string, book: BirdBook, field?: Field) => {
+  if (condition.startsWith('field_')) return fieldMet(condition, field);
   const n = caughtCount(book);
   switch (condition) {
     case 'bird_first': return n >= 1;
@@ -249,7 +278,7 @@ const birdMet = (condition: string, book: BirdBook) => {
 };
 
 /** Same rules as Android AchievementViewModel.checkAndUnlockAchievements (level checks use total XP). */
-export function isConditionMet(condition: string, { stats, maxHabitStreak, rock = emptyRockStats(), lakes = [], orbits = 0, quiz, rhythm, breakrite, maluch, counts = {}, bobr, plannerDone = 0, worlds = [], birds = {} }: AchievementContext): boolean {
+export function isConditionMet(condition: string, { stats, maxHabitStreak, rock = emptyRockStats(), lakes = [], orbits = 0, quiz, rhythm, breakrite, maluch, counts = {}, bobr, plannerDone = 0, worlds = [], birds = {}, field }: AchievementContext): boolean {
   switch (condition) {
     case 'first_task': return stats.totalTasksCompleted >= 1;
     case 'ten_tasks': return stats.totalTasksCompleted >= 10;
@@ -389,7 +418,7 @@ export function isConditionMet(condition: string, { stats, maxHabitStreak, rock 
     case 'paper_worlds_3': return playable(worlds).length >= 3;
     case 'paper_hoops_100': return hoopsFlown(worlds) >= 100;
     case 'paper_dam': return playable(worlds).some(w => (w.beavers?.dams.length ?? 0) > 0);
-    default: return birdMet(condition, birds);
+    default: return birdMet(condition, birds, field);
   }
 }
 
@@ -494,6 +523,11 @@ const TARGETS: Record<string, [value: (c: AchievementContext) => number, target:
   rock_targets_500: [c => c.rock?.totalTargetsHit ?? 0, 500],
   paper_worlds_3: [c => playable(c.worlds ?? []).length, 3],
   paper_hoops_100: [c => hoopsFlown(c.worlds ?? []), 100],
+  field_10: [c => fieldStats(c.field).species, 10],
+  field_30: [c => fieldStats(c.field).species, 30],
+  field_acts_25: [c => fieldStats(c.field).pairs, 25],
+  field_tracks_5: [c => fieldStats(c.field).tracked, 5],
+  field_dens_3: [c => fieldStats(c.field).dens, 3],
   bird_first: [c => caughtCount(c.birds ?? {}), 1],
   bird_10: [c => caughtCount(c.birds ?? {}), 10],
   bird_30: [c => caughtCount(c.birds ?? {}), 30],

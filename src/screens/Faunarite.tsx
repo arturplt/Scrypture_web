@@ -13,6 +13,7 @@ import { FaunariteInsects } from './FaunariteInsects';
 import { FaunariteWildlife } from './FaunariteWildlife';
 import { FaunariteStages } from './FaunariteStages';
 import { FaunariteFishing } from './FaunariteFishing';
+import { FaunariteNotes } from './FaunariteNotes';
 import './faunarite.css';
 
 const NONE: BirdBook = {};
@@ -78,7 +79,7 @@ export function Faunarite() {
   const { t } = useI18n();
   const reduce = prefersReducedMotion();
   /** the birds, or the butterflies and moths (FaunariteInsects.tsx) */
-  const [kind, setKind] = useState<'birds' | 'lep' | 'wild' | 'stages' | 'fishing'>('wild');
+  const [kind, setKind] = useState<'birds' | 'lep' | 'wild' | 'stages' | 'fishing' | 'notes'>('wild');
   const [pick, setPick] = useState(0), [group, setGroup] = useState<Group>('garden');
   const vis = members(group);
   const [mode, setMode] = useState<Mode>('auto');
@@ -95,7 +96,7 @@ export function Faunarite() {
   const live = useRef({ pick, mode, zoom, vis, count, caught }); live.current = { pick, mode, zoom, vis, count, caught };
   /** the meadow's width in sprite pixels, as last drawn (birds are moved along when it changes) */
   const meadowW = useRef(W);
-  const stage = useRef<Wanderer[]>([]);
+  const stage = useRef<Wanderer[]>(BIRDS.map(() => newWanderer(W / 2, Math.random)));
   /** the lower pen's birds (the picked kind, up to the most there can be), and how wide that stage was last drawn in sprite pixels */
   const closeFlock = useRef<Wanderer[]>(Array.from({ length: COUNTS[COUNTS.length - 1] }, () => newWanderer(14 + Math.random() * (W - 28), Math.random)));
   const closeW = useRef(W);
@@ -202,9 +203,9 @@ export function Faunarite() {
         <h1 className="title">{t('faunarite')}</h1>
       </div>
       <div className="row fn-buttons">
-        {(['birds', 'lep', 'wild', 'stages', 'fishing'] as const).map(k => <PixelButton key={k} scale={1} size="compact" className={k === kind ? 'fn-on' : ''} aria-pressed={k === kind} onClick={() => setKind(k)}>{t(k === 'birds' ? 'fnBirds' : k === 'lep' ? 'fnLepidoptera' : k === 'wild' ? 'fnWildlife' : k === 'stages' ? 'fnStages' : 'fnFishing')}</PixelButton>)}
+        {(['birds', 'lep', 'wild', 'stages', 'fishing', 'notes'] as const).map(k => <PixelButton key={k} scale={1} size="compact" className={k === kind ? 'fn-on' : ''} aria-pressed={k === kind} onClick={() => setKind(k)}>{t(k === 'birds' ? 'fnBirds' : k === 'lep' ? 'fnLepidoptera' : k === 'wild' ? 'fnWildlife' : k === 'stages' ? 'fnStages' : k === 'notes' ? 'fnNotes' : 'fnFishing')}</PixelButton>)}
       </div>
-      {kind === 'fishing' ? <FaunariteFishing /> : kind === 'stages' ? <FaunariteStages /> : kind === 'wild' ? <FaunariteWildlife /> : kind === 'lep' ? <FaunariteInsects /> : <>
+      {kind === 'notes' ? <FaunariteNotes /> : kind === 'fishing' ? <FaunariteFishing /> : kind === 'stages' ? <FaunariteStages /> : kind === 'wild' ? <FaunariteWildlife /> : kind === 'lep' ? <FaunariteInsects /> : <>
       <div className="row fn-buttons">
         {ZOOMS.map(z => <PixelButton key={z} scale={1} size="compact" className={z === zoom ? 'fn-on' : ''} aria-pressed={z === zoom} aria-label={`${t('fnScale')} ${z}x`} onClick={() => setZoom(z)}>{z}x</PixelButton>)}
       </div>

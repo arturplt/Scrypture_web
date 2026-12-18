@@ -4,6 +4,7 @@
  * (public/assets/vale) slide at the Vale's own plane speeds; its ground takes each region's colour; its wild flora is the Vale's natural layout
  * (public/assets/vale/valley.json, made by scripts/build-catalog.mjs); and what is built there (/build) is kept in the save.
  */
+import { type Field, mergeField, sanitizeField } from './fieldNotes';
 import { ITEM_IDS, type ItemId } from './bobr';
 import { VALE_REGION_COUNT } from './vale';
 
@@ -121,6 +122,8 @@ export interface ValleySave {
   placed: Built[];
   colonies?: Colonies;
   rooms?: Rooms;
+  /** the field notebook (domain/fieldNotes.ts) */
+  field?: Field;
 }
 
 /** Keep the simulation out of saved state. A cohort seed, food, family and
@@ -200,8 +203,8 @@ export function sanitizeValley(raw: unknown): ValleySave {
     return [{ id: p.id, entry: p.entry, x: wrapValley(p.x), depth: Math.min(1, Math.max(0, p.depth)), ...(p.flip === true ? { flip: true } : {}), paid: sanitizePaid(p.paid), at: typeof p.at === 'number' && Number.isFinite(p.at) ? p.at : 0 }];
   }).slice(0, MAX_PLACED);
   const colonies=sanitizeColonies(raw.colonies);
-  const rooms = sanitizeRooms(raw.rooms);
-  return { pos, trip, placed, ...(Object.keys(colonies).length?{colonies}:{}), ...(Object.keys(rooms).length ? { rooms } : {}) };
+  const rooms = sanitizeRooms(raw.rooms), field = sanitizeField(raw.field);
+  return { pos, trip, placed, ...(Object.keys(field).length ? { field } : {}), ...(Object.keys(colonies).length?{colonies}:{}), ...(Object.keys(rooms).length ? { rooms } : {}) };
 }
 /** Two saves of the valley: where he is from `lead` (the side changed last); what is built on either side stays, unless it was taken away (`gone`: the ids with a tombstone). */
 export function mergeValley(lead: ValleySave, other: ValleySave, gone: ReadonlySet<string>): ValleySave {
@@ -217,7 +220,8 @@ export function mergeValley(lead: ValleySave, other: ValleySave, gone: ReadonlyS
     for (const f of [...(other.rooms?.[+key] ?? []), ...(lead.rooms?.[+key] ?? [])]) { const m = byFurn.get(f.id); if (!m || f.at >= m.at) byFurn.set(f.id, f); }
     rooms[+key] = [...byFurn.values()].sort((a, b) => a.at - b.at).slice(-MAX_FURNISHINGS);
   }
-  return { ...lead,...(Object.keys(colonies).length?{colonies}:{}), ...(Object.keys(rooms).length ? { rooms } : {}), placed: [...byId.values()].sort((a, b) => a.at - b.at).slice(-MAX_PLACED) };
+  const field = mergeField(other.field, lead.field);
+  return { ...lead, ...(Object.keys(field).length ? { field } : {}),...(Object.keys(colonies).length?{colonies}:{}), ...(Object.keys(rooms).length ? { rooms } : {}), placed: [...byId.values()].sort((a, b) => a.at - b.at).slice(-MAX_PLACED) };
 }
 /** what a cost needs from the bag that is not there (an empty object: it can be paid) */
 export function shortOf(cost: Partial<Record<ItemId, number>>, inventory: Record<string, number>): Partial<Record<ItemId, number>> {
