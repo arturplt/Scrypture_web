@@ -1,0 +1,702 @@
+[
+ {
+  "planning_id": "VFX-094",
+  "name": "Glow-worm light",
+  "category_title": "Fire, smoke, magical particles and environmental visual effects",
+  "group": "Biological",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "VFX-095",
+  "name": "Fungal bioluminescence",
+  "category_title": "Fire, smoke, magical particles and environmental visual effects",
+  "group": "Biological",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "VFX-097",
+  "name": "Pollen cloud",
+  "category_title": "Fire, smoke, magical particles and environmental visual effects",
+  "group": "Biological",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "VFX-098",
+  "name": "Floating fungal spores",
+  "category_title": "Fire, smoke, magical particles and environmental visual effects",
+  "group": "Biological",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "VFX-099",
+  "name": "Puffball spore burst",
+  "category_title": "Fire, smoke, magical particles and environmental visual effects",
+  "group": "Biological",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "VFX-103",
+  "name": "Floating blossom petal",
+  "category_title": "Fire, smoke, magical particles and environmental visual effects",
+  "group": "Biological",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "VFX-104",
+  "name": "Fallen leaf flutter",
+  "category_title": "Fire, smoke, magical particles and environmental visual effects",
+  "group": "Biological",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "VFX-106",
+  "name": "Airborne spider silk",
+  "category_title": "Fire, smoke, magical particles and environmental visual effects",
+  "group": "Biological",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "VFX-107",
+  "name": "Plant touch response particles",
+  "category_title": "Fire, smoke, magical particles and environmental visual effects",
+  "group": "Biological",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "VFX-108",
+  "name": "Underwater plankton particles",
+  "category_title": "Fire, smoke, magical particles and environmental visual effects",
+  "group": "Biological",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "VFX-109",
+  "name": "Small magical sparkle",
+  "category_title": "Fire, smoke, magical particles and environmental visual effects",
+  "group": "Magical",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "VFX-110",
+  "name": "Large magical sparkle",
+  "category_title": "Fire, smoke, magical particles and environmental visual effects",
+  "group": "Magical",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "VFX-111",
+  "name": "Floating magical mote",
+  "category_title": "Fire, smoke, magical particles and environmental visual effects",
+  "group": "Magical",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "VFX-112",
+  "name": "Magical particle burst",
+  "category_title": "Fire, smoke, magical particles and environmental visual effects",
+  "group": "Magical",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "VFX-113",
+  "name": "Expanding magical ring",
+  "category_title": "Fire, smoke, magical particles and environmental visual effects",
+  "group": "Magical",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "VFX-114",
+  "name": "Rising magical ribbon",
+  "category_title": "Fire, smoke, magical particles and environmental visual effects",
+  "group": "Magical",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "VFX-115",
+  "name": "Spiral energy trail",
+  "category_title": "Fire, smoke, magical particles and environmental visual effects",
+  "group": "Magical",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "VFX-116",
+  "name": "Rune activation glow",
+  "category_title": "Fire, smoke, magical particles and environmental visual effects",
+  "group": "Magical",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "VFX-117",
+  "name": "Rune particle fragments",
+  "category_title": "Fire, smoke, magical particles and environmental visual effects",
+  "group": "Magical",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "VFX-118",
+  "name": "Magical portal edge",
+  "category_title": "Fire, smoke, magical particles and environmental visual effects",
+  "group": "Magical",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "VFX-119",
+  "name": "Portal interior",
+  "category_title": "Fire, smoke, magical particles and environmental visual effects",
+  "group": "Magical",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "VFX-120",
+  "name": "Crystal activation pulse",
+  "category_title": "Fire, smoke, magical particles and environmental visual effects",
+  "group": "Magical",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "VFX-121",
+  "name": "Crystal energy discharge",
+  "category_title": "Fire, smoke, magical particles and environmental visual effects",
+  "group": "Magical",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "VFX-122",
+  "name": "Floating enchanted dust",
+  "category_title": "Fire, smoke, magical particles and environmental visual effects",
+  "group": "Magical",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "VFX-123",
+  "name": "Magical plant growth",
+  "category_title": "Fire, smoke, magical particles and environmental visual effects",
+  "group": "Magical",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "VFX-124",
+  "name": "Magical object materialisation",
+  "category_title": "Fire, smoke, magical particles and environmental visual effects",
+  "group": "Magical",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "VFX-125",
+  "name": "Magical object dissolution",
+  "category_title": "Fire, smoke, magical particles and environmental visual effects",
+  "group": "Magical",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "VFX-126",
+  "name": "Protective sanctuary aura",
+  "category_title": "Fire, smoke, magical particles and environmental visual effects",
+  "group": "Magical",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "VFX-127",
+  "name": "Body point absorption",
+  "category_title": "Fire, smoke, magical particles and environmental visual effects",
+  "group": "Progression",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "VFX-128",
+  "name": "Mind point absorption",
+  "category_title": "Fire, smoke, magical particles and environmental visual effects",
+  "group": "Progression",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "VFX-129",
+  "name": "Soul point absorption",
+  "category_title": "Fire, smoke, magical particles and environmental visual effects",
+  "group": "Progression",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "VFX-130",
+  "name": "Body attribute pulse",
+  "category_title": "Fire, smoke, magical particles and environmental visual effects",
+  "group": "Progression",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "VFX-131",
+  "name": "Mind attribute pulse",
+  "category_title": "Fire, smoke, magical particles and environmental visual effects",
+  "group": "Progression",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "VFX-132",
+  "name": "Soul attribute pulse",
+  "category_title": "Fire, smoke, magical particles and environmental visual effects",
+  "group": "Progression",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "VFX-133",
+  "name": "Task completion sparkle",
+  "category_title": "Fire, smoke, magical particles and environmental visual effects",
+  "group": "Progression",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "VFX-134",
+  "name": "Habit completion sparkle",
+  "category_title": "Fire, smoke, magical particles and environmental visual effects",
+  "group": "Progression",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "VFX-135",
+  "name": "XP gain particles",
+  "category_title": "Fire, smoke, magical particles and environmental visual effects",
+  "group": "Progression",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "VFX-136",
+  "name": "Level-up pulse",
+  "category_title": "Fire, smoke, magical particles and environmental visual effects",
+  "group": "Progression",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "VFX-137",
+  "name": "Stone collection effect",
+  "category_title": "Fire, smoke, magical particles and environmental visual effects",
+  "group": "Progression",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "VFX-138",
+  "name": "Achievement unlock effect",
+  "category_title": "Fire, smoke, magical particles and environmental visual effects",
+  "group": "Progression",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "VFX-139",
+  "name": "Streak milestone effect",
+  "category_title": "Fire, smoke, magical particles and environmental visual effects",
+  "group": "Progression",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "VFX-140",
+  "name": "Bóbr evolution transformation",
+  "category_title": "Fire, smoke, magical particles and environmental visual effects",
+  "group": "Progression",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "VFX-141",
+  "name": "Sanctuary upgrade effect",
+  "category_title": "Fire, smoke, magical particles and environmental visual effects",
+  "group": "Progression",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "VFX-142",
+  "name": "Species discovery effect",
+  "category_title": "Fire, smoke, magical particles and environmental visual effects",
+  "group": "Progression",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "VFX-143",
+  "name": "Rare specimen discovery",
+  "category_title": "Fire, smoke, magical particles and environmental visual effects",
+  "group": "Progression",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "VFX-144",
+  "name": "Collection completion effect",
+  "category_title": "Fire, smoke, magical particles and environmental visual effects",
+  "group": "Progression",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "VFX-145",
+  "name": "Small candle light",
+  "category_title": "Fire, smoke, magical particles and environmental visual effects",
+  "group": "Lights",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "VFX-146",
+  "name": "Lantern light",
+  "category_title": "Fire, smoke, magical particles and environmental visual effects",
+  "group": "Lights",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "VFX-147",
+  "name": "Torch light",
+  "category_title": "Fire, smoke, magical particles and environmental visual effects",
+  "group": "Lights",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "VFX-148",
+  "name": "Campfire light",
+  "category_title": "Fire, smoke, magical particles and environmental visual effects",
+  "group": "Lights",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "VFX-149",
+  "name": "Fireplace interior glow",
+  "category_title": "Fire, smoke, magical particles and environmental visual effects",
+  "group": "Lights",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "VFX-150",
+  "name": "Crystal light",
+  "category_title": "Fire, smoke, magical particles and environmental visual effects",
+  "group": "Lights",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "VFX-151",
+  "name": "Bioluminescent glow",
+  "category_title": "Fire, smoke, magical particles and environmental visual effects",
+  "group": "Lights",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "VFX-152",
+  "name": "Light rays through canopy",
+  "category_title": "Fire, smoke, magical particles and environmental visual effects",
+  "group": "Lights",
+  "type": "Runtime effect"
+ },
+ {
+  "planning_id": "VFX-153",
+  "name": "Cave entrance light shaft",
+  "category_title": "Fire, smoke, magical particles and environmental visual effects",
+  "group": "Lights",
+  "type": "Runtime effect"
+ },
+ {
+  "planning_id": "VFX-154",
+  "name": "Underwater light beam",
+  "category_title": "Fire, smoke, magical particles and environmental visual effects",
+  "group": "Lights",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "VFX-155",
+  "name": "Water caustics",
+  "category_title": "Fire, smoke, magical particles and environmental visual effects",
+  "group": "Lights",
+  "type": "Runtime effect"
+ },
+ {
+  "planning_id": "VFX-156",
+  "name": "Dappled woodland lighting",
+  "category_title": "Fire, smoke, magical particles and environmental visual effects",
+  "group": "Lights",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "VFX-157",
+  "name": "Moonlight spotlight",
+  "category_title": "Fire, smoke, magical particles and environmental visual effects",
+  "group": "Lights",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "VFX-158",
+  "name": "Soft ambient glimmer",
+  "category_title": "Fire, smoke, magical particles and environmental visual effects",
+  "group": "Lights",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "VFX-159",
+  "name": "Subtle collectible sparkle",
+  "category_title": "Fire, smoke, magical particles and environmental visual effects",
+  "group": "Indicators",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "VFX-160",
+  "name": "Resource interaction highlight",
+  "category_title": "Fire, smoke, magical particles and environmental visual effects",
+  "group": "Indicators",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "VFX-161",
+  "name": "Unidentified species indicator",
+  "category_title": "Fire, smoke, magical particles and environmental visual effects",
+  "group": "Indicators",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "VFX-162",
+  "name": "Habitat discovery pulse",
+  "category_title": "Fire, smoke, magical particles and environmental visual effects",
+  "group": "Indicators",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "VFX-163",
+  "name": "Footprint tracking highlight",
+  "category_title": "Fire, smoke, magical particles and environmental visual effects",
+  "group": "Indicators",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "VFX-164",
+  "name": "Burrow discovery highlight",
+  "category_title": "Fire, smoke, magical particles and environmental visual effects",
+  "group": "Indicators",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "VFX-165",
+  "name": "Underground mineral highlight",
+  "category_title": "Fire, smoke, magical particles and environmental visual effects",
+  "group": "Indicators",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "VFX-166",
+  "name": "Hidden object reveal",
+  "category_title": "Fire, smoke, magical particles and environmental visual effects",
+  "group": "Indicators",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "VFX-167",
+  "name": "Observation focus ring",
+  "category_title": "Fire, smoke, magical particles and environmental visual effects",
+  "group": "Indicators",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "VFX-168",
+  "name": "Binocular focus indicator",
+  "category_title": "Fire, smoke, magical particles and environmental visual effects",
+  "group": "Indicators",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "VFX-169",
+  "name": "Selected animal highlight",
+  "category_title": "Fire, smoke, magical particles and environmental visual effects",
+  "group": "Indicators",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "VFX-170",
+  "name": "Construction placement indicator",
+  "category_title": "Fire, smoke, magical particles and environmental visual effects",
+  "group": "Indicators",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "DSC-001",
+  "name": "Quartz vein",
+  "category_title": "Underground minerals, archaeology, ancient artefacts and hidden discoveries",
+  "group": "Mineral deposits",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "DSC-002",
+  "name": "Calcite vein",
+  "category_title": "Underground minerals, archaeology, ancient artefacts and hidden discoveries",
+  "group": "Mineral deposits",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "DSC-003",
+  "name": "Iron-rich mineral deposit",
+  "category_title": "Underground minerals, archaeology, ancient artefacts and hidden discoveries",
+  "group": "Mineral deposits",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "DSC-004",
+  "name": "Copper-bearing mineral deposit",
+  "category_title": "Underground minerals, archaeology, ancient artefacts and hidden discoveries",
+  "group": "Mineral deposits",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "DSC-005",
+  "name": "Lead-bearing mineral deposit",
+  "category_title": "Underground minerals, archaeology, ancient artefacts and hidden discoveries",
+  "group": "Mineral deposits",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "DSC-006",
+  "name": "Pyrite-bearing rock",
+  "category_title": "Underground minerals, archaeology, ancient artefacts and hidden discoveries",
+  "group": "Mineral deposits",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "DSC-007",
+  "name": "Fluorite-bearing rock",
+  "category_title": "Underground minerals, archaeology, ancient artefacts and hidden discoveries",
+  "group": "Mineral deposits",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "DSC-008",
+  "name": "Galena-bearing rock",
+  "category_title": "Underground minerals, archaeology, ancient artefacts and hidden discoveries",
+  "group": "Mineral deposits",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "DSC-009",
+  "name": "Mica-rich rock",
+  "category_title": "Underground minerals, archaeology, ancient artefacts and hidden discoveries",
+  "group": "Mineral deposits",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "DSC-010",
+  "name": "Gold-bearing quartz",
+  "category_title": "Underground minerals, archaeology, ancient artefacts and hidden discoveries",
+  "group": "Mineral deposits",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "DSC-011",
+  "name": "Silver-bearing rock",
+  "category_title": "Underground minerals, archaeology, ancient artefacts and hidden discoveries",
+  "group": "Mineral deposits",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "DSC-012",
+  "name": "Malachite surface deposit",
+  "category_title": "Underground minerals, archaeology, ancient artefacts and hidden discoveries",
+  "group": "Mineral deposits",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "DSC-013",
+  "name": "Azurite surface deposit",
+  "category_title": "Underground minerals, archaeology, ancient artefacts and hidden discoveries",
+  "group": "Mineral deposits",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "DSC-014",
+  "name": "Garnet-bearing rock",
+  "category_title": "Underground minerals, archaeology, ancient artefacts and hidden discoveries",
+  "group": "Mineral deposits",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "DSC-015",
+  "name": "Crystal-lined cavity",
+  "category_title": "Underground minerals, archaeology, ancient artefacts and hidden discoveries",
+  "group": "Mineral deposits",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "DSC-016",
+  "name": "Mineral-filled rock fissure",
+  "category_title": "Underground minerals, archaeology, ancient artefacts and hidden discoveries",
+  "group": "Mineral deposits",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "DSC-017",
+  "name": "Unopened geode",
+  "category_title": "Underground minerals, archaeology, ancient artefacts and hidden discoveries",
+  "group": "Mineral deposits",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "DSC-018",
+  "name": "Fractured geode",
+  "category_title": "Underground minerals, archaeology, ancient artefacts and hidden discoveries",
+  "group": "Mineral deposits",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "DSC-019",
+  "name": "Mineral sediment layer",
+  "category_title": "Underground minerals, archaeology, ancient artefacts and hidden discoveries",
+  "group": "Mineral deposits",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "DSC-020",
+  "name": "Exposed glacial mineral deposit",
+  "category_title": "Underground minerals, archaeology, ancient artefacts and hidden discoveries",
+  "group": "Mineral deposits",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "DSC-021",
+  "name": "Embedded ammonite",
+  "category_title": "Underground minerals, archaeology, ancient artefacts and hidden discoveries",
+  "group": "Embedded fossils",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "DSC-022",
+  "name": "Embedded belemnite",
+  "category_title": "Underground minerals, archaeology, ancient artefacts and hidden discoveries",
+  "group": "Embedded fossils",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "DSC-023",
+  "name": "Embedded trilobite",
+  "category_title": "Underground minerals, archaeology, ancient artefacts and hidden discoveries",
+  "group": "Embedded fossils",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "DSC-024",
+  "name": "Fossilised bivalve bed",
+  "category_title": "Underground minerals, archaeology, ancient artefacts and hidden discoveries",
+  "group": "Embedded fossils",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "DSC-025",
+  "name": "Brachiopod fossil cluster",
+  "category_title": "Underground minerals, archaeology, ancient artefacts and hidden discoveries",
+  "group": "Embedded fossils",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "DSC-026",
+  "name": "Fossilised coral formation",
+  "category_title": "Underground minerals, archaeology, ancient artefacts and hidden discoveries",
+  "group": "Embedded fossils",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "DSC-027",
+  "name": "Crinoid-rich limestone",
+  "category_title": "Underground minerals, archaeology, ancient artefacts and hidden discoveries",
+  "group": "Embedded fossils",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "DSC-028",
+  "name": "Fossilised fern impression",
+  "category_title": "Underground minerals, archaeology, ancient artefacts and hidden discoveries",
+  "group": "Embedded fossils",
+  "type": "Visual asset"
+ }
+]

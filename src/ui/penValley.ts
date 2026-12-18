@@ -8,7 +8,7 @@
  */
 import { groundAtlas, groundRegions } from '../domain/ground';
 import { visiblePonds } from '../domain/ponds';
-import { loadCatalog, reducedTier, type Catalog, type CatalogEntry } from '../domain/catalog';
+import { loadCatalog, lodUrl, reducedTier, type Catalog, type CatalogEntry } from '../domain/catalog';
 import { valeUrls, VALE_REGION_COUNT, VALE_ROWS } from '../domain/vale';
 import { createLighter } from './catalogLight';
 import type { PenLight } from './penLight';
@@ -139,7 +139,7 @@ export function createValleyPainter(onReady: () => void): ValleyPainter {
         if (x > w || x + dw < 0) continue;
         const tier = reducedTier(e, sc);
         const frame = tier && e[tier];
-        const url = frame && `/assets/catalog/${e.shelf}-${tier}-${frame[0]}.png`;
+        const url = frame && p.catalog && tier ? lodUrl(p.catalog, e, tier, frame) : null;
         const small = url ? image(url) : null;
         if (url && !small && !images.get(url)?.complete) { all = false; continue; }
         const img = small ?? p.page(e);

@@ -1,0 +1,702 @@
+[
+ {
+  "planning_id": "DSC-131",
+  "name": "Buried ceramic jar",
+  "category_title": "Underground minerals, archaeology, ancient artefacts and hidden discoveries",
+  "group": "Buried containers",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "DSC-132",
+  "name": "Cracked buried ceramic jar",
+  "category_title": "Underground minerals, archaeology, ancient artefacts and hidden discoveries",
+  "group": "Buried containers",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "DSC-133",
+  "name": "Sealed stone vessel",
+  "category_title": "Underground minerals, archaeology, ancient artefacts and hidden discoveries",
+  "group": "Buried containers",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "DSC-134",
+  "name": "Small buried wooden box",
+  "category_title": "Underground minerals, archaeology, ancient artefacts and hidden discoveries",
+  "group": "Buried containers",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "DSC-135",
+  "name": "Corroded metal container",
+  "category_title": "Underground minerals, archaeology, ancient artefacts and hidden discoveries",
+  "group": "Buried containers",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "DSC-136",
+  "name": "Buried wooden chest",
+  "category_title": "Underground minerals, archaeology, ancient artefacts and hidden discoveries",
+  "group": "Buried containers",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "DSC-137",
+  "name": "Stone reliquary",
+  "category_title": "Underground minerals, archaeology, ancient artefacts and hidden discoveries",
+  "group": "Buried containers",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "DSC-138",
+  "name": "Buried storage alcove",
+  "category_title": "Underground minerals, archaeology, ancient artefacts and hidden discoveries",
+  "group": "Buried containers",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "DSC-139",
+  "name": "Forgotten underground shelf",
+  "category_title": "Underground minerals, archaeology, ancient artefacts and hidden discoveries",
+  "group": "Buried containers",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "DSC-140",
+  "name": "Hidden wall compartment",
+  "category_title": "Underground minerals, archaeology, ancient artefacts and hidden discoveries",
+  "group": "Buried containers",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "DSC-141",
+  "name": "Collapsed storage chamber",
+  "category_title": "Underground minerals, archaeology, ancient artefacts and hidden discoveries",
+  "group": "Buried containers",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "DSC-142",
+  "name": "Sealed underground doorway",
+  "category_title": "Underground minerals, archaeology, ancient artefacts and hidden discoveries",
+  "group": "Buried containers",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "DSC-143",
+  "name": "Buried stone tablet",
+  "category_title": "Underground minerals, archaeology, ancient artefacts and hidden discoveries",
+  "group": "Buried containers",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "DSC-144",
+  "name": "Fragmented artefact cache",
+  "category_title": "Underground minerals, archaeology, ancient artefacts and hidden discoveries",
+  "group": "Buried containers",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "DSC-145",
+  "name": "Fully embedded specimen",
+  "category_title": "Underground minerals, archaeology, ancient artefacts and hidden discoveries",
+  "group": "Excavation overlays",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "DSC-146",
+  "name": "Partially exposed specimen",
+  "category_title": "Underground minerals, archaeology, ancient artefacts and hidden discoveries",
+  "group": "Excavation overlays",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "DSC-147",
+  "name": "Nearly exposed specimen",
+  "category_title": "Underground minerals, archaeology, ancient artefacts and hidden discoveries",
+  "group": "Excavation overlays",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "DSC-148",
+  "name": "Loose surrounding soil",
+  "category_title": "Underground minerals, archaeology, ancient artefacts and hidden discoveries",
+  "group": "Excavation overlays",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "DSC-149",
+  "name": "Loose rock fragments",
+  "category_title": "Underground minerals, archaeology, ancient artefacts and hidden discoveries",
+  "group": "Excavation overlays",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "DSC-150",
+  "name": "Excavation surface grid",
+  "category_title": "Underground minerals, archaeology, ancient artefacts and hidden discoveries",
+  "group": "Excavation overlays",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "DSC-151",
+  "name": "Small excavation marker",
+  "category_title": "Underground minerals, archaeology, ancient artefacts and hidden discoveries",
+  "group": "Excavation overlays",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "DSC-152",
+  "name": "Discovery flag",
+  "category_title": "Underground minerals, archaeology, ancient artefacts and hidden discoveries",
+  "group": "Excavation overlays",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "DSC-153",
+  "name": "Specimen tray",
+  "category_title": "Underground minerals, archaeology, ancient artefacts and hidden discoveries",
+  "group": "Excavation overlays",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "DSC-154",
+  "name": "Protective collection box",
+  "category_title": "Underground minerals, archaeology, ancient artefacts and hidden discoveries",
+  "group": "Excavation overlays",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "DSC-155",
+  "name": "Dirt-covered specimen overlay",
+  "category_title": "Underground minerals, archaeology, ancient artefacts and hidden discoveries",
+  "group": "Excavation overlays",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "DSC-156",
+  "name": "Corrosion overlay",
+  "category_title": "Underground minerals, archaeology, ancient artefacts and hidden discoveries",
+  "group": "Excavation overlays",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "DSC-157",
+  "name": "Mineral encrustation overlay",
+  "category_title": "Underground minerals, archaeology, ancient artefacts and hidden discoveries",
+  "group": "Excavation overlays",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "DSC-158",
+  "name": "Reassembled fragment seams",
+  "category_title": "Underground minerals, archaeology, ancient artefacts and hidden discoveries",
+  "group": "Excavation overlays",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "DSC-159",
+  "name": "Unidentified specimen silhouette",
+  "category_title": "Underground minerals, archaeology, ancient artefacts and hidden discoveries",
+  "group": "Excavation overlays",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "DSC-160",
+  "name": "Confirmed discovery highlight",
+  "category_title": "Underground minerals, archaeology, ancient artefacts and hidden discoveries",
+  "group": "Excavation overlays",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "MAR-001",
+  "name": "Fine white beach sand",
+  "category_title": "Coastal, underwater and marine world expansions",
+  "group": "Coastal terrain",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "MAR-002",
+  "name": "Golden beach sand",
+  "category_title": "Coastal, underwater and marine world expansions",
+  "group": "Coastal terrain",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "MAR-003",
+  "name": "Dark volcanic beach sand",
+  "category_title": "Coastal, underwater and marine world expansions",
+  "group": "Coastal terrain",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "MAR-004",
+  "name": "Wet intertidal sand",
+  "category_title": "Coastal, underwater and marine world expansions",
+  "group": "Coastal terrain",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "MAR-005",
+  "name": "Coarse shell-rich sand",
+  "category_title": "Coastal, underwater and marine world expansions",
+  "group": "Coastal terrain",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "MAR-006",
+  "name": "Pebble beach",
+  "category_title": "Coastal, underwater and marine world expansions",
+  "group": "Coastal terrain",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "MAR-007",
+  "name": "Gravel beach",
+  "category_title": "Coastal, underwater and marine world expansions",
+  "group": "Coastal terrain",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "MAR-008",
+  "name": "Rocky shore platform",
+  "category_title": "Coastal, underwater and marine world expansions",
+  "group": "Coastal terrain",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "MAR-009",
+  "name": "Coastal boulder field",
+  "category_title": "Coastal, underwater and marine world expansions",
+  "group": "Coastal terrain",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "MAR-010",
+  "name": "Exposed tidal mud",
+  "category_title": "Coastal, underwater and marine world expansions",
+  "group": "Coastal terrain",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "MAR-011",
+  "name": "Saltmarsh sediment",
+  "category_title": "Coastal, underwater and marine world expansions",
+  "group": "Coastal terrain",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "MAR-012",
+  "name": "Coastal erosion edge",
+  "category_title": "Coastal, underwater and marine world expansions",
+  "group": "Coastal terrain",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "MAR-013",
+  "name": "Sand dune surface",
+  "category_title": "Coastal, underwater and marine world expansions",
+  "group": "Coastal terrain",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "MAR-014",
+  "name": "Dune slip face",
+  "category_title": "Coastal, underwater and marine world expansions",
+  "group": "Coastal terrain",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "MAR-015",
+  "name": "Beach ridge",
+  "category_title": "Coastal, underwater and marine world expansions",
+  "group": "Coastal terrain",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "MAR-016",
+  "name": "Sea cliff base",
+  "category_title": "Coastal, underwater and marine world expansions",
+  "group": "Coastal terrain",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "MAR-018",
+  "name": "Gentle incoming wave",
+  "category_title": "Coastal, underwater and marine world expansions",
+  "group": "Tides",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "MAR-020",
+  "name": "Receding wave",
+  "category_title": "Coastal, underwater and marine world expansions",
+  "group": "Tides",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "MAR-021",
+  "name": "Shoreline foam strip",
+  "category_title": "Coastal, underwater and marine world expansions",
+  "group": "Tides",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "MAR-022",
+  "name": "Dispersing sea foam",
+  "category_title": "Coastal, underwater and marine world expansions",
+  "group": "Tides",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "MAR-023",
+  "name": "Rock impact splash",
+  "category_title": "Coastal, underwater and marine world expansions",
+  "group": "Tides",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "MAR-024",
+  "name": "Sea spray",
+  "category_title": "Coastal, underwater and marine world expansions",
+  "group": "Tides",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "MAR-025",
+  "name": "Wave wash over rock",
+  "category_title": "Coastal, underwater and marine world expansions",
+  "group": "Tides",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "MAR-026",
+  "name": "Tide pool surface",
+  "category_title": "Coastal, underwater and marine world expansions",
+  "group": "Tides",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "MAR-027",
+  "name": "Exposed tide pool edge",
+  "category_title": "Coastal, underwater and marine world expansions",
+  "group": "Tides",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "MAR-028",
+  "name": "Submerged tide pool edge",
+  "category_title": "Coastal, underwater and marine world expansions",
+  "group": "Tides",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "MAR-029",
+  "name": "Estuary water transition",
+  "category_title": "Coastal, underwater and marine world expansions",
+  "group": "Tides",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "MAR-030",
+  "name": "Saltwater intrusion layer",
+  "category_title": "Coastal, underwater and marine world expansions",
+  "group": "Tides",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "MAR-031",
+  "name": "Tidal current visualisation",
+  "category_title": "Coastal, underwater and marine world expansions",
+  "group": "Tides",
+  "type": "Runtime effect"
+ },
+ {
+  "planning_id": "MAR-032",
+  "name": "Wave-driven sediment movement",
+  "category_title": "Coastal, underwater and marine world expansions",
+  "group": "Tides",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "MAR-033",
+  "name": "Small tidal channel",
+  "category_title": "Coastal, underwater and marine world expansions",
+  "group": "Intertidal",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "MAR-034",
+  "name": "Large tidal channel",
+  "category_title": "Coastal, underwater and marine world expansions",
+  "group": "Intertidal",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "MAR-035",
+  "name": "Estuary sandbank",
+  "category_title": "Coastal, underwater and marine world expansions",
+  "group": "Intertidal",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "MAR-036",
+  "name": "Intertidal mudflat",
+  "category_title": "Coastal, underwater and marine world expansions",
+  "group": "Intertidal",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "MAR-037",
+  "name": "Saltmarsh creek edge",
+  "category_title": "Coastal, underwater and marine world expansions",
+  "group": "Intertidal",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "MAR-038",
+  "name": "Saltmarsh vegetation island",
+  "category_title": "Coastal, underwater and marine world expansions",
+  "group": "Intertidal",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "MAR-039",
+  "name": "Exposed shellfish bed",
+  "category_title": "Coastal, underwater and marine world expansions",
+  "group": "Intertidal",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "MAR-040",
+  "name": "Mussel-covered rock",
+  "category_title": "Coastal, underwater and marine world expansions",
+  "group": "Intertidal",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "MAR-105",
+  "name": "Sandy seabed",
+  "category_title": "Coastal, underwater and marine world expansions",
+  "group": "Geology",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "MAR-106",
+  "name": "Muddy seabed",
+  "category_title": "Coastal, underwater and marine world expansions",
+  "group": "Geology",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "MAR-107",
+  "name": "Shell-rich seabed",
+  "category_title": "Coastal, underwater and marine world expansions",
+  "group": "Geology",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "MAR-108",
+  "name": "Gravel seabed",
+  "category_title": "Coastal, underwater and marine world expansions",
+  "group": "Geology",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "MAR-109",
+  "name": "Rocky seabed",
+  "category_title": "Coastal, underwater and marine world expansions",
+  "group": "Geology",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "MAR-110",
+  "name": "Sediment ripple formation",
+  "category_title": "Coastal, underwater and marine world expansions",
+  "group": "Geology",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "MAR-111",
+  "name": "Underwater sand dune",
+  "category_title": "Coastal, underwater and marine world expansions",
+  "group": "Geology",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "MAR-112",
+  "name": "Underwater boulder field",
+  "category_title": "Coastal, underwater and marine world expansions",
+  "group": "Geology",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "MAR-113",
+  "name": "Submerged rock arch",
+  "category_title": "Coastal, underwater and marine world expansions",
+  "group": "Geology",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "MAR-114",
+  "name": "Submerged cave entrance",
+  "category_title": "Coastal, underwater and marine world expansions",
+  "group": "Geology",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "MAR-115",
+  "name": "Underwater rocky ledge",
+  "category_title": "Coastal, underwater and marine world expansions",
+  "group": "Geology",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "MAR-116",
+  "name": "Continental shelf edge",
+  "category_title": "Coastal, underwater and marine world expansions",
+  "group": "Geology",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "MAR-117",
+  "name": "Submarine canyon",
+  "category_title": "Coastal, underwater and marine world expansions",
+  "group": "Geology",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "MAR-118",
+  "name": "Deep-sea trench wall",
+  "category_title": "Coastal, underwater and marine world expansions",
+  "group": "Geology",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "MAR-119",
+  "name": "Abyssal sediment floor",
+  "category_title": "Coastal, underwater and marine world expansions",
+  "group": "Geology",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "MAR-120",
+  "name": "Hydrothermal vent chimney",
+  "category_title": "Coastal, underwater and marine world expansions",
+  "group": "Geology",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "MAR-121",
+  "name": "Hydrothermal mineral mound",
+  "category_title": "Coastal, underwater and marine world expansions",
+  "group": "Geology",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "MAR-122",
+  "name": "Cold seep sediment feature",
+  "category_title": "Coastal, underwater and marine world expansions",
+  "group": "Geology",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "MAR-123",
+  "name": "Small driftwood fragment",
+  "category_title": "Coastal, underwater and marine world expansions",
+  "group": "Debris",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "MAR-124",
+  "name": "Large driftwood branch",
+  "category_title": "Coastal, underwater and marine world expansions",
+  "group": "Debris",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "MAR-125",
+  "name": "Beached hollow log",
+  "category_title": "Coastal, underwater and marine world expansions",
+  "group": "Debris",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "MAR-126",
+  "name": "Washed-up seaweed",
+  "category_title": "Coastal, underwater and marine world expansions",
+  "group": "Debris",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "MAR-133",
+  "name": "Sea urchin test",
+  "category_title": "Coastal, underwater and marine world expansions",
+  "group": "Debris",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "MAR-134",
+  "name": "Cuttlefish bone",
+  "category_title": "Coastal, underwater and marine world expansions",
+  "group": "Debris",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "MAR-136",
+  "name": "Sea-glass fragment",
+  "category_title": "Coastal, underwater and marine world expansions",
+  "group": "Debris",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "MAR-138",
+  "name": "Small underwater wooden wreck fragment",
+  "category_title": "Coastal, underwater and marine world expansions",
+  "group": "Debris",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "MAR-139",
+  "name": "Abandoned anchor",
+  "category_title": "Coastal, underwater and marine world expansions",
+  "group": "Debris",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "MAR-140",
+  "name": "Sunken wooden boat",
+  "category_title": "Coastal, underwater and marine world expansions",
+  "group": "Debris",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "MAR-141",
+  "name": "Lost fishing rope",
+  "category_title": "Coastal, underwater and marine world expansions",
+  "group": "Debris",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "MAR-142",
+  "name": "Submerged ceramic fragments",
+  "category_title": "Coastal, underwater and marine world expansions",
+  "group": "Debris",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "MAR-143",
+  "name": "Surface wave refraction",
+  "category_title": "Coastal, underwater and marine world expansions",
+  "group": "Depth and lighting",
+  "type": "Runtime effect"
+ },
+ {
+  "planning_id": "MAR-144",
+  "name": "Shallow-water caustics",
+  "category_title": "Coastal, underwater and marine world expansions",
+  "group": "Depth and lighting",
+  "type": "Runtime effect"
+ }
+]

@@ -1,0 +1,723 @@
+[
+ {
+  "planning_id": "FUN-001",
+  "name": "Fly agaric",
+  "category_title": "Fungi, mushrooms, mycelium and decomposition",
+  "group": "Woodland fungi",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "FUN-002",
+  "name": "Death cap",
+  "category_title": "Fungi, mushrooms, mycelium and decomposition",
+  "group": "Woodland fungi",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "FUN-003",
+  "name": "Blusher",
+  "category_title": "Fungi, mushrooms, mycelium and decomposition",
+  "group": "Woodland fungi",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "FUN-004",
+  "name": "Tawny grisette",
+  "category_title": "Fungi, mushrooms, mycelium and decomposition",
+  "group": "Woodland fungi",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "FUN-005",
+  "name": "Parasol mushroom",
+  "category_title": "Fungi, mushrooms, mycelium and decomposition",
+  "group": "Woodland fungi",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "FUN-006",
+  "name": "Shaggy parasol",
+  "category_title": "Fungi, mushrooms, mycelium and decomposition",
+  "group": "Woodland fungi",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "FUN-007",
+  "name": "Wood mushroom",
+  "category_title": "Fungi, mushrooms, mycelium and decomposition",
+  "group": "Woodland fungi",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "FUN-008",
+  "name": "Penny bun",
+  "category_title": "Fungi, mushrooms, mycelium and decomposition",
+  "group": "Woodland fungi",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "FUN-009",
+  "name": "Bay bolete",
+  "category_title": "Fungi, mushrooms, mycelium and decomposition",
+  "group": "Woodland fungi",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "FUN-010",
+  "name": "Birch bolete",
+  "category_title": "Fungi, mushrooms, mycelium and decomposition",
+  "group": "Woodland fungi",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "FUN-011",
+  "name": "Orange birch bolete",
+  "category_title": "Fungi, mushrooms, mycelium and decomposition",
+  "group": "Woodland fungi",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "FUN-012",
+  "name": "Chanterelle",
+  "category_title": "Fungi, mushrooms, mycelium and decomposition",
+  "group": "Woodland fungi",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "FUN-013",
+  "name": "Winter chanterelle",
+  "category_title": "Fungi, mushrooms, mycelium and decomposition",
+  "group": "Woodland fungi",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "FUN-014",
+  "name": "Horn of plenty",
+  "category_title": "Fungi, mushrooms, mycelium and decomposition",
+  "group": "Woodland fungi",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "FUN-015",
+  "name": "Hedgehog fungus",
+  "category_title": "Fungi, mushrooms, mycelium and decomposition",
+  "group": "Woodland fungi",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "FUN-016",
+  "name": "Amethyst deceiver",
+  "category_title": "Fungi, mushrooms, mycelium and decomposition",
+  "group": "Woodland fungi",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "FUN-017",
+  "name": "Deceiver",
+  "category_title": "Fungi, mushrooms, mycelium and decomposition",
+  "group": "Woodland fungi",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "FUN-018",
+  "name": "Wood blewit",
+  "category_title": "Fungi, mushrooms, mycelium and decomposition",
+  "group": "Woodland fungi",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "FUN-019",
+  "name": "Saffron milkcap",
+  "category_title": "Fungi, mushrooms, mycelium and decomposition",
+  "group": "Woodland fungi",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "FUN-020",
+  "name": "Woolly milkcap",
+  "category_title": "Fungi, mushrooms, mycelium and decomposition",
+  "group": "Woodland fungi",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "FUN-021",
+  "name": "Sickener",
+  "category_title": "Fungi, mushrooms, mycelium and decomposition",
+  "group": "Woodland fungi",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "FUN-022",
+  "name": "Charcoal burner",
+  "category_title": "Fungi, mushrooms, mycelium and decomposition",
+  "group": "Woodland fungi",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "FUN-023",
+  "name": "Common bonnet",
+  "category_title": "Fungi, mushrooms, mycelium and decomposition",
+  "group": "Woodland fungi",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "FUN-024",
+  "name": "Porcelain fungus",
+  "category_title": "Fungi, mushrooms, mycelium and decomposition",
+  "group": "Woodland fungi",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "FUN-025",
+  "name": "Field mushroom",
+  "category_title": "Fungi, mushrooms, mycelium and decomposition",
+  "group": "Grassland fungi",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "FUN-026",
+  "name": "Horse mushroom",
+  "category_title": "Fungi, mushrooms, mycelium and decomposition",
+  "group": "Grassland fungi",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "FUN-027",
+  "name": "St George's mushroom",
+  "category_title": "Fungi, mushrooms, mycelium and decomposition",
+  "group": "Grassland fungi",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "FUN-028",
+  "name": "Fairy ring champignon",
+  "category_title": "Fungi, mushrooms, mycelium and decomposition",
+  "group": "Grassland fungi",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "FUN-029",
+  "name": "Shaggy inkcap",
+  "category_title": "Fungi, mushrooms, mycelium and decomposition",
+  "group": "Grassland fungi",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "FUN-030",
+  "name": "Common inkcap",
+  "category_title": "Fungi, mushrooms, mycelium and decomposition",
+  "group": "Grassland fungi",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "FUN-031",
+  "name": "Giant puffball",
+  "category_title": "Fungi, mushrooms, mycelium and decomposition",
+  "group": "Grassland fungi",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "FUN-032",
+  "name": "Common puffball",
+  "category_title": "Fungi, mushrooms, mycelium and decomposition",
+  "group": "Grassland fungi",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "FUN-033",
+  "name": "Meadow waxcap",
+  "category_title": "Fungi, mushrooms, mycelium and decomposition",
+  "group": "Grassland fungi",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "FUN-034",
+  "name": "Scarlet waxcap",
+  "category_title": "Fungi, mushrooms, mycelium and decomposition",
+  "group": "Grassland fungi",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "FUN-035",
+  "name": "Golden waxcap",
+  "category_title": "Fungi, mushrooms, mycelium and decomposition",
+  "group": "Grassland fungi",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "FUN-036",
+  "name": "Parrot waxcap",
+  "category_title": "Fungi, mushrooms, mycelium and decomposition",
+  "group": "Grassland fungi",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "FUN-037",
+  "name": "Snowy waxcap",
+  "category_title": "Fungi, mushrooms, mycelium and decomposition",
+  "group": "Grassland fungi",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "FUN-038",
+  "name": "Pink waxcap",
+  "category_title": "Fungi, mushrooms, mycelium and decomposition",
+  "group": "Grassland fungi",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "FUN-039",
+  "name": "Turkey tail",
+  "category_title": "Fungi, mushrooms, mycelium and decomposition",
+  "group": "Wood-decaying fungi",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "FUN-040",
+  "name": "Hoof fungus",
+  "category_title": "Fungi, mushrooms, mycelium and decomposition",
+  "group": "Wood-decaying fungi",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "FUN-041",
+  "name": "Birch polypore",
+  "category_title": "Fungi, mushrooms, mycelium and decomposition",
+  "group": "Wood-decaying fungi",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "FUN-042",
+  "name": "Chicken of the woods",
+  "category_title": "Fungi, mushrooms, mycelium and decomposition",
+  "group": "Wood-decaying fungi",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "FUN-043",
+  "name": "Dryad's saddle",
+  "category_title": "Fungi, mushrooms, mycelium and decomposition",
+  "group": "Wood-decaying fungi",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "FUN-044",
+  "name": "Artist's bracket",
+  "category_title": "Fungi, mushrooms, mycelium and decomposition",
+  "group": "Wood-decaying fungi",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "FUN-045",
+  "name": "Reishi",
+  "category_title": "Fungi, mushrooms, mycelium and decomposition",
+  "group": "Wood-decaying fungi",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "FUN-046",
+  "name": "Oyster mushroom",
+  "category_title": "Fungi, mushrooms, mycelium and decomposition",
+  "group": "Wood-decaying fungi",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "FUN-047",
+  "name": "Lion's mane",
+  "category_title": "Fungi, mushrooms, mycelium and decomposition",
+  "group": "Wood-decaying fungi",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "FUN-048",
+  "name": "Honey fungus",
+  "category_title": "Fungi, mushrooms, mycelium and decomposition",
+  "group": "Wood-decaying fungi",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "FUN-049",
+  "name": "Velvet shank",
+  "category_title": "Fungi, mushrooms, mycelium and decomposition",
+  "group": "Wood-decaying fungi",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "FUN-050",
+  "name": "Sulphur tuft",
+  "category_title": "Fungi, mushrooms, mycelium and decomposition",
+  "group": "Wood-decaying fungi",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "FUN-051",
+  "name": "Candlesnuff fungus",
+  "category_title": "Fungi, mushrooms, mycelium and decomposition",
+  "group": "Wood-decaying fungi",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "FUN-052",
+  "name": "Dead man's fingers",
+  "category_title": "Fungi, mushrooms, mycelium and decomposition",
+  "group": "Wood-decaying fungi",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "FUN-053",
+  "name": "Jelly ear",
+  "category_title": "Fungi, mushrooms, mycelium and decomposition",
+  "group": "Wood-decaying fungi",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "FUN-054",
+  "name": "Yellow brain fungus",
+  "category_title": "Fungi, mushrooms, mycelium and decomposition",
+  "group": "Wood-decaying fungi",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "FUN-055",
+  "name": "King Alfred's cakes",
+  "category_title": "Fungi, mushrooms, mycelium and decomposition",
+  "group": "Wood-decaying fungi",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "FUN-056",
+  "name": "Beefsteak fungus",
+  "category_title": "Fungi, mushrooms, mycelium and decomposition",
+  "group": "Wood-decaying fungi",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "FUN-057",
+  "name": "Common stinkhorn",
+  "category_title": "Fungi, mushrooms, mycelium and decomposition",
+  "group": "Unusual fungi",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "FUN-058",
+  "name": "Dog stinkhorn",
+  "category_title": "Fungi, mushrooms, mycelium and decomposition",
+  "group": "Unusual fungi",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "FUN-059",
+  "name": "Collared earthstar",
+  "category_title": "Fungi, mushrooms, mycelium and decomposition",
+  "group": "Unusual fungi",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "FUN-060",
+  "name": "Common earthball",
+  "category_title": "Fungi, mushrooms, mycelium and decomposition",
+  "group": "Unusual fungi",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "FUN-061",
+  "name": "Scarlet elf cup",
+  "category_title": "Fungi, mushrooms, mycelium and decomposition",
+  "group": "Unusual fungi",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "FUN-062",
+  "name": "Orange peel fungus",
+  "category_title": "Fungi, mushrooms, mycelium and decomposition",
+  "group": "Unusual fungi",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "FUN-063",
+  "name": "Common morel",
+  "category_title": "Fungi, mushrooms, mycelium and decomposition",
+  "group": "Unusual fungi",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "FUN-064",
+  "name": "False morel",
+  "category_title": "Fungi, mushrooms, mycelium and decomposition",
+  "group": "Unusual fungi",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "FUN-065",
+  "name": "Burgundy truffle",
+  "category_title": "Fungi, mushrooms, mycelium and decomposition",
+  "group": "Unusual fungi",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "FUN-066",
+  "name": "Deer's truffle",
+  "category_title": "Fungi, mushrooms, mycelium and decomposition",
+  "group": "Unusual fungi",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "FUN-067",
+  "name": "Fluted bird's nest",
+  "category_title": "Fungi, mushrooms, mycelium and decomposition",
+  "group": "Unusual fungi",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "FUN-068",
+  "name": "Wrinkled club",
+  "category_title": "Fungi, mushrooms, mycelium and decomposition",
+  "group": "Unusual fungi",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "FUN-069",
+  "name": "Yellow stagshorn",
+  "category_title": "Fungi, mushrooms, mycelium and decomposition",
+  "group": "Unusual fungi",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "FUN-070",
+  "name": "Cauliflower fungus",
+  "category_title": "Fungi, mushrooms, mycelium and decomposition",
+  "group": "Unusual fungi",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "FUN-071",
+  "name": "Straight hypha segment",
+  "category_title": "Fungi, mushrooms, mycelium and decomposition",
+  "group": "Mycelium",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "FUN-072",
+  "name": "Branching hypha",
+  "category_title": "Fungi, mushrooms, mycelium and decomposition",
+  "group": "Mycelium",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "FUN-073",
+  "name": "Hyphal junction",
+  "category_title": "Fungi, mushrooms, mycelium and decomposition",
+  "group": "Mycelium",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "FUN-074",
+  "name": "Hyphal growing tip",
+  "category_title": "Fungi, mushrooms, mycelium and decomposition",
+  "group": "Mycelium",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "FUN-075",
+  "name": "Sparse mycelium patch",
+  "category_title": "Fungi, mushrooms, mycelium and decomposition",
+  "group": "Mycelium",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "FUN-076",
+  "name": "Dense mycelium patch",
+  "category_title": "Fungi, mushrooms, mycelium and decomposition",
+  "group": "Mycelium",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "FUN-077",
+  "name": "Circular colony expansion",
+  "category_title": "Fungi, mushrooms, mycelium and decomposition",
+  "group": "Mycelium",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "FUN-078",
+  "name": "Mycelium beneath leaf litter",
+  "category_title": "Fungi, mushrooms, mycelium and decomposition",
+  "group": "Mycelium",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "FUN-079",
+  "name": "Mycelium inside decomposing wood",
+  "category_title": "Fungi, mushrooms, mycelium and decomposition",
+  "group": "Mycelium",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "FUN-080",
+  "name": "White fungal rhizomorphs",
+  "category_title": "Fungi, mushrooms, mycelium and decomposition",
+  "group": "Mycelium",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "FUN-081",
+  "name": "Dark fungal rhizomorphs",
+  "category_title": "Fungi, mushrooms, mycelium and decomposition",
+  "group": "Mycelium",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "FUN-082",
+  "name": "Fungal fruiting primordia",
+  "category_title": "Fungi, mushrooms, mycelium and decomposition",
+  "group": "Mycelium",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "FUN-083",
+  "name": "Spore cloud",
+  "category_title": "Fungi, mushrooms, mycelium and decomposition",
+  "group": "Mycelium",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "FUN-084",
+  "name": "Spore deposit",
+  "category_title": "Fungi, mushrooms, mycelium and decomposition",
+  "group": "Mycelium",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "FUN-085",
+  "name": "Puffball spore release",
+  "category_title": "Fungi, mushrooms, mycelium and decomposition",
+  "group": "Mycelium",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "FUN-086",
+  "name": "Fungal colony boundary",
+  "category_title": "Fungi, mushrooms, mycelium and decomposition",
+  "group": "Mycelium",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "FUN-087",
+  "name": "Early wood decay",
+  "category_title": "Fungi, mushrooms, mycelium and decomposition",
+  "group": "Decomposition overlays",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "FUN-088",
+  "name": "White rot",
+  "category_title": "Fungi, mushrooms, mycelium and decomposition",
+  "group": "Decomposition overlays",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "FUN-089",
+  "name": "Brown rot",
+  "category_title": "Fungi, mushrooms, mycelium and decomposition",
+  "group": "Decomposition overlays",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "FUN-090",
+  "name": "Cubical wood fractures",
+  "category_title": "Fungi, mushrooms, mycelium and decomposition",
+  "group": "Decomposition overlays",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "FUN-091",
+  "name": "Soft rotting bark",
+  "category_title": "Fungi, mushrooms, mycelium and decomposition",
+  "group": "Decomposition overlays",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "FUN-092",
+  "name": "Fungal-covered log surface",
+  "category_title": "Fungi, mushrooms, mycelium and decomposition",
+  "group": "Decomposition overlays",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "FUN-093",
+  "name": "Decomposing leaf patches",
+  "category_title": "Fungi, mushrooms, mycelium and decomposition",
+  "group": "Decomposition overlays",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "FUN-094",
+  "name": "Decomposing vegetation",
+  "category_title": "Fungi, mushrooms, mycelium and decomposition",
+  "group": "Decomposition overlays",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "FUN-095",
+  "name": "Fungal-covered tree stump",
+  "category_title": "Fungi, mushrooms, mycelium and decomposition",
+  "group": "Decomposition overlays",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "FUN-096",
+  "name": "Mould colony",
+  "category_title": "Fungi, mushrooms, mycelium and decomposition",
+  "group": "Decomposition overlays",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "FUN-097",
+  "name": "Fungal-covered animal droppings",
+  "category_title": "Fungi, mushrooms, mycelium and decomposition",
+  "group": "Decomposition overlays",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "FUN-098",
+  "name": "Advanced humus formation",
+  "category_title": "Fungi, mushrooms, mycelium and decomposition",
+  "group": "Decomposition overlays",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "FUN-099",
+  "name": "Dog vomit slime mould",
+  "category_title": "Fungi, mushrooms, mycelium and decomposition",
+  "group": "Slime moulds",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "FUN-100",
+  "name": "Wolf's milk slime mould",
+  "category_title": "Fungi, mushrooms, mycelium and decomposition",
+  "group": "Slime moulds",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "FUN-101",
+  "name": "Carnival candy slime mould",
+  "category_title": "Fungi, mushrooms, mycelium and decomposition",
+  "group": "Slime moulds",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "FUN-102",
+  "name": "Many-headed slime mould",
+  "category_title": "Fungi, mushrooms, mycelium and decomposition",
+  "group": "Slime moulds",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "FUN-103",
+  "name": "Stemonitis slime mould",
+  "category_title": "Fungi, mushrooms, mycelium and decomposition",
+  "group": "Slime moulds",
+  "type": "Visual asset"
+ }
+]

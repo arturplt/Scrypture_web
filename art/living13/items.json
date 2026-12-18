@@ -1,0 +1,905 @@
+[
+ {
+  "planning_id": "GCV-001",
+  "name": "Perennial ryegrass",
+  "category_title": "Grasses, ground cover, mosses and lichens",
+  "group": "Grasses",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "GCV-002",
+  "name": "Annual meadow grass",
+  "category_title": "Grasses, ground cover, mosses and lichens",
+  "group": "Grasses",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "GCV-003",
+  "name": "Smooth meadow grass",
+  "category_title": "Grasses, ground cover, mosses and lichens",
+  "group": "Grasses",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "GCV-004",
+  "name": "Rough meadow grass",
+  "category_title": "Grasses, ground cover, mosses and lichens",
+  "group": "Grasses",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "GCV-005",
+  "name": "Timothy grass",
+  "category_title": "Grasses, ground cover, mosses and lichens",
+  "group": "Grasses",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "GCV-006",
+  "name": "Yorkshire fog",
+  "category_title": "Grasses, ground cover, mosses and lichens",
+  "group": "Grasses",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "GCV-007",
+  "name": "Cock's-foot",
+  "category_title": "Grasses, ground cover, mosses and lichens",
+  "group": "Grasses",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "GCV-008",
+  "name": "Red fescue",
+  "category_title": "Grasses, ground cover, mosses and lichens",
+  "group": "Grasses",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "GCV-009",
+  "name": "Sheep's fescue",
+  "category_title": "Grasses, ground cover, mosses and lichens",
+  "group": "Grasses",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "GCV-010",
+  "name": "Common bent",
+  "category_title": "Grasses, ground cover, mosses and lichens",
+  "group": "Grasses",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "GCV-011",
+  "name": "Sweet vernal grass",
+  "category_title": "Grasses, ground cover, mosses and lichens",
+  "group": "Grasses",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "GCV-012",
+  "name": "Purple moor-grass",
+  "category_title": "Grasses, ground cover, mosses and lichens",
+  "group": "Grasses",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "GCV-013",
+  "name": "Tufted hair-grass",
+  "category_title": "Grasses, ground cover, mosses and lichens",
+  "group": "Grasses",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "GCV-014",
+  "name": "Wavy hair-grass",
+  "category_title": "Grasses, ground cover, mosses and lichens",
+  "group": "Grasses",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "GCV-015",
+  "name": "Crested dog's-tail",
+  "category_title": "Grasses, ground cover, mosses and lichens",
+  "group": "Grasses",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "GCV-016",
+  "name": "Quaking grass",
+  "category_title": "Grasses, ground cover, mosses and lichens",
+  "group": "Grasses",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "GCV-017",
+  "name": "False oat-grass",
+  "category_title": "Grasses, ground cover, mosses and lichens",
+  "group": "Grasses",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "GCV-018",
+  "name": "Mat-grass",
+  "category_title": "Grasses, ground cover, mosses and lichens",
+  "group": "Grasses",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "GCV-019",
+  "name": "Common couch",
+  "category_title": "Grasses, ground cover, mosses and lichens",
+  "group": "Grasses",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "GCV-020",
+  "name": "Marram grass",
+  "category_title": "Grasses, ground cover, mosses and lichens",
+  "group": "Grasses",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "GCV-021",
+  "name": "Lyme grass",
+  "category_title": "Grasses, ground cover, mosses and lichens",
+  "group": "Grasses",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "GCV-022",
+  "name": "Wood melick",
+  "category_title": "Grasses, ground cover, mosses and lichens",
+  "group": "Grasses",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "GCV-023",
+  "name": "Wood millet",
+  "category_title": "Grasses, ground cover, mosses and lichens",
+  "group": "Grasses",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "GCV-024",
+  "name": "Floating sweet-grass",
+  "category_title": "Grasses, ground cover, mosses and lichens",
+  "group": "Grasses",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "GCV-025",
+  "name": "Soft rush",
+  "category_title": "Grasses, ground cover, mosses and lichens",
+  "group": "Sedges and rushes",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "GCV-026",
+  "name": "Hard rush",
+  "category_title": "Grasses, ground cover, mosses and lichens",
+  "group": "Sedges and rushes",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "GCV-027",
+  "name": "Compact rush",
+  "category_title": "Grasses, ground cover, mosses and lichens",
+  "group": "Sedges and rushes",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "GCV-028",
+  "name": "Jointed rush",
+  "category_title": "Grasses, ground cover, mosses and lichens",
+  "group": "Sedges and rushes",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "GCV-029",
+  "name": "Field wood-rush",
+  "category_title": "Grasses, ground cover, mosses and lichens",
+  "group": "Sedges and rushes",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "GCV-030",
+  "name": "Great wood-rush",
+  "category_title": "Grasses, ground cover, mosses and lichens",
+  "group": "Sedges and rushes",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "GCV-031",
+  "name": "Pendulous sedge",
+  "category_title": "Grasses, ground cover, mosses and lichens",
+  "group": "Sedges and rushes",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "GCV-032",
+  "name": "Greater pond sedge",
+  "category_title": "Grasses, ground cover, mosses and lichens",
+  "group": "Sedges and rushes",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "GCV-033",
+  "name": "Lesser pond sedge",
+  "category_title": "Grasses, ground cover, mosses and lichens",
+  "group": "Sedges and rushes",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "GCV-034",
+  "name": "Common sedge",
+  "category_title": "Grasses, ground cover, mosses and lichens",
+  "group": "Sedges and rushes",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "GCV-035",
+  "name": "Glaucous sedge",
+  "category_title": "Grasses, ground cover, mosses and lichens",
+  "group": "Sedges and rushes",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "GCV-036",
+  "name": "Star sedge",
+  "category_title": "Grasses, ground cover, mosses and lichens",
+  "group": "Sedges and rushes",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "GCV-037",
+  "name": "Common cotton-grass",
+  "category_title": "Grasses, ground cover, mosses and lichens",
+  "group": "Sedges and rushes",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "GCV-038",
+  "name": "Hare's-tail cotton-grass",
+  "category_title": "Grasses, ground cover, mosses and lichens",
+  "group": "Sedges and rushes",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "GCV-039",
+  "name": "Deergrass",
+  "category_title": "Grasses, ground cover, mosses and lichens",
+  "group": "Sedges and rushes",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "GCV-040",
+  "name": "Black bog-rush",
+  "category_title": "Grasses, ground cover, mosses and lichens",
+  "group": "Sedges and rushes",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "GCV-041",
+  "name": "White clover",
+  "category_title": "Grasses, ground cover, mosses and lichens",
+  "group": "Ground cover",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "GCV-042",
+  "name": "Red clover",
+  "category_title": "Grasses, ground cover, mosses and lichens",
+  "group": "Ground cover",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "GCV-043",
+  "name": "Creeping buttercup",
+  "category_title": "Grasses, ground cover, mosses and lichens",
+  "group": "Ground cover",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "GCV-044",
+  "name": "Creeping cinquefoil",
+  "category_title": "Grasses, ground cover, mosses and lichens",
+  "group": "Ground cover",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "GCV-045",
+  "name": "Ground ivy",
+  "category_title": "Grasses, ground cover, mosses and lichens",
+  "group": "Ground cover",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "GCV-046",
+  "name": "Bugle",
+  "category_title": "Grasses, ground cover, mosses and lichens",
+  "group": "Ground cover",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "GCV-047",
+  "name": "Selfheal",
+  "category_title": "Grasses, ground cover, mosses and lichens",
+  "group": "Ground cover",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "GCV-048",
+  "name": "Common chickweed",
+  "category_title": "Grasses, ground cover, mosses and lichens",
+  "group": "Ground cover",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "GCV-049",
+  "name": "Common speedwell",
+  "category_title": "Grasses, ground cover, mosses and lichens",
+  "group": "Ground cover",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "GCV-050",
+  "name": "Wild strawberry",
+  "category_title": "Grasses, ground cover, mosses and lichens",
+  "group": "Ground cover",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "GCV-051",
+  "name": "Barren strawberry",
+  "category_title": "Grasses, ground cover, mosses and lichens",
+  "group": "Ground cover",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "GCV-052",
+  "name": "Wood sorrel",
+  "category_title": "Grasses, ground cover, mosses and lichens",
+  "group": "Ground cover",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "GCV-053",
+  "name": "Lesser celandine",
+  "category_title": "Grasses, ground cover, mosses and lichens",
+  "group": "Ground cover",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "GCV-054",
+  "name": "Dog violet",
+  "category_title": "Grasses, ground cover, mosses and lichens",
+  "group": "Ground cover",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "GCV-055",
+  "name": "Common ivy",
+  "category_title": "Grasses, ground cover, mosses and lichens",
+  "group": "Ground cover",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "GCV-056",
+  "name": "Wild thyme",
+  "category_title": "Grasses, ground cover, mosses and lichens",
+  "group": "Ground cover",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "GCV-057",
+  "name": "Bird's-foot trefoil",
+  "category_title": "Grasses, ground cover, mosses and lichens",
+  "group": "Ground cover",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "GCV-058",
+  "name": "Silverweed",
+  "category_title": "Grasses, ground cover, mosses and lichens",
+  "group": "Ground cover",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "GCV-059",
+  "name": "Stonecrop",
+  "category_title": "Grasses, ground cover, mosses and lichens",
+  "group": "Ground cover",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "GCV-060",
+  "name": "Sheep's sorrel",
+  "category_title": "Grasses, ground cover, mosses and lichens",
+  "group": "Ground cover",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "GCV-061",
+  "name": "Bracken",
+  "category_title": "Grasses, ground cover, mosses and lichens",
+  "group": "Ferns and allies",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "GCV-062",
+  "name": "Male fern",
+  "category_title": "Grasses, ground cover, mosses and lichens",
+  "group": "Ferns and allies",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "GCV-063",
+  "name": "Lady fern",
+  "category_title": "Grasses, ground cover, mosses and lichens",
+  "group": "Ferns and allies",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "GCV-064",
+  "name": "Hart's-tongue fern",
+  "category_title": "Grasses, ground cover, mosses and lichens",
+  "group": "Ferns and allies",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "GCV-065",
+  "name": "Hard fern",
+  "category_title": "Grasses, ground cover, mosses and lichens",
+  "group": "Ferns and allies",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "GCV-066",
+  "name": "Common polypody",
+  "category_title": "Grasses, ground cover, mosses and lichens",
+  "group": "Ferns and allies",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "GCV-067",
+  "name": "Royal fern",
+  "category_title": "Grasses, ground cover, mosses and lichens",
+  "group": "Ferns and allies",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "GCV-068",
+  "name": "Broad buckler fern",
+  "category_title": "Grasses, ground cover, mosses and lichens",
+  "group": "Ferns and allies",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "GCV-069",
+  "name": "Soft shield fern",
+  "category_title": "Grasses, ground cover, mosses and lichens",
+  "group": "Ferns and allies",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "GCV-070",
+  "name": "Wall-rue",
+  "category_title": "Grasses, ground cover, mosses and lichens",
+  "group": "Ferns and allies",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "GCV-071",
+  "name": "Maidenhair spleenwort",
+  "category_title": "Grasses, ground cover, mosses and lichens",
+  "group": "Ferns and allies",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "GCV-072",
+  "name": "Field horsetail",
+  "category_title": "Grasses, ground cover, mosses and lichens",
+  "group": "Ferns and allies",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "GCV-073",
+  "name": "Marsh horsetail",
+  "category_title": "Grasses, ground cover, mosses and lichens",
+  "group": "Ferns and allies",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "GCV-074",
+  "name": "Water horsetail",
+  "category_title": "Grasses, ground cover, mosses and lichens",
+  "group": "Ferns and allies",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "GCV-075",
+  "name": "Alpine clubmoss",
+  "category_title": "Grasses, ground cover, mosses and lichens",
+  "group": "Ferns and allies",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "GCV-076",
+  "name": "Common haircap moss",
+  "category_title": "Grasses, ground cover, mosses and lichens",
+  "group": "Mosses and liverworts",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "GCV-077",
+  "name": "Great haircap moss",
+  "category_title": "Grasses, ground cover, mosses and lichens",
+  "group": "Mosses and liverworts",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "GCV-078",
+  "name": "Common tamarisk moss",
+  "category_title": "Grasses, ground cover, mosses and lichens",
+  "group": "Mosses and liverworts",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "GCV-079",
+  "name": "Cypress-leaved plait-moss",
+  "category_title": "Grasses, ground cover, mosses and lichens",
+  "group": "Mosses and liverworts",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "GCV-080",
+  "name": "Rough-stalked feather-moss",
+  "category_title": "Grasses, ground cover, mosses and lichens",
+  "group": "Mosses and liverworts",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "GCV-081",
+  "name": "Glittering wood-moss",
+  "category_title": "Grasses, ground cover, mosses and lichens",
+  "group": "Mosses and liverworts",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "GCV-082",
+  "name": "Big shaggy-moss",
+  "category_title": "Grasses, ground cover, mosses and lichens",
+  "group": "Mosses and liverworts",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "GCV-083",
+  "name": "Common striated feather-moss",
+  "category_title": "Grasses, ground cover, mosses and lichens",
+  "group": "Mosses and liverworts",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "GCV-084",
+  "name": "Broom fork-moss",
+  "category_title": "Grasses, ground cover, mosses and lichens",
+  "group": "Mosses and liverworts",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "GCV-085",
+  "name": "Swan's-neck thyme-moss",
+  "category_title": "Grasses, ground cover, mosses and lichens",
+  "group": "Mosses and liverworts",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "GCV-086",
+  "name": "Wall screw-moss",
+  "category_title": "Grasses, ground cover, mosses and lichens",
+  "group": "Mosses and liverworts",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "GCV-087",
+  "name": "Grey-cushioned grimmia",
+  "category_title": "Grasses, ground cover, mosses and lichens",
+  "group": "Mosses and liverworts",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "GCV-088",
+  "name": "Red bog-moss",
+  "category_title": "Grasses, ground cover, mosses and lichens",
+  "group": "Mosses and liverworts",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "GCV-089",
+  "name": "Flat-topped bog-moss",
+  "category_title": "Grasses, ground cover, mosses and lichens",
+  "group": "Mosses and liverworts",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "GCV-090",
+  "name": "Spiky bog-moss",
+  "category_title": "Grasses, ground cover, mosses and lichens",
+  "group": "Mosses and liverworts",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "GCV-091",
+  "name": "Common liverwort",
+  "category_title": "Grasses, ground cover, mosses and lichens",
+  "group": "Mosses and liverworts",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "GCV-092",
+  "name": "Great scented liverwort",
+  "category_title": "Grasses, ground cover, mosses and lichens",
+  "group": "Mosses and liverworts",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "GCV-093",
+  "name": "Pellia liverwort",
+  "category_title": "Grasses, ground cover, mosses and lichens",
+  "group": "Mosses and liverworts",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "GCV-094",
+  "name": "Common orange lichen",
+  "category_title": "Grasses, ground cover, mosses and lichens",
+  "group": "Lichens",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "GCV-095",
+  "name": "Oakmoss",
+  "category_title": "Grasses, ground cover, mosses and lichens",
+  "group": "Lichens",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "GCV-096",
+  "name": "Tree moss lichen",
+  "category_title": "Grasses, ground cover, mosses and lichens",
+  "group": "Lichens",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "GCV-097",
+  "name": "Beard lichen",
+  "category_title": "Grasses, ground cover, mosses and lichens",
+  "group": "Lichens",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "GCV-098",
+  "name": "Reindeer lichen",
+  "category_title": "Grasses, ground cover, mosses and lichens",
+  "group": "Lichens",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "GCV-099",
+  "name": "British soldiers lichen",
+  "category_title": "Grasses, ground cover, mosses and lichens",
+  "group": "Lichens",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "GCV-100",
+  "name": "Pixie-cup lichens",
+  "category_title": "Grasses, ground cover, mosses and lichens",
+  "group": "Lichens",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "GCV-101",
+  "name": "Map lichen",
+  "category_title": "Grasses, ground cover, mosses and lichens",
+  "group": "Lichens",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "GCV-102",
+  "name": "Dog lichen",
+  "category_title": "Grasses, ground cover, mosses and lichens",
+  "group": "Lichens",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "GCV-103",
+  "name": "Shield lichen",
+  "category_title": "Grasses, ground cover, mosses and lichens",
+  "group": "Lichens",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "GCV-104",
+  "name": "Crustose rock lichens",
+  "category_title": "Grasses, ground cover, mosses and lichens",
+  "group": "Lichens",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "GCV-105",
+  "name": "Orange rock lichens",
+  "category_title": "Grasses, ground cover, mosses and lichens",
+  "group": "Lichens",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "GCV-106",
+  "name": "Single grass blade",
+  "category_title": "Grasses, ground cover, mosses and lichens",
+  "group": "Modular groundcover",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "GCV-107",
+  "name": "Short grass tuft",
+  "category_title": "Grasses, ground cover, mosses and lichens",
+  "group": "Modular groundcover",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "GCV-108",
+  "name": "Medium grass tuft",
+  "category_title": "Grasses, ground cover, mosses and lichens",
+  "group": "Modular groundcover",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "GCV-109",
+  "name": "Tall grass tuft",
+  "category_title": "Grasses, ground cover, mosses and lichens",
+  "group": "Modular groundcover",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "GCV-110",
+  "name": "Dense grass tussock",
+  "category_title": "Grasses, ground cover, mosses and lichens",
+  "group": "Modular groundcover",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "GCV-111",
+  "name": "Grass seed-head cluster",
+  "category_title": "Grasses, ground cover, mosses and lichens",
+  "group": "Modular groundcover",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "GCV-112",
+  "name": "Flattened grass patch",
+  "category_title": "Grasses, ground cover, mosses and lichens",
+  "group": "Modular groundcover",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "GCV-113",
+  "name": "Grazed grass patch",
+  "category_title": "Grasses, ground cover, mosses and lichens",
+  "group": "Modular groundcover",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "GCV-114",
+  "name": "Dry grass patch",
+  "category_title": "Grasses, ground cover, mosses and lichens",
+  "group": "Modular groundcover",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "GCV-115",
+  "name": "Dead grass patch",
+  "category_title": "Grasses, ground cover, mosses and lichens",
+  "group": "Modular groundcover",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "GCV-116",
+  "name": "Frosted grass tuft",
+  "category_title": "Grasses, ground cover, mosses and lichens",
+  "group": "Modular groundcover",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "GCV-117",
+  "name": "Snow-covered grass tuft",
+  "category_title": "Grasses, ground cover, mosses and lichens",
+  "group": "Modular groundcover",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "GCV-118",
+  "name": "Submerged grass cluster",
+  "category_title": "Grasses, ground cover, mosses and lichens",
+  "group": "Modular groundcover",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "GCV-119",
+  "name": "Creeping vegetation strip",
+  "category_title": "Grasses, ground cover, mosses and lichens",
+  "group": "Modular groundcover",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "GCV-120",
+  "name": "Dense ground-cover carpet",
+  "category_title": "Grasses, ground cover, mosses and lichens",
+  "group": "Modular groundcover",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "GCV-121",
+  "name": "Moss carpet",
+  "category_title": "Grasses, ground cover, mosses and lichens",
+  "group": "Modular groundcover",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "GCV-122",
+  "name": "Moss cushion",
+  "category_title": "Grasses, ground cover, mosses and lichens",
+  "group": "Modular groundcover",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "GCV-123",
+  "name": "Hanging moss",
+  "category_title": "Grasses, ground cover, mosses and lichens",
+  "group": "Modular groundcover",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "GCV-124",
+  "name": "Rock-attached moss",
+  "category_title": "Grasses, ground cover, mosses and lichens",
+  "group": "Modular groundcover",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "GCV-125",
+  "name": "Bark-attached moss",
+  "category_title": "Grasses, ground cover, mosses and lichens",
+  "group": "Modular groundcover",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "GCV-126",
+  "name": "Ground lichen patch",
+  "category_title": "Grasses, ground cover, mosses and lichens",
+  "group": "Modular groundcover",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "GCV-127",
+  "name": "Bark lichen patch",
+  "category_title": "Grasses, ground cover, mosses and lichens",
+  "group": "Modular groundcover",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "GCV-128",
+  "name": "Rock lichen patch",
+  "category_title": "Grasses, ground cover, mosses and lichens",
+  "group": "Modular groundcover",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "GCV-129",
+  "name": "Mixed vegetation cluster",
+  "category_title": "Grasses, ground cover, mosses and lichens",
+  "group": "Modular groundcover",
+  "type": "Visual asset"
+ }
+]

@@ -1,0 +1,702 @@
+[
+ {
+  "planning_id": "TRK-181",
+  "name": "Damp soil impression",
+  "category_title": "Animal tracks, droppings, feeding traces and ecological evidence",
+  "group": "Substrate responses",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "TRK-182",
+  "name": "Dry dusty soil",
+  "category_title": "Animal tracks, droppings, feeding traces and ecological evidence",
+  "group": "Substrate responses",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "TRK-183",
+  "name": "Flattened grass",
+  "category_title": "Animal tracks, droppings, feeding traces and ecological evidence",
+  "group": "Substrate responses",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "TRK-184",
+  "name": "Displaced leaf litter",
+  "category_title": "Animal tracks, droppings, feeding traces and ecological evidence",
+  "group": "Substrate responses",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "TRK-185",
+  "name": "Disturbed gravel",
+  "category_title": "Animal tracks, droppings, feeding traces and ecological evidence",
+  "group": "Substrate responses",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "TRK-186",
+  "name": "Wet stone footprint",
+  "category_title": "Animal tracks, droppings, feeding traces and ecological evidence",
+  "group": "Substrate responses",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "RES-004",
+  "name": "Beech nut",
+  "category_title": "Seeds, fruits, nuts, natural resources and collectible items",
+  "group": "Tree seeds and nuts",
+  "type": "Resource/reference"
+ },
+ {
+  "planning_id": "RES-005",
+  "name": "Beech nut husk",
+  "category_title": "Seeds, fruits, nuts, natural resources and collectible items",
+  "group": "Tree seeds and nuts",
+  "type": "Resource/reference"
+ },
+ {
+  "planning_id": "RES-006",
+  "name": "Sweet chestnut",
+  "category_title": "Seeds, fruits, nuts, natural resources and collectible items",
+  "group": "Tree seeds and nuts",
+  "type": "Resource/reference"
+ },
+ {
+  "planning_id": "RES-007",
+  "name": "Spiny chestnut burr",
+  "category_title": "Seeds, fruits, nuts, natural resources and collectible items",
+  "group": "Tree seeds and nuts",
+  "type": "Resource/reference"
+ },
+ {
+  "planning_id": "RES-015",
+  "name": "Birch catkin",
+  "category_title": "Seeds, fruits, nuts, natural resources and collectible items",
+  "group": "Tree seeds and nuts",
+  "type": "Resource/reference"
+ },
+ {
+  "planning_id": "RES-018",
+  "name": "Elm samara",
+  "category_title": "Seeds, fruits, nuts, natural resources and collectible items",
+  "group": "Tree seeds and nuts",
+  "type": "Resource/reference"
+ },
+ {
+  "planning_id": "RES-019",
+  "name": "Lime seed cluster",
+  "category_title": "Seeds, fruits, nuts, natural resources and collectible items",
+  "group": "Tree seeds and nuts",
+  "type": "Resource/reference"
+ },
+ {
+  "planning_id": "RES-020",
+  "name": "Willow seed tuft",
+  "category_title": "Seeds, fruits, nuts, natural resources and collectible items",
+  "group": "Tree seeds and nuts",
+  "type": "Resource/reference"
+ },
+ {
+  "planning_id": "RES-021",
+  "name": "Scots pine cone",
+  "category_title": "Seeds, fruits, nuts, natural resources and collectible items",
+  "group": "Conifer resources",
+  "type": "Resource/reference"
+ },
+ {
+  "planning_id": "RES-022",
+  "name": "Spruce cone",
+  "category_title": "Seeds, fruits, nuts, natural resources and collectible items",
+  "group": "Conifer resources",
+  "type": "Resource/reference"
+ },
+ {
+  "planning_id": "RES-023",
+  "name": "Larch cone",
+  "category_title": "Seeds, fruits, nuts, natural resources and collectible items",
+  "group": "Conifer resources",
+  "type": "Resource/reference"
+ },
+ {
+  "planning_id": "RES-024",
+  "name": "Fir cone",
+  "category_title": "Seeds, fruits, nuts, natural resources and collectible items",
+  "group": "Conifer resources",
+  "type": "Resource/reference"
+ },
+ {
+  "planning_id": "RES-025",
+  "name": "Cedar cone",
+  "category_title": "Seeds, fruits, nuts, natural resources and collectible items",
+  "group": "Conifer resources",
+  "type": "Resource/reference"
+ },
+ {
+  "planning_id": "RES-028",
+  "name": "Open empty pine cone",
+  "category_title": "Seeds, fruits, nuts, natural resources and collectible items",
+  "group": "Conifer resources",
+  "type": "Resource/reference"
+ },
+ {
+  "planning_id": "RES-029",
+  "name": "Young green cone",
+  "category_title": "Seeds, fruits, nuts, natural resources and collectible items",
+  "group": "Conifer resources",
+  "type": "Resource/reference"
+ },
+ {
+  "planning_id": "RES-030",
+  "name": "Juniper berry-like cone",
+  "category_title": "Seeds, fruits, nuts, natural resources and collectible items",
+  "group": "Conifer resources",
+  "type": "Resource/reference"
+ },
+ {
+  "planning_id": "RES-032",
+  "name": "Conifer pollen cone",
+  "category_title": "Seeds, fruits, nuts, natural resources and collectible items",
+  "group": "Conifer resources",
+  "type": "Resource/reference"
+ },
+ {
+  "planning_id": "RES-033",
+  "name": "Blackberry",
+  "category_title": "Seeds, fruits, nuts, natural resources and collectible items",
+  "group": "Wild fruit",
+  "type": "Resource/reference"
+ },
+ {
+  "planning_id": "RES-034",
+  "name": "Raspberry",
+  "category_title": "Seeds, fruits, nuts, natural resources and collectible items",
+  "group": "Wild fruit",
+  "type": "Resource/reference"
+ },
+ {
+  "planning_id": "RES-035",
+  "name": "Wild strawberry",
+  "category_title": "Seeds, fruits, nuts, natural resources and collectible items",
+  "group": "Wild fruit",
+  "type": "Resource/reference"
+ },
+ {
+  "planning_id": "RES-037",
+  "name": "Cowberry",
+  "category_title": "Seeds, fruits, nuts, natural resources and collectible items",
+  "group": "Wild fruit",
+  "type": "Resource/reference"
+ },
+ {
+  "planning_id": "RES-038",
+  "name": "Cranberry",
+  "category_title": "Seeds, fruits, nuts, natural resources and collectible items",
+  "group": "Wild fruit",
+  "type": "Resource/reference"
+ },
+ {
+  "planning_id": "RES-039",
+  "name": "Cloudberry",
+  "category_title": "Seeds, fruits, nuts, natural resources and collectible items",
+  "group": "Wild fruit",
+  "type": "Resource/reference"
+ },
+ {
+  "planning_id": "RES-040",
+  "name": "Crowberry",
+  "category_title": "Seeds, fruits, nuts, natural resources and collectible items",
+  "group": "Wild fruit",
+  "type": "Resource/reference"
+ },
+ {
+  "planning_id": "RES-041",
+  "name": "Blackcurrant",
+  "category_title": "Seeds, fruits, nuts, natural resources and collectible items",
+  "group": "Wild fruit",
+  "type": "Resource/reference"
+ },
+ {
+  "planning_id": "KIT-001",
+  "name": "Sky palette",
+  "category_title": "Biome terrain kits and ecological transitions",
+  "group": "Shared kit",
+  "type": "Kit requirement"
+ },
+ {
+  "planning_id": "KIT-002",
+  "name": "Distant terrain panorama",
+  "category_title": "Biome terrain kits and ecological transitions",
+  "group": "Shared kit",
+  "type": "Kit requirement"
+ },
+ {
+  "planning_id": "KIT-003",
+  "name": "Middle terrain panorama",
+  "category_title": "Biome terrain kits and ecological transitions",
+  "group": "Shared kit",
+  "type": "Kit requirement"
+ },
+ {
+  "planning_id": "KIT-004",
+  "name": "Distant ground vegetation",
+  "category_title": "Biome terrain kits and ecological transitions",
+  "group": "Shared kit",
+  "type": "Kit requirement"
+ },
+ {
+  "planning_id": "KIT-005",
+  "name": "Middle ground vegetation",
+  "category_title": "Biome terrain kits and ecological transitions",
+  "group": "Shared kit",
+  "type": "Kit requirement"
+ },
+ {
+  "planning_id": "KIT-006",
+  "name": "Near ground vegetation",
+  "category_title": "Biome terrain kits and ecological transitions",
+  "group": "Shared kit",
+  "type": "Kit requirement"
+ },
+ {
+  "planning_id": "KIT-007",
+  "name": "Foreground ground vegetation",
+  "category_title": "Biome terrain kits and ecological transitions",
+  "group": "Shared kit",
+  "type": "Kit requirement"
+ },
+ {
+  "planning_id": "KIT-008",
+  "name": "Surface terrain edge",
+  "category_title": "Biome terrain kits and ecological transitions",
+  "group": "Shared kit",
+  "type": "Kit requirement"
+ },
+ {
+  "planning_id": "KIT-009",
+  "name": "Surface terrain fill",
+  "category_title": "Biome terrain kits and ecological transitions",
+  "group": "Shared kit",
+  "type": "Kit requirement"
+ },
+ {
+  "planning_id": "KIT-010",
+  "name": "Topsoil texture",
+  "category_title": "Biome terrain kits and ecological transitions",
+  "group": "Shared kit",
+  "type": "Kit requirement"
+ },
+ {
+  "planning_id": "KIT-011",
+  "name": "Subsoil texture",
+  "category_title": "Biome terrain kits and ecological transitions",
+  "group": "Shared kit",
+  "type": "Kit requirement"
+ },
+ {
+  "planning_id": "KIT-012",
+  "name": "Weathered bedrock texture",
+  "category_title": "Biome terrain kits and ecological transitions",
+  "group": "Shared kit",
+  "type": "Kit requirement"
+ },
+ {
+  "planning_id": "KIT-013",
+  "name": "Deep bedrock texture",
+  "category_title": "Biome terrain kits and ecological transitions",
+  "group": "Shared kit",
+  "type": "Kit requirement"
+ },
+ {
+  "planning_id": "KIT-014",
+  "name": "Terrain transition masks",
+  "category_title": "Biome terrain kits and ecological transitions",
+  "group": "Shared kit",
+  "type": "Kit requirement"
+ },
+ {
+  "planning_id": "KIT-015",
+  "name": "Small terrain decorations",
+  "category_title": "Biome terrain kits and ecological transitions",
+  "group": "Shared kit",
+  "type": "Kit requirement"
+ },
+ {
+  "planning_id": "KIT-016",
+  "name": "Surface vegetation palette",
+  "category_title": "Biome terrain kits and ecological transitions",
+  "group": "Shared kit",
+  "type": "Kit requirement"
+ },
+ {
+  "planning_id": "KIT-017",
+  "name": "Tree and shrub composition",
+  "category_title": "Biome terrain kits and ecological transitions",
+  "group": "Shared kit",
+  "type": "Kit requirement"
+ },
+ {
+  "planning_id": "KIT-018",
+  "name": "Root system composition",
+  "category_title": "Biome terrain kits and ecological transitions",
+  "group": "Shared kit",
+  "type": "Kit requirement"
+ },
+ {
+  "planning_id": "KIT-019",
+  "name": "Fungal composition",
+  "category_title": "Biome terrain kits and ecological transitions",
+  "group": "Shared kit",
+  "type": "Kit requirement"
+ },
+ {
+  "planning_id": "KIT-020",
+  "name": "Animal population composition",
+  "category_title": "Biome terrain kits and ecological transitions",
+  "group": "Shared kit",
+  "type": "Kit requirement"
+ },
+ {
+  "planning_id": "KIT-021",
+  "name": "Weather profile",
+  "category_title": "Biome terrain kits and ecological transitions",
+  "group": "Shared kit",
+  "type": "Kit requirement"
+ },
+ {
+  "planning_id": "KIT-022",
+  "name": "Seasonal palette",
+  "category_title": "Biome terrain kits and ecological transitions",
+  "group": "Shared kit",
+  "type": "Kit requirement"
+ },
+ {
+  "planning_id": "KIT-023",
+  "name": "Ambient sound profile",
+  "category_title": "Biome terrain kits and ecological transitions",
+  "group": "Shared kit",
+  "type": "Kit requirement"
+ },
+ {
+  "planning_id": "VFX-048",
+  "name": "Ash flake",
+  "category_title": "Fire, smoke, magical particles and environmental visual effects",
+  "group": "Sparks",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "VFX-049",
+  "name": "Forge spark burst",
+  "category_title": "Fire, smoke, magical particles and environmental visual effects",
+  "group": "Sparks",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "VFX-050",
+  "name": "Firewood crackle",
+  "category_title": "Fire, smoke, magical particles and environmental visual effects",
+  "group": "Sparks",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "VFX-051",
+  "name": "Glowing coal particle",
+  "category_title": "Fire, smoke, magical particles and environmental visual effects",
+  "group": "Sparks",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "VFX-052",
+  "name": "Magical blue spark",
+  "category_title": "Fire, smoke, magical particles and environmental visual effects",
+  "group": "Sparks",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "VFX-053",
+  "name": "Magical green spark",
+  "category_title": "Fire, smoke, magical particles and environmental visual effects",
+  "group": "Sparks",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "VFX-054",
+  "name": "Magical purple spark",
+  "category_title": "Fire, smoke, magical particles and environmental visual effects",
+  "group": "Sparks",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "VFX-055",
+  "name": "Magical golden spark",
+  "category_title": "Fire, smoke, magical particles and environmental visual effects",
+  "group": "Sparks",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "VFX-056",
+  "name": "Magical white spark",
+  "category_title": "Fire, smoke, magical particles and environmental visual effects",
+  "group": "Sparks",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "VFX-057",
+  "name": "Tiny footstep dust",
+  "category_title": "Fire, smoke, magical particles and environmental visual effects",
+  "group": "Debris",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "VFX-058",
+  "name": "Walking dust puff",
+  "category_title": "Fire, smoke, magical particles and environmental visual effects",
+  "group": "Debris",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "VFX-059",
+  "name": "Running dust trail",
+  "category_title": "Fire, smoke, magical particles and environmental visual effects",
+  "group": "Debris",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "VFX-060",
+  "name": "Landing dust",
+  "category_title": "Fire, smoke, magical particles and environmental visual effects",
+  "group": "Debris",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "VFX-061",
+  "name": "Jump take-off dust",
+  "category_title": "Fire, smoke, magical particles and environmental visual effects",
+  "group": "Debris",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "VFX-062",
+  "name": "Sliding dust",
+  "category_title": "Fire, smoke, magical particles and environmental visual effects",
+  "group": "Debris",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "VFX-063",
+  "name": "Digging dirt spray",
+  "category_title": "Fire, smoke, magical particles and environmental visual effects",
+  "group": "Debris",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "VFX-064",
+  "name": "Small soil clod",
+  "category_title": "Fire, smoke, magical particles and environmental visual effects",
+  "group": "Debris",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "VFX-065",
+  "name": "Crumbling soil particles",
+  "category_title": "Fire, smoke, magical particles and environmental visual effects",
+  "group": "Debris",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "VFX-066",
+  "name": "Falling gravel",
+  "category_title": "Fire, smoke, magical particles and environmental visual effects",
+  "group": "Debris",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "VFX-067",
+  "name": "Stone impact fragments",
+  "category_title": "Fire, smoke, magical particles and environmental visual effects",
+  "group": "Debris",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "VFX-068",
+  "name": "Rock-breaking particles",
+  "category_title": "Fire, smoke, magical particles and environmental visual effects",
+  "group": "Debris",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "VFX-069",
+  "name": "Wood-cutting chips",
+  "category_title": "Fire, smoke, magical particles and environmental visual effects",
+  "group": "Debris",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "VFX-070",
+  "name": "Crumbling bark",
+  "category_title": "Fire, smoke, magical particles and environmental visual effects",
+  "group": "Debris",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "VFX-071",
+  "name": "Leaf litter displacement",
+  "category_title": "Fire, smoke, magical particles and environmental visual effects",
+  "group": "Debris",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "VFX-072",
+  "name": "Grass fragment burst",
+  "category_title": "Fire, smoke, magical particles and environmental visual effects",
+  "group": "Debris",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "VFX-073",
+  "name": "Mud displacement",
+  "category_title": "Fire, smoke, magical particles and environmental visual effects",
+  "group": "Debris",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "VFX-074",
+  "name": "Snow displacement",
+  "category_title": "Fire, smoke, magical particles and environmental visual effects",
+  "group": "Debris",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "VFX-075",
+  "name": "Sand displacement",
+  "category_title": "Fire, smoke, magical particles and environmental visual effects",
+  "group": "Debris",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "VFX-076",
+  "name": "Underground ceiling debris",
+  "category_title": "Fire, smoke, magical particles and environmental visual effects",
+  "group": "Debris",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "VFX-077",
+  "name": "Tiny water splash",
+  "category_title": "Fire, smoke, magical particles and environmental visual effects",
+  "group": "Water effects",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "VFX-078",
+  "name": "Small water splash",
+  "category_title": "Fire, smoke, magical particles and environmental visual effects",
+  "group": "Water effects",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "VFX-079",
+  "name": "Medium water splash",
+  "category_title": "Fire, smoke, magical particles and environmental visual effects",
+  "group": "Water effects",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "VFX-080",
+  "name": "Large water splash",
+  "category_title": "Fire, smoke, magical particles and environmental visual effects",
+  "group": "Water effects",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "VFX-081",
+  "name": "Diving splash",
+  "category_title": "Fire, smoke, magical particles and environmental visual effects",
+  "group": "Water effects",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "VFX-082",
+  "name": "Emerging swimmer splash",
+  "category_title": "Fire, smoke, magical particles and environmental visual effects",
+  "group": "Water effects",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "VFX-083",
+  "name": "Swimming wake",
+  "category_title": "Fire, smoke, magical particles and environmental visual effects",
+  "group": "Water effects",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "VFX-084",
+  "name": "Surface ripple",
+  "category_title": "Fire, smoke, magical particles and environmental visual effects",
+  "group": "Water effects",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "VFX-085",
+  "name": "Expanding ripple ring",
+  "category_title": "Fire, smoke, magical particles and environmental visual effects",
+  "group": "Water effects",
+  "type": "Runtime effect"
+ },
+ {
+  "planning_id": "VFX-086",
+  "name": "Falling water droplet",
+  "category_title": "Fire, smoke, magical particles and environmental visual effects",
+  "group": "Water effects",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "VFX-087",
+  "name": "Bubble rising",
+  "category_title": "Fire, smoke, magical particles and environmental visual effects",
+  "group": "Water effects",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "VFX-088",
+  "name": "Bubble bursting",
+  "category_title": "Fire, smoke, magical particles and environmental visual effects",
+  "group": "Water effects",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "VFX-089",
+  "name": "Bubble stream",
+  "category_title": "Fire, smoke, magical particles and environmental visual effects",
+  "group": "Water effects",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "VFX-090",
+  "name": "Underwater sediment cloud",
+  "category_title": "Fire, smoke, magical particles and environmental visual effects",
+  "group": "Water effects",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "VFX-091",
+  "name": "Surface foam particle",
+  "category_title": "Fire, smoke, magical particles and environmental visual effects",
+  "group": "Water effects",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "VFX-092",
+  "name": "Waterfall impact mist",
+  "category_title": "Fire, smoke, magical particles and environmental visual effects",
+  "group": "Water effects",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "VFX-093",
+  "name": "Firefly glow",
+  "category_title": "Fire, smoke, magical particles and environmental visual effects",
+  "group": "Biological",
+  "type": "Visual asset"
+ }
+]

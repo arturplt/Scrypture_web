@@ -1,0 +1,702 @@
+[
+ {
+  "planning_id": "HAB-138",
+  "name": "Sheet web",
+  "category_title": "Animal-built structures, beaver dams, lodges and nests",
+  "group": "Spider and invertebrate shelters",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "HAB-139",
+  "name": "Tangle web",
+  "category_title": "Animal-built structures, beaver dams, lodges and nests",
+  "group": "Spider and invertebrate shelters",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "HAB-140",
+  "name": "Silk bridge",
+  "category_title": "Animal-built structures, beaver dams, lodges and nests",
+  "group": "Spider and invertebrate shelters",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "HAB-141",
+  "name": "Vertical silk strand",
+  "category_title": "Animal-built structures, beaver dams, lodges and nests",
+  "group": "Spider and invertebrate shelters",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "HAB-142",
+  "name": "Spider retreat",
+  "category_title": "Animal-built structures, beaver dams, lodges and nests",
+  "group": "Spider and invertebrate shelters",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "HAB-143",
+  "name": "Spider egg sac",
+  "category_title": "Animal-built structures, beaver dams, lodges and nests",
+  "group": "Spider and invertebrate shelters",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "HAB-144",
+  "name": "Silk-wrapped prey",
+  "category_title": "Animal-built structures, beaver dams, lodges and nests",
+  "group": "Spider and invertebrate shelters",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "HAB-145",
+  "name": "Caddisfly sand case",
+  "category_title": "Animal-built structures, beaver dams, lodges and nests",
+  "group": "Spider and invertebrate shelters",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "HAB-146",
+  "name": "Caddisfly twig case",
+  "category_title": "Animal-built structures, beaver dams, lodges and nests",
+  "group": "Spider and invertebrate shelters",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "HAB-147",
+  "name": "Protective moth cocoon",
+  "category_title": "Animal-built structures, beaver dams, lodges and nests",
+  "group": "Spider and invertebrate shelters",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "HAB-148",
+  "name": "Bagworm case",
+  "category_title": "Animal-built structures, beaver dams, lodges and nests",
+  "group": "Spider and invertebrate shelters",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "HAB-149",
+  "name": "Fine twig bundle",
+  "category_title": "Animal-built structures, beaver dams, lodges and nests",
+  "group": "Nesting materials",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "HAB-150",
+  "name": "Coarse branch bundle",
+  "category_title": "Animal-built structures, beaver dams, lodges and nests",
+  "group": "Nesting materials",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "HAB-151",
+  "name": "Dry grass bundle",
+  "category_title": "Animal-built structures, beaver dams, lodges and nests",
+  "group": "Nesting materials",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "HAB-152",
+  "name": "Reed bundle",
+  "category_title": "Animal-built structures, beaver dams, lodges and nests",
+  "group": "Nesting materials",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "HAB-153",
+  "name": "Moss bundle",
+  "category_title": "Animal-built structures, beaver dams, lodges and nests",
+  "group": "Nesting materials",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "HAB-154",
+  "name": "Leaf bundle",
+  "category_title": "Animal-built structures, beaver dams, lodges and nests",
+  "group": "Nesting materials",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "HAB-155",
+  "name": "Bark strip bundle",
+  "category_title": "Animal-built structures, beaver dams, lodges and nests",
+  "group": "Nesting materials",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "HAB-156",
+  "name": "Root fibre bundle",
+  "category_title": "Animal-built structures, beaver dams, lodges and nests",
+  "group": "Nesting materials",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "HAB-157",
+  "name": "Animal fur lining",
+  "category_title": "Animal-built structures, beaver dams, lodges and nests",
+  "group": "Nesting materials",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "HAB-158",
+  "name": "Feather lining",
+  "category_title": "Animal-built structures, beaver dams, lodges and nests",
+  "group": "Nesting materials",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "HAB-159",
+  "name": "Mud pellet",
+  "category_title": "Animal-built structures, beaver dams, lodges and nests",
+  "group": "Nesting materials",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "HAB-160",
+  "name": "Clay pellet",
+  "category_title": "Animal-built structures, beaver dams, lodges and nests",
+  "group": "Nesting materials",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "HAB-161",
+  "name": "Small stone pile",
+  "category_title": "Animal-built structures, beaver dams, lodges and nests",
+  "group": "Nesting materials",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "HAB-162",
+  "name": "Plant fibre bundle",
+  "category_title": "Animal-built structures, beaver dams, lodges and nests",
+  "group": "Nesting materials",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "HAB-163",
+  "name": "Wax cell cluster",
+  "category_title": "Animal-built structures, beaver dams, lodges and nests",
+  "group": "Nesting materials",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "HAB-164",
+  "name": "Spider silk bundle",
+  "category_title": "Animal-built structures, beaver dams, lodges and nests",
+  "group": "Nesting materials",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "HOM-001",
+  "name": "Compacted earth wall",
+  "category_title": "Bóbr's home, sanctuary, interior architecture and furniture",
+  "group": "Materials",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "HOM-002",
+  "name": "Natural clay wall",
+  "category_title": "Bóbr's home, sanctuary, interior architecture and furniture",
+  "group": "Materials",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "HOM-003",
+  "name": "Exposed root wall",
+  "category_title": "Bóbr's home, sanctuary, interior architecture and furniture",
+  "group": "Materials",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "HOM-004",
+  "name": "Rough stone wall",
+  "category_title": "Bóbr's home, sanctuary, interior architecture and furniture",
+  "group": "Materials",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "HOM-005",
+  "name": "Fitted stone wall",
+  "category_title": "Bóbr's home, sanctuary, interior architecture and furniture",
+  "group": "Materials",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "HOM-006",
+  "name": "Timber plank wall",
+  "category_title": "Bóbr's home, sanctuary, interior architecture and furniture",
+  "group": "Materials",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "HOM-007",
+  "name": "Horizontal log wall",
+  "category_title": "Bóbr's home, sanctuary, interior architecture and furniture",
+  "group": "Materials",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "HOM-008",
+  "name": "Woven branch wall",
+  "category_title": "Bóbr's home, sanctuary, interior architecture and furniture",
+  "group": "Materials",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "HOM-009",
+  "name": "Lime plaster wall",
+  "category_title": "Bóbr's home, sanctuary, interior architecture and furniture",
+  "group": "Materials",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "HOM-010",
+  "name": "Carved sandstone wall",
+  "category_title": "Bóbr's home, sanctuary, interior architecture and furniture",
+  "group": "Materials",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "HOM-011",
+  "name": "Slate floor",
+  "category_title": "Bóbr's home, sanctuary, interior architecture and furniture",
+  "group": "Materials",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "HOM-012",
+  "name": "Cobblestone floor",
+  "category_title": "Bóbr's home, sanctuary, interior architecture and furniture",
+  "group": "Materials",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "HOM-013",
+  "name": "Compacted earth floor",
+  "category_title": "Bóbr's home, sanctuary, interior architecture and furniture",
+  "group": "Materials",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "HOM-014",
+  "name": "Wooden plank floor",
+  "category_title": "Bóbr's home, sanctuary, interior architecture and furniture",
+  "group": "Materials",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "HOM-015",
+  "name": "End-grain wooden floor",
+  "category_title": "Bóbr's home, sanctuary, interior architecture and furniture",
+  "group": "Materials",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "HOM-016",
+  "name": "Woven reed floor",
+  "category_title": "Bóbr's home, sanctuary, interior architecture and furniture",
+  "group": "Materials",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "HOM-017",
+  "name": "Timber ceiling",
+  "category_title": "Bóbr's home, sanctuary, interior architecture and furniture",
+  "group": "Materials",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "HOM-018",
+  "name": "Natural root ceiling",
+  "category_title": "Bóbr's home, sanctuary, interior architecture and furniture",
+  "group": "Materials",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "HOM-019",
+  "name": "Vaulted stone ceiling",
+  "category_title": "Bóbr's home, sanctuary, interior architecture and furniture",
+  "group": "Materials",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "HOM-020",
+  "name": "Branch lattice ceiling",
+  "category_title": "Bóbr's home, sanctuary, interior architecture and furniture",
+  "group": "Materials",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "HOM-021",
+  "name": "Wooden support column",
+  "category_title": "Bóbr's home, sanctuary, interior architecture and furniture",
+  "group": "Architecture",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "HOM-022",
+  "name": "Stone support column",
+  "category_title": "Bóbr's home, sanctuary, interior architecture and furniture",
+  "group": "Architecture",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "HOM-023",
+  "name": "Natural root support",
+  "category_title": "Bóbr's home, sanctuary, interior architecture and furniture",
+  "group": "Architecture",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "HOM-024",
+  "name": "Horizontal support beam",
+  "category_title": "Bóbr's home, sanctuary, interior architecture and furniture",
+  "group": "Architecture",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "HOM-025",
+  "name": "Diagonal wooden brace",
+  "category_title": "Bóbr's home, sanctuary, interior architecture and furniture",
+  "group": "Architecture",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "HOM-026",
+  "name": "Timber arch",
+  "category_title": "Bóbr's home, sanctuary, interior architecture and furniture",
+  "group": "Architecture",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "HOM-027",
+  "name": "Stone arch",
+  "category_title": "Bóbr's home, sanctuary, interior architecture and furniture",
+  "group": "Architecture",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "HOM-028",
+  "name": "Carved ornamental arch",
+  "category_title": "Bóbr's home, sanctuary, interior architecture and furniture",
+  "group": "Architecture",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "HOM-029",
+  "name": "Ceiling corner",
+  "category_title": "Bóbr's home, sanctuary, interior architecture and furniture",
+  "group": "Architecture",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "HOM-030",
+  "name": "Floor corner",
+  "category_title": "Bóbr's home, sanctuary, interior architecture and furniture",
+  "group": "Architecture",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "HOM-031",
+  "name": "Interior wall junction",
+  "category_title": "Bóbr's home, sanctuary, interior architecture and furniture",
+  "group": "Architecture",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "HOM-032",
+  "name": "Raised wooden platform",
+  "category_title": "Bóbr's home, sanctuary, interior architecture and furniture",
+  "group": "Architecture",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "HOM-033",
+  "name": "Raised stone platform",
+  "category_title": "Bóbr's home, sanctuary, interior architecture and furniture",
+  "group": "Architecture",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "HOM-034",
+  "name": "Wooden staircase",
+  "category_title": "Bóbr's home, sanctuary, interior architecture and furniture",
+  "group": "Architecture",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "HOM-035",
+  "name": "Stone staircase",
+  "category_title": "Bóbr's home, sanctuary, interior architecture and furniture",
+  "group": "Architecture",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "HOM-036",
+  "name": "Wooden ladder",
+  "category_title": "Bóbr's home, sanctuary, interior architecture and furniture",
+  "group": "Architecture",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "HOM-037",
+  "name": "Rope ladder",
+  "category_title": "Bóbr's home, sanctuary, interior architecture and furniture",
+  "group": "Architecture",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "HOM-039",
+  "name": "Low stone partition",
+  "category_title": "Bóbr's home, sanctuary, interior architecture and furniture",
+  "group": "Architecture",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "HOM-040",
+  "name": "Wooden partition",
+  "category_title": "Bóbr's home, sanctuary, interior architecture and furniture",
+  "group": "Architecture",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "HOM-041",
+  "name": "Loft platform",
+  "category_title": "Bóbr's home, sanctuary, interior architecture and furniture",
+  "group": "Architecture",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "HOM-042",
+  "name": "Trapdoor opening",
+  "category_title": "Bóbr's home, sanctuary, interior architecture and furniture",
+  "group": "Architecture",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "HOM-043",
+  "name": "Rounded wooden door",
+  "category_title": "Bóbr's home, sanctuary, interior architecture and furniture",
+  "group": "Doors and windows",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "HOM-044",
+  "name": "Rectangular plank door",
+  "category_title": "Bóbr's home, sanctuary, interior architecture and furniture",
+  "group": "Doors and windows",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "HOM-045",
+  "name": "Reinforced timber door",
+  "category_title": "Bóbr's home, sanctuary, interior architecture and furniture",
+  "group": "Doors and windows",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "HOM-046",
+  "name": "Carved sanctuary door",
+  "category_title": "Bóbr's home, sanctuary, interior architecture and furniture",
+  "group": "Doors and windows",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "HOM-047",
+  "name": "Stone entrance portal",
+  "category_title": "Bóbr's home, sanctuary, interior architecture and furniture",
+  "group": "Doors and windows",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "HOM-048",
+  "name": "Natural burrow entrance frame",
+  "category_title": "Bóbr's home, sanctuary, interior architecture and furniture",
+  "group": "Doors and windows",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "HOM-049",
+  "name": "Double wooden door",
+  "category_title": "Bóbr's home, sanctuary, interior architecture and furniture",
+  "group": "Doors and windows",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "HOM-050",
+  "name": "Wooden hatch",
+  "category_title": "Bóbr's home, sanctuary, interior architecture and furniture",
+  "group": "Doors and windows",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "HOM-051",
+  "name": "Small round window",
+  "category_title": "Bóbr's home, sanctuary, interior architecture and furniture",
+  "group": "Doors and windows",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "HOM-052",
+  "name": "Arched window",
+  "category_title": "Bóbr's home, sanctuary, interior architecture and furniture",
+  "group": "Doors and windows",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "HOM-053",
+  "name": "Wooden shutter",
+  "category_title": "Bóbr's home, sanctuary, interior architecture and furniture",
+  "group": "Doors and windows",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "HOM-054",
+  "name": "Hanging doorway curtain",
+  "category_title": "Bóbr's home, sanctuary, interior architecture and furniture",
+  "group": "Doors and windows",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "HOM-055",
+  "name": "Air ventilation grille",
+  "category_title": "Bóbr's home, sanctuary, interior architecture and furniture",
+  "group": "Doors and windows",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "HOM-056",
+  "name": "Root-covered skylight",
+  "category_title": "Bóbr's home, sanctuary, interior architecture and furniture",
+  "group": "Doors and windows",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "HOM-057",
+  "name": "Underwater observation window",
+  "category_title": "Bóbr's home, sanctuary, interior architecture and furniture",
+  "group": "Doors and windows",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "HOM-058",
+  "name": "Sealed magical doorway",
+  "category_title": "Bóbr's home, sanctuary, interior architecture and furniture",
+  "group": "Doors and windows",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "HOM-059",
+  "name": "Egg nest",
+  "category_title": "Bóbr's home, sanctuary, interior architecture and furniture",
+  "group": "Family furniture",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "HOM-060",
+  "name": "Hatchling cradle",
+  "category_title": "Bóbr's home, sanctuary, interior architecture and furniture",
+  "group": "Family furniture",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "HOM-061",
+  "name": "Small straw bed",
+  "category_title": "Bóbr's home, sanctuary, interior architecture and furniture",
+  "group": "Family furniture",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "HOM-062",
+  "name": "Young Bóbr's bed",
+  "category_title": "Bóbr's home, sanctuary, interior architecture and furniture",
+  "group": "Family furniture",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "HOM-063",
+  "name": "Adult wooden bed",
+  "category_title": "Bóbr's home, sanctuary, interior architecture and furniture",
+  "group": "Family furniture",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "HOM-064",
+  "name": "Double family bed",
+  "category_title": "Bóbr's home, sanctuary, interior architecture and furniture",
+  "group": "Family furniture",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "HOM-065",
+  "name": "Ancient Bóbr's ornate bed",
+  "category_title": "Bóbr's home, sanctuary, interior architecture and furniture",
+  "group": "Family furniture",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "HOM-066",
+  "name": "Hammock",
+  "category_title": "Bóbr's home, sanctuary, interior architecture and furniture",
+  "group": "Family furniture",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "HOM-067",
+  "name": "Pillow",
+  "category_title": "Bóbr's home, sanctuary, interior architecture and furniture",
+  "group": "Family furniture",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "HOM-068",
+  "name": "Folded blanket",
+  "category_title": "Bóbr's home, sanctuary, interior architecture and furniture",
+  "group": "Family furniture",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "HOM-069",
+  "name": "Fur blanket",
+  "category_title": "Bóbr's home, sanctuary, interior architecture and furniture",
+  "group": "Family furniture",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "HOM-073",
+  "name": "Toy chest",
+  "category_title": "Bóbr's home, sanctuary, interior architecture and furniture",
+  "group": "Family furniture",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "HOM-074",
+  "name": "Wooden toy collection",
+  "category_title": "Bóbr's home, sanctuary, interior architecture and furniture",
+  "group": "Family furniture",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "HOM-075",
+  "name": "Family portrait frame",
+  "category_title": "Bóbr's home, sanctuary, interior architecture and furniture",
+  "group": "Family furniture",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "HOM-076",
+  "name": "Small wardrobe",
+  "category_title": "Bóbr's home, sanctuary, interior architecture and furniture",
+  "group": "Family furniture",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "HOM-077",
+  "name": "Small wooden stool",
+  "category_title": "Bóbr's home, sanctuary, interior architecture and furniture",
+  "group": "Furniture and storage",
+  "type": "Visual asset"
+ }
+]

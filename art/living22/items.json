@@ -1,0 +1,450 @@
+[
+ {
+  "planning_id": "HOM-112",
+  "name": "Grinding wheel",
+  "category_title": "B\u00f3br's home, sanctuary, interior architecture and furniture",
+  "group": "Body workshop",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "HOM-113",
+  "name": "Carpenter's vice",
+  "category_title": "B\u00f3br's home, sanctuary, interior architecture and furniture",
+  "group": "Body workshop",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "HOM-114",
+  "name": "Small forge",
+  "category_title": "B\u00f3br's home, sanctuary, interior architecture and furniture",
+  "group": "Body workshop",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "HOM-115",
+  "name": "Bellows",
+  "category_title": "B\u00f3br's home, sanctuary, interior architecture and furniture",
+  "group": "Body workshop",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "HOM-116",
+  "name": "Exercise mat",
+  "category_title": "B\u00f3br's home, sanctuary, interior architecture and furniture",
+  "group": "Body workshop",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "HOM-117",
+  "name": "Wooden training dummy",
+  "category_title": "B\u00f3br's home, sanctuary, interior architecture and furniture",
+  "group": "Body workshop",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "HOM-118",
+  "name": "Pull-up beam",
+  "category_title": "B\u00f3br's home, sanctuary, interior architecture and furniture",
+  "group": "Body workshop",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "HOM-119",
+  "name": "Stone training weights",
+  "category_title": "B\u00f3br's home, sanctuary, interior architecture and furniture",
+  "group": "Body workshop",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "HOM-120",
+  "name": "Achievement display shelf",
+  "category_title": "B\u00f3br's home, sanctuary, interior architecture and furniture",
+  "group": "Body workshop",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "HOM-121",
+  "name": "Writing desk",
+  "category_title": "B\u00f3br's home, sanctuary, interior architecture and furniture",
+  "group": "Mind study",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "HOM-122",
+  "name": "Scholar's chair",
+  "category_title": "B\u00f3br's home, sanctuary, interior architecture and furniture",
+  "group": "Mind study",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "HOM-123",
+  "name": "Tall bookshelf",
+  "category_title": "B\u00f3br's home, sanctuary, interior architecture and furniture",
+  "group": "Mind study",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "HOM-124",
+  "name": "Short bookshelf",
+  "category_title": "B\u00f3br's home, sanctuary, interior architecture and furniture",
+  "group": "Mind study",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "HOM-125",
+  "name": "Book stack",
+  "category_title": "B\u00f3br's home, sanctuary, interior architecture and furniture",
+  "group": "Mind study",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "HOM-126",
+  "name": "Open book",
+  "category_title": "B\u00f3br's home, sanctuary, interior architecture and furniture",
+  "group": "Mind study",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "HOM-127",
+  "name": "Closed grimoire",
+  "category_title": "B\u00f3br's home, sanctuary, interior architecture and furniture",
+  "group": "Mind study",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "HOM-128",
+  "name": "Scroll collection",
+  "category_title": "B\u00f3br's home, sanctuary, interior architecture and furniture",
+  "group": "Mind study",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "HOM-129",
+  "name": "Quill and inkpot",
+  "category_title": "B\u00f3br's home, sanctuary, interior architecture and furniture",
+  "group": "Mind study",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "HOM-130",
+  "name": "Reading stand",
+  "category_title": "B\u00f3br's home, sanctuary, interior architecture and furniture",
+  "group": "Mind study",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "HOM-131",
+  "name": "Map table",
+  "category_title": "B\u00f3br's home, sanctuary, interior architecture and furniture",
+  "group": "Mind study",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "HOM-132",
+  "name": "Wall map",
+  "category_title": "B\u00f3br's home, sanctuary, interior architecture and furniture",
+  "group": "Mind study",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "HOM-133",
+  "name": "Terrestrial globe",
+  "category_title": "B\u00f3br's home, sanctuary, interior architecture and furniture",
+  "group": "Mind study",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "HOM-134",
+  "name": "Armillary sphere",
+  "category_title": "B\u00f3br's home, sanctuary, interior architecture and furniture",
+  "group": "Mind study",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "HOM-135",
+  "name": "Telescope",
+  "category_title": "B\u00f3br's home, sanctuary, interior architecture and furniture",
+  "group": "Mind study",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "HOM-136",
+  "name": "Magnifying glass",
+  "category_title": "B\u00f3br's home, sanctuary, interior architecture and furniture",
+  "group": "Mind study",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "HOM-137",
+  "name": "Natural history display cabinet",
+  "category_title": "B\u00f3br's home, sanctuary, interior architecture and furniture",
+  "group": "Mind study",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "HOM-138",
+  "name": "Mineral specimen collection",
+  "category_title": "B\u00f3br's home, sanctuary, interior architecture and furniture",
+  "group": "Mind study",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "HOM-139",
+  "name": "Botanical specimen frame",
+  "category_title": "B\u00f3br's home, sanctuary, interior architecture and furniture",
+  "group": "Mind study",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "HOM-140",
+  "name": "Insect specimen illustration",
+  "category_title": "B\u00f3br's home, sanctuary, interior architecture and furniture",
+  "group": "Mind study",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "HOM-141",
+  "name": "Alchemy worktable",
+  "category_title": "B\u00f3br's home, sanctuary, interior architecture and furniture",
+  "group": "Mind study",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "HOM-142",
+  "name": "Glass flask collection",
+  "category_title": "B\u00f3br's home, sanctuary, interior architecture and furniture",
+  "group": "Mind study",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "HOM-143",
+  "name": "Mortar and pestle",
+  "category_title": "B\u00f3br's home, sanctuary, interior architecture and furniture",
+  "group": "Mind study",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "HOM-144",
+  "name": "Mechanical model",
+  "category_title": "B\u00f3br's home, sanctuary, interior architecture and furniture",
+  "group": "Mind study",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "HOM-145",
+  "name": "Meditation cushion",
+  "category_title": "B\u00f3br's home, sanctuary, interior architecture and furniture",
+  "group": "Soul sanctuary",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "HOM-146",
+  "name": "Meditation platform",
+  "category_title": "B\u00f3br's home, sanctuary, interior architecture and furniture",
+  "group": "Soul sanctuary",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "HOM-147",
+  "name": "Decorative stone altar",
+  "category_title": "B\u00f3br's home, sanctuary, interior architecture and furniture",
+  "group": "Soul sanctuary",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "HOM-148",
+  "name": "Carved wooden shrine",
+  "category_title": "B\u00f3br's home, sanctuary, interior architecture and furniture",
+  "group": "Soul sanctuary",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "HOM-149",
+  "name": "Rune-inscribed standing stone",
+  "category_title": "B\u00f3br's home, sanctuary, interior architecture and furniture",
+  "group": "Soul sanctuary",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "HOM-150",
+  "name": "Small water fountain",
+  "category_title": "B\u00f3br's home, sanctuary, interior architecture and furniture",
+  "group": "Soul sanctuary",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "HOM-151",
+  "name": "Reflecting pool",
+  "category_title": "B\u00f3br's home, sanctuary, interior architecture and furniture",
+  "group": "Soul sanctuary",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "HOM-152",
+  "name": "Indoor moss garden",
+  "category_title": "B\u00f3br's home, sanctuary, interior architecture and furniture",
+  "group": "Soul sanctuary",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "HOM-153",
+  "name": "Bonsai-style tree",
+  "category_title": "B\u00f3br's home, sanctuary, interior architecture and furniture",
+  "group": "Soul sanctuary",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "HOM-154",
+  "name": "Hanging planter",
+  "category_title": "B\u00f3br's home, sanctuary, interior architecture and furniture",
+  "group": "Soul sanctuary",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "HOM-155",
+  "name": "Decorative flower pot",
+  "category_title": "B\u00f3br's home, sanctuary, interior architecture and furniture",
+  "group": "Soul sanctuary",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "HOM-156",
+  "name": "Crystal cluster display",
+  "category_title": "B\u00f3br's home, sanctuary, interior architecture and furniture",
+  "group": "Soul sanctuary",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "HOM-157",
+  "name": "Singing bowl",
+  "category_title": "B\u00f3br's home, sanctuary, interior architecture and furniture",
+  "group": "Soul sanctuary",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "HOM-158",
+  "name": "Wind chime",
+  "category_title": "B\u00f3br's home, sanctuary, interior architecture and furniture",
+  "group": "Soul sanctuary",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "HOM-159",
+  "name": "Incense holder",
+  "category_title": "B\u00f3br's home, sanctuary, interior architecture and furniture",
+  "group": "Soul sanctuary",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "HOM-160",
+  "name": "Decorative tapestry",
+  "category_title": "B\u00f3br's home, sanctuary, interior architecture and furniture",
+  "group": "Soul sanctuary",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "HOM-161",
+  "name": "Ceremonial candle arrangement",
+  "category_title": "B\u00f3br's home, sanctuary, interior architecture and furniture",
+  "group": "Soul sanctuary",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "HOM-162",
+  "name": "Memory and milestone wall",
+  "category_title": "B\u00f3br's home, sanctuary, interior architecture and furniture",
+  "group": "Soul sanctuary",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "HOM-163",
+  "name": "Rustic hearth",
+  "category_title": "B\u00f3br's home, sanctuary, interior architecture and furniture",
+  "group": "Kitchen pantry",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "HOM-164",
+  "name": "Stone oven",
+  "category_title": "B\u00f3br's home, sanctuary, interior architecture and furniture",
+  "group": "Kitchen pantry",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "HOM-165",
+  "name": "Wooden preparation counter",
+  "category_title": "B\u00f3br's home, sanctuary, interior architecture and furniture",
+  "group": "Kitchen pantry",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "HOM-166",
+  "name": "Chopping board",
+  "category_title": "B\u00f3br's home, sanctuary, interior architecture and furniture",
+  "group": "Kitchen pantry",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "HOM-167",
+  "name": "Cooking pot",
+  "category_title": "B\u00f3br's home, sanctuary, interior architecture and furniture",
+  "group": "Kitchen pantry",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "HOM-168",
+  "name": "Cast-iron pan",
+  "category_title": "B\u00f3br's home, sanctuary, interior architecture and furniture",
+  "group": "Kitchen pantry",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "HOM-169",
+  "name": "Wooden bowl",
+  "category_title": "B\u00f3br's home, sanctuary, interior architecture and furniture",
+  "group": "Kitchen pantry",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "HOM-170",
+  "name": "Ceramic plate",
+  "category_title": "B\u00f3br's home, sanctuary, interior architecture and furniture",
+  "group": "Kitchen pantry",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "HOM-171",
+  "name": "Ceramic mug",
+  "category_title": "B\u00f3br's home, sanctuary, interior architecture and furniture",
+  "group": "Kitchen pantry",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "HOM-172",
+  "name": "Water jug",
+  "category_title": "B\u00f3br's home, sanctuary, interior architecture and furniture",
+  "group": "Kitchen pantry",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "HOM-173",
+  "name": "Hanging herbs",
+  "category_title": "B\u00f3br's home, sanctuary, interior architecture and furniture",
+  "group": "Kitchen pantry",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "HOM-174",
+  "name": "Drying mushroom rack",
+  "category_title": "B\u00f3br's home, sanctuary, interior architecture and furniture",
+  "group": "Kitchen pantry",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "HOM-175",
+  "name": "Seed storage jars",
+  "category_title": "B\u00f3br's home, sanctuary, interior architecture and furniture",
+  "group": "Kitchen pantry",
+  "type": "Visual asset"
+ }
+]

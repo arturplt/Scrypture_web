@@ -1,0 +1,578 @@
+[
+  {
+    "key": "I01-07",
+    "planningId": "I01-07",
+    "name": "Large white",
+    "stage": "adult",
+    "anchor": "centre",
+    "view": "dorsal",
+    "mat": "chitin"
+  },
+  {
+    "key": "I01-08",
+    "planningId": "I01-08",
+    "name": "Small white",
+    "stage": "adult",
+    "anchor": "centre",
+    "view": "dorsal",
+    "mat": "chitin"
+  },
+  {
+    "key": "I01-12",
+    "planningId": "I01-12",
+    "name": "Small copper",
+    "stage": "adult",
+    "anchor": "centre",
+    "view": "dorsal",
+    "mat": "chitin"
+  },
+  {
+    "key": "I01-15",
+    "planningId": "I01-15",
+    "name": "Gatekeeper",
+    "stage": "adult",
+    "anchor": "centre",
+    "view": "dorsal",
+    "mat": "chitin"
+  },
+  {
+    "key": "I01-17",
+    "planningId": "I01-17",
+    "name": "Small heath",
+    "stage": "adult",
+    "anchor": "centre",
+    "view": "dorsal",
+    "mat": "chitin"
+  },
+  {
+    "key": "I01-18",
+    "planningId": "I01-18",
+    "name": "Large skipper",
+    "stage": "adult",
+    "anchor": "centre",
+    "view": "dorsal",
+    "mat": "chitin"
+  },
+  {
+    "key": "I01-19",
+    "planningId": "I01-19",
+    "name": "Small skipper",
+    "stage": "adult",
+    "anchor": "centre",
+    "view": "dorsal",
+    "mat": "chitin"
+  },
+  {
+    "key": "I01-20",
+    "planningId": "I01-20",
+    "name": "Dark green fritillary",
+    "stage": "adult",
+    "anchor": "centre",
+    "view": "dorsal",
+    "mat": "chitin"
+  },
+  {
+    "key": "I02-03",
+    "planningId": "I02-03",
+    "name": "Privet hawk-moth",
+    "stage": "adult",
+    "anchor": "centre",
+    "view": "dorsal",
+    "mat": "chitin"
+  },
+  {
+    "key": "I02-04",
+    "planningId": "I02-04",
+    "name": "Hummingbird hawk-moth",
+    "stage": "adult",
+    "anchor": "centre",
+    "view": "dorsal",
+    "mat": "chitin"
+  },
+  {
+    "key": "I02-05",
+    "planningId": "I02-05",
+    "name": "Lime hawk-moth",
+    "stage": "adult",
+    "anchor": "centre",
+    "view": "dorsal",
+    "mat": "chitin"
+  },
+  {
+    "key": "I02-07",
+    "planningId": "I02-07",
+    "name": "Cinnabar moth",
+    "stage": "adult",
+    "anchor": "centre",
+    "view": "dorsal",
+    "mat": "chitin"
+  },
+  {
+    "key": "I02-12",
+    "planningId": "I02-12",
+    "name": "Common clothes moth",
+    "stage": "adult",
+    "anchor": "centre",
+    "view": "dorsal",
+    "mat": "chitin"
+  },
+  {
+    "key": "I01-12-folded",
+    "planningId": "I01-12",
+    "name": "Small copper \u00b7 folded",
+    "stage": "adult",
+    "anchor": "bottom",
+    "view": "side",
+    "mat": "chitin"
+  },
+  {
+    "key": "I01-08-folded",
+    "planningId": "I01-08",
+    "name": "Small white \u00b7 folded",
+    "stage": "adult",
+    "anchor": "bottom",
+    "view": "side",
+    "mat": "chitin"
+  },
+  {
+    "key": "I02-07-caterpillar",
+    "planningId": "I02-07",
+    "name": "Cinnabar moth \u00b7 caterpillar",
+    "stage": "larva",
+    "anchor": "bottom",
+    "view": "side",
+    "mat": "chitin"
+  },
+  {
+    "key": "I03-01",
+    "planningId": "I03-01",
+    "name": "Western honeybee",
+    "stage": "adult",
+    "anchor": "bottom",
+    "view": "side",
+    "mat": "chitin"
+  },
+  {
+    "key": "I03-02",
+    "planningId": "I03-02",
+    "name": "Buff-tailed bumblebee",
+    "stage": "adult",
+    "anchor": "bottom",
+    "view": "side",
+    "mat": "chitin"
+  },
+  {
+    "key": "I03-03",
+    "planningId": "I03-03",
+    "name": "Red-tailed bumblebee",
+    "stage": "adult",
+    "anchor": "bottom",
+    "view": "side",
+    "mat": "chitin"
+  },
+  {
+    "key": "I03-04",
+    "planningId": "I03-04",
+    "name": "Common carder bee",
+    "stage": "adult",
+    "anchor": "bottom",
+    "view": "side",
+    "mat": "chitin"
+  },
+  {
+    "key": "I03-05",
+    "planningId": "I03-05",
+    "name": "Tree bumblebee",
+    "stage": "adult",
+    "anchor": "bottom",
+    "view": "side",
+    "mat": "chitin"
+  },
+  {
+    "key": "I03-06",
+    "planningId": "I03-06",
+    "name": "Early bumblebee",
+    "stage": "adult",
+    "anchor": "bottom",
+    "view": "side",
+    "mat": "chitin"
+  },
+  {
+    "key": "I03-07",
+    "planningId": "I03-07",
+    "name": "Red mason bee",
+    "stage": "adult",
+    "anchor": "bottom",
+    "view": "side",
+    "mat": "chitin"
+  },
+  {
+    "key": "I03-08",
+    "planningId": "I03-08",
+    "name": "Tawny mining bee",
+    "stage": "adult",
+    "anchor": "bottom",
+    "view": "side",
+    "mat": "chitin"
+  },
+  {
+    "key": "I03-09",
+    "planningId": "I03-09",
+    "name": "Common wasp",
+    "stage": "adult",
+    "anchor": "bottom",
+    "view": "side",
+    "mat": "chitin"
+  },
+  {
+    "key": "I03-10",
+    "planningId": "I03-10",
+    "name": "European hornet",
+    "stage": "adult",
+    "anchor": "bottom",
+    "view": "side",
+    "mat": "chitin"
+  },
+  {
+    "key": "I03-11",
+    "planningId": "I03-11",
+    "name": "Black garden ant",
+    "stage": "adult",
+    "anchor": "bottom",
+    "view": "side",
+    "mat": "chitin"
+  },
+  {
+    "key": "I03-12",
+    "planningId": "I03-12",
+    "name": "Red wood ant",
+    "stage": "adult",
+    "anchor": "bottom",
+    "view": "side",
+    "mat": "chitin"
+  },
+  {
+    "key": "I03-13",
+    "planningId": "I03-13",
+    "name": "Yellow meadow ant",
+    "stage": "adult",
+    "anchor": "bottom",
+    "view": "side",
+    "mat": "chitin"
+  },
+  {
+    "key": "I04-01",
+    "planningId": "I04-01",
+    "name": "Seven-spot ladybird",
+    "stage": "adult",
+    "anchor": "centre",
+    "view": "dorsal",
+    "mat": "chitin"
+  },
+  {
+    "key": "I04-02",
+    "planningId": "I04-02",
+    "name": "Two-spot ladybird",
+    "stage": "adult",
+    "anchor": "centre",
+    "view": "dorsal",
+    "mat": "chitin"
+  },
+  {
+    "key": "I04-03",
+    "planningId": "I04-03",
+    "name": "Harlequin ladybird",
+    "stage": "adult",
+    "anchor": "centre",
+    "view": "dorsal",
+    "mat": "chitin"
+  },
+  {
+    "key": "I04-04",
+    "planningId": "I04-04",
+    "name": "Stag beetle",
+    "stage": "adult",
+    "anchor": "centre",
+    "view": "dorsal",
+    "mat": "chitin"
+  },
+  {
+    "key": "I04-05",
+    "planningId": "I04-05",
+    "name": "Lesser stag beetle",
+    "stage": "adult",
+    "anchor": "centre",
+    "view": "dorsal",
+    "mat": "chitin"
+  },
+  {
+    "key": "I04-06",
+    "planningId": "I04-06",
+    "name": "Common cockchafer",
+    "stage": "adult",
+    "anchor": "centre",
+    "view": "dorsal",
+    "mat": "chitin"
+  },
+  {
+    "key": "I04-07",
+    "planningId": "I04-07",
+    "name": "Rose chafer",
+    "stage": "adult",
+    "anchor": "centre",
+    "view": "dorsal",
+    "mat": "chitin"
+  },
+  {
+    "key": "I04-08",
+    "planningId": "I04-08",
+    "name": "Green tiger beetle",
+    "stage": "adult",
+    "anchor": "centre",
+    "view": "dorsal",
+    "mat": "chitin"
+  },
+  {
+    "key": "I04-09",
+    "planningId": "I04-09",
+    "name": "Violet ground beetle",
+    "stage": "adult",
+    "anchor": "centre",
+    "view": "dorsal",
+    "mat": "chitin"
+  },
+  {
+    "key": "I04-10",
+    "planningId": "I04-10",
+    "name": "Devil's coach horse",
+    "stage": "adult",
+    "anchor": "centre",
+    "view": "dorsal",
+    "mat": "chitin"
+  },
+  {
+    "key": "I04-11",
+    "planningId": "I04-11",
+    "name": "Common glow-worm",
+    "stage": "adult",
+    "anchor": "centre",
+    "view": "dorsal",
+    "mat": "chitin"
+  },
+  {
+    "key": "I04-12",
+    "planningId": "I04-12",
+    "name": "Black sexton beetle",
+    "stage": "adult",
+    "anchor": "centre",
+    "view": "dorsal",
+    "mat": "chitin"
+  },
+  {
+    "key": "I05-01",
+    "planningId": "I05-01",
+    "name": "Emperor dragonfly",
+    "stage": "adult",
+    "anchor": "centre",
+    "view": "dorsal",
+    "mat": "chitin"
+  },
+  {
+    "key": "I05-02",
+    "planningId": "I05-02",
+    "name": "Common darter",
+    "stage": "adult",
+    "anchor": "centre",
+    "view": "dorsal",
+    "mat": "chitin"
+  },
+  {
+    "key": "I05-03",
+    "planningId": "I05-03",
+    "name": "Southern hawker",
+    "stage": "adult",
+    "anchor": "centre",
+    "view": "dorsal",
+    "mat": "chitin"
+  },
+  {
+    "key": "I05-04",
+    "planningId": "I05-04",
+    "name": "Broad-bodied chaser",
+    "stage": "adult",
+    "anchor": "centre",
+    "view": "dorsal",
+    "mat": "chitin"
+  },
+  {
+    "key": "I05-05",
+    "planningId": "I05-05",
+    "name": "Banded demoiselle",
+    "stage": "adult",
+    "anchor": "centre",
+    "view": "dorsal",
+    "mat": "chitin"
+  },
+  {
+    "key": "I05-06",
+    "planningId": "I05-06",
+    "name": "Beautiful demoiselle",
+    "stage": "adult",
+    "anchor": "centre",
+    "view": "dorsal",
+    "mat": "chitin"
+  },
+  {
+    "key": "I05-07",
+    "planningId": "I05-07",
+    "name": "Common blue damselfly",
+    "stage": "adult",
+    "anchor": "centre",
+    "view": "dorsal",
+    "mat": "chitin"
+  },
+  {
+    "key": "I05-08",
+    "planningId": "I05-08",
+    "name": "Large red damselfly",
+    "stage": "adult",
+    "anchor": "centre",
+    "view": "dorsal",
+    "mat": "chitin"
+  },
+  {
+    "key": "I05-09",
+    "planningId": "I05-09",
+    "name": "Common hoverfly",
+    "stage": "adult",
+    "anchor": "centre",
+    "view": "side",
+    "mat": "chitin"
+  },
+  {
+    "key": "I05-10",
+    "planningId": "I05-10",
+    "name": "Mayfly",
+    "stage": "adult",
+    "anchor": "centre",
+    "view": "side",
+    "mat": "chitin"
+  },
+  {
+    "key": "I05-11",
+    "planningId": "I05-11",
+    "name": "Common mosquito",
+    "stage": "adult",
+    "anchor": "centre",
+    "view": "side",
+    "mat": "chitin"
+  },
+  {
+    "key": "I05-12",
+    "planningId": "I05-12",
+    "name": "Crane fly",
+    "stage": "adult",
+    "anchor": "centre",
+    "view": "side",
+    "mat": "chitin"
+  },
+  {
+    "key": "I06-01",
+    "planningId": "I06-01",
+    "name": "Common field grasshopper",
+    "stage": "adult",
+    "anchor": "bottom",
+    "view": "side",
+    "mat": "chitin"
+  },
+  {
+    "key": "I06-02",
+    "planningId": "I06-02",
+    "name": "Meadow grasshopper",
+    "stage": "adult",
+    "anchor": "bottom",
+    "view": "side",
+    "mat": "chitin"
+  },
+  {
+    "key": "I06-03",
+    "planningId": "I06-03",
+    "name": "Common green grasshopper",
+    "stage": "adult",
+    "anchor": "bottom",
+    "view": "side",
+    "mat": "chitin"
+  },
+  {
+    "key": "I06-04",
+    "planningId": "I06-04",
+    "name": "Speckled bush-cricket",
+    "stage": "adult",
+    "anchor": "bottom",
+    "view": "side",
+    "mat": "chitin"
+  },
+  {
+    "key": "I06-05",
+    "planningId": "I06-05",
+    "name": "Dark bush-cricket",
+    "stage": "adult",
+    "anchor": "bottom",
+    "view": "side",
+    "mat": "chitin"
+  },
+  {
+    "key": "I06-06",
+    "planningId": "I06-06",
+    "name": "Common earwig",
+    "stage": "adult",
+    "anchor": "centre",
+    "view": "dorsal",
+    "mat": "chitin"
+  },
+  {
+    "key": "I06-07",
+    "planningId": "I06-07",
+    "name": "Common green shieldbug",
+    "stage": "adult",
+    "anchor": "centre",
+    "view": "dorsal",
+    "mat": "chitin"
+  },
+  {
+    "key": "I06-08",
+    "planningId": "I06-08",
+    "name": "Froghopper",
+    "stage": "adult",
+    "anchor": "bottom",
+    "view": "side",
+    "mat": "chitin"
+  },
+  {
+    "key": "I04-04-female",
+    "planningId": "I04-04",
+    "name": "Stag beetle \u00b7 female",
+    "stage": "adult",
+    "anchor": "centre",
+    "view": "dorsal",
+    "mat": "chitin"
+  },
+  {
+    "key": "I05-09-rest",
+    "planningId": "I05-09",
+    "name": "Common hoverfly \u00b7 rest",
+    "stage": "adult",
+    "anchor": "centre",
+    "view": "side",
+    "mat": "chitin"
+  },
+  {
+    "key": "I06-01-jump",
+    "planningId": "I06-01",
+    "name": "Common field grasshopper \u00b7 jump",
+    "stage": "adult",
+    "anchor": "bottom",
+    "view": "side",
+    "mat": "chitin"
+  }
+]

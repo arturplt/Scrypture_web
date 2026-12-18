@@ -40,7 +40,7 @@ export function entryName(e: CatalogEntry, t: T): string {
 export const BUILD_PICK = 'scrypture:buildPick';
 
 /** a shelf's name */
-export const SHELF_KEY: Record<Shelf, Key> = { vale: 'bdVale', studio: 'bdStudio', tales: 'bdTales' };
+export const SHELF_KEY: Record<Shelf, Key> = { vale: 'bdVale', studio: 'bdStudio', tales: 'bdTales', living: 'bdLiving', studiov2: 'bdStudioV2', world: 'bdWorld', fauna: 'bdFauna' };
 
 /** the light over the /build view: the sun where it is now (kept in the day sky the view draws: a little up, never set) */
 function viewLight() {

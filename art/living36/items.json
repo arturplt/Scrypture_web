@@ -1,0 +1,702 @@
+[
+ {
+  "planning_id": "HAB-038",
+  "name": "Bank den entrance",
+  "category_title": "Animal-built structures, beaver dams, lodges and nests",
+  "group": "Lodges and dens",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "HAB-039",
+  "name": "Reinforced bank den roof",
+  "category_title": "Animal-built structures, beaver dams, lodges and nests",
+  "group": "Lodges and dens",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "HAB-040",
+  "name": "Abandoned lodge",
+  "category_title": "Animal-built structures, beaver dams, lodges and nests",
+  "group": "Lodges and dens",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "HAB-041",
+  "name": "Beaver slide",
+  "category_title": "Animal-built structures, beaver dams, lodges and nests",
+  "group": "Beaver landscape",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "HAB-042",
+  "name": "Muddy bank access path",
+  "category_title": "Animal-built structures, beaver dams, lodges and nests",
+  "group": "Beaver landscape",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "HAB-043",
+  "name": "Small beaver canal",
+  "category_title": "Animal-built structures, beaver dams, lodges and nests",
+  "group": "Beaver landscape",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "HAB-044",
+  "name": "Wide beaver canal",
+  "category_title": "Animal-built structures, beaver dams, lodges and nests",
+  "group": "Beaver landscape",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "HAB-045",
+  "name": "Canal junction",
+  "category_title": "Animal-built structures, beaver dams, lodges and nests",
+  "group": "Beaver landscape",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "HAB-046",
+  "name": "Canal entrance",
+  "category_title": "Animal-built structures, beaver dams, lodges and nests",
+  "group": "Beaver landscape",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "HAB-047",
+  "name": "Partially gnawed trunk",
+  "category_title": "Animal-built structures, beaver dams, lodges and nests",
+  "group": "Beaver landscape",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "HAB-048",
+  "name": "Severely gnawed trunk",
+  "category_title": "Animal-built structures, beaver dams, lodges and nests",
+  "group": "Beaver landscape",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "HAB-049",
+  "name": "Freshly felled tree base",
+  "category_title": "Animal-built structures, beaver dams, lodges and nests",
+  "group": "Beaver landscape",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "HAB-050",
+  "name": "Stripped bark feeding station",
+  "category_title": "Animal-built structures, beaver dams, lodges and nests",
+  "group": "Beaver landscape",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "HAB-051",
+  "name": "Branch feeding pile",
+  "category_title": "Animal-built structures, beaver dams, lodges and nests",
+  "group": "Beaver landscape",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "HAB-052",
+  "name": "Transported branch collection",
+  "category_title": "Animal-built structures, beaver dams, lodges and nests",
+  "group": "Beaver landscape",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "HAB-053",
+  "name": "Beaver scent mound",
+  "category_title": "Animal-built structures, beaver dams, lodges and nests",
+  "group": "Beaver landscape",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "HAB-054",
+  "name": "Flooded woodland transition",
+  "category_title": "Animal-built structures, beaver dams, lodges and nests",
+  "group": "Beaver landscape",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "HAB-055",
+  "name": "Small open cup nest",
+  "category_title": "Animal-built structures, beaver dams, lodges and nests",
+  "group": "Bird nests",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "HAB-056",
+  "name": "Medium open cup nest",
+  "category_title": "Animal-built structures, beaver dams, lodges and nests",
+  "group": "Bird nests",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "HAB-057",
+  "name": "Large open cup nest",
+  "category_title": "Animal-built structures, beaver dams, lodges and nests",
+  "group": "Bird nests",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "HAB-058",
+  "name": "Moss-covered cup nest",
+  "category_title": "Animal-built structures, beaver dams, lodges and nests",
+  "group": "Bird nests",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "HAB-059",
+  "name": "Enclosed moss nest",
+  "category_title": "Animal-built structures, beaver dams, lodges and nests",
+  "group": "Bird nests",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "HAB-060",
+  "name": "Domed grass nest",
+  "category_title": "Animal-built structures, beaver dams, lodges and nests",
+  "group": "Bird nests",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "HAB-061",
+  "name": "Hanging woven nest",
+  "category_title": "Animal-built structures, beaver dams, lodges and nests",
+  "group": "Bird nests",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "HAB-062",
+  "name": "Small ground scrape",
+  "category_title": "Animal-built structures, beaver dams, lodges and nests",
+  "group": "Bird nests",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "HAB-063",
+  "name": "Grass-lined ground nest",
+  "category_title": "Animal-built structures, beaver dams, lodges and nests",
+  "group": "Bird nests",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "HAB-064",
+  "name": "Concealed grass tussock nest",
+  "category_title": "Animal-built structures, beaver dams, lodges and nests",
+  "group": "Bird nests",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "HAB-065",
+  "name": "Reed-supported nest",
+  "category_title": "Animal-built structures, beaver dams, lodges and nests",
+  "group": "Bird nests",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "HAB-066",
+  "name": "Floating vegetation nest",
+  "category_title": "Animal-built structures, beaver dams, lodges and nests",
+  "group": "Bird nests",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "HAB-067",
+  "name": "Bulky wetland nest",
+  "category_title": "Animal-built structures, beaver dams, lodges and nests",
+  "group": "Bird nests",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "HAB-068",
+  "name": "Large ground vegetation nest",
+  "category_title": "Animal-built structures, beaver dams, lodges and nests",
+  "group": "Bird nests",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "HAB-069",
+  "name": "Shoreline grass nest",
+  "category_title": "Animal-built structures, beaver dams, lodges and nests",
+  "group": "Bird nests",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "HAB-070",
+  "name": "Flat twig platform",
+  "category_title": "Animal-built structures, beaver dams, lodges and nests",
+  "group": "Bird nests",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "HAB-071",
+  "name": "Medium stick nest",
+  "category_title": "Animal-built structures, beaver dams, lodges and nests",
+  "group": "Bird nests",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "HAB-072",
+  "name": "Domed stick nest",
+  "category_title": "Animal-built structures, beaver dams, lodges and nests",
+  "group": "Bird nests",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "HAB-073",
+  "name": "Large canopy nest",
+  "category_title": "Animal-built structures, beaver dams, lodges and nests",
+  "group": "Bird nests",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "HAB-074",
+  "name": "Massive stick platform",
+  "category_title": "Animal-built structures, beaver dams, lodges and nests",
+  "group": "Bird nests",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "HAB-075",
+  "name": "Open mud cup nest",
+  "category_title": "Animal-built structures, beaver dams, lodges and nests",
+  "group": "Bird nests",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "HAB-076",
+  "name": "Enclosed mud nest",
+  "category_title": "Animal-built structures, beaver dams, lodges and nests",
+  "group": "Bird nests",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "HAB-077",
+  "name": "Tree cavity nest lining",
+  "category_title": "Animal-built structures, beaver dams, lodges and nests",
+  "group": "Bird nests",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "HAB-078",
+  "name": "Excavated woodpecker cavity",
+  "category_title": "Animal-built structures, beaver dams, lodges and nests",
+  "group": "Bird nests",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "HAB-079",
+  "name": "Riverbank nesting tunnel",
+  "category_title": "Animal-built structures, beaver dams, lodges and nests",
+  "group": "Bird nests",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "HAB-080",
+  "name": "Riverbank nesting chamber",
+  "category_title": "Animal-built structures, beaver dams, lodges and nests",
+  "group": "Bird nests",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "HAB-081",
+  "name": "Rocky ledge nest",
+  "category_title": "Animal-built structures, beaver dams, lodges and nests",
+  "group": "Bird nests",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "HAB-082",
+  "name": "Cliff crevice nest",
+  "category_title": "Animal-built structures, beaver dams, lodges and nests",
+  "group": "Bird nests",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "HAB-083",
+  "name": "Abandoned weathered nest",
+  "category_title": "Animal-built structures, beaver dams, lodges and nests",
+  "group": "Bird nests",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "HAB-084",
+  "name": "Damaged nest",
+  "category_title": "Animal-built structures, beaver dams, lodges and nests",
+  "group": "Bird nests",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "HAB-085",
+  "name": "Leaf-lined ground nest",
+  "category_title": "Animal-built structures, beaver dams, lodges and nests",
+  "group": "Mammal shelters",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "HAB-086",
+  "name": "Dense winter leaf nest",
+  "category_title": "Animal-built structures, beaver dams, lodges and nests",
+  "group": "Mammal shelters",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "HAB-087",
+  "name": "Spherical grass nest",
+  "category_title": "Animal-built structures, beaver dams, lodges and nests",
+  "group": "Mammal shelters",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "HAB-088",
+  "name": "Underground grass bedding",
+  "category_title": "Animal-built structures, beaver dams, lodges and nests",
+  "group": "Mammal shelters",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "HAB-089",
+  "name": "Small seed storage chamber",
+  "category_title": "Animal-built structures, beaver dams, lodges and nests",
+  "group": "Mammal shelters",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "HAB-090",
+  "name": "Hazel dormouse nest",
+  "category_title": "Animal-built structures, beaver dams, lodges and nests",
+  "group": "Mammal shelters",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "HAB-091",
+  "name": "Dormouse hibernation nest",
+  "category_title": "Animal-built structures, beaver dams, lodges and nests",
+  "group": "Mammal shelters",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "HAB-092",
+  "name": "Summer squirrel drey",
+  "category_title": "Animal-built structures, beaver dams, lodges and nests",
+  "group": "Mammal shelters",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "HAB-093",
+  "name": "Winter squirrel drey",
+  "category_title": "Animal-built structures, beaver dams, lodges and nests",
+  "group": "Mammal shelters",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "HAB-094",
+  "name": "Tree cavity bedding",
+  "category_title": "Animal-built structures, beaver dams, lodges and nests",
+  "group": "Mammal shelters",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "HAB-095",
+  "name": "Rabbit fur-lined nursery",
+  "category_title": "Animal-built structures, beaver dams, lodges and nests",
+  "group": "Mammal shelters",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "HAB-096",
+  "name": "Badger bedding chamber",
+  "category_title": "Animal-built structures, beaver dams, lodges and nests",
+  "group": "Mammal shelters",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "HAB-097",
+  "name": "Fox den bedding",
+  "category_title": "Animal-built structures, beaver dams, lodges and nests",
+  "group": "Mammal shelters",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "HAB-098",
+  "name": "Otter holt",
+  "category_title": "Animal-built structures, beaver dams, lodges and nests",
+  "group": "Mammal shelters",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "HAB-099",
+  "name": "Otter resting couch",
+  "category_title": "Animal-built structures, beaver dams, lodges and nests",
+  "group": "Mammal shelters",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "HAB-100",
+  "name": "Water vole nest",
+  "category_title": "Animal-built structures, beaver dams, lodges and nests",
+  "group": "Mammal shelters",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "HAB-101",
+  "name": "Mole nesting chamber lining",
+  "category_title": "Animal-built structures, beaver dams, lodges and nests",
+  "group": "Mammal shelters",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "HAB-102",
+  "name": "Hare form",
+  "category_title": "Animal-built structures, beaver dams, lodges and nests",
+  "group": "Mammal shelters",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "HAB-103",
+  "name": "Deer resting bed",
+  "category_title": "Animal-built structures, beaver dams, lodges and nests",
+  "group": "Mammal shelters",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "HAB-104",
+  "name": "Bat roost cluster",
+  "category_title": "Animal-built structures, beaver dams, lodges and nests",
+  "group": "Mammal shelters",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "HAB-105",
+  "name": "Small ant entrance mound",
+  "category_title": "Animal-built structures, beaver dams, lodges and nests",
+  "group": "Insect colonies",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "HAB-106",
+  "name": "Large anthill",
+  "category_title": "Animal-built structures, beaver dams, lodges and nests",
+  "group": "Insect colonies",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "HAB-107",
+  "name": "Wood ant mound",
+  "category_title": "Animal-built structures, beaver dams, lodges and nests",
+  "group": "Insect colonies",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "HAB-108",
+  "name": "Ant nursery chamber",
+  "category_title": "Animal-built structures, beaver dams, lodges and nests",
+  "group": "Insect colonies",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "HAB-109",
+  "name": "Ant queen chamber",
+  "category_title": "Animal-built structures, beaver dams, lodges and nests",
+  "group": "Insect colonies",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "HAB-110",
+  "name": "Ant food storage chamber",
+  "category_title": "Animal-built structures, beaver dams, lodges and nests",
+  "group": "Insect colonies",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "HAB-111",
+  "name": "Ant waste chamber",
+  "category_title": "Animal-built structures, beaver dams, lodges and nests",
+  "group": "Insect colonies",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "HAB-112",
+  "name": "Ant tunnel lining",
+  "category_title": "Animal-built structures, beaver dams, lodges and nests",
+  "group": "Insect colonies",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "HAB-113",
+  "name": "Honeybee comb segment",
+  "category_title": "Animal-built structures, beaver dams, lodges and nests",
+  "group": "Insect colonies",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "HAB-114",
+  "name": "Tree cavity honeybee nest",
+  "category_title": "Animal-built structures, beaver dams, lodges and nests",
+  "group": "Insect colonies",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "HAB-115",
+  "name": "Exposed honeycomb cluster",
+  "category_title": "Animal-built structures, beaver dams, lodges and nests",
+  "group": "Insect colonies",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "HAB-116",
+  "name": "Bumblebee wax nest",
+  "category_title": "Animal-built structures, beaver dams, lodges and nests",
+  "group": "Insect colonies",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "HAB-117",
+  "name": "Bumblebee nectar pots",
+  "category_title": "Animal-built structures, beaver dams, lodges and nests",
+  "group": "Insect colonies",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "HAB-118",
+  "name": "Bumblebee brood chamber",
+  "category_title": "Animal-built structures, beaver dams, lodges and nests",
+  "group": "Insect colonies",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "HAB-119",
+  "name": "Small paper wasp nest",
+  "category_title": "Animal-built structures, beaver dams, lodges and nests",
+  "group": "Insect colonies",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "HAB-120",
+  "name": "Large paper wasp nest",
+  "category_title": "Animal-built structures, beaver dams, lodges and nests",
+  "group": "Insect colonies",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "HAB-121",
+  "name": "Underground wasp nest",
+  "category_title": "Animal-built structures, beaver dams, lodges and nests",
+  "group": "Insect colonies",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "HAB-122",
+  "name": "Hornet nest",
+  "category_title": "Animal-built structures, beaver dams, lodges and nests",
+  "group": "Insect colonies",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "HAB-123",
+  "name": "Solitary bee nesting hole",
+  "category_title": "Animal-built structures, beaver dams, lodges and nests",
+  "group": "Insect colonies",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "HAB-124",
+  "name": "Mason bee mud-sealed cell",
+  "category_title": "Animal-built structures, beaver dams, lodges and nests",
+  "group": "Insect colonies",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "HAB-125",
+  "name": "Leafcutter bee leaf-lined cell",
+  "category_title": "Animal-built structures, beaver dams, lodges and nests",
+  "group": "Insect colonies",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "HAB-126",
+  "name": "Mining bee brood cell",
+  "category_title": "Animal-built structures, beaver dams, lodges and nests",
+  "group": "Insect colonies",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "HAB-127",
+  "name": "Beetle larval wood gallery",
+  "category_title": "Animal-built structures, beaver dams, lodges and nests",
+  "group": "Insect colonies",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "HAB-128",
+  "name": "Insect exit holes",
+  "category_title": "Animal-built structures, beaver dams, lodges and nests",
+  "group": "Insect colonies",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "HAB-129",
+  "name": "Abandoned insect nest",
+  "category_title": "Animal-built structures, beaver dams, lodges and nests",
+  "group": "Insect colonies",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "HAB-130",
+  "name": "Damaged honeycomb",
+  "category_title": "Animal-built structures, beaver dams, lodges and nests",
+  "group": "Insect colonies",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "HAB-131",
+  "name": "Small orb web",
+  "category_title": "Animal-built structures, beaver dams, lodges and nests",
+  "group": "Spider and invertebrate shelters",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "HAB-132",
+  "name": "Medium orb web",
+  "category_title": "Animal-built structures, beaver dams, lodges and nests",
+  "group": "Spider and invertebrate shelters",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "HAB-133",
+  "name": "Large orb web",
+  "category_title": "Animal-built structures, beaver dams, lodges and nests",
+  "group": "Spider and invertebrate shelters",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "HAB-134",
+  "name": "Incomplete orb web",
+  "category_title": "Animal-built structures, beaver dams, lodges and nests",
+  "group": "Spider and invertebrate shelters",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "HAB-135",
+  "name": "Damaged web",
+  "category_title": "Animal-built structures, beaver dams, lodges and nests",
+  "group": "Spider and invertebrate shelters",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "HAB-136",
+  "name": "Dew-covered web",
+  "category_title": "Animal-built structures, beaver dams, lodges and nests",
+  "group": "Spider and invertebrate shelters",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "HAB-137",
+  "name": "Funnel web",
+  "category_title": "Animal-built structures, beaver dams, lodges and nests",
+  "group": "Spider and invertebrate shelters",
+  "type": "Visual asset"
+ }
+]

@@ -1,0 +1,632 @@
+[
+ {
+  "planning_id": "FLW-157",
+  "name": "Small dry seed",
+  "category_title": "Wildflowers, flowering herbs and pollinator plants",
+  "group": "Reproduction",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "FLW-158",
+  "name": "Winged seed",
+  "category_title": "Wildflowers, flowering herbs and pollinator plants",
+  "group": "Reproduction",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "AQU-001",
+  "name": "Greater reedmace",
+  "category_title": "Aquatic plants, reeds, algae and submerged vegetation",
+  "group": "Emergent",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "AQU-002",
+  "name": "Lesser reedmace",
+  "category_title": "Aquatic plants, reeds, algae and submerged vegetation",
+  "group": "Emergent",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "AQU-003",
+  "name": "Branched bur-reed",
+  "category_title": "Aquatic plants, reeds, algae and submerged vegetation",
+  "group": "Emergent",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "AQU-004",
+  "name": "Unbranched bur-reed",
+  "category_title": "Aquatic plants, reeds, algae and submerged vegetation",
+  "group": "Emergent",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "AQU-017",
+  "name": "White water-lily",
+  "category_title": "Aquatic plants, reeds, algae and submerged vegetation",
+  "group": "Rooted floating-leaved",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "AQU-018",
+  "name": "Yellow water-lily",
+  "category_title": "Aquatic plants, reeds, algae and submerged vegetation",
+  "group": "Rooted floating-leaved",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "AQU-019",
+  "name": "Fringed water-lily",
+  "category_title": "Aquatic plants, reeds, algae and submerged vegetation",
+  "group": "Rooted floating-leaved",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "AQU-083",
+  "name": "Notched lily pad",
+  "category_title": "Aquatic plants, reeds, algae and submerged vegetation",
+  "group": "Components",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "AQU-084",
+  "name": "Rolled juvenile lily pad",
+  "category_title": "Aquatic plants, reeds, algae and submerged vegetation",
+  "group": "Components",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "AQU-085",
+  "name": "Damaged mature lily pad",
+  "category_title": "Aquatic plants, reeds, algae and submerged vegetation",
+  "group": "Components",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "TRC-061",
+  "name": "Partially dead tree",
+  "category_title": "Tree canopy, woodland layers and procedural forests",
+  "group": "Structural variants",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "TRC-067",
+  "name": "Trunk base",
+  "category_title": "Tree canopy, woodland layers and procedural forests",
+  "group": "Woody rig",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "TRC-098",
+  "name": "Hanging willow foliage",
+  "category_title": "Tree canopy, woodland layers and procedural forests",
+  "group": "Foliage",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "LND-002",
+  "name": "Sharp mountain peak",
+  "category_title": "Mountains, hills, cliffs and distant landscape formations",
+  "group": "Mountains",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "HOM-038",
+  "name": "Wooden railing",
+  "category_title": "B\u00f3br's home, sanctuary, interior architecture and furniture",
+  "group": "Architecture",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "HOM-070",
+  "name": "Woven rug",
+  "category_title": "B\u00f3br's home, sanctuary, interior architecture and furniture",
+  "group": "Family furniture",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "HOM-071",
+  "name": "Bedside table",
+  "category_title": "B\u00f3br's home, sanctuary, interior architecture and furniture",
+  "group": "Family furniture",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "HOM-072",
+  "name": "Rocking chair",
+  "category_title": "B\u00f3br's home, sanctuary, interior architecture and furniture",
+  "group": "Family furniture",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "HOM-078",
+  "name": "Wooden chair",
+  "category_title": "B\u00f3br's home, sanctuary, interior architecture and furniture",
+  "group": "Furniture and storage",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "HOM-079",
+  "name": "Cushioned chair",
+  "category_title": "B\u00f3br's home, sanctuary, interior architecture and furniture",
+  "group": "Furniture and storage",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "HOM-081",
+  "name": "Small table",
+  "category_title": "B\u00f3br's home, sanctuary, interior architecture and furniture",
+  "group": "Furniture and storage",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "HOM-082",
+  "name": "Large dining table",
+  "category_title": "B\u00f3br's home, sanctuary, interior architecture and furniture",
+  "group": "Furniture and storage",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "HOM-083",
+  "name": "Round table",
+  "category_title": "B\u00f3br's home, sanctuary, interior architecture and furniture",
+  "group": "Furniture and storage",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "HOM-084",
+  "name": "Low coffee table",
+  "category_title": "B\u00f3br's home, sanctuary, interior architecture and furniture",
+  "group": "Furniture and storage",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "HOM-185",
+  "name": "Metal lantern",
+  "category_title": "B\u00f3br's home, sanctuary, interior architecture and furniture",
+  "group": "Lighting",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "HOM-186",
+  "name": "Hanging lantern",
+  "category_title": "B\u00f3br's home, sanctuary, interior architecture and furniture",
+  "group": "Lighting",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "STR-027",
+  "name": "Wooden bridge railing",
+  "category_title": "Human-built outdoor structures, paths, bridges, fences and ruins",
+  "group": "Bridges",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "STR-047",
+  "name": "Rustic split-rail fence",
+  "category_title": "Human-built outdoor structures, paths, bridges, fences and ruins",
+  "group": "Fences",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "STR-048",
+  "name": "Picket fence",
+  "category_title": "Human-built outdoor structures, paths, bridges, fences and ruins",
+  "group": "Fences",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "STR-049",
+  "name": "Woven hazel fence",
+  "category_title": "Human-built outdoor structures, paths, bridges, fences and ruins",
+  "group": "Fences",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "STR-050",
+  "name": "Wattle fence",
+  "category_title": "Human-built outdoor structures, paths, bridges, fences and ruins",
+  "group": "Fences",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "STR-051",
+  "name": "Rope boundary fence",
+  "category_title": "Human-built outdoor structures, paths, bridges, fences and ruins",
+  "group": "Fences",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "STR-052",
+  "name": "Wire livestock fence",
+  "category_title": "Human-built outdoor structures, paths, bridges, fences and ruins",
+  "group": "Fences",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "STR-087",
+  "name": "Traditional stone cottage",
+  "category_title": "Human-built outdoor structures, paths, bridges, fences and ruins",
+  "group": "Buildings",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "STR-099",
+  "name": "Woodland watchtower",
+  "category_title": "Human-built outdoor structures, paths, bridges, fences and ruins",
+  "group": "Buildings",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "STR-123",
+  "name": "Window shutter",
+  "category_title": "Human-built outdoor structures, paths, bridges, fences and ruins",
+  "group": "Building modules",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "STR-127",
+  "name": "Ruined stone wall",
+  "category_title": "Human-built outdoor structures, paths, bridges, fences and ruins",
+  "group": "Ruins",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "STR-133",
+  "name": "Ruined cottage",
+  "category_title": "Human-built outdoor structures, paths, bridges, fences and ruins",
+  "group": "Ruins",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "STR-135",
+  "name": "Ruined watchtower",
+  "category_title": "Human-built outdoor structures, paths, bridges, fences and ruins",
+  "group": "Ruins",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "STR-142",
+  "name": "Standing stone",
+  "category_title": "Human-built outdoor structures, paths, bridges, fences and ruins",
+  "group": "Ruins",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "STR-147",
+  "name": "Wooden signpost",
+  "category_title": "Human-built outdoor structures, paths, bridges, fences and ruins",
+  "group": "Outdoor props",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "STR-149",
+  "name": "Trail cairn",
+  "category_title": "Human-built outdoor structures, paths, bridges, fences and ruins",
+  "group": "Outdoor props",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "STR-152",
+  "name": "Picnic table",
+  "category_title": "Human-built outdoor structures, paths, bridges, fences and ruins",
+  "group": "Outdoor props",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "TRK-131",
+  "name": "Scattered fruit seeds",
+  "category_title": "Animal tracks, droppings, feeding traces and ecological evidence",
+  "group": "Food remains",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "TRK-141",
+  "name": "Small down feather",
+  "category_title": "Animal tracks, droppings, feeding traces and ecological evidence",
+  "group": "Shed materials",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "TRK-142",
+  "name": "Small contour feather",
+  "category_title": "Animal tracks, droppings, feeding traces and ecological evidence",
+  "group": "Shed materials",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "TRK-143",
+  "name": "Medium flight feather",
+  "category_title": "Animal tracks, droppings, feeding traces and ecological evidence",
+  "group": "Shed materials",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "TRK-144",
+  "name": "Large flight feather",
+  "category_title": "Animal tracks, droppings, feeding traces and ecological evidence",
+  "group": "Shed materials",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "TRK-145",
+  "name": "Tail feather",
+  "category_title": "Animal tracks, droppings, feeding traces and ecological evidence",
+  "group": "Shed materials",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "TRK-180",
+  "name": "Compacted snow",
+  "category_title": "Animal tracks, droppings, feeding traces and ecological evidence",
+  "group": "Substrate responses",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "RES-011",
+  "name": "Walnut shell",
+  "category_title": "Seeds, fruits, nuts, natural resources and collectible items",
+  "group": "Tree seeds and nuts",
+  "type": "Resource/reference"
+ },
+ {
+  "planning_id": "RES-013",
+  "name": "Ash seed",
+  "category_title": "Seeds, fruits, nuts, natural resources and collectible items",
+  "group": "Tree seeds and nuts",
+  "type": "Resource/reference"
+ },
+ {
+  "planning_id": "RES-014",
+  "name": "Birch seed",
+  "category_title": "Seeds, fruits, nuts, natural resources and collectible items",
+  "group": "Tree seeds and nuts",
+  "type": "Resource/reference"
+ },
+ {
+  "planning_id": "RES-016",
+  "name": "Alder seed",
+  "category_title": "Seeds, fruits, nuts, natural resources and collectible items",
+  "group": "Tree seeds and nuts",
+  "type": "Resource/reference"
+ },
+ {
+  "planning_id": "RES-026",
+  "name": "Pine seed",
+  "category_title": "Seeds, fruits, nuts, natural resources and collectible items",
+  "group": "Conifer resources",
+  "type": "Resource/reference"
+ },
+ {
+  "planning_id": "RES-027",
+  "name": "Winged conifer seed",
+  "category_title": "Seeds, fruits, nuts, natural resources and collectible items",
+  "group": "Conifer resources",
+  "type": "Resource/reference"
+ },
+ {
+  "planning_id": "RES-031",
+  "name": "Yew aril with seed",
+  "category_title": "Seeds, fruits, nuts, natural resources and collectible items",
+  "group": "Conifer resources",
+  "type": "Resource/reference"
+ },
+ {
+  "planning_id": "KIT-024",
+  "name": "Ecological resource table",
+  "category_title": "Biome terrain kits and ecological transitions",
+  "group": "Shared kit",
+  "type": "Kit requirement"
+ },
+ {
+  "planning_id": "VFX-046",
+  "name": "Falling ember",
+  "category_title": "Fire, smoke, magical particles and environmental visual effects",
+  "group": "Sparks",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "VFX-047",
+  "name": "Cooling ember",
+  "category_title": "Fire, smoke, magical particles and environmental visual effects",
+  "group": "Sparks",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "VFX-096",
+  "name": "Floating pollen grain",
+  "category_title": "Fire, smoke, magical particles and environmental visual effects",
+  "group": "Biological",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "VFX-100",
+  "name": "Drifting dandelion seed",
+  "category_title": "Fire, smoke, magical particles and environmental visual effects",
+  "group": "Biological",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "VFX-101",
+  "name": "Drifting willow seed",
+  "category_title": "Fire, smoke, magical particles and environmental visual effects",
+  "group": "Biological",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "VFX-102",
+  "name": "Falling winged seed",
+  "category_title": "Fire, smoke, magical particles and environmental visual effects",
+  "group": "Biological",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "VFX-105",
+  "name": "Drifting feather",
+  "category_title": "Fire, smoke, magical particles and environmental visual effects",
+  "group": "Biological",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "DSC-090",
+  "name": "Corroded bell",
+  "category_title": "Underground minerals, archaeology, ancient artefacts and hidden discoveries",
+  "group": "Roman medieval-inspired",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "DSC-127",
+  "name": "Ancient mechanical gear",
+  "category_title": "Underground minerals, archaeology, ancient artefacts and hidden discoveries",
+  "group": "Mystical relics",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "MAR-017",
+  "name": "Calm coastal water surface",
+  "category_title": "Coastal, underwater and marine world expansions",
+  "group": "Tides",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "MAR-019",
+  "name": "Breaking beach wave",
+  "category_title": "Coastal, underwater and marine world expansions",
+  "group": "Tides",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "MAR-127",
+  "name": "Empty cockle shell",
+  "category_title": "Coastal, underwater and marine world expansions",
+  "group": "Debris",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "MAR-128",
+  "name": "Empty mussel shell",
+  "category_title": "Coastal, underwater and marine world expansions",
+  "group": "Debris",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "MAR-129",
+  "name": "Empty scallop shell",
+  "category_title": "Coastal, underwater and marine world expansions",
+  "group": "Debris",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "MAR-130",
+  "name": "Empty whelk shell",
+  "category_title": "Coastal, underwater and marine world expansions",
+  "group": "Debris",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "MAR-131",
+  "name": "Empty oyster shell",
+  "category_title": "Coastal, underwater and marine world expansions",
+  "group": "Debris",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "MAR-132",
+  "name": "Empty limpet shell",
+  "category_title": "Coastal, underwater and marine world expansions",
+  "group": "Debris",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "MAR-135",
+  "name": "Detached barnacle shell",
+  "category_title": "Coastal, underwater and marine world expansions",
+  "group": "Debris",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "MAR-137",
+  "name": "Smooth coastal pebble",
+  "category_title": "Coastal, underwater and marine world expansions",
+  "group": "Debris",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "AGR-071",
+  "name": "Apple tree",
+  "category_title": "Agricultural environments, gardens, orchards and cultivation assets",
+  "group": "Orchard and berry",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "AGR-093",
+  "name": "Oats",
+  "category_title": "Agricultural environments, gardens, orchards and cultivation assets",
+  "group": "Field crops",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "AGR-105",
+  "name": "Red clover",
+  "category_title": "Agricultural environments, gardens, orchards and cultivation assets",
+  "group": "Field crops",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "AGR-109",
+  "name": "Planted seed",
+  "category_title": "Agricultural environments, gardens, orchards and cultivation assets",
+  "group": "Growth states",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "AGR-110",
+  "name": "Germinating seed",
+  "category_title": "Agricultural environments, gardens, orchards and cultivation assets",
+  "group": "Growth states",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "AGR-159",
+  "name": "Plant pot",
+  "category_title": "Agricultural environments, gardens, orchards and cultivation assets",
+  "group": "Infrastructure",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "OBS-004",
+  "name": "Handheld telescope",
+  "category_title": "Ecosystem observation equipment, research stations and discovery interfaces",
+  "group": "Portable equipment",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "OBS-049",
+  "name": "Woodland watchtower",
+  "category_title": "Ecosystem observation equipment, research stations and discovery interfaces",
+  "group": "Observation structures",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "OBS-064",
+  "name": "Fungal research table",
+  "category_title": "Ecosystem observation equipment, research stations and discovery interfaces",
+  "group": "Research stations",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "OBS-078",
+  "name": "Field map table",
+  "category_title": "Ecosystem observation equipment, research stations and discovery interfaces",
+  "group": "Research stations",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "OBS-166",
+  "name": "Open field journal",
+  "category_title": "Ecosystem observation equipment, research stations and discovery interfaces",
+  "group": "Journal",
+  "type": "UI asset"
+ }
+]

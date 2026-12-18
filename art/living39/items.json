@@ -1,0 +1,702 @@
+[
+ {
+  "planning_id": "STR-040",
+  "name": "Stepping-stone crossing",
+  "category_title": "Human-built outdoor structures, paths, bridges, fences and ruins",
+  "group": "Bridges",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "STR-041",
+  "name": "Damaged bridge segment",
+  "category_title": "Human-built outdoor structures, paths, bridges, fences and ruins",
+  "group": "Bridges",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "STR-042",
+  "name": "Collapsed bridge",
+  "category_title": "Human-built outdoor structures, paths, bridges, fences and ruins",
+  "group": "Bridges",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "STR-043",
+  "name": "Wooden fence post",
+  "category_title": "Human-built outdoor structures, paths, bridges, fences and ruins",
+  "group": "Fences",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "STR-044",
+  "name": "Single wooden fence rail",
+  "category_title": "Human-built outdoor structures, paths, bridges, fences and ruins",
+  "group": "Fences",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "STR-045",
+  "name": "Double-rail fence segment",
+  "category_title": "Human-built outdoor structures, paths, bridges, fences and ruins",
+  "group": "Fences",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "STR-046",
+  "name": "Triple-rail fence segment",
+  "category_title": "Human-built outdoor structures, paths, bridges, fences and ruins",
+  "group": "Fences",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "STR-053",
+  "name": "Stone fence post",
+  "category_title": "Human-built outdoor structures, paths, bridges, fences and ruins",
+  "group": "Fences",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "STR-054",
+  "name": "Fence corner",
+  "category_title": "Human-built outdoor structures, paths, bridges, fences and ruins",
+  "group": "Fences",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "STR-055",
+  "name": "Fence end",
+  "category_title": "Human-built outdoor structures, paths, bridges, fences and ruins",
+  "group": "Fences",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "STR-056",
+  "name": "Broken fence segment",
+  "category_title": "Human-built outdoor structures, paths, bridges, fences and ruins",
+  "group": "Fences",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "STR-057",
+  "name": "Overgrown fence segment",
+  "category_title": "Human-built outdoor structures, paths, bridges, fences and ruins",
+  "group": "Fences",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "STR-058",
+  "name": "Leaning fence post",
+  "category_title": "Human-built outdoor structures, paths, bridges, fences and ruins",
+  "group": "Fences",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "STR-059",
+  "name": "Wooden field gate",
+  "category_title": "Human-built outdoor structures, paths, bridges, fences and ruins",
+  "group": "Fences",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "STR-060",
+  "name": "Metal field gate",
+  "category_title": "Human-built outdoor structures, paths, bridges, fences and ruins",
+  "group": "Fences",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "STR-061",
+  "name": "Kissing gate",
+  "category_title": "Human-built outdoor structures, paths, bridges, fences and ruins",
+  "group": "Fences",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "STR-062",
+  "name": "Wooden stile",
+  "category_title": "Human-built outdoor structures, paths, bridges, fences and ruins",
+  "group": "Fences",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "STR-063",
+  "name": "Stone step stile",
+  "category_title": "Human-built outdoor structures, paths, bridges, fences and ruins",
+  "group": "Fences",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "STR-064",
+  "name": "Ladder stile",
+  "category_title": "Human-built outdoor structures, paths, bridges, fences and ruins",
+  "group": "Fences",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "STR-065",
+  "name": "Dry stone wall foundation",
+  "category_title": "Human-built outdoor structures, paths, bridges, fences and ruins",
+  "group": "Dry stone walls",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "STR-066",
+  "name": "Low wall segment",
+  "category_title": "Human-built outdoor structures, paths, bridges, fences and ruins",
+  "group": "Dry stone walls",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "STR-067",
+  "name": "Medium wall segment",
+  "category_title": "Human-built outdoor structures, paths, bridges, fences and ruins",
+  "group": "Dry stone walls",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "STR-068",
+  "name": "High wall segment",
+  "category_title": "Human-built outdoor structures, paths, bridges, fences and ruins",
+  "group": "Dry stone walls",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "STR-069",
+  "name": "Wall coping stones",
+  "category_title": "Human-built outdoor structures, paths, bridges, fences and ruins",
+  "group": "Dry stone walls",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "STR-070",
+  "name": "Rounded wall end",
+  "category_title": "Human-built outdoor structures, paths, bridges, fences and ruins",
+  "group": "Dry stone walls",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "STR-071",
+  "name": "Square wall end",
+  "category_title": "Human-built outdoor structures, paths, bridges, fences and ruins",
+  "group": "Dry stone walls",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "STR-072",
+  "name": "Wall corner",
+  "category_title": "Human-built outdoor structures, paths, bridges, fences and ruins",
+  "group": "Dry stone walls",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "STR-073",
+  "name": "Wall junction",
+  "category_title": "Human-built outdoor structures, paths, bridges, fences and ruins",
+  "group": "Dry stone walls",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "STR-074",
+  "name": "Sloping wall segment",
+  "category_title": "Human-built outdoor structures, paths, bridges, fences and ruins",
+  "group": "Dry stone walls",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "STR-075",
+  "name": "Wall terrace",
+  "category_title": "Human-built outdoor structures, paths, bridges, fences and ruins",
+  "group": "Dry stone walls",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "STR-076",
+  "name": "Stone retaining wall",
+  "category_title": "Human-built outdoor structures, paths, bridges, fences and ruins",
+  "group": "Dry stone walls",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "STR-077",
+  "name": "Wall opening",
+  "category_title": "Human-built outdoor structures, paths, bridges, fences and ruins",
+  "group": "Dry stone walls",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "STR-078",
+  "name": "Sheep creep opening",
+  "category_title": "Human-built outdoor structures, paths, bridges, fences and ruins",
+  "group": "Dry stone walls",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "STR-079",
+  "name": "Missing wall stones",
+  "category_title": "Human-built outdoor structures, paths, bridges, fences and ruins",
+  "group": "Dry stone walls",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "STR-080",
+  "name": "Partially collapsed wall",
+  "category_title": "Human-built outdoor structures, paths, bridges, fences and ruins",
+  "group": "Dry stone walls",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "STR-081",
+  "name": "Complete wall breach",
+  "category_title": "Human-built outdoor structures, paths, bridges, fences and ruins",
+  "group": "Dry stone walls",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "STR-082",
+  "name": "Rubble pile",
+  "category_title": "Human-built outdoor structures, paths, bridges, fences and ruins",
+  "group": "Dry stone walls",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "STR-083",
+  "name": "Moss-covered wall overlay",
+  "category_title": "Human-built outdoor structures, paths, bridges, fences and ruins",
+  "group": "Dry stone walls",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "STR-084",
+  "name": "Lichen-covered wall overlay",
+  "category_title": "Human-built outdoor structures, paths, bridges, fences and ruins",
+  "group": "Dry stone walls",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "STR-085",
+  "name": "Small stone field barn",
+  "category_title": "Human-built outdoor structures, paths, bridges, fences and ruins",
+  "group": "Buildings",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "STR-086",
+  "name": "Large stone barn",
+  "category_title": "Human-built outdoor structures, paths, bridges, fences and ruins",
+  "group": "Buildings",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "STR-088",
+  "name": "Timber woodland cabin",
+  "category_title": "Human-built outdoor structures, paths, bridges, fences and ruins",
+  "group": "Buildings",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "STR-089",
+  "name": "Log cabin",
+  "category_title": "Human-built outdoor structures, paths, bridges, fences and ruins",
+  "group": "Buildings",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "STR-090",
+  "name": "Shepherd's hut",
+  "category_title": "Human-built outdoor structures, paths, bridges, fences and ruins",
+  "group": "Buildings",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "STR-091",
+  "name": "Mountain bothy",
+  "category_title": "Human-built outdoor structures, paths, bridges, fences and ruins",
+  "group": "Buildings",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "STR-092",
+  "name": "Open animal shelter",
+  "category_title": "Human-built outdoor structures, paths, bridges, fences and ruins",
+  "group": "Buildings",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "STR-093",
+  "name": "Sheepfold shelter",
+  "category_title": "Human-built outdoor structures, paths, bridges, fences and ruins",
+  "group": "Buildings",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "STR-094",
+  "name": "Wooden equipment shed",
+  "category_title": "Human-built outdoor structures, paths, bridges, fences and ruins",
+  "group": "Buildings",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "STR-095",
+  "name": "Traditional granary",
+  "category_title": "Human-built outdoor structures, paths, bridges, fences and ruins",
+  "group": "Buildings",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "STR-096",
+  "name": "Watermill building",
+  "category_title": "Human-built outdoor structures, paths, bridges, fences and ruins",
+  "group": "Buildings",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "STR-097",
+  "name": "Windmill building",
+  "category_title": "Human-built outdoor structures, paths, bridges, fences and ruins",
+  "group": "Buildings",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "STR-098",
+  "name": "Small chapel",
+  "category_title": "Human-built outdoor structures, paths, bridges, fences and ruins",
+  "group": "Buildings",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "STR-100",
+  "name": "Greenhouse",
+  "category_title": "Human-built outdoor structures, paths, bridges, fences and ruins",
+  "group": "Buildings",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "STR-101",
+  "name": "Earth-sheltered dwelling",
+  "category_title": "Human-built outdoor structures, paths, bridges, fences and ruins",
+  "group": "Buildings",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "STR-102",
+  "name": "Living-roof dwelling",
+  "category_title": "Human-built outdoor structures, paths, bridges, fences and ruins",
+  "group": "Buildings",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "STR-103",
+  "name": "Stone building foundation",
+  "category_title": "Human-built outdoor structures, paths, bridges, fences and ruins",
+  "group": "Building modules",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "STR-104",
+  "name": "Timber building foundation",
+  "category_title": "Human-built outdoor structures, paths, bridges, fences and ruins",
+  "group": "Building modules",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "STR-105",
+  "name": "Stone exterior wall",
+  "category_title": "Human-built outdoor structures, paths, bridges, fences and ruins",
+  "group": "Building modules",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "STR-106",
+  "name": "Timber exterior wall",
+  "category_title": "Human-built outdoor structures, paths, bridges, fences and ruins",
+  "group": "Building modules",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "STR-107",
+  "name": "Plastered exterior wall",
+  "category_title": "Human-built outdoor structures, paths, bridges, fences and ruins",
+  "group": "Building modules",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "STR-108",
+  "name": "Timber-framed wall",
+  "category_title": "Human-built outdoor structures, paths, bridges, fences and ruins",
+  "group": "Building modules",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "STR-109",
+  "name": "Exterior wall corner",
+  "category_title": "Human-built outdoor structures, paths, bridges, fences and ruins",
+  "group": "Building modules",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "STR-110",
+  "name": "Slate roof segment",
+  "category_title": "Human-built outdoor structures, paths, bridges, fences and ruins",
+  "group": "Building modules",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "STR-111",
+  "name": "Wooden shingle roof segment",
+  "category_title": "Human-built outdoor structures, paths, bridges, fences and ruins",
+  "group": "Building modules",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "STR-112",
+  "name": "Clay tile roof segment",
+  "category_title": "Human-built outdoor structures, paths, bridges, fences and ruins",
+  "group": "Building modules",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "STR-113",
+  "name": "Thatched roof segment",
+  "category_title": "Human-built outdoor structures, paths, bridges, fences and ruins",
+  "group": "Building modules",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "STR-114",
+  "name": "Living grass roof segment",
+  "category_title": "Human-built outdoor structures, paths, bridges, fences and ruins",
+  "group": "Building modules",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "STR-115",
+  "name": "Roof ridge",
+  "category_title": "Human-built outdoor structures, paths, bridges, fences and ruins",
+  "group": "Building modules",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "STR-116",
+  "name": "Roof gable",
+  "category_title": "Human-built outdoor structures, paths, bridges, fences and ruins",
+  "group": "Building modules",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "STR-117",
+  "name": "Roof eaves",
+  "category_title": "Human-built outdoor structures, paths, bridges, fences and ruins",
+  "group": "Building modules",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "STR-118",
+  "name": "Dormer window",
+  "category_title": "Human-built outdoor structures, paths, bridges, fences and ruins",
+  "group": "Building modules",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "STR-119",
+  "name": "Stone chimney",
+  "category_title": "Human-built outdoor structures, paths, bridges, fences and ruins",
+  "group": "Building modules",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "STR-120",
+  "name": "Brick chimney",
+  "category_title": "Human-built outdoor structures, paths, bridges, fences and ruins",
+  "group": "Building modules",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "STR-121",
+  "name": "Exterior doorframe",
+  "category_title": "Human-built outdoor structures, paths, bridges, fences and ruins",
+  "group": "Building modules",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "STR-122",
+  "name": "Exterior window frame",
+  "category_title": "Human-built outdoor structures, paths, bridges, fences and ruins",
+  "group": "Building modules",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "STR-124",
+  "name": "Rain gutter",
+  "category_title": "Human-built outdoor structures, paths, bridges, fences and ruins",
+  "group": "Building modules",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "STR-125",
+  "name": "Rainwater downpipe",
+  "category_title": "Human-built outdoor structures, paths, bridges, fences and ruins",
+  "group": "Building modules",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "STR-126",
+  "name": "Exterior wooden steps",
+  "category_title": "Human-built outdoor structures, paths, bridges, fences and ruins",
+  "group": "Building modules",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "STR-128",
+  "name": "Fragmented stone arch",
+  "category_title": "Human-built outdoor structures, paths, bridges, fences and ruins",
+  "group": "Ruins",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "STR-129",
+  "name": "Fallen stone column",
+  "category_title": "Human-built outdoor structures, paths, bridges, fences and ruins",
+  "group": "Ruins",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "STR-130",
+  "name": "Broken stone column",
+  "category_title": "Human-built outdoor structures, paths, bridges, fences and ruins",
+  "group": "Ruins",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "STR-131",
+  "name": "Ancient stone foundation",
+  "category_title": "Human-built outdoor structures, paths, bridges, fences and ruins",
+  "group": "Ruins",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "STR-132",
+  "name": "Collapsed building corner",
+  "category_title": "Human-built outdoor structures, paths, bridges, fences and ruins",
+  "group": "Ruins",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "STR-134",
+  "name": "Ruined barn",
+  "category_title": "Human-built outdoor structures, paths, bridges, fences and ruins",
+  "group": "Ruins",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "STR-136",
+  "name": "Ruined chapel",
+  "category_title": "Human-built outdoor structures, paths, bridges, fences and ruins",
+  "group": "Ruins",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "STR-137",
+  "name": "Abandoned watermill",
+  "category_title": "Human-built outdoor structures, paths, bridges, fences and ruins",
+  "group": "Ruins",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "STR-138",
+  "name": "Buried stone staircase",
+  "category_title": "Human-built outdoor structures, paths, bridges, fences and ruins",
+  "group": "Ruins",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "STR-139",
+  "name": "Overgrown doorway",
+  "category_title": "Human-built outdoor structures, paths, bridges, fences and ruins",
+  "group": "Ruins",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "STR-140",
+  "name": "Ancient stone gateway",
+  "category_title": "Human-built outdoor structures, paths, bridges, fences and ruins",
+  "group": "Ruins",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "STR-141",
+  "name": "Broken stone sculpture",
+  "category_title": "Human-built outdoor structures, paths, bridges, fences and ruins",
+  "group": "Ruins",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "STR-143",
+  "name": "Stone circle component",
+  "category_title": "Human-built outdoor structures, paths, bridges, fences and ruins",
+  "group": "Ruins",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "STR-145",
+  "name": "Rune-carved monolith",
+  "category_title": "Human-built outdoor structures, paths, bridges, fences and ruins",
+  "group": "Ruins",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "STR-146",
+  "name": "Buried architectural fragment",
+  "category_title": "Human-built outdoor structures, paths, bridges, fences and ruins",
+  "group": "Ruins",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "STR-148",
+  "name": "Stone waymarker",
+  "category_title": "Human-built outdoor structures, paths, bridges, fences and ruins",
+  "group": "Outdoor props",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "STR-150",
+  "name": "Wooden outdoor bench",
+  "category_title": "Human-built outdoor structures, paths, bridges, fences and ruins",
+  "group": "Outdoor props",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "STR-151",
+  "name": "Stone bench",
+  "category_title": "Human-built outdoor structures, paths, bridges, fences and ruins",
+  "group": "Outdoor props",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "STR-153",
+  "name": "Wooden water trough",
+  "category_title": "Human-built outdoor structures, paths, bridges, fences and ruins",
+  "group": "Outdoor props",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "STR-154",
+  "name": "Stone water trough",
+  "category_title": "Human-built outdoor structures, paths, bridges, fences and ruins",
+  "group": "Outdoor props",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "STR-155",
+  "name": "Traditional well",
+  "category_title": "Human-built outdoor structures, paths, bridges, fences and ruins",
+  "group": "Outdoor props",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "STR-156",
+  "name": "Wooden well cover",
+  "category_title": "Human-built outdoor structures, paths, bridges, fences and ruins",
+  "group": "Outdoor props",
+  "type": "Visual asset"
+ }
+]

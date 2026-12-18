@@ -1,0 +1,702 @@
+[
+ {
+  "planning_id": "HOM-080",
+  "name": "Wooden bench",
+  "category_title": "Bóbr's home, sanctuary, interior architecture and furniture",
+  "group": "Furniture and storage",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "HOM-085",
+  "name": "Wooden countertop",
+  "category_title": "Bóbr's home, sanctuary, interior architecture and furniture",
+  "group": "Furniture and storage",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "HOM-086",
+  "name": "Wall shelf",
+  "category_title": "Bóbr's home, sanctuary, interior architecture and furniture",
+  "group": "Furniture and storage",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "HOM-087",
+  "name": "Standing shelf",
+  "category_title": "Bóbr's home, sanctuary, interior architecture and furniture",
+  "group": "Furniture and storage",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "HOM-088",
+  "name": "Wooden cupboard",
+  "category_title": "Bóbr's home, sanctuary, interior architecture and furniture",
+  "group": "Furniture and storage",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "HOM-089",
+  "name": "Glass-front cabinet",
+  "category_title": "Bóbr's home, sanctuary, interior architecture and furniture",
+  "group": "Furniture and storage",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "HOM-090",
+  "name": "Wooden chest",
+  "category_title": "Bóbr's home, sanctuary, interior architecture and furniture",
+  "group": "Furniture and storage",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "HOM-091",
+  "name": "Reinforced storage chest",
+  "category_title": "Bóbr's home, sanctuary, interior architecture and furniture",
+  "group": "Furniture and storage",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "HOM-092",
+  "name": "Ornate treasure chest",
+  "category_title": "Bóbr's home, sanctuary, interior architecture and furniture",
+  "group": "Furniture and storage",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "HOM-093",
+  "name": "Small wooden crate",
+  "category_title": "Bóbr's home, sanctuary, interior architecture and furniture",
+  "group": "Furniture and storage",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "HOM-094",
+  "name": "Large wooden crate",
+  "category_title": "Bóbr's home, sanctuary, interior architecture and furniture",
+  "group": "Furniture and storage",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "HOM-095",
+  "name": "Wooden barrel",
+  "category_title": "Bóbr's home, sanctuary, interior architecture and furniture",
+  "group": "Furniture and storage",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "HOM-096",
+  "name": "Ceramic storage jar",
+  "category_title": "Bóbr's home, sanctuary, interior architecture and furniture",
+  "group": "Furniture and storage",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "HOM-097",
+  "name": "Woven basket",
+  "category_title": "Bóbr's home, sanctuary, interior architecture and furniture",
+  "group": "Furniture and storage",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "HOM-098",
+  "name": "Hanging storage rack",
+  "category_title": "Bóbr's home, sanctuary, interior architecture and furniture",
+  "group": "Furniture and storage",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "HOM-099",
+  "name": "Coat and equipment stand",
+  "category_title": "Bóbr's home, sanctuary, interior architecture and furniture",
+  "group": "Furniture and storage",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "HOM-100",
+  "name": "Room divider",
+  "category_title": "Bóbr's home, sanctuary, interior architecture and furniture",
+  "group": "Furniture and storage",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "HOM-101",
+  "name": "Carpenter's workbench",
+  "category_title": "Bóbr's home, sanctuary, interior architecture and furniture",
+  "group": "Body workshop",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "HOM-102",
+  "name": "Small anvil",
+  "category_title": "Bóbr's home, sanctuary, interior architecture and furniture",
+  "group": "Body workshop",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "HOM-103",
+  "name": "Stone working bench",
+  "category_title": "Bóbr's home, sanctuary, interior architecture and furniture",
+  "group": "Body workshop",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "HOM-104",
+  "name": "Tool rack",
+  "category_title": "Bóbr's home, sanctuary, interior architecture and furniture",
+  "group": "Body workshop",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "HOM-105",
+  "name": "Wooden mallet",
+  "category_title": "Bóbr's home, sanctuary, interior architecture and furniture",
+  "group": "Body workshop",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "HOM-106",
+  "name": "Hammer",
+  "category_title": "Bóbr's home, sanctuary, interior architecture and furniture",
+  "group": "Body workshop",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "HOM-107",
+  "name": "Hand saw",
+  "category_title": "Bóbr's home, sanctuary, interior architecture and furniture",
+  "group": "Body workshop",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "HOM-108",
+  "name": "Axe",
+  "category_title": "Bóbr's home, sanctuary, interior architecture and furniture",
+  "group": "Body workshop",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "HOM-109",
+  "name": "Chisel set",
+  "category_title": "Bóbr's home, sanctuary, interior architecture and furniture",
+  "group": "Body workshop",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "HOM-110",
+  "name": "Wood carving tools",
+  "category_title": "Bóbr's home, sanctuary, interior architecture and furniture",
+  "group": "Body workshop",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "HOM-111",
+  "name": "Sharpening stone",
+  "category_title": "Bóbr's home, sanctuary, interior architecture and furniture",
+  "group": "Body workshop",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "HOM-176",
+  "name": "Nut storage baskets",
+  "category_title": "Bóbr's home, sanctuary, interior architecture and furniture",
+  "group": "Kitchen pantry",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "HOM-177",
+  "name": "Berry storage baskets",
+  "category_title": "Bóbr's home, sanctuary, interior architecture and furniture",
+  "group": "Kitchen pantry",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "HOM-178",
+  "name": "Preserved food jars",
+  "category_title": "Bóbr's home, sanctuary, interior architecture and furniture",
+  "group": "Kitchen pantry",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "HOM-179",
+  "name": "Root vegetable storage",
+  "category_title": "Bóbr's home, sanctuary, interior architecture and furniture",
+  "group": "Kitchen pantry",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "HOM-180",
+  "name": "Pantry shelf collection",
+  "category_title": "Bóbr's home, sanctuary, interior architecture and furniture",
+  "group": "Kitchen pantry",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "HOM-181",
+  "name": "Small candle",
+  "category_title": "Bóbr's home, sanctuary, interior architecture and furniture",
+  "group": "Lighting",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "HOM-182",
+  "name": "Candlestick",
+  "category_title": "Bóbr's home, sanctuary, interior architecture and furniture",
+  "group": "Lighting",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "HOM-183",
+  "name": "Wall-mounted candle",
+  "category_title": "Bóbr's home, sanctuary, interior architecture and furniture",
+  "group": "Lighting",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "HOM-187",
+  "name": "Oil lamp",
+  "category_title": "Bóbr's home, sanctuary, interior architecture and furniture",
+  "group": "Lighting",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "HOM-188",
+  "name": "Wall-mounted torch",
+  "category_title": "Bóbr's home, sanctuary, interior architecture and furniture",
+  "group": "Lighting",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "HOM-189",
+  "name": "Fire brazier",
+  "category_title": "Bóbr's home, sanctuary, interior architecture and furniture",
+  "group": "Lighting",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "HOM-190",
+  "name": "Small fireplace",
+  "category_title": "Bóbr's home, sanctuary, interior architecture and furniture",
+  "group": "Lighting",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "HOM-191",
+  "name": "Large fireplace",
+  "category_title": "Bóbr's home, sanctuary, interior architecture and furniture",
+  "group": "Lighting",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "HOM-192",
+  "name": "Enclosed wood-burning stove",
+  "category_title": "Bóbr's home, sanctuary, interior architecture and furniture",
+  "group": "Lighting",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "HOM-193",
+  "name": "Glowing ember bed",
+  "category_title": "Bóbr's home, sanctuary, interior architecture and furniture",
+  "group": "Lighting",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "HOM-194",
+  "name": "Firewood stack",
+  "category_title": "Bóbr's home, sanctuary, interior architecture and furniture",
+  "group": "Lighting",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "HOM-195",
+  "name": "Magical glowing crystal",
+  "category_title": "Bóbr's home, sanctuary, interior architecture and furniture",
+  "group": "Lighting",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "HOM-196",
+  "name": "Bioluminescent fungal lamp",
+  "category_title": "Bóbr's home, sanctuary, interior architecture and furniture",
+  "group": "Lighting",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "HOM-197",
+  "name": "Wooden picture frame",
+  "category_title": "Bóbr's home, sanctuary, interior architecture and furniture",
+  "group": "Decorations",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "HOM-198",
+  "name": "Ornamental stone frame",
+  "category_title": "Bóbr's home, sanctuary, interior architecture and furniture",
+  "group": "Decorations",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "HOM-199",
+  "name": "Slavic-inspired wooden carving",
+  "category_title": "Bóbr's home, sanctuary, interior architecture and furniture",
+  "group": "Decorations",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "HOM-200",
+  "name": "Carved geometric panel",
+  "category_title": "Bóbr's home, sanctuary, interior architecture and furniture",
+  "group": "Decorations",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "HOM-201",
+  "name": "Decorative banner",
+  "category_title": "Bóbr's home, sanctuary, interior architecture and furniture",
+  "group": "Decorations",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "HOM-202",
+  "name": "Achievement plaque",
+  "category_title": "Bóbr's home, sanctuary, interior architecture and furniture",
+  "group": "Decorations",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "HOM-203",
+  "name": "Trophy pedestal",
+  "category_title": "Bóbr's home, sanctuary, interior architecture and furniture",
+  "group": "Decorations",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "HOM-204",
+  "name": "Medal display board",
+  "category_title": "Bóbr's home, sanctuary, interior architecture and furniture",
+  "group": "Decorations",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "HOM-205",
+  "name": "Collectible display shelf",
+  "category_title": "Bóbr's home, sanctuary, interior architecture and furniture",
+  "group": "Decorations",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "HOM-206",
+  "name": "Crystal display stand",
+  "category_title": "Bóbr's home, sanctuary, interior architecture and furniture",
+  "group": "Decorations",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "HOM-207",
+  "name": "Artifact display case",
+  "category_title": "Bóbr's home, sanctuary, interior architecture and furniture",
+  "group": "Decorations",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "HOM-208",
+  "name": "Decorative woven wall hanging",
+  "category_title": "Bóbr's home, sanctuary, interior architecture and furniture",
+  "group": "Decorations",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "HOM-209",
+  "name": "Small wooden statue",
+  "category_title": "Bóbr's home, sanctuary, interior architecture and furniture",
+  "group": "Decorations",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "HOM-210",
+  "name": "Carved stone statue",
+  "category_title": "Bóbr's home, sanctuary, interior architecture and furniture",
+  "group": "Decorations",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "HOM-211",
+  "name": "Seasonal wreath",
+  "category_title": "Bóbr's home, sanctuary, interior architecture and furniture",
+  "group": "Decorations",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "HOM-212",
+  "name": "Decorative ceramic vessel",
+  "category_title": "Bóbr's home, sanctuary, interior architecture and furniture",
+  "group": "Decorations",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "STR-001",
+  "name": "Narrow dirt footpath",
+  "category_title": "Human-built outdoor structures, paths, bridges, fences and ruins",
+  "group": "Paths",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "STR-002",
+  "name": "Wide dirt footpath",
+  "category_title": "Human-built outdoor structures, paths, bridges, fences and ruins",
+  "group": "Paths",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "STR-003",
+  "name": "Worn grass trail",
+  "category_title": "Human-built outdoor structures, paths, bridges, fences and ruins",
+  "group": "Paths",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "STR-004",
+  "name": "Gravel footpath",
+  "category_title": "Human-built outdoor structures, paths, bridges, fences and ruins",
+  "group": "Paths",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "STR-005",
+  "name": "Cobblestone path",
+  "category_title": "Human-built outdoor structures, paths, bridges, fences and ruins",
+  "group": "Paths",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "STR-006",
+  "name": "Flagstone path",
+  "category_title": "Human-built outdoor structures, paths, bridges, fences and ruins",
+  "group": "Paths",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "STR-007",
+  "name": "Stepping-stone path",
+  "category_title": "Human-built outdoor structures, paths, bridges, fences and ruins",
+  "group": "Paths",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "STR-008",
+  "name": "Sandy trail",
+  "category_title": "Human-built outdoor structures, paths, bridges, fences and ruins",
+  "group": "Paths",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "STR-009",
+  "name": "Muddy trail",
+  "category_title": "Human-built outdoor structures, paths, bridges, fences and ruins",
+  "group": "Paths",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "STR-010",
+  "name": "Rocky mountain trail",
+  "category_title": "Human-built outdoor structures, paths, bridges, fences and ruins",
+  "group": "Paths",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "STR-011",
+  "name": "Wooden boardwalk",
+  "category_title": "Human-built outdoor structures, paths, bridges, fences and ruins",
+  "group": "Paths",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "STR-012",
+  "name": "Raised wetland walkway",
+  "category_title": "Human-built outdoor structures, paths, bridges, fences and ruins",
+  "group": "Paths",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "STR-013",
+  "name": "Path junction",
+  "category_title": "Human-built outdoor structures, paths, bridges, fences and ruins",
+  "group": "Paths",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "STR-014",
+  "name": "Path crossing",
+  "category_title": "Human-built outdoor structures, paths, bridges, fences and ruins",
+  "group": "Paths",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "STR-015",
+  "name": "Path bend",
+  "category_title": "Human-built outdoor structures, paths, bridges, fences and ruins",
+  "group": "Paths",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "STR-016",
+  "name": "Path entrance",
+  "category_title": "Human-built outdoor structures, paths, bridges, fences and ruins",
+  "group": "Paths",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "STR-017",
+  "name": "Overgrown path",
+  "category_title": "Human-built outdoor structures, paths, bridges, fences and ruins",
+  "group": "Paths",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "STR-018",
+  "name": "Eroded path",
+  "category_title": "Human-built outdoor structures, paths, bridges, fences and ruins",
+  "group": "Paths",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "STR-019",
+  "name": "Waterlogged path",
+  "category_title": "Human-built outdoor structures, paths, bridges, fences and ruins",
+  "group": "Paths",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "STR-020",
+  "name": "Snow-covered path",
+  "category_title": "Human-built outdoor structures, paths, bridges, fences and ruins",
+  "group": "Paths",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "STR-021",
+  "name": "Single-log crossing",
+  "category_title": "Human-built outdoor structures, paths, bridges, fences and ruins",
+  "group": "Bridges",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "STR-022",
+  "name": "Double-log crossing",
+  "category_title": "Human-built outdoor structures, paths, bridges, fences and ruins",
+  "group": "Bridges",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "STR-023",
+  "name": "Simple plank footbridge",
+  "category_title": "Human-built outdoor structures, paths, bridges, fences and ruins",
+  "group": "Bridges",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "STR-024",
+  "name": "Wooden bridge foundation",
+  "category_title": "Human-built outdoor structures, paths, bridges, fences and ruins",
+  "group": "Bridges",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "STR-025",
+  "name": "Straight deck segment",
+  "category_title": "Human-built outdoor structures, paths, bridges, fences and ruins",
+  "group": "Bridges",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "STR-026",
+  "name": "Sloped deck segment",
+  "category_title": "Human-built outdoor structures, paths, bridges, fences and ruins",
+  "group": "Bridges",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "STR-028",
+  "name": "Wooden support pier",
+  "category_title": "Human-built outdoor structures, paths, bridges, fences and ruins",
+  "group": "Bridges",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "STR-029",
+  "name": "Diagonal bridge brace",
+  "category_title": "Human-built outdoor structures, paths, bridges, fences and ruins",
+  "group": "Bridges",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "STR-030",
+  "name": "Small stone arch bridge",
+  "category_title": "Human-built outdoor structures, paths, bridges, fences and ruins",
+  "group": "Bridges",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "STR-031",
+  "name": "Large stone arch bridge",
+  "category_title": "Human-built outdoor structures, paths, bridges, fences and ruins",
+  "group": "Bridges",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "STR-032",
+  "name": "Packhorse bridge",
+  "category_title": "Human-built outdoor structures, paths, bridges, fences and ruins",
+  "group": "Bridges",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "STR-033",
+  "name": "Stone bridge abutment",
+  "category_title": "Human-built outdoor structures, paths, bridges, fences and ruins",
+  "group": "Bridges",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "STR-034",
+  "name": "Stone bridge pier",
+  "category_title": "Human-built outdoor structures, paths, bridges, fences and ruins",
+  "group": "Bridges",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "STR-035",
+  "name": "Rope bridge deck",
+  "category_title": "Human-built outdoor structures, paths, bridges, fences and ruins",
+  "group": "Bridges",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "STR-036",
+  "name": "Rope suspension segment",
+  "category_title": "Human-built outdoor structures, paths, bridges, fences and ruins",
+  "group": "Bridges",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "STR-037",
+  "name": "Rope bridge anchor",
+  "category_title": "Human-built outdoor structures, paths, bridges, fences and ruins",
+  "group": "Bridges",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "STR-038",
+  "name": "Floating pontoon",
+  "category_title": "Human-built outdoor structures, paths, bridges, fences and ruins",
+  "group": "Bridges",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "STR-039",
+  "name": "Low-water ford",
+  "category_title": "Human-built outdoor structures, paths, bridges, fences and ruins",
+  "group": "Bridges",
+  "type": "Visual asset"
+ }
+]

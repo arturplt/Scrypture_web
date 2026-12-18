@@ -1,0 +1,702 @@
+[
+ {
+  "planning_id": "STR-157",
+  "name": "Rainwater barrel",
+  "category_title": "Human-built outdoor structures, paths, bridges, fences and ruins",
+  "group": "Outdoor props",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "STR-158",
+  "name": "Outdoor storage chest",
+  "category_title": "Human-built outdoor structures, paths, bridges, fences and ruins",
+  "group": "Outdoor props",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "STR-159",
+  "name": "Firewood shelter",
+  "category_title": "Human-built outdoor structures, paths, bridges, fences and ruins",
+  "group": "Outdoor props",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "STR-160",
+  "name": "Small campfire site",
+  "category_title": "Human-built outdoor structures, paths, bridges, fences and ruins",
+  "group": "Outdoor props",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "STR-161",
+  "name": "Stone hearth",
+  "category_title": "Human-built outdoor structures, paths, bridges, fences and ruins",
+  "group": "Outdoor props",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "STR-162",
+  "name": "Outdoor lantern post",
+  "category_title": "Human-built outdoor structures, paths, bridges, fences and ruins",
+  "group": "Outdoor props",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "STR-163",
+  "name": "Wooden birdhouse",
+  "category_title": "Human-built outdoor structures, paths, bridges, fences and ruins",
+  "group": "Outdoor props",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "STR-164",
+  "name": "Bird feeding station",
+  "category_title": "Human-built outdoor structures, paths, bridges, fences and ruins",
+  "group": "Outdoor props",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "STR-165",
+  "name": "Insect hotel",
+  "category_title": "Human-built outdoor structures, paths, bridges, fences and ruins",
+  "group": "Outdoor props",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "STR-166",
+  "name": "Bat box",
+  "category_title": "Human-built outdoor structures, paths, bridges, fences and ruins",
+  "group": "Outdoor props",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "STR-167",
+  "name": "Hedgehog shelter",
+  "category_title": "Human-built outdoor structures, paths, bridges, fences and ruins",
+  "group": "Outdoor props",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "STR-168",
+  "name": "Raised garden bed",
+  "category_title": "Human-built outdoor structures, paths, bridges, fences and ruins",
+  "group": "Outdoor props",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "STR-169",
+  "name": "Small wooden wind turbine",
+  "category_title": "Human-built outdoor structures, paths, bridges, fences and ruins",
+  "group": "Solarpunk",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "STR-170",
+  "name": "Vertical-axis wind turbine",
+  "category_title": "Human-built outdoor structures, paths, bridges, fences and ruins",
+  "group": "Solarpunk",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "STR-171",
+  "name": "Traditional waterwheel",
+  "category_title": "Human-built outdoor structures, paths, bridges, fences and ruins",
+  "group": "Solarpunk",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "STR-172",
+  "name": "Small stream turbine",
+  "category_title": "Human-built outdoor structures, paths, bridges, fences and ruins",
+  "group": "Solarpunk",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "STR-173",
+  "name": "Small solar panel",
+  "category_title": "Human-built outdoor structures, paths, bridges, fences and ruins",
+  "group": "Solarpunk",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "STR-174",
+  "name": "Modular solar canopy",
+  "category_title": "Human-built outdoor structures, paths, bridges, fences and ruins",
+  "group": "Solarpunk",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "STR-175",
+  "name": "Rainwater harvesting station",
+  "category_title": "Human-built outdoor structures, paths, bridges, fences and ruins",
+  "group": "Solarpunk",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "STR-176",
+  "name": "Gravity-fed irrigation channel",
+  "category_title": "Human-built outdoor structures, paths, bridges, fences and ruins",
+  "group": "Solarpunk",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "STR-177",
+  "name": "Reed-bed water filtration system",
+  "category_title": "Human-built outdoor structures, paths, bridges, fences and ruins",
+  "group": "Solarpunk",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "STR-178",
+  "name": "Composting station",
+  "category_title": "Human-built outdoor structures, paths, bridges, fences and ruins",
+  "group": "Solarpunk",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "STR-179",
+  "name": "Greenhouse ventilation module",
+  "category_title": "Human-built outdoor structures, paths, bridges, fences and ruins",
+  "group": "Solarpunk",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "STR-181",
+  "name": "Aquaponics garden module",
+  "category_title": "Human-built outdoor structures, paths, bridges, fences and ruins",
+  "group": "Solarpunk",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "STR-182",
+  "name": "Energy storage cabinet",
+  "category_title": "Human-built outdoor structures, paths, bridges, fences and ruins",
+  "group": "Solarpunk",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "STR-183",
+  "name": "Moss growth",
+  "category_title": "Human-built outdoor structures, paths, bridges, fences and ruins",
+  "group": "Deterioration",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "STR-184",
+  "name": "Lichen growth",
+  "category_title": "Human-built outdoor structures, paths, bridges, fences and ruins",
+  "group": "Deterioration",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "STR-185",
+  "name": "Creeping ivy",
+  "category_title": "Human-built outdoor structures, paths, bridges, fences and ruins",
+  "group": "Deterioration",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "STR-186",
+  "name": "Grass between stones",
+  "category_title": "Human-built outdoor structures, paths, bridges, fences and ruins",
+  "group": "Deterioration",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "STR-187",
+  "name": "Wooden surface rot",
+  "category_title": "Human-built outdoor structures, paths, bridges, fences and ruins",
+  "group": "Deterioration",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "STR-188",
+  "name": "Splintered wood",
+  "category_title": "Human-built outdoor structures, paths, bridges, fences and ruins",
+  "group": "Deterioration",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "STR-189",
+  "name": "Eroded mortar",
+  "category_title": "Human-built outdoor structures, paths, bridges, fences and ruins",
+  "group": "Deterioration",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "STR-190",
+  "name": "Cracked plaster",
+  "category_title": "Human-built outdoor structures, paths, bridges, fences and ruins",
+  "group": "Deterioration",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "STR-191",
+  "name": "Rusted metal",
+  "category_title": "Human-built outdoor structures, paths, bridges, fences and ruins",
+  "group": "Deterioration",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "STR-192",
+  "name": "Water staining",
+  "category_title": "Human-built outdoor structures, paths, bridges, fences and ruins",
+  "group": "Deterioration",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "STR-193",
+  "name": "Soot staining",
+  "category_title": "Human-built outdoor structures, paths, bridges, fences and ruins",
+  "group": "Deterioration",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "STR-194",
+  "name": "Snow accumulation",
+  "category_title": "Human-built outdoor structures, paths, bridges, fences and ruins",
+  "group": "Deterioration",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "STR-195",
+  "name": "Floodwater damage",
+  "category_title": "Human-built outdoor structures, paths, bridges, fences and ruins",
+  "group": "Deterioration",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "STR-196",
+  "name": "Buried lower structure",
+  "category_title": "Human-built outdoor structures, paths, bridges, fences and ruins",
+  "group": "Deterioration",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "TRK-001",
+  "name": "Eurasian beaver",
+  "category_title": "Animal tracks, droppings, feeding traces and ecological evidence",
+  "group": "Mammal tracks",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "TRK-002",
+  "name": "European otter",
+  "category_title": "Animal tracks, droppings, feeding traces and ecological evidence",
+  "group": "Mammal tracks",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "TRK-003",
+  "name": "European water vole",
+  "category_title": "Animal tracks, droppings, feeding traces and ecological evidence",
+  "group": "Mammal tracks",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "TRK-004",
+  "name": "American mink",
+  "category_title": "Animal tracks, droppings, feeding traces and ecological evidence",
+  "group": "Mammal tracks",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "TRK-005",
+  "name": "European mole",
+  "category_title": "Animal tracks, droppings, feeding traces and ecological evidence",
+  "group": "Mammal tracks",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "TRK-006",
+  "name": "European rabbit",
+  "category_title": "Animal tracks, droppings, feeding traces and ecological evidence",
+  "group": "Mammal tracks",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "TRK-007",
+  "name": "European badger",
+  "category_title": "Animal tracks, droppings, feeding traces and ecological evidence",
+  "group": "Mammal tracks",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "TRK-008",
+  "name": "Red fox",
+  "category_title": "Animal tracks, droppings, feeding traces and ecological evidence",
+  "group": "Mammal tracks",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "TRK-009",
+  "name": "Wood mouse",
+  "category_title": "Animal tracks, droppings, feeding traces and ecological evidence",
+  "group": "Mammal tracks",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "TRK-010",
+  "name": "Field vole",
+  "category_title": "Animal tracks, droppings, feeding traces and ecological evidence",
+  "group": "Mammal tracks",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "TRK-011",
+  "name": "Bank vole",
+  "category_title": "Animal tracks, droppings, feeding traces and ecological evidence",
+  "group": "Mammal tracks",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "TRK-012",
+  "name": "Brown rat",
+  "category_title": "Animal tracks, droppings, feeding traces and ecological evidence",
+  "group": "Mammal tracks",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "TRK-013",
+  "name": "Red squirrel",
+  "category_title": "Animal tracks, droppings, feeding traces and ecological evidence",
+  "group": "Mammal tracks",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "TRK-014",
+  "name": "Grey squirrel",
+  "category_title": "Animal tracks, droppings, feeding traces and ecological evidence",
+  "group": "Mammal tracks",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "TRK-015",
+  "name": "Hazel dormouse",
+  "category_title": "Animal tracks, droppings, feeding traces and ecological evidence",
+  "group": "Mammal tracks",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "TRK-016",
+  "name": "European hedgehog",
+  "category_title": "Animal tracks, droppings, feeding traces and ecological evidence",
+  "group": "Mammal tracks",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "TRK-017",
+  "name": "Pine marten",
+  "category_title": "Animal tracks, droppings, feeding traces and ecological evidence",
+  "group": "Mammal tracks",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "TRK-018",
+  "name": "Stoat",
+  "category_title": "Animal tracks, droppings, feeding traces and ecological evidence",
+  "group": "Mammal tracks",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "TRK-019",
+  "name": "Least weasel",
+  "category_title": "Animal tracks, droppings, feeding traces and ecological evidence",
+  "group": "Mammal tracks",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "TRK-020",
+  "name": "European polecat",
+  "category_title": "Animal tracks, droppings, feeding traces and ecological evidence",
+  "group": "Mammal tracks",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "TRK-021",
+  "name": "European wildcat",
+  "category_title": "Animal tracks, droppings, feeding traces and ecological evidence",
+  "group": "Mammal tracks",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "TRK-022",
+  "name": "Brown hare",
+  "category_title": "Animal tracks, droppings, feeding traces and ecological evidence",
+  "group": "Mammal tracks",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "TRK-023",
+  "name": "Mountain hare",
+  "category_title": "Animal tracks, droppings, feeding traces and ecological evidence",
+  "group": "Mammal tracks",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "TRK-024",
+  "name": "Red deer",
+  "category_title": "Animal tracks, droppings, feeding traces and ecological evidence",
+  "group": "Mammal tracks",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "TRK-025",
+  "name": "Roe deer",
+  "category_title": "Animal tracks, droppings, feeding traces and ecological evidence",
+  "group": "Mammal tracks",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "TRK-026",
+  "name": "Fallow deer",
+  "category_title": "Animal tracks, droppings, feeding traces and ecological evidence",
+  "group": "Mammal tracks",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "TRK-027",
+  "name": "Sika deer",
+  "category_title": "Animal tracks, droppings, feeding traces and ecological evidence",
+  "group": "Mammal tracks",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "TRK-028",
+  "name": "Muntjac deer",
+  "category_title": "Animal tracks, droppings, feeding traces and ecological evidence",
+  "group": "Mammal tracks",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "TRK-029",
+  "name": "Wild boar",
+  "category_title": "Animal tracks, droppings, feeding traces and ecological evidence",
+  "group": "Mammal tracks",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "TRK-030",
+  "name": "Common shrew",
+  "category_title": "Animal tracks, droppings, feeding traces and ecological evidence",
+  "group": "Mammal tracks",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "TRK-031",
+  "name": "Small perching bird",
+  "category_title": "Animal tracks, droppings, feeding traces and ecological evidence",
+  "group": "Bird profiles",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "TRK-032",
+  "name": "Medium perching bird",
+  "category_title": "Animal tracks, droppings, feeding traces and ecological evidence",
+  "group": "Bird profiles",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "TRK-033",
+  "name": "Large perching bird",
+  "category_title": "Animal tracks, droppings, feeding traces and ecological evidence",
+  "group": "Bird profiles",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "TRK-034",
+  "name": "Pigeon-type foot",
+  "category_title": "Animal tracks, droppings, feeding traces and ecological evidence",
+  "group": "Bird profiles",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "TRK-035",
+  "name": "Gamebird foot",
+  "category_title": "Animal tracks, droppings, feeding traces and ecological evidence",
+  "group": "Bird profiles",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "TRK-036",
+  "name": "Small wading bird",
+  "category_title": "Animal tracks, droppings, feeding traces and ecological evidence",
+  "group": "Bird profiles",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "TRK-037",
+  "name": "Large wading bird",
+  "category_title": "Animal tracks, droppings, feeding traces and ecological evidence",
+  "group": "Bird profiles",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "TRK-038",
+  "name": "Long-toed wading foot",
+  "category_title": "Animal tracks, droppings, feeding traces and ecological evidence",
+  "group": "Bird profiles",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "TRK-039",
+  "name": "Small webbed foot",
+  "category_title": "Animal tracks, droppings, feeding traces and ecological evidence",
+  "group": "Bird profiles",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "TRK-040",
+  "name": "Medium webbed foot",
+  "category_title": "Animal tracks, droppings, feeding traces and ecological evidence",
+  "group": "Bird profiles",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "TRK-041",
+  "name": "Large webbed foot",
+  "category_title": "Animal tracks, droppings, feeding traces and ecological evidence",
+  "group": "Bird profiles",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "TRK-042",
+  "name": "Very large webbed foot",
+  "category_title": "Animal tracks, droppings, feeding traces and ecological evidence",
+  "group": "Bird profiles",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "TRK-043",
+  "name": "Lobed swimming foot",
+  "category_title": "Animal tracks, droppings, feeding traces and ecological evidence",
+  "group": "Bird profiles",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "TRK-044",
+  "name": "Small raptor talons",
+  "category_title": "Animal tracks, droppings, feeding traces and ecological evidence",
+  "group": "Bird profiles",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "TRK-045",
+  "name": "Large raptor talons",
+  "category_title": "Animal tracks, droppings, feeding traces and ecological evidence",
+  "group": "Bird profiles",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "TRK-046",
+  "name": "Owl foot",
+  "category_title": "Animal tracks, droppings, feeding traces and ecological evidence",
+  "group": "Bird profiles",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "TRK-047",
+  "name": "Woodpecker foot",
+  "category_title": "Animal tracks, droppings, feeding traces and ecological evidence",
+  "group": "Bird profiles",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "TRK-048",
+  "name": "Long-toed marsh bird",
+  "category_title": "Animal tracks, droppings, feeding traces and ecological evidence",
+  "group": "Bird profiles",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "TRK-049",
+  "name": "Common lizard footprints",
+  "category_title": "Animal tracks, droppings, feeding traces and ecological evidence",
+  "group": "Small animal traces",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "TRK-050",
+  "name": "Lizard tail drag",
+  "category_title": "Animal tracks, droppings, feeding traces and ecological evidence",
+  "group": "Small animal traces",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "TRK-051",
+  "name": "Snake serpentine trail",
+  "category_title": "Animal tracks, droppings, feeding traces and ecological evidence",
+  "group": "Small animal traces",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "TRK-052",
+  "name": "Slow worm movement trail",
+  "category_title": "Animal tracks, droppings, feeding traces and ecological evidence",
+  "group": "Small animal traces",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "TRK-053",
+  "name": "Frog landing impression",
+  "category_title": "Animal tracks, droppings, feeding traces and ecological evidence",
+  "group": "Small animal traces",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "TRK-054",
+  "name": "Frog hopping tracks",
+  "category_title": "Animal tracks, droppings, feeding traces and ecological evidence",
+  "group": "Small animal traces",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "TRK-055",
+  "name": "Toad walking tracks",
+  "category_title": "Animal tracks, droppings, feeding traces and ecological evidence",
+  "group": "Small animal traces",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "TRK-056",
+  "name": "Newt footprints",
+  "category_title": "Animal tracks, droppings, feeding traces and ecological evidence",
+  "group": "Small animal traces",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "TRK-057",
+  "name": "Beetle tracks",
+  "category_title": "Animal tracks, droppings, feeding traces and ecological evidence",
+  "group": "Small animal traces",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "TRK-058",
+  "name": "Ant movement trail overlay",
+  "category_title": "Animal tracks, droppings, feeding traces and ecological evidence",
+  "group": "Small animal traces",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "TRK-059",
+  "name": "Centipede movement trace",
+  "category_title": "Animal tracks, droppings, feeding traces and ecological evidence",
+  "group": "Small animal traces",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "TRK-060",
+  "name": "Millipede movement trace",
+  "category_title": "Animal tracks, droppings, feeding traces and ecological evidence",
+  "group": "Small animal traces",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "TRK-061",
+  "name": "Earthworm surface trail",
+  "category_title": "Animal tracks, droppings, feeding traces and ecological evidence",
+  "group": "Small animal traces",
+  "type": "Visual asset"
+ }
+]

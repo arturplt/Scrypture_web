@@ -97,7 +97,8 @@ export const emptyValley = (): ValleySave => ({ pos: regionMiddle(5), trip: 0, p
 export const TOMBSTONE_KIND = 'valley';
 
 const isObj = (x: unknown): x is Record<string, unknown> => !!x && typeof x === 'object' && !Array.isArray(x);
-const ENTRY_ID = /^[vst]-[\w.-]{1,40}$/;
+/** a catalog entry's id: its shelf's prefix (v Vale, s studio, t Tales, lp1..lp5 Living Pen, sv2 Studio V2, w World, f Animals) and a name; anything else is not something that can be built */
+const ENTRY_ID = /^(?:[vstwf]|lp\d|sv2)-[\w.-]{1,40}$/;
 export function sanitizePaid(raw: unknown): Partial<Record<ItemId, number>> {
   if (!isObj(raw)) return {};
   const out: Partial<Record<ItemId, number>> = {};

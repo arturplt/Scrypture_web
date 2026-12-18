@@ -1,0 +1,2163 @@
+{
+  "revision": "living04-v1",
+  "pages": [
+    0,
+    1,
+    2
+  ],
+  "normals": true,
+  "emissive": true,
+  "suffixes": {
+    "albedo": "",
+    "normal": "-n",
+    "height": "-h",
+    "emissive": "-e",
+    "occlusion": "-ao"
+  },
+  "entries": [
+    {
+      "id": "lp4-N01-01",
+      "name": "Garden cross spider",
+      "planningIds": [
+        "N01-01"
+      ],
+      "stage": "adult",
+      "view": "dorsal",
+      "facing": "up",
+      "anchor": "centre",
+      "cat": "N01",
+      "mat": "organic",
+      "layer": "fauna",
+      "size": [
+        30,
+        33
+      ],
+      "pivot": [
+        15,
+        16
+      ],
+      "frames": [
+        [
+          0,
+          396,
+          2,
+          30,
+          33
+        ]
+      ],
+      "page": 0,
+      "rect": [
+        396,
+        2,
+        30,
+        33
+      ],
+      "emits": false,
+      "lodPivots": [
+        [
+          15,
+          16
+        ],
+        [
+          7,
+          8
+        ],
+        [
+          4,
+          4
+        ]
+      ],
+      "lod1": [
+        1,
+        217,
+        2,
+        15,
+        16
+      ],
+      "lod2": [
+        2,
+        128,
+        2,
+        8,
+        8
+      ]
+    },
+    {
+      "id": "lp4-N01-02",
+      "name": "Common house spider",
+      "planningIds": [
+        "N01-02"
+      ],
+      "stage": "adult",
+      "view": "dorsal",
+      "facing": "up",
+      "anchor": "centre",
+      "cat": "N01",
+      "mat": "organic",
+      "layer": "fauna",
+      "size": [
+        38,
+        38
+      ],
+      "pivot": [
+        19,
+        19
+      ],
+      "frames": [
+        [
+          0,
+          184,
+          2,
+          38,
+          38
+        ]
+      ],
+      "page": 0,
+      "rect": [
+        184,
+        2,
+        38,
+        38
+      ],
+      "emits": false,
+      "lodPivots": [
+        [
+          19,
+          19
+        ],
+        [
+          9,
+          9
+        ],
+        [
+          5,
+          5
+        ]
+      ],
+      "lod1": [
+        1,
+        101,
+        2,
+        19,
+        19
+      ],
+      "lod2": [
+        2,
+        60,
+        2,
+        10,
+        10
+      ]
+    },
+    {
+      "id": "lp4-N01-03",
+      "name": "Wolf spider",
+      "planningIds": [
+        "N01-03"
+      ],
+      "stage": "adult",
+      "view": "dorsal",
+      "facing": "up",
+      "anchor": "centre",
+      "cat": "N01",
+      "mat": "organic",
+      "layer": "fauna",
+      "size": [
+        32,
+        32
+      ],
+      "pivot": [
+        16,
+        16
+      ],
+      "frames": [
+        [
+          0,
+          430,
+          2,
+          32,
+          32
+        ]
+      ],
+      "page": 0,
+      "rect": [
+        430,
+        2,
+        32,
+        32
+      ],
+      "emits": false,
+      "lodPivots": [
+        [
+          16,
+          16
+        ],
+        [
+          8,
+          8
+        ],
+        [
+          4,
+          4
+        ]
+      ],
+      "lod1": [
+        1,
+        236,
+        2,
+        16,
+        16
+      ],
+      "lod2": [
+        2,
+        140,
+        2,
+        8,
+        8
+      ]
+    },
+    {
+      "id": "lp4-N01-04",
+      "name": "Zebra jumping spider",
+      "planningIds": [
+        "N01-04"
+      ],
+      "stage": "adult",
+      "view": "dorsal",
+      "facing": "up",
+      "anchor": "centre",
+      "cat": "N01",
+      "mat": "organic",
+      "layer": "fauna",
+      "size": [
+        24,
+        24
+      ],
+      "pivot": [
+        12,
+        12
+      ],
+      "frames": [
+        [
+          0,
+          50,
+          50,
+          24,
+          24
+        ]
+      ],
+      "page": 0,
+      "rect": [
+        50,
+        50,
+        24,
+        24
+      ],
+      "emits": false,
+      "lodPivots": [
+        [
+          12,
+          12
+        ],
+        [
+          6,
+          6
+        ],
+        [
+          3,
+          3
+        ]
+      ],
+      "lod1": [
+        1,
+        366,
+        2,
+        12,
+        12
+      ],
+      "lod2": [
+        2,
+        219,
+        2,
+        6,
+        6
+      ]
+    },
+    {
+      "id": "lp4-N01-05",
+      "name": "Nursery web spider",
+      "planningIds": [
+        "N01-05"
+      ],
+      "stage": "adult",
+      "view": "dorsal",
+      "facing": "up",
+      "anchor": "centre",
+      "cat": "N01",
+      "mat": "organic",
+      "layer": "fauna",
+      "size": [
+        34,
+        35
+      ],
+      "pivot": [
+        17,
+        17
+      ],
+      "frames": [
+        [
+          0,
+          322,
+          2,
+          34,
+          35
+        ]
+      ],
+      "page": 0,
+      "rect": [
+        322,
+        2,
+        34,
+        35
+      ],
+      "emits": false,
+      "lodPivots": [
+        [
+          17,
+          17
+        ],
+        [
+          8,
+          9
+        ],
+        [
+          4,
+          4
+        ]
+      ],
+      "lod1": [
+        1,
+        176,
+        2,
+        17,
+        18
+      ],
+      "lod2": [
+        2,
+        104,
+        2,
+        8,
+        9
+      ]
+    },
+    {
+      "id": "lp4-N01-06",
+      "name": "Harvestman",
+      "planningIds": [
+        "N01-06"
+      ],
+      "stage": "adult",
+      "view": "dorsal",
+      "facing": "up",
+      "anchor": "centre",
+      "cat": "N01",
+      "mat": "organic",
+      "layer": "fauna",
+      "size": [
+        44,
+        44
+      ],
+      "pivot": [
+        22,
+        22
+      ],
+      "frames": [
+        [
+          0,
+          2,
+          2,
+          44,
+          44
+        ]
+      ],
+      "page": 0,
+      "rect": [
+        2,
+        2,
+        44,
+        44
+      ],
+      "emits": false,
+      "lodPivots": [
+        [
+          22,
+          22
+        ],
+        [
+          11,
+          11
+        ],
+        [
+          5,
+          5
+        ]
+      ],
+      "lod1": [
+        1,
+        2,
+        2,
+        22,
+        22
+      ],
+      "lod2": [
+        2,
+        2,
+        2,
+        11,
+        11
+      ]
+    },
+    {
+      "id": "lp4-N01-07",
+      "name": "Raft spider",
+      "planningIds": [
+        "N01-07"
+      ],
+      "stage": "adult",
+      "view": "dorsal",
+      "facing": "up",
+      "anchor": "centre",
+      "cat": "N01",
+      "mat": "organic",
+      "layer": "fauna",
+      "size": [
+        40,
+        42
+      ],
+      "pivot": [
+        20,
+        21
+      ],
+      "frames": [
+        [
+          0,
+          92,
+          2,
+          40,
+          42
+        ]
+      ],
+      "page": 0,
+      "rect": [
+        92,
+        2,
+        40,
+        42
+      ],
+      "emits": false,
+      "lodPivots": [
+        [
+          20,
+          21
+        ],
+        [
+          10,
+          10
+        ],
+        [
+          5,
+          5
+        ]
+      ],
+      "lod1": [
+        1,
+        51,
+        2,
+        20,
+        21
+      ],
+      "lod2": [
+        2,
+        31,
+        2,
+        10,
+        10
+      ]
+    },
+    {
+      "id": "lp4-N01-08",
+      "name": "Sheep tick",
+      "planningIds": [
+        "N01-08"
+      ],
+      "stage": "adult",
+      "view": "dorsal",
+      "facing": "up",
+      "anchor": "centre",
+      "cat": "N01",
+      "mat": "organic",
+      "layer": "fauna",
+      "size": [
+        16,
+        16
+      ],
+      "pivot": [
+        8,
+        8
+      ],
+      "frames": [
+        [
+          0,
+          367,
+          50,
+          16,
+          16
+        ]
+      ],
+      "page": 0,
+      "rect": [
+        367,
+        50,
+        16,
+        16
+      ],
+      "emits": false,
+      "lodPivots": [
+        [
+          8,
+          8
+        ],
+        [
+          4,
+          4
+        ],
+        [
+          2,
+          2
+        ]
+      ],
+      "lod1": [
+        1,
+        164,
+        28,
+        8,
+        8
+      ],
+      "lod2": [
+        2,
+        79,
+        17,
+        4,
+        4
+      ]
+    },
+    {
+      "id": "lp4-N02-01",
+      "name": "Common earthworm",
+      "planningIds": [
+        "N02-01"
+      ],
+      "stage": "adult",
+      "view": "dorsal",
+      "facing": "up",
+      "anchor": "centre",
+      "cat": "N02",
+      "mat": "organic",
+      "layer": "fauna",
+      "size": [
+        38,
+        44
+      ],
+      "pivot": [
+        19,
+        22
+      ],
+      "frames": [
+        [
+          0,
+          50,
+          2,
+          38,
+          44
+        ]
+      ],
+      "page": 0,
+      "rect": [
+        50,
+        2,
+        38,
+        44
+      ],
+      "emits": false,
+      "lodPivots": [
+        [
+          19,
+          22
+        ],
+        [
+          9,
+          11
+        ],
+        [
+          5,
+          5
+        ]
+      ],
+      "lod1": [
+        1,
+        28,
+        2,
+        19,
+        22
+      ],
+      "lod2": [
+        2,
+        17,
+        2,
+        10,
+        11
+      ]
+    },
+    {
+      "id": "lp4-N02-02",
+      "name": "Red compost worm",
+      "planningIds": [
+        "N02-02"
+      ],
+      "stage": "adult",
+      "view": "dorsal",
+      "facing": "up",
+      "anchor": "centre",
+      "cat": "N02",
+      "mat": "organic",
+      "layer": "fauna",
+      "size": [
+        32,
+        35
+      ],
+      "pivot": [
+        16,
+        17
+      ],
+      "frames": [
+        [
+          0,
+          360,
+          2,
+          32,
+          35
+        ]
+      ],
+      "page": 0,
+      "rect": [
+        360,
+        2,
+        32,
+        35
+      ],
+      "emits": false,
+      "lodPivots": [
+        [
+          16,
+          17
+        ],
+        [
+          8,
+          9
+        ],
+        [
+          4,
+          4
+        ]
+      ],
+      "lod1": [
+        1,
+        197,
+        2,
+        16,
+        18
+      ],
+      "lod2": [
+        2,
+        116,
+        2,
+        8,
+        9
+      ]
+    },
+    {
+      "id": "lp4-N02-03",
+      "name": "Common woodlouse",
+      "planningIds": [
+        "N02-03"
+      ],
+      "stage": "adult",
+      "view": "dorsal",
+      "facing": "up",
+      "anchor": "centre",
+      "cat": "N02",
+      "mat": "organic",
+      "layer": "fauna",
+      "size": [
+        22,
+        25
+      ],
+      "pivot": [
+        11,
+        12
+      ],
+      "frames": [
+        [
+          0,
+          588,
+          2,
+          22,
+          25
+        ]
+      ],
+      "page": 0,
+      "rect": [
+        588,
+        2,
+        22,
+        25
+      ],
+      "emits": false,
+      "lodPivots": [
+        [
+          11,
+          12
+        ],
+        [
+          5,
+          6
+        ],
+        [
+          3,
+          3
+        ]
+      ],
+      "lod1": [
+        1,
+        325,
+        2,
+        11,
+        12
+      ],
+      "lod2": [
+        2,
+        194,
+        2,
+        6,
+        6
+      ]
+    },
+    {
+      "id": "lp4-N02-04",
+      "name": "Pill woodlouse",
+      "planningIds": [
+        "N02-04"
+      ],
+      "stage": "adult",
+      "view": "dorsal",
+      "facing": "up",
+      "anchor": "centre",
+      "cat": "N02",
+      "mat": "organic",
+      "layer": "fauna",
+      "size": [
+        20,
+        26
+      ],
+      "pivot": [
+        10,
+        13
+      ],
+      "frames": [
+        [
+          0,
+          564,
+          2,
+          20,
+          26
+        ]
+      ],
+      "page": 0,
+      "rect": [
+        564,
+        2,
+        20,
+        26
+      ],
+      "emits": false,
+      "lodPivots": [
+        [
+          10,
+          13
+        ],
+        [
+          5,
+          6
+        ],
+        [
+          2,
+          3
+        ]
+      ],
+      "lod1": [
+        1,
+        311,
+        2,
+        10,
+        13
+      ],
+      "lod2": [
+        2,
+        185,
+        2,
+        5,
+        6
+      ]
+    },
+    {
+      "id": "lp4-N02-05",
+      "name": "Garden centipede",
+      "planningIds": [
+        "N02-05"
+      ],
+      "stage": "adult",
+      "view": "dorsal",
+      "facing": "up",
+      "anchor": "centre",
+      "cat": "N02",
+      "mat": "organic",
+      "layer": "fauna",
+      "size": [
+        32,
+        38
+      ],
+      "pivot": [
+        16,
+        19
+      ],
+      "frames": [
+        [
+          0,
+          226,
+          2,
+          32,
+          38
+        ]
+      ],
+      "page": 0,
+      "rect": [
+        226,
+        2,
+        32,
+        38
+      ],
+      "emits": false,
+      "lodPivots": [
+        [
+          16,
+          19
+        ],
+        [
+          8,
+          9
+        ],
+        [
+          4,
+          5
+        ]
+      ],
+      "lod1": [
+        1,
+        124,
+        2,
+        16,
+        19
+      ],
+      "lod2": [
+        2,
+        74,
+        2,
+        8,
+        10
+      ]
+    },
+    {
+      "id": "lp4-N02-06",
+      "name": "Common millipede",
+      "planningIds": [
+        "N02-06"
+      ],
+      "stage": "adult",
+      "view": "dorsal",
+      "facing": "up",
+      "anchor": "centre",
+      "cat": "N02",
+      "mat": "organic",
+      "layer": "fauna",
+      "size": [
+        28,
+        30
+      ],
+      "pivot": [
+        14,
+        15
+      ],
+      "frames": [
+        [
+          0,
+          502,
+          2,
+          28,
+          30
+        ]
+      ],
+      "page": 0,
+      "rect": [
+        502,
+        2,
+        28,
+        30
+      ],
+      "emits": false,
+      "lodPivots": [
+        [
+          14,
+          15
+        ],
+        [
+          7,
+          7
+        ],
+        [
+          3,
+          4
+        ]
+      ],
+      "lod1": [
+        1,
+        276,
+        2,
+        14,
+        15
+      ],
+      "lod2": [
+        2,
+        164,
+        2,
+        7,
+        8
+      ]
+    },
+    {
+      "id": "lp4-N02-07",
+      "name": "Springtail",
+      "planningIds": [
+        "N02-07"
+      ],
+      "stage": "adult",
+      "view": "dorsal",
+      "facing": "up",
+      "anchor": "centre",
+      "cat": "N02",
+      "mat": "organic",
+      "layer": "fauna",
+      "size": [
+        14,
+        20
+      ],
+      "pivot": [
+        7,
+        10
+      ],
+      "frames": [
+        [
+          0,
+          196,
+          50,
+          14,
+          20
+        ]
+      ],
+      "page": 0,
+      "rect": [
+        196,
+        50,
+        14,
+        20
+      ],
+      "emits": false,
+      "lodPivots": [
+        [
+          7,
+          10
+        ],
+        [
+          3,
+          5
+        ],
+        [
+          2,
+          2
+        ]
+      ],
+      "lod1": [
+        1,
+        67,
+        28,
+        7,
+        10
+      ],
+      "lod2": [
+        2,
+        18,
+        17,
+        4,
+        5
+      ]
+    },
+    {
+      "id": "lp4-N02-04-curled",
+      "name": "Pill woodlouse \u00b7 curled",
+      "planningIds": [
+        "N02-04"
+      ],
+      "stage": "adult",
+      "view": "dorsal",
+      "facing": "up",
+      "anchor": "centre",
+      "cat": "N02",
+      "mat": "organic",
+      "layer": "fauna",
+      "size": [
+        16,
+        16
+      ],
+      "pivot": [
+        8,
+        8
+      ],
+      "frames": [
+        [
+          0,
+          387,
+          50,
+          16,
+          16
+        ]
+      ],
+      "page": 0,
+      "rect": [
+        387,
+        50,
+        16,
+        16
+      ],
+      "emits": false,
+      "lodPivots": [
+        [
+          8,
+          8
+        ],
+        [
+          4,
+          4
+        ],
+        [
+          2,
+          2
+        ]
+      ],
+      "lod1": [
+        1,
+        176,
+        28,
+        8,
+        8
+      ],
+      "lod2": [
+        2,
+        87,
+        17,
+        4,
+        4
+      ]
+    },
+    {
+      "id": "lp4-N03-01",
+      "name": "Garden snail",
+      "planningIds": [
+        "N03-01"
+      ],
+      "stage": "adult",
+      "view": "side",
+      "facing": "right",
+      "anchor": "bottom",
+      "cat": "N03",
+      "mat": "organic",
+      "layer": "fauna",
+      "size": [
+        32,
+        19
+      ],
+      "pivot": [
+        16,
+        18
+      ],
+      "frames": [
+        [
+          0,
+          214,
+          50,
+          32,
+          19
+        ]
+      ],
+      "page": 0,
+      "rect": [
+        214,
+        50,
+        32,
+        19
+      ],
+      "emits": false,
+      "lodPivots": [
+        [
+          16,
+          18
+        ],
+        [
+          8,
+          9
+        ],
+        [
+          4,
+          4
+        ]
+      ],
+      "lod1": [
+        1,
+        78,
+        28,
+        16,
+        10
+      ],
+      "lod2": [
+        2,
+        26,
+        17,
+        8,
+        5
+      ]
+    },
+    {
+      "id": "lp4-N03-02",
+      "name": "Brown-lipped banded snail",
+      "planningIds": [
+        "N03-02"
+      ],
+      "stage": "adult",
+      "view": "side",
+      "facing": "right",
+      "anchor": "bottom",
+      "cat": "N03",
+      "mat": "organic",
+      "layer": "fauna",
+      "size": [
+        28,
+        17
+      ],
+      "pivot": [
+        14,
+        16
+      ],
+      "frames": [
+        [
+          0,
+          299,
+          50,
+          28,
+          17
+        ]
+      ],
+      "page": 0,
+      "rect": [
+        299,
+        50,
+        28,
+        17
+      ],
+      "emits": false,
+      "lodPivots": [
+        [
+          14,
+          16
+        ],
+        [
+          7,
+          7
+        ],
+        [
+          3,
+          3
+        ]
+      ],
+      "lod1": [
+        1,
+        126,
+        28,
+        14,
+        8
+      ],
+      "lod2": [
+        2,
+        56,
+        17,
+        7,
+        4
+      ]
+    },
+    {
+      "id": "lp4-N03-03",
+      "name": "White-lipped banded snail",
+      "planningIds": [
+        "N03-03"
+      ],
+      "stage": "adult",
+      "view": "side",
+      "facing": "right",
+      "anchor": "bottom",
+      "cat": "N03",
+      "mat": "organic",
+      "layer": "fauna",
+      "size": [
+        28,
+        16
+      ],
+      "pivot": [
+        14,
+        15
+      ],
+      "frames": [
+        [
+          0,
+          407,
+          50,
+          28,
+          16
+        ]
+      ],
+      "page": 0,
+      "rect": [
+        407,
+        50,
+        28,
+        16
+      ],
+      "emits": false,
+      "lodPivots": [
+        [
+          14,
+          15
+        ],
+        [
+          7,
+          7
+        ],
+        [
+          3,
+          3
+        ]
+      ],
+      "lod1": [
+        1,
+        188,
+        28,
+        14,
+        8
+      ],
+      "lod2": [
+        2,
+        95,
+        17,
+        7,
+        4
+      ]
+    },
+    {
+      "id": "lp4-N03-04",
+      "name": "Large black slug",
+      "planningIds": [
+        "N03-04"
+      ],
+      "stage": "adult",
+      "view": "side",
+      "facing": "right",
+      "anchor": "bottom",
+      "cat": "N03",
+      "mat": "organic",
+      "layer": "fauna",
+      "size": [
+        44,
+        25
+      ],
+      "pivot": [
+        22,
+        24
+      ],
+      "frames": [
+        [
+          0,
+          2,
+          50,
+          44,
+          25
+        ]
+      ],
+      "page": 0,
+      "rect": [
+        2,
+        50,
+        44,
+        25
+      ],
+      "emits": false,
+      "lodPivots": [
+        [
+          22,
+          24
+        ],
+        [
+          11,
+          11
+        ],
+        [
+          5,
+          5
+        ]
+      ],
+      "lod1": [
+        1,
+        340,
+        2,
+        22,
+        12
+      ],
+      "lod2": [
+        2,
+        204,
+        2,
+        11,
+        6
+      ]
+    },
+    {
+      "id": "lp4-N03-05",
+      "name": "Leopard slug",
+      "planningIds": [
+        "N03-05"
+      ],
+      "stage": "adult",
+      "view": "side",
+      "facing": "right",
+      "anchor": "bottom",
+      "cat": "N03",
+      "mat": "organic",
+      "layer": "fauna",
+      "size": [
+        48,
+        23
+      ],
+      "pivot": [
+        24,
+        22
+      ],
+      "frames": [
+        [
+          0,
+          144,
+          50,
+          48,
+          23
+        ]
+      ],
+      "page": 0,
+      "rect": [
+        144,
+        50,
+        48,
+        23
+      ],
+      "emits": false,
+      "lodPivots": [
+        [
+          24,
+          22
+        ],
+        [
+          12,
+          11
+        ],
+        [
+          6,
+          5
+        ]
+      ],
+      "lod1": [
+        1,
+        39,
+        28,
+        24,
+        12
+      ],
+      "lod2": [
+        2,
+        2,
+        17,
+        12,
+        6
+      ]
+    },
+    {
+      "id": "lp4-N04-02",
+      "name": "Signal crayfish",
+      "planningIds": [
+        "N04-02"
+      ],
+      "stage": "adult",
+      "view": "side",
+      "facing": "right",
+      "anchor": "centre",
+      "cat": "N04",
+      "mat": "organic",
+      "layer": "fauna",
+      "size": [
+        56,
+        38
+      ],
+      "pivot": [
+        28,
+        19
+      ],
+      "frames": [
+        [
+          0,
+          262,
+          2,
+          56,
+          38
+        ]
+      ],
+      "page": 0,
+      "rect": [
+        262,
+        2,
+        56,
+        38
+      ],
+      "emits": false,
+      "lodPivots": [
+        [
+          28,
+          19
+        ],
+        [
+          14,
+          9
+        ],
+        [
+          7,
+          5
+        ]
+      ],
+      "lod1": [
+        1,
+        144,
+        2,
+        28,
+        19
+      ],
+      "lod2": [
+        2,
+        86,
+        2,
+        14,
+        10
+      ]
+    },
+    {
+      "id": "lp4-N04-04",
+      "name": "Pond skater",
+      "planningIds": [
+        "N04-04"
+      ],
+      "stage": "adult",
+      "view": "dorsal",
+      "facing": "up",
+      "anchor": "centre",
+      "cat": "N04",
+      "mat": "organic",
+      "layer": "fauna",
+      "size": [
+        44,
+        39
+      ],
+      "pivot": [
+        22,
+        19
+      ],
+      "frames": [
+        [
+          0,
+          136,
+          2,
+          44,
+          39
+        ]
+      ],
+      "page": 0,
+      "rect": [
+        136,
+        2,
+        44,
+        39
+      ],
+      "emits": false,
+      "lodPivots": [
+        [
+          22,
+          19
+        ],
+        [
+          11,
+          10
+        ],
+        [
+          5,
+          5
+        ]
+      ],
+      "lod1": [
+        1,
+        75,
+        2,
+        22,
+        20
+      ],
+      "lod2": [
+        2,
+        45,
+        2,
+        11,
+        10
+      ]
+    },
+    {
+      "id": "lp4-N04-05",
+      "name": "Water boatman",
+      "planningIds": [
+        "N04-05"
+      ],
+      "stage": "adult",
+      "view": "dorsal",
+      "facing": "up",
+      "anchor": "centre",
+      "cat": "N04",
+      "mat": "organic",
+      "layer": "fauna",
+      "size": [
+        28,
+        24
+      ],
+      "pivot": [
+        14,
+        12
+      ],
+      "frames": [
+        [
+          0,
+          78,
+          50,
+          28,
+          24
+        ]
+      ],
+      "page": 0,
+      "rect": [
+        78,
+        50,
+        28,
+        24
+      ],
+      "emits": false,
+      "lodPivots": [
+        [
+          14,
+          12
+        ],
+        [
+          7,
+          6
+        ],
+        [
+          3,
+          3
+        ]
+      ],
+      "lod1": [
+        1,
+        2,
+        28,
+        14,
+        12
+      ],
+      "lod2": [
+        2,
+        229,
+        2,
+        7,
+        6
+      ]
+    },
+    {
+      "id": "lp4-N04-06",
+      "name": "Common backswimmer",
+      "planningIds": [
+        "N04-06"
+      ],
+      "stage": "adult",
+      "view": "dorsal",
+      "facing": "up",
+      "anchor": "centre",
+      "cat": "N04",
+      "mat": "organic",
+      "layer": "fauna",
+      "size": [
+        30,
+        24
+      ],
+      "pivot": [
+        15,
+        12
+      ],
+      "frames": [
+        [
+          0,
+          110,
+          50,
+          30,
+          24
+        ]
+      ],
+      "page": 0,
+      "rect": [
+        110,
+        50,
+        30,
+        24
+      ],
+      "emits": false,
+      "lodPivots": [
+        [
+          15,
+          12
+        ],
+        [
+          7,
+          6
+        ],
+        [
+          4,
+          3
+        ]
+      ],
+      "lod1": [
+        1,
+        20,
+        28,
+        15,
+        12
+      ],
+      "lod2": [
+        2,
+        240,
+        2,
+        8,
+        6
+      ]
+    },
+    {
+      "id": "lp4-N04-08",
+      "name": "Great pond snail",
+      "planningIds": [
+        "N04-08"
+      ],
+      "stage": "adult",
+      "view": "side",
+      "facing": "right",
+      "anchor": "centre",
+      "cat": "N04",
+      "mat": "organic",
+      "layer": "fauna",
+      "size": [
+        32,
+        31
+      ],
+      "pivot": [
+        16,
+        15
+      ],
+      "frames": [
+        [
+          0,
+          466,
+          2,
+          32,
+          31
+        ]
+      ],
+      "page": 0,
+      "rect": [
+        466,
+        2,
+        32,
+        31
+      ],
+      "emits": false,
+      "lodPivots": [
+        [
+          16,
+          15
+        ],
+        [
+          8,
+          8
+        ],
+        [
+          4,
+          4
+        ]
+      ],
+      "lod1": [
+        1,
+        256,
+        2,
+        16,
+        16
+      ],
+      "lod2": [
+        2,
+        152,
+        2,
+        8,
+        8
+      ]
+    },
+    {
+      "id": "lp4-N04-10",
+      "name": "Freshwater mussel",
+      "planningIds": [
+        "N04-10"
+      ],
+      "stage": "adult",
+      "view": "side",
+      "facing": "right",
+      "anchor": "centre",
+      "cat": "N04",
+      "mat": "organic",
+      "layer": "fauna",
+      "size": [
+        32,
+        17
+      ],
+      "pivot": [
+        16,
+        8
+      ],
+      "frames": [
+        [
+          0,
+          331,
+          50,
+          32,
+          17
+        ]
+      ],
+      "page": 0,
+      "rect": [
+        331,
+        50,
+        32,
+        17
+      ],
+      "emits": false,
+      "lodPivots": [
+        [
+          16,
+          8
+        ],
+        [
+          8,
+          4
+        ],
+        [
+          4,
+          2
+        ]
+      ],
+      "lod1": [
+        1,
+        144,
+        28,
+        16,
+        8
+      ],
+      "lod2": [
+        2,
+        67,
+        17,
+        8,
+        4
+      ]
+    },
+    {
+      "id": "lp4-N04-11",
+      "name": "Water flea",
+      "planningIds": [
+        "N04-11"
+      ],
+      "stage": "adult",
+      "view": "side",
+      "facing": "right",
+      "anchor": "centre",
+      "cat": "N04",
+      "mat": "organic",
+      "layer": "fauna",
+      "size": [
+        17,
+        18
+      ],
+      "pivot": [
+        8,
+        9
+      ],
+      "frames": [
+        [
+          0,
+          278,
+          50,
+          17,
+          18
+        ]
+      ],
+      "page": 0,
+      "rect": [
+        278,
+        50,
+        17,
+        18
+      ],
+      "emits": false,
+      "lodPivots": [
+        [
+          8,
+          9
+        ],
+        [
+          4,
+          4
+        ],
+        [
+          2,
+          2
+        ]
+      ],
+      "lod1": [
+        1,
+        114,
+        28,
+        8,
+        9
+      ],
+      "lod2": [
+        2,
+        48,
+        17,
+        4,
+        4
+      ]
+    },
+    {
+      "id": "lp4-N04-12",
+      "name": "Freshwater leech",
+      "planningIds": [
+        "N04-12"
+      ],
+      "stage": "adult",
+      "view": "side",
+      "facing": "right",
+      "anchor": "centre",
+      "cat": "N04",
+      "mat": "organic",
+      "layer": "fauna",
+      "size": [
+        38,
+        14
+      ],
+      "pivot": [
+        19,
+        7
+      ],
+      "frames": [
+        [
+          0,
+          477,
+          50,
+          38,
+          14
+        ]
+      ],
+      "page": 0,
+      "rect": [
+        477,
+        50,
+        38,
+        14
+      ],
+      "emits": false,
+      "lodPivots": [
+        [
+          19,
+          7
+        ],
+        [
+          9,
+          3
+        ],
+        [
+          5,
+          2
+        ]
+      ],
+      "lod1": [
+        1,
+        227,
+        28,
+        19,
+        7
+      ],
+      "lod2": [
+        2,
+        118,
+        17,
+        10,
+        4
+      ]
+    },
+    {
+      "id": "lp4-N04-13",
+      "name": "Caddisfly larva",
+      "planningIds": [
+        "N04-13"
+      ],
+      "stage": "larva",
+      "view": "side",
+      "facing": "right",
+      "anchor": "centre",
+      "cat": "N04",
+      "mat": "organic",
+      "layer": "fauna",
+      "size": [
+        34,
+        16
+      ],
+      "pivot": [
+        17,
+        8
+      ],
+      "frames": [
+        [
+          0,
+          439,
+          50,
+          34,
+          16
+        ]
+      ],
+      "page": 0,
+      "rect": [
+        439,
+        50,
+        34,
+        16
+      ],
+      "emits": false,
+      "lodPivots": [
+        [
+          17,
+          8
+        ],
+        [
+          8,
+          4
+        ],
+        [
+          4,
+          2
+        ]
+      ],
+      "lod1": [
+        1,
+        206,
+        28,
+        17,
+        8
+      ],
+      "lod2": [
+        2,
+        106,
+        17,
+        8,
+        4
+      ]
+    },
+    {
+      "id": "lp4-N04-14",
+      "name": "Dragonfly nymph",
+      "planningIds": [
+        "N04-14"
+      ],
+      "stage": "nymph",
+      "view": "dorsal",
+      "facing": "up",
+      "anchor": "centre",
+      "cat": "N04",
+      "mat": "organic",
+      "layer": "fauna",
+      "size": [
+        26,
+        28
+      ],
+      "pivot": [
+        13,
+        14
+      ],
+      "frames": [
+        [
+          0,
+          534,
+          2,
+          26,
+          28
+        ]
+      ],
+      "page": 0,
+      "rect": [
+        534,
+        2,
+        26,
+        28
+      ],
+      "emits": false,
+      "lodPivots": [
+        [
+          13,
+          14
+        ],
+        [
+          6,
+          7
+        ],
+        [
+          3,
+          3
+        ]
+      ],
+      "lod1": [
+        1,
+        294,
+        2,
+        13,
+        14
+      ],
+      "lod2": [
+        2,
+        175,
+        2,
+        6,
+        7
+      ]
+    },
+    {
+      "id": "lp4-N03-01-retracted",
+      "name": "Garden snail \u00b7 retracted",
+      "planningIds": [
+        "N03-01"
+      ],
+      "stage": "adult",
+      "view": "side",
+      "facing": "right",
+      "anchor": "bottom",
+      "cat": "N03",
+      "mat": "organic",
+      "layer": "fauna",
+      "size": [
+        24,
+        19
+      ],
+      "pivot": [
+        12,
+        18
+      ],
+      "frames": [
+        [
+          0,
+          250,
+          50,
+          24,
+          19
+        ]
+      ],
+      "page": 0,
+      "rect": [
+        250,
+        50,
+        24,
+        19
+      ],
+      "emits": false,
+      "lodPivots": [
+        [
+          12,
+          18
+        ],
+        [
+          6,
+          9
+        ],
+        [
+          3,
+          4
+        ]
+      ],
+      "lod1": [
+        1,
+        98,
+        28,
+        12,
+        10
+      ],
+      "lod2": [
+        2,
+        38,
+        17,
+        6,
+        5
+      ]
+    }
+  ]
+}

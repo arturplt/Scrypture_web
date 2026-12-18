@@ -1,0 +1,702 @@
+[
+ {
+  "planning_id": "TRK-062",
+  "name": "Worm cast",
+  "category_title": "Animal tracks, droppings, feeding traces and ecological evidence",
+  "group": "Small animal traces",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "TRK-063",
+  "name": "Snail slime trail",
+  "category_title": "Animal tracks, droppings, feeding traces and ecological evidence",
+  "group": "Small animal traces",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "TRK-064",
+  "name": "Slug slime trail",
+  "category_title": "Animal tracks, droppings, feeding traces and ecological evidence",
+  "group": "Small animal traces",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "TRK-065",
+  "name": "Crayfish tracks",
+  "category_title": "Animal tracks, droppings, feeding traces and ecological evidence",
+  "group": "Small animal traces",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "TRK-066",
+  "name": "Aquatic animal sediment trail",
+  "category_title": "Animal tracks, droppings, feeding traces and ecological evidence",
+  "group": "Small animal traces",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "TRK-079",
+  "name": "Beaver droppings",
+  "category_title": "Animal tracks, droppings, feeding traces and ecological evidence",
+  "group": "Deposits",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "TRK-080",
+  "name": "Otter spraint",
+  "category_title": "Animal tracks, droppings, feeding traces and ecological evidence",
+  "group": "Deposits",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "TRK-081",
+  "name": "Fox scat",
+  "category_title": "Animal tracks, droppings, feeding traces and ecological evidence",
+  "group": "Deposits",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "TRK-082",
+  "name": "Badger dung",
+  "category_title": "Animal tracks, droppings, feeding traces and ecological evidence",
+  "group": "Deposits",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "TRK-083",
+  "name": "Rabbit pellet cluster",
+  "category_title": "Animal tracks, droppings, feeding traces and ecological evidence",
+  "group": "Deposits",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "TRK-084",
+  "name": "Hare pellet cluster",
+  "category_title": "Animal tracks, droppings, feeding traces and ecological evidence",
+  "group": "Deposits",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "TRK-085",
+  "name": "Deer pellet cluster",
+  "category_title": "Animal tracks, droppings, feeding traces and ecological evidence",
+  "group": "Deposits",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "TRK-086",
+  "name": "Wild boar droppings",
+  "category_title": "Animal tracks, droppings, feeding traces and ecological evidence",
+  "group": "Deposits",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "TRK-087",
+  "name": "Hedgehog droppings",
+  "category_title": "Animal tracks, droppings, feeding traces and ecological evidence",
+  "group": "Deposits",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "TRK-088",
+  "name": "Small rodent droppings",
+  "category_title": "Animal tracks, droppings, feeding traces and ecological evidence",
+  "group": "Deposits",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "TRK-089",
+  "name": "Squirrel droppings",
+  "category_title": "Animal tracks, droppings, feeding traces and ecological evidence",
+  "group": "Deposits",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "TRK-090",
+  "name": "Bat guano deposit",
+  "category_title": "Animal tracks, droppings, feeding traces and ecological evidence",
+  "group": "Deposits",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "TRK-091",
+  "name": "Small bird droppings",
+  "category_title": "Animal tracks, droppings, feeding traces and ecological evidence",
+  "group": "Deposits",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "TRK-092",
+  "name": "Waterbird droppings",
+  "category_title": "Animal tracks, droppings, feeding traces and ecological evidence",
+  "group": "Deposits",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "TRK-093",
+  "name": "Seabird guano patch",
+  "category_title": "Animal tracks, droppings, feeding traces and ecological evidence",
+  "group": "Deposits",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "TRK-094",
+  "name": "Caterpillar frass",
+  "category_title": "Animal tracks, droppings, feeding traces and ecological evidence",
+  "group": "Deposits",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "TRK-095",
+  "name": "Beetle frass",
+  "category_title": "Animal tracks, droppings, feeding traces and ecological evidence",
+  "group": "Deposits",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "TRK-096",
+  "name": "Earthworm casts",
+  "category_title": "Animal tracks, droppings, feeding traces and ecological evidence",
+  "group": "Deposits",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "TRK-097",
+  "name": "Owl pellet",
+  "category_title": "Animal tracks, droppings, feeding traces and ecological evidence",
+  "group": "Deposits",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "TRK-098",
+  "name": "Raptor pellet",
+  "category_title": "Animal tracks, droppings, feeding traces and ecological evidence",
+  "group": "Deposits",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "TRK-099",
+  "name": "Badger latrine",
+  "category_title": "Animal tracks, droppings, feeding traces and ecological evidence",
+  "group": "Deposits",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "TRK-100",
+  "name": "Rabbit latrine",
+  "category_title": "Animal tracks, droppings, feeding traces and ecological evidence",
+  "group": "Deposits",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "TRK-101",
+  "name": "Slightly gnawed bark",
+  "category_title": "Animal tracks, droppings, feeding traces and ecological evidence",
+  "group": "Plant damage",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "TRK-102",
+  "name": "Heavily gnawed bark",
+  "category_title": "Animal tracks, droppings, feeding traces and ecological evidence",
+  "group": "Plant damage",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "TRK-103",
+  "name": "Beaver tooth impressions",
+  "category_title": "Animal tracks, droppings, feeding traces and ecological evidence",
+  "group": "Plant damage",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "TRK-104",
+  "name": "Small rodent gnaw marks",
+  "category_title": "Animal tracks, droppings, feeding traces and ecological evidence",
+  "group": "Plant damage",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "TRK-105",
+  "name": "Deer-browsed shoot",
+  "category_title": "Animal tracks, droppings, feeding traces and ecological evidence",
+  "group": "Plant damage",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "TRK-106",
+  "name": "Rabbit-browsed stem",
+  "category_title": "Animal tracks, droppings, feeding traces and ecological evidence",
+  "group": "Plant damage",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "TRK-107",
+  "name": "Clipped grass tips",
+  "category_title": "Animal tracks, droppings, feeding traces and ecological evidence",
+  "group": "Plant damage",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "TRK-108",
+  "name": "Grazed vegetation patch",
+  "category_title": "Animal tracks, droppings, feeding traces and ecological evidence",
+  "group": "Plant damage",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "TRK-109",
+  "name": "Stripped leaves",
+  "category_title": "Animal tracks, droppings, feeding traces and ecological evidence",
+  "group": "Plant damage",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "TRK-110",
+  "name": "Bark stripping damage",
+  "category_title": "Animal tracks, droppings, feeding traces and ecological evidence",
+  "group": "Plant damage",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "TRK-111",
+  "name": "Antler rubbing damage",
+  "category_title": "Animal tracks, droppings, feeding traces and ecological evidence",
+  "group": "Plant damage",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "TRK-112",
+  "name": "Small leaf feeding holes",
+  "category_title": "Animal tracks, droppings, feeding traces and ecological evidence",
+  "group": "Plant damage",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "TRK-113",
+  "name": "Large leaf feeding holes",
+  "category_title": "Animal tracks, droppings, feeding traces and ecological evidence",
+  "group": "Plant damage",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "TRK-114",
+  "name": "Irregular chewed leaf edge",
+  "category_title": "Animal tracks, droppings, feeding traces and ecological evidence",
+  "group": "Plant damage",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "TRK-115",
+  "name": "Skeletonised leaf",
+  "category_title": "Animal tracks, droppings, feeding traces and ecological evidence",
+  "group": "Plant damage",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "TRK-116",
+  "name": "Leaf miner trail",
+  "category_title": "Animal tracks, droppings, feeding traces and ecological evidence",
+  "group": "Plant damage",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "TRK-117",
+  "name": "Rolled leaf shelter",
+  "category_title": "Animal tracks, droppings, feeding traces and ecological evidence",
+  "group": "Plant damage",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "TRK-118",
+  "name": "Leaf gall",
+  "category_title": "Animal tracks, droppings, feeding traces and ecological evidence",
+  "group": "Plant damage",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "TRK-119",
+  "name": "Stem borehole",
+  "category_title": "Animal tracks, droppings, feeding traces and ecological evidence",
+  "group": "Plant damage",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "TRK-120",
+  "name": "Woodpecker feeding holes",
+  "category_title": "Animal tracks, droppings, feeding traces and ecological evidence",
+  "group": "Plant damage",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "TRK-121",
+  "name": "Damaged flower petals",
+  "category_title": "Animal tracks, droppings, feeding traces and ecological evidence",
+  "group": "Plant damage",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "TRK-122",
+  "name": "Partially eaten berry",
+  "category_title": "Animal tracks, droppings, feeding traces and ecological evidence",
+  "group": "Plant damage",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "TRK-123",
+  "name": "Opened hazelnut shell",
+  "category_title": "Animal tracks, droppings, feeding traces and ecological evidence",
+  "group": "Food remains",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "TRK-124",
+  "name": "Gnawed acorn",
+  "category_title": "Animal tracks, droppings, feeding traces and ecological evidence",
+  "group": "Food remains",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "TRK-125",
+  "name": "Empty acorn shell",
+  "category_title": "Animal tracks, droppings, feeding traces and ecological evidence",
+  "group": "Food remains",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "TRK-126",
+  "name": "Opened beech nut",
+  "category_title": "Animal tracks, droppings, feeding traces and ecological evidence",
+  "group": "Food remains",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "TRK-127",
+  "name": "Stripped pine cone",
+  "category_title": "Animal tracks, droppings, feeding traces and ecological evidence",
+  "group": "Food remains",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "TRK-128",
+  "name": "Partially stripped spruce cone",
+  "category_title": "Animal tracks, droppings, feeding traces and ecological evidence",
+  "group": "Food remains",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "TRK-129",
+  "name": "Squirrel feeding remains",
+  "category_title": "Animal tracks, droppings, feeding traces and ecological evidence",
+  "group": "Food remains",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "TRK-130",
+  "name": "Discarded berry skin",
+  "category_title": "Animal tracks, droppings, feeding traces and ecological evidence",
+  "group": "Food remains",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "TRK-132",
+  "name": "Cracked snail shell",
+  "category_title": "Animal tracks, droppings, feeding traces and ecological evidence",
+  "group": "Food remains",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "TRK-133",
+  "name": "Thrush feeding anvil",
+  "category_title": "Animal tracks, droppings, feeding traces and ecological evidence",
+  "group": "Food remains",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "TRK-134",
+  "name": "Empty freshwater mussel shell",
+  "category_title": "Animal tracks, droppings, feeding traces and ecological evidence",
+  "group": "Food remains",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "TRK-135",
+  "name": "Discarded crayfish shell",
+  "category_title": "Animal tracks, droppings, feeding traces and ecological evidence",
+  "group": "Food remains",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "TRK-136",
+  "name": "Fish remains simplified",
+  "category_title": "Animal tracks, droppings, feeding traces and ecological evidence",
+  "group": "Food remains",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "TRK-137",
+  "name": "Plucked feather cluster",
+  "category_title": "Animal tracks, droppings, feeding traces and ecological evidence",
+  "group": "Food remains",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "TRK-138",
+  "name": "Small bone fragments",
+  "category_title": "Animal tracks, droppings, feeding traces and ecological evidence",
+  "group": "Food remains",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "TRK-139",
+  "name": "Abandoned food cache",
+  "category_title": "Animal tracks, droppings, feeding traces and ecological evidence",
+  "group": "Food remains",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "TRK-140",
+  "name": "Buried nut cache marker",
+  "category_title": "Animal tracks, droppings, feeding traces and ecological evidence",
+  "group": "Food remains",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "TRK-146",
+  "name": "Shed deer antler",
+  "category_title": "Animal tracks, droppings, feeding traces and ecological evidence",
+  "group": "Shed materials",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "TRK-147",
+  "name": "Shed fur tuft",
+  "category_title": "Animal tracks, droppings, feeding traces and ecological evidence",
+  "group": "Shed materials",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "TRK-148",
+  "name": "Shed snake skin",
+  "category_title": "Animal tracks, droppings, feeding traces and ecological evidence",
+  "group": "Shed materials",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "TRK-149",
+  "name": "Insect exoskeleton",
+  "category_title": "Animal tracks, droppings, feeding traces and ecological evidence",
+  "group": "Shed materials",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "TRK-150",
+  "name": "Dragonfly larval exuvia",
+  "category_title": "Animal tracks, droppings, feeding traces and ecological evidence",
+  "group": "Shed materials",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "TRK-151",
+  "name": "Empty butterfly chrysalis",
+  "category_title": "Animal tracks, droppings, feeding traces and ecological evidence",
+  "group": "Shed materials",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "TRK-152",
+  "name": "Empty moth cocoon",
+  "category_title": "Animal tracks, droppings, feeding traces and ecological evidence",
+  "group": "Shed materials",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "TRK-153",
+  "name": "Empty spider exoskeleton",
+  "category_title": "Animal tracks, droppings, feeding traces and ecological evidence",
+  "group": "Shed materials",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "TRK-154",
+  "name": "Crayfish moult",
+  "category_title": "Animal tracks, droppings, feeding traces and ecological evidence",
+  "group": "Shed materials",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "TRK-155",
+  "name": "Broken bird eggshell",
+  "category_title": "Animal tracks, droppings, feeding traces and ecological evidence",
+  "group": "Shed materials",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "TRK-156",
+  "name": "Empty insect egg casing",
+  "category_title": "Animal tracks, droppings, feeding traces and ecological evidence",
+  "group": "Shed materials",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "TRK-157",
+  "name": "Small digging marks",
+  "category_title": "Animal tracks, droppings, feeding traces and ecological evidence",
+  "group": "Ground disturbance",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "TRK-158",
+  "name": "Large claw excavation marks",
+  "category_title": "Animal tracks, droppings, feeding traces and ecological evidence",
+  "group": "Ground disturbance",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "TRK-159",
+  "name": "Fresh molehill",
+  "category_title": "Animal tracks, droppings, feeding traces and ecological evidence",
+  "group": "Ground disturbance",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "TRK-160",
+  "name": "Recently excavated burrow soil",
+  "category_title": "Animal tracks, droppings, feeding traces and ecological evidence",
+  "group": "Ground disturbance",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "TRK-161",
+  "name": "Badger foraging pit",
+  "category_title": "Animal tracks, droppings, feeding traces and ecological evidence",
+  "group": "Ground disturbance",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "TRK-162",
+  "name": "Wild boar rooting patch",
+  "category_title": "Animal tracks, droppings, feeding traces and ecological evidence",
+  "group": "Ground disturbance",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "TRK-163",
+  "name": "Squirrel cache excavation",
+  "category_title": "Animal tracks, droppings, feeding traces and ecological evidence",
+  "group": "Ground disturbance",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "TRK-164",
+  "name": "Bird ground-scratching marks",
+  "category_title": "Animal tracks, droppings, feeding traces and ecological evidence",
+  "group": "Ground disturbance",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "TRK-165",
+  "name": "Dust-bathing depression",
+  "category_title": "Animal tracks, droppings, feeding traces and ecological evidence",
+  "group": "Ground disturbance",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "TRK-166",
+  "name": "Animal wallow",
+  "category_title": "Animal tracks, droppings, feeding traces and ecological evidence",
+  "group": "Ground disturbance",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "TRK-167",
+  "name": "Deer resting impression",
+  "category_title": "Animal tracks, droppings, feeding traces and ecological evidence",
+  "group": "Ground disturbance",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "TRK-168",
+  "name": "Flattened grass bedding",
+  "category_title": "Animal tracks, droppings, feeding traces and ecological evidence",
+  "group": "Ground disturbance",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "TRK-169",
+  "name": "Beaver slide marks",
+  "category_title": "Animal tracks, droppings, feeding traces and ecological evidence",
+  "group": "Ground disturbance",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "TRK-170",
+  "name": "Muddy animal crossing",
+  "category_title": "Animal tracks, droppings, feeding traces and ecological evidence",
+  "group": "Ground disturbance",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "TRK-171",
+  "name": "Repeated animal trail",
+  "category_title": "Animal tracks, droppings, feeding traces and ecological evidence",
+  "group": "Ground disturbance",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "TRK-172",
+  "name": "Tree scratching marks",
+  "category_title": "Animal tracks, droppings, feeding traces and ecological evidence",
+  "group": "Ground disturbance",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "TRK-173",
+  "name": "Territorial scent marker",
+  "category_title": "Animal tracks, droppings, feeding traces and ecological evidence",
+  "group": "Ground disturbance",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "TRK-174",
+  "name": "Scent-marked vegetation",
+  "category_title": "Animal tracks, droppings, feeding traces and ecological evidence",
+  "group": "Ground disturbance",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "TRK-175",
+  "name": "Wet mud indentation",
+  "category_title": "Animal tracks, droppings, feeding traces and ecological evidence",
+  "group": "Substrate responses",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "TRK-176",
+  "name": "Dry mud impression",
+  "category_title": "Animal tracks, droppings, feeding traces and ecological evidence",
+  "group": "Substrate responses",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "TRK-177",
+  "name": "Fine sand indentation",
+  "category_title": "Animal tracks, droppings, feeding traces and ecological evidence",
+  "group": "Substrate responses",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "TRK-178",
+  "name": "Coarse sand disturbance",
+  "category_title": "Animal tracks, droppings, feeding traces and ecological evidence",
+  "group": "Substrate responses",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "TRK-179",
+  "name": "Fresh powder snow",
+  "category_title": "Animal tracks, droppings, feeding traces and ecological evidence",
+  "group": "Substrate responses",
+  "type": "Visual asset"
+ }
+]

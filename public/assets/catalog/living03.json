@@ -1,0 +1,3235 @@
+{
+  "revision": "living03-v1",
+  "pages": [
+    0,
+    1,
+    2
+  ],
+  "normals": true,
+  "emissive": true,
+  "suffixes": {
+    "albedo": "",
+    "normal": "-n",
+    "height": "-h",
+    "emissive": "-e",
+    "occlusion": "-ao"
+  },
+  "entries": [
+    {
+      "id": "lp3-M01-01",
+      "name": "Eurasian beaver",
+      "planningIds": [
+        "M01-01"
+      ],
+      "stage": "adult",
+      "view": "side",
+      "facing": "right",
+      "anchor": "bottom",
+      "cat": "M01",
+      "mat": "fur",
+      "layer": "fauna",
+      "size": [
+        84,
+        51
+      ],
+      "pivot": [
+        42,
+        50
+      ],
+      "frames": [
+        [
+          0,
+          521,
+          191,
+          84,
+          51
+        ]
+      ],
+      "page": 0,
+      "rect": [
+        521,
+        191,
+        84,
+        51
+      ],
+      "emits": false,
+      "lodPivots": [
+        [
+          42,
+          50
+        ],
+        [
+          21,
+          25
+        ],
+        [
+          10,
+          12
+        ]
+      ],
+      "lod1": [
+        1,
+        144,
+        99,
+        42,
+        26
+      ],
+      "lod2": [
+        2,
+        2,
+        54,
+        21,
+        13
+      ]
+    },
+    {
+      "id": "lp3-M01-02",
+      "name": "European otter",
+      "planningIds": [
+        "M01-02"
+      ],
+      "stage": "adult",
+      "view": "side",
+      "facing": "right",
+      "anchor": "bottom",
+      "cat": "M01",
+      "mat": "fur",
+      "layer": "fauna",
+      "size": [
+        92,
+        62
+      ],
+      "pivot": [
+        46,
+        61
+      ],
+      "frames": [
+        [
+          0,
+          431,
+          116,
+          92,
+          62
+        ]
+      ],
+      "page": 0,
+      "rect": [
+        431,
+        116,
+        92,
+        62
+      ],
+      "emits": false,
+      "lodPivots": [
+        [
+          46,
+          61
+        ],
+        [
+          23,
+          30
+        ],
+        [
+          11,
+          15
+        ]
+      ],
+      "lod1": [
+        1,
+        175,
+        61,
+        46,
+        31
+      ],
+      "lod2": [
+        2,
+        40,
+        34,
+        23,
+        16
+      ]
+    },
+    {
+      "id": "lp3-M01-03",
+      "name": "European water vole",
+      "planningIds": [
+        "M01-03"
+      ],
+      "stage": "adult",
+      "view": "side",
+      "facing": "right",
+      "anchor": "bottom",
+      "cat": "M01",
+      "mat": "fur",
+      "layer": "fauna",
+      "size": [
+        38,
+        22
+      ],
+      "pivot": [
+        19,
+        21
+      ],
+      "frames": [
+        [
+          0,
+          346,
+          308,
+          38,
+          22
+        ]
+      ],
+      "page": 0,
+      "rect": [
+        346,
+        308,
+        38,
+        22
+      ],
+      "emits": false,
+      "lodPivots": [
+        [
+          19,
+          21
+        ],
+        [
+          9,
+          10
+        ],
+        [
+          5,
+          5
+        ]
+      ],
+      "lod1": [
+        1,
+        325,
+        131,
+        19,
+        11
+      ],
+      "lod2": [
+        2,
+        78,
+        71,
+        10,
+        6
+      ]
+    },
+    {
+      "id": "lp3-M01-04",
+      "name": "American mink",
+      "planningIds": [
+        "M01-04"
+      ],
+      "stage": "adult",
+      "view": "side",
+      "facing": "right",
+      "anchor": "bottom",
+      "cat": "M01",
+      "mat": "fur",
+      "layer": "fauna",
+      "size": [
+        68,
+        36
+      ],
+      "pivot": [
+        34,
+        35
+      ],
+      "frames": [
+        [
+          0,
+          276,
+          256,
+          68,
+          36
+        ]
+      ],
+      "page": 0,
+      "rect": [
+        276,
+        256,
+        68,
+        36
+      ],
+      "emits": false,
+      "lodPivots": [
+        [
+          34,
+          35
+        ],
+        [
+          17,
+          17
+        ],
+        [
+          8,
+          8
+        ]
+      ],
+      "lod1": [
+        1,
+        335,
+        99,
+        34,
+        18
+      ],
+      "lod2": [
+        2,
+        108,
+        54,
+        17,
+        9
+      ]
+    },
+    {
+      "id": "lp3-M01-05",
+      "name": "Water shrew",
+      "planningIds": [
+        "M01-05"
+      ],
+      "stage": "adult",
+      "view": "side",
+      "facing": "right",
+      "anchor": "bottom",
+      "cat": "M01",
+      "mat": "fur",
+      "layer": "fauna",
+      "size": [
+        34,
+        17
+      ],
+      "pivot": [
+        17,
+        16
+      ],
+      "frames": [
+        [
+          0,
+          37,
+          343,
+          34,
+          17
+        ]
+      ],
+      "page": 0,
+      "rect": [
+        37,
+        343,
+        34,
+        17
+      ],
+      "emits": false,
+      "lodPivots": [
+        [
+          17,
+          16
+        ],
+        [
+          8,
+          7
+        ],
+        [
+          4,
+          3
+        ]
+      ],
+      "lod1": [
+        1,
+        132,
+        153,
+        17,
+        8
+      ],
+      "lod2": [
+        2,
+        179,
+        71,
+        8,
+        4
+      ]
+    },
+    {
+      "id": "lp3-M02-01",
+      "name": "European mole",
+      "planningIds": [
+        "M02-01"
+      ],
+      "stage": "adult",
+      "view": "side",
+      "facing": "right",
+      "anchor": "bottom",
+      "cat": "M02",
+      "mat": "fur",
+      "layer": "fauna",
+      "size": [
+        46,
+        26
+      ],
+      "pivot": [
+        23,
+        25
+      ],
+      "frames": [
+        [
+          0,
+          257,
+          308,
+          46,
+          26
+        ]
+      ],
+      "page": 0,
+      "rect": [
+        257,
+        308,
+        46,
+        26
+      ],
+      "emits": false,
+      "lodPivots": [
+        [
+          23,
+          25
+        ],
+        [
+          11,
+          12
+        ],
+        [
+          6,
+          5
+        ]
+      ],
+      "lod1": [
+        1,
+        276,
+        131,
+        23,
+        13
+      ],
+      "lod2": [
+        2,
+        49,
+        71,
+        12,
+        6
+      ]
+    },
+    {
+      "id": "lp3-M02-02",
+      "name": "European rabbit",
+      "planningIds": [
+        "M02-02"
+      ],
+      "stage": "adult",
+      "view": "side",
+      "facing": "right",
+      "anchor": "bottom",
+      "cat": "M02",
+      "mat": "fur",
+      "layer": "fauna",
+      "size": [
+        52,
+        62
+      ],
+      "pivot": [
+        26,
+        61
+      ],
+      "frames": [
+        [
+          0,
+          527,
+          116,
+          52,
+          62
+        ]
+      ],
+      "page": 0,
+      "rect": [
+        527,
+        116,
+        52,
+        62
+      ],
+      "emits": false,
+      "lodPivots": [
+        [
+          26,
+          61
+        ],
+        [
+          13,
+          30
+        ],
+        [
+          6,
+          15
+        ]
+      ],
+      "lod1": [
+        1,
+        225,
+        61,
+        26,
+        31
+      ],
+      "lod2": [
+        2,
+        67,
+        34,
+        13,
+        16
+      ]
+    },
+    {
+      "id": "lp3-M02-03",
+      "name": "European badger",
+      "planningIds": [
+        "M02-03"
+      ],
+      "stage": "adult",
+      "view": "side",
+      "facing": "right",
+      "anchor": "bottom",
+      "cat": "M02",
+      "mat": "fur",
+      "layer": "fauna",
+      "size": [
+        90,
+        57
+      ],
+      "pivot": [
+        45,
+        56
+      ],
+      "frames": [
+        [
+          0,
+          158,
+          191,
+          90,
+          57
+        ]
+      ],
+      "page": 0,
+      "rect": [
+        158,
+        191,
+        90,
+        57
+      ],
+      "emits": false,
+      "lodPivots": [
+        [
+          45,
+          56
+        ],
+        [
+          22,
+          27
+        ],
+        [
+          11,
+          13
+        ]
+      ],
+      "lod1": [
+        1,
+        337,
+        61,
+        45,
+        28
+      ],
+      "lod2": [
+        2,
+        129,
+        34,
+        22,
+        14
+      ]
+    },
+    {
+      "id": "lp3-M02-04",
+      "name": "Red fox",
+      "planningIds": [
+        "M02-04"
+      ],
+      "stage": "adult",
+      "view": "side",
+      "facing": "right",
+      "anchor": "bottom",
+      "cat": "M02",
+      "mat": "fur",
+      "layer": "fauna",
+      "size": [
+        94,
+        81
+      ],
+      "pivot": [
+        47,
+        80
+      ],
+      "frames": [
+        [
+          0,
+          467,
+          2,
+          94,
+          81
+        ]
+      ],
+      "page": 0,
+      "rect": [
+        467,
+        2,
+        94,
+        81
+      ],
+      "emits": false,
+      "lodPivots": [
+        [
+          47,
+          80
+        ],
+        [
+          23,
+          39
+        ],
+        [
+          12,
+          19
+        ]
+      ],
+      "lod1": [
+        1,
+        244,
+        2,
+        47,
+        40
+      ],
+      "lod2": [
+        2,
+        133,
+        2,
+        24,
+        20
+      ]
+    },
+    {
+      "id": "lp3-M02-05",
+      "name": "Bank vole",
+      "planningIds": [
+        "M02-05"
+      ],
+      "stage": "adult",
+      "view": "side",
+      "facing": "right",
+      "anchor": "bottom",
+      "cat": "M02",
+      "mat": "fur",
+      "layer": "fauna",
+      "size": [
+        31,
+        18
+      ],
+      "pivot": [
+        15,
+        17
+      ],
+      "frames": [
+        [
+          0,
+          2,
+          343,
+          31,
+          18
+        ]
+      ],
+      "page": 0,
+      "rect": [
+        2,
+        343,
+        31,
+        18
+      ],
+      "emits": false,
+      "lodPivots": [
+        [
+          15,
+          17
+        ],
+        [
+          8,
+          8
+        ],
+        [
+          4,
+          3
+        ]
+      ],
+      "lod1": [
+        1,
+        112,
+        153,
+        16,
+        9
+      ],
+      "lod2": [
+        2,
+        167,
+        71,
+        8,
+        4
+      ]
+    },
+    {
+      "id": "lp3-M02-06",
+      "name": "Field vole",
+      "planningIds": [
+        "M02-06"
+      ],
+      "stage": "adult",
+      "view": "side",
+      "facing": "right",
+      "anchor": "bottom",
+      "cat": "M02",
+      "mat": "fur",
+      "layer": "fauna",
+      "size": [
+        32,
+        20
+      ],
+      "pivot": [
+        16,
+        19
+      ],
+      "frames": [
+        [
+          0,
+          543,
+          308,
+          32,
+          20
+        ]
+      ],
+      "page": 0,
+      "rect": [
+        543,
+        308,
+        32,
+        20
+      ],
+      "emits": false,
+      "lodPivots": [
+        [
+          16,
+          19
+        ],
+        [
+          8,
+          9
+        ],
+        [
+          4,
+          4
+        ]
+      ],
+      "lod1": [
+        1,
+        66,
+        153,
+        16,
+        10
+      ],
+      "lod2": [
+        2,
+        140,
+        71,
+        8,
+        5
+      ]
+    },
+    {
+      "id": "lp3-M02-07",
+      "name": "Wood mouse",
+      "planningIds": [
+        "M02-07"
+      ],
+      "stage": "adult",
+      "view": "side",
+      "facing": "right",
+      "anchor": "bottom",
+      "cat": "M02",
+      "mat": "fur",
+      "layer": "fauna",
+      "size": [
+        35,
+        25
+      ],
+      "pivot": [
+        17,
+        24
+      ],
+      "frames": [
+        [
+          0,
+          307,
+          308,
+          35,
+          25
+        ]
+      ],
+      "page": 0,
+      "rect": [
+        307,
+        308,
+        35,
+        25
+      ],
+      "emits": false,
+      "lodPivots": [
+        [
+          17,
+          24
+        ],
+        [
+          9,
+          11
+        ],
+        [
+          4,
+          5
+        ]
+      ],
+      "lod1": [
+        1,
+        303,
+        131,
+        18,
+        12
+      ],
+      "lod2": [
+        2,
+        65,
+        71,
+        9,
+        6
+      ]
+    },
+    {
+      "id": "lp3-M02-08",
+      "name": "Yellow-necked mouse",
+      "planningIds": [
+        "M02-08"
+      ],
+      "stage": "adult",
+      "view": "side",
+      "facing": "right",
+      "anchor": "bottom",
+      "cat": "M02",
+      "mat": "fur",
+      "layer": "fauna",
+      "size": [
+        38,
+        27
+      ],
+      "pivot": [
+        19,
+        26
+      ],
+      "frames": [
+        [
+          0,
+          176,
+          308,
+          38,
+          27
+        ]
+      ],
+      "page": 0,
+      "rect": [
+        176,
+        308,
+        38,
+        27
+      ],
+      "emits": false,
+      "lodPivots": [
+        [
+          19,
+          26
+        ],
+        [
+          9,
+          13
+        ],
+        [
+          5,
+          6
+        ]
+      ],
+      "lod1": [
+        1,
+        231,
+        131,
+        19,
+        14
+      ],
+      "lod2": [
+        2,
+        22,
+        71,
+        10,
+        7
+      ]
+    },
+    {
+      "id": "lp3-M02-09",
+      "name": "Harvest mouse",
+      "planningIds": [
+        "M02-09"
+      ],
+      "stage": "adult",
+      "view": "side",
+      "facing": "right",
+      "anchor": "bottom",
+      "cat": "M02",
+      "mat": "fur",
+      "layer": "fauna",
+      "size": [
+        31,
+        22
+      ],
+      "pivot": [
+        15,
+        21
+      ],
+      "frames": [
+        [
+          0,
+          388,
+          308,
+          31,
+          22
+        ]
+      ],
+      "page": 0,
+      "rect": [
+        388,
+        308,
+        31,
+        22
+      ],
+      "emits": false,
+      "lodPivots": [
+        [
+          15,
+          21
+        ],
+        [
+          8,
+          10
+        ],
+        [
+          4,
+          5
+        ]
+      ],
+      "lod1": [
+        1,
+        348,
+        131,
+        16,
+        11
+      ],
+      "lod2": [
+        2,
+        92,
+        71,
+        8,
+        6
+      ]
+    },
+    {
+      "id": "lp3-M02-10",
+      "name": "Common shrew",
+      "planningIds": [
+        "M02-10"
+      ],
+      "stage": "adult",
+      "view": "side",
+      "facing": "right",
+      "anchor": "bottom",
+      "cat": "M02",
+      "mat": "fur",
+      "layer": "fauna",
+      "size": [
+        34,
+        16
+      ],
+      "pivot": [
+        17,
+        15
+      ],
+      "frames": [
+        [
+          0,
+          75,
+          343,
+          34,
+          16
+        ]
+      ],
+      "page": 0,
+      "rect": [
+        75,
+        343,
+        34,
+        16
+      ],
+      "emits": false,
+      "lodPivots": [
+        [
+          17,
+          15
+        ],
+        [
+          8,
+          7
+        ],
+        [
+          4,
+          3
+        ]
+      ],
+      "lod1": [
+        1,
+        153,
+        153,
+        17,
+        8
+      ],
+      "lod2": [
+        2,
+        191,
+        71,
+        8,
+        4
+      ]
+    },
+    {
+      "id": "lp3-M02-11",
+      "name": "Pygmy shrew",
+      "planningIds": [
+        "M02-11"
+      ],
+      "stage": "adult",
+      "view": "side",
+      "facing": "right",
+      "anchor": "bottom",
+      "cat": "M02",
+      "mat": "fur",
+      "layer": "fauna",
+      "size": [
+        28,
+        9
+      ],
+      "pivot": [
+        14,
+        8
+      ],
+      "frames": [
+        [
+          0,
+          113,
+          343,
+          28,
+          9
+        ]
+      ],
+      "page": 0,
+      "rect": [
+        113,
+        343,
+        28,
+        9
+      ],
+      "emits": false,
+      "lodPivots": [
+        [
+          14,
+          8
+        ],
+        [
+          7,
+          3
+        ],
+        [
+          3,
+          2
+        ]
+      ],
+      "lod1": [
+        1,
+        174,
+        153,
+        14,
+        4
+      ],
+      "lod2": [
+        2,
+        203,
+        71,
+        7,
+        3
+      ]
+    },
+    {
+      "id": "lp3-M02-12",
+      "name": "Brown rat",
+      "planningIds": [
+        "M02-12"
+      ],
+      "stage": "adult",
+      "view": "side",
+      "facing": "right",
+      "anchor": "bottom",
+      "cat": "M02",
+      "mat": "fur",
+      "layer": "fauna",
+      "size": [
+        54,
+        31
+      ],
+      "pivot": [
+        27,
+        30
+      ],
+      "frames": [
+        [
+          0,
+          546,
+          256,
+          54,
+          31
+        ]
+      ],
+      "page": 0,
+      "rect": [
+        546,
+        256,
+        54,
+        31
+      ],
+      "emits": false,
+      "lodPivots": [
+        [
+          27,
+          30
+        ],
+        [
+          13,
+          15
+        ],
+        [
+          7,
+          7
+        ]
+      ],
+      "lod1": [
+        1,
+        107,
+        131,
+        27,
+        16
+      ],
+      "lod2": [
+        2,
+        187,
+        54,
+        14,
+        8
+      ]
+    },
+    {
+      "id": "lp3-M03-01",
+      "name": "Red squirrel",
+      "planningIds": [
+        "M03-01"
+      ],
+      "stage": "adult",
+      "view": "side",
+      "facing": "right",
+      "anchor": "bottom",
+      "cat": "M03",
+      "mat": "fur",
+      "layer": "fauna",
+      "size": [
+        54,
+        54
+      ],
+      "pivot": [
+        27,
+        53
+      ],
+      "frames": [
+        [
+          0,
+          330,
+          191,
+          54,
+          54
+        ]
+      ],
+      "page": 0,
+      "rect": [
+        330,
+        191,
+        54,
+        54
+      ],
+      "emits": false,
+      "lodPivots": [
+        [
+          27,
+          53
+        ],
+        [
+          13,
+          26
+        ],
+        [
+          7,
+          13
+        ]
+      ],
+      "lod1": [
+        1,
+        43,
+        99,
+        27,
+        27
+      ],
+      "lod2": [
+        2,
+        177,
+        34,
+        14,
+        14
+      ]
+    },
+    {
+      "id": "lp3-M03-02",
+      "name": "Grey squirrel",
+      "planningIds": [
+        "M03-02"
+      ],
+      "stage": "adult",
+      "view": "side",
+      "facing": "right",
+      "anchor": "bottom",
+      "cat": "M03",
+      "mat": "fur",
+      "layer": "fauna",
+      "size": [
+        53,
+        52
+      ],
+      "pivot": [
+        26,
+        51
+      ],
+      "frames": [
+        [
+          0,
+          464,
+          191,
+          53,
+          52
+        ]
+      ],
+      "page": 0,
+      "rect": [
+        464,
+        191,
+        53,
+        52
+      ],
+      "emits": false,
+      "lodPivots": [
+        [
+          26,
+          51
+        ],
+        [
+          13,
+          25
+        ],
+        [
+          6,
+          12
+        ]
+      ],
+      "lod1": [
+        1,
+        114,
+        99,
+        26,
+        26
+      ],
+      "lod2": [
+        2,
+        217,
+        34,
+        13,
+        13
+      ]
+    },
+    {
+      "id": "lp3-M03-03",
+      "name": "Hazel dormouse",
+      "planningIds": [
+        "M03-03"
+      ],
+      "stage": "adult",
+      "view": "side",
+      "facing": "right",
+      "anchor": "bottom",
+      "cat": "M03",
+      "mat": "fur",
+      "layer": "fauna",
+      "size": [
+        35,
+        27
+      ],
+      "pivot": [
+        17,
+        26
+      ],
+      "frames": [
+        [
+          0,
+          218,
+          308,
+          35,
+          27
+        ]
+      ],
+      "page": 0,
+      "rect": [
+        218,
+        308,
+        35,
+        27
+      ],
+      "emits": false,
+      "lodPivots": [
+        [
+          17,
+          26
+        ],
+        [
+          9,
+          13
+        ],
+        [
+          4,
+          6
+        ]
+      ],
+      "lod1": [
+        1,
+        254,
+        131,
+        18,
+        14
+      ],
+      "lod2": [
+        2,
+        36,
+        71,
+        9,
+        7
+      ]
+    },
+    {
+      "id": "lp3-M03-04",
+      "name": "European hedgehog",
+      "planningIds": [
+        "M03-04"
+      ],
+      "stage": "adult",
+      "view": "side",
+      "facing": "right",
+      "anchor": "bottom",
+      "cat": "M03",
+      "mat": "fur",
+      "layer": "fauna",
+      "size": [
+        46,
+        30
+      ],
+      "pivot": [
+        23,
+        29
+      ],
+      "frames": [
+        [
+          0,
+          60,
+          308,
+          46,
+          30
+        ]
+      ],
+      "page": 0,
+      "rect": [
+        60,
+        308,
+        46,
+        30
+      ],
+      "emits": false,
+      "lodPivots": [
+        [
+          23,
+          29
+        ],
+        [
+          11,
+          14
+        ],
+        [
+          6,
+          7
+        ]
+      ],
+      "lod1": [
+        1,
+        169,
+        131,
+        23,
+        15
+      ],
+      "lod2": [
+        2,
+        223,
+        54,
+        12,
+        8
+      ]
+    },
+    {
+      "id": "lp3-M03-05",
+      "name": "Pine marten",
+      "planningIds": [
+        "M03-05"
+      ],
+      "stage": "adult",
+      "view": "side",
+      "facing": "right",
+      "anchor": "bottom",
+      "cat": "M03",
+      "mat": "fur",
+      "layer": "fauna",
+      "size": [
+        74,
+        56
+      ],
+      "pivot": [
+        37,
+        55
+      ],
+      "frames": [
+        [
+          0,
+          252,
+          191,
+          74,
+          56
+        ]
+      ],
+      "page": 0,
+      "rect": [
+        252,
+        191,
+        74,
+        56
+      ],
+      "emits": false,
+      "lodPivots": [
+        [
+          37,
+          55
+        ],
+        [
+          18,
+          27
+        ],
+        [
+          9,
+          13
+        ]
+      ],
+      "lod1": [
+        1,
+        2,
+        99,
+        37,
+        28
+      ],
+      "lod2": [
+        2,
+        155,
+        34,
+        18,
+        14
+      ]
+    },
+    {
+      "id": "lp3-M03-06",
+      "name": "Stoat",
+      "planningIds": [
+        "M03-06"
+      ],
+      "stage": "adult",
+      "view": "side",
+      "facing": "right",
+      "anchor": "bottom",
+      "cat": "M03",
+      "mat": "fur",
+      "layer": "fauna",
+      "size": [
+        54,
+        31
+      ],
+      "pivot": [
+        27,
+        30
+      ],
+      "frames": [
+        [
+          0,
+          2,
+          308,
+          54,
+          31
+        ]
+      ],
+      "page": 0,
+      "rect": [
+        2,
+        308,
+        54,
+        31
+      ],
+      "emits": false,
+      "lodPivots": [
+        [
+          27,
+          30
+        ],
+        [
+          13,
+          15
+        ],
+        [
+          7,
+          7
+        ]
+      ],
+      "lod1": [
+        1,
+        138,
+        131,
+        27,
+        16
+      ],
+      "lod2": [
+        2,
+        205,
+        54,
+        14,
+        8
+      ]
+    },
+    {
+      "id": "lp3-M03-07",
+      "name": "Least weasel",
+      "planningIds": [
+        "M03-07"
+      ],
+      "stage": "adult",
+      "view": "side",
+      "facing": "right",
+      "anchor": "bottom",
+      "cat": "M03",
+      "mat": "fur",
+      "layer": "fauna",
+      "size": [
+        44,
+        20
+      ],
+      "pivot": [
+        22,
+        19
+      ],
+      "frames": [
+        [
+          0,
+          579,
+          308,
+          44,
+          20
+        ]
+      ],
+      "page": 0,
+      "rect": [
+        579,
+        308,
+        44,
+        20
+      ],
+      "emits": false,
+      "lodPivots": [
+        [
+          22,
+          19
+        ],
+        [
+          11,
+          9
+        ],
+        [
+          5,
+          4
+        ]
+      ],
+      "lod1": [
+        1,
+        86,
+        153,
+        22,
+        10
+      ],
+      "lod2": [
+        2,
+        152,
+        71,
+        11,
+        5
+      ]
+    },
+    {
+      "id": "lp3-M03-08",
+      "name": "European polecat",
+      "planningIds": [
+        "M03-08"
+      ],
+      "stage": "adult",
+      "view": "side",
+      "facing": "right",
+      "anchor": "bottom",
+      "cat": "M03",
+      "mat": "fur",
+      "layer": "fauna",
+      "size": [
+        72,
+        54
+      ],
+      "pivot": [
+        36,
+        53
+      ],
+      "frames": [
+        [
+          0,
+          388,
+          191,
+          72,
+          54
+        ]
+      ],
+      "page": 0,
+      "rect": [
+        388,
+        191,
+        72,
+        54
+      ],
+      "emits": false,
+      "lodPivots": [
+        [
+          36,
+          53
+        ],
+        [
+          18,
+          26
+        ],
+        [
+          9,
+          13
+        ]
+      ],
+      "lod1": [
+        1,
+        74,
+        99,
+        36,
+        27
+      ],
+      "lod2": [
+        2,
+        195,
+        34,
+        18,
+        14
+      ]
+    },
+    {
+      "id": "lp3-M03-09",
+      "name": "European wildcat",
+      "planningIds": [
+        "M03-09"
+      ],
+      "stage": "adult",
+      "view": "side",
+      "facing": "right",
+      "anchor": "bottom",
+      "cat": "M03",
+      "mat": "fur",
+      "layer": "fauna",
+      "size": [
+        80,
+        61
+      ],
+      "pivot": [
+        40,
+        60
+      ],
+      "frames": [
+        [
+          0,
+          2,
+          191,
+          80,
+          61
+        ]
+      ],
+      "page": 0,
+      "rect": [
+        2,
+        191,
+        80,
+        61
+      ],
+      "emits": false,
+      "lodPivots": [
+        [
+          40,
+          60
+        ],
+        [
+          20,
+          29
+        ],
+        [
+          10,
+          14
+        ]
+      ],
+      "lod1": [
+        1,
+        255,
+        61,
+        40,
+        30
+      ],
+      "lod2": [
+        2,
+        84,
+        34,
+        20,
+        15
+      ]
+    },
+    {
+      "id": "lp3-M03-10",
+      "name": "Brown hare",
+      "planningIds": [
+        "M03-10"
+      ],
+      "stage": "adult",
+      "view": "side",
+      "facing": "right",
+      "anchor": "bottom",
+      "cat": "M03",
+      "mat": "fur",
+      "layer": "fauna",
+      "size": [
+        55,
+        66
+      ],
+      "pivot": [
+        27,
+        65
+      ],
+      "frames": [
+        [
+          0,
+          244,
+          116,
+          55,
+          66
+        ]
+      ],
+      "page": 0,
+      "rect": [
+        244,
+        116,
+        55,
+        66
+      ],
+      "emits": false,
+      "lodPivots": [
+        [
+          27,
+          65
+        ],
+        [
+          14,
+          32
+        ],
+        [
+          7,
+          15
+        ]
+      ],
+      "lod1": [
+        1,
+        75,
+        61,
+        28,
+        33
+      ],
+      "lod2": [
+        2,
+        231,
+        2,
+        14,
+        16
+      ]
+    },
+    {
+      "id": "lp3-M04-01",
+      "name": "Red deer",
+      "planningIds": [
+        "M04-01"
+      ],
+      "stage": "adult",
+      "view": "side",
+      "facing": "right",
+      "anchor": "bottom",
+      "cat": "M04",
+      "mat": "fur",
+      "layer": "fauna",
+      "size": [
+        100,
+        110
+      ],
+      "pivot": [
+        50,
+        109
+      ],
+      "frames": [
+        [
+          0,
+          2,
+          2,
+          100,
+          110
+        ]
+      ],
+      "page": 0,
+      "rect": [
+        2,
+        2,
+        100,
+        110
+      ],
+      "emits": false,
+      "lodPivots": [
+        [
+          50,
+          109
+        ],
+        [
+          25,
+          54
+        ],
+        [
+          12,
+          27
+        ]
+      ],
+      "lod1": [
+        1,
+        2,
+        2,
+        50,
+        55
+      ],
+      "lod2": [
+        2,
+        2,
+        2,
+        25,
+        28
+      ]
+    },
+    {
+      "id": "lp3-M04-02",
+      "name": "Roe deer",
+      "planningIds": [
+        "M04-02"
+      ],
+      "stage": "adult",
+      "view": "side",
+      "facing": "right",
+      "anchor": "bottom",
+      "cat": "M04",
+      "mat": "fur",
+      "layer": "fauna",
+      "size": [
+        80,
+        97
+      ],
+      "pivot": [
+        40,
+        96
+      ],
+      "frames": [
+        [
+          0,
+          295,
+          2,
+          80,
+          97
+        ]
+      ],
+      "page": 0,
+      "rect": [
+        295,
+        2,
+        80,
+        97
+      ],
+      "emits": false,
+      "lodPivots": [
+        [
+          40,
+          96
+        ],
+        [
+          20,
+          47
+        ],
+        [
+          10,
+          23
+        ]
+      ],
+      "lod1": [
+        1,
+        154,
+        2,
+        40,
+        48
+      ],
+      "lod2": [
+        2,
+        84,
+        2,
+        20,
+        24
+      ]
+    },
+    {
+      "id": "lp3-M04-03",
+      "name": "Fallow deer",
+      "planningIds": [
+        "M04-03"
+      ],
+      "stage": "adult",
+      "view": "side",
+      "facing": "right",
+      "anchor": "bottom",
+      "cat": "M04",
+      "mat": "fur",
+      "layer": "fauna",
+      "size": [
+        93,
+        110
+      ],
+      "pivot": [
+        46,
+        109
+      ],
+      "frames": [
+        [
+          0,
+          106,
+          2,
+          93,
+          110
+        ]
+      ],
+      "page": 0,
+      "rect": [
+        106,
+        2,
+        93,
+        110
+      ],
+      "emits": false,
+      "lodPivots": [
+        [
+          46,
+          109
+        ],
+        [
+          23,
+          54
+        ],
+        [
+          11,
+          27
+        ]
+      ],
+      "lod1": [
+        1,
+        56,
+        2,
+        46,
+        55
+      ],
+      "lod2": [
+        2,
+        31,
+        2,
+        23,
+        28
+      ]
+    },
+    {
+      "id": "lp3-M04-04",
+      "name": "Sika deer",
+      "planningIds": [
+        "M04-04"
+      ],
+      "stage": "adult",
+      "view": "side",
+      "facing": "right",
+      "anchor": "bottom",
+      "cat": "M04",
+      "mat": "fur",
+      "layer": "fauna",
+      "size": [
+        88,
+        99
+      ],
+      "pivot": [
+        44,
+        98
+      ],
+      "frames": [
+        [
+          0,
+          203,
+          2,
+          88,
+          99
+        ]
+      ],
+      "page": 0,
+      "rect": [
+        203,
+        2,
+        88,
+        99
+      ],
+      "emits": false,
+      "lodPivots": [
+        [
+          44,
+          98
+        ],
+        [
+          22,
+          49
+        ],
+        [
+          11,
+          24
+        ]
+      ],
+      "lod1": [
+        1,
+        106,
+        2,
+        44,
+        50
+      ],
+      "lod2": [
+        2,
+        58,
+        2,
+        22,
+        25
+      ]
+    },
+    {
+      "id": "lp3-M04-05",
+      "name": "Muntjac deer",
+      "planningIds": [
+        "M04-05"
+      ],
+      "stage": "adult",
+      "view": "side",
+      "facing": "right",
+      "anchor": "bottom",
+      "cat": "M04",
+      "mat": "fur",
+      "layer": "fauna",
+      "size": [
+        68,
+        61
+      ],
+      "pivot": [
+        34,
+        60
+      ],
+      "frames": [
+        [
+          0,
+          86,
+          191,
+          68,
+          61
+        ]
+      ],
+      "page": 0,
+      "rect": [
+        86,
+        191,
+        68,
+        61
+      ],
+      "emits": false,
+      "lodPivots": [
+        [
+          34,
+          60
+        ],
+        [
+          17,
+          29
+        ],
+        [
+          8,
+          14
+        ]
+      ],
+      "lod1": [
+        1,
+        299,
+        61,
+        34,
+        30
+      ],
+      "lod2": [
+        2,
+        108,
+        34,
+        17,
+        15
+      ]
+    },
+    {
+      "id": "lp3-M04-06",
+      "name": "Wild boar",
+      "planningIds": [
+        "M04-06"
+      ],
+      "stage": "adult",
+      "view": "side",
+      "facing": "right",
+      "anchor": "bottom",
+      "cat": "M04",
+      "mat": "fur",
+      "layer": "fauna",
+      "size": [
+        100,
+        71
+      ],
+      "pivot": [
+        50,
+        70
+      ],
+      "frames": [
+        [
+          0,
+          2,
+          116,
+          100,
+          71
+        ]
+      ],
+      "page": 0,
+      "rect": [
+        2,
+        116,
+        100,
+        71
+      ],
+      "emits": false,
+      "lodPivots": [
+        [
+          50,
+          70
+        ],
+        [
+          25,
+          35
+        ],
+        [
+          12,
+          17
+        ]
+      ],
+      "lod1": [
+        1,
+        295,
+        2,
+        50,
+        36
+      ],
+      "lod2": [
+        2,
+        161,
+        2,
+        25,
+        18
+      ]
+    },
+    {
+      "id": "lp3-M04-07",
+      "name": "Mountain hare",
+      "planningIds": [
+        "M04-07"
+      ],
+      "stage": "adult",
+      "view": "side",
+      "facing": "right",
+      "anchor": "bottom",
+      "cat": "M04",
+      "mat": "fur",
+      "layer": "fauna",
+      "size": [
+        56,
+        65
+      ],
+      "pivot": [
+        28,
+        64
+      ],
+      "frames": [
+        [
+          0,
+          371,
+          116,
+          56,
+          65
+        ]
+      ],
+      "page": 0,
+      "rect": [
+        371,
+        116,
+        56,
+        65
+      ],
+      "emits": false,
+      "lodPivots": [
+        [
+          28,
+          64
+        ],
+        [
+          14,
+          31
+        ],
+        [
+          7,
+          15
+        ]
+      ],
+      "lod1": [
+        1,
+        143,
+        61,
+        28,
+        32
+      ],
+      "lod2": [
+        2,
+        22,
+        34,
+        14,
+        16
+      ]
+    },
+    {
+      "id": "lp3-B03-02",
+      "name": "White-tailed eagle",
+      "planningIds": [
+        "B03-02"
+      ],
+      "stage": "adult",
+      "view": "side",
+      "facing": "right",
+      "anchor": "bottom",
+      "cat": "B03",
+      "mat": "feathers",
+      "layer": "fauna",
+      "size": [
+        84,
+        87
+      ],
+      "pivot": [
+        42,
+        86
+      ],
+      "frames": [
+        [
+          0,
+          379,
+          2,
+          84,
+          87
+        ]
+      ],
+      "page": 0,
+      "rect": [
+        379,
+        2,
+        84,
+        87
+      ],
+      "emits": false,
+      "lodPivots": [
+        [
+          42,
+          86
+        ],
+        [
+          21,
+          43
+        ],
+        [
+          10,
+          21
+        ]
+      ],
+      "lod1": [
+        1,
+        198,
+        2,
+        42,
+        44
+      ],
+      "lod2": [
+        2,
+        108,
+        2,
+        21,
+        22
+      ]
+    },
+    {
+      "id": "lp3-B03-09",
+      "name": "Northern goshawk",
+      "planningIds": [
+        "B03-09"
+      ],
+      "stage": "adult",
+      "view": "side",
+      "facing": "right",
+      "anchor": "bottom",
+      "cat": "B03",
+      "mat": "feathers",
+      "layer": "fauna",
+      "size": [
+        68,
+        67
+      ],
+      "pivot": [
+        34,
+        66
+      ],
+      "frames": [
+        [
+          0,
+          106,
+          116,
+          68,
+          67
+        ]
+      ],
+      "page": 0,
+      "rect": [
+        106,
+        116,
+        68,
+        67
+      ],
+      "emits": false,
+      "lodPivots": [
+        [
+          34,
+          66
+        ],
+        [
+          17,
+          33
+        ],
+        [
+          8,
+          16
+        ]
+      ],
+      "lod1": [
+        1,
+        2,
+        61,
+        34,
+        34
+      ],
+      "lod2": [
+        2,
+        190,
+        2,
+        17,
+        17
+      ]
+    },
+    {
+      "id": "lp3-B03-11",
+      "name": "Hen harrier",
+      "planningIds": [
+        "B03-11"
+      ],
+      "stage": "adult",
+      "view": "side",
+      "facing": "right",
+      "anchor": "bottom",
+      "cat": "B03",
+      "mat": "feathers",
+      "layer": "fauna",
+      "size": [
+        64,
+        66
+      ],
+      "pivot": [
+        32,
+        65
+      ],
+      "frames": [
+        [
+          0,
+          303,
+          116,
+          64,
+          66
+        ]
+      ],
+      "page": 0,
+      "rect": [
+        303,
+        116,
+        64,
+        66
+      ],
+      "emits": false,
+      "lodPivots": [
+        [
+          32,
+          65
+        ],
+        [
+          16,
+          32
+        ],
+        [
+          8,
+          15
+        ]
+      ],
+      "lod1": [
+        1,
+        107,
+        61,
+        32,
+        33
+      ],
+      "lod2": [
+        2,
+        2,
+        34,
+        16,
+        16
+      ]
+    },
+    {
+      "id": "lp3-B04-02",
+      "name": "Mandarin duck",
+      "planningIds": [
+        "B04-02"
+      ],
+      "stage": "adult",
+      "view": "side",
+      "facing": "right",
+      "anchor": "centre",
+      "cat": "B04",
+      "mat": "feathers",
+      "layer": "fauna",
+      "size": [
+        56,
+        36
+      ],
+      "pivot": [
+        28,
+        18
+      ],
+      "frames": [
+        [
+          0,
+          348,
+          256,
+          56,
+          36
+        ]
+      ],
+      "page": 0,
+      "rect": [
+        348,
+        256,
+        56,
+        36
+      ],
+      "emits": false,
+      "lodPivots": [
+        [
+          28,
+          18
+        ],
+        [
+          14,
+          9
+        ],
+        [
+          7,
+          4
+        ]
+      ],
+      "lod1": [
+        1,
+        2,
+        131,
+        28,
+        18
+      ],
+      "lod2": [
+        2,
+        129,
+        54,
+        14,
+        9
+      ]
+    },
+    {
+      "id": "lp3-B04-05",
+      "name": "Common pochard",
+      "planningIds": [
+        "B04-05"
+      ],
+      "stage": "adult",
+      "view": "side",
+      "facing": "right",
+      "anchor": "centre",
+      "cat": "B04",
+      "mat": "feathers",
+      "layer": "fauna",
+      "size": [
+        56,
+        32
+      ],
+      "pivot": [
+        28,
+        16
+      ],
+      "frames": [
+        [
+          0,
+          486,
+          256,
+          56,
+          32
+        ]
+      ],
+      "page": 0,
+      "rect": [
+        486,
+        256,
+        56,
+        32
+      ],
+      "emits": false,
+      "lodPivots": [
+        [
+          28,
+          16
+        ],
+        [
+          14,
+          8
+        ],
+        [
+          7,
+          4
+        ]
+      ],
+      "lod1": [
+        1,
+        75,
+        131,
+        28,
+        16
+      ],
+      "lod2": [
+        2,
+        169,
+        54,
+        14,
+        8
+      ]
+    },
+    {
+      "id": "lp3-B04-10",
+      "name": "Barnacle goose",
+      "planningIds": [
+        "B04-10"
+      ],
+      "stage": "adult",
+      "view": "side",
+      "facing": "right",
+      "anchor": "centre",
+      "cat": "B04",
+      "mat": "feathers",
+      "layer": "fauna",
+      "size": [
+        68,
+        48
+      ],
+      "pivot": [
+        34,
+        24
+      ],
+      "frames": [
+        [
+          0,
+          2,
+          256,
+          68,
+          48
+        ]
+      ],
+      "page": 0,
+      "rect": [
+        2,
+        256,
+        68,
+        48
+      ],
+      "emits": false,
+      "lodPivots": [
+        [
+          34,
+          24
+        ],
+        [
+          17,
+          12
+        ],
+        [
+          8,
+          6
+        ]
+      ],
+      "lod1": [
+        1,
+        190,
+        99,
+        34,
+        24
+      ],
+      "lod2": [
+        2,
+        27,
+        54,
+        17,
+        12
+      ]
+    },
+    {
+      "id": "lp3-M05-01",
+      "name": "Common pipistrelle",
+      "planningIds": [
+        "M05-01"
+      ],
+      "stage": "adult",
+      "view": "front",
+      "facing": "forward",
+      "anchor": "centre",
+      "cat": "M05",
+      "mat": "fur",
+      "layer": "fauna",
+      "size": [
+        56,
+        21
+      ],
+      "pivot": [
+        28,
+        10
+      ],
+      "frames": [
+        [
+          0,
+          483,
+          308,
+          56,
+          21
+        ]
+      ],
+      "page": 0,
+      "rect": [
+        483,
+        308,
+        56,
+        21
+      ],
+      "emits": false,
+      "lodPivots": [
+        [
+          28,
+          10
+        ],
+        [
+          14,
+          5
+        ],
+        [
+          7,
+          2
+        ]
+      ],
+      "lod1": [
+        1,
+        34,
+        153,
+        28,
+        10
+      ],
+      "lod2": [
+        2,
+        122,
+        71,
+        14,
+        5
+      ]
+    },
+    {
+      "id": "lp3-M05-02",
+      "name": "Soprano pipistrelle",
+      "planningIds": [
+        "M05-02"
+      ],
+      "stage": "adult",
+      "view": "front",
+      "facing": "forward",
+      "anchor": "centre",
+      "cat": "M05",
+      "mat": "fur",
+      "layer": "fauna",
+      "size": [
+        56,
+        22
+      ],
+      "pivot": [
+        28,
+        11
+      ],
+      "frames": [
+        [
+          0,
+          423,
+          308,
+          56,
+          22
+        ]
+      ],
+      "page": 0,
+      "rect": [
+        423,
+        308,
+        56,
+        22
+      ],
+      "emits": false,
+      "lodPivots": [
+        [
+          28,
+          11
+        ],
+        [
+          14,
+          5
+        ],
+        [
+          7,
+          3
+        ]
+      ],
+      "lod1": [
+        1,
+        2,
+        153,
+        28,
+        11
+      ],
+      "lod2": [
+        2,
+        104,
+        71,
+        14,
+        6
+      ]
+    },
+    {
+      "id": "lp3-M05-03",
+      "name": "Brown long-eared bat",
+      "planningIds": [
+        "M05-03"
+      ],
+      "stage": "adult",
+      "view": "front",
+      "facing": "forward",
+      "anchor": "centre",
+      "cat": "M05",
+      "mat": "fur",
+      "layer": "fauna",
+      "size": [
+        64,
+        42
+      ],
+      "pivot": [
+        32,
+        21
+      ],
+      "frames": [
+        [
+          0,
+          132,
+          256,
+          64,
+          42
+        ]
+      ],
+      "page": 0,
+      "rect": [
+        132,
+        256,
+        64,
+        42
+      ],
+      "emits": false,
+      "lodPivots": [
+        [
+          32,
+          21
+        ],
+        [
+          16,
+          10
+        ],
+        [
+          8,
+          5
+        ]
+      ],
+      "lod1": [
+        1,
+        259,
+        99,
+        32,
+        21
+      ],
+      "lod2": [
+        2,
+        66,
+        54,
+        16,
+        10
+      ]
+    },
+    {
+      "id": "lp3-M05-04",
+      "name": "Daubenton's bat",
+      "planningIds": [
+        "M05-04"
+      ],
+      "stage": "adult",
+      "view": "front",
+      "facing": "forward",
+      "anchor": "centre",
+      "cat": "M05",
+      "mat": "fur",
+      "layer": "fauna",
+      "size": [
+        62,
+        30
+      ],
+      "pivot": [
+        31,
+        15
+      ],
+      "frames": [
+        [
+          0,
+          110,
+          308,
+          62,
+          30
+        ]
+      ],
+      "page": 0,
+      "rect": [
+        110,
+        308,
+        62,
+        30
+      ],
+      "emits": false,
+      "lodPivots": [
+        [
+          31,
+          15
+        ],
+        [
+          15,
+          7
+        ],
+        [
+          8,
+          4
+        ]
+      ],
+      "lod1": [
+        1,
+        196,
+        131,
+        31,
+        15
+      ],
+      "lod2": [
+        2,
+        2,
+        71,
+        16,
+        8
+      ]
+    },
+    {
+      "id": "lp3-M05-05",
+      "name": "Common noctule",
+      "planningIds": [
+        "M05-05"
+      ],
+      "stage": "adult",
+      "view": "front",
+      "facing": "forward",
+      "anchor": "centre",
+      "cat": "M05",
+      "mat": "fur",
+      "layer": "fauna",
+      "size": [
+        74,
+        35
+      ],
+      "pivot": [
+        37,
+        17
+      ],
+      "frames": [
+        [
+          0,
+          408,
+          256,
+          74,
+          35
+        ]
+      ],
+      "page": 0,
+      "rect": [
+        408,
+        256,
+        74,
+        35
+      ],
+      "emits": false,
+      "lodPivots": [
+        [
+          37,
+          17
+        ],
+        [
+          18,
+          9
+        ],
+        [
+          9,
+          4
+        ]
+      ],
+      "lod1": [
+        1,
+        34,
+        131,
+        37,
+        18
+      ],
+      "lod2": [
+        2,
+        147,
+        54,
+        18,
+        9
+      ]
+    },
+    {
+      "id": "lp3-M05-06",
+      "name": "Greater horseshoe bat",
+      "planningIds": [
+        "M05-06"
+      ],
+      "stage": "adult",
+      "view": "front",
+      "facing": "forward",
+      "anchor": "centre",
+      "cat": "M05",
+      "mat": "fur",
+      "layer": "fauna",
+      "size": [
+        72,
+        40
+      ],
+      "pivot": [
+        36,
+        20
+      ],
+      "frames": [
+        [
+          0,
+          200,
+          256,
+          72,
+          40
+        ]
+      ],
+      "page": 0,
+      "rect": [
+        200,
+        256,
+        72,
+        40
+      ],
+      "emits": false,
+      "lodPivots": [
+        [
+          36,
+          20
+        ],
+        [
+          18,
+          10
+        ],
+        [
+          9,
+          5
+        ]
+      ],
+      "lod1": [
+        1,
+        295,
+        99,
+        36,
+        20
+      ],
+      "lod2": [
+        2,
+        86,
+        54,
+        18,
+        10
+      ]
+    },
+    {
+      "id": "lp3-M02-04-kit",
+      "name": "Red fox \u00b7 kit",
+      "planningIds": [
+        "M02-04"
+      ],
+      "stage": "juvenile",
+      "view": "side",
+      "facing": "right",
+      "anchor": "bottom",
+      "cat": "M02",
+      "mat": "fur",
+      "layer": "fauna",
+      "size": [
+        54,
+        43
+      ],
+      "pivot": [
+        27,
+        42
+      ],
+      "frames": [
+        [
+          0,
+          74,
+          256,
+          54,
+          43
+        ]
+      ],
+      "page": 0,
+      "rect": [
+        74,
+        256,
+        54,
+        43
+      ],
+      "emits": false,
+      "lodPivots": [
+        [
+          27,
+          42
+        ],
+        [
+          13,
+          21
+        ],
+        [
+          7,
+          10
+        ]
+      ],
+      "lod1": [
+        1,
+        228,
+        99,
+        27,
+        22
+      ],
+      "lod2": [
+        2,
+        48,
+        54,
+        14,
+        11
+      ]
+    },
+    {
+      "id": "lp3-M04-01-fawn",
+      "name": "Red deer \u00b7 fawn",
+      "planningIds": [
+        "M04-01"
+      ],
+      "stage": "juvenile",
+      "view": "side",
+      "facing": "right",
+      "anchor": "bottom",
+      "cat": "M04",
+      "mat": "fur",
+      "layer": "fauna",
+      "size": [
+        62,
+        67
+      ],
+      "pivot": [
+        31,
+        66
+      ],
+      "frames": [
+        [
+          0,
+          178,
+          116,
+          62,
+          67
+        ]
+      ],
+      "page": 0,
+      "rect": [
+        178,
+        116,
+        62,
+        67
+      ],
+      "emits": false,
+      "lodPivots": [
+        [
+          31,
+          66
+        ],
+        [
+          15,
+          33
+        ],
+        [
+          8,
+          16
+        ]
+      ],
+      "lod1": [
+        1,
+        40,
+        61,
+        31,
+        34
+      ],
+      "lod2": [
+        2,
+        211,
+        2,
+        16,
+        17
+      ]
+    }
+  ]
+}

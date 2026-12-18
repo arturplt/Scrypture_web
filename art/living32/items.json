@@ -1,0 +1,702 @@
+[
+ {
+  "planning_id": "AQU-050",
+  "name": "Water-starwort",
+  "category_title": "Aquatic plants, reeds, algae and submerged vegetation",
+  "group": "Submerged",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "AQU-051",
+  "name": "Common water-crowfoot",
+  "category_title": "Aquatic plants, reeds, algae and submerged vegetation",
+  "group": "Submerged",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "AQU-052",
+  "name": "Shoreweed",
+  "category_title": "Aquatic plants, reeds, algae and submerged vegetation",
+  "group": "Submerged",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "AQU-053",
+  "name": "Water lobelia",
+  "category_title": "Aquatic plants, reeds, algae and submerged vegetation",
+  "group": "Submerged",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "AQU-054",
+  "name": "Spring quillwort",
+  "category_title": "Aquatic plants, reeds, algae and submerged vegetation",
+  "group": "Submerged",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "AQU-055",
+  "name": "Autumnal water-starwort",
+  "category_title": "Aquatic plants, reeds, algae and submerged vegetation",
+  "group": "Submerged",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "AQU-056",
+  "name": "Water violet",
+  "category_title": "Aquatic plants, reeds, algae and submerged vegetation",
+  "group": "Submerged",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "AQU-057",
+  "name": "Lesser bladderwort",
+  "category_title": "Aquatic plants, reeds, algae and submerged vegetation",
+  "group": "Submerged",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "AQU-058",
+  "name": "Greater bladderwort",
+  "category_title": "Aquatic plants, reeds, algae and submerged vegetation",
+  "group": "Submerged",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "AQU-059",
+  "name": "Willow moss",
+  "category_title": "Aquatic plants, reeds, algae and submerged vegetation",
+  "group": "Mosses stoneworts and algae",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "AQU-060",
+  "name": "River moss",
+  "category_title": "Aquatic plants, reeds, algae and submerged vegetation",
+  "group": "Mosses stoneworts and algae",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "AQU-061",
+  "name": "Aquatic liverwort",
+  "category_title": "Aquatic plants, reeds, algae and submerged vegetation",
+  "group": "Mosses stoneworts and algae",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "AQU-062",
+  "name": "Common stonewort",
+  "category_title": "Aquatic plants, reeds, algae and submerged vegetation",
+  "group": "Mosses stoneworts and algae",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "AQU-063",
+  "name": "Brittle stonewort",
+  "category_title": "Aquatic plants, reeds, algae and submerged vegetation",
+  "group": "Mosses stoneworts and algae",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "AQU-064",
+  "name": "Smooth stonewort",
+  "category_title": "Aquatic plants, reeds, algae and submerged vegetation",
+  "group": "Mosses stoneworts and algae",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "AQU-065",
+  "name": "Nitella",
+  "category_title": "Aquatic plants, reeds, algae and submerged vegetation",
+  "group": "Mosses stoneworts and algae",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "AQU-066",
+  "name": "Spirogyra",
+  "category_title": "Aquatic plants, reeds, algae and submerged vegetation",
+  "group": "Mosses stoneworts and algae",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "AQU-067",
+  "name": "Cladophora",
+  "category_title": "Aquatic plants, reeds, algae and submerged vegetation",
+  "group": "Mosses stoneworts and algae",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "AQU-068",
+  "name": "Water net",
+  "category_title": "Aquatic plants, reeds, algae and submerged vegetation",
+  "group": "Mosses stoneworts and algae",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "AQU-069",
+  "name": "Green algal film",
+  "category_title": "Aquatic plants, reeds, algae and submerged vegetation",
+  "group": "Mosses stoneworts and algae",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "AQU-070",
+  "name": "Diatom film",
+  "category_title": "Aquatic plants, reeds, algae and submerged vegetation",
+  "group": "Mosses stoneworts and algae",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "AQU-071",
+  "name": "Suspended green microalgae",
+  "category_title": "Aquatic plants, reeds, algae and submerged vegetation",
+  "group": "Mosses stoneworts and algae",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "AQU-072",
+  "name": "Cyanobacterial bloom",
+  "category_title": "Aquatic plants, reeds, algae and submerged vegetation",
+  "group": "Mosses stoneworts and algae",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "AQU-073",
+  "name": "Underwater anchoring roots",
+  "category_title": "Aquatic plants, reeds, algae and submerged vegetation",
+  "group": "Components",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "AQU-074",
+  "name": "Horizontal aquatic rhizome",
+  "category_title": "Aquatic plants, reeds, algae and submerged vegetation",
+  "group": "Components",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "AQU-075",
+  "name": "Upright emergent stalk",
+  "category_title": "Aquatic plants, reeds, algae and submerged vegetation",
+  "group": "Components",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "AQU-076",
+  "name": "Leaning emergent stalk",
+  "category_title": "Aquatic plants, reeds, algae and submerged vegetation",
+  "group": "Components",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "AQU-077",
+  "name": "Flexible submerged stem",
+  "category_title": "Aquatic plants, reeds, algae and submerged vegetation",
+  "group": "Components",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "AQU-078",
+  "name": "Forked submerged stem",
+  "category_title": "Aquatic plants, reeds, algae and submerged vegetation",
+  "group": "Components",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "AQU-079",
+  "name": "Short ribbon leaf",
+  "category_title": "Aquatic plants, reeds, algae and submerged vegetation",
+  "group": "Components",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "AQU-080",
+  "name": "Long ribbon leaf",
+  "category_title": "Aquatic plants, reeds, algae and submerged vegetation",
+  "group": "Components",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "AQU-081",
+  "name": "Arching reed blade",
+  "category_title": "Aquatic plants, reeds, algae and submerged vegetation",
+  "group": "Components",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "AQU-082",
+  "name": "Floating rounded leaf",
+  "category_title": "Aquatic plants, reeds, algae and submerged vegetation",
+  "group": "Components",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "AQU-086",
+  "name": "Arrow-shaped leaf",
+  "category_title": "Aquatic plants, reeds, algae and submerged vegetation",
+  "group": "Components",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "AQU-087",
+  "name": "Feathery submerged leaf",
+  "category_title": "Aquatic plants, reeds, algae and submerged vegetation",
+  "group": "Components",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "AQU-088",
+  "name": "Submerged leaf whorl",
+  "category_title": "Aquatic plants, reeds, algae and submerged vegetation",
+  "group": "Components",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "AQU-089",
+  "name": "Floating root cluster",
+  "category_title": "Aquatic plants, reeds, algae and submerged vegetation",
+  "group": "Components",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "AQU-090",
+  "name": "Emergent flower stalk",
+  "category_title": "Aquatic plants, reeds, algae and submerged vegetation",
+  "group": "Components",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "AQU-091",
+  "name": "Reproductive flower head",
+  "category_title": "Aquatic plants, reeds, algae and submerged vegetation",
+  "group": "Components",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "AQU-092",
+  "name": "Aquatic seed head",
+  "category_title": "Aquatic plants, reeds, algae and submerged vegetation",
+  "group": "Components",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "AQU-093",
+  "name": "Turion overwintering bud",
+  "category_title": "Aquatic plants, reeds, algae and submerged vegetation",
+  "group": "Components",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "AQU-094",
+  "name": "Detached drifting plant fragment",
+  "category_title": "Aquatic plants, reeds, algae and submerged vegetation",
+  "group": "Components",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "AQU-095",
+  "name": "Sparse reed bed",
+  "category_title": "Aquatic plants, reeds, algae and submerged vegetation",
+  "group": "Habitat patches",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "AQU-096",
+  "name": "Dense reed bed",
+  "category_title": "Aquatic plants, reeds, algae and submerged vegetation",
+  "group": "Habitat patches",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "AQU-097",
+  "name": "Reedmace cluster",
+  "category_title": "Aquatic plants, reeds, algae and submerged vegetation",
+  "group": "Habitat patches",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "AQU-098",
+  "name": "Floating lily pad group",
+  "category_title": "Aquatic plants, reeds, algae and submerged vegetation",
+  "group": "Habitat patches",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "AQU-099",
+  "name": "Flowering lily patch",
+  "category_title": "Aquatic plants, reeds, algae and submerged vegetation",
+  "group": "Habitat patches",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "AQU-100",
+  "name": "Duckweed surface patch",
+  "category_title": "Aquatic plants, reeds, algae and submerged vegetation",
+  "group": "Habitat patches",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "AQU-101",
+  "name": "Duckweed dense carpet",
+  "category_title": "Aquatic plants, reeds, algae and submerged vegetation",
+  "group": "Habitat patches",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "AQU-102",
+  "name": "Sparse submerged grass patch",
+  "category_title": "Aquatic plants, reeds, algae and submerged vegetation",
+  "group": "Habitat patches",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "AQU-103",
+  "name": "Dense underwater vegetation",
+  "category_title": "Aquatic plants, reeds, algae and submerged vegetation",
+  "group": "Habitat patches",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "AQU-104",
+  "name": "Stonewort meadow",
+  "category_title": "Aquatic plants, reeds, algae and submerged vegetation",
+  "group": "Habitat patches",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "AQU-105",
+  "name": "Submerged moss carpet",
+  "category_title": "Aquatic plants, reeds, algae and submerged vegetation",
+  "group": "Habitat patches",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "AQU-106",
+  "name": "Rock-attached algae patch",
+  "category_title": "Aquatic plants, reeds, algae and submerged vegetation",
+  "group": "Habitat patches",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "AQU-107",
+  "name": "Floating filamentous algae",
+  "category_title": "Aquatic plants, reeds, algae and submerged vegetation",
+  "group": "Habitat patches",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "AQU-108",
+  "name": "Seasonal dying reed bed",
+  "category_title": "Aquatic plants, reeds, algae and submerged vegetation",
+  "group": "Habitat patches",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "AQU-109",
+  "name": "Mixed pond-margin vegetation",
+  "category_title": "Aquatic plants, reeds, algae and submerged vegetation",
+  "group": "Habitat patches",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "AQU-110",
+  "name": "Flooded terrestrial grass",
+  "category_title": "Aquatic plants, reeds, algae and submerged vegetation",
+  "group": "Habitat patches",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "TRC-001",
+  "name": "English oak",
+  "category_title": "Tree canopy, woodland layers and procedural forests",
+  "group": "Deciduous",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "TRC-002",
+  "name": "Sessile oak",
+  "category_title": "Tree canopy, woodland layers and procedural forests",
+  "group": "Deciduous",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "TRC-004",
+  "name": "Downy birch",
+  "category_title": "Tree canopy, woodland layers and procedural forests",
+  "group": "Deciduous",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "TRC-005",
+  "name": "European beech",
+  "category_title": "Tree canopy, woodland layers and procedural forests",
+  "group": "Deciduous",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "TRC-006",
+  "name": "European ash",
+  "category_title": "Tree canopy, woodland layers and procedural forests",
+  "group": "Deciduous",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "TRC-007",
+  "name": "Sycamore",
+  "category_title": "Tree canopy, woodland layers and procedural forests",
+  "group": "Deciduous",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "TRC-008",
+  "name": "Field maple",
+  "category_title": "Tree canopy, woodland layers and procedural forests",
+  "group": "Deciduous",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "TRC-009",
+  "name": "Norway maple",
+  "category_title": "Tree canopy, woodland layers and procedural forests",
+  "group": "Deciduous",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "TRC-010",
+  "name": "Common hornbeam",
+  "category_title": "Tree canopy, woodland layers and procedural forests",
+  "group": "Deciduous",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "TRC-011",
+  "name": "Sweet chestnut",
+  "category_title": "Tree canopy, woodland layers and procedural forests",
+  "group": "Deciduous",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "TRC-012",
+  "name": "Horse chestnut",
+  "category_title": "Tree canopy, woodland layers and procedural forests",
+  "group": "Deciduous",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "TRC-013",
+  "name": "Small-leaved lime",
+  "category_title": "Tree canopy, woodland layers and procedural forests",
+  "group": "Deciduous",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "TRC-014",
+  "name": "Large-leaved lime",
+  "category_title": "Tree canopy, woodland layers and procedural forests",
+  "group": "Deciduous",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "TRC-015",
+  "name": "Wych elm",
+  "category_title": "Tree canopy, woodland layers and procedural forests",
+  "group": "Deciduous",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "TRC-016",
+  "name": "English elm",
+  "category_title": "Tree canopy, woodland layers and procedural forests",
+  "group": "Deciduous",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "TRC-017",
+  "name": "European aspen",
+  "category_title": "Tree canopy, woodland layers and procedural forests",
+  "group": "Deciduous",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "TRC-018",
+  "name": "Black poplar",
+  "category_title": "Tree canopy, woodland layers and procedural forests",
+  "group": "Deciduous",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "TRC-019",
+  "name": "Lombardy poplar",
+  "category_title": "Tree canopy, woodland layers and procedural forests",
+  "group": "Deciduous",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "TRC-020",
+  "name": "Rowan",
+  "category_title": "Tree canopy, woodland layers and procedural forests",
+  "group": "Deciduous",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "TRC-021",
+  "name": "Wild cherry",
+  "category_title": "Tree canopy, woodland layers and procedural forests",
+  "group": "Deciduous",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "TRC-022",
+  "name": "Crab apple",
+  "category_title": "Tree canopy, woodland layers and procedural forests",
+  "group": "Deciduous",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "TRC-023",
+  "name": "Wild service tree",
+  "category_title": "Tree canopy, woodland layers and procedural forests",
+  "group": "Deciduous",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "TRC-024",
+  "name": "Whitebeam",
+  "category_title": "Tree canopy, woodland layers and procedural forests",
+  "group": "Deciduous",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "TRC-025",
+  "name": "Walnut",
+  "category_title": "Tree canopy, woodland layers and procedural forests",
+  "group": "Deciduous",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "TRC-026",
+  "name": "Scots pine",
+  "category_title": "Tree canopy, woodland layers and procedural forests",
+  "group": "Conifers evergreen",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "TRC-027",
+  "name": "Norway spruce",
+  "category_title": "Tree canopy, woodland layers and procedural forests",
+  "group": "Conifers evergreen",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "TRC-028",
+  "name": "Sitka spruce",
+  "category_title": "Tree canopy, woodland layers and procedural forests",
+  "group": "Conifers evergreen",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "TRC-029",
+  "name": "European larch",
+  "category_title": "Tree canopy, woodland layers and procedural forests",
+  "group": "Conifers evergreen",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "TRC-030",
+  "name": "Japanese larch",
+  "category_title": "Tree canopy, woodland layers and procedural forests",
+  "group": "Conifers evergreen",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "TRC-031",
+  "name": "Silver fir",
+  "category_title": "Tree canopy, woodland layers and procedural forests",
+  "group": "Conifers evergreen",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "TRC-032",
+  "name": "Douglas fir",
+  "category_title": "Tree canopy, woodland layers and procedural forests",
+  "group": "Conifers evergreen",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "TRC-033",
+  "name": "European yew",
+  "category_title": "Tree canopy, woodland layers and procedural forests",
+  "group": "Conifers evergreen",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "TRC-034",
+  "name": "Western red cedar",
+  "category_title": "Tree canopy, woodland layers and procedural forests",
+  "group": "Conifers evergreen",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "TRC-035",
+  "name": "Common juniper",
+  "category_title": "Tree canopy, woodland layers and procedural forests",
+  "group": "Conifers evergreen",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "TRC-036",
+  "name": "Atlas cedar",
+  "category_title": "Tree canopy, woodland layers and procedural forests",
+  "group": "Conifers evergreen",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "TRC-037",
+  "name": "Giant sequoia",
+  "category_title": "Tree canopy, woodland layers and procedural forests",
+  "group": "Conifers evergreen",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "TRC-039",
+  "name": "White willow",
+  "category_title": "Tree canopy, woodland layers and procedural forests",
+  "group": "Riparian",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "TRC-040",
+  "name": "Crack willow",
+  "category_title": "Tree canopy, woodland layers and procedural forests",
+  "group": "Riparian",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "TRC-041",
+  "name": "Goat willow",
+  "category_title": "Tree canopy, woodland layers and procedural forests",
+  "group": "Riparian",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "TRC-042",
+  "name": "Black alder",
+  "category_title": "Tree canopy, woodland layers and procedural forests",
+  "group": "Riparian",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "TRC-043",
+  "name": "Grey alder",
+  "category_title": "Tree canopy, woodland layers and procedural forests",
+  "group": "Riparian",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "TRC-044",
+  "name": "Swamp cypress",
+  "category_title": "Tree canopy, woodland layers and procedural forests",
+  "group": "Riparian",
+  "type": "Visual asset"
+ }
+]

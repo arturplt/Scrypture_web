@@ -1,0 +1,1031 @@
+[
+ {
+  "planning_id": "RES-042",
+  "name": "Redcurrant",
+  "category_title": "Seeds, fruits, nuts, natural resources and collectible items",
+  "group": "Wild fruit",
+  "type": "Resource/reference"
+ },
+ {
+  "planning_id": "RES-043",
+  "name": "Gooseberry",
+  "category_title": "Seeds, fruits, nuts, natural resources and collectible items",
+  "group": "Wild fruit",
+  "type": "Resource/reference"
+ },
+ {
+  "planning_id": "RES-044",
+  "name": "Elderberry",
+  "category_title": "Seeds, fruits, nuts, natural resources and collectible items",
+  "group": "Wild fruit",
+  "type": "Resource/reference"
+ },
+ {
+  "planning_id": "RES-045",
+  "name": "Sloe",
+  "category_title": "Seeds, fruits, nuts, natural resources and collectible items",
+  "group": "Wild fruit",
+  "type": "Resource/reference"
+ },
+ {
+  "planning_id": "RES-046",
+  "name": "Hawthorn fruit",
+  "category_title": "Seeds, fruits, nuts, natural resources and collectible items",
+  "group": "Wild fruit",
+  "type": "Resource/reference"
+ },
+ {
+  "planning_id": "RES-047",
+  "name": "Rowan berry",
+  "category_title": "Seeds, fruits, nuts, natural resources and collectible items",
+  "group": "Wild fruit",
+  "type": "Resource/reference"
+ },
+ {
+  "planning_id": "RES-048",
+  "name": "Rosehip",
+  "category_title": "Seeds, fruits, nuts, natural resources and collectible items",
+  "group": "Wild fruit",
+  "type": "Resource/reference"
+ },
+ {
+  "planning_id": "RES-049",
+  "name": "Sea buckthorn berry",
+  "category_title": "Seeds, fruits, nuts, natural resources and collectible items",
+  "group": "Wild fruit",
+  "type": "Resource/reference"
+ },
+ {
+  "planning_id": "RES-050",
+  "name": "Crab apple",
+  "category_title": "Seeds, fruits, nuts, natural resources and collectible items",
+  "group": "Wild fruit",
+  "type": "Resource/reference"
+ },
+ {
+  "planning_id": "RES-051",
+  "name": "Wild cherry",
+  "category_title": "Seeds, fruits, nuts, natural resources and collectible items",
+  "group": "Wild fruit",
+  "type": "Resource/reference"
+ },
+ {
+  "planning_id": "RES-052",
+  "name": "Wild service fruit",
+  "category_title": "Seeds, fruits, nuts, natural resources and collectible items",
+  "group": "Wild fruit",
+  "type": "Resource/reference"
+ },
+ {
+  "planning_id": "RES-053",
+  "name": "Guelder rose berry",
+  "category_title": "Seeds, fruits, nuts, natural resources and collectible items",
+  "group": "Wild fruit",
+  "type": "Resource/reference"
+ },
+ {
+  "planning_id": "RES-054",
+  "name": "Holly berry",
+  "category_title": "Seeds, fruits, nuts, natural resources and collectible items",
+  "group": "Wild fruit",
+  "type": "Resource/reference"
+ },
+ {
+  "planning_id": "RES-055",
+  "name": "Spindle fruit",
+  "category_title": "Seeds, fruits, nuts, natural resources and collectible items",
+  "group": "Wild fruit",
+  "type": "Resource/reference"
+ },
+ {
+  "planning_id": "RES-056",
+  "name": "Ivy berry",
+  "category_title": "Seeds, fruits, nuts, natural resources and collectible items",
+  "group": "Wild fruit",
+  "type": "Resource/reference"
+ },
+ {
+  "planning_id": "RES-057",
+  "name": "Apple",
+  "category_title": "Seeds, fruits, nuts, natural resources and collectible items",
+  "group": "Cultivated produce",
+  "type": "Resource/reference"
+ },
+ {
+  "planning_id": "RES-058",
+  "name": "Pear",
+  "category_title": "Seeds, fruits, nuts, natural resources and collectible items",
+  "group": "Cultivated produce",
+  "type": "Resource/reference"
+ },
+ {
+  "planning_id": "RES-059",
+  "name": "Plum",
+  "category_title": "Seeds, fruits, nuts, natural resources and collectible items",
+  "group": "Cultivated produce",
+  "type": "Resource/reference"
+ },
+ {
+  "planning_id": "RES-060",
+  "name": "Quince",
+  "category_title": "Seeds, fruits, nuts, natural resources and collectible items",
+  "group": "Cultivated produce",
+  "type": "Resource/reference"
+ },
+ {
+  "planning_id": "RES-061",
+  "name": "Cherry",
+  "category_title": "Seeds, fruits, nuts, natural resources and collectible items",
+  "group": "Cultivated produce",
+  "type": "Resource/reference"
+ },
+ {
+  "planning_id": "RES-062",
+  "name": "Carrot",
+  "category_title": "Seeds, fruits, nuts, natural resources and collectible items",
+  "group": "Cultivated produce",
+  "type": "Resource/reference"
+ },
+ {
+  "planning_id": "RES-063",
+  "name": "Parsnip",
+  "category_title": "Seeds, fruits, nuts, natural resources and collectible items",
+  "group": "Cultivated produce",
+  "type": "Resource/reference"
+ },
+ {
+  "planning_id": "RES-064",
+  "name": "Beetroot",
+  "category_title": "Seeds, fruits, nuts, natural resources and collectible items",
+  "group": "Cultivated produce",
+  "type": "Resource/reference"
+ },
+ {
+  "planning_id": "RES-065",
+  "name": "Turnip",
+  "category_title": "Seeds, fruits, nuts, natural resources and collectible items",
+  "group": "Cultivated produce",
+  "type": "Resource/reference"
+ },
+ {
+  "planning_id": "RES-066",
+  "name": "Swede",
+  "category_title": "Seeds, fruits, nuts, natural resources and collectible items",
+  "group": "Cultivated produce",
+  "type": "Resource/reference"
+ },
+ {
+  "planning_id": "RES-067",
+  "name": "Potato",
+  "category_title": "Seeds, fruits, nuts, natural resources and collectible items",
+  "group": "Cultivated produce",
+  "type": "Resource/reference"
+ },
+ {
+  "planning_id": "RES-068",
+  "name": "Radish",
+  "category_title": "Seeds, fruits, nuts, natural resources and collectible items",
+  "group": "Cultivated produce",
+  "type": "Resource/reference"
+ },
+ {
+  "planning_id": "RES-069",
+  "name": "Onion",
+  "category_title": "Seeds, fruits, nuts, natural resources and collectible items",
+  "group": "Cultivated produce",
+  "type": "Resource/reference"
+ },
+ {
+  "planning_id": "RES-070",
+  "name": "Garlic",
+  "category_title": "Seeds, fruits, nuts, natural resources and collectible items",
+  "group": "Cultivated produce",
+  "type": "Resource/reference"
+ },
+ {
+  "planning_id": "RES-071",
+  "name": "Leek",
+  "category_title": "Seeds, fruits, nuts, natural resources and collectible items",
+  "group": "Cultivated produce",
+  "type": "Resource/reference"
+ },
+ {
+  "planning_id": "RES-072",
+  "name": "Cabbage",
+  "category_title": "Seeds, fruits, nuts, natural resources and collectible items",
+  "group": "Cultivated produce",
+  "type": "Resource/reference"
+ },
+ {
+  "planning_id": "RES-073",
+  "name": "Lettuce",
+  "category_title": "Seeds, fruits, nuts, natural resources and collectible items",
+  "group": "Cultivated produce",
+  "type": "Resource/reference"
+ },
+ {
+  "planning_id": "RES-074",
+  "name": "Pea pod",
+  "category_title": "Seeds, fruits, nuts, natural resources and collectible items",
+  "group": "Cultivated produce",
+  "type": "Resource/reference"
+ },
+ {
+  "planning_id": "RES-075",
+  "name": "Bean pod",
+  "category_title": "Seeds, fruits, nuts, natural resources and collectible items",
+  "group": "Cultivated produce",
+  "type": "Resource/reference"
+ },
+ {
+  "planning_id": "RES-076",
+  "name": "Pumpkin",
+  "category_title": "Seeds, fruits, nuts, natural resources and collectible items",
+  "group": "Cultivated produce",
+  "type": "Resource/reference"
+ },
+ {
+  "planning_id": "RES-077",
+  "name": "Cut wildflower",
+  "category_title": "Seeds, fruits, nuts, natural resources and collectible items",
+  "group": "Plant materials",
+  "type": "Resource/reference"
+ },
+ {
+  "planning_id": "RES-078",
+  "name": "Wildflower bouquet",
+  "category_title": "Seeds, fruits, nuts, natural resources and collectible items",
+  "group": "Plant materials",
+  "type": "Resource/reference"
+ },
+ {
+  "planning_id": "RES-079",
+  "name": "Dried flower bundle",
+  "category_title": "Seeds, fruits, nuts, natural resources and collectible items",
+  "group": "Plant materials",
+  "type": "Resource/reference"
+ },
+ {
+  "planning_id": "RES-080",
+  "name": "Dandelion flower",
+  "category_title": "Seeds, fruits, nuts, natural resources and collectible items",
+  "group": "Plant materials",
+  "type": "Resource/reference"
+ },
+ {
+  "planning_id": "RES-081",
+  "name": "Clover flower",
+  "category_title": "Seeds, fruits, nuts, natural resources and collectible items",
+  "group": "Plant materials",
+  "type": "Resource/reference"
+ },
+ {
+  "planning_id": "RES-082",
+  "name": "Lavender sprig",
+  "category_title": "Seeds, fruits, nuts, natural resources and collectible items",
+  "group": "Plant materials",
+  "type": "Resource/reference"
+ },
+ {
+  "planning_id": "RES-083",
+  "name": "Mint sprig",
+  "category_title": "Seeds, fruits, nuts, natural resources and collectible items",
+  "group": "Plant materials",
+  "type": "Resource/reference"
+ },
+ {
+  "planning_id": "RES-084",
+  "name": "Wild thyme sprig",
+  "category_title": "Seeds, fruits, nuts, natural resources and collectible items",
+  "group": "Plant materials",
+  "type": "Resource/reference"
+ },
+ {
+  "planning_id": "RES-085",
+  "name": "Rosemary sprig",
+  "category_title": "Seeds, fruits, nuts, natural resources and collectible items",
+  "group": "Plant materials",
+  "type": "Resource/reference"
+ },
+ {
+  "planning_id": "RES-086",
+  "name": "Sage leaf",
+  "category_title": "Seeds, fruits, nuts, natural resources and collectible items",
+  "group": "Plant materials",
+  "type": "Resource/reference"
+ },
+ {
+  "planning_id": "RES-087",
+  "name": "Yarrow sprig",
+  "category_title": "Seeds, fruits, nuts, natural resources and collectible items",
+  "group": "Plant materials",
+  "type": "Resource/reference"
+ },
+ {
+  "planning_id": "RES-088",
+  "name": "Chamomile flower",
+  "category_title": "Seeds, fruits, nuts, natural resources and collectible items",
+  "group": "Plant materials",
+  "type": "Resource/reference"
+ },
+ {
+  "planning_id": "RES-089",
+  "name": "Nettle leaf",
+  "category_title": "Seeds, fruits, nuts, natural resources and collectible items",
+  "group": "Plant materials",
+  "type": "Resource/reference"
+ },
+ {
+  "planning_id": "RES-090",
+  "name": "Wild garlic leaf",
+  "category_title": "Seeds, fruits, nuts, natural resources and collectible items",
+  "group": "Plant materials",
+  "type": "Resource/reference"
+ },
+ {
+  "planning_id": "RES-091",
+  "name": "Sorrel leaf",
+  "category_title": "Seeds, fruits, nuts, natural resources and collectible items",
+  "group": "Plant materials",
+  "type": "Resource/reference"
+ },
+ {
+  "planning_id": "RES-092",
+  "name": "Plantain leaf",
+  "category_title": "Seeds, fruits, nuts, natural resources and collectible items",
+  "group": "Plant materials",
+  "type": "Resource/reference"
+ },
+ {
+  "planning_id": "RES-093",
+  "name": "Fern frond",
+  "category_title": "Seeds, fruits, nuts, natural resources and collectible items",
+  "group": "Plant materials",
+  "type": "Resource/reference"
+ },
+ {
+  "planning_id": "RES-094",
+  "name": "Reed stalk",
+  "category_title": "Seeds, fruits, nuts, natural resources and collectible items",
+  "group": "Plant materials",
+  "type": "Resource/reference"
+ },
+ {
+  "planning_id": "RES-095",
+  "name": "Reedmace seed head",
+  "category_title": "Seeds, fruits, nuts, natural resources and collectible items",
+  "group": "Plant materials",
+  "type": "Resource/reference"
+ },
+ {
+  "planning_id": "RES-096",
+  "name": "Grass seed head",
+  "category_title": "Seeds, fruits, nuts, natural resources and collectible items",
+  "group": "Plant materials",
+  "type": "Resource/reference"
+ },
+ {
+  "planning_id": "RES-097",
+  "name": "Dry grass bundle",
+  "category_title": "Seeds, fruits, nuts, natural resources and collectible items",
+  "group": "Plant materials",
+  "type": "Resource/reference"
+ },
+ {
+  "planning_id": "RES-098",
+  "name": "Fresh grass bundle",
+  "category_title": "Seeds, fruits, nuts, natural resources and collectible items",
+  "group": "Plant materials",
+  "type": "Resource/reference"
+ },
+ {
+  "planning_id": "RES-099",
+  "name": "Moss clump",
+  "category_title": "Seeds, fruits, nuts, natural resources and collectible items",
+  "group": "Plant materials",
+  "type": "Resource/reference"
+ },
+ {
+  "planning_id": "RES-100",
+  "name": "Lichen fragment",
+  "category_title": "Seeds, fruits, nuts, natural resources and collectible items",
+  "group": "Plant materials",
+  "type": "Resource/reference"
+ },
+ {
+  "planning_id": "RES-101",
+  "name": "Small twig",
+  "category_title": "Seeds, fruits, nuts, natural resources and collectible items",
+  "group": "Construction resources",
+  "type": "Resource/reference"
+ },
+ {
+  "planning_id": "RES-102",
+  "name": "Straight stick",
+  "category_title": "Seeds, fruits, nuts, natural resources and collectible items",
+  "group": "Construction resources",
+  "type": "Resource/reference"
+ },
+ {
+  "planning_id": "RES-103",
+  "name": "Forked stick",
+  "category_title": "Seeds, fruits, nuts, natural resources and collectible items",
+  "group": "Construction resources",
+  "type": "Resource/reference"
+ },
+ {
+  "planning_id": "RES-104",
+  "name": "Small branch",
+  "category_title": "Seeds, fruits, nuts, natural resources and collectible items",
+  "group": "Construction resources",
+  "type": "Resource/reference"
+ },
+ {
+  "planning_id": "RES-105",
+  "name": "Large branch",
+  "category_title": "Seeds, fruits, nuts, natural resources and collectible items",
+  "group": "Construction resources",
+  "type": "Resource/reference"
+ },
+ {
+  "planning_id": "RES-106",
+  "name": "Fresh log",
+  "category_title": "Seeds, fruits, nuts, natural resources and collectible items",
+  "group": "Construction resources",
+  "type": "Resource/reference"
+ },
+ {
+  "planning_id": "RES-107",
+  "name": "Dry log",
+  "category_title": "Seeds, fruits, nuts, natural resources and collectible items",
+  "group": "Construction resources",
+  "type": "Resource/reference"
+ },
+ {
+  "planning_id": "RES-108",
+  "name": "Split firewood",
+  "category_title": "Seeds, fruits, nuts, natural resources and collectible items",
+  "group": "Construction resources",
+  "type": "Resource/reference"
+ },
+ {
+  "planning_id": "RES-109",
+  "name": "Bark fragment",
+  "category_title": "Seeds, fruits, nuts, natural resources and collectible items",
+  "group": "Construction resources",
+  "type": "Resource/reference"
+ },
+ {
+  "planning_id": "RES-110",
+  "name": "Birch bark strip",
+  "category_title": "Seeds, fruits, nuts, natural resources and collectible items",
+  "group": "Construction resources",
+  "type": "Resource/reference"
+ },
+ {
+  "planning_id": "RES-111",
+  "name": "Wood chips",
+  "category_title": "Seeds, fruits, nuts, natural resources and collectible items",
+  "group": "Construction resources",
+  "type": "Resource/reference"
+ },
+ {
+  "planning_id": "RES-112",
+  "name": "Sawdust",
+  "category_title": "Seeds, fruits, nuts, natural resources and collectible items",
+  "group": "Construction resources",
+  "type": "Resource/reference"
+ },
+ {
+  "planning_id": "RES-113",
+  "name": "Wooden plank",
+  "category_title": "Seeds, fruits, nuts, natural resources and collectible items",
+  "group": "Construction resources",
+  "type": "Resource/reference"
+ },
+ {
+  "planning_id": "RES-114",
+  "name": "Wooden beam",
+  "category_title": "Seeds, fruits, nuts, natural resources and collectible items",
+  "group": "Construction resources",
+  "type": "Resource/reference"
+ },
+ {
+  "planning_id": "RES-115",
+  "name": "Wooden stake",
+  "category_title": "Seeds, fruits, nuts, natural resources and collectible items",
+  "group": "Construction resources",
+  "type": "Resource/reference"
+ },
+ {
+  "planning_id": "RES-116",
+  "name": "Wooden peg",
+  "category_title": "Seeds, fruits, nuts, natural resources and collectible items",
+  "group": "Construction resources",
+  "type": "Resource/reference"
+ },
+ {
+  "planning_id": "RES-117",
+  "name": "Root fibre",
+  "category_title": "Seeds, fruits, nuts, natural resources and collectible items",
+  "group": "Construction resources",
+  "type": "Resource/reference"
+ },
+ {
+  "planning_id": "RES-118",
+  "name": "Plant fibre",
+  "category_title": "Seeds, fruits, nuts, natural resources and collectible items",
+  "group": "Construction resources",
+  "type": "Resource/reference"
+ },
+ {
+  "planning_id": "RES-119",
+  "name": "Twisted cord",
+  "category_title": "Seeds, fruits, nuts, natural resources and collectible items",
+  "group": "Construction resources",
+  "type": "Resource/reference"
+ },
+ {
+  "planning_id": "RES-120",
+  "name": "Woven rope",
+  "category_title": "Seeds, fruits, nuts, natural resources and collectible items",
+  "group": "Construction resources",
+  "type": "Resource/reference"
+ },
+ {
+  "planning_id": "RES-121",
+  "name": "Reed bundle",
+  "category_title": "Seeds, fruits, nuts, natural resources and collectible items",
+  "group": "Construction resources",
+  "type": "Resource/reference"
+ },
+ {
+  "planning_id": "RES-122",
+  "name": "Straw bundle",
+  "category_title": "Seeds, fruits, nuts, natural resources and collectible items",
+  "group": "Construction resources",
+  "type": "Resource/reference"
+ },
+ {
+  "planning_id": "RES-123",
+  "name": "Branch bundle",
+  "category_title": "Seeds, fruits, nuts, natural resources and collectible items",
+  "group": "Construction resources",
+  "type": "Resource/reference"
+ },
+ {
+  "planning_id": "RES-124",
+  "name": "Wattle bundle",
+  "category_title": "Seeds, fruits, nuts, natural resources and collectible items",
+  "group": "Construction resources",
+  "type": "Resource/reference"
+ },
+ {
+  "planning_id": "RES-125",
+  "name": "Loose fertile soil",
+  "category_title": "Seeds, fruits, nuts, natural resources and collectible items",
+  "group": "Soil and minerals",
+  "type": "Resource/reference"
+ },
+ {
+  "planning_id": "RES-126",
+  "name": "Humus",
+  "category_title": "Seeds, fruits, nuts, natural resources and collectible items",
+  "group": "Soil and minerals",
+  "type": "Resource/reference"
+ },
+ {
+  "planning_id": "RES-127",
+  "name": "Sand",
+  "category_title": "Seeds, fruits, nuts, natural resources and collectible items",
+  "group": "Soil and minerals",
+  "type": "Resource/reference"
+ },
+ {
+  "planning_id": "RES-128",
+  "name": "Gravel",
+  "category_title": "Seeds, fruits, nuts, natural resources and collectible items",
+  "group": "Soil and minerals",
+  "type": "Resource/reference"
+ },
+ {
+  "planning_id": "RES-129",
+  "name": "Clay lump",
+  "category_title": "Seeds, fruits, nuts, natural resources and collectible items",
+  "group": "Soil and minerals",
+  "type": "Resource/reference"
+ },
+ {
+  "planning_id": "RES-130",
+  "name": "Mud lump",
+  "category_title": "Seeds, fruits, nuts, natural resources and collectible items",
+  "group": "Soil and minerals",
+  "type": "Resource/reference"
+ },
+ {
+  "planning_id": "RES-131",
+  "name": "Peat sample",
+  "category_title": "Seeds, fruits, nuts, natural resources and collectible items",
+  "group": "Soil and minerals",
+  "type": "Resource/reference"
+ },
+ {
+  "planning_id": "RES-132",
+  "name": "Small stone",
+  "category_title": "Seeds, fruits, nuts, natural resources and collectible items",
+  "group": "Soil and minerals",
+  "type": "Resource/reference"
+ },
+ {
+  "planning_id": "RES-133",
+  "name": "Large stone",
+  "category_title": "Seeds, fruits, nuts, natural resources and collectible items",
+  "group": "Soil and minerals",
+  "type": "Resource/reference"
+ },
+ {
+  "planning_id": "RES-134",
+  "name": "Flat stone",
+  "category_title": "Seeds, fruits, nuts, natural resources and collectible items",
+  "group": "Soil and minerals",
+  "type": "Resource/reference"
+ },
+ {
+  "planning_id": "RES-135",
+  "name": "Flint fragment",
+  "category_title": "Seeds, fruits, nuts, natural resources and collectible items",
+  "group": "Soil and minerals",
+  "type": "Resource/reference"
+ },
+ {
+  "planning_id": "RES-136",
+  "name": "Slate fragment",
+  "category_title": "Seeds, fruits, nuts, natural resources and collectible items",
+  "group": "Soil and minerals",
+  "type": "Resource/reference"
+ },
+ {
+  "planning_id": "RES-137",
+  "name": "Limestone fragment",
+  "category_title": "Seeds, fruits, nuts, natural resources and collectible items",
+  "group": "Soil and minerals",
+  "type": "Resource/reference"
+ },
+ {
+  "planning_id": "RES-138",
+  "name": "Granite fragment",
+  "category_title": "Seeds, fruits, nuts, natural resources and collectible items",
+  "group": "Soil and minerals",
+  "type": "Resource/reference"
+ },
+ {
+  "planning_id": "RES-139",
+  "name": "Sandstone fragment",
+  "category_title": "Seeds, fruits, nuts, natural resources and collectible items",
+  "group": "Soil and minerals",
+  "type": "Resource/reference"
+ },
+ {
+  "planning_id": "RES-140",
+  "name": "Basalt fragment",
+  "category_title": "Seeds, fruits, nuts, natural resources and collectible items",
+  "group": "Soil and minerals",
+  "type": "Resource/reference"
+ },
+ {
+  "planning_id": "RES-141",
+  "name": "Chalk fragment",
+  "category_title": "Seeds, fruits, nuts, natural resources and collectible items",
+  "group": "Soil and minerals",
+  "type": "Resource/reference"
+ },
+ {
+  "planning_id": "RES-142",
+  "name": "Quartz specimen",
+  "category_title": "Seeds, fruits, nuts, natural resources and collectible items",
+  "group": "Soil and minerals",
+  "type": "Resource/reference"
+ },
+ {
+  "planning_id": "RES-143",
+  "name": "Amethyst specimen",
+  "category_title": "Seeds, fruits, nuts, natural resources and collectible items",
+  "group": "Soil and minerals",
+  "type": "Resource/reference"
+ },
+ {
+  "planning_id": "RES-144",
+  "name": "Pyrite specimen",
+  "category_title": "Seeds, fruits, nuts, natural resources and collectible items",
+  "group": "Soil and minerals",
+  "type": "Resource/reference"
+ },
+ {
+  "planning_id": "RES-145",
+  "name": "Fluorite specimen",
+  "category_title": "Seeds, fruits, nuts, natural resources and collectible items",
+  "group": "Soil and minerals",
+  "type": "Resource/reference"
+ },
+ {
+  "planning_id": "RES-146",
+  "name": "Calcite specimen",
+  "category_title": "Seeds, fruits, nuts, natural resources and collectible items",
+  "group": "Soil and minerals",
+  "type": "Resource/reference"
+ },
+ {
+  "planning_id": "RES-147",
+  "name": "Copper specimen",
+  "category_title": "Seeds, fruits, nuts, natural resources and collectible items",
+  "group": "Soil and minerals",
+  "type": "Resource/reference"
+ },
+ {
+  "planning_id": "RES-148",
+  "name": "Gold specimen",
+  "category_title": "Seeds, fruits, nuts, natural resources and collectible items",
+  "group": "Soil and minerals",
+  "type": "Resource/reference"
+ },
+ {
+  "planning_id": "RES-149",
+  "name": "Small feather",
+  "category_title": "Seeds, fruits, nuts, natural resources and collectible items",
+  "group": "Animal resources",
+  "type": "Resource/reference"
+ },
+ {
+  "planning_id": "RES-150",
+  "name": "Flight feather",
+  "category_title": "Seeds, fruits, nuts, natural resources and collectible items",
+  "group": "Animal resources",
+  "type": "Resource/reference"
+ },
+ {
+  "planning_id": "RES-151",
+  "name": "Tail feather",
+  "category_title": "Seeds, fruits, nuts, natural resources and collectible items",
+  "group": "Animal resources",
+  "type": "Resource/reference"
+ },
+ {
+  "planning_id": "RES-152",
+  "name": "Down feather",
+  "category_title": "Seeds, fruits, nuts, natural resources and collectible items",
+  "group": "Animal resources",
+  "type": "Resource/reference"
+ },
+ {
+  "planning_id": "RES-153",
+  "name": "Shed fur tuft",
+  "category_title": "Seeds, fruits, nuts, natural resources and collectible items",
+  "group": "Animal resources",
+  "type": "Resource/reference"
+ },
+ {
+  "planning_id": "RES-154",
+  "name": "Shed deer antler",
+  "category_title": "Seeds, fruits, nuts, natural resources and collectible items",
+  "group": "Animal resources",
+  "type": "Resource/reference"
+ },
+ {
+  "planning_id": "RES-155",
+  "name": "Shed snake skin",
+  "category_title": "Seeds, fruits, nuts, natural resources and collectible items",
+  "group": "Animal resources",
+  "type": "Resource/reference"
+ },
+ {
+  "planning_id": "RES-156",
+  "name": "Empty snail shell",
+  "category_title": "Seeds, fruits, nuts, natural resources and collectible items",
+  "group": "Animal resources",
+  "type": "Resource/reference"
+ },
+ {
+  "planning_id": "RES-157",
+  "name": "Mussel shell",
+  "category_title": "Seeds, fruits, nuts, natural resources and collectible items",
+  "group": "Animal resources",
+  "type": "Resource/reference"
+ },
+ {
+  "planning_id": "RES-158",
+  "name": "Empty crayfish moult",
+  "category_title": "Seeds, fruits, nuts, natural resources and collectible items",
+  "group": "Animal resources",
+  "type": "Resource/reference"
+ },
+ {
+  "planning_id": "RES-159",
+  "name": "Insect exoskeleton",
+  "category_title": "Seeds, fruits, nuts, natural resources and collectible items",
+  "group": "Animal resources",
+  "type": "Resource/reference"
+ },
+ {
+  "planning_id": "RES-160",
+  "name": "Empty chrysalis",
+  "category_title": "Seeds, fruits, nuts, natural resources and collectible items",
+  "group": "Animal resources",
+  "type": "Resource/reference"
+ },
+ {
+  "planning_id": "RES-161",
+  "name": "Empty cocoon",
+  "category_title": "Seeds, fruits, nuts, natural resources and collectible items",
+  "group": "Animal resources",
+  "type": "Resource/reference"
+ },
+ {
+  "planning_id": "RES-162",
+  "name": "Eggshell fragment",
+  "category_title": "Seeds, fruits, nuts, natural resources and collectible items",
+  "group": "Animal resources",
+  "type": "Resource/reference"
+ },
+ {
+  "planning_id": "RES-163",
+  "name": "Wax fragment",
+  "category_title": "Seeds, fruits, nuts, natural resources and collectible items",
+  "group": "Animal resources",
+  "type": "Resource/reference"
+ },
+ {
+  "planning_id": "RES-164",
+  "name": "Spider silk",
+  "category_title": "Seeds, fruits, nuts, natural resources and collectible items",
+  "group": "Animal resources",
+  "type": "Resource/reference"
+ },
+ {
+  "planning_id": "RES-165",
+  "name": "Empty caddisfly case",
+  "category_title": "Seeds, fruits, nuts, natural resources and collectible items",
+  "group": "Animal resources",
+  "type": "Resource/reference"
+ },
+ {
+  "planning_id": "RES-166",
+  "name": "Owl pellet",
+  "category_title": "Seeds, fruits, nuts, natural resources and collectible items",
+  "group": "Animal resources",
+  "type": "Resource/reference"
+ },
+ {
+  "planning_id": "RES-167",
+  "name": "Small mushroom specimen",
+  "category_title": "Seeds, fruits, nuts, natural resources and collectible items",
+  "group": "Fungi",
+  "type": "Resource/reference"
+ },
+ {
+  "planning_id": "RES-168",
+  "name": "Large mushroom specimen",
+  "category_title": "Seeds, fruits, nuts, natural resources and collectible items",
+  "group": "Fungi",
+  "type": "Resource/reference"
+ },
+ {
+  "planning_id": "RES-169",
+  "name": "Bracket fungus specimen",
+  "category_title": "Seeds, fruits, nuts, natural resources and collectible items",
+  "group": "Fungi",
+  "type": "Resource/reference"
+ },
+ {
+  "planning_id": "RES-170",
+  "name": "Dried mushroom",
+  "category_title": "Seeds, fruits, nuts, natural resources and collectible items",
+  "group": "Fungi",
+  "type": "Resource/reference"
+ },
+ {
+  "planning_id": "RES-171",
+  "name": "Fungal spore sample",
+  "category_title": "Seeds, fruits, nuts, natural resources and collectible items",
+  "group": "Fungi",
+  "type": "Resource/reference"
+ },
+ {
+  "planning_id": "RES-172",
+  "name": "Mycelium sample",
+  "category_title": "Seeds, fruits, nuts, natural resources and collectible items",
+  "group": "Fungi",
+  "type": "Resource/reference"
+ },
+ {
+  "planning_id": "RES-173",
+  "name": "Truffle specimen",
+  "category_title": "Seeds, fruits, nuts, natural resources and collectible items",
+  "group": "Fungi",
+  "type": "Resource/reference"
+ },
+ {
+  "planning_id": "RES-174",
+  "name": "Puffball specimen",
+  "category_title": "Seeds, fruits, nuts, natural resources and collectible items",
+  "group": "Fungi",
+  "type": "Resource/reference"
+ },
+ {
+  "planning_id": "RES-175",
+  "name": "Decaying wood sample",
+  "category_title": "Seeds, fruits, nuts, natural resources and collectible items",
+  "group": "Fungi",
+  "type": "Resource/reference"
+ },
+ {
+  "planning_id": "RES-176",
+  "name": "Fungal-colonised bark",
+  "category_title": "Seeds, fruits, nuts, natural resources and collectible items",
+  "group": "Fungi",
+  "type": "Resource/reference"
+ },
+ {
+  "planning_id": "RES-177",
+  "name": "Freshwater sample",
+  "category_title": "Seeds, fruits, nuts, natural resources and collectible items",
+  "group": "Environmental samples",
+  "type": "Resource/reference"
+ },
+ {
+  "planning_id": "RES-178",
+  "name": "Rainwater sample",
+  "category_title": "Seeds, fruits, nuts, natural resources and collectible items",
+  "group": "Environmental samples",
+  "type": "Resource/reference"
+ },
+ {
+  "planning_id": "RES-179",
+  "name": "Pond sediment sample",
+  "category_title": "Seeds, fruits, nuts, natural resources and collectible items",
+  "group": "Environmental samples",
+  "type": "Resource/reference"
+ },
+ {
+  "planning_id": "RES-180",
+  "name": "River sediment sample",
+  "category_title": "Seeds, fruits, nuts, natural resources and collectible items",
+  "group": "Environmental samples",
+  "type": "Resource/reference"
+ },
+ {
+  "planning_id": "RES-181",
+  "name": "Groundwater sample",
+  "category_title": "Seeds, fruits, nuts, natural resources and collectible items",
+  "group": "Environmental samples",
+  "type": "Resource/reference"
+ },
+ {
+  "planning_id": "RES-182",
+  "name": "Algae sample",
+  "category_title": "Seeds, fruits, nuts, natural resources and collectible items",
+  "group": "Environmental samples",
+  "type": "Resource/reference"
+ },
+ {
+  "planning_id": "RES-183",
+  "name": "Aquatic plant sample",
+  "category_title": "Seeds, fruits, nuts, natural resources and collectible items",
+  "group": "Environmental samples",
+  "type": "Resource/reference"
+ },
+ {
+  "planning_id": "RES-184",
+  "name": "Pollen sample",
+  "category_title": "Seeds, fruits, nuts, natural resources and collectible items",
+  "group": "Environmental samples",
+  "type": "Resource/reference"
+ },
+ {
+  "planning_id": "RES-185",
+  "name": "Soil core sample",
+  "category_title": "Seeds, fruits, nuts, natural resources and collectible items",
+  "group": "Environmental samples",
+  "type": "Resource/reference"
+ },
+ {
+  "planning_id": "RES-186",
+  "name": "Moss sample",
+  "category_title": "Seeds, fruits, nuts, natural resources and collectible items",
+  "group": "Environmental samples",
+  "type": "Resource/reference"
+ },
+ {
+  "planning_id": "RES-187",
+  "name": "Snow sample",
+  "category_title": "Seeds, fruits, nuts, natural resources and collectible items",
+  "group": "Environmental samples",
+  "type": "Resource/reference"
+ },
+ {
+  "planning_id": "RES-188",
+  "name": "Ice sample",
+  "category_title": "Seeds, fruits, nuts, natural resources and collectible items",
+  "group": "Environmental samples",
+  "type": "Resource/reference"
+ }
+]

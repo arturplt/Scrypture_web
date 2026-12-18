@@ -1,0 +1,702 @@
+[
+ {
+  "planning_id": "MAR-145",
+  "name": "Deep-water caustics",
+  "category_title": "Coastal, underwater and marine world expansions",
+  "group": "Depth and lighting",
+  "type": "Runtime effect"
+ },
+ {
+  "planning_id": "MAR-146",
+  "name": "Underwater sunbeams",
+  "category_title": "Coastal, underwater and marine world expansions",
+  "group": "Depth and lighting",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "MAR-147",
+  "name": "Suspended plankton particles",
+  "category_title": "Coastal, underwater and marine world expansions",
+  "group": "Depth and lighting",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "MAR-148",
+  "name": "Suspended marine snow",
+  "category_title": "Coastal, underwater and marine world expansions",
+  "group": "Depth and lighting",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "MAR-149",
+  "name": "Sediment cloud",
+  "category_title": "Coastal, underwater and marine world expansions",
+  "group": "Depth and lighting",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "MAR-150",
+  "name": "Small bubble stream",
+  "category_title": "Coastal, underwater and marine world expansions",
+  "group": "Depth and lighting",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "MAR-151",
+  "name": "Large bubble stream",
+  "category_title": "Coastal, underwater and marine world expansions",
+  "group": "Depth and lighting",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "MAR-152",
+  "name": "Thermocline visualisation",
+  "category_title": "Coastal, underwater and marine world expansions",
+  "group": "Depth and lighting",
+  "type": "Runtime effect"
+ },
+ {
+  "planning_id": "MAR-153",
+  "name": "Salinity transition visualisation",
+  "category_title": "Coastal, underwater and marine world expansions",
+  "group": "Depth and lighting",
+  "type": "Runtime effect"
+ },
+ {
+  "planning_id": "MAR-154",
+  "name": "Bioluminescent particles",
+  "category_title": "Coastal, underwater and marine world expansions",
+  "group": "Depth and lighting",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "MAR-155",
+  "name": "Hydrothermal vent plume",
+  "category_title": "Coastal, underwater and marine world expansions",
+  "group": "Depth and lighting",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "MAR-156",
+  "name": "Underwater murk",
+  "category_title": "Coastal, underwater and marine world expansions",
+  "group": "Depth and lighting",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "MAR-157",
+  "name": "Deep-sea ambient darkness",
+  "category_title": "Coastal, underwater and marine world expansions",
+  "group": "Depth and lighting",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "MAR-158",
+  "name": "Surface-to-depth colour attenuation",
+  "category_title": "Coastal, underwater and marine world expansions",
+  "group": "Depth and lighting",
+  "type": "Runtime effect"
+ },
+ {
+  "planning_id": "AGR-001",
+  "name": "Freshly tilled soil",
+  "category_title": "Agricultural environments, gardens, orchards and cultivation assets",
+  "group": "Cultivated terrain",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "AGR-002",
+  "name": "Fine seedbed soil",
+  "category_title": "Agricultural environments, gardens, orchards and cultivation assets",
+  "group": "Cultivated terrain",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "AGR-003",
+  "name": "Uneven cultivated soil",
+  "category_title": "Agricultural environments, gardens, orchards and cultivation assets",
+  "group": "Cultivated terrain",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "AGR-004",
+  "name": "Watered cultivated soil",
+  "category_title": "Agricultural environments, gardens, orchards and cultivation assets",
+  "group": "Cultivated terrain",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "AGR-005",
+  "name": "Dry cultivated soil",
+  "category_title": "Agricultural environments, gardens, orchards and cultivation assets",
+  "group": "Cultivated terrain",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "AGR-006",
+  "name": "Mulched garden soil",
+  "category_title": "Agricultural environments, gardens, orchards and cultivation assets",
+  "group": "Cultivated terrain",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "AGR-007",
+  "name": "Straw-covered soil",
+  "category_title": "Agricultural environments, gardens, orchards and cultivation assets",
+  "group": "Cultivated terrain",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "AGR-008",
+  "name": "Leaf-mulched soil",
+  "category_title": "Agricultural environments, gardens, orchards and cultivation assets",
+  "group": "Cultivated terrain",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "AGR-009",
+  "name": "Compost-enriched soil",
+  "category_title": "Agricultural environments, gardens, orchards and cultivation assets",
+  "group": "Cultivated terrain",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "AGR-010",
+  "name": "Raised earth bed",
+  "category_title": "Agricultural environments, gardens, orchards and cultivation assets",
+  "group": "Cultivated terrain",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "AGR-011",
+  "name": "Wooden raised bed",
+  "category_title": "Agricultural environments, gardens, orchards and cultivation assets",
+  "group": "Cultivated terrain",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "AGR-012",
+  "name": "Stone raised bed",
+  "category_title": "Agricultural environments, gardens, orchards and cultivation assets",
+  "group": "Cultivated terrain",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "AGR-013",
+  "name": "Terraced cultivation bed",
+  "category_title": "Agricultural environments, gardens, orchards and cultivation assets",
+  "group": "Cultivated terrain",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "AGR-014",
+  "name": "Narrow planting furrow",
+  "category_title": "Agricultural environments, gardens, orchards and cultivation assets",
+  "group": "Cultivated terrain",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "AGR-015",
+  "name": "Wide planting furrow",
+  "category_title": "Agricultural environments, gardens, orchards and cultivation assets",
+  "group": "Cultivated terrain",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "AGR-016",
+  "name": "Seedling row",
+  "category_title": "Agricultural environments, gardens, orchards and cultivation assets",
+  "group": "Cultivated terrain",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "AGR-017",
+  "name": "Harvested crop row",
+  "category_title": "Agricultural environments, gardens, orchards and cultivation assets",
+  "group": "Cultivated terrain",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "AGR-018",
+  "name": "Fallow field",
+  "category_title": "Agricultural environments, gardens, orchards and cultivation assets",
+  "group": "Cultivated terrain",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "AGR-019",
+  "name": "Cover-crop field",
+  "category_title": "Agricultural environments, gardens, orchards and cultivation assets",
+  "group": "Cultivated terrain",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "AGR-020",
+  "name": "Overgrown garden plot",
+  "category_title": "Agricultural environments, gardens, orchards and cultivation assets",
+  "group": "Cultivated terrain",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "AGR-021",
+  "name": "Carrot",
+  "category_title": "Agricultural environments, gardens, orchards and cultivation assets",
+  "group": "Vegetables",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "AGR-022",
+  "name": "Parsnip",
+  "category_title": "Agricultural environments, gardens, orchards and cultivation assets",
+  "group": "Vegetables",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "AGR-023",
+  "name": "Beetroot",
+  "category_title": "Agricultural environments, gardens, orchards and cultivation assets",
+  "group": "Vegetables",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "AGR-024",
+  "name": "Turnip",
+  "category_title": "Agricultural environments, gardens, orchards and cultivation assets",
+  "group": "Vegetables",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "AGR-025",
+  "name": "Swede",
+  "category_title": "Agricultural environments, gardens, orchards and cultivation assets",
+  "group": "Vegetables",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "AGR-026",
+  "name": "Radish",
+  "category_title": "Agricultural environments, gardens, orchards and cultivation assets",
+  "group": "Vegetables",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "AGR-027",
+  "name": "Potato",
+  "category_title": "Agricultural environments, gardens, orchards and cultivation assets",
+  "group": "Vegetables",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "AGR-028",
+  "name": "Onion",
+  "category_title": "Agricultural environments, gardens, orchards and cultivation assets",
+  "group": "Vegetables",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "AGR-029",
+  "name": "Garlic",
+  "category_title": "Agricultural environments, gardens, orchards and cultivation assets",
+  "group": "Vegetables",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "AGR-030",
+  "name": "Leek",
+  "category_title": "Agricultural environments, gardens, orchards and cultivation assets",
+  "group": "Vegetables",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "AGR-031",
+  "name": "Spring onion",
+  "category_title": "Agricultural environments, gardens, orchards and cultivation assets",
+  "group": "Vegetables",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "AGR-032",
+  "name": "Cabbage",
+  "category_title": "Agricultural environments, gardens, orchards and cultivation assets",
+  "group": "Vegetables",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "AGR-033",
+  "name": "Red cabbage",
+  "category_title": "Agricultural environments, gardens, orchards and cultivation assets",
+  "group": "Vegetables",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "AGR-034",
+  "name": "Savoy cabbage",
+  "category_title": "Agricultural environments, gardens, orchards and cultivation assets",
+  "group": "Vegetables",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "AGR-035",
+  "name": "Kale",
+  "category_title": "Agricultural environments, gardens, orchards and cultivation assets",
+  "group": "Vegetables",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "AGR-036",
+  "name": "Broccoli",
+  "category_title": "Agricultural environments, gardens, orchards and cultivation assets",
+  "group": "Vegetables",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "AGR-037",
+  "name": "Cauliflower",
+  "category_title": "Agricultural environments, gardens, orchards and cultivation assets",
+  "group": "Vegetables",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "AGR-038",
+  "name": "Brussels sprouts",
+  "category_title": "Agricultural environments, gardens, orchards and cultivation assets",
+  "group": "Vegetables",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "AGR-039",
+  "name": "Lettuce",
+  "category_title": "Agricultural environments, gardens, orchards and cultivation assets",
+  "group": "Vegetables",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "AGR-040",
+  "name": "Spinach",
+  "category_title": "Agricultural environments, gardens, orchards and cultivation assets",
+  "group": "Vegetables",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "AGR-041",
+  "name": "Swiss chard",
+  "category_title": "Agricultural environments, gardens, orchards and cultivation assets",
+  "group": "Vegetables",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "AGR-042",
+  "name": "Garden pea",
+  "category_title": "Agricultural environments, gardens, orchards and cultivation assets",
+  "group": "Vegetables",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "AGR-043",
+  "name": "Broad bean",
+  "category_title": "Agricultural environments, gardens, orchards and cultivation assets",
+  "group": "Vegetables",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "AGR-044",
+  "name": "Runner bean",
+  "category_title": "Agricultural environments, gardens, orchards and cultivation assets",
+  "group": "Vegetables",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "AGR-045",
+  "name": "French bean",
+  "category_title": "Agricultural environments, gardens, orchards and cultivation assets",
+  "group": "Vegetables",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "AGR-046",
+  "name": "Courgette",
+  "category_title": "Agricultural environments, gardens, orchards and cultivation assets",
+  "group": "Vegetables",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "AGR-047",
+  "name": "Pumpkin",
+  "category_title": "Agricultural environments, gardens, orchards and cultivation assets",
+  "group": "Vegetables",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "AGR-048",
+  "name": "Winter squash",
+  "category_title": "Agricultural environments, gardens, orchards and cultivation assets",
+  "group": "Vegetables",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "AGR-049",
+  "name": "Cucumber",
+  "category_title": "Agricultural environments, gardens, orchards and cultivation assets",
+  "group": "Vegetables",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "AGR-050",
+  "name": "Tomato",
+  "category_title": "Agricultural environments, gardens, orchards and cultivation assets",
+  "group": "Vegetables",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "AGR-051",
+  "name": "Sweet pepper",
+  "category_title": "Agricultural environments, gardens, orchards and cultivation assets",
+  "group": "Vegetables",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "AGR-052",
+  "name": "Aubergine",
+  "category_title": "Agricultural environments, gardens, orchards and cultivation assets",
+  "group": "Vegetables",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "AGR-053",
+  "name": "Parsley",
+  "category_title": "Agricultural environments, gardens, orchards and cultivation assets",
+  "group": "Herbs",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "AGR-054",
+  "name": "Dill",
+  "category_title": "Agricultural environments, gardens, orchards and cultivation assets",
+  "group": "Herbs",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "AGR-055",
+  "name": "Chives",
+  "category_title": "Agricultural environments, gardens, orchards and cultivation assets",
+  "group": "Herbs",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "AGR-056",
+  "name": "Coriander",
+  "category_title": "Agricultural environments, gardens, orchards and cultivation assets",
+  "group": "Herbs",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "AGR-057",
+  "name": "Basil",
+  "category_title": "Agricultural environments, gardens, orchards and cultivation assets",
+  "group": "Herbs",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "AGR-058",
+  "name": "Thyme",
+  "category_title": "Agricultural environments, gardens, orchards and cultivation assets",
+  "group": "Herbs",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "AGR-059",
+  "name": "Rosemary",
+  "category_title": "Agricultural environments, gardens, orchards and cultivation assets",
+  "group": "Herbs",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "AGR-060",
+  "name": "Sage",
+  "category_title": "Agricultural environments, gardens, orchards and cultivation assets",
+  "group": "Herbs",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "AGR-061",
+  "name": "Oregano",
+  "category_title": "Agricultural environments, gardens, orchards and cultivation assets",
+  "group": "Herbs",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "AGR-062",
+  "name": "Marjoram",
+  "category_title": "Agricultural environments, gardens, orchards and cultivation assets",
+  "group": "Herbs",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "AGR-063",
+  "name": "Mint",
+  "category_title": "Agricultural environments, gardens, orchards and cultivation assets",
+  "group": "Herbs",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "AGR-064",
+  "name": "Lemon balm",
+  "category_title": "Agricultural environments, gardens, orchards and cultivation assets",
+  "group": "Herbs",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "AGR-065",
+  "name": "Lovage",
+  "category_title": "Agricultural environments, gardens, orchards and cultivation assets",
+  "group": "Herbs",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "AGR-066",
+  "name": "Tarragon",
+  "category_title": "Agricultural environments, gardens, orchards and cultivation assets",
+  "group": "Herbs",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "AGR-067",
+  "name": "Fennel",
+  "category_title": "Agricultural environments, gardens, orchards and cultivation assets",
+  "group": "Herbs",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "AGR-068",
+  "name": "Sorrel",
+  "category_title": "Agricultural environments, gardens, orchards and cultivation assets",
+  "group": "Herbs",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "AGR-069",
+  "name": "Chamomile",
+  "category_title": "Agricultural environments, gardens, orchards and cultivation assets",
+  "group": "Herbs",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "AGR-070",
+  "name": "Borage",
+  "category_title": "Agricultural environments, gardens, orchards and cultivation assets",
+  "group": "Herbs",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "AGR-072",
+  "name": "Pear tree",
+  "category_title": "Agricultural environments, gardens, orchards and cultivation assets",
+  "group": "Orchard and berry",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "AGR-073",
+  "name": "Plum tree",
+  "category_title": "Agricultural environments, gardens, orchards and cultivation assets",
+  "group": "Orchard and berry",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "AGR-074",
+  "name": "Cherry tree",
+  "category_title": "Agricultural environments, gardens, orchards and cultivation assets",
+  "group": "Orchard and berry",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "AGR-075",
+  "name": "Damson tree",
+  "category_title": "Agricultural environments, gardens, orchards and cultivation assets",
+  "group": "Orchard and berry",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "AGR-076",
+  "name": "Quince tree",
+  "category_title": "Agricultural environments, gardens, orchards and cultivation assets",
+  "group": "Orchard and berry",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "AGR-077",
+  "name": "Medlar tree",
+  "category_title": "Agricultural environments, gardens, orchards and cultivation assets",
+  "group": "Orchard and berry",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "AGR-078",
+  "name": "Walnut tree",
+  "category_title": "Agricultural environments, gardens, orchards and cultivation assets",
+  "group": "Orchard and berry",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "AGR-079",
+  "name": "Hazel bush",
+  "category_title": "Agricultural environments, gardens, orchards and cultivation assets",
+  "group": "Orchard and berry",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "AGR-080",
+  "name": "Sweet chestnut tree",
+  "category_title": "Agricultural environments, gardens, orchards and cultivation assets",
+  "group": "Orchard and berry",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "AGR-081",
+  "name": "Strawberry",
+  "category_title": "Agricultural environments, gardens, orchards and cultivation assets",
+  "group": "Orchard and berry",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "AGR-082",
+  "name": "Raspberry",
+  "category_title": "Agricultural environments, gardens, orchards and cultivation assets",
+  "group": "Orchard and berry",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "AGR-083",
+  "name": "Blackberry",
+  "category_title": "Agricultural environments, gardens, orchards and cultivation assets",
+  "group": "Orchard and berry",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "AGR-084",
+  "name": "Blackcurrant",
+  "category_title": "Agricultural environments, gardens, orchards and cultivation assets",
+  "group": "Orchard and berry",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "AGR-085",
+  "name": "Redcurrant",
+  "category_title": "Agricultural environments, gardens, orchards and cultivation assets",
+  "group": "Orchard and berry",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "AGR-086",
+  "name": "Whitecurrant",
+  "category_title": "Agricultural environments, gardens, orchards and cultivation assets",
+  "group": "Orchard and berry",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "AGR-087",
+  "name": "Gooseberry",
+  "category_title": "Agricultural environments, gardens, orchards and cultivation assets",
+  "group": "Orchard and berry",
+  "type": "Visual asset"
+ }
+]

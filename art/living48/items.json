@@ -1,0 +1,702 @@
+[
+ {
+  "planning_id": "AGR-194",
+  "name": "Garden shears",
+  "category_title": "Agricultural environments, gardens, orchards and cultivation assets",
+  "group": "Tools",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "AGR-195",
+  "name": "Wooden wheelbarrow",
+  "category_title": "Agricultural environments, gardens, orchards and cultivation assets",
+  "group": "Tools",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "AGR-196",
+  "name": "Harvest basket",
+  "category_title": "Agricultural environments, gardens, orchards and cultivation assets",
+  "group": "Tools",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "AGR-197",
+  "name": "Berry collection basket",
+  "category_title": "Agricultural environments, gardens, orchards and cultivation assets",
+  "group": "Tools",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "AGR-198",
+  "name": "Produce crate",
+  "category_title": "Agricultural environments, gardens, orchards and cultivation assets",
+  "group": "Tools",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "AGR-199",
+  "name": "Seed packet",
+  "category_title": "Agricultural environments, gardens, orchards and cultivation assets",
+  "group": "Tools",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "AGR-200",
+  "name": "Seed storage tin",
+  "category_title": "Agricultural environments, gardens, orchards and cultivation assets",
+  "group": "Tools",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "AGR-201",
+  "name": "Drying rack",
+  "category_title": "Agricultural environments, gardens, orchards and cultivation assets",
+  "group": "Tools",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "AGR-202",
+  "name": "Root vegetable storage box",
+  "category_title": "Agricultural environments, gardens, orchards and cultivation assets",
+  "group": "Tools",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "AGR-203",
+  "name": "Wildflower border",
+  "category_title": "Agricultural environments, gardens, orchards and cultivation assets",
+  "group": "Wildlife-friendly features",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "AGR-204",
+  "name": "Pollinator flower strip",
+  "category_title": "Agricultural environments, gardens, orchards and cultivation assets",
+  "group": "Wildlife-friendly features",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "AGR-205",
+  "name": "Native hedgerow",
+  "category_title": "Agricultural environments, gardens, orchards and cultivation assets",
+  "group": "Wildlife-friendly features",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "AGR-206",
+  "name": "Beetle bank",
+  "category_title": "Agricultural environments, gardens, orchards and cultivation assets",
+  "group": "Wildlife-friendly features",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "AGR-207",
+  "name": "Log pile habitat",
+  "category_title": "Agricultural environments, gardens, orchards and cultivation assets",
+  "group": "Wildlife-friendly features",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "AGR-208",
+  "name": "Leaf litter refuge",
+  "category_title": "Agricultural environments, gardens, orchards and cultivation assets",
+  "group": "Wildlife-friendly features",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "AGR-209",
+  "name": "Small wildlife pond",
+  "category_title": "Agricultural environments, gardens, orchards and cultivation assets",
+  "group": "Wildlife-friendly features",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "AGR-210",
+  "name": "Shallow bird bath",
+  "category_title": "Agricultural environments, gardens, orchards and cultivation assets",
+  "group": "Wildlife-friendly features",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "AGR-211",
+  "name": "Bird nesting box",
+  "category_title": "Agricultural environments, gardens, orchards and cultivation assets",
+  "group": "Wildlife-friendly features",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "AGR-212",
+  "name": "Solitary bee nesting block",
+  "category_title": "Agricultural environments, gardens, orchards and cultivation assets",
+  "group": "Wildlife-friendly features",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "AGR-213",
+  "name": "Bumblebee shelter",
+  "category_title": "Agricultural environments, gardens, orchards and cultivation assets",
+  "group": "Wildlife-friendly features",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "AGR-214",
+  "name": "Butterfly resting area",
+  "category_title": "Agricultural environments, gardens, orchards and cultivation assets",
+  "group": "Wildlife-friendly features",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "AGR-215",
+  "name": "Hedgehog access opening",
+  "category_title": "Agricultural environments, gardens, orchards and cultivation assets",
+  "group": "Wildlife-friendly features",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "AGR-216",
+  "name": "Insect-friendly stone pile",
+  "category_title": "Agricultural environments, gardens, orchards and cultivation assets",
+  "group": "Wildlife-friendly features",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "AGR-217",
+  "name": "Uncut grass margin",
+  "category_title": "Agricultural environments, gardens, orchards and cultivation assets",
+  "group": "Wildlife-friendly features",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "AGR-218",
+  "name": "Mixed companion planting bed",
+  "category_title": "Agricultural environments, gardens, orchards and cultivation assets",
+  "group": "Wildlife-friendly features",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "OBS-001",
+  "name": "Binoculars",
+  "category_title": "Ecosystem observation equipment, research stations and discovery interfaces",
+  "group": "Portable equipment",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "OBS-002",
+  "name": "Compact binoculars",
+  "category_title": "Ecosystem observation equipment, research stations and discovery interfaces",
+  "group": "Portable equipment",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "OBS-003",
+  "name": "Spotting scope",
+  "category_title": "Ecosystem observation equipment, research stations and discovery interfaces",
+  "group": "Portable equipment",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "OBS-005",
+  "name": "Magnifying glass",
+  "category_title": "Ecosystem observation equipment, research stations and discovery interfaces",
+  "group": "Portable equipment",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "OBS-006",
+  "name": "Botanical hand lens",
+  "category_title": "Ecosystem observation equipment, research stations and discovery interfaces",
+  "group": "Portable equipment",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "OBS-007",
+  "name": "Field microscope",
+  "category_title": "Ecosystem observation equipment, research stations and discovery interfaces",
+  "group": "Portable equipment",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "OBS-008",
+  "name": "Wildlife camera",
+  "category_title": "Ecosystem observation equipment, research stations and discovery interfaces",
+  "group": "Portable equipment",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "OBS-009",
+  "name": "Macro photography camera",
+  "category_title": "Ecosystem observation equipment, research stations and discovery interfaces",
+  "group": "Portable equipment",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "OBS-010",
+  "name": "Camera tripod",
+  "category_title": "Ecosystem observation equipment, research stations and discovery interfaces",
+  "group": "Portable equipment",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "OBS-011",
+  "name": "Trail camera",
+  "category_title": "Ecosystem observation equipment, research stations and discovery interfaces",
+  "group": "Portable equipment",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "OBS-012",
+  "name": "Underwater observation scope",
+  "category_title": "Ecosystem observation equipment, research stations and discovery interfaces",
+  "group": "Portable equipment",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "OBS-013",
+  "name": "Portable diving camera",
+  "category_title": "Ecosystem observation equipment, research stations and discovery interfaces",
+  "group": "Portable equipment",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "OBS-014",
+  "name": "Night observation scope",
+  "category_title": "Ecosystem observation equipment, research stations and discovery interfaces",
+  "group": "Portable equipment",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "OBS-015",
+  "name": "Directional microphone",
+  "category_title": "Ecosystem observation equipment, research stations and discovery interfaces",
+  "group": "Portable equipment",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "OBS-016",
+  "name": "Field audio recorder",
+  "category_title": "Ecosystem observation equipment, research stations and discovery interfaces",
+  "group": "Portable equipment",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "OBS-017",
+  "name": "Compass",
+  "category_title": "Ecosystem observation equipment, research stations and discovery interfaces",
+  "group": "Portable equipment",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "OBS-018",
+  "name": "Field notebook",
+  "category_title": "Ecosystem observation equipment, research stations and discovery interfaces",
+  "group": "Portable equipment",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "OBS-019",
+  "name": "Folded field map",
+  "category_title": "Ecosystem observation equipment, research stations and discovery interfaces",
+  "group": "Portable equipment",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "OBS-020",
+  "name": "Explorer's satchel",
+  "category_title": "Ecosystem observation equipment, research stations and discovery interfaces",
+  "group": "Portable equipment",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "OBS-021",
+  "name": "Thermometer",
+  "category_title": "Ecosystem observation equipment, research stations and discovery interfaces",
+  "group": "Instruments",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "OBS-022",
+  "name": "Soil thermometer",
+  "category_title": "Ecosystem observation equipment, research stations and discovery interfaces",
+  "group": "Instruments",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "OBS-023",
+  "name": "Water thermometer",
+  "category_title": "Ecosystem observation equipment, research stations and discovery interfaces",
+  "group": "Instruments",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "OBS-024",
+  "name": "Hygrometer",
+  "category_title": "Ecosystem observation equipment, research stations and discovery interfaces",
+  "group": "Instruments",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "OBS-025",
+  "name": "Barometer",
+  "category_title": "Ecosystem observation equipment, research stations and discovery interfaces",
+  "group": "Instruments",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "OBS-026",
+  "name": "Anemometer",
+  "category_title": "Ecosystem observation equipment, research stations and discovery interfaces",
+  "group": "Instruments",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "OBS-027",
+  "name": "Wind vane",
+  "category_title": "Ecosystem observation equipment, research stations and discovery interfaces",
+  "group": "Instruments",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "OBS-028",
+  "name": "Windsock",
+  "category_title": "Ecosystem observation equipment, research stations and discovery interfaces",
+  "group": "Instruments",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "OBS-029",
+  "name": "Rain gauge",
+  "category_title": "Ecosystem observation equipment, research stations and discovery interfaces",
+  "group": "Instruments",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "OBS-030",
+  "name": "Snow depth gauge",
+  "category_title": "Ecosystem observation equipment, research stations and discovery interfaces",
+  "group": "Instruments",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "OBS-031",
+  "name": "Soil moisture probe",
+  "category_title": "Ecosystem observation equipment, research stations and discovery interfaces",
+  "group": "Instruments",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "OBS-032",
+  "name": "Soil pH probe",
+  "category_title": "Ecosystem observation equipment, research stations and discovery interfaces",
+  "group": "Instruments",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "OBS-033",
+  "name": "Water pH probe",
+  "category_title": "Ecosystem observation equipment, research stations and discovery interfaces",
+  "group": "Instruments",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "OBS-034",
+  "name": "Water depth gauge",
+  "category_title": "Ecosystem observation equipment, research stations and discovery interfaces",
+  "group": "Instruments",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "OBS-035",
+  "name": "River flow meter",
+  "category_title": "Ecosystem observation equipment, research stations and discovery interfaces",
+  "group": "Instruments",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "OBS-036",
+  "name": "Turbidity meter",
+  "category_title": "Ecosystem observation equipment, research stations and discovery interfaces",
+  "group": "Instruments",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "OBS-037",
+  "name": "Dissolved oxygen meter",
+  "category_title": "Ecosystem observation equipment, research stations and discovery interfaces",
+  "group": "Instruments",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "OBS-038",
+  "name": "Salinity meter",
+  "category_title": "Ecosystem observation equipment, research stations and discovery interfaces",
+  "group": "Instruments",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "OBS-039",
+  "name": "Light meter",
+  "category_title": "Ecosystem observation equipment, research stations and discovery interfaces",
+  "group": "Instruments",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "OBS-040",
+  "name": "Sunlight recorder",
+  "category_title": "Ecosystem observation equipment, research stations and discovery interfaces",
+  "group": "Instruments",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "OBS-041",
+  "name": "Groundwater observation tube",
+  "category_title": "Ecosystem observation equipment, research stations and discovery interfaces",
+  "group": "Instruments",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "OBS-042",
+  "name": "Soil respiration chamber",
+  "category_title": "Ecosystem observation equipment, research stations and discovery interfaces",
+  "group": "Instruments",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "OBS-043",
+  "name": "Environmental data logger",
+  "category_title": "Ecosystem observation equipment, research stations and discovery interfaces",
+  "group": "Instruments",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "OBS-044",
+  "name": "Complete weather station",
+  "category_title": "Ecosystem observation equipment, research stations and discovery interfaces",
+  "group": "Instruments",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "OBS-045",
+  "name": "Small wooden wildlife hide",
+  "category_title": "Ecosystem observation equipment, research stations and discovery interfaces",
+  "group": "Observation structures",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "OBS-046",
+  "name": "Large birdwatching hide",
+  "category_title": "Ecosystem observation equipment, research stations and discovery interfaces",
+  "group": "Observation structures",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "OBS-047",
+  "name": "Reed-covered observation shelter",
+  "category_title": "Ecosystem observation equipment, research stations and discovery interfaces",
+  "group": "Observation structures",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "OBS-048",
+  "name": "Elevated observation platform",
+  "category_title": "Ecosystem observation equipment, research stations and discovery interfaces",
+  "group": "Observation structures",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "OBS-050",
+  "name": "Lakeside viewing platform",
+  "category_title": "Ecosystem observation equipment, research stations and discovery interfaces",
+  "group": "Observation structures",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "OBS-051",
+  "name": "Underwater observation chamber",
+  "category_title": "Ecosystem observation equipment, research stations and discovery interfaces",
+  "group": "Observation structures",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "OBS-052",
+  "name": "Underground observation window",
+  "category_title": "Ecosystem observation equipment, research stations and discovery interfaces",
+  "group": "Observation structures",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "OBS-053",
+  "name": "Tree canopy observation platform",
+  "category_title": "Ecosystem observation equipment, research stations and discovery interfaces",
+  "group": "Observation structures",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "OBS-054",
+  "name": "Trail camera mounting post",
+  "category_title": "Ecosystem observation equipment, research stations and discovery interfaces",
+  "group": "Observation structures",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "OBS-055",
+  "name": "Research equipment shelter",
+  "category_title": "Ecosystem observation equipment, research stations and discovery interfaces",
+  "group": "Observation structures",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "OBS-056",
+  "name": "Field research cabin",
+  "category_title": "Ecosystem observation equipment, research stations and discovery interfaces",
+  "group": "Observation structures",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "OBS-057",
+  "name": "Wildlife information board",
+  "category_title": "Ecosystem observation equipment, research stations and discovery interfaces",
+  "group": "Observation structures",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "OBS-058",
+  "name": "Habitat interpretation sign",
+  "category_title": "Ecosystem observation equipment, research stations and discovery interfaces",
+  "group": "Observation structures",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "OBS-059",
+  "name": "Marked observation point",
+  "category_title": "Ecosystem observation equipment, research stations and discovery interfaces",
+  "group": "Observation structures",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "OBS-060",
+  "name": "Nature observation bench",
+  "category_title": "Ecosystem observation equipment, research stations and discovery interfaces",
+  "group": "Observation structures",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "OBS-061",
+  "name": "Botanical research desk",
+  "category_title": "Ecosystem observation equipment, research stations and discovery interfaces",
+  "group": "Research stations",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "OBS-062",
+  "name": "Geological research desk",
+  "category_title": "Ecosystem observation equipment, research stations and discovery interfaces",
+  "group": "Research stations",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "OBS-063",
+  "name": "Animal observation desk",
+  "category_title": "Ecosystem observation equipment, research stations and discovery interfaces",
+  "group": "Research stations",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "OBS-065",
+  "name": "Microscope",
+  "category_title": "Ecosystem observation equipment, research stations and discovery interfaces",
+  "group": "Research stations",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "OBS-066",
+  "name": "Magnifying inspection stand",
+  "category_title": "Ecosystem observation equipment, research stations and discovery interfaces",
+  "group": "Research stations",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "OBS-067",
+  "name": "Specimen photography stand",
+  "category_title": "Ecosystem observation equipment, research stations and discovery interfaces",
+  "group": "Research stations",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "OBS-068",
+  "name": "Sample preparation tray",
+  "category_title": "Ecosystem observation equipment, research stations and discovery interfaces",
+  "group": "Research stations",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "OBS-069",
+  "name": "Sample storage cabinet",
+  "category_title": "Ecosystem observation equipment, research stations and discovery interfaces",
+  "group": "Research stations",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "OBS-070",
+  "name": "Glass specimen jar",
+  "category_title": "Ecosystem observation equipment, research stations and discovery interfaces",
+  "group": "Research stations",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "OBS-071",
+  "name": "Sample collection vial",
+  "category_title": "Ecosystem observation equipment, research stations and discovery interfaces",
+  "group": "Research stations",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "OBS-072",
+  "name": "Plant press",
+  "category_title": "Ecosystem observation equipment, research stations and discovery interfaces",
+  "group": "Research stations",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "OBS-073",
+  "name": "Herbarium folder",
+  "category_title": "Ecosystem observation equipment, research stations and discovery interfaces",
+  "group": "Research stations",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "OBS-074",
+  "name": "Seed classification tray",
+  "category_title": "Ecosystem observation equipment, research stations and discovery interfaces",
+  "group": "Research stations",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "OBS-075",
+  "name": "Mineral identification tray",
+  "category_title": "Ecosystem observation equipment, research stations and discovery interfaces",
+  "group": "Research stations",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "OBS-076",
+  "name": "Fossil inspection tray",
+  "category_title": "Ecosystem observation equipment, research stations and discovery interfaces",
+  "group": "Research stations",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "OBS-077",
+  "name": "Observation recording board",
+  "category_title": "Ecosystem observation equipment, research stations and discovery interfaces",
+  "group": "Research stations",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "OBS-079",
+  "name": "Weather recording chart",
+  "category_title": "Ecosystem observation equipment, research stations and discovery interfaces",
+  "group": "Research stations",
+  "type": "Visual asset"
+ }
+]

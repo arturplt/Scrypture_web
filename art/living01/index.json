@@ -1,0 +1,266 @@
+[
+  {
+    "key": "GEO-047",
+    "name": "Small stalactite",
+    "also": [],
+    "mat": "stone",
+    "anchor": "top",
+    "emission": null
+  },
+  {
+    "key": "GEO-048",
+    "name": "Large stalactite",
+    "also": [],
+    "mat": "stone",
+    "anchor": "top",
+    "emission": null
+  },
+  {
+    "key": "GEO-049",
+    "name": "Small stalagmite",
+    "also": [],
+    "mat": "stone",
+    "anchor": "bottom",
+    "emission": null
+  },
+  {
+    "key": "GEO-050",
+    "name": "Large stalagmite",
+    "also": [],
+    "mat": "stone",
+    "anchor": "bottom",
+    "emission": null
+  },
+  {
+    "key": "GCV-038",
+    "name": "Hare's-tail cotton-grass",
+    "also": [],
+    "mat": "foliage",
+    "anchor": "bottom",
+    "emission": null
+  },
+  {
+    "key": "FLW-029",
+    "name": "English bluebell",
+    "also": [],
+    "mat": "foliage",
+    "anchor": "bottom",
+    "emission": null
+  },
+  {
+    "key": "HOM-184",
+    "name": "Wooden lantern",
+    "also": [],
+    "mat": "wood",
+    "anchor": "bottom",
+    "emission": "warm"
+  },
+  {
+    "key": "STR-180",
+    "name": "Renewable-energy-powered lantern",
+    "also": [],
+    "mat": "metal",
+    "anchor": "bottom",
+    "emission": "cool"
+  },
+  {
+    "key": "RES-102",
+    "name": "Straight stick",
+    "also": [],
+    "mat": "wood",
+    "anchor": "bottom",
+    "emission": null
+  },
+  {
+    "key": "STR-144",
+    "name": "Ancient cairn",
+    "also": [],
+    "mat": "stone",
+    "anchor": "bottom",
+    "emission": null
+  },
+  {
+    "key": "RES-036",
+    "name": "Bilberry",
+    "also": [],
+    "mat": "organic",
+    "anchor": "bottom",
+    "emission": null
+  },
+  {
+    "key": "SHR-113",
+    "name": "Tendril",
+    "also": [],
+    "mat": "foliage",
+    "anchor": "bottom",
+    "emission": null
+  },
+  {
+    "key": "TRC-003",
+    "name": "Silver birch",
+    "also": [],
+    "mat": "foliage",
+    "anchor": "bottom",
+    "emission": null
+  },
+  {
+    "key": "TRC-038",
+    "name": "Weeping willow",
+    "also": [],
+    "mat": "foliage",
+    "anchor": "bottom",
+    "emission": null
+  },
+  {
+    "key": "GCV-037",
+    "name": "Common cotton-grass",
+    "also": [],
+    "mat": "foliage",
+    "anchor": "bottom",
+    "emission": null
+  },
+  {
+    "key": "WEA-037",
+    "name": "Forked lightning bolt",
+    "also": [],
+    "mat": "light",
+    "anchor": "top",
+    "emission": "bolt"
+  },
+  {
+    "key": "FLW-052",
+    "name": "Yellow flag iris",
+    "also": [
+      "AQU-008"
+    ],
+    "mat": "foliage",
+    "anchor": "bottom",
+    "emission": null
+  },
+  {
+    "key": "GCV-041",
+    "name": "White clover",
+    "also": [
+      "FLW-022",
+      "AGR-106"
+    ],
+    "mat": "foliage",
+    "anchor": "bottom",
+    "emission": null
+  },
+  {
+    "key": "FLW-051",
+    "name": "Marsh marigold",
+    "also": [],
+    "mat": "foliage",
+    "anchor": "bottom",
+    "emission": null
+  },
+  {
+    "key": "AQU-005",
+    "name": "Common reed",
+    "also": [],
+    "mat": "foliage",
+    "anchor": "bottom",
+    "emission": null
+  },
+  {
+    "key": "GCV-064",
+    "name": "Hart's-tongue fern",
+    "also": [],
+    "mat": "foliage",
+    "anchor": "bottom",
+    "emission": null
+  },
+  {
+    "key": "GCV-063",
+    "name": "Lady fern",
+    "also": [],
+    "mat": "foliage",
+    "anchor": "bottom",
+    "emission": null
+  },
+  {
+    "key": "FLW-003",
+    "name": "Common dandelion",
+    "also": [],
+    "mat": "foliage",
+    "anchor": "bottom",
+    "emission": null
+  },
+  {
+    "key": "FLW-011",
+    "name": "Cornflower",
+    "also": [],
+    "mat": "foliage",
+    "anchor": "bottom",
+    "emission": null
+  },
+  {
+    "key": "RES-001",
+    "name": "Acorn",
+    "also": [
+      "TRC-113",
+      "DWD-082"
+    ],
+    "mat": "organic",
+    "anchor": "bottom",
+    "emission": null
+  },
+  {
+    "key": "RES-002",
+    "name": "Acorn cup",
+    "also": [],
+    "mat": "organic",
+    "anchor": "bottom",
+    "emission": null
+  },
+  {
+    "key": "RES-003",
+    "name": "Hazel nut",
+    "also": [],
+    "mat": "organic",
+    "anchor": "bottom",
+    "emission": null
+  },
+  {
+    "key": "RES-010",
+    "name": "Walnut",
+    "also": [],
+    "mat": "organic",
+    "anchor": "bottom",
+    "emission": null
+  },
+  {
+    "key": "RES-008",
+    "name": "Horse chestnut conker",
+    "also": [],
+    "mat": "organic",
+    "anchor": "bottom",
+    "emission": null
+  },
+  {
+    "key": "RES-009",
+    "name": "Horse chestnut husk",
+    "also": [],
+    "mat": "organic",
+    "anchor": "bottom",
+    "emission": null
+  },
+  {
+    "key": "RES-012",
+    "name": "Maple samara",
+    "also": [],
+    "mat": "organic",
+    "anchor": "bottom",
+    "emission": null
+  },
+  {
+    "key": "RES-017",
+    "name": "Alder cone",
+    "also": [],
+    "mat": "organic",
+    "anchor": "bottom",
+    "emission": null
+  }
+]

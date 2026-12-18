@@ -1,0 +1,290 @@
+[
+  {
+    "key": "F01-01",
+    "planningId": "F01-01",
+    "name": "Brown trout",
+    "stage": "adult",
+    "anchor": "centre",
+    "view": "side",
+    "mat": "scales"
+  },
+  {
+    "key": "F01-02",
+    "planningId": "F01-02",
+    "name": "Atlantic salmon",
+    "stage": "adult",
+    "anchor": "centre",
+    "view": "side",
+    "mat": "scales"
+  },
+  {
+    "key": "F01-03",
+    "planningId": "F01-03",
+    "name": "European perch",
+    "stage": "adult",
+    "anchor": "centre",
+    "view": "side",
+    "mat": "scales"
+  },
+  {
+    "key": "F01-04",
+    "planningId": "F01-04",
+    "name": "Northern pike",
+    "stage": "adult",
+    "anchor": "centre",
+    "view": "side",
+    "mat": "scales"
+  },
+  {
+    "key": "F01-05",
+    "planningId": "F01-05",
+    "name": "Common roach",
+    "stage": "adult",
+    "anchor": "centre",
+    "view": "side",
+    "mat": "scales"
+  },
+  {
+    "key": "F01-06",
+    "planningId": "F01-06",
+    "name": "Common rudd",
+    "stage": "adult",
+    "anchor": "centre",
+    "view": "side",
+    "mat": "scales"
+  },
+  {
+    "key": "F01-07",
+    "planningId": "F01-07",
+    "name": "Common bream",
+    "stage": "adult",
+    "anchor": "centre",
+    "view": "side",
+    "mat": "scales"
+  },
+  {
+    "key": "F01-08",
+    "planningId": "F01-08",
+    "name": "Tench",
+    "stage": "adult",
+    "anchor": "centre",
+    "view": "side",
+    "mat": "scales"
+  },
+  {
+    "key": "F01-09",
+    "planningId": "F01-09",
+    "name": "Common carp",
+    "stage": "adult",
+    "anchor": "centre",
+    "view": "side",
+    "mat": "scales"
+  },
+  {
+    "key": "F01-10",
+    "planningId": "F01-10",
+    "name": "European eel",
+    "stage": "adult",
+    "anchor": "centre",
+    "view": "side",
+    "mat": "scales"
+  },
+  {
+    "key": "F01-11",
+    "planningId": "F01-11",
+    "name": "Three-spined stickleback",
+    "stage": "adult",
+    "anchor": "centre",
+    "view": "side",
+    "mat": "scales"
+  },
+  {
+    "key": "F01-12",
+    "planningId": "F01-12",
+    "name": "European minnow",
+    "stage": "adult",
+    "anchor": "centre",
+    "view": "side",
+    "mat": "scales"
+  },
+  {
+    "key": "F01-13",
+    "planningId": "F01-13",
+    "name": "European bullhead",
+    "stage": "adult",
+    "anchor": "centre",
+    "view": "side",
+    "mat": "scales"
+  },
+  {
+    "key": "F01-14",
+    "planningId": "F01-14",
+    "name": "Arctic charr",
+    "stage": "adult",
+    "anchor": "centre",
+    "view": "side",
+    "mat": "scales"
+  },
+  {
+    "key": "F01-15",
+    "planningId": "F01-15",
+    "name": "European grayling",
+    "stage": "adult",
+    "anchor": "centre",
+    "view": "side",
+    "mat": "scales"
+  },
+  {
+    "key": "F01-02-parr",
+    "planningId": "F01-02",
+    "name": "Atlantic salmon \u00b7 parr",
+    "stage": "juvenile",
+    "anchor": "centre",
+    "view": "side",
+    "mat": "scales"
+  },
+  {
+    "key": "A01-01",
+    "planningId": "A01-01",
+    "name": "Common frog",
+    "stage": "adult",
+    "anchor": "bottom",
+    "view": "side",
+    "mat": "skin"
+  },
+  {
+    "key": "A01-02",
+    "planningId": "A01-02",
+    "name": "Common toad",
+    "stage": "adult",
+    "anchor": "bottom",
+    "view": "side",
+    "mat": "skin"
+  },
+  {
+    "key": "A01-03",
+    "planningId": "A01-03",
+    "name": "Natterjack toad",
+    "stage": "adult",
+    "anchor": "bottom",
+    "view": "side",
+    "mat": "skin"
+  },
+  {
+    "key": "A01-04",
+    "planningId": "A01-04",
+    "name": "Smooth newt",
+    "stage": "adult",
+    "anchor": "bottom",
+    "view": "side",
+    "mat": "skin"
+  },
+  {
+    "key": "A01-05",
+    "planningId": "A01-05",
+    "name": "Palmate newt",
+    "stage": "adult",
+    "anchor": "bottom",
+    "view": "side",
+    "mat": "skin"
+  },
+  {
+    "key": "A01-06",
+    "planningId": "A01-06",
+    "name": "Great crested newt",
+    "stage": "adult",
+    "anchor": "bottom",
+    "view": "side",
+    "mat": "skin"
+  },
+  {
+    "key": "R01-01",
+    "planningId": "R01-01",
+    "name": "Common lizard",
+    "stage": "adult",
+    "anchor": "bottom",
+    "view": "side",
+    "mat": "scales"
+  },
+  {
+    "key": "R01-02",
+    "planningId": "R01-02",
+    "name": "Sand lizard",
+    "stage": "adult",
+    "anchor": "bottom",
+    "view": "side",
+    "mat": "scales"
+  },
+  {
+    "key": "R01-03",
+    "planningId": "R01-03",
+    "name": "Slow worm",
+    "stage": "adult",
+    "anchor": "bottom",
+    "view": "side",
+    "mat": "scales"
+  },
+  {
+    "key": "R01-04",
+    "planningId": "R01-04",
+    "name": "Grass snake",
+    "stage": "adult",
+    "anchor": "bottom",
+    "view": "side",
+    "mat": "scales"
+  },
+  {
+    "key": "R01-05",
+    "planningId": "R01-05",
+    "name": "European adder",
+    "stage": "adult",
+    "anchor": "bottom",
+    "view": "side",
+    "mat": "scales"
+  },
+  {
+    "key": "R01-06",
+    "planningId": "R01-06",
+    "name": "Smooth snake",
+    "stage": "adult",
+    "anchor": "bottom",
+    "view": "side",
+    "mat": "scales"
+  },
+  {
+    "key": "N04-01",
+    "planningId": "N04-01",
+    "name": "White-clawed crayfish",
+    "stage": "adult",
+    "anchor": "bottom",
+    "view": "side",
+    "mat": "shell"
+  },
+  {
+    "key": "N04-03",
+    "planningId": "N04-03",
+    "name": "Freshwater shrimp",
+    "stage": "adult",
+    "anchor": "centre",
+    "view": "side",
+    "mat": "shell"
+  },
+  {
+    "key": "N04-07",
+    "planningId": "N04-07",
+    "name": "Great diving beetle",
+    "stage": "adult",
+    "anchor": "centre",
+    "view": "dorsal",
+    "mat": "shell"
+  },
+  {
+    "key": "N04-09",
+    "planningId": "N04-09",
+    "name": "Ramshorn snail",
+    "stage": "adult",
+    "anchor": "bottom",
+    "view": "side",
+    "mat": "shell"
+  }
+]

@@ -1,0 +1,856 @@
+[
+ {
+  "planning_id": "DWD-001",
+  "name": "Complete fallen deciduous tree",
+  "category_title": "Deadwood, fallen trees, logs and forest floor debris",
+  "group": "Fallen trees",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "DWD-002",
+  "name": "Complete fallen conifer",
+  "category_title": "Deadwood, fallen trees, logs and forest floor debris",
+  "group": "Fallen trees",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "DWD-003",
+  "name": "Uprooted tree with exposed roots",
+  "category_title": "Deadwood, fallen trees, logs and forest floor debris",
+  "group": "Fallen trees",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "DWD-004",
+  "name": "Partially fallen leaning tree",
+  "category_title": "Deadwood, fallen trees, logs and forest floor debris",
+  "group": "Fallen trees",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "DWD-005",
+  "name": "Fallen hollow tree",
+  "category_title": "Deadwood, fallen trees, logs and forest floor debris",
+  "group": "Fallen trees",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "DWD-006",
+  "name": "Storm-damaged tree",
+  "category_title": "Deadwood, fallen trees, logs and forest floor debris",
+  "group": "Fallen trees",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "DWD-007",
+  "name": "Split tree trunk",
+  "category_title": "Deadwood, fallen trees, logs and forest floor debris",
+  "group": "Fallen trees",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "DWD-008",
+  "name": "Fallen tree across stream",
+  "category_title": "Deadwood, fallen trees, logs and forest floor debris",
+  "group": "Fallen trees",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "DWD-009",
+  "name": "Partially submerged fallen tree",
+  "category_title": "Deadwood, fallen trees, logs and forest floor debris",
+  "group": "Fallen trees",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "DWD-010",
+  "name": "Fallen ancient oak",
+  "category_title": "Deadwood, fallen trees, logs and forest floor debris",
+  "group": "Fallen trees",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "DWD-011",
+  "name": "Fallen silver birch",
+  "category_title": "Deadwood, fallen trees, logs and forest floor debris",
+  "group": "Fallen trees",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "DWD-012",
+  "name": "Fallen willow",
+  "category_title": "Deadwood, fallen trees, logs and forest floor debris",
+  "group": "Fallen trees",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "DWD-013",
+  "name": "Freshly cut stump",
+  "category_title": "Deadwood, fallen trees, logs and forest floor debris",
+  "group": "Stumps",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "DWD-014",
+  "name": "Naturally broken stump",
+  "category_title": "Deadwood, fallen trees, logs and forest floor debris",
+  "group": "Stumps",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "DWD-015",
+  "name": "Beaver-gnawed stump",
+  "category_title": "Deadwood, fallen trees, logs and forest floor debris",
+  "group": "Stumps",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "DWD-016",
+  "name": "Tall standing stump",
+  "category_title": "Deadwood, fallen trees, logs and forest floor debris",
+  "group": "Stumps",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "DWD-017",
+  "name": "Hollow stump",
+  "category_title": "Deadwood, fallen trees, logs and forest floor debris",
+  "group": "Stumps",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "DWD-018",
+  "name": "Split stump",
+  "category_title": "Deadwood, fallen trees, logs and forest floor debris",
+  "group": "Stumps",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "DWD-019",
+  "name": "Ancient weathered stump",
+  "category_title": "Deadwood, fallen trees, logs and forest floor debris",
+  "group": "Stumps",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "DWD-020",
+  "name": "Uprooted stump",
+  "category_title": "Deadwood, fallen trees, logs and forest floor debris",
+  "group": "Stumps",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "DWD-021",
+  "name": "Stump with new shoots",
+  "category_title": "Deadwood, fallen trees, logs and forest floor debris",
+  "group": "Stumps",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "DWD-022",
+  "name": "Decomposing stump",
+  "category_title": "Deadwood, fallen trees, logs and forest floor debris",
+  "group": "Stumps",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "DWD-023",
+  "name": "Burnt stump",
+  "category_title": "Deadwood, fallen trees, logs and forest floor debris",
+  "group": "Stumps",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "DWD-024",
+  "name": "Partially buried stump",
+  "category_title": "Deadwood, fallen trees, logs and forest floor debris",
+  "group": "Stumps",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "DWD-025",
+  "name": "Short straight log",
+  "category_title": "Deadwood, fallen trees, logs and forest floor debris",
+  "group": "Logs",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "DWD-026",
+  "name": "Medium straight log",
+  "category_title": "Deadwood, fallen trees, logs and forest floor debris",
+  "group": "Logs",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "DWD-027",
+  "name": "Long straight log",
+  "category_title": "Deadwood, fallen trees, logs and forest floor debris",
+  "group": "Logs",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "DWD-028",
+  "name": "Curved log",
+  "category_title": "Deadwood, fallen trees, logs and forest floor debris",
+  "group": "Logs",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "DWD-029",
+  "name": "Forked log",
+  "category_title": "Deadwood, fallen trees, logs and forest floor debris",
+  "group": "Logs",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "DWD-030",
+  "name": "Hollow log",
+  "category_title": "Deadwood, fallen trees, logs and forest floor debris",
+  "group": "Logs",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "DWD-031",
+  "name": "Split log",
+  "category_title": "Deadwood, fallen trees, logs and forest floor debris",
+  "group": "Logs",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "DWD-032",
+  "name": "Barkless log",
+  "category_title": "Deadwood, fallen trees, logs and forest floor debris",
+  "group": "Logs",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "DWD-033",
+  "name": "Partially stripped log",
+  "category_title": "Deadwood, fallen trees, logs and forest floor debris",
+  "group": "Logs",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "DWD-034",
+  "name": "Rotting log",
+  "category_title": "Deadwood, fallen trees, logs and forest floor debris",
+  "group": "Logs",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "DWD-035",
+  "name": "Partially buried log",
+  "category_title": "Deadwood, fallen trees, logs and forest floor debris",
+  "group": "Logs",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "DWD-036",
+  "name": "Floating log",
+  "category_title": "Deadwood, fallen trees, logs and forest floor debris",
+  "group": "Logs",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "DWD-037",
+  "name": "Submerged log",
+  "category_title": "Deadwood, fallen trees, logs and forest floor debris",
+  "group": "Logs",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "DWD-038",
+  "name": "Driftwood",
+  "category_title": "Deadwood, fallen trees, logs and forest floor debris",
+  "group": "Logs",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "DWD-039",
+  "name": "Charred log",
+  "category_title": "Deadwood, fallen trees, logs and forest floor debris",
+  "group": "Logs",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "DWD-040",
+  "name": "Gnawed log",
+  "category_title": "Deadwood, fallen trees, logs and forest floor debris",
+  "group": "Logs",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "DWD-041",
+  "name": "Chewed branch segment",
+  "category_title": "Deadwood, fallen trees, logs and forest floor debris",
+  "group": "Logs",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "DWD-042",
+  "name": "Exposed log cross-section",
+  "category_title": "Deadwood, fallen trees, logs and forest floor debris",
+  "group": "Logs",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "DWD-043",
+  "name": "Straight twig",
+  "category_title": "Deadwood, fallen trees, logs and forest floor debris",
+  "group": "Branches and bark",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "DWD-044",
+  "name": "Curved twig",
+  "category_title": "Deadwood, fallen trees, logs and forest floor debris",
+  "group": "Branches and bark",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "DWD-045",
+  "name": "Forked twig",
+  "category_title": "Deadwood, fallen trees, logs and forest floor debris",
+  "group": "Branches and bark",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "DWD-046",
+  "name": "Small broken branch",
+  "category_title": "Deadwood, fallen trees, logs and forest floor debris",
+  "group": "Branches and bark",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "DWD-047",
+  "name": "Medium broken branch",
+  "category_title": "Deadwood, fallen trees, logs and forest floor debris",
+  "group": "Branches and bark",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "DWD-048",
+  "name": "Large broken branch",
+  "category_title": "Deadwood, fallen trees, logs and forest floor debris",
+  "group": "Branches and bark",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "DWD-049",
+  "name": "Branch with dead leaves",
+  "category_title": "Deadwood, fallen trees, logs and forest floor debris",
+  "group": "Branches and bark",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "DWD-050",
+  "name": "Branch with needles",
+  "category_title": "Deadwood, fallen trees, logs and forest floor debris",
+  "group": "Branches and bark",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "DWD-051",
+  "name": "Tangled branch pile",
+  "category_title": "Deadwood, fallen trees, logs and forest floor debris",
+  "group": "Branches and bark",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "DWD-052",
+  "name": "Dry brushwood cluster",
+  "category_title": "Deadwood, fallen trees, logs and forest floor debris",
+  "group": "Branches and bark",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "DWD-053",
+  "name": "Loose bark fragment",
+  "category_title": "Deadwood, fallen trees, logs and forest floor debris",
+  "group": "Branches and bark",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "DWD-054",
+  "name": "Birch bark strip",
+  "category_title": "Deadwood, fallen trees, logs and forest floor debris",
+  "group": "Branches and bark",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "DWD-055",
+  "name": "Curled bark fragment",
+  "category_title": "Deadwood, fallen trees, logs and forest floor debris",
+  "group": "Branches and bark",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "DWD-056",
+  "name": "Wood splinter",
+  "category_title": "Deadwood, fallen trees, logs and forest floor debris",
+  "group": "Branches and bark",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "DWD-057",
+  "name": "Beaver wood chips",
+  "category_title": "Deadwood, fallen trees, logs and forest floor debris",
+  "group": "Branches and bark",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "DWD-058",
+  "name": "Sawdust or fine wood debris",
+  "category_title": "Deadwood, fallen trees, logs and forest floor debris",
+  "group": "Branches and bark",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "DWD-059",
+  "name": "Complete standing dead tree",
+  "category_title": "Deadwood, fallen trees, logs and forest floor debris",
+  "group": "Standing deadwood",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "DWD-060",
+  "name": "Broken-top dead tree",
+  "category_title": "Deadwood, fallen trees, logs and forest floor debris",
+  "group": "Standing deadwood",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "DWD-061",
+  "name": "Barkless standing snag",
+  "category_title": "Deadwood, fallen trees, logs and forest floor debris",
+  "group": "Standing deadwood",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "DWD-062",
+  "name": "Hollow standing trunk",
+  "category_title": "Deadwood, fallen trees, logs and forest floor debris",
+  "group": "Standing deadwood",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "DWD-063",
+  "name": "Dead tree with cavities",
+  "category_title": "Deadwood, fallen trees, logs and forest floor debris",
+  "group": "Standing deadwood",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "DWD-064",
+  "name": "Split standing trunk",
+  "category_title": "Deadwood, fallen trees, logs and forest floor debris",
+  "group": "Standing deadwood",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "DWD-065",
+  "name": "Dead hanging branch",
+  "category_title": "Deadwood, fallen trees, logs and forest floor debris",
+  "group": "Standing deadwood",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "DWD-066",
+  "name": "Broken branch attachment",
+  "category_title": "Deadwood, fallen trees, logs and forest floor debris",
+  "group": "Standing deadwood",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "DWD-067",
+  "name": "Exposed heartwood",
+  "category_title": "Deadwood, fallen trees, logs and forest floor debris",
+  "group": "Standing deadwood",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "DWD-068",
+  "name": "Standing burnt tree",
+  "category_title": "Deadwood, fallen trees, logs and forest floor debris",
+  "group": "Standing deadwood",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "DWD-069",
+  "name": "Scattered green leaves",
+  "category_title": "Deadwood, fallen trees, logs and forest floor debris",
+  "group": "Forest floor debris",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "DWD-070",
+  "name": "Scattered yellow leaves",
+  "category_title": "Deadwood, fallen trees, logs and forest floor debris",
+  "group": "Forest floor debris",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "DWD-071",
+  "name": "Scattered red leaves",
+  "category_title": "Deadwood, fallen trees, logs and forest floor debris",
+  "group": "Forest floor debris",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "DWD-072",
+  "name": "Scattered brown leaves",
+  "category_title": "Deadwood, fallen trees, logs and forest floor debris",
+  "group": "Forest floor debris",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "DWD-073",
+  "name": "Dry leaf litter patch",
+  "category_title": "Deadwood, fallen trees, logs and forest floor debris",
+  "group": "Forest floor debris",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "DWD-074",
+  "name": "Damp leaf litter patch",
+  "category_title": "Deadwood, fallen trees, logs and forest floor debris",
+  "group": "Forest floor debris",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "DWD-075",
+  "name": "Deep leaf litter",
+  "category_title": "Deadwood, fallen trees, logs and forest floor debris",
+  "group": "Forest floor debris",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "DWD-076",
+  "name": "Leaf pile",
+  "category_title": "Deadwood, fallen trees, logs and forest floor debris",
+  "group": "Forest floor debris",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "DWD-077",
+  "name": "Fallen pine needles",
+  "category_title": "Deadwood, fallen trees, logs and forest floor debris",
+  "group": "Forest floor debris",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "DWD-078",
+  "name": "Fallen spruce needles",
+  "category_title": "Deadwood, fallen trees, logs and forest floor debris",
+  "group": "Forest floor debris",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "DWD-079",
+  "name": "Pine cone",
+  "category_title": "Deadwood, fallen trees, logs and forest floor debris",
+  "group": "Forest floor debris",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "DWD-080",
+  "name": "Spruce cone",
+  "category_title": "Deadwood, fallen trees, logs and forest floor debris",
+  "group": "Forest floor debris",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "DWD-081",
+  "name": "Larch cone",
+  "category_title": "Deadwood, fallen trees, logs and forest floor debris",
+  "group": "Forest floor debris",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "DWD-082",
+  "name": "Acorn",
+  "category_title": "Deadwood, fallen trees, logs and forest floor debris",
+  "group": "Forest floor debris",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "DWD-083",
+  "name": "Acorn cup",
+  "category_title": "Deadwood, fallen trees, logs and forest floor debris",
+  "group": "Forest floor debris",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "DWD-084",
+  "name": "Beech nut and husk",
+  "category_title": "Deadwood, fallen trees, logs and forest floor debris",
+  "group": "Forest floor debris",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "DWD-085",
+  "name": "Hazel nut and shell",
+  "category_title": "Deadwood, fallen trees, logs and forest floor debris",
+  "group": "Forest floor debris",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "DWD-086",
+  "name": "Sweet chestnut and burr",
+  "category_title": "Deadwood, fallen trees, logs and forest floor debris",
+  "group": "Forest floor debris",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "DWD-087",
+  "name": "Horse chestnut and husk",
+  "category_title": "Deadwood, fallen trees, logs and forest floor debris",
+  "group": "Forest floor debris",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "DWD-088",
+  "name": "Birch catkin debris",
+  "category_title": "Deadwood, fallen trees, logs and forest floor debris",
+  "group": "Forest floor debris",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "DWD-089",
+  "name": "Maple samara",
+  "category_title": "Deadwood, fallen trees, logs and forest floor debris",
+  "group": "Forest floor debris",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "DWD-090",
+  "name": "Ash seed cluster",
+  "category_title": "Deadwood, fallen trees, logs and forest floor debris",
+  "group": "Forest floor debris",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "DWD-091",
+  "name": "Broken seed shells",
+  "category_title": "Deadwood, fallen trees, logs and forest floor debris",
+  "group": "Forest floor debris",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "DWD-092",
+  "name": "Dried flower debris",
+  "category_title": "Deadwood, fallen trees, logs and forest floor debris",
+  "group": "Forest floor debris",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "DWD-093",
+  "name": "English oak bark",
+  "category_title": "Deadwood, fallen trees, logs and forest floor debris",
+  "group": "Bark materials",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "DWD-094",
+  "name": "Silver birch bark",
+  "category_title": "Deadwood, fallen trees, logs and forest floor debris",
+  "group": "Bark materials",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "DWD-095",
+  "name": "Weeping willow bark",
+  "category_title": "Deadwood, fallen trees, logs and forest floor debris",
+  "group": "Bark materials",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "DWD-096",
+  "name": "Scots pine bark",
+  "category_title": "Deadwood, fallen trees, logs and forest floor debris",
+  "group": "Bark materials",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "DWD-097",
+  "name": "European ash bark",
+  "category_title": "Deadwood, fallen trees, logs and forest floor debris",
+  "group": "Bark materials",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "DWD-098",
+  "name": "European beech bark",
+  "category_title": "Deadwood, fallen trees, logs and forest floor debris",
+  "group": "Bark materials",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "DWD-099",
+  "name": "Lombardy poplar bark",
+  "category_title": "Deadwood, fallen trees, logs and forest floor debris",
+  "group": "Bark materials",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "DWD-100",
+  "name": "Norway spruce bark",
+  "category_title": "Deadwood, fallen trees, logs and forest floor debris",
+  "group": "Bark materials",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "DWD-101",
+  "name": "Black alder bark",
+  "category_title": "Deadwood, fallen trees, logs and forest floor debris",
+  "group": "Bark materials",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "DWD-102",
+  "name": "European larch bark",
+  "category_title": "Deadwood, fallen trees, logs and forest floor debris",
+  "group": "Bark materials",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "DWD-103",
+  "name": "Rowan bark",
+  "category_title": "Deadwood, fallen trees, logs and forest floor debris",
+  "group": "Bark materials",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "DWD-104",
+  "name": "Hazel bark",
+  "category_title": "Deadwood, fallen trees, logs and forest floor debris",
+  "group": "Bark materials",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "DWD-105",
+  "name": "Hawthorn bark",
+  "category_title": "Deadwood, fallen trees, logs and forest floor debris",
+  "group": "Bark materials",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "DWD-106",
+  "name": "Yew bark",
+  "category_title": "Deadwood, fallen trees, logs and forest floor debris",
+  "group": "Bark materials",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "DWD-107",
+  "name": "Sweet chestnut bark",
+  "category_title": "Deadwood, fallen trees, logs and forest floor debris",
+  "group": "Bark materials",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "DWD-108",
+  "name": "Sycamore bark",
+  "category_title": "Deadwood, fallen trees, logs and forest floor debris",
+  "group": "Bark materials",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "DWD-109",
+  "name": "Small insect boreholes",
+  "category_title": "Deadwood, fallen trees, logs and forest floor debris",
+  "group": "Habitat overlays",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "DWD-110",
+  "name": "Large beetle exit holes",
+  "category_title": "Deadwood, fallen trees, logs and forest floor debris",
+  "group": "Habitat overlays",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "DWD-111",
+  "name": "Bark beetle galleries",
+  "category_title": "Deadwood, fallen trees, logs and forest floor debris",
+  "group": "Habitat overlays",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "DWD-112",
+  "name": "Woodpecker excavation holes",
+  "category_title": "Deadwood, fallen trees, logs and forest floor debris",
+  "group": "Habitat overlays",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "DWD-113",
+  "name": "Small animal cavity",
+  "category_title": "Deadwood, fallen trees, logs and forest floor debris",
+  "group": "Habitat overlays",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "DWD-114",
+  "name": "Large animal cavity",
+  "category_title": "Deadwood, fallen trees, logs and forest floor debris",
+  "group": "Habitat overlays",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "DWD-115",
+  "name": "Insect tunnels beneath bark",
+  "category_title": "Deadwood, fallen trees, logs and forest floor debris",
+  "group": "Habitat overlays",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "DWD-116",
+  "name": "Spider web attachment",
+  "category_title": "Deadwood, fallen trees, logs and forest floor debris",
+  "group": "Habitat overlays",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "DWD-117",
+  "name": "Accumulated nesting material",
+  "category_title": "Deadwood, fallen trees, logs and forest floor debris",
+  "group": "Habitat overlays",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "DWD-118",
+  "name": "Moss growth patch",
+  "category_title": "Deadwood, fallen trees, logs and forest floor debris",
+  "group": "Habitat overlays",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "DWD-119",
+  "name": "Lichen growth patch",
+  "category_title": "Deadwood, fallen trees, logs and forest floor debris",
+  "group": "Habitat overlays",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "DWD-120",
+  "name": "Fungal attachment patch",
+  "category_title": "Deadwood, fallen trees, logs and forest floor debris",
+  "group": "Habitat overlays",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "DWD-121",
+  "name": "Seedling growing on nurse log",
+  "category_title": "Deadwood, fallen trees, logs and forest floor debris",
+  "group": "Habitat overlays",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "DWD-122",
+  "name": "Grass growing through deadwood",
+  "category_title": "Deadwood, fallen trees, logs and forest floor debris",
+  "group": "Habitat overlays",
+  "type": "Visual asset"
+ }
+]

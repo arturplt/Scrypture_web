@@ -1,0 +1,492 @@
+[
+ {
+  "planning_id": "ROT-001",
+  "name": "Root crown",
+  "category_title": "Tree roots and underground vegetation networks",
+  "group": "Woody modules",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "ROT-002",
+  "name": "Thick primary root",
+  "category_title": "Tree roots and underground vegetation networks",
+  "group": "Woody modules",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "ROT-003",
+  "name": "Medium secondary root",
+  "category_title": "Tree roots and underground vegetation networks",
+  "group": "Woody modules",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "ROT-004",
+  "name": "Thin tertiary root",
+  "category_title": "Tree roots and underground vegetation networks",
+  "group": "Woody modules",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "ROT-005",
+  "name": "Straight vertical root",
+  "category_title": "Tree roots and underground vegetation networks",
+  "group": "Woody modules",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "ROT-006",
+  "name": "Straight horizontal root",
+  "category_title": "Tree roots and underground vegetation networks",
+  "group": "Woody modules",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "ROT-007",
+  "name": "Diagonal root",
+  "category_title": "Tree roots and underground vegetation networks",
+  "group": "Woody modules",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "ROT-008",
+  "name": "Curved upward root",
+  "category_title": "Tree roots and underground vegetation networks",
+  "group": "Woody modules",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "ROT-009",
+  "name": "Curved downward root",
+  "category_title": "Tree roots and underground vegetation networks",
+  "group": "Woody modules",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "ROT-010",
+  "name": "Forked root junction",
+  "category_title": "Tree roots and underground vegetation networks",
+  "group": "Woody modules",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "ROT-011",
+  "name": "Triple root junction",
+  "category_title": "Tree roots and underground vegetation networks",
+  "group": "Woody modules",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "ROT-012",
+  "name": "Tapered root tip",
+  "category_title": "Tree roots and underground vegetation networks",
+  "group": "Woody modules",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "ROT-013",
+  "name": "Fine root cluster",
+  "category_title": "Tree roots and underground vegetation networks",
+  "group": "Woody modules",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "ROT-014",
+  "name": "Feeder root network",
+  "category_title": "Tree roots and underground vegetation networks",
+  "group": "Woody modules",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "ROT-015",
+  "name": "Tangled root cluster",
+  "category_title": "Tree roots and underground vegetation networks",
+  "group": "Woody modules",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "ROT-016",
+  "name": "Broken root end",
+  "category_title": "Tree roots and underground vegetation networks",
+  "group": "Woody modules",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "ROT-017",
+  "name": "Dead decaying root",
+  "category_title": "Tree roots and underground vegetation networks",
+  "group": "Woody modules",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "ROT-018",
+  "name": "Root graft junction",
+  "category_title": "Tree roots and underground vegetation networks",
+  "group": "Woody modules",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "ROT-039",
+  "name": "Exposed surface root",
+  "category_title": "Tree roots and underground vegetation networks",
+  "group": "Exposed roots",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "ROT-040",
+  "name": "Raised root arch",
+  "category_title": "Tree roots and underground vegetation networks",
+  "group": "Exposed roots",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "ROT-041",
+  "name": "Root wrapping around rock",
+  "category_title": "Tree roots and underground vegetation networks",
+  "group": "Exposed roots",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "ROT-042",
+  "name": "Root penetrating rock fissure",
+  "category_title": "Tree roots and underground vegetation networks",
+  "group": "Exposed roots",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "ROT-043",
+  "name": "Roots hanging into cave",
+  "category_title": "Tree roots and underground vegetation networks",
+  "group": "Exposed roots",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "ROT-044",
+  "name": "Roots crossing animal tunnel",
+  "category_title": "Tree roots and underground vegetation networks",
+  "group": "Exposed roots",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "ROT-045",
+  "name": "Roots exposed by river erosion",
+  "category_title": "Tree roots and underground vegetation networks",
+  "group": "Exposed roots",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "ROT-046",
+  "name": "Submerged riparian roots",
+  "category_title": "Tree roots and underground vegetation networks",
+  "group": "Exposed roots",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "ROT-047",
+  "name": "Uprooted tree root ball",
+  "category_title": "Tree roots and underground vegetation networks",
+  "group": "Exposed roots",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "ROT-048",
+  "name": "Fallen tree roots",
+  "category_title": "Tree roots and underground vegetation networks",
+  "group": "Exposed roots",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "ROT-049",
+  "name": "Hollow root shelter",
+  "category_title": "Tree roots and underground vegetation networks",
+  "group": "Exposed roots",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "ROT-050",
+  "name": "Intertwined roots",
+  "category_title": "Tree roots and underground vegetation networks",
+  "group": "Exposed roots",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "ROT-051",
+  "name": "Gnawed roots",
+  "category_title": "Tree roots and underground vegetation networks",
+  "group": "Exposed roots",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "ROT-052",
+  "name": "Severed roots",
+  "category_title": "Tree roots and underground vegetation networks",
+  "group": "Exposed roots",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "ROT-053",
+  "name": "Decayed underground stump",
+  "category_title": "Tree roots and underground vegetation networks",
+  "group": "Exposed roots",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "ROT-054",
+  "name": "Grass fibrous roots",
+  "category_title": "Tree roots and underground vegetation networks",
+  "group": "Herbaceous systems",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "ROT-055",
+  "name": "Dense grass root mat",
+  "category_title": "Tree roots and underground vegetation networks",
+  "group": "Herbaceous systems",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "ROT-056",
+  "name": "Fine wildflower roots",
+  "category_title": "Tree roots and underground vegetation networks",
+  "group": "Herbaceous systems",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "ROT-057",
+  "name": "Dandelion-style taproot",
+  "category_title": "Tree roots and underground vegetation networks",
+  "group": "Herbaceous systems",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "ROT-058",
+  "name": "Thick branching taproot",
+  "category_title": "Tree roots and underground vegetation networks",
+  "group": "Herbaceous systems",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "ROT-059",
+  "name": "Shallow spreading roots",
+  "category_title": "Tree roots and underground vegetation networks",
+  "group": "Herbaceous systems",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "ROT-060",
+  "name": "Sedge root cluster",
+  "category_title": "Tree roots and underground vegetation networks",
+  "group": "Herbaceous systems",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "ROT-061",
+  "name": "Rush root cluster",
+  "category_title": "Tree roots and underground vegetation networks",
+  "group": "Herbaceous systems",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "ROT-062",
+  "name": "Fern root mass",
+  "category_title": "Tree roots and underground vegetation networks",
+  "group": "Herbaceous systems",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "ROT-063",
+  "name": "Aquatic plant anchoring roots",
+  "category_title": "Tree roots and underground vegetation networks",
+  "group": "Herbaceous systems",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "ROT-064",
+  "name": "Floating aquatic roots",
+  "category_title": "Tree roots and underground vegetation networks",
+  "group": "Herbaceous systems",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "ROT-065",
+  "name": "Deep penetrating herbaceous roots",
+  "category_title": "Tree roots and underground vegetation networks",
+  "group": "Herbaceous systems",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "ROT-066",
+  "name": "Legume roots with nodules",
+  "category_title": "Tree roots and underground vegetation networks",
+  "group": "Herbaceous systems",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "ROT-067",
+  "name": "Seedling root",
+  "category_title": "Tree roots and underground vegetation networks",
+  "group": "Herbaceous systems",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "ROT-068",
+  "name": "Germinating radicle",
+  "category_title": "Tree roots and underground vegetation networks",
+  "group": "Herbaceous systems",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "ROT-069",
+  "name": "Horizontal rhizome",
+  "category_title": "Tree roots and underground vegetation networks",
+  "group": "Storage and propagation",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "ROT-070",
+  "name": "Branched rhizome",
+  "category_title": "Tree roots and underground vegetation networks",
+  "group": "Storage and propagation",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "ROT-071",
+  "name": "Rhizome growing tip",
+  "category_title": "Tree roots and underground vegetation networks",
+  "group": "Storage and propagation",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "ROT-072",
+  "name": "Underground stolon",
+  "category_title": "Tree roots and underground vegetation networks",
+  "group": "Storage and propagation",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "ROT-073",
+  "name": "Root sucker",
+  "category_title": "Tree roots and underground vegetation networks",
+  "group": "Storage and propagation",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "ROT-074",
+  "name": "Small bulb",
+  "category_title": "Tree roots and underground vegetation networks",
+  "group": "Storage and propagation",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "ROT-075",
+  "name": "Large bulb",
+  "category_title": "Tree roots and underground vegetation networks",
+  "group": "Storage and propagation",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "ROT-076",
+  "name": "Bulb with emerging shoot",
+  "category_title": "Tree roots and underground vegetation networks",
+  "group": "Storage and propagation",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "ROT-077",
+  "name": "Corm",
+  "category_title": "Tree roots and underground vegetation networks",
+  "group": "Storage and propagation",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "ROT-078",
+  "name": "Tuber",
+  "category_title": "Tree roots and underground vegetation networks",
+  "group": "Storage and propagation",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "ROT-079",
+  "name": "Tuberous root cluster",
+  "category_title": "Tree roots and underground vegetation networks",
+  "group": "Storage and propagation",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "ROT-080",
+  "name": "Dormant underground bud",
+  "category_title": "Tree roots and underground vegetation networks",
+  "group": "Storage and propagation",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "ROT-081",
+  "name": "Reed rhizome network",
+  "category_title": "Tree roots and underground vegetation networks",
+  "group": "Storage and propagation",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "ROT-082",
+  "name": "Water lily rhizome",
+  "category_title": "Tree roots and underground vegetation networks",
+  "group": "Storage and propagation",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "ROT-083",
+  "name": "Mycorrhizal root tips",
+  "category_title": "Tree roots and underground vegetation networks",
+  "group": "Interaction overlays",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "ROT-084",
+  "name": "Fine fungal hyphae network",
+  "category_title": "Tree roots and underground vegetation networks",
+  "group": "Interaction overlays",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "ROT-085",
+  "name": "Fungal strands connecting roots",
+  "category_title": "Tree roots and underground vegetation networks",
+  "group": "Interaction overlays",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "ROT-086",
+  "name": "Dense mycelial root coating",
+  "category_title": "Tree roots and underground vegetation networks",
+  "group": "Interaction overlays",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "ROT-087",
+  "name": "Root-to-root fungal connection",
+  "category_title": "Tree roots and underground vegetation networks",
+  "group": "Interaction overlays",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "ROT-088",
+  "name": "Nutrient exchange visualisation",
+  "category_title": "Tree roots and underground vegetation networks",
+  "group": "Interaction overlays",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "ROT-089",
+  "name": "Root moisture visualisation",
+  "category_title": "Tree roots and underground vegetation networks",
+  "group": "Interaction overlays",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "ROT-090",
+  "name": "Root decay patches",
+  "category_title": "Tree roots and underground vegetation networks",
+  "group": "Interaction overlays",
+  "type": "Visual asset"
+ }
+]

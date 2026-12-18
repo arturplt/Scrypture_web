@@ -1,0 +1,702 @@
+[
+ {
+  "planning_id": "LND-114",
+  "name": "Permanent snow cap",
+  "category_title": "Mountains, hills, cliffs and distant landscape formations",
+  "group": "Overlays",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "SKY-075",
+  "name": "Partial solar eclipse",
+  "category_title": "Skybox, clouds, atmosphere and celestial objects",
+  "group": "Solar",
+  "type": "Runtime effect"
+ },
+ {
+  "planning_id": "SKY-076",
+  "name": "Annular solar eclipse",
+  "category_title": "Skybox, clouds, atmosphere and celestial objects",
+  "group": "Solar",
+  "type": "Runtime effect"
+ },
+ {
+  "planning_id": "SKY-077",
+  "name": "Total solar eclipse",
+  "category_title": "Skybox, clouds, atmosphere and celestial objects",
+  "group": "Solar",
+  "type": "Runtime effect"
+ },
+ {
+  "planning_id": "SKY-089",
+  "name": "Lunar eclipse shadow",
+  "category_title": "Skybox, clouds, atmosphere and celestial objects",
+  "group": "Lunar",
+  "type": "Runtime effect"
+ },
+ {
+  "planning_id": "SKY-090",
+  "name": "Total lunar eclipse colouration",
+  "category_title": "Skybox, clouds, atmosphere and celestial objects",
+  "group": "Lunar",
+  "type": "Runtime effect"
+ },
+ {
+  "planning_id": "SKY-112",
+  "name": "Airglow",
+  "category_title": "Skybox, clouds, atmosphere and celestial objects",
+  "group": "Stars and deep sky",
+  "type": "Runtime effect"
+ },
+ {
+  "planning_id": "WEA-043",
+  "name": "Environmental illumination flash",
+  "category_title": "Weather, precipitation, wind and environmental effects",
+  "group": "Thunderstorms",
+  "type": "Runtime effect"
+ },
+ {
+  "planning_id": "WEA-045",
+  "name": "Lightning reflection on water",
+  "category_title": "Weather, precipitation, wind and environmental effects",
+  "group": "Thunderstorms",
+  "type": "Runtime effect"
+ },
+ {
+  "planning_id": "WEA-061",
+  "name": "Wind gust visualisation",
+  "category_title": "Weather, precipitation, wind and environmental effects",
+  "group": "Wind",
+  "type": "Runtime effect"
+ },
+ {
+  "planning_id": "WEA-062",
+  "name": "Small ground vortex",
+  "category_title": "Weather, precipitation, wind and environmental effects",
+  "group": "Wind",
+  "type": "Runtime effect"
+ },
+ {
+  "planning_id": "WEA-064",
+  "name": "Thermal updraft visualisation",
+  "category_title": "Weather, precipitation, wind and environmental effects",
+  "group": "Wind",
+  "type": "Runtime effect"
+ },
+ {
+  "planning_id": "WEA-078",
+  "name": "Frozen flower heads",
+  "category_title": "Weather, precipitation, wind and environmental effects",
+  "group": "Frost and moisture",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "WEA-079",
+  "name": "Frozen spider web",
+  "category_title": "Weather, precipitation, wind and environmental effects",
+  "group": "Frost and moisture",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "WEA-080",
+  "name": "Melting frost patches",
+  "category_title": "Weather, precipitation, wind and environmental effects",
+  "group": "Frost and moisture",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "WEA-081",
+  "name": "Light ground snow",
+  "category_title": "Weather, precipitation, wind and environmental effects",
+  "group": "Snow accumulation",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "WEA-082",
+  "name": "Medium ground snow",
+  "category_title": "Weather, precipitation, wind and environmental effects",
+  "group": "Snow accumulation",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "WEA-083",
+  "name": "Deep ground snow",
+  "category_title": "Weather, precipitation, wind and environmental effects",
+  "group": "Snow accumulation",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "WEA-084",
+  "name": "Snow drift mound",
+  "category_title": "Weather, precipitation, wind and environmental effects",
+  "group": "Snow accumulation",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "WEA-085",
+  "name": "Wind-sculpted snow edge",
+  "category_title": "Weather, precipitation, wind and environmental effects",
+  "group": "Snow accumulation",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "WEA-086",
+  "name": "Snow-covered tree branch",
+  "category_title": "Weather, precipitation, wind and environmental effects",
+  "group": "Snow accumulation",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "WEA-087",
+  "name": "Snow-covered foliage",
+  "category_title": "Weather, precipitation, wind and environmental effects",
+  "group": "Snow accumulation",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "WEA-088",
+  "name": "Snow-covered shrub",
+  "category_title": "Weather, precipitation, wind and environmental effects",
+  "group": "Snow accumulation",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "WEA-089",
+  "name": "Snow-covered log",
+  "category_title": "Weather, precipitation, wind and environmental effects",
+  "group": "Snow accumulation",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "WEA-090",
+  "name": "Snow-covered rock",
+  "category_title": "Weather, precipitation, wind and environmental effects",
+  "group": "Snow accumulation",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "WEA-091",
+  "name": "Snow-covered roof",
+  "category_title": "Weather, precipitation, wind and environmental effects",
+  "group": "Snow accumulation",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "WEA-092",
+  "name": "Snow cornice",
+  "category_title": "Weather, precipitation, wind and environmental effects",
+  "group": "Snow accumulation",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "WEA-093",
+  "name": "Broken snow crust",
+  "category_title": "Weather, precipitation, wind and environmental effects",
+  "group": "Snow accumulation",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "WEA-094",
+  "name": "Slushy ground",
+  "category_title": "Weather, precipitation, wind and environmental effects",
+  "group": "Snow accumulation",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "WEA-095",
+  "name": "Patchy melting snow",
+  "category_title": "Weather, precipitation, wind and environmental effects",
+  "group": "Snow accumulation",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "WEA-096",
+  "name": "Exposed ground beneath melting snow",
+  "category_title": "Weather, precipitation, wind and environmental effects",
+  "group": "Snow accumulation",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "WEA-097",
+  "name": "Compressed snow trail",
+  "category_title": "Weather, precipitation, wind and environmental effects",
+  "group": "Snow accumulation",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "WEA-098",
+  "name": "Snow displacement particles",
+  "category_title": "Weather, precipitation, wind and environmental effects",
+  "group": "Snow accumulation",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "WEA-099",
+  "name": "Primary rainbow",
+  "category_title": "Weather, precipitation, wind and environmental effects",
+  "group": "Optical",
+  "type": "Runtime effect"
+ },
+ {
+  "planning_id": "WEA-100",
+  "name": "Secondary rainbow",
+  "category_title": "Weather, precipitation, wind and environmental effects",
+  "group": "Optical",
+  "type": "Runtime effect"
+ },
+ {
+  "planning_id": "WEA-101",
+  "name": "Fogbow",
+  "category_title": "Weather, precipitation, wind and environmental effects",
+  "group": "Optical",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "WEA-102",
+  "name": "Glory",
+  "category_title": "Weather, precipitation, wind and environmental effects",
+  "group": "Optical",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "WEA-103",
+  "name": "Brocken spectre",
+  "category_title": "Weather, precipitation, wind and environmental effects",
+  "group": "Optical",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "WEA-104",
+  "name": "Heat shimmer",
+  "category_title": "Weather, precipitation, wind and environmental effects",
+  "group": "Optical",
+  "type": "Runtime effect"
+ },
+ {
+  "planning_id": "WEA-105",
+  "name": "Ground mirage",
+  "category_title": "Weather, precipitation, wind and environmental effects",
+  "group": "Optical",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "WEA-106",
+  "name": "Water evaporation shimmer",
+  "category_title": "Weather, precipitation, wind and environmental effects",
+  "group": "Optical",
+  "type": "Runtime effect"
+ },
+ {
+  "planning_id": "WEA-107",
+  "name": "Light shafts through trees",
+  "category_title": "Weather, precipitation, wind and environmental effects",
+  "group": "Optical",
+  "type": "Runtime effect"
+ },
+ {
+  "planning_id": "WEA-108",
+  "name": "Light shafts through fog",
+  "category_title": "Weather, precipitation, wind and environmental effects",
+  "group": "Optical",
+  "type": "Runtime effect"
+ },
+ {
+  "planning_id": "WEA-109",
+  "name": "Condensation mist",
+  "category_title": "Weather, precipitation, wind and environmental effects",
+  "group": "Optical",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "WEA-110",
+  "name": "Cold breath vapour",
+  "category_title": "Weather, precipitation, wind and environmental effects",
+  "group": "Optical",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "WEA-111",
+  "name": "Small temporary puddle",
+  "category_title": "Weather, precipitation, wind and environmental effects",
+  "group": "Consequences",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "WEA-112",
+  "name": "Large temporary puddle",
+  "category_title": "Weather, precipitation, wind and environmental effects",
+  "group": "Consequences",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "WEA-113",
+  "name": "Expanding puddle edge",
+  "category_title": "Weather, precipitation, wind and environmental effects",
+  "group": "Consequences",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "WEA-114",
+  "name": "Muddy splash",
+  "category_title": "Weather, precipitation, wind and environmental effects",
+  "group": "Consequences",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "WEA-115",
+  "name": "Eroded surface channel",
+  "category_title": "Weather, precipitation, wind and environmental effects",
+  "group": "Consequences",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "WEA-116",
+  "name": "Rain-induced soil washout",
+  "category_title": "Weather, precipitation, wind and environmental effects",
+  "group": "Consequences",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "WEA-117",
+  "name": "Sheet runoff",
+  "category_title": "Weather, precipitation, wind and environmental effects",
+  "group": "Consequences",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "WEA-118",
+  "name": "Groundwater seepage",
+  "category_title": "Weather, precipitation, wind and environmental effects",
+  "group": "Consequences",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "WEA-119",
+  "name": "Small soil landslide",
+  "category_title": "Weather, precipitation, wind and environmental effects",
+  "group": "Consequences",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "WEA-120",
+  "name": "Falling rock debris",
+  "category_title": "Weather, precipitation, wind and environmental effects",
+  "group": "Consequences",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "WEA-121",
+  "name": "Flood-carried debris",
+  "category_title": "Weather, precipitation, wind and environmental effects",
+  "group": "Consequences",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "WEA-122",
+  "name": "Floodwater sediment deposits",
+  "category_title": "Weather, precipitation, wind and environmental effects",
+  "group": "Consequences",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "WEA-123",
+  "name": "Drought-cracked soil",
+  "category_title": "Weather, precipitation, wind and environmental effects",
+  "group": "Consequences",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "WEA-124",
+  "name": "Drought-wilted vegetation",
+  "category_title": "Weather, precipitation, wind and environmental effects",
+  "group": "Consequences",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "WEA-125",
+  "name": "Wind-snapped branch",
+  "category_title": "Weather, precipitation, wind and environmental effects",
+  "group": "Consequences",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "WEA-126",
+  "name": "Windthrown tree",
+  "category_title": "Weather, precipitation, wind and environmental effects",
+  "group": "Consequences",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "WEA-127",
+  "name": "Snow-broken branch",
+  "category_title": "Weather, precipitation, wind and environmental effects",
+  "group": "Consequences",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "WEA-128",
+  "name": "Small snow avalanche",
+  "category_title": "Weather, precipitation, wind and environmental effects",
+  "group": "Consequences",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "HAB-001",
+  "name": "Dam foundation",
+  "category_title": "Animal-built structures, beaver dams, lodges and nests",
+  "group": "Dams",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "HAB-002",
+  "name": "Dam upstream face",
+  "category_title": "Animal-built structures, beaver dams, lodges and nests",
+  "group": "Dams",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "HAB-003",
+  "name": "Dam downstream face",
+  "category_title": "Animal-built structures, beaver dams, lodges and nests",
+  "group": "Dams",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "HAB-004",
+  "name": "Dam centre segment",
+  "category_title": "Animal-built structures, beaver dams, lodges and nests",
+  "group": "Dams",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "HAB-005",
+  "name": "Dam left end",
+  "category_title": "Animal-built structures, beaver dams, lodges and nests",
+  "group": "Dams",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "HAB-006",
+  "name": "Dam right end",
+  "category_title": "Animal-built structures, beaver dams, lodges and nests",
+  "group": "Dams",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "HAB-007",
+  "name": "Dam curved segment",
+  "category_title": "Animal-built structures, beaver dams, lodges and nests",
+  "group": "Dams",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "HAB-008",
+  "name": "Dam crest",
+  "category_title": "Animal-built structures, beaver dams, lodges and nests",
+  "group": "Dams",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "HAB-009",
+  "name": "Dam reinforcement branch",
+  "category_title": "Animal-built structures, beaver dams, lodges and nests",
+  "group": "Dams",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "HAB-010",
+  "name": "Interwoven branch cluster",
+  "category_title": "Animal-built structures, beaver dams, lodges and nests",
+  "group": "Dams",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "HAB-011",
+  "name": "Mud sealing patch",
+  "category_title": "Animal-built structures, beaver dams, lodges and nests",
+  "group": "Dams",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "HAB-012",
+  "name": "Stone reinforcement",
+  "category_title": "Animal-built structures, beaver dams, lodges and nests",
+  "group": "Dams",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "HAB-013",
+  "name": "Vegetation reinforcement",
+  "category_title": "Animal-built structures, beaver dams, lodges and nests",
+  "group": "Dams",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "HAB-014",
+  "name": "Dam overflow edge",
+  "category_title": "Animal-built structures, beaver dams, lodges and nests",
+  "group": "Dams",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "HAB-015",
+  "name": "Leaking dam segment",
+  "category_title": "Animal-built structures, beaver dams, lodges and nests",
+  "group": "Dams",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "HAB-016",
+  "name": "Dam breach",
+  "category_title": "Animal-built structures, beaver dams, lodges and nests",
+  "group": "Dams",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "HAB-017",
+  "name": "Collapsed dam segment",
+  "category_title": "Animal-built structures, beaver dams, lodges and nests",
+  "group": "Dams",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "HAB-018",
+  "name": "Repaired dam segment",
+  "category_title": "Animal-built structures, beaver dams, lodges and nests",
+  "group": "Dams",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "HAB-019",
+  "name": "Abandoned overgrown dam",
+  "category_title": "Animal-built structures, beaver dams, lodges and nests",
+  "group": "Dams",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "HAB-020",
+  "name": "Partially submerged dam",
+  "category_title": "Animal-built structures, beaver dams, lodges and nests",
+  "group": "Dams",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "HAB-021",
+  "name": "Small branch lodge exterior",
+  "category_title": "Animal-built structures, beaver dams, lodges and nests",
+  "group": "Lodges and dens",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "HAB-022",
+  "name": "Medium branch lodge exterior",
+  "category_title": "Animal-built structures, beaver dams, lodges and nests",
+  "group": "Lodges and dens",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "HAB-023",
+  "name": "Large family lodge exterior",
+  "category_title": "Animal-built structures, beaver dams, lodges and nests",
+  "group": "Lodges and dens",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "HAB-024",
+  "name": "Lodge under construction",
+  "category_title": "Animal-built structures, beaver dams, lodges and nests",
+  "group": "Lodges and dens",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "HAB-025",
+  "name": "Lodge ventilation opening",
+  "category_title": "Animal-built structures, beaver dams, lodges and nests",
+  "group": "Lodges and dens",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "HAB-026",
+  "name": "Lodge structural branch layer",
+  "category_title": "Animal-built structures, beaver dams, lodges and nests",
+  "group": "Lodges and dens",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "HAB-027",
+  "name": "Lodge protective mud layer",
+  "category_title": "Animal-built structures, beaver dams, lodges and nests",
+  "group": "Lodges and dens",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "HAB-028",
+  "name": "Lodge interior wall",
+  "category_title": "Animal-built structures, beaver dams, lodges and nests",
+  "group": "Lodges and dens",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "HAB-029",
+  "name": "Lodge interior floor",
+  "category_title": "Animal-built structures, beaver dams, lodges and nests",
+  "group": "Lodges and dens",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "HAB-030",
+  "name": "Underwater lodge entrance",
+  "category_title": "Animal-built structures, beaver dams, lodges and nests",
+  "group": "Lodges and dens",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "HAB-031",
+  "name": "Submerged entrance passage",
+  "category_title": "Animal-built structures, beaver dams, lodges and nests",
+  "group": "Lodges and dens",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "HAB-032",
+  "name": "Dry living chamber",
+  "category_title": "Animal-built structures, beaver dams, lodges and nests",
+  "group": "Lodges and dens",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "HAB-033",
+  "name": "Feeding chamber",
+  "category_title": "Animal-built structures, beaver dams, lodges and nests",
+  "group": "Lodges and dens",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "HAB-034",
+  "name": "Nursery chamber",
+  "category_title": "Animal-built structures, beaver dams, lodges and nests",
+  "group": "Lodges and dens",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "HAB-035",
+  "name": "Sleeping platform",
+  "category_title": "Animal-built structures, beaver dams, lodges and nests",
+  "group": "Lodges and dens",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "HAB-036",
+  "name": "Winter food cache",
+  "category_title": "Animal-built structures, beaver dams, lodges and nests",
+  "group": "Lodges and dens",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "HAB-037",
+  "name": "Underwater branch storage",
+  "category_title": "Animal-built structures, beaver dams, lodges and nests",
+  "group": "Lodges and dens",
+  "type": "Visual asset"
+ }
+]

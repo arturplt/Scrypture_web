@@ -1,0 +1,702 @@
+[
+ {
+  "planning_id": "DSC-029",
+  "name": "Fossilised leaf impression",
+  "category_title": "Underground minerals, archaeology, ancient artefacts and hidden discoveries",
+  "group": "Embedded fossils",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "DSC-030",
+  "name": "Petrified wood deposit",
+  "category_title": "Underground minerals, archaeology, ancient artefacts and hidden discoveries",
+  "group": "Embedded fossils",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "DSC-031",
+  "name": "Fossilised fish",
+  "category_title": "Underground minerals, archaeology, ancient artefacts and hidden discoveries",
+  "group": "Embedded fossils",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "DSC-032",
+  "name": "Embedded vertebrate tooth",
+  "category_title": "Underground minerals, archaeology, ancient artefacts and hidden discoveries",
+  "group": "Embedded fossils",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "DSC-033",
+  "name": "Embedded bone fragment",
+  "category_title": "Underground minerals, archaeology, ancient artefacts and hidden discoveries",
+  "group": "Embedded fossils",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "DSC-034",
+  "name": "Fossilised footprint",
+  "category_title": "Underground minerals, archaeology, ancient artefacts and hidden discoveries",
+  "group": "Embedded fossils",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "DSC-035",
+  "name": "Fossilised burrow",
+  "category_title": "Underground minerals, archaeology, ancient artefacts and hidden discoveries",
+  "group": "Embedded fossils",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "DSC-036",
+  "name": "Fossilised ripple marks",
+  "category_title": "Underground minerals, archaeology, ancient artefacts and hidden discoveries",
+  "group": "Embedded fossils",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "DSC-037",
+  "name": "Amber inclusion",
+  "category_title": "Underground minerals, archaeology, ancient artefacts and hidden discoveries",
+  "group": "Embedded fossils",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "DSC-038",
+  "name": "Partially exposed fossil",
+  "category_title": "Underground minerals, archaeology, ancient artefacts and hidden discoveries",
+  "group": "Embedded fossils",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "DSC-039",
+  "name": "Disturbed historical soil",
+  "category_title": "Underground minerals, archaeology, ancient artefacts and hidden discoveries",
+  "group": "Archaeological layers",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "DSC-040",
+  "name": "Charcoal-rich layer",
+  "category_title": "Underground minerals, archaeology, ancient artefacts and hidden discoveries",
+  "group": "Archaeological layers",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "DSC-041",
+  "name": "Buried compacted floor",
+  "category_title": "Underground minerals, archaeology, ancient artefacts and hidden discoveries",
+  "group": "Archaeological layers",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "DSC-042",
+  "name": "Buried stone foundation",
+  "category_title": "Underground minerals, archaeology, ancient artefacts and hidden discoveries",
+  "group": "Archaeological layers",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "DSC-043",
+  "name": "Buried timber remains",
+  "category_title": "Underground minerals, archaeology, ancient artefacts and hidden discoveries",
+  "group": "Archaeological layers",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "DSC-044",
+  "name": "Buried rubble layer",
+  "category_title": "Underground minerals, archaeology, ancient artefacts and hidden discoveries",
+  "group": "Archaeological layers",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "DSC-045",
+  "name": "Pottery-rich soil layer",
+  "category_title": "Underground minerals, archaeology, ancient artefacts and hidden discoveries",
+  "group": "Archaeological layers",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "DSC-046",
+  "name": "Ancient hearth deposit",
+  "category_title": "Underground minerals, archaeology, ancient artefacts and hidden discoveries",
+  "group": "Archaeological layers",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "DSC-047",
+  "name": "Waterlogged organic remains",
+  "category_title": "Underground minerals, archaeology, ancient artefacts and hidden discoveries",
+  "group": "Archaeological layers",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "DSC-048",
+  "name": "Former settlement surface",
+  "category_title": "Underground minerals, archaeology, ancient artefacts and hidden discoveries",
+  "group": "Archaeological layers",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "DSC-049",
+  "name": "Filled historic ditch",
+  "category_title": "Underground minerals, archaeology, ancient artefacts and hidden discoveries",
+  "group": "Archaeological layers",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "DSC-050",
+  "name": "Buried wall fragment",
+  "category_title": "Underground minerals, archaeology, ancient artefacts and hidden discoveries",
+  "group": "Archaeological layers",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "DSC-051",
+  "name": "Exposed archaeological section",
+  "category_title": "Underground minerals, archaeology, ancient artefacts and hidden discoveries",
+  "group": "Archaeological layers",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "DSC-052",
+  "name": "Collapsed historic chamber",
+  "category_title": "Underground minerals, archaeology, ancient artefacts and hidden discoveries",
+  "group": "Archaeological layers",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "DSC-053",
+  "name": "Worked flint fragment",
+  "category_title": "Underground minerals, archaeology, ancient artefacts and hidden discoveries",
+  "group": "Prehistoric-inspired",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "DSC-054",
+  "name": "Flint scraper",
+  "category_title": "Underground minerals, archaeology, ancient artefacts and hidden discoveries",
+  "group": "Prehistoric-inspired",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "DSC-055",
+  "name": "Flint blade",
+  "category_title": "Underground minerals, archaeology, ancient artefacts and hidden discoveries",
+  "group": "Prehistoric-inspired",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "DSC-056",
+  "name": "Flint arrowhead",
+  "category_title": "Underground minerals, archaeology, ancient artefacts and hidden discoveries",
+  "group": "Prehistoric-inspired",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "DSC-057",
+  "name": "Polished stone axe head",
+  "category_title": "Underground minerals, archaeology, ancient artefacts and hidden discoveries",
+  "group": "Prehistoric-inspired",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "DSC-058",
+  "name": "Stone hammer head",
+  "category_title": "Underground minerals, archaeology, ancient artefacts and hidden discoveries",
+  "group": "Prehistoric-inspired",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "DSC-059",
+  "name": "Stone grinding tool",
+  "category_title": "Underground minerals, archaeology, ancient artefacts and hidden discoveries",
+  "group": "Prehistoric-inspired",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "DSC-060",
+  "name": "Pierced stone bead",
+  "category_title": "Underground minerals, archaeology, ancient artefacts and hidden discoveries",
+  "group": "Prehistoric-inspired",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "DSC-061",
+  "name": "Bone needle",
+  "category_title": "Underground minerals, archaeology, ancient artefacts and hidden discoveries",
+  "group": "Prehistoric-inspired",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "DSC-062",
+  "name": "Bone awl",
+  "category_title": "Underground minerals, archaeology, ancient artefacts and hidden discoveries",
+  "group": "Prehistoric-inspired",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "DSC-063",
+  "name": "Carved antler fragment",
+  "category_title": "Underground minerals, archaeology, ancient artefacts and hidden discoveries",
+  "group": "Prehistoric-inspired",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "DSC-064",
+  "name": "Woven fibre fragment",
+  "category_title": "Underground minerals, archaeology, ancient artefacts and hidden discoveries",
+  "group": "Prehistoric-inspired",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "DSC-065",
+  "name": "Fragmented clay vessel",
+  "category_title": "Underground minerals, archaeology, ancient artefacts and hidden discoveries",
+  "group": "Prehistoric-inspired",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "DSC-066",
+  "name": "Decorated pottery sherd",
+  "category_title": "Underground minerals, archaeology, ancient artefacts and hidden discoveries",
+  "group": "Prehistoric-inspired",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "DSC-067",
+  "name": "Clay spindle whorl",
+  "category_title": "Underground minerals, archaeology, ancient artefacts and hidden discoveries",
+  "group": "Prehistoric-inspired",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "DSC-068",
+  "name": "Bronze axe head",
+  "category_title": "Underground minerals, archaeology, ancient artefacts and hidden discoveries",
+  "group": "Prehistoric-inspired",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "DSC-069",
+  "name": "Bronze ornament fragment",
+  "category_title": "Underground minerals, archaeology, ancient artefacts and hidden discoveries",
+  "group": "Prehistoric-inspired",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "DSC-070",
+  "name": "Bronze pin",
+  "category_title": "Underground minerals, archaeology, ancient artefacts and hidden discoveries",
+  "group": "Prehistoric-inspired",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "DSC-071",
+  "name": "Worn copper-alloy coin",
+  "category_title": "Underground minerals, archaeology, ancient artefacts and hidden discoveries",
+  "group": "Roman medieval-inspired",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "DSC-072",
+  "name": "Worn silver coin",
+  "category_title": "Underground minerals, archaeology, ancient artefacts and hidden discoveries",
+  "group": "Roman medieval-inspired",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "DSC-073",
+  "name": "Decorative bronze brooch",
+  "category_title": "Underground minerals, archaeology, ancient artefacts and hidden discoveries",
+  "group": "Roman medieval-inspired",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "DSC-074",
+  "name": "Ceramic oil lamp",
+  "category_title": "Underground minerals, archaeology, ancient artefacts and hidden discoveries",
+  "group": "Roman medieval-inspired",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "DSC-075",
+  "name": "Coloured glass bead",
+  "category_title": "Underground minerals, archaeology, ancient artefacts and hidden discoveries",
+  "group": "Roman medieval-inspired",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "DSC-076",
+  "name": "Glass vessel fragment",
+  "category_title": "Underground minerals, archaeology, ancient artefacts and hidden discoveries",
+  "group": "Roman medieval-inspired",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "DSC-077",
+  "name": "Ceramic tile fragment",
+  "category_title": "Underground minerals, archaeology, ancient artefacts and hidden discoveries",
+  "group": "Roman medieval-inspired",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "DSC-078",
+  "name": "Clay water vessel",
+  "category_title": "Underground minerals, archaeology, ancient artefacts and hidden discoveries",
+  "group": "Roman medieval-inspired",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "DSC-079",
+  "name": "Iron key",
+  "category_title": "Underground minerals, archaeology, ancient artefacts and hidden discoveries",
+  "group": "Roman medieval-inspired",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "DSC-080",
+  "name": "Iron buckle",
+  "category_title": "Underground minerals, archaeology, ancient artefacts and hidden discoveries",
+  "group": "Roman medieval-inspired",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "DSC-081",
+  "name": "Iron nail",
+  "category_title": "Underground minerals, archaeology, ancient artefacts and hidden discoveries",
+  "group": "Roman medieval-inspired",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "DSC-082",
+  "name": "Corroded iron hinge",
+  "category_title": "Underground minerals, archaeology, ancient artefacts and hidden discoveries",
+  "group": "Roman medieval-inspired",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "DSC-083",
+  "name": "Decorative belt fitting",
+  "category_title": "Underground minerals, archaeology, ancient artefacts and hidden discoveries",
+  "group": "Roman medieval-inspired",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "DSC-084",
+  "name": "Bronze pendant",
+  "category_title": "Underground minerals, archaeology, ancient artefacts and hidden discoveries",
+  "group": "Roman medieval-inspired",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "DSC-085",
+  "name": "Simple metal ring",
+  "category_title": "Underground minerals, archaeology, ancient artefacts and hidden discoveries",
+  "group": "Roman medieval-inspired",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "DSC-086",
+  "name": "Carved bone comb",
+  "category_title": "Underground minerals, archaeology, ancient artefacts and hidden discoveries",
+  "group": "Roman medieval-inspired",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "DSC-087",
+  "name": "Wooden vessel fragment",
+  "category_title": "Underground minerals, archaeology, ancient artefacts and hidden discoveries",
+  "group": "Roman medieval-inspired",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "DSC-088",
+  "name": "Medieval pottery sherd",
+  "category_title": "Underground minerals, archaeology, ancient artefacts and hidden discoveries",
+  "group": "Roman medieval-inspired",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "DSC-089",
+  "name": "Glazed ceramic fragment",
+  "category_title": "Underground minerals, archaeology, ancient artefacts and hidden discoveries",
+  "group": "Roman medieval-inspired",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "DSC-091",
+  "name": "Merchant's token",
+  "category_title": "Underground minerals, archaeology, ancient artefacts and hidden discoveries",
+  "group": "Roman medieval-inspired",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "DSC-092",
+  "name": "Decorated seal",
+  "category_title": "Underground minerals, archaeology, ancient artefacts and hidden discoveries",
+  "group": "Roman medieval-inspired",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "DSC-093",
+  "name": "Carved wooden solar pendant",
+  "category_title": "Underground minerals, archaeology, ancient artefacts and hidden discoveries",
+  "group": "Slavic-inspired",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "DSC-094",
+  "name": "Lunar silver pendant",
+  "category_title": "Underground minerals, archaeology, ancient artefacts and hidden discoveries",
+  "group": "Slavic-inspired",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "DSC-095",
+  "name": "Amber bead",
+  "category_title": "Underground minerals, archaeology, ancient artefacts and hidden discoveries",
+  "group": "Slavic-inspired",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "DSC-096",
+  "name": "Amber animal carving",
+  "category_title": "Underground minerals, archaeology, ancient artefacts and hidden discoveries",
+  "group": "Slavic-inspired",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "DSC-097",
+  "name": "Geometric bronze bracelet",
+  "category_title": "Underground minerals, archaeology, ancient artefacts and hidden discoveries",
+  "group": "Slavic-inspired",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "DSC-098",
+  "name": "Spiral bronze ornament",
+  "category_title": "Underground minerals, archaeology, ancient artefacts and hidden discoveries",
+  "group": "Slavic-inspired",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "DSC-099",
+  "name": "Decorative copper ring",
+  "category_title": "Underground minerals, archaeology, ancient artefacts and hidden discoveries",
+  "group": "Slavic-inspired",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "DSC-100",
+  "name": "Carved bone charm",
+  "category_title": "Underground minerals, archaeology, ancient artefacts and hidden discoveries",
+  "group": "Slavic-inspired",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "DSC-101",
+  "name": "Knotted wooden talisman",
+  "category_title": "Underground minerals, archaeology, ancient artefacts and hidden discoveries",
+  "group": "Slavic-inspired",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "DSC-102",
+  "name": "Small stone guardian figure",
+  "category_title": "Underground minerals, archaeology, ancient artefacts and hidden discoveries",
+  "group": "Slavic-inspired",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "DSC-103",
+  "name": "Carved oak guardian",
+  "category_title": "Underground minerals, archaeology, ancient artefacts and hidden discoveries",
+  "group": "Slavic-inspired",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "DSC-104",
+  "name": "Ceramic sun emblem",
+  "category_title": "Underground minerals, archaeology, ancient artefacts and hidden discoveries",
+  "group": "Slavic-inspired",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "DSC-105",
+  "name": "Ceramic moon emblem",
+  "category_title": "Underground minerals, archaeology, ancient artefacts and hidden discoveries",
+  "group": "Slavic-inspired",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "DSC-106",
+  "name": "Ancient beaver figurine",
+  "category_title": "Underground minerals, archaeology, ancient artefacts and hidden discoveries",
+  "group": "Slavic-inspired",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "DSC-107",
+  "name": "Ornamental bird figurine",
+  "category_title": "Underground minerals, archaeology, ancient artefacts and hidden discoveries",
+  "group": "Slavic-inspired",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "DSC-108",
+  "name": "Carved woodland animal token",
+  "category_title": "Underground minerals, archaeology, ancient artefacts and hidden discoveries",
+  "group": "Slavic-inspired",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "DSC-109",
+  "name": "Fragmented symbol tablet",
+  "category_title": "Underground minerals, archaeology, ancient artefacts and hidden discoveries",
+  "group": "Slavic-inspired",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "DSC-110",
+  "name": "Ancient geometric seal",
+  "category_title": "Underground minerals, archaeology, ancient artefacts and hidden discoveries",
+  "group": "Slavic-inspired",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "DSC-111",
+  "name": "Decorated ceremonial vessel",
+  "category_title": "Underground minerals, archaeology, ancient artefacts and hidden discoveries",
+  "group": "Slavic-inspired",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "DSC-112",
+  "name": "Mysterious inscribed medallion",
+  "category_title": "Underground minerals, archaeology, ancient artefacts and hidden discoveries",
+  "group": "Slavic-inspired",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "DSC-113",
+  "name": "Body runestone",
+  "category_title": "Underground minerals, archaeology, ancient artefacts and hidden discoveries",
+  "group": "Mystical relics",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "DSC-114",
+  "name": "Mind runestone",
+  "category_title": "Underground minerals, archaeology, ancient artefacts and hidden discoveries",
+  "group": "Mystical relics",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "DSC-115",
+  "name": "Soul runestone",
+  "category_title": "Underground minerals, archaeology, ancient artefacts and hidden discoveries",
+  "group": "Mystical relics",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "DSC-116",
+  "name": "Fragment of the First Grimoire",
+  "category_title": "Underground minerals, archaeology, ancient artefacts and hidden discoveries",
+  "group": "Mystical relics",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "DSC-117",
+  "name": "Ancient beaver seal",
+  "category_title": "Underground minerals, archaeology, ancient artefacts and hidden discoveries",
+  "group": "Mystical relics",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "DSC-118",
+  "name": "Damkeeper's medallion",
+  "category_title": "Underground minerals, archaeology, ancient artefacts and hidden discoveries",
+  "group": "Mystical relics",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "DSC-119",
+  "name": "Seed of the Ancient Oak",
+  "category_title": "Underground minerals, archaeology, ancient artefacts and hidden discoveries",
+  "group": "Mystical relics",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "DSC-120",
+  "name": "Crystal of Reflection",
+  "category_title": "Underground minerals, archaeology, ancient artefacts and hidden discoveries",
+  "group": "Mystical relics",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "DSC-121",
+  "name": "Stone of Persistence",
+  "category_title": "Underground minerals, archaeology, ancient artefacts and hidden discoveries",
+  "group": "Mystical relics",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "DSC-122",
+  "name": "Ember of Renewal",
+  "category_title": "Underground minerals, archaeology, ancient artefacts and hidden discoveries",
+  "group": "Mystical relics",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "DSC-123",
+  "name": "Shard of Clarity",
+  "category_title": "Underground minerals, archaeology, ancient artefacts and hidden discoveries",
+  "group": "Mystical relics",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "DSC-124",
+  "name": "Fragment of Harmony",
+  "category_title": "Underground minerals, archaeology, ancient artefacts and hidden discoveries",
+  "group": "Mystical relics",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "DSC-125",
+  "name": "Forgotten compass",
+  "category_title": "Underground minerals, archaeology, ancient artefacts and hidden discoveries",
+  "group": "Mystical relics",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "DSC-126",
+  "name": "Celestial chart fragment",
+  "category_title": "Underground minerals, archaeology, ancient artefacts and hidden discoveries",
+  "group": "Mystical relics",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "DSC-128",
+  "name": "Dormant magical crystal",
+  "category_title": "Underground minerals, archaeology, ancient artefacts and hidden discoveries",
+  "group": "Mystical relics",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "DSC-129",
+  "name": "Inscribed stone tablet",
+  "category_title": "Underground minerals, archaeology, ancient artefacts and hidden discoveries",
+  "group": "Mystical relics",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "DSC-130",
+  "name": "Unknown sanctuary key",
+  "category_title": "Underground minerals, archaeology, ancient artefacts and hidden discoveries",
+  "group": "Mystical relics",
+  "type": "Visual asset"
+ }
+]

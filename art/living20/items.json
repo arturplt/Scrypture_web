@@ -1,0 +1,506 @@
+[
+ {
+  "planning_id": "WEA-001",
+  "name": "Fine drizzle particle",
+  "category_title": "Weather, precipitation, wind and environmental effects",
+  "group": "Rain",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "WEA-002",
+  "name": "Small raindrop",
+  "category_title": "Weather, precipitation, wind and environmental effects",
+  "group": "Rain",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "WEA-003",
+  "name": "Medium raindrop",
+  "category_title": "Weather, precipitation, wind and environmental effects",
+  "group": "Rain",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "WEA-004",
+  "name": "Heavy raindrop",
+  "category_title": "Weather, precipitation, wind and environmental effects",
+  "group": "Rain",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "WEA-005",
+  "name": "Vertical rain streak",
+  "category_title": "Weather, precipitation, wind and environmental effects",
+  "group": "Rain",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "WEA-006",
+  "name": "Angled rain streak",
+  "category_title": "Weather, precipitation, wind and environmental effects",
+  "group": "Rain",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "WEA-007",
+  "name": "Distant rainfall curtain",
+  "category_title": "Weather, precipitation, wind and environmental effects",
+  "group": "Rain",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "WEA-008",
+  "name": "Localised rain shower",
+  "category_title": "Weather, precipitation, wind and environmental effects",
+  "group": "Rain",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "WEA-009",
+  "name": "Rain splash on soil",
+  "category_title": "Weather, precipitation, wind and environmental effects",
+  "group": "Rain",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "WEA-010",
+  "name": "Rain splash on grass",
+  "category_title": "Weather, precipitation, wind and environmental effects",
+  "group": "Rain",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "WEA-011",
+  "name": "Rain splash on rock",
+  "category_title": "Weather, precipitation, wind and environmental effects",
+  "group": "Rain",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "WEA-012",
+  "name": "Rain splash on water",
+  "category_title": "Weather, precipitation, wind and environmental effects",
+  "group": "Rain",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "WEA-013",
+  "name": "Rain dripping from leaves",
+  "category_title": "Weather, precipitation, wind and environmental effects",
+  "group": "Rain",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "WEA-014",
+  "name": "Rain dripping from branches",
+  "category_title": "Weather, precipitation, wind and environmental effects",
+  "group": "Rain",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "WEA-015",
+  "name": "Rain dripping from roof edges",
+  "category_title": "Weather, precipitation, wind and environmental effects",
+  "group": "Rain",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "WEA-016",
+  "name": "Water runoff on surfaces",
+  "category_title": "Weather, precipitation, wind and environmental effects",
+  "group": "Rain",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "WEA-017",
+  "name": "Sleet particle",
+  "category_title": "Weather, precipitation, wind and environmental effects",
+  "group": "Rain",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "WEA-018",
+  "name": "Small hailstone",
+  "category_title": "Weather, precipitation, wind and environmental effects",
+  "group": "Rain",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "WEA-019",
+  "name": "Large hailstone",
+  "category_title": "Weather, precipitation, wind and environmental effects",
+  "group": "Rain",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "WEA-020",
+  "name": "Hail impact",
+  "category_title": "Weather, precipitation, wind and environmental effects",
+  "group": "Rain",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "WEA-021",
+  "name": "Tiny snow particle",
+  "category_title": "Weather, precipitation, wind and environmental effects",
+  "group": "Snow",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "WEA-022",
+  "name": "Small snowflake",
+  "category_title": "Weather, precipitation, wind and environmental effects",
+  "group": "Snow",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "WEA-023",
+  "name": "Medium snowflake",
+  "category_title": "Weather, precipitation, wind and environmental effects",
+  "group": "Snow",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "WEA-024",
+  "name": "Large snowflake",
+  "category_title": "Weather, precipitation, wind and environmental effects",
+  "group": "Snow",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "WEA-025",
+  "name": "Snowflake cluster",
+  "category_title": "Weather, precipitation, wind and environmental effects",
+  "group": "Snow",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "WEA-026",
+  "name": "Falling snow streak",
+  "category_title": "Weather, precipitation, wind and environmental effects",
+  "group": "Snow",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "WEA-027",
+  "name": "Blowing powder snow",
+  "category_title": "Weather, precipitation, wind and environmental effects",
+  "group": "Snow",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "WEA-028",
+  "name": "Ground-level snow drift",
+  "category_title": "Weather, precipitation, wind and environmental effects",
+  "group": "Snow",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "WEA-029",
+  "name": "Blizzard curtain",
+  "category_title": "Weather, precipitation, wind and environmental effects",
+  "group": "Snow",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "WEA-030",
+  "name": "Snow shaken from tree",
+  "category_title": "Weather, precipitation, wind and environmental effects",
+  "group": "Snow",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "WEA-031",
+  "name": "Snow falling from branch",
+  "category_title": "Weather, precipitation, wind and environmental effects",
+  "group": "Snow",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "WEA-032",
+  "name": "Snow impact puff",
+  "category_title": "Weather, precipitation, wind and environmental effects",
+  "group": "Snow",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "WEA-033",
+  "name": "Ice crystal particle",
+  "category_title": "Weather, precipitation, wind and environmental effects",
+  "group": "Snow",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "WEA-034",
+  "name": "Freezing rain particle",
+  "category_title": "Weather, precipitation, wind and environmental effects",
+  "group": "Snow",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "WEA-035",
+  "name": "Thin cloud-to-ground lightning",
+  "category_title": "Weather, precipitation, wind and environmental effects",
+  "group": "Thunderstorms",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "WEA-036",
+  "name": "Thick cloud-to-ground lightning",
+  "category_title": "Weather, precipitation, wind and environmental effects",
+  "group": "Thunderstorms",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "WEA-037",
+  "name": "Forked lightning bolt",
+  "category_title": "Weather, precipitation, wind and environmental effects",
+  "group": "Thunderstorms",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "WEA-038",
+  "name": "Branching lightning segments",
+  "category_title": "Weather, precipitation, wind and environmental effects",
+  "group": "Thunderstorms",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "WEA-039",
+  "name": "Horizontal cloud lightning",
+  "category_title": "Weather, precipitation, wind and environmental effects",
+  "group": "Thunderstorms",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "WEA-040",
+  "name": "Intra-cloud flash",
+  "category_title": "Weather, precipitation, wind and environmental effects",
+  "group": "Thunderstorms",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "WEA-041",
+  "name": "Distant lightning silhouette",
+  "category_title": "Weather, precipitation, wind and environmental effects",
+  "group": "Thunderstorms",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "WEA-042",
+  "name": "Lightning afterglow",
+  "category_title": "Weather, precipitation, wind and environmental effects",
+  "group": "Thunderstorms",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "WEA-044",
+  "name": "Distant storm illumination",
+  "category_title": "Weather, precipitation, wind and environmental effects",
+  "group": "Thunderstorms",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "WEA-046",
+  "name": "Lightning impact sparks",
+  "category_title": "Weather, precipitation, wind and environmental effects",
+  "group": "Thunderstorms",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "WEA-047",
+  "name": "Fine dust particle",
+  "category_title": "Weather, precipitation, wind and environmental effects",
+  "group": "Wind",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "WEA-048",
+  "name": "Ground dust cloud",
+  "category_title": "Weather, precipitation, wind and environmental effects",
+  "group": "Wind",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "WEA-049",
+  "name": "Windblown sand",
+  "category_title": "Weather, precipitation, wind and environmental effects",
+  "group": "Wind",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "WEA-050",
+  "name": "Sandstorm curtain",
+  "category_title": "Weather, precipitation, wind and environmental effects",
+  "group": "Wind",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "WEA-051",
+  "name": "Floating pollen",
+  "category_title": "Weather, precipitation, wind and environmental effects",
+  "group": "Wind",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "WEA-052",
+  "name": "Floating spores",
+  "category_title": "Weather, precipitation, wind and environmental effects",
+  "group": "Wind",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "WEA-053",
+  "name": "Floating fluffy seeds",
+  "category_title": "Weather, precipitation, wind and environmental effects",
+  "group": "Wind",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "WEA-054",
+  "name": "Windblown green leaf",
+  "category_title": "Weather, precipitation, wind and environmental effects",
+  "group": "Wind",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "WEA-055",
+  "name": "Windblown autumn leaf",
+  "category_title": "Weather, precipitation, wind and environmental effects",
+  "group": "Wind",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "WEA-056",
+  "name": "Windblown dry leaf",
+  "category_title": "Weather, precipitation, wind and environmental effects",
+  "group": "Wind",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "WEA-057",
+  "name": "Windblown flower petal",
+  "category_title": "Weather, precipitation, wind and environmental effects",
+  "group": "Wind",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "WEA-058",
+  "name": "Windblown grass fragments",
+  "category_title": "Weather, precipitation, wind and environmental effects",
+  "group": "Wind",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "WEA-059",
+  "name": "Airborne feathers",
+  "category_title": "Weather, precipitation, wind and environmental effects",
+  "group": "Wind",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "WEA-060",
+  "name": "Airborne ash",
+  "category_title": "Weather, precipitation, wind and environmental effects",
+  "group": "Wind",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "WEA-063",
+  "name": "Dust devil",
+  "category_title": "Weather, precipitation, wind and environmental effects",
+  "group": "Wind",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "WEA-065",
+  "name": "Dew droplets on grass",
+  "category_title": "Weather, precipitation, wind and environmental effects",
+  "group": "Frost and moisture",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "WEA-066",
+  "name": "Dew droplets on leaves",
+  "category_title": "Weather, precipitation, wind and environmental effects",
+  "group": "Frost and moisture",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "WEA-067",
+  "name": "Dew-covered spider web",
+  "category_title": "Weather, precipitation, wind and environmental effects",
+  "group": "Frost and moisture",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "WEA-068",
+  "name": "Water droplets on bark",
+  "category_title": "Weather, precipitation, wind and environmental effects",
+  "group": "Frost and moisture",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "WEA-069",
+  "name": "Wet stone surface",
+  "category_title": "Weather, precipitation, wind and environmental effects",
+  "group": "Frost and moisture",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "WEA-070",
+  "name": "Saturated ground surface",
+  "category_title": "Weather, precipitation, wind and environmental effects",
+  "group": "Frost and moisture",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "WEA-071",
+  "name": "Thin ground frost",
+  "category_title": "Weather, precipitation, wind and environmental effects",
+  "group": "Frost and moisture",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "WEA-072",
+  "name": "Heavy ground frost",
+  "category_title": "Weather, precipitation, wind and environmental effects",
+  "group": "Frost and moisture",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "WEA-073",
+  "name": "Hoarfrost on foliage",
+  "category_title": "Weather, precipitation, wind and environmental effects",
+  "group": "Frost and moisture",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "WEA-074",
+  "name": "Rime ice on branches",
+  "category_title": "Weather, precipitation, wind and environmental effects",
+  "group": "Frost and moisture",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "WEA-075",
+  "name": "Glaze ice on branches",
+  "category_title": "Weather, precipitation, wind and environmental effects",
+  "group": "Frost and moisture",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "WEA-076",
+  "name": "Frost-covered rocks",
+  "category_title": "Weather, precipitation, wind and environmental effects",
+  "group": "Frost and moisture",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "WEA-077",
+  "name": "Frozen grass blades",
+  "category_title": "Weather, precipitation, wind and environmental effects",
+  "group": "Frost and moisture",
+  "type": "Visual asset"
+ }
+]

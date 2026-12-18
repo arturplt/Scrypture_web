@@ -1,0 +1,702 @@
+[
+ {
+  "planning_id": "AGR-088",
+  "name": "Blueberry",
+  "category_title": "Agricultural environments, gardens, orchards and cultivation assets",
+  "group": "Orchard and berry",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "AGR-089",
+  "name": "Cranberry",
+  "category_title": "Agricultural environments, gardens, orchards and cultivation assets",
+  "group": "Orchard and berry",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "AGR-090",
+  "name": "Rhubarb",
+  "category_title": "Agricultural environments, gardens, orchards and cultivation assets",
+  "group": "Orchard and berry",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "AGR-091",
+  "name": "Wheat",
+  "category_title": "Agricultural environments, gardens, orchards and cultivation assets",
+  "group": "Field crops",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "AGR-092",
+  "name": "Barley",
+  "category_title": "Agricultural environments, gardens, orchards and cultivation assets",
+  "group": "Field crops",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "AGR-094",
+  "name": "Rye",
+  "category_title": "Agricultural environments, gardens, orchards and cultivation assets",
+  "group": "Field crops",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "AGR-095",
+  "name": "Buckwheat",
+  "category_title": "Agricultural environments, gardens, orchards and cultivation assets",
+  "group": "Field crops",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "AGR-096",
+  "name": "Maize",
+  "category_title": "Agricultural environments, gardens, orchards and cultivation assets",
+  "group": "Field crops",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "AGR-097",
+  "name": "Rapeseed",
+  "category_title": "Agricultural environments, gardens, orchards and cultivation assets",
+  "group": "Field crops",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "AGR-098",
+  "name": "Sunflower",
+  "category_title": "Agricultural environments, gardens, orchards and cultivation assets",
+  "group": "Field crops",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "AGR-099",
+  "name": "Flax",
+  "category_title": "Agricultural environments, gardens, orchards and cultivation assets",
+  "group": "Field crops",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "AGR-100",
+  "name": "Hemp",
+  "category_title": "Agricultural environments, gardens, orchards and cultivation assets",
+  "group": "Field crops",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "AGR-101",
+  "name": "Field pea",
+  "category_title": "Agricultural environments, gardens, orchards and cultivation assets",
+  "group": "Field crops",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "AGR-102",
+  "name": "Field bean",
+  "category_title": "Agricultural environments, gardens, orchards and cultivation assets",
+  "group": "Field crops",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "AGR-103",
+  "name": "Sugar beet",
+  "category_title": "Agricultural environments, gardens, orchards and cultivation assets",
+  "group": "Field crops",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "AGR-104",
+  "name": "Fodder beet",
+  "category_title": "Agricultural environments, gardens, orchards and cultivation assets",
+  "group": "Field crops",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "AGR-107",
+  "name": "Alfalfa",
+  "category_title": "Agricultural environments, gardens, orchards and cultivation assets",
+  "group": "Field crops",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "AGR-108",
+  "name": "Mustard cover crop",
+  "category_title": "Agricultural environments, gardens, orchards and cultivation assets",
+  "group": "Field crops",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "AGR-111",
+  "name": "Emerging seedling",
+  "category_title": "Agricultural environments, gardens, orchards and cultivation assets",
+  "group": "Growth states",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "AGR-112",
+  "name": "Young vegetative plant",
+  "category_title": "Agricultural environments, gardens, orchards and cultivation assets",
+  "group": "Growth states",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "AGR-113",
+  "name": "Established vegetative plant",
+  "category_title": "Agricultural environments, gardens, orchards and cultivation assets",
+  "group": "Growth states",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "AGR-114",
+  "name": "Developing flower bud",
+  "category_title": "Agricultural environments, gardens, orchards and cultivation assets",
+  "group": "Growth states",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "AGR-115",
+  "name": "Flowering plant",
+  "category_title": "Agricultural environments, gardens, orchards and cultivation assets",
+  "group": "Growth states",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "AGR-116",
+  "name": "Developing harvest organ",
+  "category_title": "Agricultural environments, gardens, orchards and cultivation assets",
+  "group": "Growth states",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "AGR-117",
+  "name": "Mature harvestable plant",
+  "category_title": "Agricultural environments, gardens, orchards and cultivation assets",
+  "group": "Growth states",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "AGR-118",
+  "name": "Partially harvested plant",
+  "category_title": "Agricultural environments, gardens, orchards and cultivation assets",
+  "group": "Growth states",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "AGR-119",
+  "name": "Fully harvested plant",
+  "category_title": "Agricultural environments, gardens, orchards and cultivation assets",
+  "group": "Growth states",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "AGR-120",
+  "name": "Overripe plant",
+  "category_title": "Agricultural environments, gardens, orchards and cultivation assets",
+  "group": "Growth states",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "AGR-121",
+  "name": "Bolting plant",
+  "category_title": "Agricultural environments, gardens, orchards and cultivation assets",
+  "group": "Growth states",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "AGR-122",
+  "name": "Seed-producing plant",
+  "category_title": "Agricultural environments, gardens, orchards and cultivation assets",
+  "group": "Growth states",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "AGR-123",
+  "name": "Dormant perennial",
+  "category_title": "Agricultural environments, gardens, orchards and cultivation assets",
+  "group": "Growth states",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "AGR-124",
+  "name": "Dead or decomposing plant",
+  "category_title": "Agricultural environments, gardens, orchards and cultivation assets",
+  "group": "Growth states",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "AGR-125",
+  "name": "Young carrot taproot",
+  "category_title": "Agricultural environments, gardens, orchards and cultivation assets",
+  "group": "Underground organs",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "AGR-126",
+  "name": "Mature carrot taproot",
+  "category_title": "Agricultural environments, gardens, orchards and cultivation assets",
+  "group": "Underground organs",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "AGR-127",
+  "name": "Developing beetroot",
+  "category_title": "Agricultural environments, gardens, orchards and cultivation assets",
+  "group": "Underground organs",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "AGR-128",
+  "name": "Mature beetroot",
+  "category_title": "Agricultural environments, gardens, orchards and cultivation assets",
+  "group": "Underground organs",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "AGR-129",
+  "name": "Developing parsnip",
+  "category_title": "Agricultural environments, gardens, orchards and cultivation assets",
+  "group": "Underground organs",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "AGR-130",
+  "name": "Mature parsnip",
+  "category_title": "Agricultural environments, gardens, orchards and cultivation assets",
+  "group": "Underground organs",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "AGR-131",
+  "name": "Young potato tuber",
+  "category_title": "Agricultural environments, gardens, orchards and cultivation assets",
+  "group": "Underground organs",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "AGR-132",
+  "name": "Mature potato tuber cluster",
+  "category_title": "Agricultural environments, gardens, orchards and cultivation assets",
+  "group": "Underground organs",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "AGR-133",
+  "name": "Potato underground stolon",
+  "category_title": "Agricultural environments, gardens, orchards and cultivation assets",
+  "group": "Underground organs",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "AGR-134",
+  "name": "Developing onion bulb",
+  "category_title": "Agricultural environments, gardens, orchards and cultivation assets",
+  "group": "Underground organs",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "AGR-135",
+  "name": "Mature onion bulb",
+  "category_title": "Agricultural environments, gardens, orchards and cultivation assets",
+  "group": "Underground organs",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "AGR-136",
+  "name": "Developing garlic bulb",
+  "category_title": "Agricultural environments, gardens, orchards and cultivation assets",
+  "group": "Underground organs",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "AGR-137",
+  "name": "Mature garlic bulb",
+  "category_title": "Agricultural environments, gardens, orchards and cultivation assets",
+  "group": "Underground organs",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "AGR-138",
+  "name": "Developing radish",
+  "category_title": "Agricultural environments, gardens, orchards and cultivation assets",
+  "group": "Underground organs",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "AGR-139",
+  "name": "Developing turnip",
+  "category_title": "Agricultural environments, gardens, orchards and cultivation assets",
+  "group": "Underground organs",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "AGR-140",
+  "name": "Developing swede",
+  "category_title": "Agricultural environments, gardens, orchards and cultivation assets",
+  "group": "Underground organs",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "AGR-141",
+  "name": "Legume root nodules",
+  "category_title": "Agricultural environments, gardens, orchards and cultivation assets",
+  "group": "Underground organs",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "AGR-142",
+  "name": "Fine cultivated root network",
+  "category_title": "Agricultural environments, gardens, orchards and cultivation assets",
+  "group": "Underground organs",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "AGR-143",
+  "name": "Wooden planting stake",
+  "category_title": "Agricultural environments, gardens, orchards and cultivation assets",
+  "group": "Infrastructure",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "AGR-144",
+  "name": "Bamboo planting cane",
+  "category_title": "Agricultural environments, gardens, orchards and cultivation assets",
+  "group": "Infrastructure",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "AGR-145",
+  "name": "Tripod bean support",
+  "category_title": "Agricultural environments, gardens, orchards and cultivation assets",
+  "group": "Infrastructure",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "AGR-146",
+  "name": "Wooden trellis",
+  "category_title": "Agricultural environments, gardens, orchards and cultivation assets",
+  "group": "Infrastructure",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "AGR-147",
+  "name": "Tomato support frame",
+  "category_title": "Agricultural environments, gardens, orchards and cultivation assets",
+  "group": "Infrastructure",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "AGR-148",
+  "name": "Climbing rope support",
+  "category_title": "Agricultural environments, gardens, orchards and cultivation assets",
+  "group": "Infrastructure",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "AGR-149",
+  "name": "Crop protection frame",
+  "category_title": "Agricultural environments, gardens, orchards and cultivation assets",
+  "group": "Infrastructure",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "AGR-150",
+  "name": "Garden netting",
+  "category_title": "Agricultural environments, gardens, orchards and cultivation assets",
+  "group": "Infrastructure",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "AGR-151",
+  "name": "Small cold frame",
+  "category_title": "Agricultural environments, gardens, orchards and cultivation assets",
+  "group": "Infrastructure",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "AGR-152",
+  "name": "Cloches",
+  "category_title": "Agricultural environments, gardens, orchards and cultivation assets",
+  "group": "Infrastructure",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "AGR-153",
+  "name": "Polytunnel segment",
+  "category_title": "Agricultural environments, gardens, orchards and cultivation assets",
+  "group": "Infrastructure",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "AGR-154",
+  "name": "Greenhouse foundation",
+  "category_title": "Agricultural environments, gardens, orchards and cultivation assets",
+  "group": "Infrastructure",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "AGR-155",
+  "name": "Greenhouse glass panel",
+  "category_title": "Agricultural environments, gardens, orchards and cultivation assets",
+  "group": "Infrastructure",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "AGR-156",
+  "name": "Greenhouse roof panel",
+  "category_title": "Agricultural environments, gardens, orchards and cultivation assets",
+  "group": "Infrastructure",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "AGR-157",
+  "name": "Greenhouse planting bench",
+  "category_title": "Agricultural environments, gardens, orchards and cultivation assets",
+  "group": "Infrastructure",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "AGR-158",
+  "name": "Seedling tray",
+  "category_title": "Agricultural environments, gardens, orchards and cultivation assets",
+  "group": "Infrastructure",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "AGR-160",
+  "name": "Hanging planter",
+  "category_title": "Agricultural environments, gardens, orchards and cultivation assets",
+  "group": "Infrastructure",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "AGR-161",
+  "name": "Window planter",
+  "category_title": "Agricultural environments, gardens, orchards and cultivation assets",
+  "group": "Infrastructure",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "AGR-162",
+  "name": "Wooden plant label",
+  "category_title": "Agricultural environments, gardens, orchards and cultivation assets",
+  "group": "Infrastructure",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "AGR-163",
+  "name": "Garden path border",
+  "category_title": "Agricultural environments, gardens, orchards and cultivation assets",
+  "group": "Infrastructure",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "AGR-164",
+  "name": "Decorative garden arch",
+  "category_title": "Agricultural environments, gardens, orchards and cultivation assets",
+  "group": "Infrastructure",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "AGR-165",
+  "name": "Watering can",
+  "category_title": "Agricultural environments, gardens, orchards and cultivation assets",
+  "group": "Irrigation compost",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "AGR-166",
+  "name": "Watering can stream",
+  "category_title": "Agricultural environments, gardens, orchards and cultivation assets",
+  "group": "Irrigation compost",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "AGR-167",
+  "name": "Rainwater collection barrel",
+  "category_title": "Agricultural environments, gardens, orchards and cultivation assets",
+  "group": "Irrigation compost",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "AGR-168",
+  "name": "Garden irrigation channel",
+  "category_title": "Agricultural environments, gardens, orchards and cultivation assets",
+  "group": "Irrigation compost",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "AGR-169",
+  "name": "Irrigation junction",
+  "category_title": "Agricultural environments, gardens, orchards and cultivation assets",
+  "group": "Irrigation compost",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "AGR-170",
+  "name": "Irrigation control gate",
+  "category_title": "Agricultural environments, gardens, orchards and cultivation assets",
+  "group": "Irrigation compost",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "AGR-171",
+  "name": "Drip irrigation line",
+  "category_title": "Agricultural environments, gardens, orchards and cultivation assets",
+  "group": "Irrigation compost",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "AGR-172",
+  "name": "Water storage tank",
+  "category_title": "Agricultural environments, gardens, orchards and cultivation assets",
+  "group": "Irrigation compost",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "AGR-173",
+  "name": "Garden pond",
+  "category_title": "Agricultural environments, gardens, orchards and cultivation assets",
+  "group": "Irrigation compost",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "AGR-174",
+  "name": "Small compost heap",
+  "category_title": "Agricultural environments, gardens, orchards and cultivation assets",
+  "group": "Irrigation compost",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "AGR-175",
+  "name": "Large compost heap",
+  "category_title": "Agricultural environments, gardens, orchards and cultivation assets",
+  "group": "Irrigation compost",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "AGR-176",
+  "name": "Wooden compost bin",
+  "category_title": "Agricultural environments, gardens, orchards and cultivation assets",
+  "group": "Irrigation compost",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "AGR-177",
+  "name": "Compost tumbler",
+  "category_title": "Agricultural environments, gardens, orchards and cultivation assets",
+  "group": "Irrigation compost",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "AGR-178",
+  "name": "Leaf mould container",
+  "category_title": "Agricultural environments, gardens, orchards and cultivation assets",
+  "group": "Irrigation compost",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "AGR-179",
+  "name": "Fresh organic waste",
+  "category_title": "Agricultural environments, gardens, orchards and cultivation assets",
+  "group": "Irrigation compost",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "AGR-180",
+  "name": "Partially decomposed compost",
+  "category_title": "Agricultural environments, gardens, orchards and cultivation assets",
+  "group": "Irrigation compost",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "AGR-181",
+  "name": "Mature compost",
+  "category_title": "Agricultural environments, gardens, orchards and cultivation assets",
+  "group": "Irrigation compost",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "AGR-182",
+  "name": "Vermicompost container",
+  "category_title": "Agricultural environments, gardens, orchards and cultivation assets",
+  "group": "Irrigation compost",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "AGR-183",
+  "name": "Straw mulch",
+  "category_title": "Agricultural environments, gardens, orchards and cultivation assets",
+  "group": "Irrigation compost",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "AGR-184",
+  "name": "Green manure crop residue",
+  "category_title": "Agricultural environments, gardens, orchards and cultivation assets",
+  "group": "Irrigation compost",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "AGR-185",
+  "name": "Small hand trowel",
+  "category_title": "Agricultural environments, gardens, orchards and cultivation assets",
+  "group": "Tools",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "AGR-186",
+  "name": "Garden spade",
+  "category_title": "Agricultural environments, gardens, orchards and cultivation assets",
+  "group": "Tools",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "AGR-187",
+  "name": "Digging fork",
+  "category_title": "Agricultural environments, gardens, orchards and cultivation assets",
+  "group": "Tools",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "AGR-188",
+  "name": "Garden rake",
+  "category_title": "Agricultural environments, gardens, orchards and cultivation assets",
+  "group": "Tools",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "AGR-189",
+  "name": "Hoe",
+  "category_title": "Agricultural environments, gardens, orchards and cultivation assets",
+  "group": "Tools",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "AGR-190",
+  "name": "Hand cultivator",
+  "category_title": "Agricultural environments, gardens, orchards and cultivation assets",
+  "group": "Tools",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "AGR-191",
+  "name": "Pruning secateurs",
+  "category_title": "Agricultural environments, gardens, orchards and cultivation assets",
+  "group": "Tools",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "AGR-192",
+  "name": "Pruning saw",
+  "category_title": "Agricultural environments, gardens, orchards and cultivation assets",
+  "group": "Tools",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "AGR-193",
+  "name": "Harvesting sickle",
+  "category_title": "Agricultural environments, gardens, orchards and cultivation assets",
+  "group": "Tools",
+  "type": "Visual asset"
+ }
+]

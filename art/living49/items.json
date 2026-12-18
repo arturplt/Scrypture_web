@@ -1,0 +1,702 @@
+[
+ {
+  "planning_id": "OBS-080",
+  "name": "Ecological research archive",
+  "category_title": "Ecosystem observation equipment, research stations and discovery interfaces",
+  "group": "Research stations",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "OBS-081",
+  "name": "Faunarite illustrated species board",
+  "category_title": "Ecosystem observation equipment, research stations and discovery interfaces",
+  "group": "Displays",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "OBS-082",
+  "name": "Bird observation gallery",
+  "category_title": "Ecosystem observation equipment, research stations and discovery interfaces",
+  "group": "Displays",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "OBS-083",
+  "name": "Mammal observation gallery",
+  "category_title": "Ecosystem observation equipment, research stations and discovery interfaces",
+  "group": "Displays",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "OBS-084",
+  "name": "Aquatic species gallery",
+  "category_title": "Ecosystem observation equipment, research stations and discovery interfaces",
+  "group": "Displays",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "OBS-085",
+  "name": "Entomorite illustrated display",
+  "category_title": "Ecosystem observation equipment, research stations and discovery interfaces",
+  "group": "Displays",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "OBS-086",
+  "name": "Floralite herbarium",
+  "category_title": "Ecosystem observation equipment, research stations and discovery interfaces",
+  "group": "Displays",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "OBS-087",
+  "name": "Tree species display",
+  "category_title": "Ecosystem observation equipment, research stations and discovery interfaces",
+  "group": "Displays",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "OBS-088",
+  "name": "Seed collection tray",
+  "category_title": "Ecosystem observation equipment, research stations and discovery interfaces",
+  "group": "Displays",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "OBS-089",
+  "name": "Mycorite fungal illustration display",
+  "category_title": "Ecosystem observation equipment, research stations and discovery interfaces",
+  "group": "Displays",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "OBS-090",
+  "name": "Georite mineral cabinet",
+  "category_title": "Ecosystem observation equipment, research stations and discovery interfaces",
+  "group": "Displays",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "OBS-091",
+  "name": "Crystal display pedestal",
+  "category_title": "Ecosystem observation equipment, research stations and discovery interfaces",
+  "group": "Displays",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "OBS-092",
+  "name": "Fossilite specimen cabinet",
+  "category_title": "Ecosystem observation equipment, research stations and discovery interfaces",
+  "group": "Displays",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "OBS-093",
+  "name": "Relicrite artefact cabinet",
+  "category_title": "Ecosystem observation equipment, research stations and discovery interfaces",
+  "group": "Displays",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "OBS-094",
+  "name": "Individual glass specimen case",
+  "category_title": "Ecosystem observation equipment, research stations and discovery interfaces",
+  "group": "Displays",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "OBS-095",
+  "name": "Large glass display case",
+  "category_title": "Ecosystem observation equipment, research stations and discovery interfaces",
+  "group": "Displays",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "OBS-096",
+  "name": "Wall-mounted specimen frame",
+  "category_title": "Ecosystem observation equipment, research stations and discovery interfaces",
+  "group": "Displays",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "OBS-097",
+  "name": "Rotating specimen pedestal",
+  "category_title": "Ecosystem observation equipment, research stations and discovery interfaces",
+  "group": "Displays",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "OBS-098",
+  "name": "Empty discovery slot",
+  "category_title": "Ecosystem observation equipment, research stations and discovery interfaces",
+  "group": "Displays",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "OBS-099",
+  "name": "Completed collection display",
+  "category_title": "Ecosystem observation equipment, research stations and discovery interfaces",
+  "group": "Displays",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "OBS-100",
+  "name": "Rare discovery showcase",
+  "category_title": "Ecosystem observation equipment, research stations and discovery interfaces",
+  "group": "Displays",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "OBS-101",
+  "name": "Binocular outer frame",
+  "category_title": "Ecosystem observation equipment, research stations and discovery interfaces",
+  "group": "Viewports",
+  "type": "UI asset"
+ },
+ {
+  "planning_id": "OBS-102",
+  "name": "Binocular transparent interior mask",
+  "category_title": "Ecosystem observation equipment, research stations and discovery interfaces",
+  "group": "Viewports",
+  "type": "UI asset"
+ },
+ {
+  "planning_id": "OBS-103",
+  "name": "Binocular focus reticle",
+  "category_title": "Ecosystem observation equipment, research stations and discovery interfaces",
+  "group": "Viewports",
+  "type": "UI asset"
+ },
+ {
+  "planning_id": "OBS-104",
+  "name": "Spotting scope frame",
+  "category_title": "Ecosystem observation equipment, research stations and discovery interfaces",
+  "group": "Viewports",
+  "type": "UI asset"
+ },
+ {
+  "planning_id": "OBS-105",
+  "name": "Telescope circular viewport",
+  "category_title": "Ecosystem observation equipment, research stations and discovery interfaces",
+  "group": "Viewports",
+  "type": "UI asset"
+ },
+ {
+  "planning_id": "OBS-106",
+  "name": "Magnifying glass viewport",
+  "category_title": "Ecosystem observation equipment, research stations and discovery interfaces",
+  "group": "Viewports",
+  "type": "UI asset"
+ },
+ {
+  "planning_id": "OBS-107",
+  "name": "Microscope viewport",
+  "category_title": "Ecosystem observation equipment, research stations and discovery interfaces",
+  "group": "Viewports",
+  "type": "UI asset"
+ },
+ {
+  "planning_id": "OBS-108",
+  "name": "Underwater viewing mask",
+  "category_title": "Ecosystem observation equipment, research stations and discovery interfaces",
+  "group": "Viewports",
+  "type": "UI asset"
+ },
+ {
+  "planning_id": "OBS-109",
+  "name": "Night observation overlay",
+  "category_title": "Ecosystem observation equipment, research stations and discovery interfaces",
+  "group": "Viewports",
+  "type": "UI asset"
+ },
+ {
+  "planning_id": "OBS-110",
+  "name": "Camera viewfinder",
+  "category_title": "Ecosystem observation equipment, research stations and discovery interfaces",
+  "group": "Viewports",
+  "type": "UI asset"
+ },
+ {
+  "planning_id": "OBS-111",
+  "name": "Camera focus rectangle",
+  "category_title": "Ecosystem observation equipment, research stations and discovery interfaces",
+  "group": "Viewports",
+  "type": "UI asset"
+ },
+ {
+  "planning_id": "OBS-112",
+  "name": "Camera exposure meter",
+  "category_title": "Ecosystem observation equipment, research stations and discovery interfaces",
+  "group": "Viewports",
+  "type": "UI asset"
+ },
+ {
+  "planning_id": "OBS-113",
+  "name": "Camera zoom scale",
+  "category_title": "Ecosystem observation equipment, research stations and discovery interfaces",
+  "group": "Viewports",
+  "type": "UI asset"
+ },
+ {
+  "planning_id": "OBS-114",
+  "name": "Observation distance scale",
+  "category_title": "Ecosystem observation equipment, research stations and discovery interfaces",
+  "group": "Viewports",
+  "type": "UI asset"
+ },
+ {
+  "planning_id": "OBS-115",
+  "name": "Geological cross-section inspection mask",
+  "category_title": "Ecosystem observation equipment, research stations and discovery interfaces",
+  "group": "Viewports",
+  "type": "UI asset"
+ },
+ {
+  "planning_id": "OBS-116",
+  "name": "Underground habitat inspection frame",
+  "category_title": "Ecosystem observation equipment, research stations and discovery interfaces",
+  "group": "Viewports",
+  "type": "UI asset"
+ },
+ {
+  "planning_id": "OBS-117",
+  "name": "Transparent specimen inspection frame",
+  "category_title": "Ecosystem observation equipment, research stations and discovery interfaces",
+  "group": "Viewports",
+  "type": "UI asset"
+ },
+ {
+  "planning_id": "OBS-118",
+  "name": "Map exploration viewport",
+  "category_title": "Ecosystem observation equipment, research stations and discovery interfaces",
+  "group": "Viewports",
+  "type": "UI asset"
+ },
+ {
+  "planning_id": "OBS-119",
+  "name": "Animal habitat boundaries",
+  "category_title": "Ecosystem observation equipment, research stations and discovery interfaces",
+  "group": "Ecological overlays",
+  "type": "Runtime effect"
+ },
+ {
+  "planning_id": "OBS-120",
+  "name": "Underground tunnel network",
+  "category_title": "Ecosystem observation equipment, research stations and discovery interfaces",
+  "group": "Ecological overlays",
+  "type": "Runtime effect"
+ },
+ {
+  "planning_id": "OBS-121",
+  "name": "Animal navigation routes",
+  "category_title": "Ecosystem observation equipment, research stations and discovery interfaces",
+  "group": "Ecological overlays",
+  "type": "Runtime effect"
+ },
+ {
+  "planning_id": "OBS-122",
+  "name": "Individual animal territories",
+  "category_title": "Ecosystem observation equipment, research stations and discovery interfaces",
+  "group": "Ecological overlays",
+  "type": "Runtime effect"
+ },
+ {
+  "planning_id": "OBS-123",
+  "name": "Animal movement trails",
+  "category_title": "Ecosystem observation equipment, research stations and discovery interfaces",
+  "group": "Ecological overlays",
+  "type": "Runtime effect"
+ },
+ {
+  "planning_id": "OBS-124",
+  "name": "Population density",
+  "category_title": "Ecosystem observation equipment, research stations and discovery interfaces",
+  "group": "Ecological overlays",
+  "type": "Runtime effect"
+ },
+ {
+  "planning_id": "OBS-125",
+  "name": "Predator and prey relationships",
+  "category_title": "Ecosystem observation equipment, research stations and discovery interfaces",
+  "group": "Ecological overlays",
+  "type": "Runtime effect"
+ },
+ {
+  "planning_id": "OBS-126",
+  "name": "Pollinator movement routes",
+  "category_title": "Ecosystem observation equipment, research stations and discovery interfaces",
+  "group": "Ecological overlays",
+  "type": "Runtime effect"
+ },
+ {
+  "planning_id": "OBS-127",
+  "name": "Tree root networks",
+  "category_title": "Ecosystem observation equipment, research stations and discovery interfaces",
+  "group": "Ecological overlays",
+  "type": "Runtime effect"
+ },
+ {
+  "planning_id": "OBS-128",
+  "name": "Mycelium connections",
+  "category_title": "Ecosystem observation equipment, research stations and discovery interfaces",
+  "group": "Ecological overlays",
+  "type": "Runtime effect"
+ },
+ {
+  "planning_id": "OBS-129",
+  "name": "Soil moisture distribution",
+  "category_title": "Ecosystem observation equipment, research stations and discovery interfaces",
+  "group": "Ecological overlays",
+  "type": "Runtime effect"
+ },
+ {
+  "planning_id": "OBS-130",
+  "name": "Soil fertility distribution",
+  "category_title": "Ecosystem observation equipment, research stations and discovery interfaces",
+  "group": "Ecological overlays",
+  "type": "Runtime effect"
+ },
+ {
+  "planning_id": "OBS-131",
+  "name": "Soil temperature distribution",
+  "category_title": "Ecosystem observation equipment, research stations and discovery interfaces",
+  "group": "Ecological overlays",
+  "type": "Runtime effect"
+ },
+ {
+  "planning_id": "OBS-132",
+  "name": "Water depth distribution",
+  "category_title": "Ecosystem observation equipment, research stations and discovery interfaces",
+  "group": "Ecological overlays",
+  "type": "Runtime effect"
+ },
+ {
+  "planning_id": "OBS-133",
+  "name": "Groundwater level",
+  "category_title": "Ecosystem observation equipment, research stations and discovery interfaces",
+  "group": "Ecological overlays",
+  "type": "Runtime effect"
+ },
+ {
+  "planning_id": "OBS-134",
+  "name": "Water flow direction",
+  "category_title": "Ecosystem observation equipment, research stations and discovery interfaces",
+  "group": "Ecological overlays",
+  "type": "Runtime effect"
+ },
+ {
+  "planning_id": "OBS-135",
+  "name": "Wind direction and strength",
+  "category_title": "Ecosystem observation equipment, research stations and discovery interfaces",
+  "group": "Ecological overlays",
+  "type": "Runtime effect"
+ },
+ {
+  "planning_id": "OBS-136",
+  "name": "Sunlight exposure",
+  "category_title": "Ecosystem observation equipment, research stations and discovery interfaces",
+  "group": "Ecological overlays",
+  "type": "Runtime effect"
+ },
+ {
+  "planning_id": "OBS-137",
+  "name": "Canopy shade coverage",
+  "category_title": "Ecosystem observation equipment, research stations and discovery interfaces",
+  "group": "Ecological overlays",
+  "type": "Runtime effect"
+ },
+ {
+  "planning_id": "OBS-138",
+  "name": "Buried resource locations",
+  "category_title": "Ecosystem observation equipment, research stations and discovery interfaces",
+  "group": "Ecological overlays",
+  "type": "Runtime effect"
+ },
+ {
+  "planning_id": "OBS-139",
+  "name": "Geological strata",
+  "category_title": "Ecosystem observation equipment, research stations and discovery interfaces",
+  "group": "Ecological overlays",
+  "type": "Runtime effect"
+ },
+ {
+  "planning_id": "OBS-140",
+  "name": "Biome boundaries",
+  "category_title": "Ecosystem observation equipment, research stations and discovery interfaces",
+  "group": "Ecological overlays",
+  "type": "Runtime effect"
+ },
+ {
+  "planning_id": "OBS-141",
+  "name": "Unidentified animal",
+  "category_title": "Ecosystem observation equipment, research stations and discovery interfaces",
+  "group": "Icons",
+  "type": "UI asset"
+ },
+ {
+  "planning_id": "OBS-142",
+  "name": "Identified mammal",
+  "category_title": "Ecosystem observation equipment, research stations and discovery interfaces",
+  "group": "Icons",
+  "type": "UI asset"
+ },
+ {
+  "planning_id": "OBS-143",
+  "name": "Identified bird",
+  "category_title": "Ecosystem observation equipment, research stations and discovery interfaces",
+  "group": "Icons",
+  "type": "UI asset"
+ },
+ {
+  "planning_id": "OBS-144",
+  "name": "Identified insect",
+  "category_title": "Ecosystem observation equipment, research stations and discovery interfaces",
+  "group": "Icons",
+  "type": "UI asset"
+ },
+ {
+  "planning_id": "OBS-145",
+  "name": "Identified reptile",
+  "category_title": "Ecosystem observation equipment, research stations and discovery interfaces",
+  "group": "Icons",
+  "type": "UI asset"
+ },
+ {
+  "planning_id": "OBS-146",
+  "name": "Identified amphibian",
+  "category_title": "Ecosystem observation equipment, research stations and discovery interfaces",
+  "group": "Icons",
+  "type": "UI asset"
+ },
+ {
+  "planning_id": "OBS-147",
+  "name": "Identified fish",
+  "category_title": "Ecosystem observation equipment, research stations and discovery interfaces",
+  "group": "Icons",
+  "type": "UI asset"
+ },
+ {
+  "planning_id": "OBS-148",
+  "name": "Identified invertebrate",
+  "category_title": "Ecosystem observation equipment, research stations and discovery interfaces",
+  "group": "Icons",
+  "type": "UI asset"
+ },
+ {
+  "planning_id": "OBS-149",
+  "name": "Identified plant",
+  "category_title": "Ecosystem observation equipment, research stations and discovery interfaces",
+  "group": "Icons",
+  "type": "UI asset"
+ },
+ {
+  "planning_id": "OBS-150",
+  "name": "Identified tree",
+  "category_title": "Ecosystem observation equipment, research stations and discovery interfaces",
+  "group": "Icons",
+  "type": "UI asset"
+ },
+ {
+  "planning_id": "OBS-151",
+  "name": "Identified fungus",
+  "category_title": "Ecosystem observation equipment, research stations and discovery interfaces",
+  "group": "Icons",
+  "type": "UI asset"
+ },
+ {
+  "planning_id": "OBS-152",
+  "name": "Identified mineral",
+  "category_title": "Ecosystem observation equipment, research stations and discovery interfaces",
+  "group": "Icons",
+  "type": "UI asset"
+ },
+ {
+  "planning_id": "OBS-153",
+  "name": "Identified fossil",
+  "category_title": "Ecosystem observation equipment, research stations and discovery interfaces",
+  "group": "Icons",
+  "type": "UI asset"
+ },
+ {
+  "planning_id": "OBS-154",
+  "name": "Identified artefact",
+  "category_title": "Ecosystem observation equipment, research stations and discovery interfaces",
+  "group": "Icons",
+  "type": "UI asset"
+ },
+ {
+  "planning_id": "OBS-155",
+  "name": "Newly discovered habitat",
+  "category_title": "Ecosystem observation equipment, research stations and discovery interfaces",
+  "group": "Icons",
+  "type": "UI asset"
+ },
+ {
+  "planning_id": "OBS-156",
+  "name": "Animal footprint",
+  "category_title": "Ecosystem observation equipment, research stations and discovery interfaces",
+  "group": "Icons",
+  "type": "UI asset"
+ },
+ {
+  "planning_id": "OBS-157",
+  "name": "Animal nest",
+  "category_title": "Ecosystem observation equipment, research stations and discovery interfaces",
+  "group": "Icons",
+  "type": "UI asset"
+ },
+ {
+  "planning_id": "OBS-158",
+  "name": "Animal burrow",
+  "category_title": "Ecosystem observation equipment, research stations and discovery interfaces",
+  "group": "Icons",
+  "type": "UI asset"
+ },
+ {
+  "planning_id": "OBS-159",
+  "name": "Feeding observation",
+  "category_title": "Ecosystem observation equipment, research stations and discovery interfaces",
+  "group": "Icons",
+  "type": "UI asset"
+ },
+ {
+  "planning_id": "OBS-160",
+  "name": "Reproduction observation",
+  "category_title": "Ecosystem observation equipment, research stations and discovery interfaces",
+  "group": "Icons",
+  "type": "UI asset"
+ },
+ {
+  "planning_id": "OBS-161",
+  "name": "Nocturnal observation",
+  "category_title": "Ecosystem observation equipment, research stations and discovery interfaces",
+  "group": "Icons",
+  "type": "UI asset"
+ },
+ {
+  "planning_id": "OBS-162",
+  "name": "Seasonal observation",
+  "category_title": "Ecosystem observation equipment, research stations and discovery interfaces",
+  "group": "Icons",
+  "type": "UI asset"
+ },
+ {
+  "planning_id": "OBS-163",
+  "name": "Rare observation",
+  "category_title": "Ecosystem observation equipment, research stations and discovery interfaces",
+  "group": "Icons",
+  "type": "UI asset"
+ },
+ {
+  "planning_id": "OBS-164",
+  "name": "Completed species entry",
+  "category_title": "Ecosystem observation equipment, research stations and discovery interfaces",
+  "group": "Icons",
+  "type": "UI asset"
+ },
+ {
+  "planning_id": "OBS-165",
+  "name": "Closed field journal",
+  "category_title": "Ecosystem observation equipment, research stations and discovery interfaces",
+  "group": "Journal",
+  "type": "UI asset"
+ },
+ {
+  "planning_id": "OBS-167",
+  "name": "Left journal page",
+  "category_title": "Ecosystem observation equipment, research stations and discovery interfaces",
+  "group": "Journal",
+  "type": "UI asset"
+ },
+ {
+  "planning_id": "OBS-168",
+  "name": "Right journal page",
+  "category_title": "Ecosystem observation equipment, research stations and discovery interfaces",
+  "group": "Journal",
+  "type": "UI asset"
+ },
+ {
+  "planning_id": "OBS-169",
+  "name": "Journal binding",
+  "category_title": "Ecosystem observation equipment, research stations and discovery interfaces",
+  "group": "Journal",
+  "type": "UI asset"
+ },
+ {
+  "planning_id": "OBS-170",
+  "name": "Page-turn animation",
+  "category_title": "Ecosystem observation equipment, research stations and discovery interfaces",
+  "group": "Journal",
+  "type": "UI asset"
+ },
+ {
+  "planning_id": "OBS-171",
+  "name": "Species sketch area",
+  "category_title": "Ecosystem observation equipment, research stations and discovery interfaces",
+  "group": "Journal",
+  "type": "UI asset"
+ },
+ {
+  "planning_id": "OBS-172",
+  "name": "Observation photograph frame",
+  "category_title": "Ecosystem observation equipment, research stations and discovery interfaces",
+  "group": "Journal",
+  "type": "UI asset"
+ },
+ {
+  "planning_id": "OBS-173",
+  "name": "Location stamp",
+  "category_title": "Ecosystem observation equipment, research stations and discovery interfaces",
+  "group": "Journal",
+  "type": "UI asset"
+ },
+ {
+  "planning_id": "OBS-174",
+  "name": "Date stamp",
+  "category_title": "Ecosystem observation equipment, research stations and discovery interfaces",
+  "group": "Journal",
+  "type": "UI asset"
+ },
+ {
+  "planning_id": "OBS-175",
+  "name": "Habitat stamp",
+  "category_title": "Ecosystem observation equipment, research stations and discovery interfaces",
+  "group": "Journal",
+  "type": "UI asset"
+ },
+ {
+  "planning_id": "OBS-176",
+  "name": "Weather stamp",
+  "category_title": "Ecosystem observation equipment, research stations and discovery interfaces",
+  "group": "Journal",
+  "type": "UI asset"
+ },
+ {
+  "planning_id": "OBS-177",
+  "name": "Identification confidence indicator",
+  "category_title": "Ecosystem observation equipment, research stations and discovery interfaces",
+  "group": "Journal",
+  "type": "UI asset"
+ },
+ {
+  "planning_id": "OBS-178",
+  "name": "Unread discovery mark",
+  "category_title": "Ecosystem observation equipment, research stations and discovery interfaces",
+  "group": "Journal",
+  "type": "UI asset"
+ },
+ {
+  "planning_id": "OBS-179",
+  "name": "Favourite specimen marker",
+  "category_title": "Ecosystem observation equipment, research stations and discovery interfaces",
+  "group": "Journal",
+  "type": "UI asset"
+ },
+ {
+  "planning_id": "OBS-180",
+  "name": "Collection progress marker",
+  "category_title": "Ecosystem observation equipment, research stations and discovery interfaces",
+  "group": "Journal",
+  "type": "UI asset"
+ }
+]

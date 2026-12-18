@@ -1,0 +1,434 @@
+[
+  {
+    "key": "M01-01",
+    "planningId": "M01-01",
+    "name": "Eurasian beaver",
+    "stage": "adult",
+    "anchor": "bottom",
+    "view": "side",
+    "mat": "fur"
+  },
+  {
+    "key": "M01-02",
+    "planningId": "M01-02",
+    "name": "European otter",
+    "stage": "adult",
+    "anchor": "bottom",
+    "view": "side",
+    "mat": "fur"
+  },
+  {
+    "key": "M01-03",
+    "planningId": "M01-03",
+    "name": "European water vole",
+    "stage": "adult",
+    "anchor": "bottom",
+    "view": "side",
+    "mat": "fur"
+  },
+  {
+    "key": "M01-04",
+    "planningId": "M01-04",
+    "name": "American mink",
+    "stage": "adult",
+    "anchor": "bottom",
+    "view": "side",
+    "mat": "fur"
+  },
+  {
+    "key": "M01-05",
+    "planningId": "M01-05",
+    "name": "Water shrew",
+    "stage": "adult",
+    "anchor": "bottom",
+    "view": "side",
+    "mat": "fur"
+  },
+  {
+    "key": "M02-01",
+    "planningId": "M02-01",
+    "name": "European mole",
+    "stage": "adult",
+    "anchor": "bottom",
+    "view": "side",
+    "mat": "fur"
+  },
+  {
+    "key": "M02-02",
+    "planningId": "M02-02",
+    "name": "European rabbit",
+    "stage": "adult",
+    "anchor": "bottom",
+    "view": "side",
+    "mat": "fur"
+  },
+  {
+    "key": "M02-03",
+    "planningId": "M02-03",
+    "name": "European badger",
+    "stage": "adult",
+    "anchor": "bottom",
+    "view": "side",
+    "mat": "fur"
+  },
+  {
+    "key": "M02-04",
+    "planningId": "M02-04",
+    "name": "Red fox",
+    "stage": "adult",
+    "anchor": "bottom",
+    "view": "side",
+    "mat": "fur"
+  },
+  {
+    "key": "M02-05",
+    "planningId": "M02-05",
+    "name": "Bank vole",
+    "stage": "adult",
+    "anchor": "bottom",
+    "view": "side",
+    "mat": "fur"
+  },
+  {
+    "key": "M02-06",
+    "planningId": "M02-06",
+    "name": "Field vole",
+    "stage": "adult",
+    "anchor": "bottom",
+    "view": "side",
+    "mat": "fur"
+  },
+  {
+    "key": "M02-07",
+    "planningId": "M02-07",
+    "name": "Wood mouse",
+    "stage": "adult",
+    "anchor": "bottom",
+    "view": "side",
+    "mat": "fur"
+  },
+  {
+    "key": "M02-08",
+    "planningId": "M02-08",
+    "name": "Yellow-necked mouse",
+    "stage": "adult",
+    "anchor": "bottom",
+    "view": "side",
+    "mat": "fur"
+  },
+  {
+    "key": "M02-09",
+    "planningId": "M02-09",
+    "name": "Harvest mouse",
+    "stage": "adult",
+    "anchor": "bottom",
+    "view": "side",
+    "mat": "fur"
+  },
+  {
+    "key": "M02-10",
+    "planningId": "M02-10",
+    "name": "Common shrew",
+    "stage": "adult",
+    "anchor": "bottom",
+    "view": "side",
+    "mat": "fur"
+  },
+  {
+    "key": "M02-11",
+    "planningId": "M02-11",
+    "name": "Pygmy shrew",
+    "stage": "adult",
+    "anchor": "bottom",
+    "view": "side",
+    "mat": "fur"
+  },
+  {
+    "key": "M02-12",
+    "planningId": "M02-12",
+    "name": "Brown rat",
+    "stage": "adult",
+    "anchor": "bottom",
+    "view": "side",
+    "mat": "fur"
+  },
+  {
+    "key": "M03-01",
+    "planningId": "M03-01",
+    "name": "Red squirrel",
+    "stage": "adult",
+    "anchor": "bottom",
+    "view": "side",
+    "mat": "fur"
+  },
+  {
+    "key": "M03-02",
+    "planningId": "M03-02",
+    "name": "Grey squirrel",
+    "stage": "adult",
+    "anchor": "bottom",
+    "view": "side",
+    "mat": "fur"
+  },
+  {
+    "key": "M03-03",
+    "planningId": "M03-03",
+    "name": "Hazel dormouse",
+    "stage": "adult",
+    "anchor": "bottom",
+    "view": "side",
+    "mat": "fur"
+  },
+  {
+    "key": "M03-04",
+    "planningId": "M03-04",
+    "name": "European hedgehog",
+    "stage": "adult",
+    "anchor": "bottom",
+    "view": "side",
+    "mat": "fur"
+  },
+  {
+    "key": "M03-05",
+    "planningId": "M03-05",
+    "name": "Pine marten",
+    "stage": "adult",
+    "anchor": "bottom",
+    "view": "side",
+    "mat": "fur"
+  },
+  {
+    "key": "M03-06",
+    "planningId": "M03-06",
+    "name": "Stoat",
+    "stage": "adult",
+    "anchor": "bottom",
+    "view": "side",
+    "mat": "fur"
+  },
+  {
+    "key": "M03-07",
+    "planningId": "M03-07",
+    "name": "Least weasel",
+    "stage": "adult",
+    "anchor": "bottom",
+    "view": "side",
+    "mat": "fur"
+  },
+  {
+    "key": "M03-08",
+    "planningId": "M03-08",
+    "name": "European polecat",
+    "stage": "adult",
+    "anchor": "bottom",
+    "view": "side",
+    "mat": "fur"
+  },
+  {
+    "key": "M03-09",
+    "planningId": "M03-09",
+    "name": "European wildcat",
+    "stage": "adult",
+    "anchor": "bottom",
+    "view": "side",
+    "mat": "fur"
+  },
+  {
+    "key": "M03-10",
+    "planningId": "M03-10",
+    "name": "Brown hare",
+    "stage": "adult",
+    "anchor": "bottom",
+    "view": "side",
+    "mat": "fur"
+  },
+  {
+    "key": "M04-01",
+    "planningId": "M04-01",
+    "name": "Red deer",
+    "stage": "adult",
+    "anchor": "bottom",
+    "view": "side",
+    "mat": "fur"
+  },
+  {
+    "key": "M04-02",
+    "planningId": "M04-02",
+    "name": "Roe deer",
+    "stage": "adult",
+    "anchor": "bottom",
+    "view": "side",
+    "mat": "fur"
+  },
+  {
+    "key": "M04-03",
+    "planningId": "M04-03",
+    "name": "Fallow deer",
+    "stage": "adult",
+    "anchor": "bottom",
+    "view": "side",
+    "mat": "fur"
+  },
+  {
+    "key": "M04-04",
+    "planningId": "M04-04",
+    "name": "Sika deer",
+    "stage": "adult",
+    "anchor": "bottom",
+    "view": "side",
+    "mat": "fur"
+  },
+  {
+    "key": "M04-05",
+    "planningId": "M04-05",
+    "name": "Muntjac deer",
+    "stage": "adult",
+    "anchor": "bottom",
+    "view": "side",
+    "mat": "fur"
+  },
+  {
+    "key": "M04-06",
+    "planningId": "M04-06",
+    "name": "Wild boar",
+    "stage": "adult",
+    "anchor": "bottom",
+    "view": "side",
+    "mat": "fur"
+  },
+  {
+    "key": "M04-07",
+    "planningId": "M04-07",
+    "name": "Mountain hare",
+    "stage": "adult",
+    "anchor": "bottom",
+    "view": "side",
+    "mat": "fur"
+  },
+  {
+    "key": "B03-02",
+    "planningId": "B03-02",
+    "name": "White-tailed eagle",
+    "stage": "adult",
+    "anchor": "bottom",
+    "view": "side",
+    "mat": "feathers"
+  },
+  {
+    "key": "B03-09",
+    "planningId": "B03-09",
+    "name": "Northern goshawk",
+    "stage": "adult",
+    "anchor": "bottom",
+    "view": "side",
+    "mat": "feathers"
+  },
+  {
+    "key": "B03-11",
+    "planningId": "B03-11",
+    "name": "Hen harrier",
+    "stage": "adult",
+    "anchor": "bottom",
+    "view": "side",
+    "mat": "feathers"
+  },
+  {
+    "key": "B04-02",
+    "planningId": "B04-02",
+    "name": "Mandarin duck",
+    "stage": "adult",
+    "anchor": "centre",
+    "view": "side",
+    "mat": "feathers"
+  },
+  {
+    "key": "B04-05",
+    "planningId": "B04-05",
+    "name": "Common pochard",
+    "stage": "adult",
+    "anchor": "centre",
+    "view": "side",
+    "mat": "feathers"
+  },
+  {
+    "key": "B04-10",
+    "planningId": "B04-10",
+    "name": "Barnacle goose",
+    "stage": "adult",
+    "anchor": "centre",
+    "view": "side",
+    "mat": "feathers"
+  },
+  {
+    "key": "M05-01",
+    "planningId": "M05-01",
+    "name": "Common pipistrelle",
+    "stage": "adult",
+    "anchor": "centre",
+    "view": "front",
+    "mat": "fur"
+  },
+  {
+    "key": "M05-02",
+    "planningId": "M05-02",
+    "name": "Soprano pipistrelle",
+    "stage": "adult",
+    "anchor": "centre",
+    "view": "front",
+    "mat": "fur"
+  },
+  {
+    "key": "M05-03",
+    "planningId": "M05-03",
+    "name": "Brown long-eared bat",
+    "stage": "adult",
+    "anchor": "centre",
+    "view": "front",
+    "mat": "fur"
+  },
+  {
+    "key": "M05-04",
+    "planningId": "M05-04",
+    "name": "Daubenton's bat",
+    "stage": "adult",
+    "anchor": "centre",
+    "view": "front",
+    "mat": "fur"
+  },
+  {
+    "key": "M05-05",
+    "planningId": "M05-05",
+    "name": "Common noctule",
+    "stage": "adult",
+    "anchor": "centre",
+    "view": "front",
+    "mat": "fur"
+  },
+  {
+    "key": "M05-06",
+    "planningId": "M05-06",
+    "name": "Greater horseshoe bat",
+    "stage": "adult",
+    "anchor": "centre",
+    "view": "front",
+    "mat": "fur"
+  },
+  {
+    "key": "M02-04-kit",
+    "planningId": "M02-04",
+    "name": "Red fox \u00b7 kit",
+    "stage": "juvenile",
+    "anchor": "bottom",
+    "view": "side",
+    "mat": "fur"
+  },
+  {
+    "key": "M04-01-fawn",
+    "planningId": "M04-01",
+    "name": "Red deer \u00b7 fawn",
+    "stage": "juvenile",
+    "anchor": "bottom",
+    "view": "side",
+    "mat": "fur"
+  }
+]

@@ -1,0 +1,926 @@
+[
+ {
+  "planning_id": "SHR-001",
+  "name": "Common hazel",
+  "category_title": "Shrubs, bushes, hedgerows and climbing plants",
+  "group": "Woodland shrubs",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "SHR-002",
+  "name": "Common holly",
+  "category_title": "Shrubs, bushes, hedgerows and climbing plants",
+  "group": "Woodland shrubs",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "SHR-003",
+  "name": "Elder",
+  "category_title": "Shrubs, bushes, hedgerows and climbing plants",
+  "group": "Woodland shrubs",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "SHR-004",
+  "name": "Spindle",
+  "category_title": "Shrubs, bushes, hedgerows and climbing plants",
+  "group": "Woodland shrubs",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "SHR-005",
+  "name": "Guelder rose",
+  "category_title": "Shrubs, bushes, hedgerows and climbing plants",
+  "group": "Woodland shrubs",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "SHR-006",
+  "name": "Wayfaring tree",
+  "category_title": "Shrubs, bushes, hedgerows and climbing plants",
+  "group": "Woodland shrubs",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "SHR-007",
+  "name": "Common dogwood",
+  "category_title": "Shrubs, bushes, hedgerows and climbing plants",
+  "group": "Woodland shrubs",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "SHR-008",
+  "name": "Alder buckthorn",
+  "category_title": "Shrubs, bushes, hedgerows and climbing plants",
+  "group": "Woodland shrubs",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "SHR-009",
+  "name": "Common buckthorn",
+  "category_title": "Shrubs, bushes, hedgerows and climbing plants",
+  "group": "Woodland shrubs",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "SHR-010",
+  "name": "Wild privet",
+  "category_title": "Shrubs, bushes, hedgerows and climbing plants",
+  "group": "Woodland shrubs",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "SHR-011",
+  "name": "Cherry laurel",
+  "category_title": "Shrubs, bushes, hedgerows and climbing plants",
+  "group": "Woodland shrubs",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "SHR-012",
+  "name": "Rhododendron",
+  "category_title": "Shrubs, bushes, hedgerows and climbing plants",
+  "group": "Woodland shrubs",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "SHR-013",
+  "name": "Common box",
+  "category_title": "Shrubs, bushes, hedgerows and climbing plants",
+  "group": "Woodland shrubs",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "SHR-014",
+  "name": "Daphne mezereum",
+  "category_title": "Shrubs, bushes, hedgerows and climbing plants",
+  "group": "Woodland shrubs",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "SHR-015",
+  "name": "Butcher's broom",
+  "category_title": "Shrubs, bushes, hedgerows and climbing plants",
+  "group": "Woodland shrubs",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "SHR-016",
+  "name": "Hawthorn",
+  "category_title": "Shrubs, bushes, hedgerows and climbing plants",
+  "group": "Thorny shrubs",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "SHR-017",
+  "name": "Blackthorn",
+  "category_title": "Shrubs, bushes, hedgerows and climbing plants",
+  "group": "Thorny shrubs",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "SHR-018",
+  "name": "Common gorse",
+  "category_title": "Shrubs, bushes, hedgerows and climbing plants",
+  "group": "Thorny shrubs",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "SHR-019",
+  "name": "Western gorse",
+  "category_title": "Shrubs, bushes, hedgerows and climbing plants",
+  "group": "Thorny shrubs",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "SHR-020",
+  "name": "Dog rose",
+  "category_title": "Shrubs, bushes, hedgerows and climbing plants",
+  "group": "Thorny shrubs",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "SHR-021",
+  "name": "Field rose",
+  "category_title": "Shrubs, bushes, hedgerows and climbing plants",
+  "group": "Thorny shrubs",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "SHR-022",
+  "name": "Burnet rose",
+  "category_title": "Shrubs, bushes, hedgerows and climbing plants",
+  "group": "Thorny shrubs",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "SHR-023",
+  "name": "Sweet briar",
+  "category_title": "Shrubs, bushes, hedgerows and climbing plants",
+  "group": "Thorny shrubs",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "SHR-024",
+  "name": "Common barberry",
+  "category_title": "Shrubs, bushes, hedgerows and climbing plants",
+  "group": "Thorny shrubs",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "SHR-025",
+  "name": "Sea buckthorn",
+  "category_title": "Shrubs, bushes, hedgerows and climbing plants",
+  "group": "Thorny shrubs",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "SHR-026",
+  "name": "Bramble",
+  "category_title": "Shrubs, bushes, hedgerows and climbing plants",
+  "group": "Thorny shrubs",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "SHR-027",
+  "name": "Dewberry",
+  "category_title": "Shrubs, bushes, hedgerows and climbing plants",
+  "group": "Thorny shrubs",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "SHR-028",
+  "name": "Common juniper",
+  "category_title": "Shrubs, bushes, hedgerows and climbing plants",
+  "group": "Thorny shrubs",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "SHR-029",
+  "name": "Wild raspberry",
+  "category_title": "Shrubs, bushes, hedgerows and climbing plants",
+  "group": "Berry shrubs",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "SHR-030",
+  "name": "Blackcurrant",
+  "category_title": "Shrubs, bushes, hedgerows and climbing plants",
+  "group": "Berry shrubs",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "SHR-031",
+  "name": "Redcurrant",
+  "category_title": "Shrubs, bushes, hedgerows and climbing plants",
+  "group": "Berry shrubs",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "SHR-032",
+  "name": "Gooseberry",
+  "category_title": "Shrubs, bushes, hedgerows and climbing plants",
+  "group": "Berry shrubs",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "SHR-033",
+  "name": "Bilberry",
+  "category_title": "Shrubs, bushes, hedgerows and climbing plants",
+  "group": "Berry shrubs",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "SHR-034",
+  "name": "Cowberry",
+  "category_title": "Shrubs, bushes, hedgerows and climbing plants",
+  "group": "Berry shrubs",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "SHR-035",
+  "name": "Bog bilberry",
+  "category_title": "Shrubs, bushes, hedgerows and climbing plants",
+  "group": "Berry shrubs",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "SHR-036",
+  "name": "Cranberry",
+  "category_title": "Shrubs, bushes, hedgerows and climbing plants",
+  "group": "Berry shrubs",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "SHR-037",
+  "name": "Bearberry",
+  "category_title": "Shrubs, bushes, hedgerows and climbing plants",
+  "group": "Berry shrubs",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "SHR-038",
+  "name": "Crowberry",
+  "category_title": "Shrubs, bushes, hedgerows and climbing plants",
+  "group": "Berry shrubs",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "SHR-039",
+  "name": "Cloudberry",
+  "category_title": "Shrubs, bushes, hedgerows and climbing plants",
+  "group": "Berry shrubs",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "SHR-040",
+  "name": "Wild service tree sapling",
+  "category_title": "Shrubs, bushes, hedgerows and climbing plants",
+  "group": "Berry shrubs",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "SHR-041",
+  "name": "Common heather",
+  "category_title": "Shrubs, bushes, hedgerows and climbing plants",
+  "group": "Heathland and wetland",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "SHR-042",
+  "name": "Bell heather",
+  "category_title": "Shrubs, bushes, hedgerows and climbing plants",
+  "group": "Heathland and wetland",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "SHR-043",
+  "name": "Cross-leaved heath",
+  "category_title": "Shrubs, bushes, hedgerows and climbing plants",
+  "group": "Heathland and wetland",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "SHR-044",
+  "name": "Dorset heath",
+  "category_title": "Shrubs, bushes, hedgerows and climbing plants",
+  "group": "Heathland and wetland",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "SHR-045",
+  "name": "Bog rosemary",
+  "category_title": "Shrubs, bushes, hedgerows and climbing plants",
+  "group": "Heathland and wetland",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "SHR-046",
+  "name": "Bog myrtle",
+  "category_title": "Shrubs, bushes, hedgerows and climbing plants",
+  "group": "Heathland and wetland",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "SHR-047",
+  "name": "Dwarf birch",
+  "category_title": "Shrubs, bushes, hedgerows and climbing plants",
+  "group": "Heathland and wetland",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "SHR-048",
+  "name": "Dwarf willow",
+  "category_title": "Shrubs, bushes, hedgerows and climbing plants",
+  "group": "Heathland and wetland",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "SHR-049",
+  "name": "Creeping willow",
+  "category_title": "Shrubs, bushes, hedgerows and climbing plants",
+  "group": "Heathland and wetland",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "SHR-050",
+  "name": "Eared willow",
+  "category_title": "Shrubs, bushes, hedgerows and climbing plants",
+  "group": "Heathland and wetland",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "SHR-051",
+  "name": "Grey willow",
+  "category_title": "Shrubs, bushes, hedgerows and climbing plants",
+  "group": "Heathland and wetland",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "SHR-052",
+  "name": "Tea-leaved willow",
+  "category_title": "Shrubs, bushes, hedgerows and climbing plants",
+  "group": "Heathland and wetland",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "SHR-053",
+  "name": "Mountain avens",
+  "category_title": "Shrubs, bushes, hedgerows and climbing plants",
+  "group": "Heathland and wetland",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "SHR-054",
+  "name": "Shrubby cinquefoil",
+  "category_title": "Shrubs, bushes, hedgerows and climbing plants",
+  "group": "Heathland and wetland",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "SHR-055",
+  "name": "Broom",
+  "category_title": "Shrubs, bushes, hedgerows and climbing plants",
+  "group": "Heathland and wetland",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "SHR-056",
+  "name": "Petty whin",
+  "category_title": "Shrubs, bushes, hedgerows and climbing plants",
+  "group": "Heathland and wetland",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "SHR-057",
+  "name": "Common ivy",
+  "category_title": "Shrubs, bushes, hedgerows and climbing plants",
+  "group": "Climbers",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "SHR-058",
+  "name": "Atlantic ivy",
+  "category_title": "Shrubs, bushes, hedgerows and climbing plants",
+  "group": "Climbers",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "SHR-059",
+  "name": "Honeysuckle",
+  "category_title": "Shrubs, bushes, hedgerows and climbing plants",
+  "group": "Climbers",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "SHR-060",
+  "name": "Traveller's joy",
+  "category_title": "Shrubs, bushes, hedgerows and climbing plants",
+  "group": "Climbers",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "SHR-061",
+  "name": "Wild hop",
+  "category_title": "Shrubs, bushes, hedgerows and climbing plants",
+  "group": "Climbers",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "SHR-062",
+  "name": "White bryony",
+  "category_title": "Shrubs, bushes, hedgerows and climbing plants",
+  "group": "Climbers",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "SHR-063",
+  "name": "Black bryony",
+  "category_title": "Shrubs, bushes, hedgerows and climbing plants",
+  "group": "Climbers",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "SHR-064",
+  "name": "Hedge bindweed",
+  "category_title": "Shrubs, bushes, hedgerows and climbing plants",
+  "group": "Climbers",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "SHR-065",
+  "name": "Field bindweed",
+  "category_title": "Shrubs, bushes, hedgerows and climbing plants",
+  "group": "Climbers",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "SHR-066",
+  "name": "Bittersweet",
+  "category_title": "Shrubs, bushes, hedgerows and climbing plants",
+  "group": "Climbers",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "SHR-067",
+  "name": "Climbing corydalis",
+  "category_title": "Shrubs, bushes, hedgerows and climbing plants",
+  "group": "Climbers",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "SHR-068",
+  "name": "Tufted vetch",
+  "category_title": "Shrubs, bushes, hedgerows and climbing plants",
+  "group": "Climbers",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "SHR-069",
+  "name": "Single woody stem",
+  "category_title": "Shrubs, bushes, hedgerows and climbing plants",
+  "group": "Rig components",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "SHR-070",
+  "name": "Double stem base",
+  "category_title": "Shrubs, bushes, hedgerows and climbing plants",
+  "group": "Rig components",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "SHR-071",
+  "name": "Multi-stem base",
+  "category_title": "Shrubs, bushes, hedgerows and climbing plants",
+  "group": "Rig components",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "SHR-072",
+  "name": "Straight branch",
+  "category_title": "Shrubs, bushes, hedgerows and climbing plants",
+  "group": "Rig components",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "SHR-073",
+  "name": "Curved branch",
+  "category_title": "Shrubs, bushes, hedgerows and climbing plants",
+  "group": "Rig components",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "SHR-074",
+  "name": "Forked branch",
+  "category_title": "Shrubs, bushes, hedgerows and climbing plants",
+  "group": "Rig components",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "SHR-075",
+  "name": "Arching branch",
+  "category_title": "Shrubs, bushes, hedgerows and climbing plants",
+  "group": "Rig components",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "SHR-076",
+  "name": "Thorny branch",
+  "category_title": "Shrubs, bushes, hedgerows and climbing plants",
+  "group": "Rig components",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "SHR-077",
+  "name": "Young green shoot",
+  "category_title": "Shrubs, bushes, hedgerows and climbing plants",
+  "group": "Rig components",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "SHR-078",
+  "name": "Rounded foliage cluster",
+  "category_title": "Shrubs, bushes, hedgerows and climbing plants",
+  "group": "Rig components",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "SHR-079",
+  "name": "Elongated foliage cluster",
+  "category_title": "Shrubs, bushes, hedgerows and climbing plants",
+  "group": "Rig components",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "SHR-080",
+  "name": "Sparse foliage cluster",
+  "category_title": "Shrubs, bushes, hedgerows and climbing plants",
+  "group": "Rig components",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "SHR-081",
+  "name": "Dense foliage cluster",
+  "category_title": "Shrubs, bushes, hedgerows and climbing plants",
+  "group": "Rig components",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "SHR-082",
+  "name": "Small leaf cluster",
+  "category_title": "Shrubs, bushes, hedgerows and climbing plants",
+  "group": "Rig components",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "SHR-083",
+  "name": "Flower cluster",
+  "category_title": "Shrubs, bushes, hedgerows and climbing plants",
+  "group": "Rig components",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "SHR-084",
+  "name": "Bud cluster",
+  "category_title": "Shrubs, bushes, hedgerows and climbing plants",
+  "group": "Rig components",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "SHR-085",
+  "name": "Unripe fruit cluster",
+  "category_title": "Shrubs, bushes, hedgerows and climbing plants",
+  "group": "Rig components",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "SHR-086",
+  "name": "Ripe fruit cluster",
+  "category_title": "Shrubs, bushes, hedgerows and climbing plants",
+  "group": "Rig components",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "SHR-087",
+  "name": "Dried fruit cluster",
+  "category_title": "Shrubs, bushes, hedgerows and climbing plants",
+  "group": "Rig components",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "SHR-088",
+  "name": "Spines and thorns",
+  "category_title": "Shrubs, bushes, hedgerows and climbing plants",
+  "group": "Rig components",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "SHR-089",
+  "name": "Catkin cluster",
+  "category_title": "Shrubs, bushes, hedgerows and climbing plants",
+  "group": "Rig components",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "SHR-090",
+  "name": "Dead branch tip",
+  "category_title": "Shrubs, bushes, hedgerows and climbing plants",
+  "group": "Rig components",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "SHR-091",
+  "name": "Low continuous hedge",
+  "category_title": "Shrubs, bushes, hedgerows and climbing plants",
+  "group": "Hedges",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "SHR-092",
+  "name": "Medium continuous hedge",
+  "category_title": "Shrubs, bushes, hedgerows and climbing plants",
+  "group": "Hedges",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "SHR-093",
+  "name": "Tall continuous hedge",
+  "category_title": "Shrubs, bushes, hedgerows and climbing plants",
+  "group": "Hedges",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "SHR-094",
+  "name": "Natural untrimmed hedge",
+  "category_title": "Shrubs, bushes, hedgerows and climbing plants",
+  "group": "Hedges",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "SHR-095",
+  "name": "Dense thorny hedge",
+  "category_title": "Shrubs, bushes, hedgerows and climbing plants",
+  "group": "Hedges",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "SHR-096",
+  "name": "Sparse hedge",
+  "category_title": "Shrubs, bushes, hedgerows and climbing plants",
+  "group": "Hedges",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "SHR-097",
+  "name": "Hedge opening",
+  "category_title": "Shrubs, bushes, hedgerows and climbing plants",
+  "group": "Hedges",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "SHR-098",
+  "name": "Rounded hedge end",
+  "category_title": "Shrubs, bushes, hedgerows and climbing plants",
+  "group": "Hedges",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "SHR-099",
+  "name": "Sloped hedge end",
+  "category_title": "Shrubs, bushes, hedgerows and climbing plants",
+  "group": "Hedges",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "SHR-100",
+  "name": "Hedgerow with exposed base",
+  "category_title": "Shrubs, bushes, hedgerows and climbing plants",
+  "group": "Hedges",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "SHR-101",
+  "name": "Hedgerow with stone wall",
+  "category_title": "Shrubs, bushes, hedgerows and climbing plants",
+  "group": "Hedges",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "SHR-102",
+  "name": "Hedgerow growing over fence",
+  "category_title": "Shrubs, bushes, hedgerows and climbing plants",
+  "group": "Hedges",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "SHR-103",
+  "name": "Traditional laid hedge",
+  "category_title": "Shrubs, bushes, hedgerows and climbing plants",
+  "group": "Hedges",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "SHR-104",
+  "name": "Overgrown abandoned hedge",
+  "category_title": "Shrubs, bushes, hedgerows and climbing plants",
+  "group": "Hedges",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "SHR-105",
+  "name": "Straight vertical vine",
+  "category_title": "Shrubs, bushes, hedgerows and climbing plants",
+  "group": "Vine modules",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "SHR-106",
+  "name": "Straight horizontal vine",
+  "category_title": "Shrubs, bushes, hedgerows and climbing plants",
+  "group": "Vine modules",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "SHR-107",
+  "name": "Diagonal vine",
+  "category_title": "Shrubs, bushes, hedgerows and climbing plants",
+  "group": "Vine modules",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "SHR-108",
+  "name": "Curved vine",
+  "category_title": "Shrubs, bushes, hedgerows and climbing plants",
+  "group": "Vine modules",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "SHR-109",
+  "name": "Hanging vine",
+  "category_title": "Shrubs, bushes, hedgerows and climbing plants",
+  "group": "Vine modules",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "SHR-110",
+  "name": "Forked vine",
+  "category_title": "Shrubs, bushes, hedgerows and climbing plants",
+  "group": "Vine modules",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "SHR-111",
+  "name": "Vine growing tip",
+  "category_title": "Shrubs, bushes, hedgerows and climbing plants",
+  "group": "Vine modules",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "SHR-112",
+  "name": "Twining stem",
+  "category_title": "Shrubs, bushes, hedgerows and climbing plants",
+  "group": "Vine modules",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "SHR-113",
+  "name": "Tendril",
+  "category_title": "Shrubs, bushes, hedgerows and climbing plants",
+  "group": "Vine modules",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "SHR-114",
+  "name": "Aerial root cluster",
+  "category_title": "Shrubs, bushes, hedgerows and climbing plants",
+  "group": "Vine modules",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "SHR-115",
+  "name": "Vine leaf cluster",
+  "category_title": "Shrubs, bushes, hedgerows and climbing plants",
+  "group": "Vine modules",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "SHR-116",
+  "name": "Vine flower cluster",
+  "category_title": "Shrubs, bushes, hedgerows and climbing plants",
+  "group": "Vine modules",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "SHR-117",
+  "name": "Vine fruit cluster",
+  "category_title": "Shrubs, bushes, hedgerows and climbing plants",
+  "group": "Vine modules",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "SHR-118",
+  "name": "Tangled vine network",
+  "category_title": "Shrubs, bushes, hedgerows and climbing plants",
+  "group": "Vine modules",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "SHR-119",
+  "name": "Dead hanging vine",
+  "category_title": "Shrubs, bushes, hedgerows and climbing plants",
+  "group": "Vine modules",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "SHR-120",
+  "name": "Wall-covering vegetation mat",
+  "category_title": "Shrubs, bushes, hedgerows and climbing plants",
+  "group": "Vine modules",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "SHR-121",
+  "name": "Browsed lower branches",
+  "category_title": "Shrubs, bushes, hedgerows and climbing plants",
+  "group": "Environmental states",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "SHR-122",
+  "name": "Partially eaten leaves",
+  "category_title": "Shrubs, bushes, hedgerows and climbing plants",
+  "group": "Environmental states",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "SHR-123",
+  "name": "Broken branch",
+  "category_title": "Shrubs, bushes, hedgerows and climbing plants",
+  "group": "Environmental states",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "SHR-124",
+  "name": "Wilted foliage",
+  "category_title": "Shrubs, bushes, hedgerows and climbing plants",
+  "group": "Environmental states",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "SHR-125",
+  "name": "Frosted foliage",
+  "category_title": "Shrubs, bushes, hedgerows and climbing plants",
+  "group": "Environmental states",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "SHR-126",
+  "name": "Snow-covered branches",
+  "category_title": "Shrubs, bushes, hedgerows and climbing plants",
+  "group": "Environmental states",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "SHR-127",
+  "name": "Drought-damaged foliage",
+  "category_title": "Shrubs, bushes, hedgerows and climbing plants",
+  "group": "Environmental states",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "SHR-128",
+  "name": "Bird nest attachment",
+  "category_title": "Shrubs, bushes, hedgerows and climbing plants",
+  "group": "Environmental states",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "SHR-129",
+  "name": "Spider web attachment",
+  "category_title": "Shrubs, bushes, hedgerows and climbing plants",
+  "group": "Environmental states",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "SHR-130",
+  "name": "Fallen berry cluster",
+  "category_title": "Shrubs, bushes, hedgerows and climbing plants",
+  "group": "Environmental states",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "SHR-131",
+  "name": "Dead shrub",
+  "category_title": "Shrubs, bushes, hedgerows and climbing plants",
+  "group": "Environmental states",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "SHR-132",
+  "name": "Burnt shrub",
+  "category_title": "Shrubs, bushes, hedgerows and climbing plants",
+  "group": "Environmental states",
+  "type": "Visual asset"
+ }
+]

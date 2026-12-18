@@ -1,0 +1,317 @@
+[
+ {
+  "planning_id": "VFX-001",
+  "name": "Tiny candle flame",
+  "category_title": "Fire, smoke, magical particles and environmental visual effects",
+  "group": "Fire",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "VFX-002",
+  "name": "Large candle flame",
+  "category_title": "Fire, smoke, magical particles and environmental visual effects",
+  "group": "Fire",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "VFX-003",
+  "name": "Oil lamp flame",
+  "category_title": "Fire, smoke, magical particles and environmental visual effects",
+  "group": "Fire",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "VFX-004",
+  "name": "Lantern flame",
+  "category_title": "Fire, smoke, magical particles and environmental visual effects",
+  "group": "Fire",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "VFX-005",
+  "name": "Small torch flame",
+  "category_title": "Fire, smoke, magical particles and environmental visual effects",
+  "group": "Fire",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "VFX-006",
+  "name": "Large torch flame",
+  "category_title": "Fire, smoke, magical particles and environmental visual effects",
+  "group": "Fire",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "VFX-007",
+  "name": "Small campfire",
+  "category_title": "Fire, smoke, magical particles and environmental visual effects",
+  "group": "Fire",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "VFX-008",
+  "name": "Medium campfire",
+  "category_title": "Fire, smoke, magical particles and environmental visual effects",
+  "group": "Fire",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "VFX-009",
+  "name": "Large campfire",
+  "category_title": "Fire, smoke, magical particles and environmental visual effects",
+  "group": "Fire",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "VFX-010",
+  "name": "Fireplace flame",
+  "category_title": "Fire, smoke, magical particles and environmental visual effects",
+  "group": "Fire",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "VFX-011",
+  "name": "Wood-burning stove flame",
+  "category_title": "Fire, smoke, magical particles and environmental visual effects",
+  "group": "Fire",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "VFX-012",
+  "name": "Brazier flame",
+  "category_title": "Fire, smoke, magical particles and environmental visual effects",
+  "group": "Fire",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "VFX-013",
+  "name": "Forge flame",
+  "category_title": "Fire, smoke, magical particles and environmental visual effects",
+  "group": "Fire",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "VFX-014",
+  "name": "Low smouldering fire",
+  "category_title": "Fire, smoke, magical particles and environmental visual effects",
+  "group": "Fire",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "VFX-015",
+  "name": "Sudden flame flare",
+  "category_title": "Fire, smoke, magical particles and environmental visual effects",
+  "group": "Fire",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "VFX-016",
+  "name": "Extinguishing flame",
+  "category_title": "Fire, smoke, magical particles and environmental visual effects",
+  "group": "Fire",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "VFX-017",
+  "name": "Glowing ember bed",
+  "category_title": "Fire, smoke, magical particles and environmental visual effects",
+  "group": "Fire",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "VFX-018",
+  "name": "Isolated burning ember",
+  "category_title": "Fire, smoke, magical particles and environmental visual effects",
+  "group": "Fire",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "VFX-019",
+  "name": "Blue magical flame",
+  "category_title": "Fire, smoke, magical particles and environmental visual effects",
+  "group": "Fire",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "VFX-020",
+  "name": "Green magical flame",
+  "category_title": "Fire, smoke, magical particles and environmental visual effects",
+  "group": "Fire",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "VFX-021",
+  "name": "Violet magical flame",
+  "category_title": "Fire, smoke, magical particles and environmental visual effects",
+  "group": "Fire",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "VFX-022",
+  "name": "White-gold magical flame",
+  "category_title": "Fire, smoke, magical particles and environmental visual effects",
+  "group": "Fire",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "VFX-023",
+  "name": "Tiny smoke puff",
+  "category_title": "Fire, smoke, magical particles and environmental visual effects",
+  "group": "Smoke",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "VFX-024",
+  "name": "Small smoke puff",
+  "category_title": "Fire, smoke, magical particles and environmental visual effects",
+  "group": "Smoke",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "VFX-025",
+  "name": "Medium smoke puff",
+  "category_title": "Fire, smoke, magical particles and environmental visual effects",
+  "group": "Smoke",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "VFX-026",
+  "name": "Large smoke cloud",
+  "category_title": "Fire, smoke, magical particles and environmental visual effects",
+  "group": "Smoke",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "VFX-027",
+  "name": "Thin rising smoke",
+  "category_title": "Fire, smoke, magical particles and environmental visual effects",
+  "group": "Smoke",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "VFX-028",
+  "name": "Thick chimney smoke",
+  "category_title": "Fire, smoke, magical particles and environmental visual effects",
+  "group": "Smoke",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "VFX-029",
+  "name": "Smouldering smoke",
+  "category_title": "Fire, smoke, magical particles and environmental visual effects",
+  "group": "Smoke",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "VFX-030",
+  "name": "Campfire smoke",
+  "category_title": "Fire, smoke, magical particles and environmental visual effects",
+  "group": "Smoke",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "VFX-031",
+  "name": "Forge smoke",
+  "category_title": "Fire, smoke, magical particles and environmental visual effects",
+  "group": "Smoke",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "VFX-032",
+  "name": "Windblown smoke trail",
+  "category_title": "Fire, smoke, magical particles and environmental visual effects",
+  "group": "Smoke",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "VFX-033",
+  "name": "Smoke dissipation",
+  "category_title": "Fire, smoke, magical particles and environmental visual effects",
+  "group": "Smoke",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "VFX-034",
+  "name": "Small steam puff",
+  "category_title": "Fire, smoke, magical particles and environmental visual effects",
+  "group": "Smoke",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "VFX-035",
+  "name": "Rising cooking steam",
+  "category_title": "Fire, smoke, magical particles and environmental visual effects",
+  "group": "Smoke",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "VFX-036",
+  "name": "Hot spring steam",
+  "category_title": "Fire, smoke, magical particles and environmental visual effects",
+  "group": "Smoke",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "VFX-037",
+  "name": "Geothermal vapour",
+  "category_title": "Fire, smoke, magical particles and environmental visual effects",
+  "group": "Smoke",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "VFX-038",
+  "name": "Cold breath vapour",
+  "category_title": "Fire, smoke, magical particles and environmental visual effects",
+  "group": "Smoke",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "VFX-039",
+  "name": "Low ground vapour",
+  "category_title": "Fire, smoke, magical particles and environmental visual effects",
+  "group": "Smoke",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "VFX-040",
+  "name": "Magical coloured smoke",
+  "category_title": "Fire, smoke, magical particles and environmental visual effects",
+  "group": "Smoke",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "VFX-041",
+  "name": "Tiny red ember",
+  "category_title": "Fire, smoke, magical particles and environmental visual effects",
+  "group": "Sparks",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "VFX-042",
+  "name": "Tiny orange ember",
+  "category_title": "Fire, smoke, magical particles and environmental visual effects",
+  "group": "Sparks",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "VFX-043",
+  "name": "Bright yellow spark",
+  "category_title": "Fire, smoke, magical particles and environmental visual effects",
+  "group": "Sparks",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "VFX-044",
+  "name": "Elongated flying spark",
+  "category_title": "Fire, smoke, magical particles and environmental visual effects",
+  "group": "Sparks",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "VFX-045",
+  "name": "Curved spark trail",
+  "category_title": "Fire, smoke, magical particles and environmental visual effects",
+  "group": "Sparks",
+  "type": "Visual asset"
+ }
+]

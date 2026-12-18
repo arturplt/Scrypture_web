@@ -1,0 +1,702 @@
+[
+ {
+  "planning_id": "SKY-021",
+  "name": "Small fair-weather cumulus",
+  "category_title": "Skybox, clouds, atmosphere and celestial objects",
+  "group": "Low clouds",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "SKY-022",
+  "name": "Flattened cumulus",
+  "category_title": "Skybox, clouds, atmosphere and celestial objects",
+  "group": "Low clouds",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "SKY-023",
+  "name": "Rounded cumulus",
+  "category_title": "Skybox, clouds, atmosphere and celestial objects",
+  "group": "Low clouds",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "SKY-024",
+  "name": "Towering cumulus",
+  "category_title": "Skybox, clouds, atmosphere and celestial objects",
+  "group": "Low clouds",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "SKY-025",
+  "name": "Broken cumulus cluster",
+  "category_title": "Skybox, clouds, atmosphere and celestial objects",
+  "group": "Low clouds",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "SKY-026",
+  "name": "Stratocumulus cluster",
+  "category_title": "Skybox, clouds, atmosphere and celestial objects",
+  "group": "Low clouds",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "SKY-027",
+  "name": "Stratocumulus bank",
+  "category_title": "Skybox, clouds, atmosphere and celestial objects",
+  "group": "Low clouds",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "SKY-028",
+  "name": "Continuous stratus layer",
+  "category_title": "Skybox, clouds, atmosphere and celestial objects",
+  "group": "Low clouds",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "SKY-029",
+  "name": "Fragmented stratus",
+  "category_title": "Skybox, clouds, atmosphere and celestial objects",
+  "group": "Low clouds",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "SKY-030",
+  "name": "Ragged low cloud",
+  "category_title": "Skybox, clouds, atmosphere and celestial objects",
+  "group": "Low clouds",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "SKY-031",
+  "name": "Developing cumulonimbus",
+  "category_title": "Skybox, clouds, atmosphere and celestial objects",
+  "group": "Low clouds",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "SKY-032",
+  "name": "Mature anvil cumulonimbus",
+  "category_title": "Skybox, clouds, atmosphere and celestial objects",
+  "group": "Low clouds",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "SKY-033",
+  "name": "Dissipating cumulonimbus",
+  "category_title": "Skybox, clouds, atmosphere and celestial objects",
+  "group": "Low clouds",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "SKY-034",
+  "name": "Low nimbostratus",
+  "category_title": "Skybox, clouds, atmosphere and celestial objects",
+  "group": "Low clouds",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "SKY-035",
+  "name": "Altocumulus cluster",
+  "category_title": "Skybox, clouds, atmosphere and celestial objects",
+  "group": "Middle and high clouds",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "SKY-036",
+  "name": "Altocumulus layer",
+  "category_title": "Skybox, clouds, atmosphere and celestial objects",
+  "group": "Middle and high clouds",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "SKY-037",
+  "name": "Altostratus sheet",
+  "category_title": "Skybox, clouds, atmosphere and celestial objects",
+  "group": "Middle and high clouds",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "SKY-038",
+  "name": "Lenticular cloud",
+  "category_title": "Skybox, clouds, atmosphere and celestial objects",
+  "group": "Middle and high clouds",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "SKY-039",
+  "name": "Castellanus cloud",
+  "category_title": "Skybox, clouds, atmosphere and celestial objects",
+  "group": "Middle and high clouds",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "SKY-040",
+  "name": "Thin cirrus streak",
+  "category_title": "Skybox, clouds, atmosphere and celestial objects",
+  "group": "Middle and high clouds",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "SKY-041",
+  "name": "Curved cirrus streak",
+  "category_title": "Skybox, clouds, atmosphere and celestial objects",
+  "group": "Middle and high clouds",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "SKY-042",
+  "name": "Feathered cirrus",
+  "category_title": "Skybox, clouds, atmosphere and celestial objects",
+  "group": "Middle and high clouds",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "SKY-043",
+  "name": "Cirrus cloud cluster",
+  "category_title": "Skybox, clouds, atmosphere and celestial objects",
+  "group": "Middle and high clouds",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "SKY-044",
+  "name": "Cirrostratus veil",
+  "category_title": "Skybox, clouds, atmosphere and celestial objects",
+  "group": "Middle and high clouds",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "SKY-045",
+  "name": "Cirrocumulus patch",
+  "category_title": "Skybox, clouds, atmosphere and celestial objects",
+  "group": "Middle and high clouds",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "SKY-046",
+  "name": "Mammatus formation",
+  "category_title": "Skybox, clouds, atmosphere and celestial objects",
+  "group": "Middle and high clouds",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "SKY-047",
+  "name": "Wave cloud",
+  "category_title": "Skybox, clouds, atmosphere and celestial objects",
+  "group": "Middle and high clouds",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "SKY-048",
+  "name": "Virga cloud trails",
+  "category_title": "Skybox, clouds, atmosphere and celestial objects",
+  "group": "Middle and high clouds",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "SKY-049",
+  "name": "Noctilucent cloud",
+  "category_title": "Skybox, clouds, atmosphere and celestial objects",
+  "group": "Middle and high clouds",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "SKY-050",
+  "name": "Polar stratospheric cloud",
+  "category_title": "Skybox, clouds, atmosphere and celestial objects",
+  "group": "Middle and high clouds",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "SKY-051",
+  "name": "Clear horizon haze",
+  "category_title": "Skybox, clouds, atmosphere and celestial objects",
+  "group": "Atmospheric overlays",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "SKY-052",
+  "name": "Distant mountain haze",
+  "category_title": "Skybox, clouds, atmosphere and celestial objects",
+  "group": "Atmospheric overlays",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "SKY-053",
+  "name": "Humid atmospheric haze",
+  "category_title": "Skybox, clouds, atmosphere and celestial objects",
+  "group": "Atmospheric overlays",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "SKY-054",
+  "name": "Dry atmospheric haze",
+  "category_title": "Skybox, clouds, atmosphere and celestial objects",
+  "group": "Atmospheric overlays",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "SKY-055",
+  "name": "Dust haze",
+  "category_title": "Skybox, clouds, atmosphere and celestial objects",
+  "group": "Atmospheric overlays",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "SKY-056",
+  "name": "Volcanic atmospheric haze",
+  "category_title": "Skybox, clouds, atmosphere and celestial objects",
+  "group": "Atmospheric overlays",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "SKY-057",
+  "name": "Coastal atmospheric haze",
+  "category_title": "Skybox, clouds, atmosphere and celestial objects",
+  "group": "Atmospheric overlays",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "SKY-058",
+  "name": "Ground fog layer",
+  "category_title": "Skybox, clouds, atmosphere and celestial objects",
+  "group": "Atmospheric overlays",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "SKY-059",
+  "name": "Valley fog layer",
+  "category_title": "Skybox, clouds, atmosphere and celestial objects",
+  "group": "Atmospheric overlays",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "SKY-060",
+  "name": "Mountain fog bank",
+  "category_title": "Skybox, clouds, atmosphere and celestial objects",
+  "group": "Atmospheric overlays",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "SKY-061",
+  "name": "Lake mist",
+  "category_title": "Skybox, clouds, atmosphere and celestial objects",
+  "group": "Atmospheric overlays",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "SKY-062",
+  "name": "High-altitude ice haze",
+  "category_title": "Skybox, clouds, atmosphere and celestial objects",
+  "group": "Atmospheric overlays",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "SKY-063",
+  "name": "Twilight horizon glow",
+  "category_title": "Skybox, clouds, atmosphere and celestial objects",
+  "group": "Atmospheric overlays",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "SKY-064",
+  "name": "Earth's atmosphere rim",
+  "category_title": "Skybox, clouds, atmosphere and celestial objects",
+  "group": "Atmospheric overlays",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "SKY-065",
+  "name": "Small solar disc",
+  "category_title": "Skybox, clouds, atmosphere and celestial objects",
+  "group": "Solar",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "SKY-066",
+  "name": "Detailed solar disc",
+  "category_title": "Skybox, clouds, atmosphere and celestial objects",
+  "group": "Solar",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "SKY-067",
+  "name": "Solar surface texture",
+  "category_title": "Skybox, clouds, atmosphere and celestial objects",
+  "group": "Solar",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "SKY-068",
+  "name": "Sunrise solar appearance",
+  "category_title": "Skybox, clouds, atmosphere and celestial objects",
+  "group": "Solar",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "SKY-069",
+  "name": "Sunset solar appearance",
+  "category_title": "Skybox, clouds, atmosphere and celestial objects",
+  "group": "Solar",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "SKY-070",
+  "name": "Solar halo",
+  "category_title": "Skybox, clouds, atmosphere and celestial objects",
+  "group": "Solar",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "SKY-071",
+  "name": "Sun dog",
+  "category_title": "Skybox, clouds, atmosphere and celestial objects",
+  "group": "Solar",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "SKY-072",
+  "name": "Sun pillar",
+  "category_title": "Skybox, clouds, atmosphere and celestial objects",
+  "group": "Solar",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "SKY-073",
+  "name": "Crepuscular rays",
+  "category_title": "Skybox, clouds, atmosphere and celestial objects",
+  "group": "Solar",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "SKY-074",
+  "name": "Anticrepuscular rays",
+  "category_title": "Skybox, clouds, atmosphere and celestial objects",
+  "group": "Solar",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "SKY-078",
+  "name": "Solar corona",
+  "category_title": "Skybox, clouds, atmosphere and celestial objects",
+  "group": "Solar",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "SKY-079",
+  "name": "Solar prominences",
+  "category_title": "Skybox, clouds, atmosphere and celestial objects",
+  "group": "Solar",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "SKY-080",
+  "name": "Solar flare",
+  "category_title": "Skybox, clouds, atmosphere and celestial objects",
+  "group": "Solar",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "SKY-081",
+  "name": "Full lunar surface texture",
+  "category_title": "Skybox, clouds, atmosphere and celestial objects",
+  "group": "Lunar",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "SKY-082",
+  "name": "Lunar albedo detail",
+  "category_title": "Skybox, clouds, atmosphere and celestial objects",
+  "group": "Lunar",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "SKY-083",
+  "name": "Lunar crater height map",
+  "category_title": "Skybox, clouds, atmosphere and celestial objects",
+  "group": "Lunar",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "SKY-084",
+  "name": "Lunar normal map",
+  "category_title": "Skybox, clouds, atmosphere and celestial objects",
+  "group": "Lunar",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "SKY-085",
+  "name": "Earthshine",
+  "category_title": "Skybox, clouds, atmosphere and celestial objects",
+  "group": "Lunar",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "SKY-086",
+  "name": "Moon halo",
+  "category_title": "Skybox, clouds, atmosphere and celestial objects",
+  "group": "Lunar",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "SKY-087",
+  "name": "Moon pillar",
+  "category_title": "Skybox, clouds, atmosphere and celestial objects",
+  "group": "Lunar",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "SKY-088",
+  "name": "Rising moon atmospheric tint",
+  "category_title": "Skybox, clouds, atmosphere and celestial objects",
+  "group": "Lunar",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "SKY-091",
+  "name": "Tiny single-pixel stars",
+  "category_title": "Skybox, clouds, atmosphere and celestial objects",
+  "group": "Stars and deep sky",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "SKY-092",
+  "name": "Medium bright stars",
+  "category_title": "Skybox, clouds, atmosphere and celestial objects",
+  "group": "Stars and deep sky",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "SKY-093",
+  "name": "Large bright stars",
+  "category_title": "Skybox, clouds, atmosphere and celestial objects",
+  "group": "Stars and deep sky",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "SKY-094",
+  "name": "Blue-white star palette",
+  "category_title": "Skybox, clouds, atmosphere and celestial objects",
+  "group": "Stars and deep sky",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "SKY-095",
+  "name": "Yellow-white star palette",
+  "category_title": "Skybox, clouds, atmosphere and celestial objects",
+  "group": "Stars and deep sky",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "SKY-096",
+  "name": "Red-orange star palette",
+  "category_title": "Skybox, clouds, atmosphere and celestial objects",
+  "group": "Stars and deep sky",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "SKY-097",
+  "name": "Sparse star field",
+  "category_title": "Skybox, clouds, atmosphere and celestial objects",
+  "group": "Stars and deep sky",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "SKY-098",
+  "name": "Dense star field",
+  "category_title": "Skybox, clouds, atmosphere and celestial objects",
+  "group": "Stars and deep sky",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "SKY-099",
+  "name": "Milky Way panorama",
+  "category_title": "Skybox, clouds, atmosphere and celestial objects",
+  "group": "Stars and deep sky",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "SKY-100",
+  "name": "Galactic dust lanes",
+  "category_title": "Skybox, clouds, atmosphere and celestial objects",
+  "group": "Stars and deep sky",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "SKY-101",
+  "name": "Faint nebula texture",
+  "category_title": "Skybox, clouds, atmosphere and celestial objects",
+  "group": "Stars and deep sky",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "SKY-102",
+  "name": "Meteor streak",
+  "category_title": "Skybox, clouds, atmosphere and celestial objects",
+  "group": "Stars and deep sky",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "SKY-103",
+  "name": "Bright fireball meteor",
+  "category_title": "Skybox, clouds, atmosphere and celestial objects",
+  "group": "Stars and deep sky",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "SKY-104",
+  "name": "Meteor shower",
+  "category_title": "Skybox, clouds, atmosphere and celestial objects",
+  "group": "Stars and deep sky",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "SKY-105",
+  "name": "Comet nucleus",
+  "category_title": "Skybox, clouds, atmosphere and celestial objects",
+  "group": "Stars and deep sky",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "SKY-106",
+  "name": "Comet tail",
+  "category_title": "Skybox, clouds, atmosphere and celestial objects",
+  "group": "Stars and deep sky",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "SKY-107",
+  "name": "Visible satellite point",
+  "category_title": "Skybox, clouds, atmosphere and celestial objects",
+  "group": "Stars and deep sky",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "SKY-108",
+  "name": "Zodiacal light",
+  "category_title": "Skybox, clouds, atmosphere and celestial objects",
+  "group": "Stars and deep sky",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "SKY-109",
+  "name": "Aurora curtain",
+  "category_title": "Skybox, clouds, atmosphere and celestial objects",
+  "group": "Stars and deep sky",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "SKY-110",
+  "name": "Aurora arc",
+  "category_title": "Skybox, clouds, atmosphere and celestial objects",
+  "group": "Stars and deep sky",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "SKY-111",
+  "name": "Diffuse aurora glow",
+  "category_title": "Skybox, clouds, atmosphere and celestial objects",
+  "group": "Stars and deep sky",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "SKY-113",
+  "name": "Mercury",
+  "category_title": "Skybox, clouds, atmosphere and celestial objects",
+  "group": "Planetary",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "SKY-114",
+  "name": "Venus",
+  "category_title": "Skybox, clouds, atmosphere and celestial objects",
+  "group": "Planetary",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "SKY-115",
+  "name": "Earth",
+  "category_title": "Skybox, clouds, atmosphere and celestial objects",
+  "group": "Planetary",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "SKY-116",
+  "name": "Mars",
+  "category_title": "Skybox, clouds, atmosphere and celestial objects",
+  "group": "Planetary",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "SKY-117",
+  "name": "Jupiter",
+  "category_title": "Skybox, clouds, atmosphere and celestial objects",
+  "group": "Planetary",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "SKY-118",
+  "name": "Saturn",
+  "category_title": "Skybox, clouds, atmosphere and celestial objects",
+  "group": "Planetary",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "SKY-119",
+  "name": "Uranus",
+  "category_title": "Skybox, clouds, atmosphere and celestial objects",
+  "group": "Planetary",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "SKY-120",
+  "name": "Neptune",
+  "category_title": "Skybox, clouds, atmosphere and celestial objects",
+  "group": "Planetary",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "SKY-121",
+  "name": "Saturn's ring texture",
+  "category_title": "Skybox, clouds, atmosphere and celestial objects",
+  "group": "Planetary",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "SKY-122",
+  "name": "Earth's cloud layer",
+  "category_title": "Skybox, clouds, atmosphere and celestial objects",
+  "group": "Planetary",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "SKY-123",
+  "name": "Earth's night-side lights",
+  "category_title": "Skybox, clouds, atmosphere and celestial objects",
+  "group": "Planetary",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "SKY-124",
+  "name": "Earth's atmospheric scattering",
+  "category_title": "Skybox, clouds, atmosphere and celestial objects",
+  "group": "Planetary",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "SKY-125",
+  "name": "Earth surface terrain texture",
+  "category_title": "Skybox, clouds, atmosphere and celestial objects",
+  "group": "Planetary",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "SKY-126",
+  "name": "Lunar orbital surface texture",
+  "category_title": "Skybox, clouds, atmosphere and celestial objects",
+  "group": "Planetary",
+  "type": "Visual asset"
+ }
+]

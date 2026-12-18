@@ -1,0 +1,142 @@
+[
+ {
+  "planning_id": "LND-115",
+  "name": "Small snow patches",
+  "category_title": "Mountains, hills, cliffs and distant landscape formations",
+  "group": "Overlays",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "LND-116",
+  "name": "Ice field",
+  "category_title": "Mountains, hills, cliffs and distant landscape formations",
+  "group": "Overlays",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "LND-117",
+  "name": "Erosion channels",
+  "category_title": "Mountains, hills, cliffs and distant landscape formations",
+  "group": "Overlays",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "LND-118",
+  "name": "Distant vegetation patches",
+  "category_title": "Mountains, hills, cliffs and distant landscape formations",
+  "group": "Overlays",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "LND-119",
+  "name": "Distant forest coverage",
+  "category_title": "Mountains, hills, cliffs and distant landscape formations",
+  "group": "Overlays",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "LND-120",
+  "name": "Moss-covered cliffs",
+  "category_title": "Mountains, hills, cliffs and distant landscape formations",
+  "group": "Overlays",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "LND-121",
+  "name": "Rockfall scars",
+  "category_title": "Mountains, hills, cliffs and distant landscape formations",
+  "group": "Overlays",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "LND-122",
+  "name": "Landslide deposits",
+  "category_title": "Mountains, hills, cliffs and distant landscape formations",
+  "group": "Overlays",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "LND-123",
+  "name": "Distant watercourse",
+  "category_title": "Mountains, hills, cliffs and distant landscape formations",
+  "group": "Overlays",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "LND-124",
+  "name": "Mountain footpath",
+  "category_title": "Mountains, hills, cliffs and distant landscape formations",
+  "group": "Overlays",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "LND-125",
+  "name": "Far mountain silhouettes",
+  "category_title": "Mountains, hills, cliffs and distant landscape formations",
+  "group": "Parallax",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "LND-126",
+  "name": "Far mountain ridges",
+  "category_title": "Mountains, hills, cliffs and distant landscape formations",
+  "group": "Parallax",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "LND-127",
+  "name": "Distant mountain ranges",
+  "category_title": "Mountains, hills, cliffs and distant landscape formations",
+  "group": "Parallax",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "LND-128",
+  "name": "Distant hills",
+  "category_title": "Mountains, hills, cliffs and distant landscape formations",
+  "group": "Parallax",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "LND-129",
+  "name": "Distant rolling valleys",
+  "category_title": "Mountains, hills, cliffs and distant landscape formations",
+  "group": "Parallax",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "LND-130",
+  "name": "Middle landscape",
+  "category_title": "Mountains, hills, cliffs and distant landscape formations",
+  "group": "Parallax",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "LND-131",
+  "name": "Middle hill formations",
+  "category_title": "Mountains, hills, cliffs and distant landscape formations",
+  "group": "Parallax",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "LND-132",
+  "name": "Near hills",
+  "category_title": "Mountains, hills, cliffs and distant landscape formations",
+  "group": "Parallax",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "LND-133",
+  "name": "Foreground terrain",
+  "category_title": "Mountains, hills, cliffs and distant landscape formations",
+  "group": "Parallax",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "LND-134",
+  "name": "Foreground framing",
+  "category_title": "Mountains, hills, cliffs and distant landscape formations",
+  "group": "Parallax",
+  "type": "Visual asset"
+ }
+]

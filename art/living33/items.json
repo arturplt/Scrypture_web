@@ -1,0 +1,702 @@
+[
+ {
+  "planning_id": "TRC-045",
+  "name": "Standard upright tree",
+  "category_title": "Tree canopy, woodland layers and procedural forests",
+  "group": "Structural variants",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "TRC-046",
+  "name": "Ancient veteran tree",
+  "category_title": "Tree canopy, woodland layers and procedural forests",
+  "group": "Structural variants",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "TRC-047",
+  "name": "Hollow trunk tree",
+  "category_title": "Tree canopy, woodland layers and procedural forests",
+  "group": "Structural variants",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "TRC-048",
+  "name": "Pollarded tree",
+  "category_title": "Tree canopy, woodland layers and procedural forests",
+  "group": "Structural variants",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "TRC-049",
+  "name": "Coppiced multi-stem tree",
+  "category_title": "Tree canopy, woodland layers and procedural forests",
+  "group": "Structural variants",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "TRC-050",
+  "name": "Naturally forked trunk",
+  "category_title": "Tree canopy, woodland layers and procedural forests",
+  "group": "Structural variants",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "TRC-051",
+  "name": "Double-trunk tree",
+  "category_title": "Tree canopy, woodland layers and procedural forests",
+  "group": "Structural variants",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "TRC-052",
+  "name": "Twisted trunk",
+  "category_title": "Tree canopy, woodland layers and procedural forests",
+  "group": "Structural variants",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "TRC-053",
+  "name": "Crooked trunk",
+  "category_title": "Tree canopy, woodland layers and procedural forests",
+  "group": "Structural variants",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "TRC-054",
+  "name": "Leaning tree",
+  "category_title": "Tree canopy, woodland layers and procedural forests",
+  "group": "Structural variants",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "TRC-055",
+  "name": "Windswept tree",
+  "category_title": "Tree canopy, woodland layers and procedural forests",
+  "group": "Structural variants",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "TRC-056",
+  "name": "Asymmetrical crown",
+  "category_title": "Tree canopy, woodland layers and procedural forests",
+  "group": "Structural variants",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "TRC-057",
+  "name": "Flattened crown",
+  "category_title": "Tree canopy, woodland layers and procedural forests",
+  "group": "Structural variants",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "TRC-058",
+  "name": "Divided crown",
+  "category_title": "Tree canopy, woodland layers and procedural forests",
+  "group": "Structural variants",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "TRC-059",
+  "name": "Storm-damaged crown",
+  "category_title": "Tree canopy, woodland layers and procedural forests",
+  "group": "Structural variants",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "TRC-060",
+  "name": "Lightning-damaged tree",
+  "category_title": "Tree canopy, woodland layers and procedural forests",
+  "group": "Structural variants",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "TRC-062",
+  "name": "Broken-top tree",
+  "category_title": "Tree canopy, woodland layers and procedural forests",
+  "group": "Structural variants",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "TRC-063",
+  "name": "Rock-growing tree",
+  "category_title": "Tree canopy, woodland layers and procedural forests",
+  "group": "Structural variants",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "TRC-064",
+  "name": "Riverbank-overhanging tree",
+  "category_title": "Tree canopy, woodland layers and procedural forests",
+  "group": "Structural variants",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "TRC-065",
+  "name": "Recently browsed tree",
+  "category_title": "Tree canopy, woodland layers and procedural forests",
+  "group": "Structural variants",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "TRC-066",
+  "name": "Beaver-damaged tree",
+  "category_title": "Tree canopy, woodland layers and procedural forests",
+  "group": "Structural variants",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "TRC-068",
+  "name": "Straight trunk segment",
+  "category_title": "Tree canopy, woodland layers and procedural forests",
+  "group": "Woody rig",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "TRC-069",
+  "name": "Tapering trunk segment",
+  "category_title": "Tree canopy, woodland layers and procedural forests",
+  "group": "Woody rig",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "TRC-070",
+  "name": "Curved trunk segment",
+  "category_title": "Tree canopy, woodland layers and procedural forests",
+  "group": "Woody rig",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "TRC-071",
+  "name": "Forked trunk junction",
+  "category_title": "Tree canopy, woodland layers and procedural forests",
+  "group": "Woody rig",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "TRC-072",
+  "name": "Trunk tip",
+  "category_title": "Tree canopy, woodland layers and procedural forests",
+  "group": "Woody rig",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "TRC-073",
+  "name": "Thick ascending branch",
+  "category_title": "Tree canopy, woodland layers and procedural forests",
+  "group": "Woody rig",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "TRC-074",
+  "name": "Thick horizontal branch",
+  "category_title": "Tree canopy, woodland layers and procedural forests",
+  "group": "Woody rig",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "TRC-075",
+  "name": "Thick descending branch",
+  "category_title": "Tree canopy, woodland layers and procedural forests",
+  "group": "Woody rig",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "TRC-076",
+  "name": "Medium ascending branch",
+  "category_title": "Tree canopy, woodland layers and procedural forests",
+  "group": "Woody rig",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "TRC-077",
+  "name": "Medium horizontal branch",
+  "category_title": "Tree canopy, woodland layers and procedural forests",
+  "group": "Woody rig",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "TRC-078",
+  "name": "Medium descending branch",
+  "category_title": "Tree canopy, woodland layers and procedural forests",
+  "group": "Woody rig",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "TRC-079",
+  "name": "Forked secondary branch",
+  "category_title": "Tree canopy, woodland layers and procedural forests",
+  "group": "Woody rig",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "TRC-080",
+  "name": "Thin branch",
+  "category_title": "Tree canopy, woodland layers and procedural forests",
+  "group": "Woody rig",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "TRC-081",
+  "name": "Terminal twig",
+  "category_title": "Tree canopy, woodland layers and procedural forests",
+  "group": "Woody rig",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "TRC-082",
+  "name": "Drooping willow branch",
+  "category_title": "Tree canopy, woodland layers and procedural forests",
+  "group": "Woody rig",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "TRC-083",
+  "name": "Conifer branch tier",
+  "category_title": "Tree canopy, woodland layers and procedural forests",
+  "group": "Woody rig",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "TRC-084",
+  "name": "Broken branch end",
+  "category_title": "Tree canopy, woodland layers and procedural forests",
+  "group": "Woody rig",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "TRC-085",
+  "name": "Branch scar",
+  "category_title": "Tree canopy, woodland layers and procedural forests",
+  "group": "Woody rig",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "TRC-086",
+  "name": "Hollow trunk opening",
+  "category_title": "Tree canopy, woodland layers and procedural forests",
+  "group": "Woody rig",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "TRC-087",
+  "name": "Exposed heartwood",
+  "category_title": "Tree canopy, woodland layers and procedural forests",
+  "group": "Woody rig",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "TRC-088",
+  "name": "Trunk buttress",
+  "category_title": "Tree canopy, woodland layers and procedural forests",
+  "group": "Woody rig",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "TRC-089",
+  "name": "Small rounded crown cluster",
+  "category_title": "Tree canopy, woodland layers and procedural forests",
+  "group": "Foliage",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "TRC-090",
+  "name": "Medium rounded crown cluster",
+  "category_title": "Tree canopy, woodland layers and procedural forests",
+  "group": "Foliage",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "TRC-091",
+  "name": "Large rounded crown cluster",
+  "category_title": "Tree canopy, woodland layers and procedural forests",
+  "group": "Foliage",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "TRC-092",
+  "name": "Elongated crown cluster",
+  "category_title": "Tree canopy, woodland layers and procedural forests",
+  "group": "Foliage",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "TRC-093",
+  "name": "Flat spreading crown cluster",
+  "category_title": "Tree canopy, woodland layers and procedural forests",
+  "group": "Foliage",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "TRC-094",
+  "name": "Irregular crown cluster",
+  "category_title": "Tree canopy, woodland layers and procedural forests",
+  "group": "Foliage",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "TRC-095",
+  "name": "Sparse foliage cluster",
+  "category_title": "Tree canopy, woodland layers and procedural forests",
+  "group": "Foliage",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "TRC-096",
+  "name": "Dense foliage cluster",
+  "category_title": "Tree canopy, woodland layers and procedural forests",
+  "group": "Foliage",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "TRC-097",
+  "name": "Fine birch foliage cluster",
+  "category_title": "Tree canopy, woodland layers and procedural forests",
+  "group": "Foliage",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "TRC-099",
+  "name": "Columnar poplar foliage",
+  "category_title": "Tree canopy, woodland layers and procedural forests",
+  "group": "Foliage",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "TRC-100",
+  "name": "Broad oak foliage cluster",
+  "category_title": "Tree canopy, woodland layers and procedural forests",
+  "group": "Foliage",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "TRC-101",
+  "name": "Layered pine needle cluster",
+  "category_title": "Tree canopy, woodland layers and procedural forests",
+  "group": "Foliage",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "TRC-102",
+  "name": "Drooping spruce needle cluster",
+  "category_title": "Tree canopy, woodland layers and procedural forests",
+  "group": "Foliage",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "TRC-103",
+  "name": "Larch needle cluster",
+  "category_title": "Tree canopy, woodland layers and procedural forests",
+  "group": "Foliage",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "TRC-104",
+  "name": "Conifer crown tip",
+  "category_title": "Tree canopy, woodland layers and procedural forests",
+  "group": "Foliage",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "TRC-105",
+  "name": "Crown interior shadow cluster",
+  "category_title": "Tree canopy, woodland layers and procedural forests",
+  "group": "Foliage",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "TRC-106",
+  "name": "Canopy edge fringe",
+  "category_title": "Tree canopy, woodland layers and procedural forests",
+  "group": "Foliage",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "TRC-107",
+  "name": "Spring leaf buds",
+  "category_title": "Tree canopy, woodland layers and procedural forests",
+  "group": "Reproductive overlays",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "TRC-108",
+  "name": "New leaves",
+  "category_title": "Tree canopy, woodland layers and procedural forests",
+  "group": "Reproductive overlays",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "TRC-109",
+  "name": "Blossom clusters",
+  "category_title": "Tree canopy, woodland layers and procedural forests",
+  "group": "Reproductive overlays",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "TRC-110",
+  "name": "Catkin clusters",
+  "category_title": "Tree canopy, woodland layers and procedural forests",
+  "group": "Reproductive overlays",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "TRC-111",
+  "name": "Young fruit clusters",
+  "category_title": "Tree canopy, woodland layers and procedural forests",
+  "group": "Reproductive overlays",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "TRC-112",
+  "name": "Mature fruit clusters",
+  "category_title": "Tree canopy, woodland layers and procedural forests",
+  "group": "Reproductive overlays",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "TRC-114",
+  "name": "Developing cones",
+  "category_title": "Tree canopy, woodland layers and procedural forests",
+  "group": "Reproductive overlays",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "TRC-115",
+  "name": "Mature cones",
+  "category_title": "Tree canopy, woodland layers and procedural forests",
+  "group": "Reproductive overlays",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "TRC-116",
+  "name": "Winged seed clusters",
+  "category_title": "Tree canopy, woodland layers and procedural forests",
+  "group": "Reproductive overlays",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "TRC-117",
+  "name": "Hanging seed pods",
+  "category_title": "Tree canopy, woodland layers and procedural forests",
+  "group": "Reproductive overlays",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "TRC-118",
+  "name": "Dried fruit remnants",
+  "category_title": "Tree canopy, woodland layers and procedural forests",
+  "group": "Reproductive overlays",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "TRC-119",
+  "name": "Distant deciduous treeline",
+  "category_title": "Tree canopy, woodland layers and procedural forests",
+  "group": "Parallax",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "TRC-120",
+  "name": "Distant coniferous treeline",
+  "category_title": "Tree canopy, woodland layers and procedural forests",
+  "group": "Parallax",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "TRC-121",
+  "name": "Distant mixed woodland",
+  "category_title": "Tree canopy, woodland layers and procedural forests",
+  "group": "Parallax",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "TRC-122",
+  "name": "Rolling forest silhouette",
+  "category_title": "Tree canopy, woodland layers and procedural forests",
+  "group": "Parallax",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "TRC-123",
+  "name": "Forest edge panorama",
+  "category_title": "Tree canopy, woodland layers and procedural forests",
+  "group": "Parallax",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "TRC-124",
+  "name": "Sparse woodland midground",
+  "category_title": "Tree canopy, woodland layers and procedural forests",
+  "group": "Parallax",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "TRC-125",
+  "name": "Dense woodland midground",
+  "category_title": "Tree canopy, woodland layers and procedural forests",
+  "group": "Parallax",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "TRC-126",
+  "name": "Birch woodland midground",
+  "category_title": "Tree canopy, woodland layers and procedural forests",
+  "group": "Parallax",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "TRC-127",
+  "name": "Pine woodland midground",
+  "category_title": "Tree canopy, woodland layers and procedural forests",
+  "group": "Parallax",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "TRC-128",
+  "name": "Spruce woodland midground",
+  "category_title": "Tree canopy, woodland layers and procedural forests",
+  "group": "Parallax",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "TRC-129",
+  "name": "Ancient oak woodland midground",
+  "category_title": "Tree canopy, woodland layers and procedural forests",
+  "group": "Parallax",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "TRC-130",
+  "name": "Riparian woodland midground",
+  "category_title": "Tree canopy, woodland layers and procedural forests",
+  "group": "Parallax",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "TRC-131",
+  "name": "Near woodland trunk layer",
+  "category_title": "Tree canopy, woodland layers and procedural forests",
+  "group": "Parallax",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "TRC-132",
+  "name": "Near woodland foliage layer",
+  "category_title": "Tree canopy, woodland layers and procedural forests",
+  "group": "Parallax",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "TRC-133",
+  "name": "Foreground tree trunks",
+  "category_title": "Tree canopy, woodland layers and procedural forests",
+  "group": "Parallax",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "TRC-134",
+  "name": "Foreground overhanging canopy",
+  "category_title": "Tree canopy, woodland layers and procedural forests",
+  "group": "Parallax",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "TRC-135",
+  "name": "Foreground branch silhouettes",
+  "category_title": "Tree canopy, woodland layers and procedural forests",
+  "group": "Parallax",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "TRC-136",
+  "name": "Forest clearing edge",
+  "category_title": "Tree canopy, woodland layers and procedural forests",
+  "group": "Parallax",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "LND-001",
+  "name": "Rounded mountain",
+  "category_title": "Mountains, hills, cliffs and distant landscape formations",
+  "group": "Mountains",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "LND-003",
+  "name": "Twin mountain peaks",
+  "category_title": "Mountains, hills, cliffs and distant landscape formations",
+  "group": "Mountains",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "LND-004",
+  "name": "Triple mountain peaks",
+  "category_title": "Mountains, hills, cliffs and distant landscape formations",
+  "group": "Mountains",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "LND-005",
+  "name": "Broad mountain massif",
+  "category_title": "Mountains, hills, cliffs and distant landscape formations",
+  "group": "Mountains",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "LND-006",
+  "name": "Long mountain ridge",
+  "category_title": "Mountains, hills, cliffs and distant landscape formations",
+  "group": "Mountains",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "LND-007",
+  "name": "Jagged alpine ridge",
+  "category_title": "Mountains, hills, cliffs and distant landscape formations",
+  "group": "Mountains",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "LND-008",
+  "name": "Flat-topped mountain",
+  "category_title": "Mountains, hills, cliffs and distant landscape formations",
+  "group": "Mountains",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "LND-009",
+  "name": "Asymmetrical mountain",
+  "category_title": "Mountains, hills, cliffs and distant landscape formations",
+  "group": "Mountains",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "LND-010",
+  "name": "Snow-capped mountain",
+  "category_title": "Mountains, hills, cliffs and distant landscape formations",
+  "group": "Mountains",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "LND-011",
+  "name": "Glaciated mountain",
+  "category_title": "Mountains, hills, cliffs and distant landscape formations",
+  "group": "Mountains",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "LND-012",
+  "name": "Volcanic cone",
+  "category_title": "Mountains, hills, cliffs and distant landscape formations",
+  "group": "Mountains",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "LND-013",
+  "name": "Volcanic caldera",
+  "category_title": "Mountains, hills, cliffs and distant landscape formations",
+  "group": "Mountains",
+  "type": "Visual asset"
+ }
+]

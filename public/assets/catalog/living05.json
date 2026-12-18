@@ -1,0 +1,4307 @@
+{
+  "revision": "living05-v1",
+  "pages": [
+    0,
+    1,
+    2
+  ],
+  "normals": true,
+  "emissive": true,
+  "suffixes": {
+    "albedo": "",
+    "normal": "-n",
+    "height": "-h",
+    "emissive": "-e",
+    "occlusion": "-ao"
+  },
+  "entries": [
+    {
+      "id": "lp5-I01-07",
+      "name": "Large white",
+      "planningIds": [
+        "I01-07"
+      ],
+      "stage": "adult",
+      "view": "dorsal",
+      "facing": "up",
+      "anchor": "centre",
+      "cat": "I01",
+      "mat": "chitin",
+      "layer": "fauna",
+      "size": [
+        42,
+        30
+      ],
+      "pivot": [
+        21,
+        15
+      ],
+      "frames": [
+        [
+          0,
+          262,
+          59,
+          42,
+          30
+        ]
+      ],
+      "page": 0,
+      "rect": [
+        262,
+        59,
+        42,
+        30
+      ],
+      "emits": false,
+      "lodPivots": [
+        [
+          21,
+          15
+        ],
+        [
+          10,
+          7
+        ],
+        [
+          5,
+          4
+        ]
+      ],
+      "lod1": [
+        1,
+        105,
+        32,
+        21,
+        15
+      ],
+      "lod2": [
+        2,
+        37,
+        19,
+        10,
+        8
+      ]
+    },
+    {
+      "id": "lp5-I01-08",
+      "name": "Small white",
+      "planningIds": [
+        "I01-08"
+      ],
+      "stage": "adult",
+      "view": "dorsal",
+      "facing": "up",
+      "anchor": "centre",
+      "cat": "I01",
+      "mat": "chitin",
+      "layer": "fauna",
+      "size": [
+        34,
+        22
+      ],
+      "pivot": [
+        17,
+        11
+      ],
+      "frames": [
+        [
+          0,
+          365,
+          100,
+          34,
+          22
+        ]
+      ],
+      "page": 0,
+      "rect": [
+        365,
+        100,
+        34,
+        22
+      ],
+      "emits": false,
+      "lodPivots": [
+        [
+          17,
+          11
+        ],
+        [
+          8,
+          5
+        ],
+        [
+          4,
+          3
+        ]
+      ],
+      "lod1": [
+        1,
+        132,
+        54,
+        17,
+        11
+      ],
+      "lod2": [
+        2,
+        28,
+        31,
+        8,
+        6
+      ]
+    },
+    {
+      "id": "lp5-I01-12",
+      "name": "Small copper",
+      "planningIds": [
+        "I01-12"
+      ],
+      "stage": "adult",
+      "view": "dorsal",
+      "facing": "up",
+      "anchor": "centre",
+      "cat": "I01",
+      "mat": "chitin",
+      "layer": "fauna",
+      "size": [
+        32,
+        22
+      ],
+      "pivot": [
+        16,
+        11
+      ],
+      "frames": [
+        [
+          0,
+          403,
+          100,
+          32,
+          22
+        ]
+      ],
+      "page": 0,
+      "rect": [
+        403,
+        100,
+        32,
+        22
+      ],
+      "emits": false,
+      "lodPivots": [
+        [
+          16,
+          11
+        ],
+        [
+          8,
+          5
+        ],
+        [
+          4,
+          3
+        ]
+      ],
+      "lod1": [
+        1,
+        153,
+        54,
+        16,
+        11
+      ],
+      "lod2": [
+        2,
+        40,
+        31,
+        8,
+        6
+      ]
+    },
+    {
+      "id": "lp5-I01-15",
+      "name": "Gatekeeper",
+      "planningIds": [
+        "I01-15"
+      ],
+      "stage": "adult",
+      "view": "dorsal",
+      "facing": "up",
+      "anchor": "centre",
+      "cat": "I01",
+      "mat": "chitin",
+      "layer": "fauna",
+      "size": [
+        34,
+        24
+      ],
+      "pivot": [
+        17,
+        12
+      ],
+      "frames": [
+        [
+          0,
+          134,
+          100,
+          34,
+          24
+        ]
+      ],
+      "page": 0,
+      "rect": [
+        134,
+        100,
+        34,
+        24
+      ],
+      "emits": false,
+      "lodPivots": [
+        [
+          17,
+          12
+        ],
+        [
+          8,
+          6
+        ],
+        [
+          4,
+          3
+        ]
+      ],
+      "lod1": [
+        1,
+        2,
+        54,
+        17,
+        12
+      ],
+      "lod2": [
+        2,
+        197,
+        19,
+        8,
+        6
+      ]
+    },
+    {
+      "id": "lp5-I01-17",
+      "name": "Small heath",
+      "planningIds": [
+        "I01-17"
+      ],
+      "stage": "adult",
+      "view": "dorsal",
+      "facing": "up",
+      "anchor": "centre",
+      "cat": "I01",
+      "mat": "chitin",
+      "layer": "fauna",
+      "size": [
+        30,
+        19
+      ],
+      "pivot": [
+        15,
+        9
+      ],
+      "frames": [
+        [
+          0,
+          89,
+          131,
+          30,
+          19
+        ]
+      ],
+      "page": 0,
+      "rect": [
+        89,
+        131,
+        30,
+        19
+      ],
+      "emits": false,
+      "lodPivots": [
+        [
+          15,
+          9
+        ],
+        [
+          7,
+          5
+        ],
+        [
+          4,
+          2
+        ]
+      ],
+      "lod1": [
+        1,
+        332,
+        54,
+        15,
+        10
+      ],
+      "lod2": [
+        2,
+        149,
+        31,
+        8,
+        5
+      ]
+    },
+    {
+      "id": "lp5-I01-18",
+      "name": "Large skipper",
+      "planningIds": [
+        "I01-18"
+      ],
+      "stage": "adult",
+      "view": "dorsal",
+      "facing": "up",
+      "anchor": "centre",
+      "cat": "I01",
+      "mat": "chitin",
+      "layer": "fauna",
+      "size": [
+        30,
+        19
+      ],
+      "pivot": [
+        15,
+        9
+      ],
+      "frames": [
+        [
+          0,
+          123,
+          131,
+          30,
+          19
+        ]
+      ],
+      "page": 0,
+      "rect": [
+        123,
+        131,
+        30,
+        19
+      ],
+      "emits": false,
+      "lodPivots": [
+        [
+          15,
+          9
+        ],
+        [
+          7,
+          5
+        ],
+        [
+          4,
+          2
+        ]
+      ],
+      "lod1": [
+        1,
+        351,
+        54,
+        15,
+        10
+      ],
+      "lod2": [
+        2,
+        161,
+        31,
+        8,
+        5
+      ]
+    },
+    {
+      "id": "lp5-I01-19",
+      "name": "Small skipper",
+      "planningIds": [
+        "I01-19"
+      ],
+      "stage": "adult",
+      "view": "dorsal",
+      "facing": "up",
+      "anchor": "centre",
+      "cat": "I01",
+      "mat": "chitin",
+      "layer": "fauna",
+      "size": [
+        26,
+        16
+      ],
+      "pivot": [
+        13,
+        8
+      ],
+      "frames": [
+        [
+          0,
+          245,
+          131,
+          26,
+          16
+        ]
+      ],
+      "page": 0,
+      "rect": [
+        245,
+        131,
+        26,
+        16
+      ],
+      "emits": false,
+      "lodPivots": [
+        [
+          13,
+          8
+        ],
+        [
+          6,
+          4
+        ],
+        [
+          3,
+          2
+        ]
+      ],
+      "lod1": [
+        1,
+        52,
+        70,
+        13,
+        8
+      ],
+      "lod2": [
+        2,
+        203,
+        31,
+        6,
+        4
+      ]
+    },
+    {
+      "id": "lp5-I01-20",
+      "name": "Dark green fritillary",
+      "planningIds": [
+        "I01-20"
+      ],
+      "stage": "adult",
+      "view": "dorsal",
+      "facing": "up",
+      "anchor": "centre",
+      "cat": "I01",
+      "mat": "chitin",
+      "layer": "fauna",
+      "size": [
+        44,
+        29
+      ],
+      "pivot": [
+        22,
+        14
+      ],
+      "frames": [
+        [
+          0,
+          392,
+          59,
+          44,
+          29
+        ]
+      ],
+      "page": 0,
+      "rect": [
+        392,
+        59,
+        44,
+        29
+      ],
+      "emits": false,
+      "lodPivots": [
+        [
+          22,
+          14
+        ],
+        [
+          11,
+          7
+        ],
+        [
+          5,
+          3
+        ]
+      ],
+      "lod1": [
+        1,
+        176,
+        32,
+        22,
+        14
+      ],
+      "lod2": [
+        2,
+        78,
+        19,
+        11,
+        7
+      ]
+    },
+    {
+      "id": "lp5-I02-03",
+      "name": "Privet hawk-moth",
+      "planningIds": [
+        "I02-03"
+      ],
+      "stage": "adult",
+      "view": "dorsal",
+      "facing": "up",
+      "anchor": "centre",
+      "cat": "I02",
+      "mat": "chitin",
+      "layer": "fauna",
+      "size": [
+        56,
+        38
+      ],
+      "pivot": [
+        28,
+        19
+      ],
+      "frames": [
+        [
+          0,
+          464,
+          2,
+          56,
+          38
+        ]
+      ],
+      "page": 0,
+      "rect": [
+        464,
+        2,
+        56,
+        38
+      ],
+      "emits": false,
+      "lodPivots": [
+        [
+          28,
+          19
+        ],
+        [
+          14,
+          9
+        ],
+        [
+          7,
+          5
+        ]
+      ],
+      "lod1": [
+        1,
+        253,
+        2,
+        28,
+        19
+      ],
+      "lod2": [
+        2,
+        147,
+        2,
+        14,
+        10
+      ]
+    },
+    {
+      "id": "lp5-I02-04",
+      "name": "Hummingbird hawk-moth",
+      "planningIds": [
+        "I02-04"
+      ],
+      "stage": "adult",
+      "view": "dorsal",
+      "facing": "up",
+      "anchor": "centre",
+      "cat": "I02",
+      "mat": "chitin",
+      "layer": "fauna",
+      "size": [
+        44,
+        29
+      ],
+      "pivot": [
+        22,
+        14
+      ],
+      "frames": [
+        [
+          0,
+          440,
+          59,
+          44,
+          29
+        ]
+      ],
+      "page": 0,
+      "rect": [
+        440,
+        59,
+        44,
+        29
+      ],
+      "emits": false,
+      "lodPivots": [
+        [
+          22,
+          14
+        ],
+        [
+          11,
+          7
+        ],
+        [
+          5,
+          3
+        ]
+      ],
+      "lod1": [
+        1,
+        202,
+        32,
+        22,
+        14
+      ],
+      "lod2": [
+        2,
+        93,
+        19,
+        11,
+        7
+      ]
+    },
+    {
+      "id": "lp5-I02-05",
+      "name": "Lime hawk-moth",
+      "planningIds": [
+        "I02-05"
+      ],
+      "stage": "adult",
+      "view": "dorsal",
+      "facing": "up",
+      "anchor": "centre",
+      "cat": "I02",
+      "mat": "chitin",
+      "layer": "fauna",
+      "size": [
+        52,
+        30
+      ],
+      "pivot": [
+        26,
+        15
+      ],
+      "frames": [
+        [
+          0,
+          308,
+          59,
+          52,
+          30
+        ]
+      ],
+      "page": 0,
+      "rect": [
+        308,
+        59,
+        52,
+        30
+      ],
+      "emits": false,
+      "lodPivots": [
+        [
+          26,
+          15
+        ],
+        [
+          13,
+          7
+        ],
+        [
+          6,
+          4
+        ]
+      ],
+      "lod1": [
+        1,
+        130,
+        32,
+        26,
+        15
+      ],
+      "lod2": [
+        2,
+        51,
+        19,
+        13,
+        8
+      ]
+    },
+    {
+      "id": "lp5-I02-07",
+      "name": "Cinnabar moth",
+      "planningIds": [
+        "I02-07"
+      ],
+      "stage": "adult",
+      "view": "dorsal",
+      "facing": "up",
+      "anchor": "centre",
+      "cat": "I02",
+      "mat": "chitin",
+      "layer": "fauna",
+      "size": [
+        36,
+        22
+      ],
+      "pivot": [
+        18,
+        11
+      ],
+      "frames": [
+        [
+          0,
+          439,
+          100,
+          36,
+          22
+        ]
+      ],
+      "page": 0,
+      "rect": [
+        439,
+        100,
+        36,
+        22
+      ],
+      "emits": false,
+      "lodPivots": [
+        [
+          18,
+          11
+        ],
+        [
+          9,
+          5
+        ],
+        [
+          4,
+          3
+        ]
+      ],
+      "lod1": [
+        1,
+        173,
+        54,
+        18,
+        11
+      ],
+      "lod2": [
+        2,
+        52,
+        31,
+        9,
+        6
+      ]
+    },
+    {
+      "id": "lp5-I02-12",
+      "name": "Common clothes moth",
+      "planningIds": [
+        "I02-12"
+      ],
+      "stage": "adult",
+      "view": "dorsal",
+      "facing": "up",
+      "anchor": "centre",
+      "cat": "I02",
+      "mat": "chitin",
+      "layer": "fauna",
+      "size": [
+        26,
+        16
+      ],
+      "pivot": [
+        13,
+        8
+      ],
+      "frames": [
+        [
+          0,
+          275,
+          131,
+          26,
+          16
+        ]
+      ],
+      "page": 0,
+      "rect": [
+        275,
+        131,
+        26,
+        16
+      ],
+      "emits": false,
+      "lodPivots": [
+        [
+          13,
+          8
+        ],
+        [
+          6,
+          4
+        ],
+        [
+          3,
+          2
+        ]
+      ],
+      "lod1": [
+        1,
+        69,
+        70,
+        13,
+        8
+      ],
+      "lod2": [
+        2,
+        213,
+        31,
+        6,
+        4
+      ]
+    },
+    {
+      "id": "lp5-I01-12-folded",
+      "name": "Small copper \u00b7 folded",
+      "planningIds": [
+        "I01-12"
+      ],
+      "stage": "adult",
+      "view": "side",
+      "facing": "right",
+      "anchor": "bottom",
+      "cat": "I01",
+      "mat": "chitin",
+      "layer": "fauna",
+      "size": [
+        24,
+        23
+      ],
+      "pivot": [
+        12,
+        22
+      ],
+      "frames": [
+        [
+          0,
+          258,
+          100,
+          24,
+          23
+        ]
+      ],
+      "page": 0,
+      "rect": [
+        258,
+        100,
+        24,
+        23
+      ],
+      "emits": false,
+      "lodPivots": [
+        [
+          12,
+          22
+        ],
+        [
+          6,
+          11
+        ],
+        [
+          3,
+          5
+        ]
+      ],
+      "lod1": [
+        1,
+        72,
+        54,
+        12,
+        12
+      ],
+      "lod2": [
+        2,
+        239,
+        19,
+        6,
+        6
+      ]
+    },
+    {
+      "id": "lp5-I01-08-folded",
+      "name": "Small white \u00b7 folded",
+      "planningIds": [
+        "I01-08"
+      ],
+      "stage": "adult",
+      "view": "side",
+      "facing": "right",
+      "anchor": "bottom",
+      "cat": "I01",
+      "mat": "chitin",
+      "layer": "fauna",
+      "size": [
+        24,
+        21
+      ],
+      "pivot": [
+        12,
+        20
+      ],
+      "frames": [
+        [
+          0,
+          511,
+          100,
+          24,
+          21
+        ]
+      ],
+      "page": 0,
+      "rect": [
+        511,
+        100,
+        24,
+        21
+      ],
+      "emits": false,
+      "lodPivots": [
+        [
+          12,
+          20
+        ],
+        [
+          6,
+          9
+        ],
+        [
+          3,
+          4
+        ]
+      ],
+      "lod1": [
+        1,
+        213,
+        54,
+        12,
+        10
+      ],
+      "lod2": [
+        2,
+        76,
+        31,
+        6,
+        5
+      ]
+    },
+    {
+      "id": "lp5-I02-07-caterpillar",
+      "name": "Cinnabar moth \u00b7 caterpillar",
+      "planningIds": [
+        "I02-07"
+      ],
+      "stage": "larva",
+      "view": "side",
+      "facing": "right",
+      "anchor": "bottom",
+      "cat": "I02",
+      "mat": "chitin",
+      "layer": "fauna",
+      "size": [
+        28,
+        9
+      ],
+      "pivot": [
+        14,
+        8
+      ],
+      "frames": [
+        [
+          0,
+          437,
+          131,
+          28,
+          9
+        ]
+      ],
+      "page": 0,
+      "rect": [
+        437,
+        131,
+        28,
+        9
+      ],
+      "emits": false,
+      "lodPivots": [
+        [
+          14,
+          8
+        ],
+        [
+          7,
+          3
+        ],
+        [
+          3,
+          2
+        ]
+      ],
+      "lod1": [
+        1,
+        162,
+        70,
+        14,
+        4
+      ],
+      "lod2": [
+        2,
+        20,
+        41,
+        7,
+        3
+      ]
+    },
+    {
+      "id": "lp5-I03-01",
+      "name": "Western honeybee",
+      "planningIds": [
+        "I03-01"
+      ],
+      "stage": "adult",
+      "view": "side",
+      "facing": "right",
+      "anchor": "bottom",
+      "cat": "I03",
+      "mat": "chitin",
+      "layer": "fauna",
+      "size": [
+        26,
+        24
+      ],
+      "pivot": [
+        13,
+        23
+      ],
+      "frames": [
+        [
+          0,
+          172,
+          100,
+          26,
+          24
+        ]
+      ],
+      "page": 0,
+      "rect": [
+        172,
+        100,
+        26,
+        24
+      ],
+      "emits": false,
+      "lodPivots": [
+        [
+          13,
+          23
+        ],
+        [
+          6,
+          11
+        ],
+        [
+          3,
+          5
+        ]
+      ],
+      "lod1": [
+        1,
+        23,
+        54,
+        13,
+        12
+      ],
+      "lod2": [
+        2,
+        209,
+        19,
+        6,
+        6
+      ]
+    },
+    {
+      "id": "lp5-I03-02",
+      "name": "Buff-tailed bumblebee",
+      "planningIds": [
+        "I03-02"
+      ],
+      "stage": "adult",
+      "view": "side",
+      "facing": "right",
+      "anchor": "bottom",
+      "cat": "I03",
+      "mat": "chitin",
+      "layer": "fauna",
+      "size": [
+        30,
+        28
+      ],
+      "pivot": [
+        15,
+        27
+      ],
+      "frames": [
+        [
+          0,
+          548,
+          59,
+          30,
+          28
+        ]
+      ],
+      "page": 0,
+      "rect": [
+        548,
+        59,
+        30,
+        28
+      ],
+      "emits": false,
+      "lodPivots": [
+        [
+          15,
+          27
+        ],
+        [
+          7,
+          13
+        ],
+        [
+          4,
+          6
+        ]
+      ],
+      "lod1": [
+        1,
+        262,
+        32,
+        15,
+        14
+      ],
+      "lod2": [
+        2,
+        128,
+        19,
+        8,
+        7
+      ]
+    },
+    {
+      "id": "lp5-I03-03",
+      "name": "Red-tailed bumblebee",
+      "planningIds": [
+        "I03-03"
+      ],
+      "stage": "adult",
+      "view": "side",
+      "facing": "right",
+      "anchor": "bottom",
+      "cat": "I03",
+      "mat": "chitin",
+      "layer": "fauna",
+      "size": [
+        30,
+        27
+      ],
+      "pivot": [
+        15,
+        26
+      ],
+      "frames": [
+        [
+          0,
+          582,
+          59,
+          30,
+          27
+        ]
+      ],
+      "page": 0,
+      "rect": [
+        582,
+        59,
+        30,
+        27
+      ],
+      "emits": false,
+      "lodPivots": [
+        [
+          15,
+          26
+        ],
+        [
+          7,
+          13
+        ],
+        [
+          4,
+          6
+        ]
+      ],
+      "lod1": [
+        1,
+        281,
+        32,
+        15,
+        14
+      ],
+      "lod2": [
+        2,
+        140,
+        19,
+        8,
+        7
+      ]
+    },
+    {
+      "id": "lp5-I03-04",
+      "name": "Common carder bee",
+      "planningIds": [
+        "I03-04"
+      ],
+      "stage": "adult",
+      "view": "side",
+      "facing": "right",
+      "anchor": "bottom",
+      "cat": "I03",
+      "mat": "chitin",
+      "layer": "fauna",
+      "size": [
+        28,
+        26
+      ],
+      "pivot": [
+        14,
+        25
+      ],
+      "frames": [
+        [
+          0,
+          42,
+          100,
+          28,
+          26
+        ]
+      ],
+      "page": 0,
+      "rect": [
+        42,
+        100,
+        28,
+        26
+      ],
+      "emits": false,
+      "lodPivots": [
+        [
+          14,
+          25
+        ],
+        [
+          7,
+          12
+        ],
+        [
+          3,
+          5
+        ]
+      ],
+      "lod1": [
+        1,
+        322,
+        32,
+        14,
+        13
+      ],
+      "lod2": [
+        2,
+        165,
+        19,
+        7,
+        6
+      ]
+    },
+    {
+      "id": "lp5-I03-05",
+      "name": "Tree bumblebee",
+      "planningIds": [
+        "I03-05"
+      ],
+      "stage": "adult",
+      "view": "side",
+      "facing": "right",
+      "anchor": "bottom",
+      "cat": "I03",
+      "mat": "chitin",
+      "layer": "fauna",
+      "size": [
+        28,
+        26
+      ],
+      "pivot": [
+        14,
+        25
+      ],
+      "frames": [
+        [
+          0,
+          74,
+          100,
+          28,
+          26
+        ]
+      ],
+      "page": 0,
+      "rect": [
+        74,
+        100,
+        28,
+        26
+      ],
+      "emits": false,
+      "lodPivots": [
+        [
+          14,
+          25
+        ],
+        [
+          7,
+          12
+        ],
+        [
+          3,
+          5
+        ]
+      ],
+      "lod1": [
+        1,
+        340,
+        32,
+        14,
+        13
+      ],
+      "lod2": [
+        2,
+        176,
+        19,
+        7,
+        6
+      ]
+    },
+    {
+      "id": "lp5-I03-06",
+      "name": "Early bumblebee",
+      "planningIds": [
+        "I03-06"
+      ],
+      "stage": "adult",
+      "view": "side",
+      "facing": "right",
+      "anchor": "bottom",
+      "cat": "I03",
+      "mat": "chitin",
+      "layer": "fauna",
+      "size": [
+        26,
+        24
+      ],
+      "pivot": [
+        13,
+        23
+      ],
+      "frames": [
+        [
+          0,
+          202,
+          100,
+          26,
+          24
+        ]
+      ],
+      "page": 0,
+      "rect": [
+        202,
+        100,
+        26,
+        24
+      ],
+      "emits": false,
+      "lodPivots": [
+        [
+          13,
+          23
+        ],
+        [
+          6,
+          11
+        ],
+        [
+          3,
+          5
+        ]
+      ],
+      "lod1": [
+        1,
+        40,
+        54,
+        13,
+        12
+      ],
+      "lod2": [
+        2,
+        219,
+        19,
+        6,
+        6
+      ]
+    },
+    {
+      "id": "lp5-I03-07",
+      "name": "Red mason bee",
+      "planningIds": [
+        "I03-07"
+      ],
+      "stage": "adult",
+      "view": "side",
+      "facing": "right",
+      "anchor": "bottom",
+      "cat": "I03",
+      "mat": "chitin",
+      "layer": "fauna",
+      "size": [
+        24,
+        20
+      ],
+      "pivot": [
+        12,
+        19
+      ],
+      "frames": [
+        [
+          0,
+          577,
+          100,
+          24,
+          20
+        ]
+      ],
+      "page": 0,
+      "rect": [
+        577,
+        100,
+        24,
+        20
+      ],
+      "emits": false,
+      "lodPivots": [
+        [
+          12,
+          19
+        ],
+        [
+          6,
+          9
+        ],
+        [
+          3,
+          4
+        ]
+      ],
+      "lod1": [
+        1,
+        250,
+        54,
+        12,
+        10
+      ],
+      "lod2": [
+        2,
+        98,
+        31,
+        6,
+        5
+      ]
+    },
+    {
+      "id": "lp5-I03-08",
+      "name": "Tawny mining bee",
+      "planningIds": [
+        "I03-08"
+      ],
+      "stage": "adult",
+      "view": "side",
+      "facing": "right",
+      "anchor": "bottom",
+      "cat": "I03",
+      "mat": "chitin",
+      "layer": "fauna",
+      "size": [
+        24,
+        20
+      ],
+      "pivot": [
+        12,
+        19
+      ],
+      "frames": [
+        [
+          0,
+          605,
+          100,
+          24,
+          20
+        ]
+      ],
+      "page": 0,
+      "rect": [
+        605,
+        100,
+        24,
+        20
+      ],
+      "emits": false,
+      "lodPivots": [
+        [
+          12,
+          19
+        ],
+        [
+          6,
+          9
+        ],
+        [
+          3,
+          4
+        ]
+      ],
+      "lod1": [
+        1,
+        266,
+        54,
+        12,
+        10
+      ],
+      "lod2": [
+        2,
+        108,
+        31,
+        6,
+        5
+      ]
+    },
+    {
+      "id": "lp5-I03-09",
+      "name": "Common wasp",
+      "planningIds": [
+        "I03-09"
+      ],
+      "stage": "adult",
+      "view": "side",
+      "facing": "right",
+      "anchor": "bottom",
+      "cat": "I03",
+      "mat": "chitin",
+      "layer": "fauna",
+      "size": [
+        28,
+        22
+      ],
+      "pivot": [
+        14,
+        21
+      ],
+      "frames": [
+        [
+          0,
+          479,
+          100,
+          28,
+          22
+        ]
+      ],
+      "page": 0,
+      "rect": [
+        479,
+        100,
+        28,
+        22
+      ],
+      "emits": false,
+      "lodPivots": [
+        [
+          14,
+          21
+        ],
+        [
+          7,
+          10
+        ],
+        [
+          3,
+          5
+        ]
+      ],
+      "lod1": [
+        1,
+        195,
+        54,
+        14,
+        11
+      ],
+      "lod2": [
+        2,
+        65,
+        31,
+        7,
+        6
+      ]
+    },
+    {
+      "id": "lp5-I03-10",
+      "name": "European hornet",
+      "planningIds": [
+        "I03-10"
+      ],
+      "stage": "adult",
+      "view": "side",
+      "facing": "right",
+      "anchor": "bottom",
+      "cat": "I03",
+      "mat": "chitin",
+      "layer": "fauna",
+      "size": [
+        36,
+        27
+      ],
+      "pivot": [
+        18,
+        26
+      ],
+      "frames": [
+        [
+          0,
+          2,
+          100,
+          36,
+          27
+        ]
+      ],
+      "page": 0,
+      "rect": [
+        2,
+        100,
+        36,
+        27
+      ],
+      "emits": false,
+      "lodPivots": [
+        [
+          18,
+          26
+        ],
+        [
+          9,
+          13
+        ],
+        [
+          4,
+          6
+        ]
+      ],
+      "lod1": [
+        1,
+        300,
+        32,
+        18,
+        14
+      ],
+      "lod2": [
+        2,
+        152,
+        19,
+        9,
+        7
+      ]
+    },
+    {
+      "id": "lp5-I03-11",
+      "name": "Black garden ant",
+      "planningIds": [
+        "I03-11"
+      ],
+      "stage": "adult",
+      "view": "side",
+      "facing": "right",
+      "anchor": "bottom",
+      "cat": "I03",
+      "mat": "chitin",
+      "layer": "fauna",
+      "size": [
+        22,
+        13
+      ],
+      "pivot": [
+        11,
+        12
+      ],
+      "frames": [
+        [
+          0,
+          363,
+          131,
+          22,
+          13
+        ]
+      ],
+      "page": 0,
+      "rect": [
+        363,
+        131,
+        22,
+        13
+      ],
+      "emits": false,
+      "lodPivots": [
+        [
+          11,
+          12
+        ],
+        [
+          5,
+          5
+        ],
+        [
+          3,
+          2
+        ]
+      ],
+      "lod1": [
+        1,
+        119,
+        70,
+        11,
+        6
+      ],
+      "lod2": [
+        2,
+        243,
+        31,
+        6,
+        3
+      ]
+    },
+    {
+      "id": "lp5-I03-12",
+      "name": "Red wood ant",
+      "planningIds": [
+        "I03-12"
+      ],
+      "stage": "adult",
+      "view": "side",
+      "facing": "right",
+      "anchor": "bottom",
+      "cat": "I03",
+      "mat": "chitin",
+      "layer": "fauna",
+      "size": [
+        24,
+        14
+      ],
+      "pivot": [
+        12,
+        13
+      ],
+      "frames": [
+        [
+          0,
+          305,
+          131,
+          24,
+          14
+        ]
+      ],
+      "page": 0,
+      "rect": [
+        305,
+        131,
+        24,
+        14
+      ],
+      "emits": false,
+      "lodPivots": [
+        [
+          12,
+          13
+        ],
+        [
+          6,
+          6
+        ],
+        [
+          3,
+          3
+        ]
+      ],
+      "lod1": [
+        1,
+        86,
+        70,
+        12,
+        7
+      ],
+      "lod2": [
+        2,
+        223,
+        31,
+        6,
+        4
+      ]
+    },
+    {
+      "id": "lp5-I03-13",
+      "name": "Yellow meadow ant",
+      "planningIds": [
+        "I03-13"
+      ],
+      "stage": "adult",
+      "view": "side",
+      "facing": "right",
+      "anchor": "bottom",
+      "cat": "I03",
+      "mat": "chitin",
+      "layer": "fauna",
+      "size": [
+        18,
+        10
+      ],
+      "pivot": [
+        9,
+        9
+      ],
+      "frames": [
+        [
+          0,
+          415,
+          131,
+          18,
+          10
+        ]
+      ],
+      "page": 0,
+      "rect": [
+        415,
+        131,
+        18,
+        10
+      ],
+      "emits": false,
+      "lodPivots": [
+        [
+          9,
+          9
+        ],
+        [
+          4,
+          4
+        ],
+        [
+          2,
+          2
+        ]
+      ],
+      "lod1": [
+        1,
+        149,
+        70,
+        9,
+        5
+      ],
+      "lod2": [
+        2,
+        12,
+        41,
+        4,
+        3
+      ]
+    },
+    {
+      "id": "lp5-I04-01",
+      "name": "Seven-spot ladybird",
+      "planningIds": [
+        "I04-01"
+      ],
+      "stage": "adult",
+      "view": "dorsal",
+      "facing": "up",
+      "anchor": "centre",
+      "cat": "I04",
+      "mat": "chitin",
+      "layer": "fauna",
+      "size": [
+        20,
+        20
+      ],
+      "pivot": [
+        10,
+        10
+      ],
+      "frames": [
+        [
+          0,
+          2,
+          131,
+          20,
+          20
+        ]
+      ],
+      "page": 0,
+      "rect": [
+        2,
+        131,
+        20,
+        20
+      ],
+      "emits": false,
+      "lodPivots": [
+        [
+          10,
+          10
+        ],
+        [
+          5,
+          5
+        ],
+        [
+          2,
+          2
+        ]
+      ],
+      "lod1": [
+        1,
+        282,
+        54,
+        10,
+        10
+      ],
+      "lod2": [
+        2,
+        118,
+        31,
+        5,
+        5
+      ]
+    },
+    {
+      "id": "lp5-I04-02",
+      "name": "Two-spot ladybird",
+      "planningIds": [
+        "I04-02"
+      ],
+      "stage": "adult",
+      "view": "dorsal",
+      "facing": "up",
+      "anchor": "centre",
+      "cat": "I04",
+      "mat": "chitin",
+      "layer": "fauna",
+      "size": [
+        18,
+        18
+      ],
+      "pivot": [
+        9,
+        9
+      ],
+      "frames": [
+        [
+          0,
+          193,
+          131,
+          18,
+          18
+        ]
+      ],
+      "page": 0,
+      "rect": [
+        193,
+        131,
+        18,
+        18
+      ],
+      "emits": false,
+      "lodPivots": [
+        [
+          9,
+          9
+        ],
+        [
+          4,
+          4
+        ],
+        [
+          2,
+          2
+        ]
+      ],
+      "lod1": [
+        1,
+        22,
+        70,
+        9,
+        9
+      ],
+      "lod2": [
+        2,
+        185,
+        31,
+        4,
+        4
+      ]
+    },
+    {
+      "id": "lp5-I04-03",
+      "name": "Harlequin ladybird",
+      "planningIds": [
+        "I04-03"
+      ],
+      "stage": "adult",
+      "view": "dorsal",
+      "facing": "up",
+      "anchor": "centre",
+      "cat": "I04",
+      "mat": "chitin",
+      "layer": "fauna",
+      "size": [
+        20,
+        20
+      ],
+      "pivot": [
+        10,
+        10
+      ],
+      "frames": [
+        [
+          0,
+          26,
+          131,
+          20,
+          20
+        ]
+      ],
+      "page": 0,
+      "rect": [
+        26,
+        131,
+        20,
+        20
+      ],
+      "emits": false,
+      "lodPivots": [
+        [
+          10,
+          10
+        ],
+        [
+          5,
+          5
+        ],
+        [
+          2,
+          2
+        ]
+      ],
+      "lod1": [
+        1,
+        296,
+        54,
+        10,
+        10
+      ],
+      "lod2": [
+        2,
+        127,
+        31,
+        5,
+        5
+      ]
+    },
+    {
+      "id": "lp5-I04-04",
+      "name": "Stag beetle",
+      "planningIds": [
+        "I04-04"
+      ],
+      "stage": "adult",
+      "view": "dorsal",
+      "facing": "up",
+      "anchor": "centre",
+      "cat": "I04",
+      "mat": "chitin",
+      "layer": "fauna",
+      "size": [
+        34,
+        46
+      ],
+      "pivot": [
+        17,
+        23
+      ],
+      "frames": [
+        [
+          0,
+          176,
+          2,
+          34,
+          46
+        ]
+      ],
+      "page": 0,
+      "rect": [
+        176,
+        2,
+        34,
+        46
+      ],
+      "emits": false,
+      "lodPivots": [
+        [
+          17,
+          23
+        ],
+        [
+          8,
+          11
+        ],
+        [
+          4,
+          6
+        ]
+      ],
+      "lod1": [
+        1,
+        95,
+        2,
+        17,
+        23
+      ],
+      "lod2": [
+        2,
+        54,
+        2,
+        8,
+        12
+      ]
+    },
+    {
+      "id": "lp5-I04-05",
+      "name": "Lesser stag beetle",
+      "planningIds": [
+        "I04-05"
+      ],
+      "stage": "adult",
+      "view": "dorsal",
+      "facing": "up",
+      "anchor": "centre",
+      "cat": "I04",
+      "mat": "chitin",
+      "layer": "fauna",
+      "size": [
+        26,
+        29
+      ],
+      "pivot": [
+        13,
+        14
+      ],
+      "frames": [
+        [
+          0,
+          488,
+          59,
+          26,
+          29
+        ]
+      ],
+      "page": 0,
+      "rect": [
+        488,
+        59,
+        26,
+        29
+      ],
+      "emits": false,
+      "lodPivots": [
+        [
+          13,
+          14
+        ],
+        [
+          6,
+          7
+        ],
+        [
+          3,
+          3
+        ]
+      ],
+      "lod1": [
+        1,
+        228,
+        32,
+        13,
+        14
+      ],
+      "lod2": [
+        2,
+        108,
+        19,
+        6,
+        7
+      ]
+    },
+    {
+      "id": "lp5-I04-06",
+      "name": "Common cockchafer",
+      "planningIds": [
+        "I04-06"
+      ],
+      "stage": "adult",
+      "view": "dorsal",
+      "facing": "up",
+      "anchor": "centre",
+      "cat": "I04",
+      "mat": "chitin",
+      "layer": "fauna",
+      "size": [
+        28,
+        33
+      ],
+      "pivot": [
+        14,
+        16
+      ],
+      "frames": [
+        [
+          0,
+          126,
+          59,
+          28,
+          33
+        ]
+      ],
+      "page": 0,
+      "rect": [
+        126,
+        59,
+        28,
+        33
+      ],
+      "emits": false,
+      "lodPivots": [
+        [
+          14,
+          16
+        ],
+        [
+          7,
+          8
+        ],
+        [
+          3,
+          4
+        ]
+      ],
+      "lod1": [
+        1,
+        29,
+        32,
+        14,
+        16
+      ],
+      "lod2": [
+        2,
+        235,
+        2,
+        7,
+        8
+      ]
+    },
+    {
+      "id": "lp5-I04-07",
+      "name": "Rose chafer",
+      "planningIds": [
+        "I04-07"
+      ],
+      "stage": "adult",
+      "view": "dorsal",
+      "facing": "up",
+      "anchor": "centre",
+      "cat": "I04",
+      "mat": "chitin",
+      "layer": "fauna",
+      "size": [
+        24,
+        26
+      ],
+      "pivot": [
+        12,
+        13
+      ],
+      "frames": [
+        [
+          0,
+          106,
+          100,
+          24,
+          26
+        ]
+      ],
+      "page": 0,
+      "rect": [
+        106,
+        100,
+        24,
+        26
+      ],
+      "emits": false,
+      "lodPivots": [
+        [
+          12,
+          13
+        ],
+        [
+          6,
+          6
+        ],
+        [
+          3,
+          3
+        ]
+      ],
+      "lod1": [
+        1,
+        358,
+        32,
+        12,
+        13
+      ],
+      "lod2": [
+        2,
+        187,
+        19,
+        6,
+        6
+      ]
+    },
+    {
+      "id": "lp5-I04-08",
+      "name": "Green tiger beetle",
+      "planningIds": [
+        "I04-08"
+      ],
+      "stage": "adult",
+      "view": "dorsal",
+      "facing": "up",
+      "anchor": "centre",
+      "cat": "I04",
+      "mat": "chitin",
+      "layer": "fauna",
+      "size": [
+        28,
+        32
+      ],
+      "pivot": [
+        14,
+        16
+      ],
+      "frames": [
+        [
+          0,
+          200,
+          59,
+          28,
+          32
+        ]
+      ],
+      "page": 0,
+      "rect": [
+        200,
+        59,
+        28,
+        32
+      ],
+      "emits": false,
+      "lodPivots": [
+        [
+          14,
+          16
+        ],
+        [
+          7,
+          8
+        ],
+        [
+          3,
+          4
+        ]
+      ],
+      "lod1": [
+        1,
+        70,
+        32,
+        14,
+        16
+      ],
+      "lod2": [
+        2,
+        16,
+        19,
+        7,
+        8
+      ]
+    },
+    {
+      "id": "lp5-I04-09",
+      "name": "Violet ground beetle",
+      "planningIds": [
+        "I04-09"
+      ],
+      "stage": "adult",
+      "view": "dorsal",
+      "facing": "up",
+      "anchor": "centre",
+      "cat": "I04",
+      "mat": "chitin",
+      "layer": "fauna",
+      "size": [
+        26,
+        31
+      ],
+      "pivot": [
+        13,
+        15
+      ],
+      "frames": [
+        [
+          0,
+          232,
+          59,
+          26,
+          31
+        ]
+      ],
+      "page": 0,
+      "rect": [
+        232,
+        59,
+        26,
+        31
+      ],
+      "emits": false,
+      "lodPivots": [
+        [
+          13,
+          15
+        ],
+        [
+          6,
+          8
+        ],
+        [
+          3,
+          4
+        ]
+      ],
+      "lod1": [
+        1,
+        88,
+        32,
+        13,
+        16
+      ],
+      "lod2": [
+        2,
+        27,
+        19,
+        6,
+        8
+      ]
+    },
+    {
+      "id": "lp5-I04-10",
+      "name": "Devil's coach horse",
+      "planningIds": [
+        "I04-10"
+      ],
+      "stage": "adult",
+      "view": "dorsal",
+      "facing": "up",
+      "anchor": "centre",
+      "cat": "I04",
+      "mat": "chitin",
+      "layer": "fauna",
+      "size": [
+        22,
+        35
+      ],
+      "pivot": [
+        11,
+        17
+      ],
+      "frames": [
+        [
+          0,
+          50,
+          59,
+          22,
+          35
+        ]
+      ],
+      "page": 0,
+      "rect": [
+        50,
+        59,
+        22,
+        35
+      ],
+      "emits": false,
+      "lodPivots": [
+        [
+          11,
+          17
+        ],
+        [
+          5,
+          9
+        ],
+        [
+          3,
+          4
+        ]
+      ],
+      "lod1": [
+        1,
+        360,
+        2,
+        11,
+        18
+      ],
+      "lod2": [
+        2,
+        209,
+        2,
+        6,
+        9
+      ]
+    },
+    {
+      "id": "lp5-I04-11",
+      "name": "Common glow-worm",
+      "planningIds": [
+        "I04-11"
+      ],
+      "stage": "adult",
+      "view": "dorsal",
+      "facing": "up",
+      "anchor": "centre",
+      "cat": "I04",
+      "mat": "chitin",
+      "layer": "fauna",
+      "size": [
+        20,
+        39
+      ],
+      "pivot": [
+        10,
+        19
+      ],
+      "frames": [
+        [
+          0,
+          364,
+          2,
+          20,
+          39
+        ]
+      ],
+      "page": 0,
+      "rect": [
+        364,
+        2,
+        20,
+        39
+      ],
+      "emits": true,
+      "lodPivots": [
+        [
+          10,
+          19
+        ],
+        [
+          5,
+          10
+        ],
+        [
+          2,
+          5
+        ]
+      ],
+      "lod1": [
+        1,
+        197,
+        2,
+        10,
+        20
+      ],
+      "lod2": [
+        2,
+        112,
+        2,
+        5,
+        10
+      ]
+    },
+    {
+      "id": "lp5-I04-12",
+      "name": "Black sexton beetle",
+      "planningIds": [
+        "I04-12"
+      ],
+      "stage": "adult",
+      "view": "dorsal",
+      "facing": "up",
+      "anchor": "centre",
+      "cat": "I04",
+      "mat": "chitin",
+      "layer": "fauna",
+      "size": [
+        24,
+        30
+      ],
+      "pivot": [
+        12,
+        15
+      ],
+      "frames": [
+        [
+          0,
+          364,
+          59,
+          24,
+          30
+        ]
+      ],
+      "page": 0,
+      "rect": [
+        364,
+        59,
+        24,
+        30
+      ],
+      "emits": false,
+      "lodPivots": [
+        [
+          12,
+          15
+        ],
+        [
+          6,
+          7
+        ],
+        [
+          3,
+          4
+        ]
+      ],
+      "lod1": [
+        1,
+        160,
+        32,
+        12,
+        15
+      ],
+      "lod2": [
+        2,
+        68,
+        19,
+        6,
+        8
+      ]
+    },
+    {
+      "id": "lp5-I05-01",
+      "name": "Emperor dragonfly",
+      "planningIds": [
+        "I05-01"
+      ],
+      "stage": "adult",
+      "view": "dorsal",
+      "facing": "up",
+      "anchor": "centre",
+      "cat": "I05",
+      "mat": "chitin",
+      "layer": "fauna",
+      "size": [
+        58,
+        53
+      ],
+      "pivot": [
+        29,
+        26
+      ],
+      "frames": [
+        [
+          0,
+          2,
+          2,
+          58,
+          53
+        ]
+      ],
+      "page": 0,
+      "rect": [
+        2,
+        2,
+        58,
+        53
+      ],
+      "emits": false,
+      "lodPivots": [
+        [
+          29,
+          26
+        ],
+        [
+          14,
+          13
+        ],
+        [
+          7,
+          6
+        ]
+      ],
+      "lod1": [
+        1,
+        2,
+        2,
+        29,
+        26
+      ],
+      "lod2": [
+        2,
+        2,
+        2,
+        14,
+        13
+      ]
+    },
+    {
+      "id": "lp5-I05-02",
+      "name": "Common darter",
+      "planningIds": [
+        "I05-02"
+      ],
+      "stage": "adult",
+      "view": "dorsal",
+      "facing": "up",
+      "anchor": "centre",
+      "cat": "I05",
+      "mat": "chitin",
+      "layer": "fauna",
+      "size": [
+        44,
+        38
+      ],
+      "pivot": [
+        22,
+        19
+      ],
+      "frames": [
+        [
+          0,
+          524,
+          2,
+          44,
+          38
+        ]
+      ],
+      "page": 0,
+      "rect": [
+        524,
+        2,
+        44,
+        38
+      ],
+      "emits": false,
+      "lodPivots": [
+        [
+          22,
+          19
+        ],
+        [
+          11,
+          9
+        ],
+        [
+          5,
+          5
+        ]
+      ],
+      "lod1": [
+        1,
+        285,
+        2,
+        22,
+        19
+      ],
+      "lod2": [
+        2,
+        165,
+        2,
+        11,
+        10
+      ]
+    },
+    {
+      "id": "lp5-I05-03",
+      "name": "Southern hawker",
+      "planningIds": [
+        "I05-03"
+      ],
+      "stage": "adult",
+      "view": "dorsal",
+      "facing": "up",
+      "anchor": "centre",
+      "cat": "I05",
+      "mat": "chitin",
+      "layer": "fauna",
+      "size": [
+        52,
+        48
+      ],
+      "pivot": [
+        26,
+        24
+      ],
+      "frames": [
+        [
+          0,
+          120,
+          2,
+          52,
+          48
+        ]
+      ],
+      "page": 0,
+      "rect": [
+        120,
+        2,
+        52,
+        48
+      ],
+      "emits": false,
+      "lodPivots": [
+        [
+          26,
+          24
+        ],
+        [
+          13,
+          12
+        ],
+        [
+          6,
+          6
+        ]
+      ],
+      "lod1": [
+        1,
+        65,
+        2,
+        26,
+        24
+      ],
+      "lod2": [
+        2,
+        37,
+        2,
+        13,
+        12
+      ]
+    },
+    {
+      "id": "lp5-I05-04",
+      "name": "Broad-bodied chaser",
+      "planningIds": [
+        "I05-04"
+      ],
+      "stage": "adult",
+      "view": "dorsal",
+      "facing": "up",
+      "anchor": "centre",
+      "cat": "I05",
+      "mat": "chitin",
+      "layer": "fauna",
+      "size": [
+        48,
+        40
+      ],
+      "pivot": [
+        24,
+        20
+      ],
+      "frames": [
+        [
+          0,
+          266,
+          2,
+          48,
+          40
+        ]
+      ],
+      "page": 0,
+      "rect": [
+        266,
+        2,
+        48,
+        40
+      ],
+      "emits": false,
+      "lodPivots": [
+        [
+          24,
+          20
+        ],
+        [
+          12,
+          10
+        ],
+        [
+          6,
+          5
+        ]
+      ],
+      "lod1": [
+        1,
+        144,
+        2,
+        24,
+        20
+      ],
+      "lod2": [
+        2,
+        82,
+        2,
+        12,
+        10
+      ]
+    },
+    {
+      "id": "lp5-I05-05",
+      "name": "Banded demoiselle",
+      "planningIds": [
+        "I05-05"
+      ],
+      "stage": "adult",
+      "view": "dorsal",
+      "facing": "up",
+      "anchor": "centre",
+      "cat": "I05",
+      "mat": "chitin",
+      "layer": "fauna",
+      "size": [
+        46,
+        39
+      ],
+      "pivot": [
+        23,
+        19
+      ],
+      "frames": [
+        [
+          0,
+          388,
+          2,
+          46,
+          39
+        ]
+      ],
+      "page": 0,
+      "rect": [
+        388,
+        2,
+        46,
+        39
+      ],
+      "emits": false,
+      "lodPivots": [
+        [
+          23,
+          19
+        ],
+        [
+          11,
+          10
+        ],
+        [
+          6,
+          5
+        ]
+      ],
+      "lod1": [
+        1,
+        211,
+        2,
+        23,
+        20
+      ],
+      "lod2": [
+        2,
+        121,
+        2,
+        12,
+        10
+      ]
+    },
+    {
+      "id": "lp5-I05-06",
+      "name": "Beautiful demoiselle",
+      "planningIds": [
+        "I05-06"
+      ],
+      "stage": "adult",
+      "view": "dorsal",
+      "facing": "up",
+      "anchor": "centre",
+      "cat": "I05",
+      "mat": "chitin",
+      "layer": "fauna",
+      "size": [
+        44,
+        37
+      ],
+      "pivot": [
+        22,
+        18
+      ],
+      "frames": [
+        [
+          0,
+          2,
+          59,
+          44,
+          37
+        ]
+      ],
+      "page": 0,
+      "rect": [
+        2,
+        59,
+        44,
+        37
+      ],
+      "emits": false,
+      "lodPivots": [
+        [
+          22,
+          18
+        ],
+        [
+          11,
+          9
+        ],
+        [
+          5,
+          4
+        ]
+      ],
+      "lod1": [
+        1,
+        334,
+        2,
+        22,
+        18
+      ],
+      "lod2": [
+        2,
+        194,
+        2,
+        11,
+        9
+      ]
+    },
+    {
+      "id": "lp5-I05-07",
+      "name": "Common blue damselfly",
+      "planningIds": [
+        "I05-07"
+      ],
+      "stage": "adult",
+      "view": "dorsal",
+      "facing": "up",
+      "anchor": "centre",
+      "cat": "I05",
+      "mat": "chitin",
+      "layer": "fauna",
+      "size": [
+        38,
+        33
+      ],
+      "pivot": [
+        19,
+        16
+      ],
+      "frames": [
+        [
+          0,
+          158,
+          59,
+          38,
+          33
+        ]
+      ],
+      "page": 0,
+      "rect": [
+        158,
+        59,
+        38,
+        33
+      ],
+      "emits": false,
+      "lodPivots": [
+        [
+          19,
+          16
+        ],
+        [
+          9,
+          8
+        ],
+        [
+          5,
+          4
+        ]
+      ],
+      "lod1": [
+        1,
+        47,
+        32,
+        19,
+        16
+      ],
+      "lod2": [
+        2,
+        2,
+        19,
+        10,
+        8
+      ]
+    },
+    {
+      "id": "lp5-I05-08",
+      "name": "Large red damselfly",
+      "planningIds": [
+        "I05-08"
+      ],
+      "stage": "adult",
+      "view": "dorsal",
+      "facing": "up",
+      "anchor": "centre",
+      "cat": "I05",
+      "mat": "chitin",
+      "layer": "fauna",
+      "size": [
+        38,
+        38
+      ],
+      "pivot": [
+        19,
+        19
+      ],
+      "frames": [
+        [
+          0,
+          572,
+          2,
+          38,
+          38
+        ]
+      ],
+      "page": 0,
+      "rect": [
+        572,
+        2,
+        38,
+        38
+      ],
+      "emits": false,
+      "lodPivots": [
+        [
+          19,
+          19
+        ],
+        [
+          9,
+          9
+        ],
+        [
+          5,
+          5
+        ]
+      ],
+      "lod1": [
+        1,
+        311,
+        2,
+        19,
+        19
+      ],
+      "lod2": [
+        2,
+        180,
+        2,
+        10,
+        10
+      ]
+    },
+    {
+      "id": "lp5-I05-09",
+      "name": "Common hoverfly",
+      "planningIds": [
+        "I05-09"
+      ],
+      "stage": "adult",
+      "view": "side",
+      "facing": "right",
+      "anchor": "centre",
+      "cat": "I05",
+      "mat": "chitin",
+      "layer": "fauna",
+      "size": [
+        26,
+        17
+      ],
+      "pivot": [
+        13,
+        8
+      ],
+      "frames": [
+        [
+          0,
+          215,
+          131,
+          26,
+          17
+        ]
+      ],
+      "page": 0,
+      "rect": [
+        215,
+        131,
+        26,
+        17
+      ],
+      "emits": false,
+      "lodPivots": [
+        [
+          13,
+          8
+        ],
+        [
+          6,
+          4
+        ],
+        [
+          3,
+          2
+        ]
+      ],
+      "lod1": [
+        1,
+        35,
+        70,
+        13,
+        8
+      ],
+      "lod2": [
+        2,
+        193,
+        31,
+        6,
+        4
+      ]
+    },
+    {
+      "id": "lp5-I05-10",
+      "name": "Mayfly",
+      "planningIds": [
+        "I05-10"
+      ],
+      "stage": "adult",
+      "view": "side",
+      "facing": "right",
+      "anchor": "centre",
+      "cat": "I05",
+      "mat": "chitin",
+      "layer": "fauna",
+      "size": [
+        46,
+        35
+      ],
+      "pivot": [
+        23,
+        17
+      ],
+      "frames": [
+        [
+          0,
+          76,
+          59,
+          46,
+          35
+        ]
+      ],
+      "page": 0,
+      "rect": [
+        76,
+        59,
+        46,
+        35
+      ],
+      "emits": false,
+      "lodPivots": [
+        [
+          23,
+          17
+        ],
+        [
+          11,
+          9
+        ],
+        [
+          6,
+          4
+        ]
+      ],
+      "lod1": [
+        1,
+        2,
+        32,
+        23,
+        18
+      ],
+      "lod2": [
+        2,
+        219,
+        2,
+        12,
+        9
+      ]
+    },
+    {
+      "id": "lp5-I05-11",
+      "name": "Common mosquito",
+      "planningIds": [
+        "I05-11"
+      ],
+      "stage": "adult",
+      "view": "side",
+      "facing": "right",
+      "anchor": "centre",
+      "cat": "I05",
+      "mat": "chitin",
+      "layer": "fauna",
+      "size": [
+        36,
+        23
+      ],
+      "pivot": [
+        18,
+        11
+      ],
+      "frames": [
+        [
+          0,
+          286,
+          100,
+          36,
+          23
+        ]
+      ],
+      "page": 0,
+      "rect": [
+        286,
+        100,
+        36,
+        23
+      ],
+      "emits": false,
+      "lodPivots": [
+        [
+          18,
+          11
+        ],
+        [
+          9,
+          6
+        ],
+        [
+          4,
+          3
+        ]
+      ],
+      "lod1": [
+        1,
+        88,
+        54,
+        18,
+        12
+      ],
+      "lod2": [
+        2,
+        2,
+        31,
+        9,
+        6
+      ]
+    },
+    {
+      "id": "lp5-I05-12",
+      "name": "Crane fly",
+      "planningIds": [
+        "I05-12"
+      ],
+      "stage": "adult",
+      "view": "side",
+      "facing": "right",
+      "anchor": "centre",
+      "cat": "I05",
+      "mat": "chitin",
+      "layer": "fauna",
+      "size": [
+        52,
+        49
+      ],
+      "pivot": [
+        26,
+        24
+      ],
+      "frames": [
+        [
+          0,
+          64,
+          2,
+          52,
+          49
+        ]
+      ],
+      "page": 0,
+      "rect": [
+        64,
+        2,
+        52,
+        49
+      ],
+      "emits": false,
+      "lodPivots": [
+        [
+          26,
+          24
+        ],
+        [
+          13,
+          12
+        ],
+        [
+          6,
+          6
+        ]
+      ],
+      "lod1": [
+        1,
+        35,
+        2,
+        26,
+        24
+      ],
+      "lod2": [
+        2,
+        20,
+        2,
+        13,
+        12
+      ]
+    },
+    {
+      "id": "lp5-I06-01",
+      "name": "Common field grasshopper",
+      "planningIds": [
+        "I06-01"
+      ],
+      "stage": "adult",
+      "view": "side",
+      "facing": "right",
+      "anchor": "bottom",
+      "cat": "I06",
+      "mat": "chitin",
+      "layer": "fauna",
+      "size": [
+        35,
+        20
+      ],
+      "pivot": [
+        17,
+        19
+      ],
+      "frames": [
+        [
+          0,
+          50,
+          131,
+          35,
+          20
+        ]
+      ],
+      "page": 0,
+      "rect": [
+        50,
+        131,
+        35,
+        20
+      ],
+      "emits": false,
+      "lodPivots": [
+        [
+          17,
+          19
+        ],
+        [
+          9,
+          9
+        ],
+        [
+          4,
+          4
+        ]
+      ],
+      "lod1": [
+        1,
+        310,
+        54,
+        18,
+        10
+      ],
+      "lod2": [
+        2,
+        136,
+        31,
+        9,
+        5
+      ]
+    },
+    {
+      "id": "lp5-I06-02",
+      "name": "Meadow grasshopper",
+      "planningIds": [
+        "I06-02"
+      ],
+      "stage": "adult",
+      "view": "side",
+      "facing": "right",
+      "anchor": "bottom",
+      "cat": "I06",
+      "mat": "chitin",
+      "layer": "fauna",
+      "size": [
+        32,
+        19
+      ],
+      "pivot": [
+        16,
+        18
+      ],
+      "frames": [
+        [
+          0,
+          157,
+          131,
+          32,
+          19
+        ]
+      ],
+      "page": 0,
+      "rect": [
+        157,
+        131,
+        32,
+        19
+      ],
+      "emits": false,
+      "lodPivots": [
+        [
+          16,
+          18
+        ],
+        [
+          8,
+          9
+        ],
+        [
+          4,
+          4
+        ]
+      ],
+      "lod1": [
+        1,
+        2,
+        70,
+        16,
+        10
+      ],
+      "lod2": [
+        2,
+        173,
+        31,
+        8,
+        5
+      ]
+    },
+    {
+      "id": "lp5-I06-03",
+      "name": "Common green grasshopper",
+      "planningIds": [
+        "I06-03"
+      ],
+      "stage": "adult",
+      "view": "side",
+      "facing": "right",
+      "anchor": "bottom",
+      "cat": "I06",
+      "mat": "chitin",
+      "layer": "fauna",
+      "size": [
+        34,
+        21
+      ],
+      "pivot": [
+        17,
+        20
+      ],
+      "frames": [
+        [
+          0,
+          539,
+          100,
+          34,
+          21
+        ]
+      ],
+      "page": 0,
+      "rect": [
+        539,
+        100,
+        34,
+        21
+      ],
+      "emits": false,
+      "lodPivots": [
+        [
+          17,
+          20
+        ],
+        [
+          8,
+          9
+        ],
+        [
+          4,
+          4
+        ]
+      ],
+      "lod1": [
+        1,
+        229,
+        54,
+        17,
+        10
+      ],
+      "lod2": [
+        2,
+        86,
+        31,
+        8,
+        5
+      ]
+    },
+    {
+      "id": "lp5-I06-04",
+      "name": "Speckled bush-cricket",
+      "planningIds": [
+        "I06-04"
+      ],
+      "stage": "adult",
+      "view": "side",
+      "facing": "right",
+      "anchor": "bottom",
+      "cat": "I06",
+      "mat": "chitin",
+      "layer": "fauna",
+      "size": [
+        42,
+        40
+      ],
+      "pivot": [
+        21,
+        39
+      ],
+      "frames": [
+        [
+          0,
+          318,
+          2,
+          42,
+          40
+        ]
+      ],
+      "page": 0,
+      "rect": [
+        318,
+        2,
+        42,
+        40
+      ],
+      "emits": false,
+      "lodPivots": [
+        [
+          21,
+          39
+        ],
+        [
+          10,
+          19
+        ],
+        [
+          5,
+          9
+        ]
+      ],
+      "lod1": [
+        1,
+        172,
+        2,
+        21,
+        20
+      ],
+      "lod2": [
+        2,
+        98,
+        2,
+        10,
+        10
+      ]
+    },
+    {
+      "id": "lp5-I06-05",
+      "name": "Dark bush-cricket",
+      "planningIds": [
+        "I06-05"
+      ],
+      "stage": "adult",
+      "view": "side",
+      "facing": "right",
+      "anchor": "bottom",
+      "cat": "I06",
+      "mat": "chitin",
+      "layer": "fauna",
+      "size": [
+        35,
+        23
+      ],
+      "pivot": [
+        17,
+        22
+      ],
+      "frames": [
+        [
+          0,
+          326,
+          100,
+          35,
+          23
+        ]
+      ],
+      "page": 0,
+      "rect": [
+        326,
+        100,
+        35,
+        23
+      ],
+      "emits": false,
+      "lodPivots": [
+        [
+          17,
+          22
+        ],
+        [
+          9,
+          11
+        ],
+        [
+          4,
+          5
+        ]
+      ],
+      "lod1": [
+        1,
+        110,
+        54,
+        18,
+        12
+      ],
+      "lod2": [
+        2,
+        15,
+        31,
+        9,
+        6
+      ]
+    },
+    {
+      "id": "lp5-I06-06",
+      "name": "Common earwig",
+      "planningIds": [
+        "I06-06"
+      ],
+      "stage": "adult",
+      "view": "dorsal",
+      "facing": "up",
+      "anchor": "centre",
+      "cat": "I06",
+      "mat": "chitin",
+      "layer": "fauna",
+      "size": [
+        22,
+        39
+      ],
+      "pivot": [
+        11,
+        19
+      ],
+      "frames": [
+        [
+          0,
+          438,
+          2,
+          22,
+          39
+        ]
+      ],
+      "page": 0,
+      "rect": [
+        438,
+        2,
+        22,
+        39
+      ],
+      "emits": false,
+      "lodPivots": [
+        [
+          11,
+          19
+        ],
+        [
+          5,
+          10
+        ],
+        [
+          3,
+          5
+        ]
+      ],
+      "lod1": [
+        1,
+        238,
+        2,
+        11,
+        20
+      ],
+      "lod2": [
+        2,
+        137,
+        2,
+        6,
+        10
+      ]
+    },
+    {
+      "id": "lp5-I06-07",
+      "name": "Common green shieldbug",
+      "planningIds": [
+        "I06-07"
+      ],
+      "stage": "adult",
+      "view": "dorsal",
+      "facing": "up",
+      "anchor": "centre",
+      "cat": "I06",
+      "mat": "chitin",
+      "layer": "fauna",
+      "size": [
+        22,
+        24
+      ],
+      "pivot": [
+        11,
+        12
+      ],
+      "frames": [
+        [
+          0,
+          232,
+          100,
+          22,
+          24
+        ]
+      ],
+      "page": 0,
+      "rect": [
+        232,
+        100,
+        22,
+        24
+      ],
+      "emits": false,
+      "lodPivots": [
+        [
+          11,
+          12
+        ],
+        [
+          5,
+          6
+        ],
+        [
+          3,
+          3
+        ]
+      ],
+      "lod1": [
+        1,
+        57,
+        54,
+        11,
+        12
+      ],
+      "lod2": [
+        2,
+        229,
+        19,
+        6,
+        6
+      ]
+    },
+    {
+      "id": "lp5-I06-08",
+      "name": "Froghopper",
+      "planningIds": [
+        "I06-08"
+      ],
+      "stage": "adult",
+      "view": "side",
+      "facing": "right",
+      "anchor": "bottom",
+      "cat": "I06",
+      "mat": "chitin",
+      "layer": "fauna",
+      "size": [
+        22,
+        12
+      ],
+      "pivot": [
+        11,
+        11
+      ],
+      "frames": [
+        [
+          0,
+          389,
+          131,
+          22,
+          12
+        ]
+      ],
+      "page": 0,
+      "rect": [
+        389,
+        131,
+        22,
+        12
+      ],
+      "emits": false,
+      "lodPivots": [
+        [
+          11,
+          11
+        ],
+        [
+          5,
+          5
+        ],
+        [
+          3,
+          2
+        ]
+      ],
+      "lod1": [
+        1,
+        134,
+        70,
+        11,
+        6
+      ],
+      "lod2": [
+        2,
+        2,
+        41,
+        6,
+        3
+      ]
+    },
+    {
+      "id": "lp5-I04-04-female",
+      "name": "Stag beetle \u00b7 female",
+      "planningIds": [
+        "I04-04"
+      ],
+      "stage": "adult",
+      "view": "dorsal",
+      "facing": "up",
+      "anchor": "centre",
+      "cat": "I04",
+      "mat": "chitin",
+      "layer": "fauna",
+      "size": [
+        26,
+        29
+      ],
+      "pivot": [
+        13,
+        14
+      ],
+      "frames": [
+        [
+          0,
+          518,
+          59,
+          26,
+          29
+        ]
+      ],
+      "page": 0,
+      "rect": [
+        518,
+        59,
+        26,
+        29
+      ],
+      "emits": false,
+      "lodPivots": [
+        [
+          13,
+          14
+        ],
+        [
+          6,
+          7
+        ],
+        [
+          3,
+          3
+        ]
+      ],
+      "lod1": [
+        1,
+        245,
+        32,
+        13,
+        14
+      ],
+      "lod2": [
+        2,
+        118,
+        19,
+        6,
+        7
+      ]
+    },
+    {
+      "id": "lp5-I05-09-rest",
+      "name": "Common hoverfly \u00b7 rest",
+      "planningIds": [
+        "I05-09"
+      ],
+      "stage": "adult",
+      "view": "side",
+      "facing": "right",
+      "anchor": "centre",
+      "cat": "I05",
+      "mat": "chitin",
+      "layer": "fauna",
+      "size": [
+        26,
+        14
+      ],
+      "pivot": [
+        13,
+        7
+      ],
+      "frames": [
+        [
+          0,
+          333,
+          131,
+          26,
+          14
+        ]
+      ],
+      "page": 0,
+      "rect": [
+        333,
+        131,
+        26,
+        14
+      ],
+      "emits": false,
+      "lodPivots": [
+        [
+          13,
+          7
+        ],
+        [
+          6,
+          3
+        ],
+        [
+          3,
+          2
+        ]
+      ],
+      "lod1": [
+        1,
+        102,
+        70,
+        13,
+        7
+      ],
+      "lod2": [
+        2,
+        233,
+        31,
+        6,
+        4
+      ]
+    },
+    {
+      "id": "lp5-I06-01-jump",
+      "name": "Common field grasshopper \u00b7 jump",
+      "planningIds": [
+        "I06-01"
+      ],
+      "stage": "adult",
+      "view": "side",
+      "facing": "right",
+      "anchor": "bottom",
+      "cat": "I06",
+      "mat": "chitin",
+      "layer": "fauna",
+      "size": [
+        48,
+        41
+      ],
+      "pivot": [
+        24,
+        40
+      ],
+      "frames": [
+        [
+          0,
+          214,
+          2,
+          48,
+          41
+        ]
+      ],
+      "page": 0,
+      "rect": [
+        214,
+        2,
+        48,
+        41
+      ],
+      "emits": false,
+      "lodPivots": [
+        [
+          24,
+          40
+        ],
+        [
+          12,
+          19
+        ],
+        [
+          6,
+          9
+        ]
+      ],
+      "lod1": [
+        1,
+        116,
+        2,
+        24,
+        20
+      ],
+      "lod2": [
+        2,
+        66,
+        2,
+        12,
+        10
+      ]
+    }
+  ]
+}

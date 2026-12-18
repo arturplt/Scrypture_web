@@ -1,0 +1,786 @@
+[
+ {
+  "planning_id": "GEO-001",
+  "name": "Granite",
+  "category_title": "Rocks, minerals and geological formations",
+  "group": "Rock materials",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "GEO-002",
+  "name": "Limestone",
+  "category_title": "Rocks, minerals and geological formations",
+  "group": "Rock materials",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "GEO-003",
+  "name": "Sandstone",
+  "category_title": "Rocks, minerals and geological formations",
+  "group": "Rock materials",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "GEO-004",
+  "name": "Slate",
+  "category_title": "Rocks, minerals and geological formations",
+  "group": "Rock materials",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "GEO-005",
+  "name": "Shale",
+  "category_title": "Rocks, minerals and geological formations",
+  "group": "Rock materials",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "GEO-006",
+  "name": "Basalt",
+  "category_title": "Rocks, minerals and geological formations",
+  "group": "Rock materials",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "GEO-007",
+  "name": "Quartzite",
+  "category_title": "Rocks, minerals and geological formations",
+  "group": "Rock materials",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "GEO-008",
+  "name": "Marble",
+  "category_title": "Rocks, minerals and geological formations",
+  "group": "Rock materials",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "GEO-009",
+  "name": "Chalk",
+  "category_title": "Rocks, minerals and geological formations",
+  "group": "Rock materials",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "GEO-010",
+  "name": "Gneiss",
+  "category_title": "Rocks, minerals and geological formations",
+  "group": "Rock materials",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "GEO-011",
+  "name": "Schist",
+  "category_title": "Rocks, minerals and geological formations",
+  "group": "Rock materials",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "GEO-012",
+  "name": "Conglomerate",
+  "category_title": "Rocks, minerals and geological formations",
+  "group": "Rock materials",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "GEO-013",
+  "name": "Volcanic tuff",
+  "category_title": "Rocks, minerals and geological formations",
+  "group": "Rock materials",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "GEO-014",
+  "name": "Flint",
+  "category_title": "Rocks, minerals and geological formations",
+  "group": "Rock materials",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "GEO-015",
+  "name": "Obsidian",
+  "category_title": "Rocks, minerals and geological formations",
+  "group": "Rock materials",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "GEO-016",
+  "name": "Pumice",
+  "category_title": "Rocks, minerals and geological formations",
+  "group": "Rock materials",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "GEO-017",
+  "name": "Tiny pebbles",
+  "category_title": "Rocks, minerals and geological formations",
+  "group": "Standalone rocks",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "GEO-018",
+  "name": "Small angular stones",
+  "category_title": "Rocks, minerals and geological formations",
+  "group": "Standalone rocks",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "GEO-019",
+  "name": "Rounded river stones",
+  "category_title": "Rocks, minerals and geological formations",
+  "group": "Standalone rocks",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "GEO-020",
+  "name": "Flat stepping stones",
+  "category_title": "Rocks, minerals and geological formations",
+  "group": "Standalone rocks",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "GEO-021",
+  "name": "Small boulders",
+  "category_title": "Rocks, minerals and geological formations",
+  "group": "Standalone rocks",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "GEO-022",
+  "name": "Medium boulders",
+  "category_title": "Rocks, minerals and geological formations",
+  "group": "Standalone rocks",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "GEO-023",
+  "name": "Large boulders",
+  "category_title": "Rocks, minerals and geological formations",
+  "group": "Standalone rocks",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "GEO-024",
+  "name": "Glacial erratics",
+  "category_title": "Rocks, minerals and geological formations",
+  "group": "Standalone rocks",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "GEO-025",
+  "name": "Standing monoliths",
+  "category_title": "Rocks, minerals and geological formations",
+  "group": "Standalone rocks",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "GEO-026",
+  "name": "Split boulders",
+  "category_title": "Rocks, minerals and geological formations",
+  "group": "Standalone rocks",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "GEO-027",
+  "name": "Stacked rocks",
+  "category_title": "Rocks, minerals and geological formations",
+  "group": "Standalone rocks",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "GEO-028",
+  "name": "Rock piles",
+  "category_title": "Rocks, minerals and geological formations",
+  "group": "Standalone rocks",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "GEO-029",
+  "name": "Scree clusters",
+  "category_title": "Rocks, minerals and geological formations",
+  "group": "Standalone rocks",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "GEO-030",
+  "name": "Partially buried boulders",
+  "category_title": "Rocks, minerals and geological formations",
+  "group": "Standalone rocks",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "GEO-031",
+  "name": "Submerged boulders",
+  "category_title": "Rocks, minerals and geological formations",
+  "group": "Standalone rocks",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "GEO-032",
+  "name": "Vertical cliff face",
+  "category_title": "Rocks, minerals and geological formations",
+  "group": "Cliffs and structures",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "GEO-033",
+  "name": "Sloping rock face",
+  "category_title": "Rocks, minerals and geological formations",
+  "group": "Cliffs and structures",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "GEO-034",
+  "name": "Rock overhang",
+  "category_title": "Rocks, minerals and geological formations",
+  "group": "Cliffs and structures",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "GEO-035",
+  "name": "Cliff ledge",
+  "category_title": "Rocks, minerals and geological formations",
+  "group": "Cliffs and structures",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "GEO-036",
+  "name": "Fractured cliff",
+  "category_title": "Rocks, minerals and geological formations",
+  "group": "Cliffs and structures",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "GEO-037",
+  "name": "Horizontal sedimentary strata",
+  "category_title": "Rocks, minerals and geological formations",
+  "group": "Cliffs and structures",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "GEO-038",
+  "name": "Inclined geological strata",
+  "category_title": "Rocks, minerals and geological formations",
+  "group": "Cliffs and structures",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "GEO-039",
+  "name": "Folded geological strata",
+  "category_title": "Rocks, minerals and geological formations",
+  "group": "Cliffs and structures",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "GEO-040",
+  "name": "Geological fault",
+  "category_title": "Rocks, minerals and geological formations",
+  "group": "Cliffs and structures",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "GEO-041",
+  "name": "Basalt columns",
+  "category_title": "Rocks, minerals and geological formations",
+  "group": "Cliffs and structures",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "GEO-042",
+  "name": "Limestone pavement",
+  "category_title": "Rocks, minerals and geological formations",
+  "group": "Cliffs and structures",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "GEO-043",
+  "name": "Natural rock arch",
+  "category_title": "Rocks, minerals and geological formations",
+  "group": "Cliffs and structures",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "GEO-044",
+  "name": "Rocky ravine",
+  "category_title": "Rocks, minerals and geological formations",
+  "group": "Cliffs and structures",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "GEO-045",
+  "name": "Eroded rock pillar",
+  "category_title": "Rocks, minerals and geological formations",
+  "group": "Cliffs and structures",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "GEO-046",
+  "name": "Glacially weathered rock",
+  "category_title": "Rocks, minerals and geological formations",
+  "group": "Cliffs and structures",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "GEO-047",
+  "name": "Small stalactite",
+  "category_title": "Rocks, minerals and geological formations",
+  "group": "Caves",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "GEO-048",
+  "name": "Large stalactite",
+  "category_title": "Rocks, minerals and geological formations",
+  "group": "Caves",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "GEO-049",
+  "name": "Small stalagmite",
+  "category_title": "Rocks, minerals and geological formations",
+  "group": "Caves",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "GEO-050",
+  "name": "Large stalagmite",
+  "category_title": "Rocks, minerals and geological formations",
+  "group": "Caves",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "GEO-051",
+  "name": "Connected cave column",
+  "category_title": "Rocks, minerals and geological formations",
+  "group": "Caves",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "GEO-052",
+  "name": "Flowstone formation",
+  "category_title": "Rocks, minerals and geological formations",
+  "group": "Caves",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "GEO-053",
+  "name": "Cave curtain formation",
+  "category_title": "Rocks, minerals and geological formations",
+  "group": "Caves",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "GEO-054",
+  "name": "Cave popcorn formation",
+  "category_title": "Rocks, minerals and geological formations",
+  "group": "Caves",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "GEO-055",
+  "name": "Natural cave entrance",
+  "category_title": "Rocks, minerals and geological formations",
+  "group": "Caves",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "GEO-056",
+  "name": "Collapsed cave ceiling",
+  "category_title": "Rocks, minerals and geological formations",
+  "group": "Caves",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "GEO-057",
+  "name": "Cave floor rubble",
+  "category_title": "Rocks, minerals and geological formations",
+  "group": "Caves",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "GEO-058",
+  "name": "Hollow geode",
+  "category_title": "Rocks, minerals and geological formations",
+  "group": "Caves",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "GEO-059",
+  "name": "Calcite pool rim",
+  "category_title": "Rocks, minerals and geological formations",
+  "group": "Caves",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "GEO-060",
+  "name": "Ceiling fissure",
+  "category_title": "Rocks, minerals and geological formations",
+  "group": "Caves",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "GEO-061",
+  "name": "Clear quartz",
+  "category_title": "Rocks, minerals and geological formations",
+  "group": "Minerals",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "GEO-062",
+  "name": "Milky quartz",
+  "category_title": "Rocks, minerals and geological formations",
+  "group": "Minerals",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "GEO-063",
+  "name": "Rose quartz",
+  "category_title": "Rocks, minerals and geological formations",
+  "group": "Minerals",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "GEO-064",
+  "name": "Smoky quartz",
+  "category_title": "Rocks, minerals and geological formations",
+  "group": "Minerals",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "GEO-065",
+  "name": "Amethyst",
+  "category_title": "Rocks, minerals and geological formations",
+  "group": "Minerals",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "GEO-066",
+  "name": "Citrine",
+  "category_title": "Rocks, minerals and geological formations",
+  "group": "Minerals",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "GEO-067",
+  "name": "Fluorite",
+  "category_title": "Rocks, minerals and geological formations",
+  "group": "Minerals",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "GEO-068",
+  "name": "Calcite",
+  "category_title": "Rocks, minerals and geological formations",
+  "group": "Minerals",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "GEO-069",
+  "name": "Pyrite",
+  "category_title": "Rocks, minerals and geological formations",
+  "group": "Minerals",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "GEO-070",
+  "name": "Hematite",
+  "category_title": "Rocks, minerals and geological formations",
+  "group": "Minerals",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "GEO-071",
+  "name": "Magnetite",
+  "category_title": "Rocks, minerals and geological formations",
+  "group": "Minerals",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "GEO-072",
+  "name": "Galena",
+  "category_title": "Rocks, minerals and geological formations",
+  "group": "Minerals",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "GEO-073",
+  "name": "Malachite",
+  "category_title": "Rocks, minerals and geological formations",
+  "group": "Minerals",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "GEO-074",
+  "name": "Azurite",
+  "category_title": "Rocks, minerals and geological formations",
+  "group": "Minerals",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "GEO-075",
+  "name": "Native copper",
+  "category_title": "Rocks, minerals and geological formations",
+  "group": "Minerals",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "GEO-076",
+  "name": "Native gold",
+  "category_title": "Rocks, minerals and geological formations",
+  "group": "Minerals",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "GEO-077",
+  "name": "Native silver",
+  "category_title": "Rocks, minerals and geological formations",
+  "group": "Minerals",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "GEO-078",
+  "name": "Garnet",
+  "category_title": "Rocks, minerals and geological formations",
+  "group": "Minerals",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "GEO-079",
+  "name": "Feldspar",
+  "category_title": "Rocks, minerals and geological formations",
+  "group": "Minerals",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "GEO-080",
+  "name": "Mica",
+  "category_title": "Rocks, minerals and geological formations",
+  "group": "Minerals",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "GEO-081",
+  "name": "Gypsum",
+  "category_title": "Rocks, minerals and geological formations",
+  "group": "Minerals",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "GEO-082",
+  "name": "Halite",
+  "category_title": "Rocks, minerals and geological formations",
+  "group": "Minerals",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "GEO-083",
+  "name": "Tourmaline",
+  "category_title": "Rocks, minerals and geological formations",
+  "group": "Minerals",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "GEO-084",
+  "name": "Beryl",
+  "category_title": "Rocks, minerals and geological formations",
+  "group": "Minerals",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "GEO-085",
+  "name": "Sulphur",
+  "category_title": "Rocks, minerals and geological formations",
+  "group": "Minerals",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "GEO-086",
+  "name": "Agate",
+  "category_title": "Rocks, minerals and geological formations",
+  "group": "Minerals",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "GEO-087",
+  "name": "Ammonite",
+  "category_title": "Rocks, minerals and geological formations",
+  "group": "Fossils",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "GEO-088",
+  "name": "Trilobite",
+  "category_title": "Rocks, minerals and geological formations",
+  "group": "Fossils",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "GEO-089",
+  "name": "Belemnite",
+  "category_title": "Rocks, minerals and geological formations",
+  "group": "Fossils",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "GEO-090",
+  "name": "Fossilised shell",
+  "category_title": "Rocks, minerals and geological formations",
+  "group": "Fossils",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "GEO-091",
+  "name": "Fossilised coral",
+  "category_title": "Rocks, minerals and geological formations",
+  "group": "Fossils",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "GEO-092",
+  "name": "Crinoid fossil",
+  "category_title": "Rocks, minerals and geological formations",
+  "group": "Fossils",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "GEO-093",
+  "name": "Fossilised fern",
+  "category_title": "Rocks, minerals and geological formations",
+  "group": "Fossils",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "GEO-094",
+  "name": "Fossilised wood",
+  "category_title": "Rocks, minerals and geological formations",
+  "group": "Fossils",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "GEO-095",
+  "name": "Fossilised fish",
+  "category_title": "Rocks, minerals and geological formations",
+  "group": "Fossils",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "GEO-096",
+  "name": "Fossilised tooth",
+  "category_title": "Rocks, minerals and geological formations",
+  "group": "Fossils",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "GEO-097",
+  "name": "Fossilised bone",
+  "category_title": "Rocks, minerals and geological formations",
+  "group": "Fossils",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "GEO-098",
+  "name": "Amber with insect inclusion",
+  "category_title": "Rocks, minerals and geological formations",
+  "group": "Fossils",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "GEO-099",
+  "name": "Fossilised footprint",
+  "category_title": "Rocks, minerals and geological formations",
+  "group": "Fossils",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "GEO-100",
+  "name": "Fossil-bearing rock",
+  "category_title": "Rocks, minerals and geological formations",
+  "group": "Fossils",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "GEO-101",
+  "name": "Green moss",
+  "category_title": "Rocks, minerals and geological formations",
+  "group": "Surface overlays",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "GEO-102",
+  "name": "Yellow lichen",
+  "category_title": "Rocks, minerals and geological formations",
+  "group": "Surface overlays",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "GEO-103",
+  "name": "Grey lichen",
+  "category_title": "Rocks, minerals and geological formations",
+  "group": "Surface overlays",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "GEO-104",
+  "name": "Snow covering",
+  "category_title": "Rocks, minerals and geological formations",
+  "group": "Surface overlays",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "GEO-105",
+  "name": "Ice covering",
+  "category_title": "Rocks, minerals and geological formations",
+  "group": "Surface overlays",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "GEO-106",
+  "name": "Wet surface patches",
+  "category_title": "Rocks, minerals and geological formations",
+  "group": "Surface overlays",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "GEO-107",
+  "name": "Mineral staining",
+  "category_title": "Rocks, minerals and geological formations",
+  "group": "Surface overlays",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "GEO-108",
+  "name": "Rust-coloured weathering",
+  "category_title": "Rocks, minerals and geological formations",
+  "group": "Surface overlays",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "GEO-109",
+  "name": "Surface cracks",
+  "category_title": "Rocks, minerals and geological formations",
+  "group": "Surface overlays",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "GEO-110",
+  "name": "Algae covering",
+  "category_title": "Rocks, minerals and geological formations",
+  "group": "Surface overlays",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "GEO-111",
+  "name": "Sand deposits",
+  "category_title": "Rocks, minerals and geological formations",
+  "group": "Surface overlays",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "GEO-112",
+  "name": "Mineral encrustation",
+  "category_title": "Rocks, minerals and geological formations",
+  "group": "Surface overlays",
+  "type": "Visual asset"
+ }
+]

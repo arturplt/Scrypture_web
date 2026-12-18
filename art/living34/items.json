@@ -1,0 +1,702 @@
+[
+ {
+  "planning_id": "LND-014",
+  "name": "Eroded mountain formation",
+  "category_title": "Mountains, hills, cliffs and distant landscape formations",
+  "group": "Mountains",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "LND-015",
+  "name": "Isolated rocky pinnacle",
+  "category_title": "Mountains, hills, cliffs and distant landscape formations",
+  "group": "Mountains",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "LND-016",
+  "name": "Mountain saddle",
+  "category_title": "Mountains, hills, cliffs and distant landscape formations",
+  "group": "Mountains",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "LND-017",
+  "name": "Coniston Old Man",
+  "category_title": "Mountains, hills, cliffs and distant landscape formations",
+  "group": "Lake District",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "LND-018",
+  "name": "Dow Crag",
+  "category_title": "Mountains, hills, cliffs and distant landscape formations",
+  "group": "Lake District",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "LND-019",
+  "name": "Wetherlam",
+  "category_title": "Mountains, hills, cliffs and distant landscape formations",
+  "group": "Lake District",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "LND-020",
+  "name": "Langdale Pikes",
+  "category_title": "Mountains, hills, cliffs and distant landscape formations",
+  "group": "Lake District",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "LND-021",
+  "name": "Bowfell",
+  "category_title": "Mountains, hills, cliffs and distant landscape formations",
+  "group": "Lake District",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "LND-022",
+  "name": "Crinkle Crags",
+  "category_title": "Mountains, hills, cliffs and distant landscape formations",
+  "group": "Lake District",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "LND-023",
+  "name": "Scafell Pike",
+  "category_title": "Mountains, hills, cliffs and distant landscape formations",
+  "group": "Lake District",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "LND-024",
+  "name": "Great Gable",
+  "category_title": "Mountains, hills, cliffs and distant landscape formations",
+  "group": "Lake District",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "LND-025",
+  "name": "Helvellyn",
+  "category_title": "Mountains, hills, cliffs and distant landscape formations",
+  "group": "Lake District",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "LND-026",
+  "name": "Striding Edge",
+  "category_title": "Mountains, hills, cliffs and distant landscape formations",
+  "group": "Lake District",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "LND-027",
+  "name": "Blencathra",
+  "category_title": "Mountains, hills, cliffs and distant landscape formations",
+  "group": "Lake District",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "LND-028",
+  "name": "Sharp Edge",
+  "category_title": "Mountains, hills, cliffs and distant landscape formations",
+  "group": "Lake District",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "LND-029",
+  "name": "Skiddaw",
+  "category_title": "Mountains, hills, cliffs and distant landscape formations",
+  "group": "Lake District",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "LND-030",
+  "name": "Catbells",
+  "category_title": "Mountains, hills, cliffs and distant landscape formations",
+  "group": "Lake District",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "LND-031",
+  "name": "Fairfield",
+  "category_title": "Mountains, hills, cliffs and distant landscape formations",
+  "group": "Lake District",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "LND-032",
+  "name": "Place Fell",
+  "category_title": "Mountains, hills, cliffs and distant landscape formations",
+  "group": "Lake District",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "LND-033",
+  "name": "The Howgills",
+  "category_title": "Mountains, hills, cliffs and distant landscape formations",
+  "group": "Lake District",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "LND-034",
+  "name": "Borrowdale valley",
+  "category_title": "Mountains, hills, cliffs and distant landscape formations",
+  "group": "Lake District",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "LND-035",
+  "name": "Wasdale valley",
+  "category_title": "Mountains, hills, cliffs and distant landscape formations",
+  "group": "Lake District",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "LND-036",
+  "name": "Coniston Water valley",
+  "category_title": "Mountains, hills, cliffs and distant landscape formations",
+  "group": "Lake District",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "LND-037",
+  "name": "Low rolling hill",
+  "category_title": "Mountains, hills, cliffs and distant landscape formations",
+  "group": "Hills and valleys",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "LND-038",
+  "name": "Medium rounded hill",
+  "category_title": "Mountains, hills, cliffs and distant landscape formations",
+  "group": "Hills and valleys",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "LND-039",
+  "name": "High rounded fell",
+  "category_title": "Mountains, hills, cliffs and distant landscape formations",
+  "group": "Hills and valleys",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "LND-040",
+  "name": "Broad grassy plateau",
+  "category_title": "Mountains, hills, cliffs and distant landscape formations",
+  "group": "Hills and valleys",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "LND-041",
+  "name": "Asymmetrical grassy slope",
+  "category_title": "Mountains, hills, cliffs and distant landscape formations",
+  "group": "Hills and valleys",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "LND-042",
+  "name": "Steep grassy hillside",
+  "category_title": "Mountains, hills, cliffs and distant landscape formations",
+  "group": "Hills and valleys",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "LND-043",
+  "name": "Undulating hill chain",
+  "category_title": "Mountains, hills, cliffs and distant landscape formations",
+  "group": "Hills and valleys",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "LND-044",
+  "name": "Small saddle between hills",
+  "category_title": "Mountains, hills, cliffs and distant landscape formations",
+  "group": "Hills and valleys",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "LND-045",
+  "name": "Broad valley",
+  "category_title": "Mountains, hills, cliffs and distant landscape formations",
+  "group": "Hills and valleys",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "LND-046",
+  "name": "Narrow V-shaped valley",
+  "category_title": "Mountains, hills, cliffs and distant landscape formations",
+  "group": "Hills and valleys",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "LND-047",
+  "name": "Glacial U-shaped valley",
+  "category_title": "Mountains, hills, cliffs and distant landscape formations",
+  "group": "Hills and valleys",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "LND-048",
+  "name": "Hanging valley",
+  "category_title": "Mountains, hills, cliffs and distant landscape formations",
+  "group": "Hills and valleys",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "LND-049",
+  "name": "Rocky gully",
+  "category_title": "Mountains, hills, cliffs and distant landscape formations",
+  "group": "Hills and valleys",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "LND-050",
+  "name": "Mountain corrie",
+  "category_title": "Mountains, hills, cliffs and distant landscape formations",
+  "group": "Hills and valleys",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "LND-051",
+  "name": "Tarn basin",
+  "category_title": "Mountains, hills, cliffs and distant landscape formations",
+  "group": "Hills and valleys",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "LND-052",
+  "name": "Natural hill terrace",
+  "category_title": "Mountains, hills, cliffs and distant landscape formations",
+  "group": "Hills and valleys",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "LND-053",
+  "name": "Flat terrain segment",
+  "category_title": "Mountains, hills, cliffs and distant landscape formations",
+  "group": "Slopes and terraces",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "LND-054",
+  "name": "Near-flat slope",
+  "category_title": "Mountains, hills, cliffs and distant landscape formations",
+  "group": "Slopes and terraces",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "LND-055",
+  "name": "Gentle slope",
+  "category_title": "Mountains, hills, cliffs and distant landscape formations",
+  "group": "Slopes and terraces",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "LND-056",
+  "name": "Moderate slope",
+  "category_title": "Mountains, hills, cliffs and distant landscape formations",
+  "group": "Slopes and terraces",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "LND-057",
+  "name": "Steep slope",
+  "category_title": "Mountains, hills, cliffs and distant landscape formations",
+  "group": "Slopes and terraces",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "LND-058",
+  "name": "Very steep slope",
+  "category_title": "Mountains, hills, cliffs and distant landscape formations",
+  "group": "Slopes and terraces",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "LND-059",
+  "name": "Vertical escarpment",
+  "category_title": "Mountains, hills, cliffs and distant landscape formations",
+  "group": "Slopes and terraces",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "LND-060",
+  "name": "Convex slope transition",
+  "category_title": "Mountains, hills, cliffs and distant landscape formations",
+  "group": "Slopes and terraces",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "LND-061",
+  "name": "Concave slope transition",
+  "category_title": "Mountains, hills, cliffs and distant landscape formations",
+  "group": "Slopes and terraces",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "LND-062",
+  "name": "Rounded hill summit",
+  "category_title": "Mountains, hills, cliffs and distant landscape formations",
+  "group": "Slopes and terraces",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "LND-063",
+  "name": "Plateau edge",
+  "category_title": "Mountains, hills, cliffs and distant landscape formations",
+  "group": "Slopes and terraces",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "LND-064",
+  "name": "Small terrace step",
+  "category_title": "Mountains, hills, cliffs and distant landscape formations",
+  "group": "Slopes and terraces",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "LND-065",
+  "name": "Medium terrace step",
+  "category_title": "Mountains, hills, cliffs and distant landscape formations",
+  "group": "Slopes and terraces",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "LND-066",
+  "name": "Large terrace step",
+  "category_title": "Mountains, hills, cliffs and distant landscape formations",
+  "group": "Slopes and terraces",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "LND-067",
+  "name": "Terrace inner corner",
+  "category_title": "Mountains, hills, cliffs and distant landscape formations",
+  "group": "Slopes and terraces",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "LND-068",
+  "name": "Terrace outer corner",
+  "category_title": "Mountains, hills, cliffs and distant landscape formations",
+  "group": "Slopes and terraces",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "LND-069",
+  "name": "Terrace end cap",
+  "category_title": "Mountains, hills, cliffs and distant landscape formations",
+  "group": "Slopes and terraces",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "LND-070",
+  "name": "Rocky slope transition",
+  "category_title": "Mountains, hills, cliffs and distant landscape formations",
+  "group": "Slopes and terraces",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "LND-071",
+  "name": "Eroded terrace edge",
+  "category_title": "Mountains, hills, cliffs and distant landscape formations",
+  "group": "Slopes and terraces",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "LND-072",
+  "name": "Overhanging terrain edge",
+  "category_title": "Mountains, hills, cliffs and distant landscape formations",
+  "group": "Slopes and terraces",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "LND-073",
+  "name": "Low cliff band",
+  "category_title": "Mountains, hills, cliffs and distant landscape formations",
+  "group": "Cliffs",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "LND-074",
+  "name": "Tall cliff face",
+  "category_title": "Mountains, hills, cliffs and distant landscape formations",
+  "group": "Cliffs",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "LND-075",
+  "name": "Layered cliff face",
+  "category_title": "Mountains, hills, cliffs and distant landscape formations",
+  "group": "Cliffs",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "LND-076",
+  "name": "Fractured cliff wall",
+  "category_title": "Mountains, hills, cliffs and distant landscape formations",
+  "group": "Cliffs",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "LND-077",
+  "name": "Rocky escarpment",
+  "category_title": "Mountains, hills, cliffs and distant landscape formations",
+  "group": "Cliffs",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "LND-078",
+  "name": "Large rock buttress",
+  "category_title": "Mountains, hills, cliffs and distant landscape formations",
+  "group": "Cliffs",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "LND-079",
+  "name": "Isolated rock tower",
+  "category_title": "Mountains, hills, cliffs and distant landscape formations",
+  "group": "Cliffs",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "LND-080",
+  "name": "Mountain crag",
+  "category_title": "Mountains, hills, cliffs and distant landscape formations",
+  "group": "Cliffs",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "LND-081",
+  "name": "Overhanging cliff",
+  "category_title": "Mountains, hills, cliffs and distant landscape formations",
+  "group": "Cliffs",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "LND-082",
+  "name": "Cliff ledge",
+  "category_title": "Mountains, hills, cliffs and distant landscape formations",
+  "group": "Cliffs",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "LND-083",
+  "name": "Stepped rock face",
+  "category_title": "Mountains, hills, cliffs and distant landscape formations",
+  "group": "Cliffs",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "LND-084",
+  "name": "Rocky gorge",
+  "category_title": "Mountains, hills, cliffs and distant landscape formations",
+  "group": "Cliffs",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "LND-085",
+  "name": "Canyon wall",
+  "category_title": "Mountains, hills, cliffs and distant landscape formations",
+  "group": "Cliffs",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "LND-086",
+  "name": "Natural rock bridge",
+  "category_title": "Mountains, hills, cliffs and distant landscape formations",
+  "group": "Cliffs",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "LND-087",
+  "name": "Sea cliff",
+  "category_title": "Mountains, hills, cliffs and distant landscape formations",
+  "group": "Cliffs",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "LND-088",
+  "name": "Coastal headland",
+  "category_title": "Mountains, hills, cliffs and distant landscape formations",
+  "group": "Cliffs",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "LND-089",
+  "name": "Sand dune",
+  "category_title": "Mountains, hills, cliffs and distant landscape formations",
+  "group": "Biome formations",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "LND-090",
+  "name": "Crescent dune",
+  "category_title": "Mountains, hills, cliffs and distant landscape formations",
+  "group": "Biome formations",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "LND-091",
+  "name": "Mesa",
+  "category_title": "Mountains, hills, cliffs and distant landscape formations",
+  "group": "Biome formations",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "LND-092",
+  "name": "Butte",
+  "category_title": "Mountains, hills, cliffs and distant landscape formations",
+  "group": "Biome formations",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "LND-093",
+  "name": "Badlands ridge",
+  "category_title": "Mountains, hills, cliffs and distant landscape formations",
+  "group": "Biome formations",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "LND-094",
+  "name": "Limestone karst tower",
+  "category_title": "Mountains, hills, cliffs and distant landscape formations",
+  "group": "Biome formations",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "LND-095",
+  "name": "Tropical mountain",
+  "category_title": "Mountains, hills, cliffs and distant landscape formations",
+  "group": "Biome formations",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "LND-096",
+  "name": "Forested volcanic slope",
+  "category_title": "Mountains, hills, cliffs and distant landscape formations",
+  "group": "Biome formations",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "LND-097",
+  "name": "Lava field",
+  "category_title": "Mountains, hills, cliffs and distant landscape formations",
+  "group": "Biome formations",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "LND-098",
+  "name": "Glacial moraine",
+  "category_title": "Mountains, hills, cliffs and distant landscape formations",
+  "group": "Biome formations",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "LND-099",
+  "name": "Glacier terminus",
+  "category_title": "Mountains, hills, cliffs and distant landscape formations",
+  "group": "Biome formations",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "LND-100",
+  "name": "Ice-covered plateau",
+  "category_title": "Mountains, hills, cliffs and distant landscape formations",
+  "group": "Biome formations",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "LND-101",
+  "name": "Fjord wall",
+  "category_title": "Mountains, hills, cliffs and distant landscape formations",
+  "group": "Biome formations",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "LND-102",
+  "name": "Flat tundra horizon",
+  "category_title": "Mountains, hills, cliffs and distant landscape formations",
+  "group": "Biome formations",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "LND-103",
+  "name": "Forested rolling hills",
+  "category_title": "Mountains, hills, cliffs and distant landscape formations",
+  "group": "Biome formations",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "LND-104",
+  "name": "Open grassy moorland",
+  "category_title": "Mountains, hills, cliffs and distant landscape formations",
+  "group": "Biome formations",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "LND-105",
+  "name": "Peat-covered uplands",
+  "category_title": "Mountains, hills, cliffs and distant landscape formations",
+  "group": "Biome formations",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "LND-106",
+  "name": "Chalk downland",
+  "category_title": "Mountains, hills, cliffs and distant landscape formations",
+  "group": "Biome formations",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "LND-107",
+  "name": "Atlantic coastal hills",
+  "category_title": "Mountains, hills, cliffs and distant landscape formations",
+  "group": "Biome formations",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "LND-108",
+  "name": "Mediterranean rocky hills",
+  "category_title": "Mountains, hills, cliffs and distant landscape formations",
+  "group": "Biome formations",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "LND-109",
+  "name": "Grassy slope patches",
+  "category_title": "Mountains, hills, cliffs and distant landscape formations",
+  "group": "Overlays",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "LND-110",
+  "name": "Heather-covered slope",
+  "category_title": "Mountains, hills, cliffs and distant landscape formations",
+  "group": "Overlays",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "LND-111",
+  "name": "Mountain scree field",
+  "category_title": "Mountains, hills, cliffs and distant landscape formations",
+  "group": "Overlays",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "LND-112",
+  "name": "Exposed rock bands",
+  "category_title": "Mountains, hills, cliffs and distant landscape formations",
+  "group": "Overlays",
+  "type": "Visual asset"
+ },
+ {
+  "planning_id": "LND-113",
+  "name": "Seasonal snow line",
+  "category_title": "Mountains, hills, cliffs and distant landscape formations",
+  "group": "Overlays",
+  "type": "Visual asset"
+ }
+]
