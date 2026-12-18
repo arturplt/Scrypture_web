@@ -103,4 +103,28 @@ describe('persistent Pen colonies', () => {
     const merged = mergeValley({ ...emptyValley(), rooms: { 8: [f('a', 5, { x: 20 })] } }, { ...emptyValley(), rooms: { 8: [f('a', 1), f('d', 2)] } }, new Set());
     expect(merged.rooms![8].map((r) => [r.id, r.x])).toEqual([['d', 10], ['a', 20]]);
   });
+  it('digs sett and den works that join the existing routes and reach the surface', () => {
+    for (const home of ['sett', 'den'] as const) {
+      const id = Array.from({ length: 128 }, (_, i) => i).find((n) => {
+        const c = generateChunk(n);
+        return c.home === home && !c.water && createColony(c).parent && /badger|fox/i.test(createColony(c).parent!.species.name);
+      });
+      expect(id, home).toBeDefined();
+      const c = generateChunk(id!), p = createColony(c), works = warrenWorks(c);
+      expect(works).toHaveLength(WARREN_STAGES);
+      expect(works[0].chamber).toBeTruthy();
+      expect(works.filter((w) => w.surface).length).toBe(1);
+      const out = works.find((w) => w.surface)!;
+      expect(out.points.slice(-1)[0]).toEqual(out.surface);
+      expect(out.surface!.y).toBe(0);
+      for (const w of works) {
+        for (const q of w.points) {
+          expect(q.x).toBeGreaterThanOrEqual(0);
+          expect(q.x).toBeLessThanOrEqual(256);
+        }
+        expect(c.route.some((q) => q.x === w.points[0].x && q.y === w.points[0].y) || works.some((o) => o !== w && o.points.some((q) => q.x === w.points[0].x))).toBe(true);
+      }
+      expect(p.works).toHaveLength(WARREN_STAGES);
+    }
+  });
 });

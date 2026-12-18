@@ -19,7 +19,7 @@ import { penView, type ScopeBird } from './penView';
 import { penLight } from './penLight';
 import { scopeIsOn, setScope } from './PenScope';
 import { wildOn } from './penPerf';
-import { cutaway, extendGallery, extendWarren, oval, type Stamp } from './penCutaway';
+import { cutaway, extendGallery, extendWarren, mouth, oval, type Stamp } from './penCutaway';
 import { room } from './penRooms';
 import { createSurface } from './penSurface';
 import { actorFrame, blitActor, sleepMark } from './penResidents';
@@ -517,12 +517,11 @@ export function mountNativePen(cv: HTMLCanvasElement, setLocation: (place: strin
           }
         }
       }
-      for (const entrance of c.entrances) {
+      // The ways out the colony has dug reach the ground too, and every mouth looks like its owner's: spoil heaps at a sett, foliage over a den.
+      const dugOut = entry.population.works.filter((w, i) => w.surface && entry.population.warren >= i + 1).map((w) => w.surface!);
+      for (const entrance of [...c.entrances, ...dugOut]) {
         const ex = x + entrance.x, ey = floor + entrance.y;
-        if (!c.water) {
-          oval(g, ex, ey - 2, 19, 10, '#725039');
-          oval(g, ex, ey - 2, 13, 8, '#211925');
-        } else oval(g, ex, ey, 12, 8, '#142436');
+        mouth(g, ex, ey, c.water ? 'water' : c.home === 'sett' ? 'sett' : c.home === 'den' ? 'den' : 'plain', entrance.x + id);
         hits.push({ kind: 'below', key: 'hole' + id, x: ex, y: ey, w: 42, h: 34 });
       }
       if (c.building && (buildings || c.building !== 'cottage')) {
