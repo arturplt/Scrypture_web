@@ -1,0 +1,520 @@
+{
+  "width": 316,
+  "height": 588,
+  "origin": "top-left",
+  "rect": "x y width height",
+  "normal": "linear RGB +X right +Y up +Z viewer",
+  "extrusion": 1,
+  "gutter": 1,
+  "atlases": {
+    "color": "atlas/color.png",
+    "normal": "atlas/normal.png",
+    "height": "atlas/height.png"
+  },
+  "frames": [
+    {
+      "id": "cumulus_1",
+      "type": "cumulus",
+      "w": 128,
+      "h": 42,
+      "pivot": [
+        64,
+        41
+      ],
+      "images": {
+        "color": "sprites/cumulus_1_color.png",
+        "normal": "sprites/cumulus_1_normal.png",
+        "height": "sprites/cumulus_1_height.png"
+      },
+      "rect": [
+        165,
+        204,
+        128,
+        42
+      ]
+    },
+    {
+      "id": "cumulus_2",
+      "type": "cumulus",
+      "w": 138,
+      "h": 78,
+      "pivot": [
+        69,
+        77
+      ],
+      "images": {
+        "color": "sprites/cumulus_2_color.png",
+        "normal": "sprites/cumulus_2_normal.png",
+        "height": "sprites/cumulus_2_height.png"
+      },
+      "rect": [
+        166,
+        2,
+        138,
+        78
+      ]
+    },
+    {
+      "id": "cumulus_3",
+      "type": "cumulus",
+      "w": 140,
+      "h": 67,
+      "pivot": [
+        70,
+        66
+      ],
+      "images": {
+        "color": "sprites/cumulus_3_color.png",
+        "normal": "sprites/cumulus_3_normal.png",
+        "height": "sprites/cumulus_3_height.png"
+      },
+      "rect": [
+        166,
+        84,
+        140,
+        67
+      ]
+    },
+    {
+      "id": "stratocumulus_1",
+      "type": "stratocumulus",
+      "w": 154,
+      "h": 38,
+      "pivot": [
+        77,
+        37
+      ],
+      "images": {
+        "color": "sprites/stratocumulus_1_color.png",
+        "normal": "sprites/stratocumulus_1_normal.png",
+        "height": "sprites/stratocumulus_1_height.png"
+      },
+      "rect": [
+        2,
+        428,
+        154,
+        38
+      ]
+    },
+    {
+      "id": "stratocumulus_2",
+      "type": "stratocumulus",
+      "w": 159,
+      "h": 40,
+      "pivot": [
+        79,
+        39
+      ],
+      "images": {
+        "color": "sprites/stratocumulus_2_color.png",
+        "normal": "sprites/stratocumulus_2_normal.png",
+        "height": "sprites/stratocumulus_2_height.png"
+      },
+      "rect": [
+        2,
+        384,
+        159,
+        40
+      ]
+    },
+    {
+      "id": "stratocumulus_3",
+      "type": "stratocumulus",
+      "w": 159,
+      "h": 43,
+      "pivot": [
+        79,
+        42
+      ],
+      "images": {
+        "color": "sprites/stratocumulus_3_color.png",
+        "normal": "sprites/stratocumulus_3_normal.png",
+        "height": "sprites/stratocumulus_3_height.png"
+      },
+      "rect": [
+        2,
+        337,
+        159,
+        43
+      ]
+    },
+    {
+      "id": "cirrus_1",
+      "type": "cirrus",
+      "w": 145,
+      "h": 39,
+      "pivot": [
+        72,
+        38
+      ],
+      "images": {
+        "color": "sprites/cirrus_1_color.png",
+        "normal": "sprites/cirrus_1_normal.png",
+        "height": "sprites/cirrus_1_height.png"
+      },
+      "rect": [
+        165,
+        250,
+        145,
+        39
+      ]
+    },
+    {
+      "id": "cirrus_2",
+      "type": "cirrus",
+      "w": 152,
+      "h": 32,
+      "pivot": [
+        76,
+        31
+      ],
+      "images": {
+        "color": "sprites/cirrus_2_color.png",
+        "normal": "sprites/cirrus_2_normal.png",
+        "height": "sprites/cirrus_2_height.png"
+      },
+      "rect": [
+        161,
+        465,
+        152,
+        32
+      ]
+    },
+    {
+      "id": "cirrus_3",
+      "type": "cirrus",
+      "w": 144,
+      "h": 45,
+      "pivot": [
+        72,
+        44
+      ],
+      "images": {
+        "color": "sprites/cirrus_3_color.png",
+        "normal": "sprites/cirrus_3_normal.png",
+        "height": "sprites/cirrus_3_height.png"
+      },
+      "rect": [
+        165,
+        155,
+        144,
+        45
+      ]
+    },
+    {
+      "id": "cumulonimbus_1",
+      "type": "cumulonimbus",
+      "w": 158,
+      "h": 86,
+      "pivot": [
+        79,
+        85
+      ],
+      "images": {
+        "color": "sprites/cumulonimbus_1_color.png",
+        "normal": "sprites/cumulonimbus_1_normal.png",
+        "height": "sprites/cumulonimbus_1_height.png"
+      },
+      "rect": [
+        2,
+        197,
+        158,
+        86
+      ]
+    },
+    {
+      "id": "cumulonimbus_2",
+      "type": "cumulonimbus",
+      "w": 160,
+      "h": 95,
+      "pivot": [
+        80,
+        94
+      ],
+      "images": {
+        "color": "sprites/cumulonimbus_2_color.png",
+        "normal": "sprites/cumulonimbus_2_normal.png",
+        "height": "sprites/cumulonimbus_2_height.png"
+      },
+      "rect": [
+        2,
+        2,
+        160,
+        95
+      ]
+    },
+    {
+      "id": "cumulonimbus_3",
+      "type": "cumulonimbus",
+      "w": 159,
+      "h": 92,
+      "pivot": [
+        79,
+        91
+      ],
+      "images": {
+        "color": "sprites/cumulonimbus_3_color.png",
+        "normal": "sprites/cumulonimbus_3_normal.png",
+        "height": "sprites/cumulonimbus_3_height.png"
+      },
+      "rect": [
+        2,
+        101,
+        159,
+        92
+      ]
+    },
+    {
+      "id": "cirrocumulus_1",
+      "type": "cirrocumulus",
+      "w": 139,
+      "h": 28,
+      "pivot": [
+        69,
+        27
+      ],
+      "images": {
+        "color": "sprites/cirrocumulus_1_color.png",
+        "normal": "sprites/cirrocumulus_1_normal.png",
+        "height": "sprites/cirrocumulus_1_height.png"
+      },
+      "rect": [
+        160,
+        537,
+        139,
+        28
+      ]
+    },
+    {
+      "id": "cirrocumulus_2",
+      "type": "cirrocumulus",
+      "w": 143,
+      "h": 32,
+      "pivot": [
+        71,
+        31
+      ],
+      "images": {
+        "color": "sprites/cirrocumulus_2_color.png",
+        "normal": "sprites/cirrocumulus_2_normal.png",
+        "height": "sprites/cirrocumulus_2_height.png"
+      },
+      "rect": [
+        161,
+        501,
+        143,
+        32
+      ]
+    },
+    {
+      "id": "cirrocumulus_3",
+      "type": "cirrocumulus",
+      "w": 151,
+      "h": 33,
+      "pivot": [
+        75,
+        32
+      ],
+      "images": {
+        "color": "sprites/cirrocumulus_3_color.png",
+        "normal": "sprites/cirrocumulus_3_normal.png",
+        "height": "sprites/cirrocumulus_3_height.png"
+      },
+      "rect": [
+        161,
+        428,
+        151,
+        33
+      ]
+    },
+    {
+      "id": "altocumulus_lenticularis_1",
+      "type": "altocumulus_lenticularis",
+      "w": 134,
+      "h": 36,
+      "pivot": [
+        67,
+        35
+      ],
+      "images": {
+        "color": "sprites/altocumulus_lenticularis_1_color.png",
+        "normal": "sprites/altocumulus_lenticularis_1_normal.png",
+        "height": "sprites/altocumulus_lenticularis_1_height.png"
+      },
+      "rect": [
+        165,
+        375,
+        134,
+        36
+      ]
+    },
+    {
+      "id": "altocumulus_lenticularis_2",
+      "type": "altocumulus_lenticularis",
+      "w": 136,
+      "h": 37,
+      "pivot": [
+        68,
+        36
+      ],
+      "images": {
+        "color": "sprites/altocumulus_lenticularis_2_color.png",
+        "normal": "sprites/altocumulus_lenticularis_2_normal.png",
+        "height": "sprites/altocumulus_lenticularis_2_height.png"
+      },
+      "rect": [
+        165,
+        293,
+        136,
+        37
+      ]
+    },
+    {
+      "id": "altocumulus_lenticularis_3",
+      "type": "altocumulus_lenticularis",
+      "w": 133,
+      "h": 37,
+      "pivot": [
+        66,
+        36
+      ],
+      "images": {
+        "color": "sprites/altocumulus_lenticularis_3_color.png",
+        "normal": "sprites/altocumulus_lenticularis_3_normal.png",
+        "height": "sprites/altocumulus_lenticularis_3_height.png"
+      },
+      "rect": [
+        165,
+        334,
+        133,
+        37
+      ]
+    },
+    {
+      "id": "stratus_1",
+      "type": "stratus",
+      "w": 133,
+      "h": 13,
+      "pivot": [
+        66,
+        12
+      ],
+      "images": {
+        "color": "sprites/stratus_1_color.png",
+        "normal": "sprites/stratus_1_normal.png",
+        "height": "sprites/stratus_1_height.png"
+      },
+      "rect": [
+        2,
+        570,
+        133,
+        13
+      ]
+    },
+    {
+      "id": "stratus_2",
+      "type": "stratus",
+      "w": 145,
+      "h": 17,
+      "pivot": [
+        72,
+        16
+      ],
+      "images": {
+        "color": "sprites/stratus_2_color.png",
+        "normal": "sprites/stratus_2_normal.png",
+        "height": "sprites/stratus_2_height.png"
+      },
+      "rect": [
+        145,
+        569,
+        145,
+        17
+      ]
+    },
+    {
+      "id": "stratus_3",
+      "type": "stratus",
+      "w": 139,
+      "h": 20,
+      "pivot": [
+        69,
+        19
+      ],
+      "images": {
+        "color": "sprites/stratus_3_color.png",
+        "normal": "sprites/stratus_3_normal.png",
+        "height": "sprites/stratus_3_height.png"
+      },
+      "rect": [
+        2,
+        546,
+        139,
+        20
+      ]
+    },
+    {
+      "id": "nimbostratus_1",
+      "type": "nimbostratus",
+      "w": 154,
+      "h": 31,
+      "pivot": [
+        77,
+        30
+      ],
+      "images": {
+        "color": "sprites/nimbostratus_1_color.png",
+        "normal": "sprites/nimbostratus_1_normal.png",
+        "height": "sprites/nimbostratus_1_height.png"
+      },
+      "rect": [
+        2,
+        511,
+        154,
+        31
+      ]
+    },
+    {
+      "id": "nimbostratus_2",
+      "type": "nimbostratus",
+      "w": 156,
+      "h": 46,
+      "pivot": [
+        78,
+        45
+      ],
+      "images": {
+        "color": "sprites/nimbostratus_2_color.png",
+        "normal": "sprites/nimbostratus_2_normal.png",
+        "height": "sprites/nimbostratus_2_height.png"
+      },
+      "rect": [
+        2,
+        287,
+        156,
+        46
+      ]
+    },
+    {
+      "id": "nimbostratus_3",
+      "type": "nimbostratus",
+      "w": 155,
+      "h": 37,
+      "pivot": [
+        77,
+        36
+      ],
+      "images": {
+        "color": "sprites/nimbostratus_3_color.png",
+        "normal": "sprites/nimbostratus_3_normal.png",
+        "height": "sprites/nimbostratus_3_height.png"
+      },
+      "rect": [
+        2,
+        470,
+        155,
+        37
+      ]
+    }
+  ]
+}
