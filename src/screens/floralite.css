@@ -6,3 +6,11 @@
 .fl-buttons { flex-wrap: wrap; gap: calc(6 * var(--u)); }
 .fl-buttons .fl-on { filter: brightness(1.4); outline: calc(2 * var(--u)) solid var(--gold); }
 .fl-seed { width: calc(90 * var(--u)); font: inherit; background: var(--bg-3); color: var(--text); border: calc(2 * var(--u)) solid var(--border-dark); padding: calc(4 * var(--u)); }
+
+/* Garden: a plant's four poses in a row, the current one lit, and a bar to the next stage */
+.gd-poses { display: flex; gap: 6px; justify-content: center; align-items: flex-end; }
+.gd-pose { display: flex; flex-direction: column; align-items: center; gap: 2px; flex: 1 1 0; min-width: 0; padding: 3px 1px; border: 1px solid transparent; }
+.gd-pose.gd-now { border-color: #e8c85a; background: rgba(232, 200, 90, .15); }
+.gd-pose.gd-later { opacity: .35; }
+.gd-bar { height: 6px; background: rgba(0, 0, 0, .45); border: 1px solid #5a4318; }
+.gd-bar > div { height: 100%; background: #6fb23a; }

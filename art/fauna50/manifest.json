@@ -1,0 +1,4104 @@
+{
+ "entries": [
+  {
+   "planning_id": "B01-01",
+   "name": "European robin",
+   "source": "b01",
+   "scientificName": "Erithacus rubecula",
+   "group": "garden",
+   "habitats": [
+    "Surface",
+    "canopy",
+    "atmosphere"
+   ],
+   "poses": [
+    "idle",
+    "eat",
+    "flight1",
+    "flight2",
+    "flight3"
+   ],
+   "lods": [
+    {
+     "side": 64,
+     "pivot": [
+      32,
+      54
+     ]
+    },
+    {
+     "side": 32,
+     "pivot": [
+      16,
+      27
+     ]
+    },
+    {
+     "side": 16,
+     "pivot": [
+      8,
+      14
+     ]
+    }
+   ]
+  },
+  {
+   "planning_id": "B01-02",
+   "name": "Common blackbird",
+   "source": "b10",
+   "scientificName": "Turdus merula",
+   "group": "thrushes",
+   "habitats": [
+    "Surface",
+    "canopy",
+    "atmosphere"
+   ],
+   "poses": [
+    "idle",
+    "eat",
+    "flight1",
+    "flight2",
+    "flight3"
+   ],
+   "lods": [
+    {
+     "side": 96,
+     "pivot": [
+      48,
+      86
+     ]
+    },
+    {
+     "side": 48,
+     "pivot": [
+      24,
+      43
+     ]
+    },
+    {
+     "side": 24,
+     "pivot": [
+      12,
+      22
+     ]
+    }
+   ]
+  },
+  {
+   "planning_id": "B01-03",
+   "name": "Song thrush",
+   "source": "b11",
+   "scientificName": "Turdus philomelos",
+   "group": "thrushes",
+   "habitats": [
+    "Surface",
+    "canopy",
+    "atmosphere"
+   ],
+   "poses": [
+    "idle",
+    "eat",
+    "flight1",
+    "flight2",
+    "flight3"
+   ],
+   "lods": [
+    {
+     "side": 96,
+     "pivot": [
+      48,
+      86
+     ]
+    },
+    {
+     "side": 48,
+     "pivot": [
+      24,
+      43
+     ]
+    },
+    {
+     "side": 24,
+     "pivot": [
+      12,
+      22
+     ]
+    }
+   ]
+  },
+  {
+   "planning_id": "B01-04",
+   "name": "Mistle thrush",
+   "source": "b12",
+   "scientificName": "Turdus viscivorus",
+   "group": "thrushes",
+   "habitats": [
+    "Surface",
+    "canopy",
+    "atmosphere"
+   ],
+   "poses": [
+    "idle",
+    "eat",
+    "flight1",
+    "flight2",
+    "flight3"
+   ],
+   "lods": [
+    {
+     "side": 96,
+     "pivot": [
+      48,
+      86
+     ]
+    },
+    {
+     "side": 48,
+     "pivot": [
+      24,
+      43
+     ]
+    },
+    {
+     "side": 24,
+     "pivot": [
+      12,
+      22
+     ]
+    }
+   ]
+  },
+  {
+   "planning_id": "B01-05",
+   "name": "Blue tit",
+   "source": "b02",
+   "scientificName": "Cyanistes caeruleus",
+   "group": "garden",
+   "habitats": [
+    "Surface",
+    "canopy",
+    "atmosphere"
+   ],
+   "poses": [
+    "idle",
+    "eat",
+    "flight1",
+    "flight2",
+    "flight3"
+   ],
+   "lods": [
+    {
+     "side": 64,
+     "pivot": [
+      32,
+      54
+     ]
+    },
+    {
+     "side": 32,
+     "pivot": [
+      16,
+      27
+     ]
+    },
+    {
+     "side": 16,
+     "pivot": [
+      8,
+      14
+     ]
+    }
+   ]
+  },
+  {
+   "planning_id": "B01-06",
+   "name": "Great tit",
+   "source": "b03",
+   "scientificName": "Parus major",
+   "group": "garden",
+   "habitats": [
+    "Surface",
+    "canopy",
+    "atmosphere"
+   ],
+   "poses": [
+    "idle",
+    "eat",
+    "flight1",
+    "flight2",
+    "flight3"
+   ],
+   "lods": [
+    {
+     "side": 64,
+     "pivot": [
+      32,
+      54
+     ]
+    },
+    {
+     "side": 32,
+     "pivot": [
+      16,
+      27
+     ]
+    },
+    {
+     "side": 16,
+     "pivot": [
+      8,
+      14
+     ]
+    }
+   ]
+  },
+  {
+   "planning_id": "B01-07",
+   "name": "Coal tit",
+   "source": "b04",
+   "scientificName": "Periparus ater",
+   "group": "garden",
+   "habitats": [
+    "Surface",
+    "canopy",
+    "atmosphere"
+   ],
+   "poses": [
+    "idle",
+    "eat",
+    "flight1",
+    "flight2",
+    "flight3"
+   ],
+   "lods": [
+    {
+     "side": 64,
+     "pivot": [
+      32,
+      54
+     ]
+    },
+    {
+     "side": 32,
+     "pivot": [
+      16,
+      27
+     ]
+    },
+    {
+     "side": 16,
+     "pivot": [
+      8,
+      14
+     ]
+    }
+   ]
+  },
+  {
+   "planning_id": "B01-08",
+   "name": "Long-tailed tit",
+   "source": "b05",
+   "scientificName": "Aegithalos caudatus",
+   "group": "garden",
+   "habitats": [
+    "Surface",
+    "canopy",
+    "atmosphere"
+   ],
+   "poses": [
+    "idle",
+    "eat",
+    "flight1",
+    "flight2",
+    "flight3"
+   ],
+   "lods": [
+    {
+     "side": 64,
+     "pivot": [
+      32,
+      54
+     ]
+    },
+    {
+     "side": 32,
+     "pivot": [
+      16,
+      27
+     ]
+    },
+    {
+     "side": 16,
+     "pivot": [
+      8,
+      14
+     ]
+    }
+   ]
+  },
+  {
+   "planning_id": "B01-09",
+   "name": "Eurasian wren",
+   "source": "b09",
+   "scientificName": "Troglodytes troglodytes",
+   "group": "garden",
+   "habitats": [
+    "Surface",
+    "canopy",
+    "atmosphere"
+   ],
+   "poses": [
+    "idle",
+    "eat",
+    "flight1",
+    "flight2",
+    "flight3"
+   ],
+   "lods": [
+    {
+     "side": 64,
+     "pivot": [
+      32,
+      54
+     ]
+    },
+    {
+     "side": 32,
+     "pivot": [
+      16,
+      27
+     ]
+    },
+    {
+     "side": 16,
+     "pivot": [
+      8,
+      14
+     ]
+    }
+   ]
+  },
+  {
+   "planning_id": "B01-10",
+   "name": "Dunnock",
+   "source": "b08",
+   "scientificName": "Prunella modularis",
+   "group": "garden",
+   "habitats": [
+    "Surface",
+    "canopy",
+    "atmosphere"
+   ],
+   "poses": [
+    "idle",
+    "eat",
+    "flight1",
+    "flight2",
+    "flight3"
+   ],
+   "lods": [
+    {
+     "side": 64,
+     "pivot": [
+      32,
+      54
+     ]
+    },
+    {
+     "side": 32,
+     "pivot": [
+      16,
+      27
+     ]
+    },
+    {
+     "side": 16,
+     "pivot": [
+      8,
+      14
+     ]
+    }
+   ]
+  },
+  {
+   "planning_id": "B01-11",
+   "name": "House sparrow",
+   "source": "b06",
+   "scientificName": "Passer domesticus",
+   "group": "garden",
+   "habitats": [
+    "Surface",
+    "canopy",
+    "atmosphere"
+   ],
+   "poses": [
+    "idle",
+    "eat",
+    "flight1",
+    "flight2",
+    "flight3"
+   ],
+   "lods": [
+    {
+     "side": 64,
+     "pivot": [
+      32,
+      54
+     ]
+    },
+    {
+     "side": 32,
+     "pivot": [
+      16,
+      27
+     ]
+    },
+    {
+     "side": 16,
+     "pivot": [
+      8,
+      14
+     ]
+    }
+   ]
+  },
+  {
+   "planning_id": "B01-12",
+   "name": "Tree sparrow",
+   "source": "b07",
+   "scientificName": "Passer montanus",
+   "group": "garden",
+   "habitats": [
+    "Surface",
+    "canopy",
+    "atmosphere"
+   ],
+   "poses": [
+    "idle",
+    "eat",
+    "flight1",
+    "flight2",
+    "flight3"
+   ],
+   "lods": [
+    {
+     "side": 64,
+     "pivot": [
+      32,
+      54
+     ]
+    },
+    {
+     "side": 32,
+     "pivot": [
+      16,
+      27
+     ]
+    },
+    {
+     "side": 16,
+     "pivot": [
+      8,
+      14
+     ]
+    }
+   ]
+  },
+  {
+   "planning_id": "B01-13",
+   "name": "Chaffinch",
+   "source": "b14",
+   "scientificName": "Fringilla coelebs",
+   "group": "finches",
+   "habitats": [
+    "Surface",
+    "canopy",
+    "atmosphere"
+   ],
+   "poses": [
+    "idle",
+    "eat",
+    "flight1",
+    "flight2",
+    "flight3"
+   ],
+   "lods": [
+    {
+     "side": 64,
+     "pivot": [
+      32,
+      54
+     ]
+    },
+    {
+     "side": 32,
+     "pivot": [
+      16,
+      27
+     ]
+    },
+    {
+     "side": 16,
+     "pivot": [
+      8,
+      14
+     ]
+    }
+   ]
+  },
+  {
+   "planning_id": "B01-14",
+   "name": "Goldfinch",
+   "source": "b15",
+   "scientificName": "Carduelis carduelis",
+   "group": "finches",
+   "habitats": [
+    "Surface",
+    "canopy",
+    "atmosphere"
+   ],
+   "poses": [
+    "idle",
+    "eat",
+    "flight1",
+    "flight2",
+    "flight3"
+   ],
+   "lods": [
+    {
+     "side": 64,
+     "pivot": [
+      32,
+      54
+     ]
+    },
+    {
+     "side": 32,
+     "pivot": [
+      16,
+      27
+     ]
+    },
+    {
+     "side": 16,
+     "pivot": [
+      8,
+      14
+     ]
+    }
+   ]
+  },
+  {
+   "planning_id": "B01-15",
+   "name": "Greenfinch",
+   "source": "b16",
+   "scientificName": "Chloris chloris",
+   "group": "finches",
+   "habitats": [
+    "Surface",
+    "canopy",
+    "atmosphere"
+   ],
+   "poses": [
+    "idle",
+    "eat",
+    "flight1",
+    "flight2",
+    "flight3"
+   ],
+   "lods": [
+    {
+     "side": 64,
+     "pivot": [
+      32,
+      54
+     ]
+    },
+    {
+     "side": 32,
+     "pivot": [
+      16,
+      27
+     ]
+    },
+    {
+     "side": 16,
+     "pivot": [
+      8,
+      14
+     ]
+    }
+   ]
+  },
+  {
+   "planning_id": "B01-16",
+   "name": "Bullfinch",
+   "source": "b17",
+   "scientificName": "Pyrrhula pyrrhula",
+   "group": "finches",
+   "habitats": [
+    "Surface",
+    "canopy",
+    "atmosphere"
+   ],
+   "poses": [
+    "idle",
+    "eat",
+    "flight1",
+    "flight2",
+    "flight3"
+   ],
+   "lods": [
+    {
+     "side": 64,
+     "pivot": [
+      32,
+      54
+     ]
+    },
+    {
+     "side": 32,
+     "pivot": [
+      16,
+      27
+     ]
+    },
+    {
+     "side": 16,
+     "pivot": [
+      8,
+      14
+     ]
+    }
+   ]
+  },
+  {
+   "planning_id": "B01-17",
+   "name": "Siskin",
+   "source": "b18",
+   "scientificName": "Spinus spinus",
+   "group": "finches",
+   "habitats": [
+    "Surface",
+    "canopy",
+    "atmosphere"
+   ],
+   "poses": [
+    "idle",
+    "eat",
+    "flight1",
+    "flight2",
+    "flight3"
+   ],
+   "lods": [
+    {
+     "side": 64,
+     "pivot": [
+      32,
+      54
+     ]
+    },
+    {
+     "side": 32,
+     "pivot": [
+      16,
+      27
+     ]
+    },
+    {
+     "side": 16,
+     "pivot": [
+      8,
+      14
+     ]
+    }
+   ]
+  },
+  {
+   "planning_id": "B01-18",
+   "name": "Nuthatch",
+   "source": "b20",
+   "scientificName": "Sitta europaea",
+   "group": "woods",
+   "habitats": [
+    "Surface",
+    "canopy",
+    "atmosphere"
+   ],
+   "poses": [
+    "idle",
+    "eat",
+    "flight1",
+    "flight2",
+    "flight3"
+   ],
+   "lods": [
+    {
+     "side": 64,
+     "pivot": [
+      32,
+      54
+     ]
+    },
+    {
+     "side": 32,
+     "pivot": [
+      16,
+      27
+     ]
+    },
+    {
+     "side": 16,
+     "pivot": [
+      8,
+      14
+     ]
+    }
+   ]
+  },
+  {
+   "planning_id": "B01-19",
+   "name": "Treecreeper",
+   "source": "b21",
+   "scientificName": "Certhia familiaris",
+   "group": "woods",
+   "habitats": [
+    "Surface",
+    "canopy",
+    "atmosphere"
+   ],
+   "poses": [
+    "idle",
+    "eat",
+    "flight1",
+    "flight2",
+    "flight3"
+   ],
+   "lods": [
+    {
+     "side": 64,
+     "pivot": [
+      32,
+      54
+     ]
+    },
+    {
+     "side": 32,
+     "pivot": [
+      16,
+      27
+     ]
+    },
+    {
+     "side": 16,
+     "pivot": [
+      8,
+      14
+     ]
+    }
+   ]
+  },
+  {
+   "planning_id": "B01-20",
+   "name": "Great spotted woodpecker",
+   "source": "b22",
+   "scientificName": "Dendrocopos major",
+   "group": "woods",
+   "habitats": [
+    "Surface",
+    "canopy",
+    "atmosphere"
+   ],
+   "poses": [
+    "idle",
+    "eat",
+    "flight1",
+    "flight2",
+    "flight3"
+   ],
+   "lods": [
+    {
+     "side": 96,
+     "pivot": [
+      48,
+      86
+     ]
+    },
+    {
+     "side": 48,
+     "pivot": [
+      24,
+      43
+     ]
+    },
+    {
+     "side": 24,
+     "pivot": [
+      12,
+      22
+     ]
+    }
+   ]
+  },
+  {
+   "planning_id": "B01-21",
+   "name": "Green woodpecker",
+   "source": "b23",
+   "scientificName": "Picus viridis",
+   "group": "woods",
+   "habitats": [
+    "Surface",
+    "canopy",
+    "atmosphere"
+   ],
+   "poses": [
+    "idle",
+    "eat",
+    "flight1",
+    "flight2",
+    "flight3"
+   ],
+   "lods": [
+    {
+     "side": 96,
+     "pivot": [
+      48,
+      86
+     ]
+    },
+    {
+     "side": 48,
+     "pivot": [
+      24,
+      43
+     ]
+    },
+    {
+     "side": 24,
+     "pivot": [
+      12,
+      22
+     ]
+    }
+   ]
+  },
+  {
+   "planning_id": "B01-22",
+   "name": "Eurasian jay",
+   "source": "b35",
+   "scientificName": "Garrulus glandarius",
+   "group": "crows",
+   "habitats": [
+    "Surface",
+    "canopy",
+    "atmosphere"
+   ],
+   "poses": [
+    "idle",
+    "eat",
+    "flight1",
+    "flight2",
+    "flight3"
+   ],
+   "lods": [
+    {
+     "side": 160,
+     "pivot": [
+      80,
+      150
+     ]
+    },
+    {
+     "side": 80,
+     "pivot": [
+      40,
+      75
+     ]
+    },
+    {
+     "side": 40,
+     "pivot": [
+      20,
+      38
+     ]
+    }
+   ]
+  },
+  {
+   "planning_id": "B01-23",
+   "name": "Common starling",
+   "source": "b13",
+   "scientificName": "Sturnus vulgaris",
+   "group": "thrushes",
+   "habitats": [
+    "Surface",
+    "canopy",
+    "atmosphere"
+   ],
+   "poses": [
+    "idle",
+    "eat",
+    "flight1",
+    "flight2",
+    "flight3"
+   ],
+   "lods": [
+    {
+     "side": 96,
+     "pivot": [
+      48,
+      86
+     ]
+    },
+    {
+     "side": 48,
+     "pivot": [
+      24,
+      43
+     ]
+    },
+    {
+     "side": 24,
+     "pivot": [
+      12,
+      22
+     ]
+    }
+   ]
+  },
+  {
+   "planning_id": "B01-24",
+   "name": "Woodpigeon",
+   "source": "b36",
+   "scientificName": "Columba palumbus",
+   "group": "pigeons",
+   "habitats": [
+    "Surface",
+    "canopy",
+    "atmosphere"
+   ],
+   "poses": [
+    "idle",
+    "eat",
+    "flight1",
+    "flight2",
+    "flight3"
+   ],
+   "lods": [
+    {
+     "side": 160,
+     "pivot": [
+      80,
+      150
+     ]
+    },
+    {
+     "side": 80,
+     "pivot": [
+      40,
+      75
+     ]
+    },
+    {
+     "side": 40,
+     "pivot": [
+      20,
+      38
+     ]
+    }
+   ]
+  },
+  {
+   "planning_id": "B01-25",
+   "name": "Collared dove",
+   "source": "b39",
+   "scientificName": "Streptopelia decaocto",
+   "group": "pigeons",
+   "habitats": [
+    "Surface",
+    "canopy",
+    "atmosphere"
+   ],
+   "poses": [
+    "idle",
+    "eat",
+    "flight1",
+    "flight2",
+    "flight3"
+   ],
+   "lods": [
+    {
+     "side": 160,
+     "pivot": [
+      80,
+      150
+     ]
+    },
+    {
+     "side": 80,
+     "pivot": [
+      40,
+      75
+     ]
+    },
+    {
+     "side": 40,
+     "pivot": [
+      20,
+      38
+     ]
+    }
+   ]
+  },
+  {
+   "planning_id": "B02-01",
+   "name": "Common raven",
+   "source": "b31",
+   "scientificName": "Corvus corax",
+   "group": "crows",
+   "habitats": [
+    "Meadow",
+    "uplands",
+    "atmosphere"
+   ],
+   "poses": [
+    "idle",
+    "eat",
+    "flight1",
+    "flight2",
+    "flight3"
+   ],
+   "lods": [
+    {
+     "side": 160,
+     "pivot": [
+      80,
+      150
+     ]
+    },
+    {
+     "side": 80,
+     "pivot": [
+      40,
+      75
+     ]
+    },
+    {
+     "side": 40,
+     "pivot": [
+      20,
+      38
+     ]
+    }
+   ]
+  },
+  {
+   "planning_id": "B02-02",
+   "name": "Carrion crow",
+   "source": "b29",
+   "scientificName": "Corvus corone",
+   "group": "crows",
+   "habitats": [
+    "Meadow",
+    "uplands",
+    "atmosphere"
+   ],
+   "poses": [
+    "idle",
+    "eat",
+    "flight1",
+    "flight2",
+    "flight3"
+   ],
+   "lods": [
+    {
+     "side": 128,
+     "pivot": [
+      64,
+      118
+     ]
+    },
+    {
+     "side": 64,
+     "pivot": [
+      32,
+      59
+     ]
+    },
+    {
+     "side": 32,
+     "pivot": [
+      16,
+      30
+     ]
+    }
+   ]
+  },
+  {
+   "planning_id": "B02-03",
+   "name": "Rook",
+   "source": "b32",
+   "scientificName": "Corvus frugilegus",
+   "group": "crows",
+   "habitats": [
+    "Meadow",
+    "uplands",
+    "atmosphere"
+   ],
+   "poses": [
+    "idle",
+    "eat",
+    "flight1",
+    "flight2",
+    "flight3"
+   ],
+   "lods": [
+    {
+     "side": 160,
+     "pivot": [
+      80,
+      150
+     ]
+    },
+    {
+     "side": 80,
+     "pivot": [
+      40,
+      75
+     ]
+    },
+    {
+     "side": 40,
+     "pivot": [
+      20,
+      38
+     ]
+    }
+   ]
+  },
+  {
+   "planning_id": "B02-04",
+   "name": "Jackdaw",
+   "source": "b33",
+   "scientificName": "Coloeus monedula",
+   "group": "crows",
+   "habitats": [
+    "Meadow",
+    "uplands",
+    "atmosphere"
+   ],
+   "poses": [
+    "idle",
+    "eat",
+    "flight1",
+    "flight2",
+    "flight3"
+   ],
+   "lods": [
+    {
+     "side": 160,
+     "pivot": [
+      80,
+      150
+     ]
+    },
+    {
+     "side": 80,
+     "pivot": [
+      40,
+      75
+     ]
+    },
+    {
+     "side": 40,
+     "pivot": [
+      20,
+      38
+     ]
+    }
+   ]
+  },
+  {
+   "planning_id": "B02-05",
+   "name": "Magpie",
+   "source": "b34",
+   "scientificName": "Pica pica",
+   "group": "crows",
+   "habitats": [
+    "Meadow",
+    "uplands",
+    "atmosphere"
+   ],
+   "poses": [
+    "idle",
+    "eat",
+    "flight1",
+    "flight2",
+    "flight3"
+   ],
+   "lods": [
+    {
+     "side": 160,
+     "pivot": [
+      80,
+      150
+     ]
+    },
+    {
+     "side": 80,
+     "pivot": [
+      40,
+      75
+     ]
+    },
+    {
+     "side": 40,
+     "pivot": [
+      20,
+      38
+     ]
+    }
+   ]
+  },
+  {
+   "planning_id": "B02-06",
+   "name": "Skylark",
+   "source": "b43",
+   "scientificName": "Alauda arvensis",
+   "group": "meadows",
+   "habitats": [
+    "Meadow",
+    "uplands",
+    "atmosphere"
+   ],
+   "poses": [
+    "idle",
+    "eat",
+    "flight1",
+    "flight2",
+    "flight3"
+   ],
+   "lods": [
+    {
+     "side": 96,
+     "pivot": [
+      48,
+      86
+     ]
+    },
+    {
+     "side": 48,
+     "pivot": [
+      24,
+      43
+     ]
+    },
+    {
+     "side": 24,
+     "pivot": [
+      12,
+      22
+     ]
+    }
+   ]
+  },
+  {
+   "planning_id": "B02-07",
+   "name": "Meadow pipit",
+   "source": "b44",
+   "scientificName": "Anthus pratensis",
+   "group": "meadows",
+   "habitats": [
+    "Meadow",
+    "uplands",
+    "atmosphere"
+   ],
+   "poses": [
+    "idle",
+    "eat",
+    "flight1",
+    "flight2",
+    "flight3"
+   ],
+   "lods": [
+    {
+     "side": 96,
+     "pivot": [
+      48,
+      86
+     ]
+    },
+    {
+     "side": 48,
+     "pivot": [
+      24,
+      43
+     ]
+    },
+    {
+     "side": 24,
+     "pivot": [
+      12,
+      22
+     ]
+    }
+   ]
+  },
+  {
+   "planning_id": "B02-08",
+   "name": "Pied wagtail",
+   "source": "b45",
+   "scientificName": "Motacilla alba",
+   "group": "meadows",
+   "habitats": [
+    "Meadow",
+    "uplands",
+    "atmosphere"
+   ],
+   "poses": [
+    "idle",
+    "eat",
+    "flight1",
+    "flight2",
+    "flight3"
+   ],
+   "lods": [
+    {
+     "side": 96,
+     "pivot": [
+      48,
+      86
+     ]
+    },
+    {
+     "side": 48,
+     "pivot": [
+      24,
+      43
+     ]
+    },
+    {
+     "side": 24,
+     "pivot": [
+      12,
+      22
+     ]
+    }
+   ]
+  },
+  {
+   "planning_id": "B02-09",
+   "name": "Grey wagtail",
+   "source": "b60",
+   "scientificName": "Motacilla cinerea",
+   "group": "meadows",
+   "habitats": [
+    "Meadow",
+    "uplands",
+    "atmosphere"
+   ],
+   "poses": [
+    "idle",
+    "eat",
+    "flight1",
+    "flight2",
+    "flight3"
+   ],
+   "lods": [
+    {
+     "side": 96,
+     "pivot": [
+      48,
+      86
+     ]
+    },
+    {
+     "side": 48,
+     "pivot": [
+      24,
+      43
+     ]
+    },
+    {
+     "side": 24,
+     "pivot": [
+      12,
+      22
+     ]
+    }
+   ]
+  },
+  {
+   "planning_id": "B02-10",
+   "name": "Stonechat",
+   "source": "b49",
+   "scientificName": "Saxicola rubicola",
+   "group": "meadows",
+   "habitats": [
+    "Meadow",
+    "uplands",
+    "atmosphere"
+   ],
+   "poses": [
+    "idle",
+    "eat",
+    "flight1",
+    "flight2",
+    "flight3"
+   ],
+   "lods": [
+    {
+     "side": 96,
+     "pivot": [
+      48,
+      86
+     ]
+    },
+    {
+     "side": 48,
+     "pivot": [
+      24,
+      43
+     ]
+    },
+    {
+     "side": 24,
+     "pivot": [
+      12,
+      22
+     ]
+    }
+   ]
+  },
+  {
+   "planning_id": "B02-11",
+   "name": "Northern wheatear",
+   "source": "b50",
+   "scientificName": "Oenanthe oenanthe",
+   "group": "meadows",
+   "habitats": [
+    "Meadow",
+    "uplands",
+    "atmosphere"
+   ],
+   "poses": [
+    "idle",
+    "eat",
+    "flight1",
+    "flight2",
+    "flight3"
+   ],
+   "lods": [
+    {
+     "side": 96,
+     "pivot": [
+      48,
+      86
+     ]
+    },
+    {
+     "side": 48,
+     "pivot": [
+      24,
+      43
+     ]
+    },
+    {
+     "side": 24,
+     "pivot": [
+      12,
+      22
+     ]
+    }
+   ]
+  },
+  {
+   "planning_id": "B02-12",
+   "name": "Yellowhammer",
+   "source": "b47",
+   "scientificName": "Emberiza citrinella",
+   "group": "finches",
+   "habitats": [
+    "Meadow",
+    "uplands",
+    "atmosphere"
+   ],
+   "poses": [
+    "idle",
+    "eat",
+    "flight1",
+    "flight2",
+    "flight3"
+   ],
+   "lods": [
+    {
+     "side": 96,
+     "pivot": [
+      48,
+      86
+     ]
+    },
+    {
+     "side": 48,
+     "pivot": [
+      24,
+      43
+     ]
+    },
+    {
+     "side": 24,
+     "pivot": [
+      12,
+      22
+     ]
+    }
+   ]
+  },
+  {
+   "planning_id": "B02-13",
+   "name": "Reed bunting",
+   "source": "b52",
+   "scientificName": "Emberiza schoeniclus",
+   "group": "finches",
+   "habitats": [
+    "Meadow",
+    "uplands",
+    "atmosphere"
+   ],
+   "poses": [
+    "idle",
+    "eat",
+    "flight1",
+    "flight2",
+    "flight3"
+   ],
+   "lods": [
+    {
+     "side": 96,
+     "pivot": [
+      48,
+      86
+     ]
+    },
+    {
+     "side": 48,
+     "pivot": [
+      24,
+      43
+     ]
+    },
+    {
+     "side": 24,
+     "pivot": [
+      12,
+      22
+     ]
+    }
+   ]
+  },
+  {
+   "planning_id": "B02-14",
+   "name": "Common pheasant",
+   "source": "b40",
+   "scientificName": "Phasianus colchicus",
+   "group": "pigeons",
+   "habitats": [
+    "Meadow",
+    "uplands",
+    "atmosphere"
+   ],
+   "poses": [
+    "idle",
+    "eat",
+    "flight1",
+    "flight2",
+    "flight3"
+   ],
+   "lods": [
+    {
+     "side": 160,
+     "pivot": [
+      80,
+      150
+     ]
+    },
+    {
+     "side": 80,
+     "pivot": [
+      40,
+      75
+     ]
+    },
+    {
+     "side": 40,
+     "pivot": [
+      20,
+      38
+     ]
+    }
+   ]
+  },
+  {
+   "planning_id": "B02-15",
+   "name": "Red grouse",
+   "source": "b93",
+   "scientificName": "Lagopus lagopus",
+   "group": "moor",
+   "habitats": [
+    "Meadow",
+    "uplands",
+    "atmosphere"
+   ],
+   "poses": [
+    "idle",
+    "eat",
+    "flight1",
+    "flight2",
+    "flight3"
+   ],
+   "lods": [
+    {
+     "side": 160,
+     "pivot": [
+      80,
+      150
+     ]
+    },
+    {
+     "side": 80,
+     "pivot": [
+      40,
+      75
+     ]
+    },
+    {
+     "side": 40,
+     "pivot": [
+      20,
+      38
+     ]
+    }
+   ]
+  },
+  {
+   "planning_id": "B03-01",
+   "name": "Golden eagle",
+   "source": "b87",
+   "scientificName": "Aquila chrysaetos",
+   "group": "raptors",
+   "habitats": [
+    "Atmosphere",
+    "woodland",
+    "uplands"
+   ],
+   "poses": [
+    "idle",
+    "eat",
+    "flight1",
+    "flight2",
+    "flight3"
+   ],
+   "lods": [
+    {
+     "side": 192,
+     "pivot": [
+      96,
+      182
+     ]
+    },
+    {
+     "side": 96,
+     "pivot": [
+      48,
+      91
+     ]
+    },
+    {
+     "side": 48,
+     "pivot": [
+      24,
+      46
+     ]
+    }
+   ]
+  },
+  {
+   "planning_id": "B03-03",
+   "name": "Common buzzard",
+   "source": "b80",
+   "scientificName": "Buteo buteo",
+   "group": "raptors",
+   "habitats": [
+    "Atmosphere",
+    "woodland",
+    "uplands"
+   ],
+   "poses": [
+    "idle",
+    "eat",
+    "flight1",
+    "flight2",
+    "flight3"
+   ],
+   "lods": [
+    {
+     "side": 192,
+     "pivot": [
+      96,
+      182
+     ]
+    },
+    {
+     "side": 96,
+     "pivot": [
+      48,
+      91
+     ]
+    },
+    {
+     "side": 48,
+     "pivot": [
+      24,
+      46
+     ]
+    }
+   ]
+  },
+  {
+   "planning_id": "B03-04",
+   "name": "Red kite",
+   "source": "b81",
+   "scientificName": "Milvus milvus",
+   "group": "raptors",
+   "habitats": [
+    "Atmosphere",
+    "woodland",
+    "uplands"
+   ],
+   "poses": [
+    "idle",
+    "eat",
+    "flight1",
+    "flight2",
+    "flight3"
+   ],
+   "lods": [
+    {
+     "side": 192,
+     "pivot": [
+      96,
+      182
+     ]
+    },
+    {
+     "side": 96,
+     "pivot": [
+      48,
+      91
+     ]
+    },
+    {
+     "side": 48,
+     "pivot": [
+      24,
+      46
+     ]
+    }
+   ]
+  },
+  {
+   "planning_id": "B03-05",
+   "name": "Osprey",
+   "source": "b86",
+   "scientificName": "Pandion haliaetus",
+   "group": "raptors",
+   "habitats": [
+    "Atmosphere",
+    "woodland",
+    "uplands"
+   ],
+   "poses": [
+    "idle",
+    "eat",
+    "flight1",
+    "flight2",
+    "flight3"
+   ],
+   "lods": [
+    {
+     "side": 160,
+     "pivot": [
+      80,
+      150
+     ]
+    },
+    {
+     "side": 80,
+     "pivot": [
+      40,
+      75
+     ]
+    },
+    {
+     "side": 40,
+     "pivot": [
+      20,
+      38
+     ]
+    }
+   ]
+  },
+  {
+   "planning_id": "B03-06",
+   "name": "Peregrine falcon",
+   "source": "b84",
+   "scientificName": "Falco peregrinus",
+   "group": "raptors",
+   "habitats": [
+    "Atmosphere",
+    "woodland",
+    "uplands"
+   ],
+   "poses": [
+    "idle",
+    "eat",
+    "flight1",
+    "flight2",
+    "flight3"
+   ],
+   "lods": [
+    {
+     "side": 160,
+     "pivot": [
+      80,
+      150
+     ]
+    },
+    {
+     "side": 80,
+     "pivot": [
+      40,
+      75
+     ]
+    },
+    {
+     "side": 40,
+     "pivot": [
+      20,
+      38
+     ]
+    }
+   ]
+  },
+  {
+   "planning_id": "B03-07",
+   "name": "Common kestrel",
+   "source": "b83",
+   "scientificName": "Falco tinnunculus",
+   "group": "raptors",
+   "habitats": [
+    "Atmosphere",
+    "woodland",
+    "uplands"
+   ],
+   "poses": [
+    "idle",
+    "eat",
+    "flight1",
+    "flight2",
+    "flight3"
+   ],
+   "lods": [
+    {
+     "side": 160,
+     "pivot": [
+      80,
+      150
+     ]
+    },
+    {
+     "side": 80,
+     "pivot": [
+      40,
+      75
+     ]
+    },
+    {
+     "side": 40,
+     "pivot": [
+      20,
+      38
+     ]
+    }
+   ]
+  },
+  {
+   "planning_id": "B03-08",
+   "name": "Eurasian sparrowhawk",
+   "source": "b82",
+   "scientificName": "Accipiter nisus",
+   "group": "raptors",
+   "habitats": [
+    "Atmosphere",
+    "woodland",
+    "uplands"
+   ],
+   "poses": [
+    "idle",
+    "eat",
+    "flight1",
+    "flight2",
+    "flight3"
+   ],
+   "lods": [
+    {
+     "side": 160,
+     "pivot": [
+      80,
+      150
+     ]
+    },
+    {
+     "side": 80,
+     "pivot": [
+      40,
+      75
+     ]
+    },
+    {
+     "side": 40,
+     "pivot": [
+      20,
+      38
+     ]
+    }
+   ]
+  },
+  {
+   "planning_id": "B03-10",
+   "name": "Merlin",
+   "source": "b85",
+   "scientificName": "Falco columbarius",
+   "group": "raptors",
+   "habitats": [
+    "Atmosphere",
+    "woodland",
+    "uplands"
+   ],
+   "poses": [
+    "idle",
+    "eat",
+    "flight1",
+    "flight2",
+    "flight3"
+   ],
+   "lods": [
+    {
+     "side": 160,
+     "pivot": [
+      80,
+      150
+     ]
+    },
+    {
+     "side": 80,
+     "pivot": [
+      40,
+      75
+     ]
+    },
+    {
+     "side": 40,
+     "pivot": [
+      20,
+      38
+     ]
+    }
+   ]
+  },
+  {
+   "planning_id": "B03-12",
+   "name": "Barn owl",
+   "source": "b88",
+   "scientificName": "Tyto alba",
+   "group": "owls",
+   "habitats": [
+    "Atmosphere",
+    "woodland",
+    "uplands"
+   ],
+   "poses": [
+    "idle",
+    "eat",
+    "flight1",
+    "flight2",
+    "flight3"
+   ],
+   "lods": [
+    {
+     "side": 160,
+     "pivot": [
+      80,
+      150
+     ]
+    },
+    {
+     "side": 80,
+     "pivot": [
+      40,
+      75
+     ]
+    },
+    {
+     "side": 40,
+     "pivot": [
+      20,
+      38
+     ]
+    }
+   ]
+  },
+  {
+   "planning_id": "B03-13",
+   "name": "Tawny owl",
+   "source": "b89",
+   "scientificName": "Strix aluco",
+   "group": "owls",
+   "habitats": [
+    "Atmosphere",
+    "woodland",
+    "uplands"
+   ],
+   "poses": [
+    "idle",
+    "eat",
+    "flight1",
+    "flight2",
+    "flight3"
+   ],
+   "lods": [
+    {
+     "side": 160,
+     "pivot": [
+      80,
+      150
+     ]
+    },
+    {
+     "side": 80,
+     "pivot": [
+      40,
+      75
+     ]
+    },
+    {
+     "side": 40,
+     "pivot": [
+      20,
+      38
+     ]
+    }
+   ]
+  },
+  {
+   "planning_id": "B03-14",
+   "name": "Little owl",
+   "source": "b90",
+   "scientificName": "Athene noctua",
+   "group": "owls",
+   "habitats": [
+    "Atmosphere",
+    "woodland",
+    "uplands"
+   ],
+   "poses": [
+    "idle",
+    "eat",
+    "flight1",
+    "flight2",
+    "flight3"
+   ],
+   "lods": [
+    {
+     "side": 160,
+     "pivot": [
+      80,
+      150
+     ]
+    },
+    {
+     "side": 80,
+     "pivot": [
+      40,
+      75
+     ]
+    },
+    {
+     "side": 40,
+     "pivot": [
+      20,
+      38
+     ]
+    }
+   ]
+  },
+  {
+   "planning_id": "B03-15",
+   "name": "Short-eared owl",
+   "source": "b91",
+   "scientificName": "Asio flammeus",
+   "group": "owls",
+   "habitats": [
+    "Atmosphere",
+    "woodland",
+    "uplands"
+   ],
+   "poses": [
+    "idle",
+    "eat",
+    "flight1",
+    "flight2",
+    "flight3"
+   ],
+   "lods": [
+    {
+     "side": 160,
+     "pivot": [
+      80,
+      150
+     ]
+    },
+    {
+     "side": 80,
+     "pivot": [
+      40,
+      75
+     ]
+    },
+    {
+     "side": 40,
+     "pivot": [
+      20,
+      38
+     ]
+    }
+   ]
+  },
+  {
+   "planning_id": "B03-16",
+   "name": "Long-eared owl",
+   "source": "b92",
+   "scientificName": "Asio otus",
+   "group": "owls",
+   "habitats": [
+    "Atmosphere",
+    "woodland",
+    "uplands"
+   ],
+   "poses": [
+    "idle",
+    "eat",
+    "flight1",
+    "flight2",
+    "flight3"
+   ],
+   "lods": [
+    {
+     "side": 160,
+     "pivot": [
+      80,
+      150
+     ]
+    },
+    {
+     "side": 80,
+     "pivot": [
+      40,
+      75
+     ]
+    },
+    {
+     "side": 40,
+     "pivot": [
+      20,
+      38
+     ]
+    }
+   ]
+  },
+  {
+   "planning_id": "B04-01",
+   "name": "Mallard",
+   "source": "b63",
+   "scientificName": "Anas platyrhynchos",
+   "group": "water",
+   "habitats": [
+    "Wetlands",
+    "rivers",
+    "lakes"
+   ],
+   "poses": [
+    "idle",
+    "eat",
+    "flight1",
+    "flight2",
+    "flight3"
+   ],
+   "lods": [
+    {
+     "side": 160,
+     "pivot": [
+      80,
+      150
+     ]
+    },
+    {
+     "side": 80,
+     "pivot": [
+      40,
+      75
+     ]
+    },
+    {
+     "side": 40,
+     "pivot": [
+      20,
+      38
+     ]
+    }
+   ]
+  },
+  {
+   "planning_id": "B04-03",
+   "name": "Tufted duck",
+   "source": "b64",
+   "scientificName": "Aythya fuligula",
+   "group": "water",
+   "habitats": [
+    "Wetlands",
+    "rivers",
+    "lakes"
+   ],
+   "poses": [
+    "idle",
+    "eat",
+    "flight1",
+    "flight2",
+    "flight3"
+   ],
+   "lods": [
+    {
+     "side": 160,
+     "pivot": [
+      80,
+      150
+     ]
+    },
+    {
+     "side": 80,
+     "pivot": [
+      40,
+      75
+     ]
+    },
+    {
+     "side": 40,
+     "pivot": [
+      20,
+      38
+     ]
+    }
+   ]
+  },
+  {
+   "planning_id": "B04-04",
+   "name": "Common teal",
+   "source": "b65",
+   "scientificName": "Anas crecca",
+   "group": "water",
+   "habitats": [
+    "Wetlands",
+    "rivers",
+    "lakes"
+   ],
+   "poses": [
+    "idle",
+    "eat",
+    "flight1",
+    "flight2",
+    "flight3"
+   ],
+   "lods": [
+    {
+     "side": 160,
+     "pivot": [
+      80,
+      150
+     ]
+    },
+    {
+     "side": 80,
+     "pivot": [
+      40,
+      75
+     ]
+    },
+    {
+     "side": 40,
+     "pivot": [
+      20,
+      38
+     ]
+    }
+   ]
+  },
+  {
+   "planning_id": "B04-06",
+   "name": "Mute swan",
+   "source": "b69",
+   "scientificName": "Cygnus olor",
+   "group": "water",
+   "habitats": [
+    "Wetlands",
+    "rivers",
+    "lakes"
+   ],
+   "poses": [
+    "idle",
+    "eat",
+    "flight1",
+    "flight2",
+    "flight3"
+   ],
+   "lods": [
+    {
+     "side": 192,
+     "pivot": [
+      96,
+      182
+     ]
+    },
+    {
+     "side": 96,
+     "pivot": [
+      48,
+      91
+     ]
+    },
+    {
+     "side": 48,
+     "pivot": [
+      24,
+      46
+     ]
+    }
+   ]
+  },
+  {
+   "planning_id": "B04-07",
+   "name": "Whooper swan",
+   "source": "b70",
+   "scientificName": "Cygnus cygnus",
+   "group": "water",
+   "habitats": [
+    "Wetlands",
+    "rivers",
+    "lakes"
+   ],
+   "poses": [
+    "idle",
+    "eat",
+    "flight1",
+    "flight2",
+    "flight3"
+   ],
+   "lods": [
+    {
+     "side": 192,
+     "pivot": [
+      96,
+      182
+     ]
+    },
+    {
+     "side": 96,
+     "pivot": [
+      48,
+      91
+     ]
+    },
+    {
+     "side": 48,
+     "pivot": [
+      24,
+      46
+     ]
+    }
+   ]
+  },
+  {
+   "planning_id": "B04-08",
+   "name": "Canada goose",
+   "source": "b71",
+   "scientificName": "Branta canadensis",
+   "group": "water",
+   "habitats": [
+    "Wetlands",
+    "rivers",
+    "lakes"
+   ],
+   "poses": [
+    "idle",
+    "eat",
+    "flight1",
+    "flight2",
+    "flight3"
+   ],
+   "lods": [
+    {
+     "side": 192,
+     "pivot": [
+      96,
+      182
+     ]
+    },
+    {
+     "side": 96,
+     "pivot": [
+      48,
+      91
+     ]
+    },
+    {
+     "side": 48,
+     "pivot": [
+      24,
+      46
+     ]
+    }
+   ]
+  },
+  {
+   "planning_id": "B04-09",
+   "name": "Greylag goose",
+   "source": "b72",
+   "scientificName": "Anser anser",
+   "group": "water",
+   "habitats": [
+    "Wetlands",
+    "rivers",
+    "lakes"
+   ],
+   "poses": [
+    "idle",
+    "eat",
+    "flight1",
+    "flight2",
+    "flight3"
+   ],
+   "lods": [
+    {
+     "side": 192,
+     "pivot": [
+      96,
+      182
+     ]
+    },
+    {
+     "side": 96,
+     "pivot": [
+      48,
+      91
+     ]
+    },
+    {
+     "side": 48,
+     "pivot": [
+      24,
+      46
+     ]
+    }
+   ]
+  },
+  {
+   "planning_id": "B04-11",
+   "name": "Grey heron",
+   "source": "b61",
+   "scientificName": "Ardea cinerea",
+   "group": "water",
+   "habitats": [
+    "Wetlands",
+    "rivers",
+    "lakes"
+   ],
+   "poses": [
+    "idle",
+    "eat",
+    "flight1",
+    "flight2",
+    "flight3"
+   ],
+   "lods": [
+    {
+     "side": 192,
+     "pivot": [
+      96,
+      182
+     ]
+    },
+    {
+     "side": 96,
+     "pivot": [
+      48,
+      91
+     ]
+    },
+    {
+     "side": 48,
+     "pivot": [
+      24,
+      46
+     ]
+    }
+   ]
+  },
+  {
+   "planning_id": "B04-12",
+   "name": "Little egret",
+   "source": "b62",
+   "scientificName": "Egretta garzetta",
+   "group": "water",
+   "habitats": [
+    "Wetlands",
+    "rivers",
+    "lakes"
+   ],
+   "poses": [
+    "idle",
+    "eat",
+    "flight1",
+    "flight2",
+    "flight3"
+   ],
+   "lods": [
+    {
+     "side": 192,
+     "pivot": [
+      96,
+      182
+     ]
+    },
+    {
+     "side": 96,
+     "pivot": [
+      48,
+      91
+     ]
+    },
+    {
+     "side": 48,
+     "pivot": [
+      24,
+      46
+     ]
+    }
+   ]
+  },
+  {
+   "planning_id": "B04-13",
+   "name": "Great cormorant",
+   "source": "b77",
+   "scientificName": "Phalacrocorax carbo",
+   "group": "marsh",
+   "habitats": [
+    "Wetlands",
+    "rivers",
+    "lakes"
+   ],
+   "poses": [
+    "idle",
+    "eat",
+    "flight1",
+    "flight2",
+    "flight3"
+   ],
+   "lods": [
+    {
+     "side": 192,
+     "pivot": [
+      96,
+      182
+     ]
+    },
+    {
+     "side": 96,
+     "pivot": [
+      48,
+      91
+     ]
+    },
+    {
+     "side": 48,
+     "pivot": [
+      24,
+      46
+     ]
+    }
+   ]
+  },
+  {
+   "planning_id": "B04-14",
+   "name": "Great crested grebe",
+   "source": "b75",
+   "scientificName": "Podiceps cristatus",
+   "group": "marsh",
+   "habitats": [
+    "Wetlands",
+    "rivers",
+    "lakes"
+   ],
+   "poses": [
+    "idle",
+    "eat",
+    "flight1",
+    "flight2",
+    "flight3"
+   ],
+   "lods": [
+    {
+     "side": 160,
+     "pivot": [
+      80,
+      150
+     ]
+    },
+    {
+     "side": 80,
+     "pivot": [
+      40,
+      75
+     ]
+    },
+    {
+     "side": 40,
+     "pivot": [
+      20,
+      38
+     ]
+    }
+   ]
+  },
+  {
+   "planning_id": "B04-15",
+   "name": "Little grebe",
+   "source": "b76",
+   "scientificName": "Tachybaptus ruficollis",
+   "group": "marsh",
+   "habitats": [
+    "Wetlands",
+    "rivers",
+    "lakes"
+   ],
+   "poses": [
+    "idle",
+    "eat",
+    "flight1",
+    "flight2",
+    "flight3"
+   ],
+   "lods": [
+    {
+     "side": 160,
+     "pivot": [
+      80,
+      150
+     ]
+    },
+    {
+     "side": 80,
+     "pivot": [
+      40,
+      75
+     ]
+    },
+    {
+     "side": 40,
+     "pivot": [
+      20,
+      38
+     ]
+    }
+   ]
+  },
+  {
+   "planning_id": "B04-16",
+   "name": "Common coot",
+   "source": "b74",
+   "scientificName": "Fulica atra",
+   "group": "marsh",
+   "habitats": [
+    "Wetlands",
+    "rivers",
+    "lakes"
+   ],
+   "poses": [
+    "idle",
+    "eat",
+    "flight1",
+    "flight2",
+    "flight3"
+   ],
+   "lods": [
+    {
+     "side": 160,
+     "pivot": [
+      80,
+      150
+     ]
+    },
+    {
+     "side": 80,
+     "pivot": [
+      40,
+      75
+     ]
+    },
+    {
+     "side": 40,
+     "pivot": [
+      20,
+      38
+     ]
+    }
+   ]
+  },
+  {
+   "planning_id": "B04-17",
+   "name": "Common moorhen",
+   "source": "b73",
+   "scientificName": "Gallinula chloropus",
+   "group": "marsh",
+   "habitats": [
+    "Wetlands",
+    "rivers",
+    "lakes"
+   ],
+   "poses": [
+    "idle",
+    "eat",
+    "flight1",
+    "flight2",
+    "flight3"
+   ],
+   "lods": [
+    {
+     "side": 160,
+     "pivot": [
+      80,
+      150
+     ]
+    },
+    {
+     "side": 80,
+     "pivot": [
+      40,
+      75
+     ]
+    },
+    {
+     "side": 40,
+     "pivot": [
+      20,
+      38
+     ]
+    }
+   ]
+  },
+  {
+   "planning_id": "B04-18",
+   "name": "Common kingfisher",
+   "source": "b58",
+   "scientificName": "Alcedo atthis",
+   "group": "meadows",
+   "habitats": [
+    "Wetlands",
+    "rivers",
+    "lakes"
+   ],
+   "poses": [
+    "idle",
+    "eat",
+    "flight1",
+    "flight2",
+    "flight3"
+   ],
+   "lods": [
+    {
+     "side": 96,
+     "pivot": [
+      48,
+      86
+     ]
+    },
+    {
+     "side": 48,
+     "pivot": [
+      24,
+      43
+     ]
+    },
+    {
+     "side": 24,
+     "pivot": [
+      12,
+      22
+     ]
+    }
+   ]
+  },
+  {
+   "planning_id": "B04-19",
+   "name": "White-throated dipper",
+   "source": "b59",
+   "scientificName": "Cinclus cinclus",
+   "group": "meadows",
+   "habitats": [
+    "Wetlands",
+    "rivers",
+    "lakes"
+   ],
+   "poses": [
+    "idle",
+    "eat",
+    "flight1",
+    "flight2",
+    "flight3"
+   ],
+   "lods": [
+    {
+     "side": 96,
+     "pivot": [
+      48,
+      86
+     ]
+    },
+    {
+     "side": 48,
+     "pivot": [
+      24,
+      43
+     ]
+    },
+    {
+     "side": 24,
+     "pivot": [
+      12,
+      22
+     ]
+    }
+   ]
+  },
+  {
+   "planning_id": "B04-20",
+   "name": "Common snipe",
+   "source": "b79",
+   "scientificName": "Gallinago gallinago",
+   "group": "waders",
+   "habitats": [
+    "Wetlands",
+    "rivers",
+    "lakes"
+   ],
+   "poses": [
+    "idle",
+    "eat",
+    "flight1",
+    "flight2",
+    "flight3"
+   ],
+   "lods": [
+    {
+     "side": 160,
+     "pivot": [
+      80,
+      150
+     ]
+    },
+    {
+     "side": 80,
+     "pivot": [
+      40,
+      75
+     ]
+    },
+    {
+     "side": 40,
+     "pivot": [
+      20,
+      38
+     ]
+    }
+   ]
+  },
+  {
+   "planning_id": "B04-21",
+   "name": "Eurasian curlew",
+   "source": "b95",
+   "scientificName": "Numenius arquata",
+   "group": "waders",
+   "habitats": [
+    "Wetlands",
+    "rivers",
+    "lakes"
+   ],
+   "poses": [
+    "idle",
+    "eat",
+    "flight1",
+    "flight2",
+    "flight3"
+   ],
+   "lods": [
+    {
+     "side": 160,
+     "pivot": [
+      80,
+      150
+     ]
+    },
+    {
+     "side": 80,
+     "pivot": [
+      40,
+      75
+     ]
+    },
+    {
+     "side": 40,
+     "pivot": [
+      20,
+      38
+     ]
+    }
+   ]
+  },
+  {
+   "planning_id": "B04-22",
+   "name": "Northern lapwing",
+   "source": "b96",
+   "scientificName": "Vanellus vanellus",
+   "group": "waders",
+   "habitats": [
+    "Wetlands",
+    "rivers",
+    "lakes"
+   ],
+   "poses": [
+    "idle",
+    "eat",
+    "flight1",
+    "flight2",
+    "flight3"
+   ],
+   "lods": [
+    {
+     "side": 160,
+     "pivot": [
+      80,
+      150
+     ]
+    },
+    {
+     "side": 80,
+     "pivot": [
+      40,
+      75
+     ]
+    },
+    {
+     "side": 40,
+     "pivot": [
+      20,
+      38
+     ]
+    }
+   ]
+  },
+  {
+   "planning_id": "B05-01",
+   "name": "Barn swallow",
+   "source": "b53",
+   "scientificName": "Hirundo rustica",
+   "group": "aerial",
+   "habitats": [
+    "Atmosphere",
+    "seasonal"
+   ],
+   "poses": [
+    "idle",
+    "eat",
+    "flight1",
+    "flight2",
+    "flight3"
+   ],
+   "lods": [
+    {
+     "side": 96,
+     "pivot": [
+      48,
+      86
+     ]
+    },
+    {
+     "side": 48,
+     "pivot": [
+      24,
+      43
+     ]
+    },
+    {
+     "side": 24,
+     "pivot": [
+      12,
+      22
+     ]
+    }
+   ]
+  },
+  {
+   "planning_id": "B05-02",
+   "name": "House martin",
+   "source": "b54",
+   "scientificName": "Delichon urbicum",
+   "group": "aerial",
+   "habitats": [
+    "Atmosphere",
+    "seasonal"
+   ],
+   "poses": [
+    "idle",
+    "eat",
+    "flight1",
+    "flight2",
+    "flight3"
+   ],
+   "lods": [
+    {
+     "side": 96,
+     "pivot": [
+      48,
+      86
+     ]
+    },
+    {
+     "side": 48,
+     "pivot": [
+      24,
+      43
+     ]
+    },
+    {
+     "side": 24,
+     "pivot": [
+      12,
+      22
+     ]
+    }
+   ]
+  },
+  {
+   "planning_id": "B05-03",
+   "name": "Sand martin",
+   "source": "b55",
+   "scientificName": "Riparia riparia",
+   "group": "aerial",
+   "habitats": [
+    "Atmosphere",
+    "seasonal"
+   ],
+   "poses": [
+    "idle",
+    "eat",
+    "flight1",
+    "flight2",
+    "flight3"
+   ],
+   "lods": [
+    {
+     "side": 96,
+     "pivot": [
+      48,
+      86
+     ]
+    },
+    {
+     "side": 48,
+     "pivot": [
+      24,
+      43
+     ]
+    },
+    {
+     "side": 24,
+     "pivot": [
+      12,
+      22
+     ]
+    }
+   ]
+  },
+  {
+   "planning_id": "B05-04",
+   "name": "Common swift",
+   "source": "b56",
+   "scientificName": "Apus apus",
+   "group": "aerial",
+   "habitats": [
+    "Atmosphere",
+    "seasonal"
+   ],
+   "poses": [
+    "idle",
+    "eat",
+    "flight1",
+    "flight2",
+    "flight3"
+   ],
+   "lods": [
+    {
+     "side": 96,
+     "pivot": [
+      48,
+      86
+     ]
+    },
+    {
+     "side": 48,
+     "pivot": [
+      24,
+      43
+     ]
+    },
+    {
+     "side": 24,
+     "pivot": [
+      12,
+      22
+     ]
+    }
+   ]
+  },
+  {
+   "planning_id": "B05-05",
+   "name": "Common cuckoo",
+   "source": "b57",
+   "scientificName": "Cuculus canorus",
+   "group": "aerial",
+   "habitats": [
+    "Atmosphere",
+    "seasonal"
+   ],
+   "poses": [
+    "idle",
+    "eat",
+    "flight1",
+    "flight2",
+    "flight3"
+   ],
+   "lods": [
+    {
+     "side": 96,
+     "pivot": [
+      48,
+      86
+     ]
+    },
+    {
+     "side": 48,
+     "pivot": [
+      24,
+      43
+     ]
+    },
+    {
+     "side": 24,
+     "pivot": [
+      12,
+      22
+     ]
+    }
+   ]
+  },
+  {
+   "planning_id": "B05-06",
+   "name": "Willow warbler",
+   "source": "b25",
+   "scientificName": "Phylloscopus trochilus",
+   "group": "woods",
+   "habitats": [
+    "Atmosphere",
+    "seasonal"
+   ],
+   "poses": [
+    "idle",
+    "eat",
+    "flight1",
+    "flight2",
+    "flight3"
+   ],
+   "lods": [
+    {
+     "side": 64,
+     "pivot": [
+      32,
+      54
+     ]
+    },
+    {
+     "side": 32,
+     "pivot": [
+      16,
+      27
+     ]
+    },
+    {
+     "side": 16,
+     "pivot": [
+      8,
+      14
+     ]
+    }
+   ]
+  },
+  {
+   "planning_id": "B05-07",
+   "name": "Common chiffchaff",
+   "source": "b24",
+   "scientificName": "Phylloscopus collybita",
+   "group": "woods",
+   "habitats": [
+    "Atmosphere",
+    "seasonal"
+   ],
+   "poses": [
+    "idle",
+    "eat",
+    "flight1",
+    "flight2",
+    "flight3"
+   ],
+   "lods": [
+    {
+     "side": 64,
+     "pivot": [
+      32,
+      54
+     ]
+    },
+    {
+     "side": 32,
+     "pivot": [
+      16,
+      27
+     ]
+    },
+    {
+     "side": 16,
+     "pivot": [
+      8,
+      14
+     ]
+    }
+   ]
+  },
+  {
+   "planning_id": "B05-08",
+   "name": "Blackcap",
+   "source": "b26",
+   "scientificName": "Sylvia atricapilla",
+   "group": "woods",
+   "habitats": [
+    "Atmosphere",
+    "seasonal"
+   ],
+   "poses": [
+    "idle",
+    "eat",
+    "flight1",
+    "flight2",
+    "flight3"
+   ],
+   "lods": [
+    {
+     "side": 64,
+     "pivot": [
+      32,
+      54
+     ]
+    },
+    {
+     "side": 32,
+     "pivot": [
+      16,
+      27
+     ]
+    },
+    {
+     "side": 16,
+     "pivot": [
+      8,
+      14
+     ]
+    }
+   ]
+  },
+  {
+   "planning_id": "I01-01",
+   "name": "Peacock",
+   "source": "B01",
+   "scientificName": "Aglais io",
+   "group": "butterflies",
+   "habitats": [
+    "Meadow",
+    "woodland",
+    "atmosphere"
+   ],
+   "poses": [
+    "spread",
+    "raised"
+   ],
+   "lods": [
+    {
+     "side": 18,
+     "pivot": [
+      9,
+      9
+     ]
+    },
+    {
+     "side": 18,
+     "pivot": [
+      9,
+      9
+     ]
+    },
+    {
+     "side": 18,
+     "pivot": [
+      9,
+      9
+     ]
+    }
+   ]
+  },
+  {
+   "planning_id": "I01-02",
+   "name": "Red admiral",
+   "source": "B02",
+   "scientificName": "Vanessa atalanta",
+   "group": "butterflies",
+   "habitats": [
+    "Meadow",
+    "woodland",
+    "atmosphere"
+   ],
+   "poses": [
+    "spread",
+    "raised"
+   ],
+   "lods": [
+    {
+     "side": 18,
+     "pivot": [
+      9,
+      9
+     ]
+    },
+    {
+     "side": 18,
+     "pivot": [
+      9,
+      9
+     ]
+    },
+    {
+     "side": 18,
+     "pivot": [
+      9,
+      9
+     ]
+    }
+   ]
+  },
+  {
+   "planning_id": "I01-03",
+   "name": "Small tortoiseshell",
+   "source": "B03",
+   "scientificName": "Aglais urticae",
+   "group": "butterflies",
+   "habitats": [
+    "Meadow",
+    "woodland",
+    "atmosphere"
+   ],
+   "poses": [
+    "spread",
+    "raised"
+   ],
+   "lods": [
+    {
+     "side": 18,
+     "pivot": [
+      9,
+      9
+     ]
+    },
+    {
+     "side": 18,
+     "pivot": [
+      9,
+      9
+     ]
+    },
+    {
+     "side": 18,
+     "pivot": [
+      9,
+      9
+     ]
+    }
+   ]
+  },
+  {
+   "planning_id": "I01-04",
+   "name": "Painted lady",
+   "source": "B07",
+   "scientificName": "Vanessa cardui",
+   "group": "butterflies",
+   "habitats": [
+    "Meadow",
+    "woodland",
+    "atmosphere"
+   ],
+   "poses": [
+    "spread",
+    "raised"
+   ],
+   "lods": [
+    {
+     "side": 18,
+     "pivot": [
+      9,
+      9
+     ]
+    },
+    {
+     "side": 18,
+     "pivot": [
+      9,
+      9
+     ]
+    },
+    {
+     "side": 18,
+     "pivot": [
+      9,
+      9
+     ]
+    }
+   ]
+  },
+  {
+   "planning_id": "I01-05",
+   "name": "Comma",
+   "source": "B06",
+   "scientificName": "Polygonia c-album",
+   "group": "butterflies",
+   "habitats": [
+    "Meadow",
+    "woodland",
+    "atmosphere"
+   ],
+   "poses": [
+    "spread",
+    "raised"
+   ],
+   "lods": [
+    {
+     "side": 18,
+     "pivot": [
+      9,
+      9
+     ]
+    },
+    {
+     "side": 18,
+     "pivot": [
+      9,
+      9
+     ]
+    },
+    {
+     "side": 18,
+     "pivot": [
+      9,
+      9
+     ]
+    }
+   ]
+  },
+  {
+   "planning_id": "I01-06",
+   "name": "Brimstone",
+   "source": "B05",
+   "scientificName": "Gonepteryx rhamni",
+   "group": "butterflies",
+   "habitats": [
+    "Meadow",
+    "woodland",
+    "atmosphere"
+   ],
+   "poses": [
+    "spread",
+    "raised"
+   ],
+   "lods": [
+    {
+     "side": 18,
+     "pivot": [
+      9,
+      9
+     ]
+    },
+    {
+     "side": 18,
+     "pivot": [
+      9,
+      9
+     ]
+    },
+    {
+     "side": 18,
+     "pivot": [
+      9,
+      9
+     ]
+    }
+   ]
+  },
+  {
+   "planning_id": "I01-09",
+   "name": "Orange-tip",
+   "source": "B04",
+   "scientificName": "Anthocharis cardamines",
+   "group": "butterflies",
+   "habitats": [
+    "Meadow",
+    "woodland",
+    "atmosphere"
+   ],
+   "poses": [
+    "spread",
+    "raised"
+   ],
+   "lods": [
+    {
+     "side": 18,
+     "pivot": [
+      9,
+      9
+     ]
+    },
+    {
+     "side": 18,
+     "pivot": [
+      9,
+      9
+     ]
+    },
+    {
+     "side": 18,
+     "pivot": [
+      9,
+      9
+     ]
+    }
+   ]
+  },
+  {
+   "planning_id": "I01-10",
+   "name": "Common blue",
+   "source": "B11",
+   "scientificName": "Polyommatus icarus",
+   "group": "butterflies",
+   "habitats": [
+    "Meadow",
+    "woodland",
+    "atmosphere"
+   ],
+   "poses": [
+    "spread",
+    "raised"
+   ],
+   "lods": [
+    {
+     "side": 18,
+     "pivot": [
+      9,
+      9
+     ]
+    },
+    {
+     "side": 18,
+     "pivot": [
+      9,
+      9
+     ]
+    },
+    {
+     "side": 18,
+     "pivot": [
+      9,
+      9
+     ]
+    }
+   ]
+  },
+  {
+   "planning_id": "I01-11",
+   "name": "Holly blue",
+   "source": "B12",
+   "scientificName": "Celastrina argiolus",
+   "group": "butterflies",
+   "habitats": [
+    "Meadow",
+    "woodland",
+    "atmosphere"
+   ],
+   "poses": [
+    "spread",
+    "raised"
+   ],
+   "lods": [
+    {
+     "side": 18,
+     "pivot": [
+      9,
+      9
+     ]
+    },
+    {
+     "side": 18,
+     "pivot": [
+      9,
+      9
+     ]
+    },
+    {
+     "side": 18,
+     "pivot": [
+      9,
+      9
+     ]
+    }
+   ]
+  },
+  {
+   "planning_id": "I01-13",
+   "name": "Meadow brown",
+   "source": "B09",
+   "scientificName": "Maniola jurtina",
+   "group": "butterflies",
+   "habitats": [
+    "Meadow",
+    "woodland",
+    "atmosphere"
+   ],
+   "poses": [
+    "spread",
+    "raised"
+   ],
+   "lods": [
+    {
+     "side": 18,
+     "pivot": [
+      9,
+      9
+     ]
+    },
+    {
+     "side": 18,
+     "pivot": [
+      9,
+      9
+     ]
+    },
+    {
+     "side": 18,
+     "pivot": [
+      9,
+      9
+     ]
+    }
+   ]
+  },
+  {
+   "planning_id": "I01-14",
+   "name": "Ringlet",
+   "source": "B10",
+   "scientificName": "Aphantopus hyperantus",
+   "group": "butterflies",
+   "habitats": [
+    "Meadow",
+    "woodland",
+    "atmosphere"
+   ],
+   "poses": [
+    "spread",
+    "raised"
+   ],
+   "lods": [
+    {
+     "side": 18,
+     "pivot": [
+      9,
+      9
+     ]
+    },
+    {
+     "side": 18,
+     "pivot": [
+      9,
+      9
+     ]
+    },
+    {
+     "side": 18,
+     "pivot": [
+      9,
+      9
+     ]
+    }
+   ]
+  },
+  {
+   "planning_id": "I01-16",
+   "name": "Speckled wood",
+   "source": "B08",
+   "scientificName": "Pararge aegeria",
+   "group": "butterflies",
+   "habitats": [
+    "Meadow",
+    "woodland",
+    "atmosphere"
+   ],
+   "poses": [
+    "spread",
+    "raised"
+   ],
+   "lods": [
+    {
+     "side": 18,
+     "pivot": [
+      9,
+      9
+     ]
+    },
+    {
+     "side": 18,
+     "pivot": [
+      9,
+      9
+     ]
+    },
+    {
+     "side": 18,
+     "pivot": [
+      9,
+      9
+     ]
+    }
+   ]
+  },
+  {
+   "planning_id": "I02-01",
+   "name": "Elephant hawk-moth",
+   "source": "M03",
+   "scientificName": "Deilephila elpenor",
+   "group": "moths",
+   "habitats": [
+    "Nocturnal",
+    "woodland",
+    "meadow"
+   ],
+   "poses": [
+    "spread",
+    "raised"
+   ],
+   "lods": [
+    {
+     "side": 18,
+     "pivot": [
+      9,
+      9
+     ]
+    },
+    {
+     "side": 18,
+     "pivot": [
+      9,
+      9
+     ]
+    },
+    {
+     "side": 18,
+     "pivot": [
+      9,
+      9
+     ]
+    }
+   ]
+  },
+  {
+   "planning_id": "I02-02",
+   "name": "Poplar hawk-moth",
+   "source": "M02",
+   "scientificName": "Laothoe populi",
+   "group": "moths",
+   "habitats": [
+    "Nocturnal",
+    "woodland",
+    "meadow"
+   ],
+   "poses": [
+    "spread",
+    "raised"
+   ],
+   "lods": [
+    {
+     "side": 18,
+     "pivot": [
+      9,
+      9
+     ]
+    },
+    {
+     "side": 18,
+     "pivot": [
+      9,
+      9
+     ]
+    },
+    {
+     "side": 18,
+     "pivot": [
+      9,
+      9
+     ]
+    }
+   ]
+  },
+  {
+   "planning_id": "I02-06",
+   "name": "Garden tiger",
+   "source": "M04",
+   "scientificName": "Arctia caja",
+   "group": "moths",
+   "habitats": [
+    "Nocturnal",
+    "woodland",
+    "meadow"
+   ],
+   "poses": [
+    "spread",
+    "raised"
+   ],
+   "lods": [
+    {
+     "side": 18,
+     "pivot": [
+      9,
+      9
+     ]
+    },
+    {
+     "side": 18,
+     "pivot": [
+      9,
+      9
+     ]
+    },
+    {
+     "side": 18,
+     "pivot": [
+      9,
+      9
+     ]
+    }
+   ]
+  },
+  {
+   "planning_id": "I02-08",
+   "name": "Six-spot burnet",
+   "source": "M11",
+   "scientificName": "Zygaena filipendulae",
+   "group": "moths",
+   "habitats": [
+    "Nocturnal",
+    "woodland",
+    "meadow"
+   ],
+   "poses": [
+    "spread",
+    "raised"
+   ],
+   "lods": [
+    {
+     "side": 18,
+     "pivot": [
+      9,
+      9
+     ]
+    },
+    {
+     "side": 18,
+     "pivot": [
+      9,
+      9
+     ]
+    },
+    {
+     "side": 18,
+     "pivot": [
+      9,
+      9
+     ]
+    }
+   ]
+  },
+  {
+   "planning_id": "I02-09",
+   "name": "Peppered moth",
+   "source": "M06",
+   "scientificName": "Biston betularia",
+   "group": "moths",
+   "habitats": [
+    "Nocturnal",
+    "woodland",
+    "meadow"
+   ],
+   "poses": [
+    "spread",
+    "raised"
+   ],
+   "lods": [
+    {
+     "side": 18,
+     "pivot": [
+      9,
+      9
+     ]
+    },
+    {
+     "side": 18,
+     "pivot": [
+      9,
+      9
+     ]
+    },
+    {
+     "side": 18,
+     "pivot": [
+      9,
+      9
+     ]
+    }
+   ]
+  },
+  {
+   "planning_id": "I02-10",
+   "name": "Light emerald (original label: Luna-like light emerald)",
+   "source": "M09",
+   "scientificName": "Campaea margaritaria",
+   "group": "moths",
+   "habitats": [
+    "Nocturnal",
+    "woodland",
+    "meadow"
+   ],
+   "poses": [
+    "spread",
+    "raised"
+   ],
+   "lods": [
+    {
+     "side": 18,
+     "pivot": [
+      9,
+      9
+     ]
+    },
+    {
+     "side": 18,
+     "pivot": [
+      9,
+      9
+     ]
+    },
+    {
+     "side": 18,
+     "pivot": [
+      9,
+      9
+     ]
+    }
+   ]
+  },
+  {
+   "planning_id": "I02-11",
+   "name": "Silver Y",
+   "source": "M08",
+   "scientificName": "Autographa gamma",
+   "group": "moths",
+   "habitats": [
+    "Nocturnal",
+    "woodland",
+    "meadow"
+   ],
+   "poses": [
+    "spread",
+    "raised"
+   ],
+   "lods": [
+    {
+     "side": 18,
+     "pivot": [
+      9,
+      9
+     ]
+    },
+    {
+     "side": 18,
+     "pivot": [
+      9,
+      9
+     ]
+    },
+    {
+     "side": 18,
+     "pivot": [
+      9,
+      9
+     ]
+    }
+   ]
+  }
+ ],
+ "channels": [
+  "albedo",
+  "normal",
+  "height",
+  "orm"
+ ],
+ "pattern": "LOD{level}/{channel}/{planning_id}.png"
+}

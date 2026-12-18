@@ -1,0 +1,96 @@
+<!doctype html><html lang="en"><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Scrypture · Fishing bank</title>
+<style>
+@font-face{font-family:p;src:url(assets/fonts/press_start_2p.ttf)}
+body{margin:3vh auto;width:min(96%,1024px);background:#0c191e;color:#d2e5dd;font:16px system-ui}header,nav,footer{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:12px 0}h1{font:15px p,monospace;color:#ffc985;margin-right:auto}a{color:#8ed3c8}select,button{font:inherit;background:#203a41;color:inherit;border:1px solid #416166;padding:10px;border-radius:5px}button{background:#ffca7c;color:#1a242e;font-weight:bold;min-width:135px}button,canvas{touch-action:none;user-select:none;cursor:pointer}canvas,img{image-rendering:pixelated}canvas{width:100%;display:block;outline:2px solid #456264}#status{flex:1}#log{display:grid;grid-template-columns:repeat(auto-fill,minmax(145px,1fr));gap:6px;margin-top:12px}article{background:#182e35;text-align:center;padding:10px;font-size:14px}img{display:block;margin:auto}summary{cursor:pointer;color:#9ed4be}small{color:#a3b9b5}
+</style>
+<header><h1>Fishing bank</h1><a href=index.html>Art desk ↗</a></header>
+<nav><select aria-label="Water" id=place><option>Mountain lake</option><option>Twilight inlet</option></select><select aria-label="Rod" id=rod></select><small>Tap the water or use Space</small></nav>
+<canvas id=bank width=512 height=288></canvas>
+<footer><button id=action>Cast</button><span role=status id=status></span></footer>
+<details><summary id=count></summary><div id=log></div></details>
+<script src="fish-data.js"></script><script>
+const $=id=>document.getElementById(id),c=$('bank').getContext('2d'),cache={},rods=fishArt.filter(r=>r.rig),fish=fishArt.slice(0,48)
+c.imageSmoothingEnabled=false
+for(let r of rods)$('rod').add(new Option(r.name))
+function pic(src){if(!cache[src]){let im=new Image();im.src=src;cache[src]=im}return cache[src]}
+function blit(src,...args){let im=pic(src);if(im.naturalWidth)c.drawImage(im,...args)}
+function frame(r,i,x,y,l=0,k=1){let {w,h,maps}=r.levels[l];blit(maps.albedo,i*w,0,w,h,Math.round(x),Math.round(y),w*k,h*k)}
+function box(x,y,w,h,color){c.fillStyle=color;c.fillRect(Math.round(x),Math.round(y),w,h)}
+let caught={},mode='idle',time=0,t=0,last=0,down=false,target,distance,tension,delay,x0,y0
+try{caught=JSON.parse(localStorage.bank48||'{}')}catch{}
+function book(){
+ let known=fish.filter(r=>caught[r.id])
+ $('count').textContent='Catch journal  ·  '+known.length+' / 48 species'
+ $('log').innerHTML=known.map(r=>'<article><img alt="" src="frames/'+r.id+'/L0/1-albedo.png">'+r.name+' × '+caught[r.id]+'</article>').join('')||'Land a fish to begin your journal.'
+}
+book()
+function state(m,hint){
+ mode=m;t=0
+ $('rod').disabled=$('place').disabled=!['idle','done'].includes(m)
+ $('status').textContent=hint
+ $('action').textContent=({idle:'Cast',cast:'Casting…',wait:'Wait…',bite:'Hook!',reel:'Hold to reel',done:'Cast again'})[m]
+}
+state('idle','Cast, then wait for the float to dip.')
+$('place').onchange=()=>state('idle','Cast into the new water.')
+function press(){
+ if(down)return
+ down=true
+ if(mode==='idle'||mode==='done'){
+ let pool=fish.slice(24*$('place').selectedIndex,24*$('place').selectedIndex+24)
+ let missing=pool.filter(r=>!caught[r.id])
+ if(missing.length&&Math.random()<.75)pool=missing
+ target=pool[Math.floor(Math.random()*pool.length)]
+ distance=1;tension=.12;delay=1.6+Math.random()*2
+ state('cast','Watch the float.')
+ }else if(mode==='bite')state('reel','Hold to reel. Release to ease tension before the line snaps.')
+ else if(mode==='wait')state('idle','Too soon. Wait for the bite.')
+}
+function release(){down=false}
+for(let el of [$('action'),$('bank')])el.onpointerdown=e=>{e.preventDefault();press()}
+window.onpointerup=window.onpointercancel=window.onblur=release
+window.onkeydown=e=>{if(e.code==='Space'&&e.target.tagName!=='SELECT'){e.preventDefault();if(!e.repeat)press()}}
+window.onkeyup=e=>{if(e.code==='Space')release()}
+$('action').onclick=e=>{if(!e.detail){press();release()}}
+function update(dt){
+ t+=dt;time+=dt
+ if(mode==='cast'&&t>=.84)state('wait','Wait for a bite…')
+ if(mode==='wait'&&t>delay)state('bite','Bite! Tap now to hook the fish.')
+ if(mode==='bite'&&t>1.8)state('idle','It got away. Cast again.')
+ if(mode==='reel'){
+ tension=Math.max(0,tension+dt*(down?.54:-.83));distance=Math.min(1,distance+dt*(down?-.31:.055))
+ if(tension>=1)state('idle','The line snapped. Release earlier next time.')
+ else if(distance<=0){caught[target.id]=(caught[target.id]||0)+1;try{localStorage.bank48=JSON.stringify(caught)}catch{}book();state('done',target.name+' · Landed and released')}
+ }
+}
+function draw(){
+ let sea=$('place').selectedIndex
+ box(0,0,512,288,sea?'#6a5795':'#b4dae4')
+ blit('bank/'+sea+'.png',0,0,512,176)
+ for(let i=0;i<7;i++)box(0,168+i*18,512,18,(sea?['#5365a1','#405586','#304676','#273962','#203355','#1a2d4a','#162543']:['#598f98','#427d87','#346f7b','#296271','#1f5567','#19485b','#15384a'])[i])
+ for(let i=0;i<120;i++)box((i*109+5*Math.sin(time+i))%512,169+i*i%113,3+i%18,1,'#b5e7ed38')
+ c.globalAlpha=.55
+ for(let i=0;i<4;i++)frame(fish[sea*24+i*6],Math.floor(time*5+i)%4,(i*169+time*(17+i*4))%580-60,188+19*i+4*Math.sin(time+i),1)
+ c.globalAlpha=1
+ for(let x of [10,96]){box(x,166,11,45,'#482f31');box(x+2,167,4,40,'#855039')}
+ box(0,161,128,15,'#442933')
+ for(let i=0;i<6;i++){box(i*21,161,20,9,'#a16445');box(i*21,161,20,3,'#f6bc72');box(i*21+8,165,2,2,'#503234')}
+ blit('bank/beaver.png',15,85,80,80)
+ let r=rods[$('rod').selectedIndex],f=mode==='cast'?Math.min(11,Math.floor(t/.07)):mode==='reel'?12+Math.floor(time*(down?11:3))%8:0
+ let ox=22,oy=13,[a,b]=r.rig.tips[f];a+=ox;b+=oy
+ let x=142+239*distance,y=194+2*Math.sin(time*4)+(mode==='bite'?9:0)
+ if(mode==='cast'){let k=Math.max(0,(t-.42)/.42);x=a+(381-a)*k;y=b+18+(176-b)*k-55*Math.sin(k*Math.PI)}
+ if(!['done','idle'].includes(mode)){
+ let n=Math.ceil(Math.hypot(x-a,y-b))*2
+ for(let i=0;i<n;i++){let q=i/n;box(a+(x-a)*q,b+(y-b)*q+q*(1-q)*(mode==='reel'?2:30),1,1,'#fff8d0')}
+ if(mode!=='cast')frame(fishArt[mode==='wait'&&t<.48?122:121],Math.floor(t*14)%8,x-24,y-23,1)
+ if(mode==='reel')frame(target,Math.floor(time*8)%4,x-28,y-1,1)
+ frame(fishArt[60],0,x-7,y-8,2)
+ }
+ frame(r,f,ox,oy)
+ if(mode==='bite'){box(x-3,147,6,18,'#ffca56');box(x-3,169,6,6,'#ffca56')}
+ if(mode==='reel'){box(146,12,220,22,'#11232d');box(152,17,208*tension,6,tension>.74?'#ff705b':'#fadc88');box(152,26,208*(1-distance),4,'#72e4bf')}
+ if(mode==='done'){box(234,23,238,142,'#11232deb');frame(target,0,241,30,0,2)}
+}
+function loop(now){update(Math.min(.06,(now-last)/1000));last=now;draw();requestAnimationFrame(loop)}
+requestAnimationFrame(loop)
+</script></html>

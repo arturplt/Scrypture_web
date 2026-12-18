@@ -10,6 +10,9 @@ import { PixelButton } from '../ui/PixelButton';
 import { PixelFrame } from '../ui/PixelFrame';
 import { prefersReducedMotion } from '../ui/reducedMotion';
 import { FaunariteInsects } from './FaunariteInsects';
+import { FaunariteWildlife } from './FaunariteWildlife';
+import { FaunariteStages } from './FaunariteStages';
+import { FaunariteFishing } from './FaunariteFishing';
 import './faunarite.css';
 
 const NONE: BirdBook = {};
@@ -75,7 +78,7 @@ export function Faunarite() {
   const { t } = useI18n();
   const reduce = prefersReducedMotion();
   /** the birds, or the butterflies and moths (FaunariteInsects.tsx) */
-  const [kind, setKind] = useState<'birds' | 'lep'>('birds');
+  const [kind, setKind] = useState<'birds' | 'lep' | 'wild' | 'stages' | 'fishing'>('birds');
   const [pick, setPick] = useState(0), [group, setGroup] = useState<Group>('garden');
   const vis = members(group);
   const [mode, setMode] = useState<Mode>('auto');
@@ -199,9 +202,9 @@ export function Faunarite() {
         <h1 className="title">{t('faunarite')}</h1>
       </div>
       <div className="row fn-buttons">
-        {(['birds', 'lep'] as const).map(k => <PixelButton key={k} scale={1} size="compact" className={k === kind ? 'fn-on' : ''} aria-pressed={k === kind} onClick={() => setKind(k)}>{t(k === 'birds' ? 'fnBirds' : 'fnLepidoptera')}</PixelButton>)}
+        {(['birds', 'lep', 'wild', 'stages', 'fishing'] as const).map(k => <PixelButton key={k} scale={1} size="compact" className={k === kind ? 'fn-on' : ''} aria-pressed={k === kind} onClick={() => setKind(k)}>{t(k === 'birds' ? 'fnBirds' : k === 'lep' ? 'fnLepidoptera' : k === 'wild' ? 'fnWildlife' : k === 'stages' ? 'fnStages' : 'fnFishing')}</PixelButton>)}
       </div>
-      {kind === 'lep' ? <FaunariteInsects /> : <>
+      {kind === 'fishing' ? <FaunariteFishing /> : kind === 'stages' ? <FaunariteStages /> : kind === 'wild' ? <FaunariteWildlife /> : kind === 'lep' ? <FaunariteInsects /> : <>
       <div className="row fn-buttons">
         {ZOOMS.map(z => <PixelButton key={z} scale={1} size="compact" className={z === zoom ? 'fn-on' : ''} aria-pressed={z === zoom} aria-label={`${t('fnScale')} ${z}x`} onClick={() => setZoom(z)}>{z}x</PixelButton>)}
       </div>

@@ -7,3 +7,23 @@
 
 .fn-facts { margin: 6px 0; }
 .fn-facts p { margin: 4px 0; }
+
+/* Wildlife tab (FaunariteWildlife.tsx): sprites play from their strips by stepping the background */
+.wb-sprite { background-repeat: no-repeat; image-rendering: pixelated; animation: wb-play var(--dur, 1s) steps(var(--n, 1)) infinite; flex: none; }
+@keyframes wb-play { to { background-position-x: var(--end, 0); } }
+.wb-close { display: flex; justify-content: center; align-items: flex-end; min-height: 120px; padding: 8px 0; background: linear-gradient(#5b7fc4, #c9b3a6 78%, #476013 78%, #183011); }
+.wb-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 6px; margin-top: 6px; }
+.wb-tile { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 4px 2px; background: rgba(0, 0, 0, .25); border: 1px solid transparent; color: inherit; font: inherit; cursor: pointer; }
+.wb-tile.wb-on { border-color: #e8c85a; background: rgba(232, 200, 90, .18); }
+.wb-name { font-size: 7px; line-height: 1.3; text-align: center; overflow-wrap: anywhere; }
+@media (prefers-reduced-motion: reduce) { .wb-sprite { animation: none; } }
+
+/* Life stages tab (FaunariteStages.tsx) */
+.wb-sprite.wb-still { animation: none; }
+.ls-steps { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; padding: 6px 0; }
+.ls-step { display: flex; flex-direction: column; align-items: center; gap: 3px; max-width: 150px; }
+.ls-pic { min-height: 0; padding: 0; }
+.ls-strip { width: 100%; background-size: 100% 100%; }
+
+/* Fishing tab: a grid thumbnail shows the strip's first frame */
+.fb-thumb { animation: none; width: 100%; max-width: 96px; background-position: left top; }

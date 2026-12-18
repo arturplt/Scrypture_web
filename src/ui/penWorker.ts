@@ -9,12 +9,14 @@ import { FRAG, VERT } from './penShaders';
 import { ATLAS_H, ATLAS_W, atlasUrls, createPenLife, drawAtlas, type PenLife } from './penLife';
 import { createPenTree, oakCanvasSize, OAK_H, OAK_W, setTreeEnv, type ImageLike, type PenTree } from './penTrees';
 import type { TreeDesign } from '../domain/trees/design';
+import { pathTable } from '../domain/ground';
+import { SpritePass } from './penSprites';
 import { PACK, type FromWorker, type ToWorker, type TreeCmd, type WLayer } from './penWorkerProto';
 
 interface Source { src: TexImageSource; w: number; h: number; version: number }
 interface Ctx {
   gl: WebGLRenderingContext; canvas: OffscreenCanvas; prog: WebGLProgram; buf: WebGLBuffer; loc: number; u: Record<string, WebGLUniformLocation | null>;
-  textures: Map<number, { t: WebGLTexture; version: number; w: number; h: number }>; life: PenLife | null; W: number; H: number;
+  textures: Map<number, { t: WebGLTexture; version: number; w: number; h: number }>; sprites: SpritePass | null; life: PenLife | null; W: number; H: number;
 }
 
 const bitmapOf = async (url: string): Promise<ImageBitmap> => {
@@ -23,6 +25,7 @@ const bitmapOf = async (url: string): Promise<ImageBitmap> => {
   return createImageBitmap(await r.blob(), { premultiplyAlpha: 'premultiply', colorSpaceConversion: 'none' })   // (a bitmap is premultiplied when it is made: texImage2D ignores UNPACK_PREMULTIPLY_ALPHA for it);
 };
 
+const NO_GLOW = new Float32Array(32);
 export class PenWorkerHost {
   private ctxs: Ctx[] = [];
   private layers = new Map<number, WLayer>();
@@ -32,7 +35,11 @@ export class PenWorkerHost {
   private pending: { mask: number; stages: (Float64Array | null)[]; night: number; light: PenLight; windOn: boolean; life: import('./penLife').LifeFrame | null } | null = null;
   private pendingTrees = new Map<number, TreeCmd>();
   private scheduled = false;
-  private stats = { stageDraws: 0, layerDraws: 0, uploads: 0, paints: 0, paintMs: 0 };
+  /** wildlife: the pages (decoded once, kept until the generation changes) and the actor standing in for each layer */
+  private gen = 0;
+  private pageBmps = new Map<number, ImageBitmap>();
+  private actors = new Map<number, Float32Array>();
+  private stats = { stageDraws: 0, layerDraws: 0, uploads: 0, paints: 0, paintMs: 0, animalDraws: 0, pageUploads: 0, pageBytes: 0, pageDrops: 0 };
   private statsAt = 0;
   private dead = false;
   private noupload = false;
@@ -68,7 +75,25 @@ export class PenWorkerHost {
         break;
       }
       case 'bmp': { const old = this.sources.get(m.i); this.sources.set(m.i, { src: m.bitmap, w: m.bitmap.width, h: m.bitmap.height, version: m.version }); old && (old.src as ImageBitmap).close?.(); this.pending = this.pending ?? this.blank(); this.pending.mask |= 7; this.schedule(); break; }
-      case 'stop': this.dead = true; for (const c of this.ctxs) { c.life?.destroy(); c.gl.getExtension('WEBGL_lose_context')?.loseContext(); } this.ctxs = []; break;
+      case 'page': {
+        if (m.gen < this.gen) { m.bitmap.close(); break; }   // (late: a newer set of pages is here)
+        if (m.gen > this.gen) { this.gen = m.gen; for (const b of this.pageBmps.values()) b.close(); this.pageBmps.clear(); this.actors.clear(); for (const c of this.ctxs) c.sprites?.dropAll(); }
+        this.pageBmps.get(m.id)?.close(); this.pageBmps.set(m.id, m.bitmap);
+        for (const c of this.ctxs) c.sprites?.drop(m.id);
+        this.pending = this.pending ?? this.blank(); this.pending.mask |= 7; this.schedule(); break;
+      }
+      case 'dropPage': {
+        if (m.gen !== this.gen) break;
+        this.pageBmps.get(m.id)?.close(); this.pageBmps.delete(m.id);
+        for (const c of this.ctxs) c.sprites?.drop(m.id);
+        this.stats.pageDrops++;
+        this.pending = this.pending ?? this.blank(); this.pending.mask |= 7; this.schedule(); break;
+      }
+      case 'actor': {
+        if (m.a && m.a[0] === this.gen) this.actors.set(m.i, m.a); else this.actors.delete(m.i);
+        this.pending = this.pending ?? this.blank(); this.pending.mask |= 7; this.schedule(); break;
+      }
+      case 'stop': this.dead = true; for (const b of this.pageBmps.values()) b.close(); this.pageBmps.clear(); for (const c of this.ctxs) { c.life?.destroy(); c.gl.getExtension('WEBGL_lose_context')?.loseContext(); } this.ctxs = []; break;
     }
   }
 
@@ -100,14 +125,14 @@ export class PenWorkerHost {
       gl.bindBuffer(gl.ARRAY_BUFFER, buf); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([0, 0, 1, 0, 0, 1, 1, 1]), gl.STATIC_DRAW);
       const loc = gl.getAttribLocation(prog, 'p'); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
       const u: Record<string, WebGLUniformLocation | null> = {};
-      for (const n of ['uView', 'uRect', 'uTex', 'uPic', 'uTile', 'uTile2', 'uLight', 'uScale', 'uScroll', 'uMirror', 'uFlip', 'uOpacity', 'uTint', 'uNight', 'uKind', 'uAmp', 'uPush', 'uTurb', 'uWave', 'uWave2', 'uPhase', 'uCycles']) u[n] = gl.getUniformLocation(prog, n);
-      gl.uniform1i(u.uTex, 0);
+      for (const n of ['uView', 'uRect', 'uTex', 'uPic', 'uTile', 'uWorld', 'uTileYs[0]', 'uPathCol[0]', 'uLight', 'uGlow[0]', 'uScale', 'uScroll', 'uMirror', 'uFlip', 'uOpacity', 'uTint', 'uNight', 'uKind', 'uAmp', 'uPush', 'uTurb', 'uWave', 'uWave2', 'uPhase', 'uCycles']) u[n] = gl.getUniformLocation(prog, n);
+      gl.uniform1i(u.uTex, 0); gl.uniform3fv(u['uPathCol[0]'], pathTable());
       gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
       gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
       let life: PenLife | null = null;
       if (k === 2) { life = createPenLife(gl, m.life, atlas); if (!life) return this.post({ t: 'fail', why: 'life shader' }); }
       canvas.addEventListener('webglcontextlost', (e: Event) => { e.preventDefault(); if (!this.dead) this.post({ t: 'lost' }); });
-      this.ctxs.push({ gl, canvas, prog, buf, loc, u, textures: new Map(), life, W: 1, H: 1 });
+      this.ctxs.push({ gl, canvas, prog, buf, loc, u, textures: new Map(), sprites: SpritePass.make(gl), life, W: 1, H: 1 });
     }
     // oaks: one painted picture each, here
     for (const L of m.layers) if (L.kind === 'oak' && L.spot !== undefined) {
@@ -183,10 +208,32 @@ export class PenWorkerHost {
       for (let k = 0; k < 3; k++) if (mask & (1 << k)) { this.draw(k, p.stages[k] ?? this.lastStages[k], p.night, p.windOn, p.life, p.light); p.stages[k] = null; }
     }
     const now = performance.now();
-    if (now - this.statsAt > 1000) { this.statsAt = now; this.post({ t: 'stats', ...this.stats }); this.stats = { stageDraws: 0, layerDraws: 0, uploads: 0, paints: 0, paintMs: 0 }; }
+    if (now - this.statsAt > 1000) { this.statsAt = now; this.post({ t: 'stats', ...this.stats }); this.stats = { stageDraws: 0, layerDraws: 0, uploads: 0, paints: 0, paintMs: 0, animalDraws: 0, pageUploads: 0, pageBytes: 0, pageDrops: 0 }; }
   }
 
   private lastStages: (Float64Array | null)[] = [null, null, null];
+
+  /** one wildlife actor in place of a layer's picture: the layer's rectangle is where its canvas would be, the actor says where inside it */
+  private drawActor(c: Ctx, A: Float32Array, list: Float64Array, o: number, W: number, H: number, night: number): boolean {
+    const sp = c.sprites; if (!sp) return false;
+    const height = list[o + 2], sx = list[o + 9], sw = list[o + 10];
+    if (height <= 0) return true;
+    if (sx >= W || sx + sw <= 0) return true;
+    const page = A[1];
+    if (page < 0) return true;   // (hidden)
+    if (!sp.has(page)) {
+      const b = this.pageBmps.get(page); if (!b) return false;
+      const u0 = sp.uploads, b0 = sp.bytes;
+      sp.upload(page, b, b.width, b.height);
+      this.stats.pageUploads += sp.uploads - u0; this.stats.pageBytes += sp.bytes - b0;
+      if (!sp.has(page)) return false;
+    }
+    if (!sp.draw(W, H, A, [sx, list[o + 1], sw, height], list[o + 4], night, c.buf)) return false;
+    this.stats.animalDraws++;
+    const gl = c.gl;   // the scenery's program and its quad again
+    gl.useProgram(c.prog); gl.bindBuffer(gl.ARRAY_BUFFER, c.buf); gl.enableVertexAttribArray(c.loc); gl.vertexAttribPointer(c.loc, 2, gl.FLOAT, false, 0, 0);
+    return true;
+  }
 
   private draw(k: number, list: Float64Array | null, night: number, windOn: boolean, life: import('./penLife').LifeFrame | null, light: PenLight) {
     const c = this.ctxs[k]; if (!c) return;
@@ -196,10 +243,13 @@ export class PenWorkerHost {
     gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
     gl.uniform2f(u.uView, W, H); gl.uniform1f(u.uNight, k > 0 ? night : 0);
     gl.uniform4f(u.uLight, ...light);
+    gl.uniform4fv(u['uGlow[0]'], life?.glow ?? NO_GLOW);
     const n = list ? list.length / PACK : 0;
     let bound: WebGLTexture | undefined;
     for (let q = 0; q < n; q++) {
       const o = q * PACK, i = list![o], L = this.layers.get(i), s = this.sources.get(i);
+      const A = L && c.sprites ? this.actors.get(i) : undefined;
+      if (A) { if (this.drawActor(c, A, list!, o, W, H, k > 0 ? night : 0)) { bound = undefined; continue; } }   // (no page yet: the layer draws as itself, if it has a picture)
       if (!L || !s) continue;
       const height = list![o + 2];
       if (height <= 0) continue;
@@ -212,8 +262,9 @@ export class PenWorkerHost {
       gl.uniform2f(u.uPic, pw, ph);
       if (tile) gl.uniform4f(u.uTile, tile[0], list![o + 15], 1 / s.w, 1 / s.h);
       else gl.uniform4f(u.uTile, 0, 0, 0, 0);
-      gl.uniform2f(u.uTile2, list![o + 17], list![o + 18]);
-      gl.uniform1f(u.uScale, height / ph);
+      gl.uniform4f(u.uWorld, list![o + 17], list![o + 18], 0, 0);
+      if (L.rows) gl.uniform1fv(u['uTileYs[0]'], L.rows);
+      gl.uniform1f(u.uScale, (height - list![o + 19]) / ph);
       gl.uniform1f(u.uScroll, sprite ? 0 : list![o + 3]);
       gl.uniform1f(u.uMirror, L.mirror ? 1 : 0); gl.uniform1f(u.uFlip, L.flip ? 1 : 0);
       gl.uniform1f(u.uOpacity, list![o + 4]);

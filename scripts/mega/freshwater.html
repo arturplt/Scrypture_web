@@ -1,0 +1,84 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Scrypture • Below the beck</title>
+<style>
+@font-face{font-family:p;src:url(assets/fonts/press_start_2p.ttf)}*{box-sizing:border-box}body{margin:3vh auto;width:min(1280px,96%);font:16px system-ui;color:#c5e6db;background:#081820}header,nav,footer{display:flex;gap:12px;align-items:center;flex-wrap:wrap;padding:12px 0}h1{font:clamp(13px,2vw,21px) p,monospace;color:#ffd094;margin-right:auto}button,select,a{font:inherit;color:#c6eedf;background:#15313a;border:1px solid #31515a;padding:9px 12px;border-radius:5px;cursor:pointer;text-decoration:none}button:hover,a:hover{background:#21505c}label{display:flex;align-items:center;gap:5px}input{accent-color:#ffd094;width:95px}canvas{width:100%;display:block;outline:1px solid #365361}img,canvas{image-rendering:pixelated}#grid{display:grid;gap:6px;grid-template-columns:repeat(auto-fit,minmax(138px,1fr))}#grid button{font-size:13px;padding:8px 2px}img{display:block;height:54px;max-width:96%;object-fit:contain;margin:auto}strong,button[aria-pressed=true]{color:#ffcf85;border-color:#ffcf85}small{color:#87b6b7}footer{justify-content:space-between}
+</style>
+<header><h1>Below the beck</h1><a href=index.html>Art desk ↗</a></header>
+<nav><select id=zone aria-label="Habitat"><option>Mountain tarn</option><option>Woodland pond</option><option>Limestone spring</option><option>Peat pool</option></select>
+<label>Pan <input id=pan type=range min=0 max=640 value=180></label><label>Current <input id=flow type=range min=0 max=100 value=45></label>
+<select id=lod aria-label="Detail level"><option>LOD 0</option><option>LOD 1</option><option>LOD 2</option></select>
+<button id=pause>Pause</button><button id=reset>Reset scene</button></nav>
+<canvas id=view width=640 height=320 aria-label="Freshwater habitat or repeating texture sample"></canvas>
+<footer><select id=group aria-label="Asset group"></select><strong id=selected></strong><small id=hint>Pick a cutout to place it, or a tile to inspect its seams.</small></footer>
+<div id=grid></div>
+<script src="freshwater/data.js"></script><script>
+const $=id=>document.getElementById(id),c=$('view').getContext('2d'),imgs=new Map(),groups=[...new Set(beck.map(r=>r.group))]
+c.imageSmoothingEnabled=false
+let t=0,prev=0,paused=matchMedia('(prefers-reduced-motion: reduce)').matches,pick=-1
+function pic(path){
+ if(!imgs.has(path)){let im=new Image();imgs.set(path,im);im.onload=paint;im.src=path}
+ return imgs.get(path)
+}
+function art(i,x,y,size){
+ const r=beck[i],l=$('lod').selectedIndex,[u,v,w,h]=r.levels[l].rect,im=pic('freshwater/'+r.page+'_L'+l+'_albedo.png')
+ if(!im.naturalWidth)return
+ if(i>=64){c.drawImage(im,u,v,w,h,Math.round(x),Math.round(y),size,size*h/w);return}
+ let [a,b]=r.levels[0].pivot,dx=Math.round(x-a*size/96),dy=Math.round(y-b*size/96)
+ if(i>=32){c.drawImage(im,u,v,w,h,dx,dy,size,size);return}
+ for(let k=0;k<h;k++){
+  let q=k/h,d=q-b/96,shift=Math.round(Number($('flow').value)*size*.0014*d*d*(.52+Math.sin(t*1.6+x*.027-d)))
+  let row=Math.round(q*size),end=Math.round((k+1)*size/h)
+  if(row<end)c.drawImage(im,u,v+k,w,1,dx+shift,dy+row,size,end-row)
+ }
+}
+const walls=[[48,50],[54,55],[56,59],[53,62]],rocks=[[32,33,36,37,35],[38,47,46,39,44],[41,40,42,45,43],[47,36,43,44,38]],plants=[[8,2,10,12,17,15],[4,5,6,16,20,24],[13,14,18,0,9,25],[3,19,7,21,22,27]]
+function paint(){
+ c.fillStyle='#0c2635';c.fillRect(0,0,640,320)
+ const z=$('zone').selectedIndex,pan=Number($('pan').value)
+ if(pick>=64&&pick<80){
+  let size=128>>$('lod').selectedIndex
+  for(let x=-(pan%size);x<640;x+=size)for(let y=0;y<320;y+=size)art(pick,x,y,size)
+  return
+ }
+ art(80+z,-pan,0,1280)
+ if(pick>=80)return
+ let offset=Math.round((pan-320)*.11)
+ c.globalAlpha=.76
+ art(walls[z][0],50-offset,251,192);art(walls[z][1],590-offset,248,192)
+ for(let j=0;j<15;j++)art(plants[z][j%6],j*47-offset,251+Math.round(6*Math.cos(j)),j%3?72:96)
+ c.globalAlpha=1
+ for(let j=0;j<5;j++){
+  let fish=pic('freshwater/swimmer'+(j%3)+'.png')
+  if(fish.naturalWidth)c.drawImage(fish,56*(Math.floor(t*5+j)%4),0,56,32,Math.floor((j*153+t*(13+j*4))%730-70),75+j*25+Math.round(4*Math.sin(t+j)),56,32)
+ }
+ for(let j=-1;j<6;j++)art(rocks[z][(j+5)%5],j*128+65-offset,276+j%2*10,144)
+ for(let j=-1;j<6;j++)art(44+z%2,j*123+60-offset,318,144)
+ for(let j=0;j<10;j++)if(j<4||j>5)art(plants[z][(j+3)%6],j*70-offset,311-j%3*7,j%3?96:144)
+ if(z===1||z===3){art(31,55,0,144);art(z===1?29:28,487,6,96)}
+ if(pick>=0)art(pick,320,beck[pick].mode==='hanging'?7:309,192)
+}
+function select(i){
+ pick=i
+ for(let b of $('grid').children)b.setAttribute('aria-pressed',Number(b.value)===i)
+ $('selected').textContent=i<0?'Habitat view':beck[i].id+' · '+beck[i].name
+ if(i>=80)$('zone').selectedIndex=i-80
+ $('hint').textContent=i>=80?'Pan to inspect the background.':i>=64?'Repeated at native LOD size. Pan to inspect joins.':'Choose a sprite to place it in the centre.'
+ paint()
+}
+function grid(){
+ $('grid').replaceChildren()
+ beck.forEach((r,i)=>{
+  if(r.group!==groups[$('group').selectedIndex])return
+  let b=document.createElement('button'),im=document.createElement('img');b.value=i;im.alt='';im.src=r.levels[2].maps.albedo
+  b.append(im,r.name);b.onclick=()=>select(i);$('grid').append(b)
+ })
+ select(-1)
+}
+for(let g of groups)$('group').add(new Option(g))
+$('group').onchange=grid
+$('zone').onchange=$('reset').onclick=()=>select(-1)
+for(let id of ['pan','flow','lod'])$(id).oninput=paint
+function label(){$('pause').textContent=paused?'Play':'Pause'}
+$('pause').onclick=()=>{paused=!paused;label()}
+function loop(now){if(!paused&&pick<64&&now-prev>=40){t+=Math.min(.1,(now-prev)/1000);prev=now;paint()}requestAnimationFrame(loop)}
+label();grid();requestAnimationFrame(loop)
+</script></html>

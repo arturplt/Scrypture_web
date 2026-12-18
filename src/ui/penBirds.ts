@@ -22,6 +22,10 @@ export interface PenBird {
   /** where the middle of the bird's picture is on its canvas (even while it is away, for a flight to or from there), in the canvas's pixels */
   centre(): { x: number; y: number };
   species(): BirdSpecies;
+  /** the wanderer's pose now (for the texture-page path, penWildlife.ts); its x and h are in the canvas's pixels */
+  state(): { x: number; h: number; dir: 1 | -1; pose: Wanderer['pose']; frame: number };
+  /** the closed ecosystem (`?pen=eco`) moves the bird: this pose is shown instead of the wanderer's own, until `drive(null)` */
+  drive(s: { x: number; h: number; dir: 1 | -1; pose: Wanderer['pose']; frame: number } | null): void;
   /** another species in its place (it must have the same frame size, so the canvas stays as it is) */
   setSpecies(b: BirdSpecies): void;
 }
@@ -31,12 +35,14 @@ export function createPenBird(canvas: HTMLCanvasElement, first: BirdSpecies, rnd
   const g = canvas.getContext('2d');
   let w: Wanderer = newWanderer(canvas.width * (0.3 + rnd() * 0.4), rnd);
   let shown = '';
+  let ext: { x: number; h: number; dir: 1 | -1; pose: Wanderer['pose']; frame: number } | null = null;
   const t: PenBird = {
     canvas, version: 0,
     update(dt, still, away) {
       if (!g || !img.complete || !img.naturalWidth) return;
       hidden = away; standing = still;
-      if (!still && !away) stepWanderer(w, dt, canvas.width, rnd);
+      if (ext && !away) Object.assign(w, ext);
+      else if (!still && !away) stepWanderer(w, dt, canvas.width, rnd);
       const key = away ? 'away' : still ? 'still' : `${Math.round(w.x)} ${Math.round(w.h)} ${w.frame} ${w.dir}`;
       if (key === shown) return;
       shown = key;
@@ -57,7 +63,9 @@ export function createPenBird(canvas: HTMLCanvasElement, first: BirdSpecies, rnd
       return { x: w.x - b.frame / 2 + m, y: y + b.frame * 0.25, w: b.frame - 2 * m, h: b.ground - b.frame * 0.25 };
     },
     centre() { return { x: w.x, y: canvas.height - b.ground - (standing ? 0 : w.h) + b.frame / 2 }; },
+    drive(s) { ext = s; },
     species: () => b,
+    state: () => ({ x: w.x, h: w.h, dir: w.dir, pose: w.pose, frame: w.frame }),
     setSpecies(next) {
       if (next.frame !== b.frame) return;
       b = next; img = birdImage(b); w = newWanderer(canvas.width * (0.3 + rnd() * 0.4), rnd); shown = '';

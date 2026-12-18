@@ -8,6 +8,7 @@
  *   PROBE_GL=1 node scripts/pen-perf-probe.mjs      software WebGL (SwiftShader): numbers are only good for comparing before and after
  *   PROBE_GPU=1 node scripts/pen-perf-probe.mjs     this machine's real GPU through ANGLE/GL (when the browser can use it)
  *   PROBE_SECS=10  PROBE_SIZE=400x900  PROBE_URL=http://localhost:5199/  CHROME=/path/to/chrome
+ *   PROBE_QUERY='?pen=wild&quality=0'  appended to the address (the same flags the page reads); PROBE_SEED=7  makes Math.random repeatable, so the same birds and wandering come back (the clock is the machine's: set the scenario hour instead)
  */
 import { spawn, spawnSync } from 'node:child_process';
 import { mkdtempSync, rmSync } from 'node:fs';
@@ -19,7 +20,7 @@ if (typeof WebSocket === 'undefined') {
   process.exit(r.status ?? 1);
 }
 
-const URL_ = process.env.PROBE_URL ?? 'http://localhost:5199/', SECS = Number(process.env.PROBE_SECS ?? 10);
+const URL_ = (process.env.PROBE_URL ?? 'http://localhost:5199/') + (process.env.PROBE_QUERY ?? ''), SECS = Number(process.env.PROBE_SECS ?? 10);
 const [W, H] = (process.env.PROBE_SIZE ?? '400x900').split('x').map(Number), PORT = 9445;
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const chrome = process.env.CHROME ?? ['chromium', 'chromium-browser', 'google-chrome'].map(c => spawnSync('which', [c], { encoding: 'utf8' })).find(r => r.status === 0)?.stdout.trim();
@@ -44,6 +45,7 @@ const hourZone = hour => { const n = (hour - new Date().getUTCHours() + 24) % 24
 await send('Emulation.setDeviceMetricsOverride', { width: W, height: H, deviceScaleFactor: 1, mobile: W < 600 });
 await send('Page.enable');
 await send('Page.addScriptToEvaluateOnNewDocument', { source: 'window.__penPerf = { applyMs: [], frames: 0, stageDraws: 0, layerDraws: 0, contexts: 0 };' });
+if (process.env.PROBE_SEED) await send('Page.addScriptToEvaluateOnNewDocument', { source: `(() => { let a = ${Number(process.env.PROBE_SEED) >>> 0}; Math.random = () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; })();` });
 const pct = (a, p) => { const s = [...a].sort((x, y) => x - y); return +(s[Math.min(s.length - 1, Math.floor(s.length * p))] ?? 0).toFixed(2); };
 
 // Bóbr sleeps at night (the scene is idle but for the wind); at midday he walks about; at 22:00 it is dark but he is awake
@@ -58,13 +60,14 @@ for (const [name, hour] of scenarios) {
     const pf = window.__penPerf; pf.applyMs.length = 0; pf.frames = 0; pf.stageDraws = 0; pf.layerDraws = 0;
     const gaps = []; let last = performance.now(); const t0 = last;
     await new Promise(res => { const f = t => { gaps.push(t - last); last = t; if (t - t0 < ${SECS * 1000}) requestAnimationFrame(f); else res(); }; requestAnimationFrame(f); });
-    return JSON.stringify({ gaps: gaps.slice(1), applyMs: pf.applyMs, frames: pf.frames, stageDraws: pf.stageDraws, layerDraws: pf.layerDraws, contexts: pf.contexts, canvases: [...document.querySelectorAll('canvas.scene-gl')].map(c => c.width + 'x' + c.height), gl: document.querySelectorAll('.scene[data-gl]').length });
+    return JSON.stringify({ gaps: gaps.slice(1), applyMs: pf.applyMs, frames: pf.frames, stageDraws: pf.stageDraws, layerDraws: pf.layerDraws, contexts: pf.contexts, animal: { draws: pf.animalDraws ?? 0, bitmapTransfers: pf.bitmapTransfers ?? 0, pageUploads: pf.pageUploads ?? 0, uploadedBytes: pf.uploadedBytes ?? 0, pageLoads: pf.pageLoads ?? 0, evictions: pf.evictions ?? 0, residentBytes: pf.residentBytes ?? 0 }, canvases: [...document.querySelectorAll('canvas.scene-gl')].map(c => c.width + 'x' + c.height), gl: document.querySelectorAll('.scene[data-gl]').length });
   })()`));
   out[name] = {
     seconds: SECS, webglStages: r.gl, canvases: r.canvases.join(' '), contexts: r.contexts,
     frame_interval_ms: { p50: pct(r.gaps, 0.5), p95: pct(r.gaps, 0.95), p99: pct(r.gaps, 0.99) },
     scene_ms_per_frame: { p50: pct(r.applyMs, 0.5), p95: pct(r.applyMs, 0.95), p99: pct(r.applyMs, 0.99), mean: +(r.applyMs.reduce((n, x) => n + x, 0) / (r.applyMs.length || 1)).toFixed(2) },
     scene_frames_per_second: +(r.frames / SECS).toFixed(1),
+    animals_since_page_load: r.animal,
     stage_draws_per_second: +(r.stageDraws / SECS).toFixed(1), layer_draws_per_second: +(r.layerDraws / SECS).toFixed(0),
   };
 }

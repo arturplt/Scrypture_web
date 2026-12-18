@@ -111,7 +111,7 @@ export function Build() {
     g.fillStyle = ground; g.fillRect(0, top, CW, CH - top);
     const s0 = Math.round(viewX * PPW - CW / 2);
     for (let y = top + 5; y <= CH + 6; y += 6) {
-      painter.ground(g, s0, CW, PPW, y, Math.min(3, Math.floor((y - top) / 34)));
+      painter.ground(g, s0, CW, PPW, y, Math.min(3, Math.floor((y - top) / 34)), light);
     }
     for (let row = 0; row < ROWS; row++) {
       if (row === 2) painter.ponds(g, s0, CW, PPW, FEET[1] - 20, 56);

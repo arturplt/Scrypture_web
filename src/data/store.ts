@@ -9,6 +9,8 @@ import type { Cue } from '../domain/bobrLines';
 import { MOON_N } from '../domain/cube';
 import type { GenParams } from '../domain/genparams';
 import { catchBird } from '../domain/birdCollection';
+import { sanitizePen } from '../domain/penSettings';
+import { calendarDay, growSpec, harvest as harvestPlant, plant as plantGrow, settleGrowth } from '../domain/flora/growth';
 import { MAX_PLACED, sanitizePaid, shortOf, wrapValley, TOMBSTONE_KIND as VALLEY_TOMB, type Built } from '../domain/valley';
 import type { Cost } from '../domain/catalog';
 import { noteXp } from './xpWhy';
@@ -70,6 +72,8 @@ export function createStore(kv: KV | null = browserKV(), clock: () => number = D
   const write = (s: AppState) => { const ok = saveState(kv, s); saveFailed = !!kv && !ok; return ok || !kv; };
   /** A change made here: it is stamped, and what it removed is remembered. */
   function set(next: AppState) { state = tracked(state, next, clock(), genId); if (!saveBlocked) write(state); emit(); }
+  /** the pen settings as saved, completed with their defaults */
+  const pen0 = () => sanitizePen(state.settings.pen);
   /** A whole save arriving from elsewhere, written first: when it cannot be stored nothing changes. */
   function commit(next: AppState): boolean {
     if (saveBlocked || !write(next)) { saveFailed = false; return false; }
@@ -838,6 +842,27 @@ export function createStore(kv: KV | null = browserKV(), clock: () => number = D
     count(key: Parameters<typeof bumpCount>[1], n = 1) { set(withAchievements({ ...state, counts: bumpCount(state.counts, key, n) })); },
     setUser(patch: Partial<AppState['user']>) { set({ ...state, user: { ...state.user, ...patch } }); },
     setBobr(patch: Partial<AppState['bobr']>) { set({ ...state, bobr: { ...state.bobr, ...patch } }); },
+    /** Plants one growth-stage species (domain/flora/growth.ts) today, if it is not planted yet. Returns whether it was. */
+    plantGrowth(id: string, now = Date.now()): boolean {
+      if (!growSpec(id) || pen0().growth?.[id]) return false;
+      set({ ...state, settings: { ...state.settings, pen: { ...pen0(), growth: { ...pen0().growth, [id]: plantGrow(calendarDay(now)) } } } });
+      return true;
+    },
+    /** Picks a plant's harvest once: true if something was picked (the caller gives the reward only then). Asking again, or after a reload, picks nothing. */
+    pickGrowth(id: string, now = Date.now()): boolean {
+      const spec = growSpec(id), cur = pen0().growth?.[id];
+      if (!spec || !cur) return false;
+      const r = harvestPlant(spec, settleGrowth({ [id]: cur }, calendarDay(now))[id], calendarDay(now));
+      if (!r.got) return false;
+      set({ ...state, settings: { ...state.settings, pen: { ...pen0(), growth: { ...pen0().growth, [id]: r.state } } } });
+      return true;
+    },
+    /** On opening the app: the planted ones grow up to today (nothing changes, and nothing is saved, when none is planted or all are settled). */
+    settleGarden(now = Date.now()) {
+      const g = pen0().growth; if (!g) return;
+      const s = settleGrowth(g, calendarDay(now)); if (s === g) return;
+      set({ ...state, settings: { ...state.settings, pen: { ...pen0(), growth: s } } });
+    },
     setSettings(patch: Partial<AppState['settings']>) { set({ ...state, settings: { ...state.settings, ...patch } }); },
 
     // ---- events

@@ -15,6 +15,12 @@ export interface PenWorkerClient {
   /** send what to draw: `mask` the scenes (bit k), `stages[k]` their packed layers, and the oaks to paint */
   frame(mask: number, stages: (Float64Array | null)[], night: number, windOn: boolean, life: LifeFrame | null, trees: TreeCmd[], light: PenLight): void;
   bitmap(i: number, version: number, bitmap: ImageBitmap): void;
+  /** a compiled wildlife page, once per generation (transferred) */
+  page(gen: number, id: number, bitmap: ImageBitmap): void;
+  /** frees a page (the budget made room for another) */
+  dropPage(gen: number, id: number): void;
+  /** the actor that draws in place of layer `i` (null: back to its own picture); a Float32Array of penSprites.ts ACTOR numbers */
+  actor(i: number, a: Float32Array | null): void;
   destroy(): void;
 }
 
@@ -39,13 +45,16 @@ export function startPenWorker(o: { hosts: (HTMLElement | null)[]; before: Eleme
           resize: (k, w, h, dpr) => send({ t: 'resize', k, w, h, dpr }),
           frame: (mask, stages, night, windOn, life, trees, light) => send({ t: 'frame', mask, stages, night, windOn, life, trees, light }),
           bitmap: (i, version, bitmap) => send({ t: 'bmp', i, version, bitmap }, [bitmap]),
+          page: (gen, id, bitmap) => send({ t: 'page', gen, id, bitmap }, [bitmap]),
+          dropPage: (gen, id) => send({ t: 'dropPage', gen, id }),
+          actor: (i, a) => send({ t: 'actor', i, a }),
           destroy: () => { send({ t: 'stop' }); setTimeout(cleanup, 50); const pf = (window as { __penPerf?: PenPerf }).__penPerf; if (pf) pf.contexts -= 3; },
         };
         const pf = (window as { __penPerf?: PenPerf }).__penPerf; if (pf) pf.contexts += 3;
         finish(client);
       } else if (m.t === 'fail') { console.warn(`[pen] worker drawing not used: ${m.why}`); finish(null); }
       else if (m.t === 'lost') o.onLost();
-      else if (m.t === 'stats') { const pf = (window as { __penPerf?: PenPerf }).__penPerf; if (pf) { pf.stageDraws += m.stageDraws; pf.layerDraws += m.layerDraws; pf.uploads = (pf.uploads ?? 0) + m.uploads; const w = pf as PenPerf & { workerPaints?: number; workerPaintMs?: number }; w.workerPaints = (w.workerPaints ?? 0) + m.paints; w.workerPaintMs = (w.workerPaintMs ?? 0) + m.paintMs; } }
+      else if (m.t === 'stats') { const pf = (window as { __penPerf?: PenPerf }).__penPerf; if (pf) { pf.stageDraws += m.stageDraws; pf.layerDraws += m.layerDraws; pf.uploads = (pf.uploads ?? 0) + m.uploads; const w = pf as PenPerf & { workerPaints?: number; workerPaintMs?: number }; w.workerPaints = (w.workerPaints ?? 0) + m.paints; w.workerPaintMs = (w.workerPaintMs ?? 0) + m.paintMs; pf.animalDraws = (pf.animalDraws ?? 0) + (m.animalDraws ?? 0); pf.pageUploads = (pf.pageUploads ?? 0) + (m.pageUploads ?? 0); pf.uploadedBytes = (pf.uploadedBytes ?? 0) + (m.pageBytes ?? 0); pf.evictions = (pf.evictions ?? 0) + (m.pageDrops ?? 0); } }
     };
     const offs = canvases.map(c => c.transferControlToOffscreen());
     send({ t: 'init', canvases: offs, layers: o.layers, life: o.life, designs: o.designs, noupload: o.noupload }, offs);

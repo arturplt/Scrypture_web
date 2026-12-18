@@ -175,3 +175,21 @@ it('merging saves keeps the higher count of each caught bird', () => {
   a.birds = { b01: 3, b02: 1 }; b.birds = { b01: 1, b05: 2 };
   expect(mergeSaves(a, b, null, 1, 2).birds).toEqual({ b01: 3, b02: 1, b05: 2 });
 });
+
+describe('mergeProfile gardens', () => {
+  it('keeps the plants planted on either device, the more settled record, and a pick from either side', () => {
+    const { pc, phone } = pair();
+    pc.actions.plantGrowth('GROW-001'); phone.actions.plantGrowth('GROW-005');
+    const pcg = pc.getState().settings.pen?.growth ?? {}, phg = phone.getState().settings.pen?.growth ?? {};
+    expect(Object.keys(pcg)).toEqual(['GROW-001']); expect(Object.keys(phg)).toEqual(['GROW-005']);
+    for (const lead of [2, 0]) {
+      const m = mergeProfile(pc.getState(), phone.getState(), null, lead, 1).settings.pen?.growth ?? {};
+      expect(Object.keys(m).sort()).toEqual(['GROW-001', 'GROW-005']);
+    }
+  });
+  it('leaves settings alone when neither side has a garden', () => {
+    const { pc, phone } = pair();
+    const m = mergeProfile(pc.getState(), phone.getState(), null, 2, 1);
+    expect(m.settings).toEqual(pc.getState().settings);
+  });
+});

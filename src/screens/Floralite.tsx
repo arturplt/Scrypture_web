@@ -14,6 +14,7 @@ import { PixelSlider } from '../ui/PixelSlider';
 import { createPenTree, oakCanvasSize, OAK_H, OAK_W } from '../ui/penTrees';
 import { LOD, type LodTier } from '../ui/penLod';
 import { FloralitePlants } from './FloraliteFlora';
+import { FloraliteGarden } from './FloraliteGarden';
 import { prefersReducedMotion } from '../ui/reducedMotion';
 import './floralite.css';
 
@@ -73,16 +74,17 @@ const autoStep = (lim: readonly [number, number]) => lim[0] - 1;
 /** Floralite: shape trees (and plants) from the modular parts. The tree lab and the plant lab each keep what was being shaped when the other is looked at. */
 export function Floralite() {
   const { t } = useI18n();
-  const [mode, setMode] = useState<'trees' | 'plants'>('trees');
+  const [mode, setMode] = useState<'trees' | 'plants' | 'garden'>('trees');
   const modes = (
     <div className="row fl-buttons">
-      {(['trees', 'plants'] as const).map(m => <PixelButton key={m} scale={1} size="compact" className={m === mode ? 'fl-on' : ''} aria-pressed={m === mode} onClick={() => setMode(m)}>{t(m === 'trees' ? 'flModeTrees' : 'flModePlants')}</PixelButton>)}
+      {(['trees', 'plants', 'garden'] as const).map(m => <PixelButton key={m} scale={1} size="compact" className={m === mode ? 'fl-on' : ''} aria-pressed={m === mode} onClick={() => setMode(m)}>{t(m === 'trees' ? 'flModeTrees' : m === 'plants' ? 'flModePlants' : 'flModeGarden')}</PixelButton>)}
     </div>
   );
   return (
     <>
       <div style={{ display: mode === 'trees' ? 'contents' : 'none' }}><TreeLab modes={modes} active={mode === 'trees'} /></div>
       {mode === 'plants' && <FloralitePlants modes={modes} />}
+      {mode === 'garden' && <FloraliteGarden modes={modes} />}
     </>
   );
 }

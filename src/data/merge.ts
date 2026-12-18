@@ -2,6 +2,8 @@ import { mergeValley, TOMBSTONE_KIND as VALLEY_TOMB } from '../domain/valley';
 import { calculateLevel, cleanCount, mergeBreakriteSave, mergeMaluchSave, mergeCounts, mergeQuizSave, mergeRhythmSave, mergeStory } from '../domain';
 import type { UserStats } from '../domain';
 import { mergeBirds } from '../domain/birdCollection';
+import { mergeGrowth, sanitizeGrowth } from '../domain/flora/growth';
+import { sanitizePen } from '../domain/penSettings';
 import { MAX_TOMBSTONES, type AppState, type Tombstone } from './state';
 
 /** Small record of the save at the last sync: which items existed (to tell "deleted" from "never had") and the stats (to add up both sides' progress). */
@@ -111,7 +113,14 @@ export function mergeProfile(device: AppState, cloud: AppState, statsBase: UserS
 
   const deleted = mergeTombstones(device.deleted, cloud.deleted);
   const valley = mergeValley(lead.valley, (lead === device ? cloud : device).valley, new Set(deleted.filter(d => d.kind === VALLEY_TOMB).map(d => d.id)));
-  return { ...lead, deleted, valley, stats, statsReset: Math.max(de, ce), inventory, achievements, lakesFlown: [...new Set([...device.lakesFlown, ...cloud.lakesFlown])], orbitsReached: Math.max(device.orbitsReached ?? 0, cloud.orbitsReached ?? 0), counts: mergeCounts(device.counts, cloud.counts), birds: mergeBirds(device.birds, cloud.birds), quiz: mergeQuizSave(device.quiz, cloud.quiz), rhythm: mergeRhythmSave(device.rhythm, cloud.rhythm), breakrite: mergeBreakriteSave(device.breakrite, cloud.breakrite), maluch: mergeMaluchSave(device.maluch, cloud.maluch), story: mergeStory(device.story, cloud.story) };
+  return { ...lead, deleted, valley, stats, statsReset: Math.max(de, ce), inventory, achievements, lakesFlown: [...new Set([...device.lakesFlown, ...cloud.lakesFlown])], orbitsReached: Math.max(device.orbitsReached ?? 0, cloud.orbitsReached ?? 0), counts: mergeCounts(device.counts, cloud.counts), birds: mergeBirds(device.birds, cloud.birds), quiz: mergeQuizSave(device.quiz, cloud.quiz), rhythm: mergeRhythmSave(device.rhythm, cloud.rhythm), breakrite: mergeBreakriteSave(device.breakrite, cloud.breakrite), maluch: mergeMaluchSave(device.maluch, cloud.maluch), story: mergeStory(device.story, cloud.story), settings: mergeGardenSettings(lead.settings, device, cloud) };
+}
+
+/** The planted gardens of both sides are kept (the more settled record of each plant, the later pick), whatever side the other settings came from. */
+function mergeGardenSettings(settings: AppState['settings'], device: AppState, cloud: AppState): AppState['settings'] {
+  const d = sanitizeGrowth(sanitizePen(device.settings.pen).growth), c = sanitizeGrowth(sanitizePen(cloud.settings.pen).growth);
+  if (!Object.keys(d).length && !Object.keys(c).length) return settings;
+  return { ...settings, pen: { ...sanitizePen(settings.pen), growth: mergeGrowth(d, c) } };
 }
 
 /** The shortlist only names open tasks that still exist. */

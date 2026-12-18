@@ -1026,3 +1026,21 @@ describe('Between the Knocks', () => {
     expect(normalize({ version: 1, user: { name: null, onboarded: false } }).story.knocks).toBe(0);
   });
 });
+
+describe('growth-stage plants', () => {
+  it('plants once, settles up to today, and picks a harvest once even across a reload', () => {
+    const kv = memKV(), day = 86400000, t0 = new Date(2026, 3, 1, 12).getTime();
+    const { s } = make(kv, { now: t0 });
+    expect(s.actions.plantGrowth('GROW-006', t0)).toBe(true);
+    expect(s.actions.plantGrowth('GROW-006', t0)).toBe(false);
+    expect(s.actions.plantGrowth('nope', t0)).toBe(false);
+    expect(s.actions.pickGrowth('GROW-006', t0 + 10 * day)).toBe(false);   // not ripe yet
+    expect(s.actions.pickGrowth('GROW-006', t0 + 70 * day)).toBe(true);
+    expect(s.actions.pickGrowth('GROW-006', t0 + 70 * day)).toBe(false);
+    const again = make(kv, { now: t0 + 71 * day }).s;                    // a reload
+    expect(again.actions.pickGrowth('GROW-006', t0 + 71 * day)).toBe(false);
+    expect(again.getState().settings.pen?.growth?.['GROW-006']?.picked).toBeGreaterThan(0);
+    again.actions.settleGarden(t0 + 200 * day);
+    expect(again.getState().settings.pen?.growth?.['GROW-006']?.settled).toBeGreaterThan(again.getState().settings.pen!.growth!['GROW-006'].planted + 100);
+  });
+});

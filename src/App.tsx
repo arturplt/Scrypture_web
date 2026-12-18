@@ -4,7 +4,8 @@ import { playWorldOut } from './ui/worldIntro';
 import { Chip, Icon } from './ui/misc';
 import { PixelFrame } from './ui/PixelFrame';
 import { Dashboard } from './screens/Dashboard';
-import { persistent, useAppState } from './data/hooks';
+import { actions, persistent, useAppState } from './data/hooks';
+import { penFlag } from './ui/penPerf';
 import { EventHost } from './ui/EventHost';
 import { startUiSound } from './audio/uiSound';
 import { startReminders } from './audio/reminders';
@@ -189,6 +190,7 @@ export function App() {
   const playing = route.startsWith('/games/play/') || route.startsWith('/games/paperplane/play/') || route === '/games/paperplane/generate' || route.startsWith('/apps/mindmap/') || route === '/apps/exercise/pushups' || route === '/apps/quiz' || route === '/apps/rhythm' || route === '/apps/breakrite' || route === '/apps/maluchrite';   // the game wants the whole screen: no bottom bar
   const { t, lang } = useI18n();
   const stage = useStage(), mountedIds = [stage.live, stage.id].filter((x, i, a): x is string => !!x && a.indexOf(x) === i);
+  useEffect(() => { if (!penFlag('nogrow')) actions.settleGarden(); }, []);   // (the planted growth-stage plants grow up to today, once as the app opens)
   useEffect(() => { const st = getStage(); if (st.id && route !== '/' && route !== st.from && route !== `/games/paperplane/play/${st.id}`) stageClear(); else if (st.id && st.go && route !== `/games/paperplane/play/${st.id}`) stageClear(); }, [route, stage.go]);
   useEffect(() => { if (stage.id && stage.go && route === `/games/paperplane/play/${stage.id}`) stagePromote(); }, [route, stage.id, stage.go]);   // (it is on the screen: from now it is the live world, and the next one is built beside it)
   useEffect(() => { const st = getStage(); if (st.live && !route.startsWith('/games/paperplane/play/')) liveClear(); }, [route, stage.live]);   // (left the game: the live world goes)

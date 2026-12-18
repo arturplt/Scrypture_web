@@ -4,9 +4,12 @@ import { penView, SIGN_FAR, type ScopeBird } from './penView';
 import { scopeIsOn, setScope } from './PenScope';
 /** a bird is at least this big to tap, in css pixels */
 const MIN_TAP_CSS = 44;
-import { VALE_ROWS } from '../domain/vale';
-import { groundAtlas, groundBlend, groundRegion, groundRegions } from '../domain/ground';
-import { greenAt, LAND_PX_PER_PW, RANGES_PX_PER_PW } from '../domain/valley';
+import { PATH_ROWS, VALE_ROWS } from '../domain/vale';
+import { groundAtlas, groundBlend, groundRegion, groundRegions, PATH_STRIPS, tileRows } from '../domain/ground';
+import { greenAt, LAND_PX_PER_PW, RANGES_PX_PER_PW, REGION_PW, VALE_PX_PER_PW } from '../domain/valley';
+import { VALE_REGION_COUNT } from '../domain/vale';
+import { pondScale } from '../domain/ponds';
+import { livingPond } from '../domain/pondPlants';
 import { createValleyPainter, ROW_H, type ValleyPainter } from './penValley';
 import { snap } from '../domain/snap';
 import { wavePhase, windAt } from '../domain/environmentWind';
@@ -20,12 +23,17 @@ import { DEFAULT_PEN, penSkyTime } from '../domain/penSettings';
 import milkywayUrl from '../assets/milkyway.png';
 import { DEFAULT_TREES } from '../domain/trees/design';
 import { SPECIES } from '../domain/trees/species';
+import { fireflyGlows, GLOWS } from './penGlow';
 import { perchPoints, stemPoints, createPenTree, OAK_H, OAK_W, type PenTree } from './penTrees';
 import { birdCanvasSize, createPenBird, PEN_BIRDS, type PenBird } from './penBirds';
+import { artOf, WildDriver } from './penWildlife';
+import { newWalker, stepWalker, type AnimalKind, type Walker } from '../domain/animals';
+import { startWildPages, type WildPages } from './penWildStore';
 import { createPenPlant, type PenPlant } from './penPlants';
 import { DEFAULT_PLANTS, PLANT_BOX } from '../domain/flora/penPlants';
 import { LIFE, LIFE_SECONDS } from '../domain/trees/life';
-import { lifeHz, penCount, penFlag, lodPin } from './penPerf';
+import { lifeHz, penCount, penFlag, wildOn, ecoOn, lodPin, wildBudgetMiB } from './penPerf';
+import { birdPose, createPenEcology, ECO_POND, ECO_WIDTH } from './penEcology';
 import { createGovernor } from './penQuality';
 import type { LifeFrame, LifeSpec } from './penLife';
 import { startPenWorker, workerSupported, type PenWorkerClient } from './penWorkerClient';
@@ -55,7 +63,7 @@ const grassTiles = new Map([[grass1, tiles.meadow.grass1], [grass2, tiles.meadow
  * ground's speed a strip keeps (the ground and the items on it are 1).
  */
 // `wind`: how fast a strip drifts on its own, in pixels a second, whether he walks or not (the clouds)
-type Layer = { /** how see-through it is by day (1 at night: the stars must not show through it); the page's own pictures do the same in CSS */ haze?: number; src: string; cls: string; far: number; wind: number; plain?: boolean; n?: number; d?: number; flip?: boolean; off?: number; k?: string; /** how the wind moves it (WebGL only, see penGl.ts) */ sway?: Sway; /** one generated oak, not a strip: which of the four it is, and where it stands (in pen widths along a stretch of ground OAK_SPAN long, which repeats) */ oak?: { spot: number; at: number; age: number }; /** one bird wandering the ground: which species (an index into PEN_BIRDS), and where it stands (like an oak) */ bird?: { pick: number; at: number }; /** one still plant standing on the ground: which (an index into PEN_FLORA), and where (like an oak) */ plant?: { pick: number; at: number }; /** a canvas of Bóbr's valley (penValley.ts): its far ranges, its landscape, or one row of its things (which, 0 far .. 3 near) */ vale?: 'ranges' | 'land' | 'row' | 'pond'; row?: number };
+type Layer = { /** how see-through it is by day (1 at night: the stars must not show through it); the page's own pictures do the same in CSS */ haze?: number; src: string; cls: string; far: number; wind: number; plain?: boolean; n?: number; d?: number; flip?: boolean; off?: number; k?: string; /** how the wind moves it (WebGL only, see penGl.ts) */ sway?: Sway; /** one generated oak, not a strip: which of the four it is, and where it stands (in pen widths along a stretch of ground OAK_SPAN long, which repeats) */ oak?: { spot: number; at: number; age: number }; /** one ambient animal (`?pen=wild`: hare, fox, frog) drawn from texture pages: which art, what kind (its speeds), and where it stands (like an oak) */ animal?: { art: string; kind: AnimalKind; at: number; /** lives at the nearest freshwater pond instead of at `at` */ pond?: boolean }; /** one bird wandering the ground: which species (an index into PEN_BIRDS), and where it stands (like an oak) */ bird?: { pick: number; at: number }; /** one still plant standing on the ground: which (an index into PEN_FLORA), and where (like an oak) */ plant?: { pick: number; at: number }; /** a canvas of Bóbr's valley (penValley.ts): its far ranges, its landscape, or one row of its things (which, 0 far .. 3 near) */ vale?: 'ranges' | 'land' | 'row' | 'pond' | 'path'; row?: number };
 const SKY_LAYERS: Layer[] = [
   { src: '/assets/Clouds/pixelite-543x181-Cirrus3.png', cls: 'scene-cirrus', far: 0.01, wind: 3, sway: { kind: 2, amp: 1.7, speed: 0.22, delay: 0, cycles: 18, phase: 0.4 } },
   { src: '/assets/Clouds/pixelite-543x181-Stratocumulus2.png', cls: 'scene-strato', far: 0.025, wind: 6, sway: { kind: 2, amp: 2.1, speed: 0.26, delay: 0.3, cycles: 16, phase: 1.9 } },
@@ -65,6 +73,8 @@ const SKY_LAYERS: Layer[] = [
 
   // the ground is a stack of grass strips in front of the tree line, far to near: `d` is how far down the ground a strip stands (0: the horizon, 1: the bottom edge), `far` how fast it slides (nearer = faster), `n` its height in source pixels, `off` how far along (in pictures) it starts, `flip` mirrored. The distant strip is used several times among the others. They tile on their own: no mirroring needed. The one at Bóbr's own speed (`sign`) carries the items and the Start Here sign.
   // fifteen strips, far to near (closest first they are 02, 03, 04, 01, 03, 01, 02, 03, 02, 01, 01, 02, 01, 01, 01); the Start Here sign stands between the last two and moves at the speed of the second from the nearest (SIGN_FAR)
+/** The strips of the stack that are drawn (far to near): the path is the middle one of them. The sign's strip (13) and the last (14) stay. */
+const GROUND_KEEP: number[] = [];   // (none: the grass strips are not drawn; the valley's own ground, path and rows stand on the scene)
 const GRASS: Layer[] = [
     [grass1, 9, 0.000, 0.5, 0, 0.0],
     [grass1, 9, 0.042, 0.54, 1, 0.55],   // (one more distant strip, the last one behind the tree line)
@@ -92,7 +102,7 @@ const PLAY_HZ = 5, PLAY_STRIPS = 3;
 /** The weather is already under way when the page opens (the first minute of the wind is its calmest, and a meadow that starts dead still looks broken). */
 const WIND_T0 = 60;
 /** What the scene keeps for each layer, found once: the page's layer, its picture, where it is (stage 0 behind Bóbr, 1 in front of him, 2 the nearest strip), how far it has been scrolled and drawn, and what is passed on to the shader. */
-interface Rt { /** css pixels to one art pixel when the strip is drawn at a whole scale (0: not) */ step?: number; /** a valley canvas: what it was last painted from (its left edge in its own pixels, their number a pen width, what had arrived, what was built, the light) */ vs?: { s0: number; ppw: number; ready: number; built: unknown; light?: unknown }; /** an oak's or plant's share of the green regions where it stands (it shows only there) */ green?: number; /** a ground bird's last `away`, and that it is flying in from off the screen (it stays hidden until it has landed) */ plant?: PenPlant; /** the version of the plant's picture last sent to the worker */ sentPlant?: number; wasAway?: boolean; arriving?: boolean; /** when (page seconds) it next thinks of flying up to a branch */ nextPerch?: number; /** the oak's design last sent to the worker, and the version of the bird's picture last sent (and whether one is on its way) */ sentDesign?: unknown; sentBird?: number; sending?: boolean; tree?: PenTree; /** its level of detail (penLod.ts) and the one it was last painted at */ lod?: LodTier; paintedLod?: LodTier; /** the wind step (and state) the oak was last painted for: it is painted again only when one changes */ paintedStep?: number; paintedWind?: boolean; paintedStill?: boolean; bird?: PenBird; /** (a bird looked at through the binoculars does not count again until then, in seconds of the scene's clock) */ lookedUntil?: number; i: number; L: Layer; el: HTMLElement; track: HTMLElement; img: HTMLImageElement | HTMLCanvasElement; period: number; base: number; stage: 0 | 1 | 2; x: number; placed: number; tick: number; drawnScroll: number; drawnTick: number; draw: DrawLayer }
+interface Rt { /** the top of its drawing as measured (a layer that is moved after: the frog onto its pond's bank) */ baseTop?: number; /** an ambient animal: its walker, and the texture-page driver that draws it */ animal?: { w: Walker; kind: AnimalKind; art: string; driver?: WildDriver }; /** the texture-page driver of a bird (penWildlife.ts) and the art it was made for */ wild?: WildDriver; wildArt?: string; /** the page its actor last used */ wildPage?: number; /** css pixels to one art pixel when the strip is drawn at a whole scale (0: not) */ step?: number; /** a valley canvas: what it was last painted from (its left edge in its own pixels, their number a pen width, what had arrived, what was built, the light) */ vs?: { s0: number; ppw: number; ready: number; built: unknown; light?: unknown; /** the last paint had every picture it needed */ complete?: boolean }; /** an oak's or plant's share of the green regions where it stands (it shows only there) */ green?: number; /** a ground bird's last `away`, and that it is flying in from off the screen (it stays hidden until it has landed) */ plant?: PenPlant; /** the version of the plant's picture last sent to the worker */ sentPlant?: number; wasAway?: boolean; arriving?: boolean; /** when (page seconds) it next thinks of flying up to a branch */ nextPerch?: number; /** the oak's design last sent to the worker, and the version of the bird's picture last sent (and whether one is on its way) */ sentDesign?: unknown; sentBird?: number; sending?: boolean; tree?: PenTree; /** its level of detail (penLod.ts) and the one it was last painted at */ lod?: LodTier; paintedLod?: LodTier; /** the wind step (and state) the oak was last painted for: it is painted again only when one changes */ paintedStep?: number; paintedWind?: boolean; paintedStill?: boolean; bird?: PenBird; /** (a bird looked at through the binoculars does not count again until then, in seconds of the scene's clock) */ lookedUntil?: number; i: number; L: Layer; el: HTMLElement; track: HTMLElement; img: HTMLImageElement | HTMLCanvasElement; period: number; base: number; stage: 0 | 1 | 2; x: number; placed: number; tick: number; drawnScroll: number; drawnTick: number; draw: DrawLayer }
 const BEHIND_TREES = 2;   // (the two farthest strips)
 /** The oaks stand in the back of the meadow, each just behind the grass strips that follow it, at that strip's depth and speed; `size` is its pixel as a share of the grass's (nearer is bigger). */
 const OAK_SPAN = 3;
@@ -104,6 +114,30 @@ const BIRD_SLOTS: [stand: number, at: number, size: number][] = [[3, 0.4, 0.3], 
 /** a bird stands on the ground of its strip, but is drawn this many strips nearer: the grass in front of its strip would hide a small bird (it is the bird's own height, not the oak's) */
 const BIRD_OVER = 2;
 const BIRD_PICKS = (() => { const left = PEN_BIRDS.map((_, i) => i); return BIRD_SLOTS.map(() => left.splice(Math.floor(Math.random() * left.length), 1)[0]); })();
+/** `?pen=wild` also puts a hare, a fox and a frog on the ground, from compiled texture pages (they only wander: no catch, no book). [after which strip, where along the ground, size, art, kind]; drawn BIRD_OVER strips nearer, like the birds. */
+const ANIMAL_CANVAS: [number, number] = [190, 36];
+const ANIMAL_SLOTS: [stand: number, at: number, size: number, art: string, kind: AnimalKind][] = ecoOn
+  // `?pen=eco`: more slots than the lone three, for the animals of the closed ecosystem to take (a slot with no animal is empty)
+  ? [[4, 1.1, 0.7, 'ACT-M03-10', 'hare'], [6, 0.3, 0.74, 'ACT-M03-10', 'hare'], [9, 2.2, 0.78, 'ACT-M03-10', 'hare'], [7, 2.0, 0.8, 'ACT-M02-04', 'fox'], [12, 0.6, 0.9, 'ACT-A01-01', 'frog'], [12, 0.6, 0.9, 'ACT-A01-01', 'frog']]
+  : wildOn ? [[4, 1.1, 0.7, 'ACT-M03-10', 'hare'], [7, 2.0, 0.8, 'ACT-M02-04', 'fox'], [12, 0.6, 0.9, 'ACT-A01-01', 'frog']] : [];
+/** the closed ecosystem the ambient animals live in (`?pen=eco`; domain/foodweb); `window.__penEco` is its readout */
+const eco = ecoOn ? createPenEcology() : undefined;
+if (eco && typeof window !== 'undefined') (window as { __penEco?: unknown }).__penEco = eco;
+/** the world position (pen widths) of the nearest freshwater pond: ponds stand in the middle of each region */
+const regionOfPond = (pw: number) => (((Math.round(pw / REGION_PW - 0.5)) % VALE_REGION_COUNT) + VALE_REGION_COUNT) % VALE_REGION_COUNT;
+function nearestLivingPond(pos: number): number {
+  const t0 = Math.floor(pos / REGION_PW);
+  let best = (t0 + 0.5) * REGION_PW, bd = Infinity;
+  for (let t = t0 - 2; t <= t0 + 3; t++) { const pw = (t + 0.5) * REGION_PW; if (!livingPond(((t % VALE_REGION_COUNT) + VALE_REGION_COUNT) % VALE_REGION_COUNT)) continue; const d = Math.abs(pw - pos); if (d < bd) { bd = d; best = pw; } }
+  return best;
+}
+/** the valley's pond layer: its strip depth, and what the frog is raised by to stand on the near bank: a strip moves by about its own height (the pond picture's) for 1 of `d`, and the bank is 60 of the pond's 80 rows down, so 20/80 up from its bottom (measured: the pond layer was 77 px high, the frog's 93 px up for 1.2) */
+/** a pond's canvas is this many picture rows high (its picture is 80; the widest region's pond is drawn 1.25 times as large) */
+const POND_CANVAS_ROWS = 100;
+const POND_D = 0.57, POND_FAR = GRASS[7].far, BANK_UP = 20;   // (the frog stands on the same bottom as the pond, BANK_UP picture rows up: the near bank is 60 of the pond's 80 rows down)
+const ANIMAL_LAYERS: Layer[] = ANIMAL_SLOTS.map(([after, at, size, art, kind], k): Layer => kind === 'frog'
+  ? { src: '', cls: 'scene-grass scene-oak scene-bird', far: POND_FAR, wind: 0, plain: true, n: ANIMAL_CANVAS[1] * size, d: POND_D, k: `animal${k}`, animal: { art, kind, at, pond: true } }
+  : { src: '', cls: 'scene-grass scene-oak scene-bird', far: GRASS[after].far, wind: 0, plain: true, n: ANIMAL_CANVAS[1] * size, d: GRASS[after].d, k: `animal${k}`, animal: { art, kind, at } });
 const BIRD_LAYERS: Layer[] = BIRD_SLOTS.map(([after, at, size], k): Layer => ({ src: '', cls: 'scene-grass scene-oak scene-bird', far: GRASS[after].far, wind: 0, plain: true, n: birdCanvasSize(PEN_BIRDS[BIRD_PICKS[k]])[1] * size, d: GRASS[after].d, k: `bird${k}`, bird: { pick: BIRD_PICKS[k], at } }));
 /** a steady scatter of numbers 0..1 by index (also the pollen and leaves below) */
 const rnd = (i: number, k: number) => { const x = Math.sin(i * 12.9898 + k * 78.233) * 43758.5453; return x - Math.floor(x); };
@@ -111,14 +145,15 @@ const rnd = (i: number, k: number) => { const x = Math.sin(i * 12.9898 + k * 78.
 const PLANT_OVER = 2;
 const PLANT_SLOTS = DEFAULT_PLANTS.map((_, k) => { const stand = 3 + ((k * 5 + 2) % 10); return { stand, at: (k * 0.1875 + rnd(k, 31) * 0.1) % OAK_SPAN, size: 0.26 + 0.026 * stand }; });
 const PLANT_LAYERS: Layer[] = PLANT_SLOTS.map(({ stand, at, size }, k): Layer => ({ src: '', cls: 'scene-grass scene-oak scene-plant', far: GRASS[stand].far, wind: 0, plain: true, n: PLANT_BOX[1] * size, d: GRASS[stand].d, k: `plant${k}`, plant: { pick: k, at } }));
-const MEADOW: Layer[] = GRASS.flatMap((g, i) => [g, ...PLANT_SLOTS.flatMap((p, k) => (p.stand + PLANT_OVER === i ? [PLANT_LAYERS[k]] : [])), ...BIRD_SLOTS.flatMap((b, k) => (b[0] + BIRD_OVER === i ? [BIRD_LAYERS[k]] : [])), ...OAKS.map((o, spot) => [...o, spot] as const).filter(o => o[0] === i).map(([, at, size, spot]): Layer => ({ src: '', cls: 'scene-grass scene-oak', far: g.far, wind: 0, plain: true, n: OAK_H * size, d: g.d, k: `oak${spot}`, oak: { spot, at, age: OAK_AGES[spot] } }))]);
+const MEADOW: Layer[] = GRASS.flatMap((g, i) => [g, ...PLANT_SLOTS.flatMap((p, k) => (p.stand + PLANT_OVER === i ? [PLANT_LAYERS[k]] : [])), ...BIRD_SLOTS.flatMap((b, k) => (b[0] + BIRD_OVER === i ? [BIRD_LAYERS[k]] : [])), ...ANIMAL_SLOTS.flatMap((b, k) => (b[0] + BIRD_OVER === i ? [ANIMAL_LAYERS[k]] : [])), ...OAKS.map((o, spot) => [...o, spot] as const).filter(o => o[0] === i).map(([, at, size, spot]): Layer => ({ src: '', cls: 'scene-grass scene-oak', far: g.far, wind: 0, plain: true, n: OAK_H * size, d: g.d, k: `oak${spot}`, oak: { spot, at, age: OAK_AGES[spot] } }))]);
 const BEFORE = MEADOW.indexOf(GRASS[BEHIND_TREES]);
 const CLASSIC_LAYERS: Layer[] = [...SKY_LAYERS, ...MEADOW.slice(0, BEFORE), TREES, ...MEADOW.slice(BEFORE)];
 /** The valley's rows of things (its flora, and what has been built) stand on these strips, drawn ROW_OVER strips nearer (like the plants, so the grass in front does not bury them), each its pixel this big (nearer is bigger). */
 const ROW_STANDS = [2, 5, 8, 11], ROW_OVER = 2, ROW_SIZES = [0.34, 0.42, 0.5, 0.58];
 const ROW_LAYERS: Layer[] = ROW_STANDS.map((stand, k): Layer => ({ src: '', cls: 'scene-grass scene-oak scene-row', far: GRASS[stand].far, wind: 0, plain: true, n: ROW_H * ROW_SIZES[k], d: GRASS[stand].d, k: `row${k}`, vale: 'row', row: k }));
 /** Bóbr's valley (domain/valley.ts): its ranges take the mountains' place, its landscape the tree line's, and its rows stand in the meadow; the rest is the pen's own. */
-const POND_LAYER: Layer = { src: '', cls: 'scene-grass scene-oak scene-pond', far: GRASS[7].far, wind: 0, plain: true, n: 37, d: 0.57, k: 'pond', vale: 'pond' };
+const POND_LAYER: Layer = { src: '', cls: 'scene-grass scene-oak scene-pond', far: POND_FAR, wind: 0, plain: true, n: 37, d: POND_D, k: 'pond', vale: 'pond' };
+/** the ground and its path (the Valley Viewer's): in front of the landscape, behind everything that stands on it */
 const VALLEY_LAYERS: Layer[] = (() => {
   const mountains = SKY_LAYERS[SKY_LAYERS.length - 1];
   return CLASSIC_LAYERS.flatMap(l => {
@@ -326,6 +361,8 @@ function PenSceneOf({ intro, valley, buildings, onReady }: { intro: boolean; val
     let flyPos = NaN, flySignX = NaN;
     const t0 = performance.now();
     const ratio = () => (typeof devicePixelRatio === 'number' && devicePixelRatio > 0 ? devicePixelRatio : 1);
+    /** device pixels to a pond picture pixel: one screen (CSS) pixel to a picture pixel, whatever the screen's size */
+    const pondUnit = () => Math.max(1, Math.round(ratio()));
 
     // ---- the layers, once
     const meadow = new Image();
@@ -338,9 +375,10 @@ function PenSceneOf({ intro, valley, buildings, onReady }: { intro: boolean; val
       const tile = L.plant ? undefined : grassTiles.get(L.src);
       if (tile) rt[i].draw.atlas = { img: meadow, tile };
       if (L.bird) { const base = PEN_BIRDS[L.bird.pick], b = pickSpecies(birdsRef.current, Math.random, rt.flatMap(o => (o?.bird ? [o.bird.species().id] : [])), PEN_BIRDS.filter(x => x.frame === base.frame)), [bw, bh] = birdCanvasSize(b); (img as HTMLCanvasElement).width = bw; (img as HTMLCanvasElement).height = bh; rt[i].bird = createPenBird(img as HTMLCanvasElement, b, Math.random); rt[i].draw.sprite = { x: 0, w: 0, version: 0 }; }
+      if (L.animal) { (img as HTMLCanvasElement).width = ANIMAL_CANVAS[0]; (img as HTMLCanvasElement).height = ANIMAL_CANVAS[1]; rt[i].animal = { w: newWalker(ANIMAL_CANVAS[0] * (0.3 + Math.random() * 0.4), Math.random), kind: L.animal.kind, art: L.animal.art }; rt[i].draw.sprite = { x: 0, w: 0, version: 0 }; }
       if (L.plant) { rt[i].plant = createPenPlant(img as HTMLCanvasElement, (penRef.current.plants ?? DEFAULT_PLANTS)[L.plant.pick], PLANT_BOX); rt[i].draw.sprite = { x: 0, w: 0, version: 0 }; }
       if (L.oak) { rt[i].tree = createPenTree(img as HTMLCanvasElement, (penRef.current.trees ?? DEFAULT_TREES)[L.oak.spot]); rt[i].draw.sprite = { x: 0, w: 0, version: 0 }; }
-      if (L.vale) { const cv = img as HTMLCanvasElement; cv.height = L.vale === 'row' ? ROW_H : VALE_ROWS; cv.width = 1; rt[i].draw.sprite = { x: 0, w: 0, version: 0 }; rt[i].draw.mirror = false; }
+      if (L.vale) { const cv = img as HTMLCanvasElement; cv.height = L.vale === 'row' ? ROW_H : L.vale === 'path' ? PATH_ROWS : VALE_ROWS; cv.width = 1; rt[i].draw.sprite = { x: 0, w: 0, version: 0 }; rt[i].draw.mirror = false; }
     }));
     const all = rt.filter(Boolean);   // (ascending)
     const lastI = LAYERS.length - 1;
@@ -357,6 +395,7 @@ function PenSceneOf({ intro, valley, buildings, onReady }: { intro: boolean; val
 
     // ---- WebGL: one canvas per container, or the page's own pictures
     const gls: (PenGl | null)[] = [null, null, null];
+    let wildGen = 0, wildPages: WildPages | null = null;   // (texture pages: the generation sent to this worker, and what is resident in it)
     let wk: PenWorkerClient | null = null, cancelled = false, settled = false;   // (settled: the worker has answered, or the page draws)   // (the worker that draws instead, when `?worker` and it works: see penWorkerClient.ts)
     const moveNode = (q: Rt) => {   // (the page's pictures only: a strip in front of Bóbr lives in the second scene, the nearest one in the third)
       const into = hosts[q.stage]!;
@@ -381,7 +420,7 @@ function PenSceneOf({ intro, valley, buildings, onReady }: { intro: boolean; val
     };
     if (!penFlag('noworker') && workerSupported() && typeof WebGLRenderingContext !== 'undefined') {
       // the worker draws (and paints the oaks); until it says it is ready the page's own pictures show. If it cannot, the page draws as before.
-      const layerInfo: WLayer[] = all.map(q => ({ i: q.i, kind: q.L.oak ? 'oak' : q.L.bird || q.L.plant || q.L.vale ? 'bird' : 'img', src: q.draw.atlas ? meadow.src : q.L.src, tile: q.draw.atlas?.tile, mirror: !q.L.plain, flip: !!q.L.flip, sway: q.L.sway, spot: q.L.oak?.spot }));
+      const layerInfo: WLayer[] = all.map(q => ({ i: q.i, kind: q.L.oak ? 'oak' : q.L.bird || q.L.plant || q.L.vale || q.L.animal ? 'bird' : 'img', src: q.draw.atlas ? meadow.src : q.L.src, tile: q.draw.atlas?.tile, rows: q.draw.atlas ? tileRows([grass1, grass2, grass3, grass4].indexOf(q.L.src)) : undefined, mirror: !q.L.plain, flip: !!q.L.flip, sway: q.L.sway, spot: q.L.oak?.spot }));
       const designs = [0, 1, 2, 3].map(k => (penRef.current.trees ?? DEFAULT_TREES)[k]);
       all.forEach(q => { if (q.L.oak) q.sentDesign = designs[q.L.oak.spot]; });
       startPenWorker({ hosts, before: fx, layers: layerInfo, life: LIFE_SPEC, designs, noupload: penFlag('noupload'), onLost: () => stopGl(true) }).then(c => {
@@ -390,7 +429,12 @@ function PenSceneOf({ intro, valley, buildings, onReady }: { intro: boolean; val
         if (!c) { startMainGl(); dirty = true; return; }
         wk = c; glOn = true; dirty = true; hosts.forEach(h => h?.setAttribute('data-gl', '')); rootEl.parentElement?.setAttribute('data-pen-life', '');
         dirty = true; membership = true; stageDirty.fill(true);
-        all.forEach(q => { if (q.bird) q.sentBird = -1; if (q.plant || q.L.vale) q.sentPlant = -1; });
+        all.forEach(q => { if (q.bird) q.sentBird = -1; if (q.plant || q.L.vale) q.sentPlant = -1; q.wild = undefined; q.wildArt = undefined; q.wildPage = undefined; });
+        wildPages = null;
+        if (wildOn) {   // the compiled pages go over once; until they have, the birds draw as before (and if they never arrive, they stay so)
+          const gen = ++wildGen, c0 = c;
+          startWildPages(c0, gen, wildBudgetMiB * 2 ** 20, () => wk === c0 && !cancelled).then(wp => { if (wk === c0) wildPages = wp; }).catch(e => console.warn('[pen] wildlife pages not used:', e));
+        }
       });
     } else { startMainGl(); settled = true; }
     // (the onboarding) say when everything is in: the worker (or the page's own drawing) is up, every picture has loaded, the plants and birds are painted and sent, the sky has drawn. Nothing should pop in after the splash.
@@ -419,9 +463,9 @@ function PenSceneOf({ intro, valley, buildings, onReady }: { intro: boolean; val
      * again), so that sliding it by whole screen pixels never resamples it: a canvas pixel spread over 1.3 screen pixels made the sprites in it
      * twitch as they slid, a column wider one frame and narrower the next */
     const valeWidth = (q: Rt, height: number) => {
-      const cv = q.img as HTMLCanvasElement, tall = Math.max(1, Math.round(height * ratio()));
+      const cv = q.img as HTMLCanvasElement, tall = q.L.vale === 'path' ? PATH_ROWS * Math.max(1, Math.round(height * ratio() / PATH_ROWS)) : q.L.vale === 'pond' ? POND_CANVAS_ROWS * pondUnit() : Math.max(1, Math.round(height * ratio()));   // (a pond: its own pixels, whole device pixels to a picture pixel, on every screen)   // (the path: a whole number of screen pixels to a picture pixel)
       if (cv.height !== tall) { cv.height = tall; q.vs = undefined; }
-      const k = height / cv.height;
+      const k = q.L.vale === 'pond' ? 1 / ratio() : height / cv.height;   // (a pond is drawn at its own pixels: a canvas pixel is a device pixel)
       if (!(k > 0)) return 0;
       const need = Math.max(2, Math.ceil((sceneW * VALE_SPAN) / k));
       if (cv.width !== need) { cv.width = need; q.vs = undefined; }
@@ -431,22 +475,27 @@ function PenSceneOf({ intro, valley, buildings, onReady }: { intro: boolean; val
     const placeVale = (q: Rt, r: number) => {
       const cv = q.img as HTMLCanvasElement, k = q.draw.height / cv.height, kind = q.L.vale!;
       if (!(k > 0) || !painter || cv.width < 2) return;
-      const sc = cv.height / (kind === 'row' ? ROW_H : VALE_ROWS);   // (canvas pixels a picture's pixel)
-      const ppw = kind === 'land' ? LAND_PX_PER_PW * sc : kind === 'ranges' ? RANGES_PX_PER_PW * sc : (q.L.far * penView.width) / k;   // (its pixels in a pen width: the landscape and ranges at the Vale's plane speeds, a row at its strip's)
+      const fit = cv.height / (kind === 'row' ? ROW_H : kind === 'path' ? PATH_ROWS : VALE_ROWS), sc = kind === 'row' && fit > 1 ? 1 : fit;   // (canvas pixels a picture's pixel; the sprites of a row are never drawn larger than their own pixels: on a big screen they stay 1x, one picture pixel to a screen pixel, and so stay crisp)
+      const ppw = kind === 'path' ? VALE_PX_PER_PW * sc : kind === 'land' ? LAND_PX_PER_PW * sc : kind === 'ranges' ? RANGES_PX_PER_PW * sc : (q.L.far * penView.width) / k;   // (its pixels in a pen width: the landscape and ranges at the Vale's plane speeds, a row at its strip's)
       const view = sceneW / k, left = penView.pos * ppw - view / 2;
       let vs = q.vs;
-      if (!vs || vs.ppw !== ppw || left < vs.s0 || left + view > vs.s0 + cv.width || vs.ready !== painter.ready || (kind === 'row' && (vs.built !== builtRef.current || vs.light !== penView.light))) {
+      // a picture arriving matters only to a canvas still waiting for pictures; a change of light only to a row that drew a lit sprite
+      const why = !vs ? 'first' : vs.ppw !== ppw || left < vs.s0 || left + view > vs.s0 + cv.width ? 'scroll' : vs.ready !== painter.ready && !vs.complete ? 'ready' : kind === 'row' && vs.built !== builtRef.current ? 'built' : kind === 'row' && vs.light !== penView.light && (painter.litRows[q.L.row!] ?? true) ? 'light' : null;
+      if (why) {
+        const pf = (window as { __penPerf?: PenPerf }).__penPerf; if (pf) { const rp = ((pf.valley ??= { queries: 0, candidates: 0, returned: 0, sortMs: 0 }).repaints ??= {}); rp[why] = (rp[why] ?? 0) + 1; }
         const s0 = Math.floor(left - (cv.width - view) / 2), g = cv.getContext('2d');
+        let complete = false;
         if (!g) return;
         if (kind === 'pond') {
           g.clearRect(0, 0, cv.width, cv.height);
-          painter.ponds(g, s0, cv.width, ppw, 0, cv.height);
-        } else if (kind === 'row') painter.row(g, q.L.row!, penView.pos, ppw, s0, cv.width, cv.height, builtRef.current, { light: penView.light, scale: sc });
-        else painter.backdrop(g, kind, s0, cv.width, buildings, sc);
-        vs = q.vs = { s0, ppw, ready: painter.ready, built: builtRef.current, light: penView.light };
+          complete = painter.ponds(g, s0, cv.width, ppw, 0, cv.height, pondUnit());
+        } else if (kind === 'path') complete = painter.path(g, s0, cv.width, sc);
+        else if (kind === 'row') complete = painter.row(g, q.L.row!, penView.pos, ppw, s0, cv.width, cv.height, builtRef.current, { light: penView.light, scale: sc });
+        else complete = painter.backdrop(g, kind, s0, cv.width, buildings, sc);
+        vs = q.vs = { s0, ppw, ready: painter.ready, built: builtRef.current, light: penView.light, complete };
         q.tick = ++q.draw.sprite!.version; stageDirty[q.stage] = true;
       }
-      q.x = snap((vs.s0 - left) * k, r);
+      q.x = snap((vs!.s0 - left) * k, r);
       q.draw.scroll = -q.x; q.draw.sprite!.x = q.x; q.draw.sprite!.w = q.period;
       if (!glOn && q.placed !== q.x) { q.placed = q.x; q.track.style.transform = `translate3d(${q.x}px, 0, 0)`; }
     };
@@ -467,15 +516,28 @@ function PenSceneOf({ intro, valley, buildings, onReady }: { intro: boolean; val
         // a ground strip is drawn at a whole number of device pixels to each art pixel (every art pixel the same size, and the strip moves a whole art pixel at a time), its feet where they were
         let rh = r.height; q.step = 0;
         if ((glOn || !!wk) && q.L.plain && q.L.n && q.L.src && !q.L.oak && !q.L.bird && !q.L.plant && !q.L.vale && img.naturalHeight > 0) {
-          const k = Math.max(1, Math.round(r.height * ratio() / img.naturalHeight));
+          const k = Math.max(1, Math.round(r.height * ratio() / img.naturalHeight));   // (never above one art pixel to a CSS pixel: on a big screen the grass is not blown up)
           rh = img.naturalHeight * k / ratio(); q.step = k / ratio();
         }
-        q.period = q.L.vale ? valeWidth(q, r.height) : q.L.oak ? r.height * OAK_W / OAK_H : q.L.bird || q.L.plant ? r.height * (q.img as HTMLCanvasElement).width / (q.img as HTMLCanvasElement).height : img.naturalWidth > 0 ? img.naturalWidth * rh / img.naturalHeight * (q.L.plain ? 1 : 2) : 0;   // (one picture-and-mirror pair; a plain strip: one picture; an oak: its width)
+        // an oak, a bird or a plant is drawn at one picture pixel to a CSS pixel too (a whole number of device pixels), its feet where they were
+        if ((glOn || !!wk) && (q.L.oak || q.L.bird || q.L.plant || q.L.animal)) {
+          const native = q.L.oak ? OAK_H : (q.img as HTMLCanvasElement).height;
+          if (native > 1) rh = native * Math.max(1, Math.round(ratio())) / ratio();
+        }
+        q.period = q.L.vale ? valeWidth(q, r.height) : q.L.oak ? rh * OAK_W / OAK_H : q.L.bird || q.L.plant || q.L.animal ? rh * (q.img as HTMLCanvasElement).width / (q.img as HTMLCanvasElement).height : img.naturalWidth > 0 ? img.naturalWidth * rh / img.naturalHeight * (q.L.plain ? 1 : 2) : 0;   // (one picture-and-mirror pair; a plain strip: one picture; an oak: its width)
         q.base = (pr.bottom - r.bottom) / (pr.height || 1);
-        const d = q.draw; d.top = r.top - pr.top + (r.height - rh); d.height = rh;
+        const d = q.draw, ext = 0;   // (as released: the strip is its picture, bottom on its slot's)
+        d.top = r.top - pr.top + (r.height - rh - ext); d.height = rh + ext; d.extra = ext;
         if (q.L.vale && (q.img as HTMLCanvasElement).height > 1) { const h = (q.img as HTMLCanvasElement).height / ratio(); d.top += d.height - h; d.height = h; }   // (a valley canvas is drawn at exactly its own pixels, bottom where its layer's is: one canvas pixel to one screen pixel, so sliding it never resamples it)
+        q.baseTop = d.top;
         d.opacity = q.L.haze ?? (Number.isFinite(op) ? op : 1);
         q.green = undefined;   // (an oak's share of green is worked out again: it sets the opacity just measured)
+      });
+      // the ground is two strips of the stack (a grass edge behind the path and one in front): the others are not drawn
+      GRASS.forEach((g, n) => {
+        const q = all.find(o => o.L === g);
+        if (!q || !(q.draw.height > 0) || !q.draw.atlas) return;
+        if (!GROUND_KEEP.includes(n)) { q.draw.height = 0; return; }
       });
       measured = true; membership = true; stageDirty.fill(true);
       gls.forEach((g, k) => g?.resize(hosts[k]!.clientWidth, hosts[k]!.clientHeight, ratio() * (penFlag('halfres') ? 0.5 : 1)));
@@ -507,7 +569,7 @@ function PenSceneOf({ intro, valley, buildings, onReady }: { intro: boolean; val
     };
     const quality = (() => { const q = new URLSearchParams(location.search).get('quality'); return createGovernor(q === null || q === '' || !Number.isFinite(Number(q)) ? undefined : Number(q)); })();
     let bareWas = false, birdT = -1, lifeT = 0, lifeKey = NaN, nightQ = 0;
-    const lifeFrame: LifeFrame = { density: 1, anchors: new Float32Array(LIFE_SPEC.anchored.length * 3), trees: new Float32Array(LIFE_SPEC.trees * 8), t: 0, pos: 0, night: 0, unit: 1, particles: true, fireflies: true };
+    const lifeFrame: LifeFrame = { density: 1, anchors: new Float32Array(LIFE_SPEC.anchored.length * 3), trees: new Float32Array(LIFE_SPEC.trees * 8), glow: new Float32Array(GLOWS * 4), t: 0, pos: 0, night: 0, unit: 1, particles: true, fireflies: true };
     let uiUnit = 1;   // (CSS pixels in one --u: read when the scene is measured, never in a frame)
     const ground = (q: Rt) => !!q.L.plain;   // (the tree line stays: the drive stands it under the mountains)
     const applyBody = (now: number) => {
@@ -522,9 +584,20 @@ function PenSceneOf({ intro, valley, buildings, onReady }: { intro: boolean; val
       for (const q of all) {
         if (!(q.period > 0) || (bareWas && ground(q))) continue;
         if (q.L.vale) { placeVale(q, r); continue; }
-        const o = q.L.oak ?? q.L.bird ?? q.L.plant;
+        const o = q.L.oak ?? q.L.bird ?? q.L.plant ?? q.L.animal;
         if (o) {
-          const span = OAK_SPAN * penView.width, u = (((o.at * penView.width - penView.pos * penView.width * q.L.far) % span) + span * 1.5) % span - span / 2;   // (from the middle of the scene)
+          const span = OAK_SPAN * penView.width;
+          let u = (((o.at * penView.width - penView.pos * penView.width * q.L.far) % span) + span * 1.5) % span - span / 2;   // (from the middle of the scene)
+          if (q.L.animal?.pond) {   // the frog: at the nearest freshwater pond, which stands where the valley put it (the middle of its region), on the pond's own plane
+            const pw = nearestLivingPond(penView.pos), cvF = q.img as HTMLCanvasElement, k = q.draw.height / cvF.height;
+            u = (pw - penView.pos) * penView.width * q.L.far;
+            const an = q.animal, sc = pondScale(regionOfPond(pw)), lift = Math.round(BANK_UP * sc);
+            if (q.baseTop !== undefined && q.draw.top !== q.baseTop - lift) { q.draw.top = q.baseTop - lift; stageDirty[q.stage] = true; }   // (up onto the bank of this pond: it is drawn at its own pixels, 1 to a screen pixel)
+            if (an && k > 0) {   // it stays on its pond's water: the pond's half width in this canvas's pixels, a little in from each end
+              const half = (sc * 320 / 2) / k * 0.8, mid = cvF.width / 2, lo = Math.max(14, mid - half), hi = Math.min(cvF.width - 14, mid + half);
+              an.w.x = Math.min(hi, Math.max(lo, an.w.x)); an.w.tx = Math.min(hi, Math.max(lo, an.w.tx));
+            }
+          }
           q.x = snap(sceneW / 2 + u - q.period / 2, r);
           q.draw.scroll = -q.x; q.draw.sprite!.x = q.x; q.draw.sprite!.w = q.period;
           if (!glOn && q.placed !== q.x) { q.placed = q.x; q.track.style.transform = `translate3d(${q.x}px, 0, 0)`; }
@@ -547,6 +620,7 @@ function PenSceneOf({ intro, valley, buildings, onReady }: { intro: boolean; val
         }
         for (const layer of groundLayers) {
           const q = layer.q, b = groundBlend(penView.pos, q.L.d), region = groundRegions[b.region];
+          const at0 = q.draw.atlas!;
           if (region.id !== layer.region) {
             layer.region = region.id;
             const tile = region.tiles[layer.index];
@@ -556,8 +630,10 @@ function PenSceneOf({ intro, valley, buildings, onReady }: { intro: boolean; val
             q.track.querySelectorAll('img').forEach(img => { img.src = '/assets/ground/' + tile.file; });
             stageDirty[q.stage] = true;
           }
-          const y2 = b.mix > 0 ? groundRegions[b.other].tiles[layer.index].rect[1] : 0, at = q.draw.atlas!;
-          if ((at.mix ?? 0) !== b.mix || (b.mix > 0 && at.y2 !== y2)) { at.mix = b.mix; at.y2 = y2; stageDirty[q.stage] = true; }
+          if (!at0.rows) { at0.rows = tileRows(layer.index); if (PATH_STRIPS.includes(Number(q.L.k?.slice(1)) as (typeof PATH_STRIPS)[number])) q.draw.tint = [1, 1, 1, 0.92]; }
+          // the biomes meet across the strip: the shader picks each pixel's region by where it is in the valley (what it needs: where the middle of the strip is, and its speed)
+          const at = at0, shift = (0.5 - q.L.d!) * 0.5, ppw = penView.width * q.L.far * ratio();
+          if (at.world !== penView.pos + shift || at.ppw !== ppw) { at.world = penView.pos + shift; at.ppw = ppw; stageDirty[q.stage] = true; }
         }
       }
       lap('place');
@@ -668,14 +744,51 @@ function PenSceneOf({ intro, valley, buildings, onReady }: { intro: boolean; val
             if (g0) { q.arriving = true; flybys.perch(`g${q.i}:${sp.id}`, sp, g0.x, g0.y, kk, perch, ground, (woodpecker ? 12 : 8) + Math.random() * 16, () => { bq.arriving = false; }, side); }
           }
         }
-        const away = awayNow || !!q.arriving;
-        q.bird.update(Math.floor(secs * hz) / hz === birdT ? 0 : 1 / hz, still, away);
+        let away = awayNow || !!q.arriving;
+        if (eco) {   // a bird of the closed ecosystem: it is where the sim has it (no animal for this slot: gone)
+          const ag = eco.bind(q.i, 'bird');
+          if (ag && ag.state !== 'dead') q.bird.drive(birdPose(ag, secs, (q.img as HTMLCanvasElement).width)); else { q.bird.drive(null); away = true; }
+        }
+        const bdt = Math.floor(secs * hz) / hz === birdT ? 0 : 1 / hz;
+        q.bird.update(bdt, still, away);
         q.tick = q.draw.sprite!.version = q.bird.version;
-        if (wk && q.bird.version && q.sentBird !== q.bird.version && !q.sending) {
+        // a bird with compiled art draws from texture pages: only its pose goes to the worker (the canvas above stays, painted, for the tap box and the binoculars)
+        const art = wk && wildPages ? artOf(wildPages.man, q.bird.species().id) : undefined;
+        if (art && wk) {
+          const cv = q.img as HTMLCanvasElement;
+          if (q.wildArt !== art) { q.wild = new WildDriver(wildPages!.man.art[art], wildPages!.gen); q.wildArt = art; }
+          const a = q.wild!.step(q.bird.state(), bdt, cv.width, cv.height, (q.draw.height / cv.height) * ratio(), away, still);
+          if (a) { wk.actor(q.i, a); q.wildPage = a[1]; }
+          // the page it needs is resident (or the bird is hidden): nothing more to send. If not, it loads, and the bird is drawn the old way (its canvas as a bitmap) until it has.
+          if (q.wildPage === undefined || q.wildPage < 0 || wildPages!.use(q.wildPage, performance.now())) continue;
+          if (q.sentBird === q.bird.version) q.sentBird = -1;   // (its picture is sent again, fresh, below)
+        }
+        if (!art && q.wildArt) { q.wildArt = undefined; q.wild = undefined; wk?.actor(q.i, null); q.sentBird = -1; }
+        if (wk && q.bird.version && q.sentBird !== q.bird.version && !q.sending && !penFlag('nobirdupload')) {
           if (q.x + q.period < -sceneW * 0.15 || q.x > sceneW * 1.15) { q.sentBird = -1; continue; }   // (well out of sight: its picture goes over when it comes near)   // (the worker draws it: its picture goes over as a bitmap each time it changes)
           const ver = q.bird.version, cv = q.img as HTMLCanvasElement, w0 = wk; q.sending = true;
-          createImageBitmap(cv, { premultiplyAlpha: 'premultiply', colorSpaceConversion: 'none' }).then(b => { q.sending = false; if (wk === w0) { q.sentBird = ver; w0.bitmap(q.i, ver, b); } else b.close(); }).catch(() => { q.sending = false; });
+          createImageBitmap(cv, { premultiplyAlpha: 'premultiply', colorSpaceConversion: 'none' }).then(b => { q.sending = false; if (wk === w0) { q.sentBird = ver; const pf = (window as { __penPerf?: PenPerf }).__penPerf; if (pf) pf.bitmapTransfers = (pf.bitmapTransfers ?? 0) + 1; w0.bitmap(q.i, ver, b); } else b.close(); }).catch(() => { q.sending = false; });
         }
+      }
+      // the ambient animals (?pen=wild): a walker on the page, drawn from texture pages by the worker; they rest (are gone) at night like the birds, and a game holds them
+      if (eco && seen) eco.update(secs, nightRef.current, still || penView.hold);
+      if (seen && wk && wildPages) for (const q of all) {
+        const an = q.animal; if (!an || bareWas || penView.hold) continue;
+        const art = artOf(wildPages.man, an.art); if (!art) continue;
+        const cv = q.img as HTMLCanvasElement, adt = Math.floor(secs * hz) / hz === birdT ? 0 : 1 / hz, away = nightRef.current > 0.55;
+        let gone = away;
+        if (eco) {   // the animal this slot shows (none: empty); it is drawn where the sim has it
+          const ag = eco.bind(q.i, an.kind);
+          gone = !ag || ag.state === 'dead';   // (a sleeper stays in sight, lying still: the sim's night is the pen's night)
+          if (ag && !gone) {
+            an.w.x = an.kind === 'frog' ? cv.width / 2 + ((ag.x - (ECO_POND[0] + ECO_POND[1]) / 2) / 280) * cv.width * 0.3 : 14 + (ag.x / ECO_WIDTH) * (cv.width - 28);
+            an.w.dir = ag.dir;
+          }
+        } else if (!still && !away) stepWalker(an.w, an.kind, adt, cv.width, Math.random);
+        if (!an.driver || an.driver.gen !== wildPages.gen) an.driver = new WildDriver(wildPages.man.art[art], wildPages.gen);
+        const a = an.driver.step({ x: an.w.x, h: 0, dir: an.w.dir, pose: 'idle', frame: 0 }, adt, cv.width, cv.height, (q.draw.height / cv.height) * ratio(), gone, still);
+        if (a) { wk.actor(q.i, a); q.wildPage = a[1]; }
+        if (q.wildPage !== undefined && q.wildPage >= 0) wildPages.use(q.wildPage, performance.now());
       }
       birdT = Math.floor(secs * hz) / hz;
       lap('birds');
@@ -746,6 +859,11 @@ function PenSceneOf({ intro, valley, buildings, onReady }: { intro: boolean; val
           tr[i + 4] = pollen * green; tr[i + 5] = leaves * green;
         }
       }
+      if (lifeShown && lifeMoved) {   // the fireflies light the ground and what has a map: where they are is worked out here the way the shader does
+        const was = lifeFrame.glow[3] + lifeFrame.glow[7] + lifeFrame.glow[11] > 0;
+        if (fly) fireflyGlows(lifeFrame.glow, LIFE_SPEC.flies, LIFE_SPEC.flySpan, Math.floor(lifeT * lhz) / lhz, penView.pos, nightRef.current, sceneW, sceneH); else lifeFrame.glow.fill(0);
+        if (fly || was) stageDirty.fill(true);   // (the strips are drawn again, lit)
+      }
       if (lifeShown) { lifeFrame.t = Math.floor(lifeT * lhz) / lhz; lifeFrame.pos = penView.pos; lifeFrame.night = nightRef.current; lifeFrame.unit = uiUnit; lifeFrame.fixed = intro; lifeFrame.density = quality.quality.density; penCount.quality = quality.quality.level; penCount.density = quality.quality.density; lifeFrame.particles = pen.particles; lifeFrame.fireflies = pen.fireflies; }
       // the wind: one weather for the pen, answered by each layer in its own way, in steps: between steps nothing changes, so nothing is drawn
       for (const q of all) {
@@ -770,7 +888,7 @@ function PenSceneOf({ intro, valley, buildings, onReady }: { intro: boolean; val
           const length = list.length * PACK;
           if (packed[k]?.length !== length) packed[k] = new Float64Array(length);
           const a = packed[k];
-          list.forEach((d, n) => { const o = n * PACK, q = byDraw.get(d)!; a[o] = q.i; a[o + 1] = d.top; a[o + 2] = d.height; a[o + 3] = d.scroll; a[o + 4] = d.opacity; a[o + 5] = d.push; a[o + 6] = d.turb; a[o + 7] = d.wave; a[o + 8] = d.wave2; a[o + 9] = d.sprite?.x ?? 0; a[o + 10] = d.sprite?.w ?? 0; const tn = d.tint; a[o + 11] = tn?.[0] ?? 1; a[o + 12] = tn?.[1] ?? 1; a[o + 13] = tn?.[2] ?? 1; a[o + 14] = tn?.[3] ?? 0; a[o + 15] = d.atlas?.tile[1] ?? 0; a[o + 16] = d.sway?.kind ?? 0; a[o + 17] = d.atlas?.y2 ?? 0; a[o + 18] = d.atlas?.mix ?? 0; q.drawnScroll = d.scroll; q.drawnTick = q.tick; });
+          list.forEach((d, n) => { const o = n * PACK, q = byDraw.get(d)!; a[o] = q.i; a[o + 1] = d.top; a[o + 2] = d.height; a[o + 3] = d.scroll; a[o + 4] = d.opacity; a[o + 5] = d.push; a[o + 6] = d.turb; a[o + 7] = d.wave; a[o + 8] = d.wave2; a[o + 9] = d.sprite?.x ?? 0; a[o + 10] = d.sprite?.w ?? 0; const tn = d.tint; a[o + 11] = tn?.[0] ?? 1; a[o + 12] = tn?.[1] ?? 1; a[o + 13] = tn?.[2] ?? 1; a[o + 14] = tn?.[3] ?? 0; a[o + 15] = d.atlas?.tile[1] ?? 0; a[o + 16] = d.sway?.kind ?? 0; a[o + 17] = d.atlas?.world ?? 0; a[o + 18] = d.atlas?.ppw ?? 0; a[o + 19] = d.extra ?? 0; q.drawnScroll = d.scroll; q.drawnTick = q.tick; });
           stages[k] = a; stageDirty[k] = false;
         }
         if (mask || treeCmds.length) wk.frame(mask, stages, nightQ, windOn, lifeShown ? lifeFrame : null, treeCmds, penView.light);
@@ -783,7 +901,7 @@ function PenSceneOf({ intro, valley, buildings, onReady }: { intro: boolean; val
         let need = stageDirty[k];
         if (!need) for (const d of list) { const q = byDraw.get(d)!; if (q.draw.scroll !== q.drawnScroll || q.tick !== q.drawnTick) { need = true; break; } }
         if (!need) continue;
-        g.draw(list, windOn, k > 0 ? nightQ : 0, k === 2 && lifeShown ? lifeFrame : undefined, penView.light);
+        g.draw(list, windOn, k > 0 ? nightQ : 0, k === 2 && lifeShown ? lifeFrame : undefined, penView.light, lifeShown ? lifeFrame.glow : undefined);
         stageDirty[k] = false;
         for (const d of list) { const q = byDraw.get(d)!; q.drawnScroll = q.draw.scroll; q.drawnTick = q.tick; }
       }
@@ -904,9 +1022,9 @@ function PenSceneOf({ intro, valley, buildings, onReady }: { intro: boolean; val
           </div>
         )}
         {i === 0 && <canvas ref={flyCv} className="scene-flyby pixel" />}   {/* (the far birds that fly over: in the sky, behind the trees and the grass) */}
-        <div data-i={i} className={`scene-layer ${l.cls}`} style={l.plain ? ({ '--n': l.oak ? l.n! * (pen.trees ?? DEFAULT_TREES)[l.oak.spot].size : l.n, '--d': l.d, '--sz': l.oak ? l.n! / OAK_H : l.plant ? l.n! / PLANT_BOX[1] : l.vale ? l.n! / ROW_H : l.bird ? l.n! / birdCanvasSize(PEN_BIRDS[l.bird.pick])[1] : 1 } as React.CSSProperties) : undefined}>
+        <div data-i={i} className={`scene-layer ${l.cls}`} style={l.plain ? ({ '--n': l.oak ? l.n! * (pen.trees ?? DEFAULT_TREES)[l.oak.spot].size : l.n, '--d': l.d, '--sz': l.oak ? l.n! / OAK_H : l.plant ? l.n! / PLANT_BOX[1] : l.vale ? l.n! / ROW_H : l.bird ? l.n! / birdCanvasSize(PEN_BIRDS[l.bird.pick])[1] : l.animal ? l.n! / ANIMAL_CANVAS[1] : 1 } as React.CSSProperties) : undefined}>
           <div className="scene-track">
-            {l.bird || l.vale ? <canvas className="pixel" />
+            {l.bird || l.vale || l.animal ? <canvas className="pixel" />
               : l.plant ? <canvas className="pixel" width={PLANT_BOX[0]} height={PLANT_BOX[1]} />
               : l.oak ? <canvas className="pixel" width={OAK_W} height={OAK_H} />
               : [0, 1, 2, 3, 4, 5].map(i => <img key={i} className="pixel" src={l.src} alt="" draggable={false} data-flip={l.plain ? (l.flip ? '' : undefined) : i % 2 ? '' : undefined} />)}

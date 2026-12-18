@@ -1,0 +1,94 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Scrypture • Below the tide</title>
+<style>
+@font-face{font-family:pixel;src:url(assets/fonts/press_start_2p.ttf)}*{box-sizing:border-box}body{background:#071722;color:#d0e9e0;font:16px system-ui;margin:3vh auto;width:min(1152px,96%)}header,nav,footer{display:flex;align-items:center;flex-wrap:wrap;gap:14px;padding:14px 0}h1{font:clamp(13px,2vw,21px) pixel,monospace;color:#ffce8d;margin-right:auto}select,button,a{background:#15333e;color:#b9ebde;padding:10px;border:1px solid #31525b;border-radius:4px;font:inherit;cursor:pointer;text-decoration:none}canvas{width:100%;display:block;image-rendering:pixelated;background:#104659}label{display:flex;gap:8px;align-items:center}input{accent-color:#f5c889;width:108px}#log{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:6px}#log button{font-size:13px;padding:6px}button[aria-pressed=true]{border-color:#fcc583;color:#ffd394;background:#23444c}img{display:block;margin:auto;image-rendering:pixelated}footer{color:#9abfbe}strong{color:#ffcf94}small{color:#87bfbf}summary{cursor:pointer;margin-bottom:14px}
+</style>
+<header><h1>Below the tide</h1><a href="index.html">Art desk ↗</a></header>
+<nav><select id="zone" aria-label="Habitat"><option>Rocky garden</option><option>Eelgrass meadow</option><option>Living reef</option><option>Nursery bed</option></select><label>Depth <input id="depth" type="range" min="0" max="100" value="32"></label><label>Current <input id="flow" type="range" min="0" max="100" value="40"></label><select id="lod" aria-label="Detail level"><option>LOD 0</option><option>LOD 1</option><option>LOD 2</option></select><button id="pause">Pause</button></nav>
+<canvas width="576" height="288" id="view" aria-label="Underwater habitat artwork with moving plants and fish"></canvas>
+<footer><strong id="selected"></strong><span id="hint"></span><small>Choose a specimen below to place it in the centre.</small></footer>
+<div id="log"></div>
+<script src="marine/data.js"></script>
+<script>
+const $=id=>document.getElementById(id),c=$('view').getContext('2d'),atlases=[],fish=[],zones=[
+[12,10,0,5,7,2,11,4,1,3,9,13,14,8,6,15],
+[26,18,17,25,22,20,24,27,19,23,21,31,28,30,29,16],
+[44,45,46,47,38,32,35,37,36,40,41,42,39,33,34,43],
+[53,54,51,49,59,48,57,58,55,50,60,62,52,56,61,63]]
+c.imageSmoothingEnabled=false
+let zone=0,pick=0,time=0,prev=0,paused=matchMedia('(prefers-reduced-motion: reduce)').matches
+function load(path){let im=new Image();im.onload=paint;im.src=path;return im}
+function select(id){
+ pick=id
+ $('selected').textContent=reef[id].name
+ $('hint').textContent=reef[id].id+'   ·   '+reef[id].substrate+'   ·   '+reef[id].motion
+ for(let b of $('log').children)b.setAttribute('aria-pressed',Number(b.value)===id)
+ paint()
+}
+function setup(){
+ zone=$('zone').selectedIndex
+ $('log').replaceChildren()
+ for(let i=zone*16;i<zone*16+16;i++){
+  let b=document.createElement('button'),img=document.createElement('img')
+  b.value=i;img.alt='';img.src=reef[i].levels[1].maps.albedo;b.append(img,reef[i].name);b.onclick=()=>select(i);$('log').append(b)
+ }
+ select([0,18,45,58][zone])
+}
+function box(x,y,w,h,v){c.fillStyle=v;c.fillRect(Math.round(x),Math.round(y),w,h)}
+function specimen(i,x,y,size,alpha){
+ let l=$('lod').selectedIndex,atlas=atlases[l]??=load('marine/atlas_L'+l+'_albedo.png')
+ if(!atlas.naturalWidth)return
+ let obj=reef[i],m=obj.levels[l],[sx,sy,w,h]=m.rect
+ let bend=obj.motion==='static'?0:Number($('flow').value)*.0014*size*(obj.motion==='frond'?1:.45)
+ c.globalAlpha=alpha
+ let top=Math.round(y-(m.pivot[1]+1)*size/h)
+ for(let k=0;k<h;k+=bend?1:h){
+  let f=k/h,a=Math.round(f*size),b=Math.round((k+(bend?1:h))*size/h)
+  if(a===b)continue
+  let dx=(.5-m.pivot[0]/w)*size+bend*(1-f)**2*(.6+Math.sin(time*1.65+x*.03-f))
+  c.drawImage(atlas,sx,sy+k,w,bend?1:h,Math.round(x-size/2+dx),top+a,size,b-a)
+ }
+ c.globalAlpha=1
+}
+function paint(){
+ let depth=$('depth').value/100,flow=$('flow').value/100
+ let colors=[['#46cdc4','#2997a0','#186878','#0d4c60','#093349'],['#79dbba','#35afa6','#1b7775','#13565b','#0a3c44'],['#459ec2','#246c9c','#204e7f','#16385c','#0b2842'],['#82cebd','#509e9d','#2b767d','#205568','#113f51']][zone]
+ let grad=c.createLinearGradient(0,0,0,288);colors.forEach((v,i)=>grad.addColorStop(i/4,v))
+ box(0,0,576,288,grad)
+ for(let i=0;i<7;i++){
+  let x=i*103+Math.round(8*Math.sin(i+time*.3))
+  c.fillStyle='rgba(190,255,238,'+(.08*(1-depth))+')';c.beginPath();c.moveTo(x,0);c.lineTo(x+24,0);c.lineTo(x-63,216);c.lineTo(x-137,216);c.fill()
+ }
+ for(let i=0;i<94;i++)box((i*151+time*(4+flow*10))%576,(i*109+288-time*2%288)%288,1+i%2,1,'#b7efdd62')
+ for(let i=0;i<44;i++)box((i*113+Math.sin(i+time)*4)%576,2+i*i%15,4+i%21,1,'#cbfff156')
+ for(let i=0;i<21;i++)specimen(zones[zone][i%8],i*31-8,207+Math.round(7*Math.cos(i)),48,.35)
+ box(0,0,576,288,'rgba(0,18,48,'+depth*.63+')')
+ for(let j=0;j<5;j++){
+  let im=fish[j%3];if(!im?.naturalWidth)continue
+  let x=Math.floor((j*149+time*(11+j*4))%676-80)
+  c.globalAlpha=.8-depth*.43;c.drawImage(im,56*(Math.floor(time*5+j)%4),0,56,32,x,41+18*j+Math.round(4*Math.sin(time+j)),56,32);c.globalAlpha=1
+ }
+ for(let x=0;x<576;x+=4){
+  let y=196+Math.round(8*sin(x*.021)+4*sin(x*.073))
+  box(x,y,4,104,zone===1?'#395d54':'#244558')
+  box(x,y,4,3,'#68877c')
+  box(x,y+30,4,80,'#193747');box(x,y+64,4,42,'#102b39')
+ }
+ for(let i=0;i<260;i++)box(i*173%576,208+(i*41)%80,1+i%6,2,i%3?'#72978f59':'#041c284d')
+ for(let j=0;j<16;j++){
+  let x=20+35*j
+  if(Math.abs(x-288)<58)continue
+  specimen(zones[zone][j],x,210+Math.round(8*sin(x*.021)),j%3?60:88,.84)
+ }
+ for(let j=0;j<8;j++)if(j!==3&&j!==4)specimen(zones[zone][j+8],30+j*74,267+j%3*4,72,1)
+ specimen(pick,288,260,144,1)
+ box(0,0,576,288,'rgba(0,19,53,'+depth*.34+')')
+}
+const sin=Math.sin
+function loop(now){if(!paused&&now-prev>=40){time+=Math.min(.12,(now-prev)/1000);prev=now;paint()}requestAnimationFrame(loop)}
+$('zone').onchange=setup
+for(let id of ['depth','flow','lod'])$(id).oninput=paint
+function label(){$('pause').textContent=paused?'Play':'Pause'}
+$('pause').onclick=()=>{paused=!paused;label()}
+for(let j=0;j<3;j++)fish.push(load('marine/swimmer'+j+'.png'))
+setup();label();requestAnimationFrame(loop)
+</script></html>

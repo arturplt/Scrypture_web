@@ -17,7 +17,7 @@ describe('Vale ground', () => {
     });
     expect(groundRegions[VALE_REGIONS.indexOf('iceFields')]).toMatchObject({kind: 'ice', sway: false});
     expect(packed).toHaveLength(PACK);
-    expect(packed.slice(15)).toEqual(['tileY', 'swayKind', 'tileY2', 'mix']);
+    expect(packed.slice(15)).toEqual(['tileY', 'swayKind', 'world', 'ppw', 'extra']);
   });
 
   it('packs 64 distinct native strips into the renderer atlas without cropping', async () => {

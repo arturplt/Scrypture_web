@@ -7,12 +7,24 @@
  * left out, and `ready` goes up each time something arrives, so a caller knows to paint again.
  */
 import { groundAtlas, groundRegions } from '../domain/ground';
-import { visiblePonds } from '../domain/ponds';
+import { pondScale, visiblePonds } from '../domain/ponds';
 import { loadCatalog, lodUrl, reducedTier, type Catalog, type CatalogEntry } from '../domain/catalog';
-import { valeUrls, VALE_REGION_COUNT, VALE_ROWS } from '../domain/vale';
+import { PATH_ROWS, valeUrls, VALE_REGION_COUNT, VALE_ROWS } from '../domain/vale';
+import type { PenPerf } from './penGl';
 import { createLighter } from './catalogLight';
+import { ByteLru } from '../domain/byteLru';
+import { pondPlants } from '../domain/pondPlants';
+import { shoreAnchor, type PondData } from '../domain/pondShore';
+import { createPenPlant, type PenPlant } from './penPlants';
+import { buildPlacedIndex, buildWildIndex, queryIndex, queryWild, type PlaceIndex, type WildIndex } from '../domain/valleyIndex';
+import { penFlag } from './penPerf';
+/** the wild flora's spatial index (`?pen=vindex`), rebuilt only when the layout changes */
+let wildIx: WildIndex | null = null;
+/** the valley's picture budget in bytes: 64 MiB, or `?envmb=` (MiB) */
+const envBudgetBytes = () => { const v = typeof location === 'undefined' ? NaN : Number(new URLSearchParams(location.search).get('envmb')); return (Number.isFinite(v) && v > 0 ? v : 64) * 1048576; };
+let placedIx: PlaceIndex<Built> | null = null;
 import type { PenLight } from './penLight';
-import { REGION_PW, regionAt, LAND_TILE, loadValleyLayout, RANGES_TILE, valleyDelta, type Built, type ValleyLayout } from '../domain/valley';
+import { REGION_PW, regionAt, LAND_TILE, VALE_PX_PER_PW, loadValleyLayout, RANGES_TILE, valleyDelta, type Built, type ValleyLayout } from '../domain/valley';
 
 /** how tall a row's canvas is, in its pixels (a sprite's own pixels): the tallest things are about this tall */
 export const ROW_H = 200;
@@ -29,9 +41,14 @@ export interface ValleyPainter {
   catalog: Catalog | null;
   layout: ValleyLayout | null;
   /** A repeating band of ground at one depth, clipped to the region it belongs to. */
-  ground(g: CanvasRenderingContext2D, s0: number, w: number, ppw: number, y: number, index: number): void;
+  ground(g: CanvasRenderingContext2D, s0: number, w: number, ppw: number, y: number, index: number, /** the pen's light (accepted for callers that pass it; the ground tiles are not lit) */ light?: PenLight): void;
+  /** The region ground-and-path pictures, one per region, 2048 px wide; `scale` canvas pixels a picture pixel. Returns whether every picture needed was in. */
+  path(g: CanvasRenderingContext2D, s0: number, w: number, scale?: number): boolean;
+  /** whether the last paint of each row drew a sprite with the pen's light (a change of light matters only to such a row) */
+  litRows: boolean[];
   /** Draw over existing terrain. The caller clears any dedicated backing canvas. */
-  ponds(g: CanvasRenderingContext2D, s0: number, w: number, ppw: number, top: number, height: number): boolean;
+  /** `unit`: draw each pond at its own pixels, this many canvas pixels to a picture pixel (the plants on its shore at theirs), instead of filling `ppw` wide and `height` high */
+  ponds(g: CanvasRenderingContext2D, s0: number, w: number, ppw: number, top: number, height: number, unit?: number): boolean;
   /** the region pictures along the backdrop: `kind` which plane; `s0` the canvas pixel at its left edge (the plane is VALE_REGION_COUNT tiles round); `buildings` with the villages or without; `scale` canvas pixels a picture pixel (the pen paints at the screen's own pixels, so its scrolling never resamples). Returns whether every picture needed was in. */
   backdrop(g: CanvasRenderingContext2D, kind: 'ranges' | 'land', s0: number, w: number, buildings: boolean, scale?: number): boolean;
   /** the things of one row, around `pos` (pen widths): `ppw` canvas pixels a pen width, `s0` the canvas pixel of the valley's 0 at the left edge (unwrapped, as pos * ppw - …). Returns whether every picture needed was in. */
@@ -50,19 +67,49 @@ export function createValleyPainter(onReady: () => void): ValleyPainter {
   const lighter = createLighter();
   const bump = () => { if (dead) return; ready++; onReady(); };
   const images = new Map<string, HTMLImageElement>();
+  // the pictures kept are bounded: the ones unused for longest are let go when over the budget (the browser's own cache serves them again if they are needed)
+  const lru = new ByteLru<string>(envBudgetBytes());
+  let evictedAt = 0, evictions = 0;
+  const sized = (url: string, img: HTMLImageElement) => { if (img.naturalWidth) lru.size(url, img.naturalWidth * img.naturalHeight * 4); bump(); };
   const image = (url: string): HTMLImageElement | null => {
+    const now = performance.now();
     let img = images.get(url);
     if (!img) {
       img = new Image(); img.decoding = 'async';
-      img.onload = bump; img.onerror = bump;
+      const me = img; img.onload = () => sized(url, me); img.onerror = bump;
       img.src = url; images.set(url, img);
+    }
+    lru.touch(url, now);
+    if (now - evictedAt > 1000 && !penFlag('noenvlru')) {   // (`?pen=noenvlru`: the picture cache is not bounded, as before)
+      evictedAt = now;
+      for (const u of lru.evict(now)) { const old = images.get(u); if (old) { old.onload = old.onerror = null; images.delete(u); evictions++; } }
+      const pf = typeof window === 'undefined' ? undefined : (window as { __penPerf?: PenPerf }).__penPerf;
+      if (pf) { const v = pf.valley ??= { queries: 0, candidates: 0, returned: 0, sortMs: 0 }; v.imageBytes = lru.bytes; v.imageEvictions = evictions; }
     }
     return img.complete && img.naturalWidth ? img : null;
   };
+  // the pond shore's plants (reedmace, iris, lilies): the water's edges from ponds.json, each plant painted once on its own small canvas
+    let pondData: PondData | null = null;
+  const shorePlants = new Map<string, PenPlant>();
+  let plantRetries = 0;
+  const drawPondPlants = (g: CanvasRenderingContext2D, pond: { region: number; x: number; y: number; w: number; h: number }, plantScale: number) => {
+    if (!pondData) return;
+    const sx = pond.w / pondData.size[0], sy = pond.h / pondData.size[1];
+    pondPlants(pond.region).forEach((pl, i) => {
+      const a = shoreAnchor(pondData!, pond.region, pl.kind, pl.t); if (!a) return;
+      const key = `${pond.region}:${i}`;
+      let pp = shorePlants.get(key);
+      if (!pp) { pp = createPenPlant(document.createElement('canvas'), { species: pl.species, seed: pl.seed, stage: pl.stage, count: pl.count, variant: 0 }); shorePlants.set(key, pp); }
+      pp.update();
+      if (!pp.version) { if (plantRetries++ < 40) setTimeout(bump, 250); return; }   // (its pictures are not all in yet: paint again shortly)
+      const cv = pp.canvas, dw = Math.max(1, Math.round(cv.width * plantScale)), dh = Math.max(1, Math.round(cv.height * plantScale));
+      g.drawImage(cv, Math.round(pond.x + a.x * sx - dw / 2), Math.round(pond.y + a.y * sy - dh), dw, dh);
+    });
+  };
   const p: ValleyPainter = {
     get ready() { return ready; },
-    catalog: null, layout: null,
-    ground(g, s0, w, ppw, y, index) {
+    catalog: null, layout: null, litRows: [],
+    ground(g, s0, w, ppw, y, index) {   // (light: not used)
       const img = image(groundAtlas);
       if (!img) return;
       g.imageSmoothingEnabled = false;
@@ -91,16 +138,36 @@ export function createValleyPainter(onReady: () => void): ValleyPainter {
         x += n;
       }
     },
-    ponds(g, s0, w, ppw, top, height) {
+    ponds(g, s0, w, ppw, top, height, unit) {
       g.imageSmoothingEnabled = false;
       let complete = true;
       for (const pond of visiblePonds(s0 - w, w * 3, ppw)) image(pond.url);   // (a screen either side is fetched ahead)
       for (const pond of visiblePonds(s0, w, ppw)) {
         const img = image(pond.url);
-        if (img) g.drawImage(img, pond.x, top, pond.width, height);
+        if (img && unit) {   // at its own pixels, centred where its region's middle is, standing on the canvas's bottom
+          const sc = pondScale(pond.region), pw = Math.round(img.naturalWidth * unit * sc), ph = Math.round(img.naturalHeight * unit * sc);
+          const rect = { x: Math.round(pond.x + pond.width / 2 - pw / 2), y: top + height - ph, w: pw, h: ph, region: pond.region };
+          g.drawImage(img, rect.x, rect.y, rect.w, rect.h);
+          if (pondData && !penFlag('nopondplants')) drawPondPlants(g, rect, unit);
+        }
+        else if (img) { g.drawImage(img, pond.x, top, pond.width, height); if (pondData && !penFlag('nopondplants')) drawPondPlants(g, { x: pond.x, y: top, w: pond.width, h: height, region: pond.region }, (pond.width / 320) * 0.3); }
         else complete = false;
       }
       return complete;
+    },
+    path(g, s0, w, scale = 1) {
+      const tile = VALE_PX_PER_PW * REGION_PW * scale, h = Math.round(PATH_ROWS * scale);
+      g.imageSmoothingEnabled = false;
+      g.clearRect(0, 0, w, g.canvas.height);
+      let all = true;
+      for (let t = Math.floor(s0 / tile); t * tile < s0 + w; t++) {
+        const r = ((t % VALE_REGION_COUNT) + VALE_REGION_COUNT) % VALE_REGION_COUNT, img = image(valeUrls(r).path);
+        image(valeUrls((r + 1) % VALE_REGION_COUNT).path);   // (the next picture is fetched ahead)
+        if (!img) { all = false; continue; }
+        const x0 = Math.round(t * tile), x1 = Math.round((t + 1) * tile);
+        if (scale === 1) g.drawImage(img, x0 - s0, 0); else g.drawImage(img, x0 - s0, 0, x1 - x0, h);
+      }
+      return all;
     },
     backdrop(g, kind, s0, w, buildings, scale = 1) {
       const tile = (kind === 'land' ? LAND_TILE : RANGES_TILE) * scale, h = Math.round(VALE_ROWS * scale);
@@ -120,16 +187,28 @@ export function createValleyPainter(onReady: () => void): ValleyPainter {
     normalPage(e) { const u = p.catalog?.normals[e.shelf][e.page]; return u ? image(u) : null; },
     things(row, pos, span, built, wild = true) {
       const out: RowThing[] = [];
-      if (wild && p.layout) for (const f of p.layout.flora) if (rowOf(f[1]) === row && Math.abs(valleyDelta(f[0], pos)) <= span) out.push({ x: pos + valleyDelta(f[0], pos), depth: f[1], entry: f[2], flip: f[3] === 1 });
-      for (const b of built) if (rowOf(b.depth) === row && Math.abs(valleyDelta(b.x, pos)) <= span) out.push({ x: pos + valleyDelta(b.x, pos), depth: b.depth, entry: b.entry, flip: !!b.flip, id: b.id });
-      return out.sort((a, b) => a.depth - b.depth || a.x - b.x);   // (farther first: nearer things are drawn over them)
+      let cand = 0;
+      if (wild && p.layout && penFlag('vindex')) {   // (opt-in: the spatial index, same things in the same order as the scan below)
+        const l = p.layout; if (!wildIx || wildIx.items !== l.flora) wildIx = buildWildIndex(l.flora, rowOf, ROWS);
+        const hits = queryWild(wildIx, row, pos, span); cand = hits.length;
+        for (const i of hits) { const f = l.flora[i]; out.push({ x: pos + valleyDelta(f[0], pos), depth: f[1], entry: f[2], flip: f[3] === 1 }); }
+      } else if (wild && p.layout) { cand = p.layout.flora.length; for (const f of p.layout.flora) if (rowOf(f[1]) === row && Math.abs(valleyDelta(f[0], pos)) <= span) out.push({ x: pos + valleyDelta(f[0], pos), depth: f[1], entry: f[2], flip: f[3] === 1 }); }
+      if (penFlag('vindex') && built.length > 24) {   // (a long list: indexed by its identity, which changes with every edit)
+        if (!placedIx || placedIx.items !== built) placedIx = buildPlacedIndex(built, rowOf, ROWS);
+        const bh = queryIndex(placedIx, row, pos, span); cand += bh.length - built.length;   // (counted below as a full list)
+        for (const i of bh) { const b = built[i]; out.push({ x: pos + valleyDelta(b.x, pos), depth: b.depth, entry: b.entry, flip: !!b.flip, id: b.id }); }
+      } else for (const b of built) if (rowOf(b.depth) === row && Math.abs(valleyDelta(b.x, pos)) <= span) out.push({ x: pos + valleyDelta(b.x, pos), depth: b.depth, entry: b.entry, flip: !!b.flip, id: b.id });
+      const t0 = performance.now(), sorted = out.sort((a, b) => a.depth - b.depth || a.x - b.x);
+      const pf = typeof window === 'undefined' ? undefined : (window as { __penPerf?: PenPerf }).__penPerf;
+      if (pf) { const v = pf.valley ??= { queries: 0, candidates: 0, returned: 0, sortMs: 0 }; v.queries++; v.candidates += cand + built.length; v.returned += sorted.length; v.sortMs += performance.now() - t0; }
+      return sorted;   // (farther first: nearer things are drawn over them)
     },
     row(g, row, pos, ppw, s0, w, h, built, opts = {}) {
       g.imageSmoothingEnabled = false;
       g.clearRect(0, 0, w, h);
       const c = p.catalog, sc = opts.scale ?? 1;
       if (!c) return false;
-      let all = !!p.layout || opts.wild === false;
+      let all = !!p.layout || opts.wild === false, usedLight = false;
       for (const t of p.things(row, pos, (w / ppw) + 1, built, opts.wild ?? true)) {
         const e = c.byId.get(t.entry); if (!e) continue;
         const [sx, sy, sw, sh] = e.rect, [px, py] = e.pivot;
@@ -146,7 +225,7 @@ export function createValleyPainter(onReady: () => void): ValleyPainter {
         if (!img) { all = false; continue; }
         const nm = !small && opts.light ? p.normalPage(e) : null;
         const lit = nm && opts.light ? lighter.lit(e, img, nm, opts.light, t.flip) : null;
-        if (lit) g.drawImage(lit, 0, 0, sw, sh, x, y, dw, dh);
+        if (lit) { usedLight = true; g.drawImage(lit, 0, 0, sw, sh, x, y, dw, dh); }
         else {
           const [, u, v, rw, rh] = small && frame ? frame : [0, sx, sy, sw, sh];
           if (t.flip) { g.save(); g.translate(x + dw, y); g.scale(-1, 1); }
@@ -155,11 +234,13 @@ export function createValleyPainter(onReady: () => void): ValleyPainter {
         }
         if (opts.selected && t.id === opts.selected) { g.strokeStyle = '#ffe14a'; g.lineWidth = 1; g.strokeRect(x - 0.5, y - 0.5, dw + 1, dh + 1); }
       }
+      p.litRows[row] = usedLight || (!!opts.light && !all);   // (an incomplete paint may still turn out lit)
       return all;
     },
-    destroy() { dead = true; lighter.clear(); images.forEach(i => { i.onload = i.onerror = null; }); images.clear(); },
+    destroy() { dead = true; shorePlants.clear(); images.forEach((_, u) => lru.delete(u)); lighter.clear(); images.forEach(i => { i.onload = i.onerror = null; }); images.clear(); },
   };
   loadCatalog().then(c => { p.catalog = c; bump(); }).catch(() => {});
+  fetch('/assets/ponds/ponds.json').then(r => r.json()).then((d: PondData) => { pondData = d; bump(); }).catch(() => {});
   loadValleyLayout().then(l => { p.layout = l; bump(); }).catch(() => {});
   return p;
 }

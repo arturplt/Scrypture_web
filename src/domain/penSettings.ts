@@ -1,6 +1,7 @@
 import { sanitizeTrees, type TreeDesign } from './trees/design';
 import { sanitizePlants } from './flora/penPlants';
 import type { PlantDesign } from './flora/generate';
+import { sanitizeGrowth, type GrowState } from './flora/growth';
 
 /** What the player chooses about Bóbr's pen (Settings > Bóbr's pen): the sky's clock, and which scenery shows. Pure, so it can be validated and tested. */
 
@@ -19,6 +20,7 @@ export interface PenSettings {
   /** birds wandering the meadow by day (Faunarite's) */ birds: boolean;
   /** the four oaks as shaped in Floralite (unset: the ones it came with) */ trees?: TreeDesign[];
   /** the wild plants as shaped in Floralite, one for each plant spot (unset: the ones it came with) */ plants?: PlantDesign[];
+  /** how far each growth-stage plant has grown (domain/flora/growth.ts), by the pack's id; unset: none planted */ growth?: Record<string, GrowState>;
   /** the valley's landscape with its villages, towers and boats (false: the land alone; domain/valley.ts) */ valeBuildings?: boolean;
 }
 
@@ -43,6 +45,7 @@ export function sanitizePen(raw: unknown): PenSettings {
     particles: bool(o.particles, DEFAULT_PEN.particles), fireflies: bool(o.fireflies, DEFAULT_PEN.fireflies), birds: bool(o.birds, DEFAULT_PEN.birds),
     ...(Array.isArray(o.trees) ? { trees: sanitizeTrees(o.trees) } : {}),
     ...(Array.isArray(o.plants) ? { plants: sanitizePlants(o.plants) } : {}),
+    ...(o.growth && typeof o.growth === 'object' && Object.keys(sanitizeGrowth(o.growth)).length ? { growth: sanitizeGrowth(o.growth) } : {}),
     ...(typeof o.valeBuildings === 'boolean' ? { valeBuildings: o.valeBuildings } : {}),
   };
 }

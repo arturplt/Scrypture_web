@@ -14,11 +14,13 @@ export const VALE_REGION_COUNT = 16;
 export const valeNameKey = (r: number) => `vale.${VALE_REGIONS[r]}` as const;
 
 /** The two pictures of a region's backdrop: its far ranges, and its landscape (with its buildings, or without). Both are cut to the same rows (`VALE_ROWS`). */
-export function valeUrls(r: number, buildings = true): { ranges: string; land: string } {
+export function valeUrls(r: number, buildings = true): { ranges: string; land: string; path: string } {
   const id = `r${String(r).padStart(2, '0')}`;
-  return { ranges: `/assets/vale/${id}_ranges.png`, land: `/assets/vale/${id}_land${buildings ? '' : '_wild'}.png` };
+  return { ranges: `/assets/vale/${id}_ranges.png`, land: `/assets/vale/${id}_land${buildings ? '' : '_wild'}.png`, path: `/assets/vale/${id}_path.png` };
 }
 
+/** How tall each region's ground-and-path picture is, in its pixels (path.json `height`; scripts/build-vale-path.mjs renders them from the Valley Viewer's foreground). */
+export const PATH_ROWS = 61;
 /** How tall every backdrop picture is, in its pixels (vale.json `height`). */
 export const VALE_ROWS = 122;
 /** How far down every picture its landscape is solid (the meadow covers it from there). The deepest of the regions; vale.json has each one's `ground`. */

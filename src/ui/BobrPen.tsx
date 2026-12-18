@@ -22,7 +22,7 @@ const POND_AT = -0.3;
 const DEPTH_STEPS = 16;
 /** At the back of the meadow he is this big (a share of his full pen size) and at the front he is DEPTH_FAR + DEPTH_GROW as big. */
 const DEPTH_FAR = 0.55, DEPTH_GROW = 0.95;
-const SIGN_DEPTH = 0.64;   // (the sign's base is at 0.87 of the card's height: see app.css; his feet are at --g, 0.69, and go DEPTH_DROP further down)
+const SIGN_DEPTH = 0.25;   // (the sign's base is at 0.87 of the card's height: see app.css; his feet are at --g, 0.69, and go DEPTH_DROP further down)
 
 export type { PenChoice };
 

@@ -1,0 +1,72 @@
+{
+ "seed": "Bracken",
+ "top": 179,
+ "height": 61,
+ "road": 32,
+ "regions": [
+  {
+   "id": "r00",
+   "name": "West Ocean"
+  },
+  {
+   "id": "r01",
+   "name": "Palm Beach"
+  },
+  {
+   "id": "r02",
+   "name": "Desert"
+  },
+  {
+   "id": "r03",
+   "name": "Red Canyon"
+  },
+  {
+   "id": "r04",
+   "name": "Savanna"
+  },
+  {
+   "id": "r05",
+   "name": "Meadow"
+  },
+  {
+   "id": "r06",
+   "name": "Forest"
+  },
+  {
+   "id": "r07",
+   "name": "Lakes"
+  },
+  {
+   "id": "r08",
+   "name": "Wetlands"
+  },
+  {
+   "id": "r09",
+   "name": "Autumn Woods"
+  },
+  {
+   "id": "r10",
+   "name": "Taiga"
+  },
+  {
+   "id": "r11",
+   "name": "Highlands"
+  },
+  {
+   "id": "r12",
+   "name": "Tundra"
+  },
+  {
+   "id": "r13",
+   "name": "Ice Fields"
+  },
+  {
+   "id": "r14",
+   "name": "Fjords"
+  },
+  {
+   "id": "r15",
+   "name": "East Ocean"
+  }
+ ]
+}

@@ -1,0 +1,1286 @@
+{
+ "fauna": [
+  [
+   "M01-01",
+   "Eurasian beaver"
+  ],
+  [
+   "M01-02",
+   "European otter"
+  ],
+  [
+   "M01-03",
+   "European water vole"
+  ],
+  [
+   "M01-04",
+   "American mink"
+  ],
+  [
+   "M01-05",
+   "Water shrew"
+  ],
+  [
+   "M02-01",
+   "European mole"
+  ],
+  [
+   "M02-02",
+   "European rabbit"
+  ],
+  [
+   "M02-03",
+   "European badger"
+  ],
+  [
+   "M02-04",
+   "Red fox"
+  ],
+  [
+   "M02-05",
+   "Bank vole"
+  ],
+  [
+   "M02-06",
+   "Field vole"
+  ],
+  [
+   "M02-07",
+   "Wood mouse"
+  ],
+  [
+   "M02-08",
+   "Yellow-necked mouse"
+  ],
+  [
+   "M02-09",
+   "Harvest mouse"
+  ],
+  [
+   "M02-10",
+   "Common shrew"
+  ],
+  [
+   "M02-11",
+   "Pygmy shrew"
+  ],
+  [
+   "M02-12",
+   "Brown rat"
+  ],
+  [
+   "M03-01",
+   "Red squirrel"
+  ],
+  [
+   "M03-02",
+   "Grey squirrel"
+  ],
+  [
+   "M03-03",
+   "Hazel dormouse"
+  ],
+  [
+   "M03-04",
+   "European hedgehog"
+  ],
+  [
+   "M03-05",
+   "Pine marten"
+  ],
+  [
+   "M03-06",
+   "Stoat"
+  ],
+  [
+   "M03-07",
+   "Least weasel"
+  ],
+  [
+   "M03-08",
+   "European polecat"
+  ],
+  [
+   "M03-09",
+   "European wildcat"
+  ],
+  [
+   "M03-10",
+   "Brown hare"
+  ],
+  [
+   "M04-01",
+   "Red deer"
+  ],
+  [
+   "M04-02",
+   "Roe deer"
+  ],
+  [
+   "M04-03",
+   "Fallow deer"
+  ],
+  [
+   "M04-04",
+   "Sika deer"
+  ],
+  [
+   "M04-05",
+   "Muntjac deer"
+  ],
+  [
+   "M04-06",
+   "Wild boar"
+  ],
+  [
+   "M04-07",
+   "Mountain hare"
+  ],
+  [
+   "M05-01",
+   "Common pipistrelle"
+  ],
+  [
+   "M05-02",
+   "Soprano pipistrelle"
+  ],
+  [
+   "M05-03",
+   "Brown long-eared bat"
+  ],
+  [
+   "M05-04",
+   "Daubenton's bat"
+  ],
+  [
+   "M05-05",
+   "Common noctule"
+  ],
+  [
+   "M05-06",
+   "Greater horseshoe bat"
+  ],
+  [
+   "B03-02",
+   "White-tailed eagle"
+  ],
+  [
+   "B03-09",
+   "Northern goshawk"
+  ],
+  [
+   "B03-11",
+   "Hen harrier"
+  ],
+  [
+   "B04-02",
+   "Mandarin duck"
+  ],
+  [
+   "B04-05",
+   "Common pochard"
+  ],
+  [
+   "B04-10",
+   "Barnacle goose"
+  ],
+  [
+   "R01-01",
+   "Common lizard"
+  ],
+  [
+   "R01-02",
+   "Sand lizard"
+  ],
+  [
+   "R01-03",
+   "Slow worm"
+  ],
+  [
+   "R01-04",
+   "Grass snake"
+  ],
+  [
+   "R01-05",
+   "European adder"
+  ],
+  [
+   "R01-06",
+   "Smooth snake"
+  ],
+  [
+   "A01-01",
+   "Common frog"
+  ],
+  [
+   "A01-02",
+   "Common toad"
+  ],
+  [
+   "A01-03",
+   "Natterjack toad"
+  ],
+  [
+   "A01-04",
+   "Smooth newt"
+  ],
+  [
+   "A01-05",
+   "Palmate newt"
+  ],
+  [
+   "A01-06",
+   "Great crested newt"
+  ],
+  [
+   "F01-01",
+   "Brown trout"
+  ],
+  [
+   "F01-02",
+   "Atlantic salmon"
+  ],
+  [
+   "F01-03",
+   "European perch"
+  ],
+  [
+   "F01-04",
+   "Northern pike"
+  ],
+  [
+   "F01-05",
+   "Common roach"
+  ],
+  [
+   "F01-06",
+   "Common rudd"
+  ],
+  [
+   "F01-07",
+   "Common bream"
+  ],
+  [
+   "F01-08",
+   "Tench"
+  ],
+  [
+   "F01-09",
+   "Common carp"
+  ],
+  [
+   "F01-10",
+   "European eel"
+  ],
+  [
+   "F01-11",
+   "Three-spined stickleback"
+  ],
+  [
+   "F01-12",
+   "European minnow"
+  ],
+  [
+   "F01-13",
+   "European bullhead"
+  ],
+  [
+   "F01-14",
+   "Arctic charr"
+  ],
+  [
+   "F01-15",
+   "European grayling"
+  ],
+  [
+   "I01-07",
+   "Large white"
+  ],
+  [
+   "I01-08",
+   "Small white"
+  ],
+  [
+   "I01-12",
+   "Small copper"
+  ],
+  [
+   "I01-15",
+   "Gatekeeper"
+  ],
+  [
+   "I01-17",
+   "Small heath"
+  ],
+  [
+   "I01-18",
+   "Large skipper"
+  ],
+  [
+   "I01-19",
+   "Small skipper"
+  ],
+  [
+   "I01-20",
+   "Dark green fritillary"
+  ],
+  [
+   "I02-03",
+   "Privet hawk-moth"
+  ],
+  [
+   "I02-04",
+   "Hummingbird hawk-moth"
+  ],
+  [
+   "I02-05",
+   "Lime hawk-moth"
+  ],
+  [
+   "I02-07",
+   "Cinnabar moth"
+  ],
+  [
+   "I02-12",
+   "Common clothes moth"
+  ],
+  [
+   "I03-01",
+   "Western honeybee"
+  ],
+  [
+   "I03-02",
+   "Buff-tailed bumblebee"
+  ],
+  [
+   "I03-03",
+   "Red-tailed bumblebee"
+  ],
+  [
+   "I03-04",
+   "Common carder bee"
+  ],
+  [
+   "I03-05",
+   "Tree bumblebee"
+  ],
+  [
+   "I03-06",
+   "Early bumblebee"
+  ],
+  [
+   "I03-07",
+   "Red mason bee"
+  ],
+  [
+   "I03-08",
+   "Tawny mining bee"
+  ],
+  [
+   "I03-09",
+   "Common wasp"
+  ],
+  [
+   "I03-10",
+   "European hornet"
+  ],
+  [
+   "I03-11",
+   "Black garden ant"
+  ],
+  [
+   "I03-12",
+   "Red wood ant"
+  ],
+  [
+   "I03-13",
+   "Yellow meadow ant"
+  ],
+  [
+   "I04-01",
+   "Seven-spot ladybird"
+  ],
+  [
+   "I04-02",
+   "Two-spot ladybird"
+  ],
+  [
+   "I04-03",
+   "Harlequin ladybird"
+  ],
+  [
+   "I04-04",
+   "Stag beetle"
+  ],
+  [
+   "I04-05",
+   "Lesser stag beetle"
+  ],
+  [
+   "I04-06",
+   "Common cockchafer"
+  ],
+  [
+   "I04-07",
+   "Rose chafer"
+  ],
+  [
+   "I04-08",
+   "Green tiger beetle"
+  ],
+  [
+   "I04-09",
+   "Violet ground beetle"
+  ],
+  [
+   "I04-10",
+   "Devil's coach horse"
+  ],
+  [
+   "I04-11",
+   "Common glow-worm"
+  ],
+  [
+   "I04-12",
+   "Black sexton beetle"
+  ],
+  [
+   "I05-01",
+   "Emperor dragonfly"
+  ],
+  [
+   "I05-02",
+   "Common darter"
+  ],
+  [
+   "I05-03",
+   "Southern hawker"
+  ],
+  [
+   "I05-04",
+   "Broad-bodied chaser"
+  ],
+  [
+   "I05-05",
+   "Banded demoiselle"
+  ],
+  [
+   "I05-06",
+   "Beautiful demoiselle"
+  ],
+  [
+   "I05-07",
+   "Common blue damselfly"
+  ],
+  [
+   "I05-08",
+   "Large red damselfly"
+  ],
+  [
+   "I05-09",
+   "Common hoverfly"
+  ],
+  [
+   "I05-10",
+   "Mayfly"
+  ],
+  [
+   "I05-11",
+   "Common mosquito"
+  ],
+  [
+   "I05-12",
+   "Crane fly"
+  ],
+  [
+   "I06-01",
+   "Common field grasshopper"
+  ],
+  [
+   "I06-02",
+   "Meadow grasshopper"
+  ],
+  [
+   "I06-03",
+   "Common green grasshopper"
+  ],
+  [
+   "I06-04",
+   "Speckled bush-cricket"
+  ],
+  [
+   "I06-05",
+   "Dark bush-cricket"
+  ],
+  [
+   "I06-06",
+   "Common earwig"
+  ],
+  [
+   "I06-07",
+   "Common green shieldbug"
+  ],
+  [
+   "I06-08",
+   "Froghopper"
+  ],
+  [
+   "N01-01",
+   "Garden cross spider"
+  ],
+  [
+   "N01-02",
+   "Common house spider"
+  ],
+  [
+   "N01-03",
+   "Wolf spider"
+  ],
+  [
+   "N01-04",
+   "Zebra jumping spider"
+  ],
+  [
+   "N01-05",
+   "Nursery web spider"
+  ],
+  [
+   "N01-06",
+   "Harvestman"
+  ],
+  [
+   "N01-07",
+   "Raft spider"
+  ],
+  [
+   "N01-08",
+   "Sheep tick"
+  ],
+  [
+   "N02-01",
+   "Common earthworm"
+  ],
+  [
+   "N02-02",
+   "Red compost worm"
+  ],
+  [
+   "N02-03",
+   "Common woodlouse"
+  ],
+  [
+   "N02-04",
+   "Pill woodlouse"
+  ],
+  [
+   "N02-05",
+   "Garden centipede"
+  ],
+  [
+   "N02-06",
+   "Common millipede"
+  ],
+  [
+   "N02-07",
+   "Springtail"
+  ],
+  [
+   "N03-01",
+   "Garden snail"
+  ],
+  [
+   "N03-02",
+   "Brown-lipped banded snail"
+  ],
+  [
+   "N03-03",
+   "White-lipped banded snail"
+  ],
+  [
+   "N03-04",
+   "Large black slug"
+  ],
+  [
+   "N03-05",
+   "Leopard slug"
+  ],
+  [
+   "N04-01",
+   "White-clawed crayfish"
+  ],
+  [
+   "N04-02",
+   "Signal crayfish"
+  ],
+  [
+   "N04-03",
+   "Freshwater shrimp"
+  ],
+  [
+   "N04-04",
+   "Pond skater"
+  ],
+  [
+   "N04-05",
+   "Water boatman"
+  ],
+  [
+   "N04-06",
+   "Common backswimmer"
+  ],
+  [
+   "N04-07",
+   "Great diving beetle"
+  ],
+  [
+   "N04-08",
+   "Great pond snail"
+  ],
+  [
+   "N04-09",
+   "Ramshorn snail"
+  ],
+  [
+   "N04-10",
+   "Freshwater mussel"
+  ],
+  [
+   "N04-11",
+   "Water flea"
+  ],
+  [
+   "N04-12",
+   "Freshwater leech"
+  ],
+  [
+   "N04-13",
+   "Caddisfly larva"
+  ],
+  [
+   "N04-14",
+   "Dragonfly nymph"
+  ]
+ ],
+ "groups": [
+  [
+   0,
+   16
+  ],
+  [
+   16,
+   34
+  ],
+  [
+   34,
+   46
+  ],
+  [
+   46,
+   58
+  ],
+  [
+   58,
+   73
+  ],
+  [
+   73,
+   86
+  ],
+  [
+   86,
+   99
+  ],
+  [
+   99,
+   111
+  ],
+  [
+   111,
+   123
+  ],
+  [
+   123,
+   139
+  ],
+  [
+   139,
+   151
+  ],
+  [
+   151,
+   165
+  ]
+ ],
+ "extra": [
+  [
+   [
+    "Common frog",
+    "frogspawn jelly cluster",
+    "black tadpole",
+    "tadpole with legs",
+    "froglet"
+   ],
+   [
+    "Common toad",
+    "toadspawn strings",
+    "dark tadpole",
+    "tadpole with legs",
+    "toadlet"
+   ],
+   [
+    "Smooth newt",
+    "egg in folded leaf",
+    "gilled larva",
+    "larva with legs",
+    "young eft"
+   ],
+   [
+    "Great crested newt",
+    "single jelly egg",
+    "gilled hatchling",
+    "large gilled larva",
+    "juvenile"
+   ],
+   [
+    "Brown trout",
+    "orange eggs",
+    "alevin with yolk sac",
+    "small fry",
+    "spotted parr"
+   ],
+   [
+    "Atlantic salmon",
+    "orange eggs",
+    "alevin",
+    "striped parr",
+    "silver smolt"
+   ],
+   [
+    "European perch",
+    "egg ribbons",
+    "yolk sac larva",
+    "fry",
+    "barred juvenile"
+   ],
+   [
+    "Northern pike",
+    "scattered eggs",
+    "hatchling",
+    "elongated fry",
+    "young pike"
+   ],
+   [
+    "Three-spined stickleback",
+    "nest with eggs",
+    "larva",
+    "fry",
+    "juvenile"
+   ],
+   [
+    "European eel",
+    "leaf shaped larva",
+    "glass eel",
+    "elver",
+    "yellow eel"
+   ],
+   [
+    "Freshwater crayfish",
+    "egg cluster",
+    "hatchling",
+    "juvenile",
+    "empty moult"
+   ],
+   [
+    "Great pond snail",
+    "jelly egg mass",
+    "hatchling",
+    "small snail",
+    "empty shell"
+   ],
+   [
+    "Dragonfly",
+    "eggs on stem",
+    "small nymph",
+    "emerging from skin",
+    "pale winged adult"
+   ],
+   [
+    "Damselfly",
+    "eggs in stem",
+    "slim nymph",
+    "emerging from skin",
+    "pale adult"
+   ],
+   [
+    "Mosquito",
+    "egg raft",
+    "wriggler larva",
+    "comma shaped pupa",
+    "emerging adult"
+   ],
+   [
+    "Caddisfly",
+    "egg mass",
+    "bare larva",
+    "twig case",
+    "winged adult"
+   ]
+  ],
+  [
+   [
+    "Peacock butterfly",
+    "eggs on nettle",
+    "black spiny caterpillar",
+    "chrysalis",
+    "emerging butterfly"
+   ],
+   [
+    "Large white butterfly",
+    "yellow eggs",
+    "yellow black caterpillar",
+    "chrysalis",
+    "emerging butterfly"
+   ],
+   [
+    "Orange tip butterfly",
+    "egg on flower",
+    "green caterpillar",
+    "angular chrysalis",
+    "emerging butterfly"
+   ],
+   [
+    "Red admiral",
+    "egg on nettle",
+    "spiky caterpillar",
+    "brown chrysalis",
+    "emerging butterfly"
+   ],
+   [
+    "Cinnabar moth",
+    "egg cluster",
+    "yellow black striped caterpillar",
+    "brown pupa",
+    "emerging moth"
+   ],
+   [
+    "Privet hawk moth",
+    "egg",
+    "green horned caterpillar",
+    "pupa",
+    "emerging moth"
+   ],
+   [
+    "Honeybee",
+    "egg in cell",
+    "white curled larva",
+    "sealed brood",
+    "adult emerging"
+   ],
+   [
+    "Bumblebee",
+    "wax egg cell",
+    "plump larva",
+    "silk cocoon",
+    "new worker"
+   ],
+   [
+    "Wood ant",
+    "white eggs",
+    "grubs",
+    "pupal cocoons",
+    "pale worker"
+   ],
+   [
+    "Ladybird",
+    "yellow eggs",
+    "black orange larva",
+    "pupa",
+    "pale new beetle"
+   ],
+   [
+    "Stag beetle",
+    "eggs in rotten wood",
+    "C shaped grub",
+    "pupa",
+    "emerging stag beetle"
+   ],
+   [
+    "Cockchafer",
+    "eggs in soil",
+    "white grub",
+    "pupa",
+    "adult emerging"
+   ],
+   [
+    "Earthworm",
+    "lemon shaped cocoon",
+    "hatchling",
+    "young worm",
+    "adult with saddle"
+   ],
+   [
+    "Garden snail",
+    "pearl eggs",
+    "translucent hatchling",
+    "juvenile",
+    "mature snail"
+   ],
+   [
+    "Garden spider",
+    "egg sac",
+    "spiderling cluster",
+    "juvenile",
+    "adult orb weaver"
+   ],
+   [
+    "Field grasshopper",
+    "soil egg pod",
+    "small green nymph",
+    "wing bud nymph",
+    "adult"
+   ]
+  ],
+  [
+   [
+    "Robin",
+    "speckled eggs",
+    "pink hatchling",
+    "downy nestling",
+    "mottled fledgling"
+   ],
+   [
+    "Blackbird",
+    "blue green eggs",
+    "hatchling",
+    "nestling",
+    "brown fledgling"
+   ],
+   [
+    "Blue tit",
+    "white spotted eggs",
+    "hatchling",
+    "yellow nestling",
+    "fledgling"
+   ],
+   [
+    "Swallow",
+    "speckled eggs",
+    "hatchling",
+    "nestling",
+    "short tailed fledgling"
+   ],
+   [
+    "Barn owl",
+    "white eggs",
+    "new hatchling",
+    "white fluffy owlet",
+    "young owl"
+   ],
+   [
+    "Mallard",
+    "cream eggs",
+    "wet hatchling",
+    "yellow brown duckling",
+    "juvenile duck"
+   ],
+   [
+    "Mute swan",
+    "pale eggs",
+    "grey hatchling",
+    "grey cygnet",
+    "young swan"
+   ],
+   [
+    "Kingfisher",
+    "white eggs",
+    "hatchling",
+    "nestling",
+    "blue fledgling"
+   ],
+   [
+    "Eurasian beaver",
+    "newborn kit",
+    "small kit",
+    "kit swimming",
+    "yearling"
+   ],
+   [
+    "Otter",
+    "sleeping cub",
+    "eyes open cub",
+    "swimming cub",
+    "young otter"
+   ],
+   [
+    "Water vole",
+    "pink pup",
+    "furry pup",
+    "first steps",
+    "juvenile"
+   ],
+   [
+    "Rabbit",
+    "pink kit",
+    "fuzzy kit",
+    "young rabbit",
+    "juvenile"
+   ],
+   [
+    "Red fox",
+    "dark newborn cub",
+    "grey cub",
+    "red playful cub",
+    "juvenile"
+   ],
+   [
+    "Badger",
+    "newborn cub",
+    "striped cub",
+    "young cub",
+    "juvenile"
+   ],
+   [
+    "Hedgehog",
+    "pale hoglet",
+    "spiny hoglet",
+    "young curled up",
+    "juvenile"
+   ],
+   [
+    "Red deer",
+    "newborn fawn",
+    "spotted fawn lying",
+    "spotted fawn standing",
+    "young deer"
+   ]
+  ],
+  [
+   [
+    "Beaver dam repair",
+    "gap in twig dam",
+    "sticks plugging leak",
+    "mud patch",
+    "sealed woven dam"
+   ],
+   [
+    "Beaver lodge",
+    "bare branch foundation",
+    "half built mound",
+    "finished lodge",
+    "snow capped lodge"
+   ],
+   [
+    "Beaver gnawing",
+    "intact trunk base",
+    "shallow tooth marks",
+    "deep hourglass cuts",
+    "cut stump and chips"
+   ],
+   [
+    "Beaver winter food",
+    "few willow sticks",
+    "half stack",
+    "full stack",
+    "stripped branches"
+   ],
+   [
+    "Molehill",
+    "soil crack",
+    "fresh mound",
+    "large mound",
+    "grass grown mound"
+   ],
+   [
+    "Rabbit burrow",
+    "fresh hole",
+    "active entrance",
+    "partially collapsed",
+    "abandoned overgrown"
+   ],
+   [
+    "Blue tit nest",
+    "twig cup",
+    "lined nest",
+    "eggs in nest",
+    "empty worn nest"
+   ],
+   [
+    "Owl hollow",
+    "empty trunk hole",
+    "owl eyes inside",
+    "chick at entrance",
+    "feathers in hollow"
+   ],
+   [
+    "Squirrel cache",
+    "dug hole",
+    "hole with acorns",
+    "covered mound",
+    "sprouting acorn"
+   ],
+   [
+    "Ant colony",
+    "single hole",
+    "small mound",
+    "tall needle mound",
+    "rain eroded mound"
+   ],
+   [
+    "Honeycomb",
+    "new wax cells",
+    "pollen cells",
+    "honey cells",
+    "sealed honey cells"
+   ],
+   [
+    "Spider web",
+    "first threads",
+    "half web",
+    "complete orb web",
+    "torn web"
+   ],
+   [
+    "Fallen oak log",
+    "fresh log",
+    "mossy log",
+    "bracket fungi",
+    "crumbled rotten wood"
+   ],
+   [
+    "Oak leaf litter",
+    "green leaves",
+    "orange leaves",
+    "brown litter",
+    "dark humus"
+   ],
+   [
+    "Small pond",
+    "dry depression",
+    "shallow puddle",
+    "full pond",
+    "reed fringed pond"
+   ],
+   [
+    "Stream crossing",
+    "dry stones",
+    "trickle",
+    "flowing water",
+    "flooded stones"
+   ]
+  ],
+  [
+   [
+    "English oak",
+    "sprouting acorn",
+    "seedling",
+    "sapling",
+    "young tree"
+   ],
+   [
+    "Silver birch",
+    "emerging seed",
+    "seedling",
+    "sapling",
+    "young white bark tree"
+   ],
+   [
+    "Weeping willow",
+    "rooting cutting",
+    "leafy cutting",
+    "sapling",
+    "young drooping tree"
+   ],
+   [
+    "Scots pine",
+    "germinating pine seed",
+    "needle seedling",
+    "sapling",
+    "young tree"
+   ],
+   [
+    "Hazel",
+    "sprouting hazelnut",
+    "seedling",
+    "leafy shrub",
+    "nut bearing shrub"
+   ],
+   [
+    "Blackberry",
+    "new cane",
+    "leafy cane",
+    "white flowers",
+    "ripe black berries"
+   ],
+   [
+    "Hawthorn",
+    "seedling",
+    "sapling",
+    "white blossoms",
+    "red haws"
+   ],
+   [
+    "Elder",
+    "sapling",
+    "leafy bush",
+    "cream flowers",
+    "black berries"
+   ],
+   [
+    "Greater reedmace",
+    "sprout",
+    "blade cluster",
+    "green spike",
+    "brown reed head"
+   ],
+   [
+    "Yellow flag iris",
+    "shoot",
+    "sword leaves",
+    "yellow bud",
+    "yellow bloom"
+   ],
+   [
+    "White water lily",
+    "rolled pad",
+    "open pad",
+    "bud with pad",
+    "white bloom"
+   ],
+   [
+    "Marsh marigold",
+    "sprout",
+    "round leaves",
+    "buds",
+    "gold flowers"
+   ],
+   [
+    "Bluebell",
+    "green spike",
+    "leaves",
+    "buds",
+    "blue bells"
+   ],
+   [
+    "Foxglove",
+    "sprout",
+    "leaf rosette",
+    "flower stalk",
+    "pink bell flowers"
+   ],
+   [
+    "Dandelion",
+    "rosette",
+    "yellow flower",
+    "white seed head",
+    "bare stem"
+   ],
+   [
+    "Bracken",
+    "fiddlehead",
+    "unfurling frond",
+    "green frond",
+    "brown frond"
+   ]
+  ]
+ ]
+}
