@@ -30,7 +30,7 @@ export const DEFAULT_PEN: PenSettings = { clock: 'real', minutes: 12 * 60, milky
 export const FAST_DAY_SECONDS = 120;
 
 /** Quick times for the set-time picker: name key, minutes after midnight. */
-export const PEN_TIME_PRESETS: readonly (readonly [key: 'penDawn' | 'penNoon' | 'penDusk' | 'penMidnight', minutes: number])[] = [['penDawn', 6 * 60], ['penNoon', 12 * 60], ['penDusk', 19 * 60], ['penMidnight', 0]];
+export const PEN_TIME_PRESETS: readonly (readonly [key: 'penDawn' | 'penNoon' | 'penDusk' | 'penMidnight', minutes: number])[] = [['penDawn', 5 * 60], ['penNoon', 12 * 60], ['penDusk', 19 * 60 + 30], ['penMidnight', 0]];
 
 const bool = (v: unknown, d: boolean) => (typeof v === 'boolean' ? v : d);
 

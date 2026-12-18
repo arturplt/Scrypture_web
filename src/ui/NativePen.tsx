@@ -13,7 +13,10 @@ import {
 } from '../domain/penWorld';
 import { DEFAULT_PEN, penSkyTime } from '../domain/penSettings';
 import { moonBody, moonLit, moonPhase, nightness, sunAt } from '../domain/skybodies';
-import { type Colonies, type ColonySave, DEPTH_ROWS, regionAt, valleyDelta } from '../domain/valley';
+import { type Colonies, type ColonySave, DEPTH_ROWS, regionAt, roomChunk, roomKey, roomLevel, valleyDelta } from '../domain/valley';
+import { penDay } from '../domain/penDay';
+import { bodyScale, lane } from './penScale';
+import { eaves, lodgers, mouseHole } from './penLodgers';
 import { createValleyPainter } from './penValley';
 import { penView, type ScopeBird } from './penView';
 import { penLight } from './penLight';
@@ -33,6 +36,9 @@ import { stageUrl } from '../domain/lifeStages';
 import { createFlyby } from '../domain/birdFlocks';
 import { BIRDS, birdUrl } from '../domain/birds';
 import type { PenPerf } from './penGl';
+
+// Bóbr's own sprite is drawn on a much larger sheet than the wildlife; he is shown at this share of it so he stands about as big as the animals he lives among.
+const BOBR_SCALE = .6;
 
 function makeChunk(index: number, saved: ColonySave | undefined, day: number) {
   const data = generateChunk(index);
@@ -126,7 +132,14 @@ export function mountNativePen(cv: HTMLCanvasElement, setLocation: (place: strin
     setLocation(kind || (offset ? 'below' : ''));
     card.toggleAttribute('data-below', penView.exploring);
   };
-  leave.current = () => change('');
+  let fade = 0;
+  // Up the ladder, down the trapdoor: the same house, another level, with a short fade between.
+  const goLevel = (n: number) => {
+    insideRoom = roomKey(roomChunk(insideRoom), n);
+    penView.build.selected = null;
+    fade = 1;
+  };
+  leave.current = () => insideRoom >= 0 && roomLevel(insideRoom) > 0 ? goLevel(0) : change('');
   const scroll = (dy: number) => {
     if (!inside && !scopeIsOn()) change('', Math.max(0, Math.min(610, Math.round(depth + dy / unit))));
   };
@@ -217,7 +230,8 @@ export function mountNativePen(cv: HTMLCanvasElement, setLocation: (place: strin
     if (hit.kind === 'below') {
       change('', Math.max(0, Math.round(depth + hit.y - H * 0.32 + 60)));
       horizontal += Math.round(hit.x - W / 2);
-    } else {
+    } else if (hit.kind === 'way') goLevel(+hit.key.slice(2));
+    else {
       insideRoom = hit.key.startsWith('door') ? +hit.key.slice(4) : -1;
       change(hit.kind);
     }
@@ -233,6 +247,8 @@ export function mountNativePen(cv: HTMLCanvasElement, setLocation: (place: strin
     if (b && e.clientX >= b.left && e.clientX < b.right && e.clientY >= b.top && e.clientY < b.bottom) return;
     const { tool, row } = penView.build;
     if (tool && inside && insideRoom >= 0) {
+      const way = hits.find((p) => p.kind === 'way' && Math.abs(x - p.x) < p.w / 2 && Math.abs(y - p.y) < p.h / 2);
+      if (way) return enter(way);
       // Furnishing a room: the foot goes where it was tapped, measured from the room's middle and floor line.
       const fx = Math.round(x - Math.floor(W / 2)), fy = Math.round(y - Math.round(H * .67));
       if (tool === 'erase') {
@@ -378,7 +394,7 @@ export function mountNativePen(cv: HTMLCanvasElement, setLocation: (place: strin
         const box = avatar.offsetParent?.getBoundingClientRect();
         offsetX = sx + base.left - (box?.left ?? 0);
         offsetY = sy + base.top - (box?.top ?? 0);
-        avatar.style.width = avatar.width * unit + 'px';
+        avatar.style.width = avatar.width * BOBR_SCALE * unit + 'px';
       }
       card.style.setProperty('--world-unit', String(unit));
     }
@@ -392,7 +408,7 @@ export function mountNativePen(cv: HTMLCanvasElement, setLocation: (place: strin
     acc -= ticks / 20;
     if (now - skyAt > 250) {
       skyAt = now;
-      const date = penSkyTime(settings, Date.now(), start), sun = sunAt(date), moon = moonBody(date, false);
+      const date = penDay(penSkyTime(settings, Date.now(), start)), sun = sunAt(date), moon = moonBody(date, false);
       month = date.getMonth();
       env = envAt(Date.now(), new Date().getMonth(), [12, 13].includes(regionAt(penView.pos).region));
       day = Math.floor(date.getTime() / 86400000);
@@ -415,15 +431,34 @@ export function mountNativePen(cv: HTMLCanvasElement, setLocation: (place: strin
     penView.worldUnit = unit;
     card.style.setProperty('--world-floor', floor * unit + 'px');
     if (avatar) {
-      avatar.style.visibility = depth && (Math.abs(horizontal) + avatar.width / 2 > W / 2 || feet < avatar.height)
+      const bw = avatar.width * BOBR_SCALE, bh = avatar.height * BOBR_SCALE;
+      avatar.style.visibility = depth && (Math.abs(horizontal) + bw / 2 > W / 2 || feet < bh)
         ? 'hidden'
         : '';
-      avatar.style.left = offsetX + (mid + (inside ? horizontal : -horizontal) - Math.floor(avatar.width / 2)) * unit + 'px';
-      avatar.style.top = offsetY + (feet - avatar.height) * unit + 'px';
+      avatar.style.left = offsetX + (mid + (inside ? horizontal : -horizontal) - Math.floor(bw / 2)) * unit + 'px';
+      avatar.style.top = offsetY + (feet - bh) * unit + 'px';
     }
     hits.length = targets.length = 0;
     if (inside) {
-      room(g, W, H, stamp, inside, night);
+      const at = { chunk: roomChunk(insideRoom), level: roomLevel(insideRoom) };
+      for (const w of room(g, W, H, stamp, inside, night, at)) hits.push({ kind: 'way', key: 'go' + w.go, x: w.x, y: w.y, w: w.w, h: w.h });
+      {
+        const cx = Math.floor(W / 2), base = Math.round(H * .67);
+        if (at.level !== 1) {
+          // the mouse-hole in the skirting
+          const hx = cx + mouseHole(at.chunk);
+          g.fillStyle = '#0d080a';
+          for (let j = 0; j < 9; j++) g.fillRect(hx - Math.round(8 * Math.sqrt(1 - (j / 9) ** 2)) , base - j, Math.round(16 * Math.sqrt(1 - (j / 9) ** 2)) + 1, 1);
+          g.fillStyle = '#3a2418';
+          g.fillRect(hx - 9, base - 1, 19, 2);
+        }
+        for (const l of lodgers(at.chunk, at.level, inside, clock, night, env.month)) {
+          const guest = { species: l.species, state: l.state, dir: l.dir, phase: l.phase, x: 0, y: 0, target: { x: 0, y: 0 } } as unknown as Resident;
+          const f = actorFrame(guest, clock), img = image(f.url);
+          if (l.nest) stamp(l.nest, cx + l.x, base + l.y + 14);
+          if (img) blitActor(g, img, f, cx + l.x, base + l.y, l.dir);
+        }
+      }
       const furniture = store.getState().valley.rooms?.[insideRoom];
       if (furniture) {
         const cx = Math.floor(W / 2), base = Math.round(H * .67);
@@ -434,6 +469,11 @@ export function mountNativePen(cv: HTMLCanvasElement, setLocation: (place: strin
             g.strokeRect(cx + f.x - size.px - .5, base + f.y - size.py - .5, size.w + 1, size.h + 1);
           }
         }
+      }
+      if (fade > 0) {
+        fade = Math.max(0, fade - dt * 3.2);
+        g.fillStyle = 'rgba(0,0,0,' + fade.toFixed(2) + ')';
+        g.fillRect(0, 0, W, H);
       }
       return;
     }
@@ -547,13 +587,30 @@ export function mountNativePen(cv: HTMLCanvasElement, setLocation: (place: strin
         mouth(g, ex, ey, c.water ? 'water' : c.home === 'sett' ? 'sett' : c.home === 'den' ? 'den' : 'plain', entrance.x + id, entry.population.idle);
         hits.push({ kind: 'below', key: 'hole' + id, x: ex, y: ey, w: 42, h: 34 });
       }
-      if (c.building && (buildings || c.building !== 'cottage')) {
-        const dx = x + c.door;
+      if (c.building && (buildings || !['cottage', 'barn', 'shed'].includes(c.building))) {
+        const dx = x + c.door, farm = ['cottage', 'barn', 'shed'].includes(c.building);
         if (['oak', 'lodge'].includes(c.building)) stamp('t-' + c.building, dx, floor - 21);
         else {for (const suffix of ['opening', 'albedo']) {
-            const img = image('/assets/entrances/' + c.building + '_' + suffix + '.png');
+            const img = image('/assets/entrances/' + (farm ? 'cottage' : c.building) + '_' + suffix + '.png');
             if (img) g.drawImage(img, dx - 48, floor - 115);
           }}
+        // Barns and sheds wear the cottage's walls, with their trade stacked at the door; swallows nest under every roof in their season.
+        if (c.building === 'barn') {
+          stamp('w-HOM-194', dx - 52, floor + 2);
+          stamp('w-HOM-176', dx + 54, floor + 2);
+        } else if (c.building === 'shed') {
+          stamp('w-HOM-114', dx - 52, floor + 2);
+          stamp('w-HOM-097', dx + 54, floor + 2);
+        }
+        if (farm) {
+          const e = eaves(id, env.month), nx = dx + e.side * 34;
+          stamp('w-HAB-063', nx, floor - 96);
+          if (e.home && e.species) {
+            const guest = { species: e.species, state: 'rest', dir: -e.side, phase: 0, x: 0, y: 0, target: { x: 0, y: 0 } } as unknown as Resident;
+            const f = actorFrame(guest, clock), img = image(f.url);
+            if (img) blitActor(g, img, f, nx, floor - 100, -e.side);
+          }
+        }
         hits.push({ kind: c.building, key: 'door' + id, x: dx, y: floor - 55, w: 62, h: 76 });
       }
       const branches = perches?.get(id);
@@ -607,10 +664,13 @@ export function mountNativePen(cv: HTMLCanvasElement, setLocation: (place: strin
         entry.stored = population.larder;
         entry.dirty = true;
       }
-      for (const a of entry.animals) {
+      // Big animals keep to a lane further back and are drawn first, so the small ones pass in front of them.
+      const back = entry.animals.some((a) => lane(a.species.name)) ? [...entry.animals].sort((p, q) => lane(q.species.name) - lane(p.species.name)) : entry.animals;
+      for (const a of back) {
         if (a.species.zone === 'bird' ? !settings.birds : !wildOn) continue;
         if (statusOf(a.species, env.month) === 'away' || departed.has(a)) continue;
-        const ax = x + Math.round(a.x), ay = floor + Math.round(a.y);
+        const walker = a.species.zone === 'land' || a.species.zone === 'shore', sc = walker ? bodyScale(a.species.name) : 1;
+        const ax = x + Math.round(a.x), ay = floor + Math.round(a.y) - (walker && a.y <= .5 ? lane(a.species.name) : 0);
         if (ax < -64 || ax > W + 64 || ay < -32 || ay > H + 80) continue;
         let f = actorFrame(a, clock), img = image(f.url);
         if (img) previous.set(a, { img, f });
@@ -619,9 +679,9 @@ export function mountNativePen(cv: HTMLCanvasElement, setLocation: (place: strin
           if (!lastFrame) continue;
           ({ img, f } = lastFrame);
         }
-        blitActor(g, img, f, ax, ay, a.dir);
-        if (a.state === 'sleep') sleepMark(g, ax + Math.round(f.w * .23), ay - Math.round(f.foot * .8) - 4, clock + a.slot);
-        targets.push({ a, key: id + '-' + a.slot + '-' + a.species.id, x: ax, y: ay - f.foot + f.h / 2, w: f.w, h: f.h });
+        blitActor(g, img, f, ax, ay, a.dir, sc);
+        if (a.state === 'sleep') sleepMark(g, ax + Math.round(f.w * .23 * sc), ay - Math.round(f.foot * .8 * sc) - 4, clock + a.slot);
+        targets.push({ a, key: id + '-' + a.slot + '-' + a.species.id, x: ax, y: ay - (f.foot - f.h / 2) * sc, w: f.w * sc, h: f.h * sc });
       }
       const young = nursery(population, c);
       if (young && (population.parent?.species.zone === 'bird' ? settings.birds : wildOn)) {

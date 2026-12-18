@@ -1,4 +1,5 @@
 import type { Stamp } from './penCutaway';
+import { randomStream } from '../domain/penWorld';
 
 type Brush = CanvasRenderingContext2D;
 /** [catalog id, dx from the middle, dy from the floor line]: the sprite's foot goes there */
@@ -66,7 +67,44 @@ export const ROOMS: Record<string, Theme> = {
     props: [['w-HOM-186', 0, -124], ['w-HOM-208', 0, -60], ['w-HOM-163', -108, 8], ['w-HOM-099', -58, 8], ['w-HOM-065', 108, 8], ['w-HOM-081', -12, 40], ['w-HOM-077', 44, 42], ['w-HOM-069', 0, 70], ['w-HOM-194', -100, 64], ['w-HOM-189', 100, 62]],
   },
 };
+ROOMS.barn = {
+  tiles: { wall: 7, floor: 13, ceiling: 17, column: 21 }, tint: '#c8963c18', wallColors: ['#6e4c2c', '#8a6238', '#2d1d14'], glow: '#ffd27a',
+  props: [['w-HOM-194', -104, 8], ['w-HOM-176', -48, 8], ['w-HOM-101', 52, 8], ['w-HOM-061', 108, 8], ['w-HOM-097', -70, 42], ['w-HOM-095', 30, 40], ['w-HOM-177', -96, 66], ['w-HOM-094', 18, 68], ['w-HOM-090', 78, 64]],
+};
+ROOMS.shed = {
+  tiles: { wall: 4, floor: 12, ceiling: 17, column: 21 }, tint: '#00000030', wallColors: ['#5a4a3a', '#6b5a46', '#241c16'], glow: '#ffb860',
+  props: [['w-HOM-188', -90, -72], ['w-HOM-114', -108, 8], ['w-HOM-115', -52, 8], ['w-HOM-103', 56, 8], ['w-HOM-091', 110, 8], ['w-HOM-102', -26, 40], ['w-HOM-112', 46, 38], ['w-HOM-097', -80, 66], ['w-HOM-095', 84, 64]],
+};
 export const roomKinds = Object.keys(ROOMS);
+
+// Furnishing is by chunk, not by kind: the same kind of house is laid out differently everywhere.
+const FAMILY: Record<string, string[]> = {
+  farm: ['cottage', 'lodge', 'oak', 'sandstone', 'sun', 'barn'], wild: ['moss', 'roots', 'grotto', 'glacier'], hard: ['mine', 'basalt', 'keep', 'shed', 'lodge'],
+};
+const familyOf = (kind: string) => Object.values(FAMILY).find((f) => f.includes(kind)) ?? FAMILY.farm;
+const band = (dy: number) => dy < -40 ? 0 : dy < 22 ? 1 : dy < 54 ? 2 : 3;
+
+/** A room's furniture for one chunk: the kind's own pieces with some left out, others brought in from kin, all slid about and sometimes mirrored. Pure in the chunk. */
+export function layout(kind: string, chunk: number, level = 0): Prop[] {
+  const t = ROOMS[kind] ?? ROOMS.cottage, r = randomStream(Math.imul(chunk + 3, 2654435761) ^ (level * 7919) ^ [...kind].reduce((n, c) => n + c.charCodeAt(0), 0));
+  const pool = familyOf(kind).flatMap((k) => ROOMS[k].props);
+  const mirror = r() < .5 ? -1 : 1;
+  let own: Prop[] = level === 0 ? t.props.filter((p, i) => i < 2 || p[2] < -40 || r() < .72) : [];
+  if (level === 1) own = [];
+  const taken = (b: number, dx: number) => own.some((p) => band(p[2]) === b && Math.abs(p[1] - dx) < 44);
+  const want = level === 0 ? 2 + Math.floor(r() * 3) : level === 1 ? 6 + Math.floor(r() * 3) : 7 + Math.floor(r() * 3);
+  for (let i = 0, tries = 0; i < want && tries < 60; tries++) {
+    const [pid, , dy] = pool[Math.floor(r() * pool.length)];
+    const b = band(dy);
+    if (b === 0 && level > 0) continue;
+    if (b === 0 && own.some((p) => band(p[2]) === 0)) continue;
+    const dx = b === 0 ? Math.round((r() - .5) * 80) : Math.round((r() - .5) * 250);
+    if (taken(b, dx) || own.some((p) => p[0] === pid && Math.abs(p[1] - dx) < 90)) continue;
+    own.push([pid, dx, dy]);
+    i++;
+  }
+  return own.map(([pid, dx, dy]): Prop => [pid, mirror * dx + Math.round((r() - .5) * 8), dy]);
+}
 
 const id = (n: number) => 'w-HOM-' + String(n).padStart(3, '0');
 
@@ -122,17 +160,120 @@ function windows(g: Brush, t: Theme, stamp: Stamp, x: number, floor: number, nig
   }
 }
 
-export function room(g: Brush, w: number, h: number, stamp: Stamp, kind: string, night: number) {
-  const t = ROOMS[kind] ?? ROOMS.cottage, x = Math.floor(w / 2), floor = Math.round(h * 0.67);
-  g.fillStyle = t.wallColors[2];
+export interface Way { /** the level it leads to: 0 main, 1 attic or loft, 2 cellar */ go: number; x: number; y: number; w: number; h: number }
+const fill = (g: Brush, color: string, x: number, y: number, w: number, h: number) => { g.fillStyle = color; g.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h)); };
+
+// A wooden ladder from the floor up to a hatch in the ceiling.
+function ladder(g: Brush, x: number, floor: number, top: number) {
+  fill(g, '#1a1114', x - 12, top, 24, 8);
+  fill(g, '#3a2a1e', x - 11, top + 1, 22, 6);
+  for (const dx of [-9, 7]) {
+    fill(g, '#3a2418', x + dx - 1, top + 8, 5, floor - top - 4);
+    fill(g, '#8a5a36', x + dx, top + 8, 3, floor - top - 5);
+  }
+  for (let y = top + 16; y < floor - 4; y += 12) {
+    fill(g, '#3a2418', x - 9, y, 18, 4);
+    fill(g, '#a8703f', x - 9, y, 18, 2);
+  }
+}
+// A trapdoor in the floorboards, its ring to pull.
+function trapdoor(g: Brush, x: number, floor: number) {
+  fill(g, '#1a1114', x - 24, floor + 20, 48, 20);
+  fill(g, '#4a2f20', x - 22, floor + 21, 44, 17);
+  for (let i = -18; i <= 18; i += 12) fill(g, '#2a1a12', x + i, floor + 21, 1, 17);
+  fill(g, '#c9a24a', x - 2, floor + 28, 5, 4);
+}
+
+// The attic: bare boards under the roof, rafters and a collar beam, a round window in the gable.
+function attic(g: Brush, t: Theme, stamp: Stamp, w: number, h: number, floor: number, night: number) {
+  const x = Math.floor(w / 2);
+  g.fillStyle = '#1d1411';
   g.fillRect(0, 0, w, h);
-  shell(g, t, stamp, w, floor, h);
-  windows(g, t, stamp, x, floor, night);
+  tile(g, stamp, t.tiles.wall, 0, 40, w, floor);
+  fill(g, '#00000070', 0, 40, w, floor - 40);
+  tile(g, stamp, t.tiles.floor, 0, floor, w, h);
+  fill(g, '#00000050', 0, floor, w, h - floor);
+  // the roof's slope: everything outside the two rafters is roof, dark
+  const peak = 34, eave = floor - 8;
+  for (let y = 0; y <= eave; y++) {
+    const half = Math.round((x + 20) * Math.max(0, y - peak) / (eave - peak));
+    fill(g, '#2a1b16', 0, y, Math.max(0, x - half), 1);
+    fill(g, '#2a1b16', Math.min(w, x + half), y, Math.max(0, w - x - half), 1);
+  }
+  for (const side of [-1, 1]) {
+    for (let y = peak; y <= eave; y++) {
+      const half = Math.round((x + 20) * (y - peak) / (eave - peak));
+      fill(g, '#5a3a28', x + side * half - 2 + (side > 0 ? 0 : -1), y, 5, 1);
+      fill(g, '#8a5a38', x + side * half - 1 + (side > 0 ? 0 : -1), y, 2, 1);
+    }
+  }
+  fill(g, '#4a2f20', x - 128, floor - 96, 256, 6);   // the collar beam
+  fill(g, '#7a5232', x - 128, floor - 96, 256, 2);
+  for (const dx of [-70, 0, 70]) fill(g, '#3a2418', x + dx - 3, floor - 96, 6, 96);   // posts
+  if (t.window) stamp(id(51), x, floor - 70);
+  if (night > .5) fill(g, t.glow + '28', 0, 0, w, h);
+}
+
+// The cellar: stone walls, a vault of arches overhead, dark and cool.
+function cellar(g: Brush, stamp: Stamp, w: number, h: number, floor: number) {
+  const x = Math.floor(w / 2);
+  g.fillStyle = '#12121a';
+  g.fillRect(0, 0, w, h);
+  tile(g, stamp, 5, 0, 0, w, floor);
+  tile(g, stamp, 11, 0, floor, w, h);
+  fill(g, '#0a0a1c70', 0, 0, w, h);
+  fill(g, '#00000055', 0, floor, w, 2);
+  for (let i = -3; i <= 3; i++) {
+    const cx = x + i * 80;
+    for (let j = 0; j < 44; j++) {
+      const half = Math.round(40 * Math.sqrt(Math.max(0, 1 - ((j - 44) / 44) ** 2)));
+      fill(g, '#1c1b26', cx - 40, j, 40 - half, 1);
+      fill(g, '#1c1b26', cx + half, j, 40 - half, 1);
+    }
+    fill(g, '#4a4858', cx - 42, 0, 4, floor - 70);
+  }
+  fill(g, '#0a0a14', 0, 0, w, 6);
+}
+
+// Stairs up the right wall of the cellar, to the room above.
+function stairs(g: Brush, x: number, floor: number) {
+  for (let i = 0; i < 9; i++) {
+    fill(g, '#6a6678', x + i * 9, floor - 6 - i * 9, 40 - i * 9 + 9, 6);
+    fill(g, '#8a8698', x + i * 9, floor - 6 - i * 9, 40 - i * 9 + 9, 2);
+    fill(g, '#2a2833', x + i * 9, floor - i * 9, 40 - i * 9 + 9, 3);
+  }
+}
+
+export function room(g: Brush, w: number, h: number, stamp: Stamp, kind: string, night: number, at: { chunk: number; level: number } = { chunk: 0, level: 0 }): Way[] {
+  const t = ROOMS[kind] ?? ROOMS.cottage, x = Math.floor(w / 2), floor = Math.round(h * 0.67), reach = Math.min(172, x - 30);
+  const ways: Way[] = [];
+  if (at.level === 1) attic(g, t, stamp, w, h, floor, night);
+  else if (at.level === 2) cellar(g, stamp, w, h, floor);
+  else {
+    g.fillStyle = t.wallColors[2];
+    g.fillRect(0, 0, w, h);
+    shell(g, t, stamp, w, floor, h);
+    windows(g, t, stamp, x, floor, night);
+  }
+  // The ways between levels.
+  if (at.level === 0) {
+    ladder(g, x - reach + 8, floor, 44);
+    trapdoor(g, x + reach - 28, floor);
+    ways.push({ go: 1, x: x - reach + 8, y: floor / 2 + 20, w: 40, h: floor - 20 }, { go: 2, x: x + reach - 28, y: floor + 30, w: 56, h: 36 });
+  } else if (at.level === 1) {
+    fill(g, '#1a1114', x - reach + 12 - 22, floor + 24, 44, 16);
+    ladder(g, x - reach + 12, floor + 30, floor - 4);
+    ways.push({ go: 0, x: x - reach + 12, y: floor + 30, w: 56, h: 40 });
+  } else {
+    stairs(g, x + reach - 56, floor);
+    ways.push({ go: 0, x: x + reach - 20, y: floor - 36, w: 70, h: 90 });
+  }
   // Wall hangings first, then the floor props from the back, so overlaps read correctly.
-  const order = [...t.props].sort((a, b) => a[2] - b[2]);
+  const order = [...layout(kind, at.chunk, at.level)].sort((a, b) => a[2] - b[2]);
   for (const [pid, dx, dy] of order) stamp(pid, x + dx, floor + dy);
-  if (night > .5) {
+  if (night > .5 && at.level !== 1) {
     g.fillStyle = t.glow + '18';
     g.fillRect(0, 0, w, h);
   }
+  return ways;
 }

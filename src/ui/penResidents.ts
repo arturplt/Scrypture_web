@@ -62,11 +62,12 @@ export function blitActor(
   x: number,
   y: number,
   dir: number,
+  scale = 1,
 ) {
   const left = -Math.floor(f.w / 2);
   g.save();
   g.translate(x, y);
-  g.scale(dir * (f.stretch ?? 1), f.stretch ? .94 : 1);
+  g.scale(dir * (f.stretch ?? 1) * scale, (f.stretch ? .94 : 1) * scale);
   g.drawImage(img, f.sx, f.sy, f.w, f.h, left, -f.foot, f.w, f.h);
   g.restore();
 }

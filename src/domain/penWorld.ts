@@ -107,8 +107,8 @@ export function generateChunk(index: number, seed = 0x42524143) {
     : 'cavern';
   const edge = (n: number) => 282 + Math.floor(randomStream(seed ^ Math.imul(wrapChunk(n) + 1, 104729))() * 111);
   const network = tunnels(home, rnd, edge(id), edge(id + 1));
-  const building = !marine && id % 4 === 0
-    ? water ? 'lodge' : region === 5 ? 'cottage' : region === 6 ? 'oak' : [
+  const building = !marine && (id % 4 === 0 || (region === 5 && id % 4 === 2))
+    ? water ? 'lodge' : region === 5 ? (id % 8 === 2 ? 'shed' : id % 8 === 6 ? 'barn' : 'cottage') : region === 6 ? 'oak' : [
       'moss',
       'sandstone',
       'sandstone',

@@ -109,6 +109,11 @@ export interface Furnishing { id: string; entry: string; x: number; y: number; f
 /** the rooms' furnishings, by the chunk the entrance stands in */
 export type Rooms = Record<number, Furnishing[]>
 export const MAX_FURNISHINGS = 60;
+/** a house has a main room, an attic or loft, and a cellar: the room key is the chunk plus a block of chunks per level */
+export const ROOM_LEVELS = 3;
+export const roomKey = (chunk: number, level: number) => chunk + level * VALLEY_PW;
+export const roomChunk = (key: number) => key % VALLEY_PW;
+export const roomLevel = (key: number) => Math.floor(key / VALLEY_PW);
 /** `pos`: where Bóbr is; `trip`: goes up each time he is sent somewhere (the map), so an open pen moves him there */
 export interface ValleySave {
   pos: number;
@@ -167,7 +172,7 @@ export function sanitizeRooms(raw: unknown): Rooms {
   const out: Rooms = {};
   if (!isObj(raw)) return out;
   const num = (v: unknown, lo: number, hi: number) => typeof v === 'number' && Number.isFinite(v) ? Math.min(hi, Math.max(lo, v)) : null;
-  for (let i = 0; i < VALLEY_PW; i++) {
+  for (let i = 0; i < VALLEY_PW * ROOM_LEVELS; i++) {
     const list = raw[i], seen = new Set<string>();
     if (!Array.isArray(list)) continue;
     const items = list.flatMap((f): Furnishing[] => {
