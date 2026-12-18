@@ -50,9 +50,9 @@ export function mindOf(a: Resident): Mind {
 }
 
 /** Move the needs on by dt seconds. `others` are the animals sharing the chunk. */
-export function tickNeeds(m: Mind, a: Resident, others: Resident[], dt: number) {
+export function tickNeeds(m: Mind, a: Resident, others: Resident[], dt: number, thirstRate = 1) {
   const asleep = a.state === 'sleep', resting = ['rest', 'groom', 'stretch', 'feed'].includes(a.state);
-  m.thirst = Math.min(1, m.thirst + dt * (asleep ? .002 : .011));
+  m.thirst = Math.min(1, m.thirst + dt * thirstRate * (asleep ? .002 : .011));
   m.energy = asleep
     ? Math.min(1, m.energy + dt * .06)
     : resting
@@ -76,3 +76,6 @@ export function wanderX(m: Mind, a: Resident, others: Resident[], r: () => numbe
   }
   return Math.max(24, Math.min(232, m.home + (r() * 2 - 1) * m.range));
 }
+
+/** Animals that have moved out of the chunk for good (an abandoned burrow's old owner): never stepped, never drawn, but still in the list so saved per-animal numbers keep their places. */
+export const departed = new WeakSet<Resident>();

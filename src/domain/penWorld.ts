@@ -284,12 +284,16 @@ export function spaceBeds(animals: Resident[]) {
   }
 }
 
-import { mindOf, tickNeeds, wanderX } from './penMind';
-export function stepResidents(c: Chunk, animals: Resident[], night: boolean, dt: number) {
-  for (const p of c.food) p.amount = Math.min(1, p.amount + dt / 42);
+import { departed, mindOf, tickNeeds, wanderX } from './penMind';
+import { type Env, statusOf } from './penSeason';
+export function stepResidents(c: Chunk, animals: Resident[], night: boolean, dt: number, env?: Env) {
+  for (const p of c.food) p.amount = Math.min(1, p.amount + dt / 42 * (env?.foodRate ?? 1));
   for (const a of animals) {
     const { species: s, random: r } = a, zone = s.zone;
-    const active = s.nocturnal === night;
+    // Visitors that have left are not here at all; sleepers of the cold months stay down.
+    const status = env ? statusOf(s, env.month) : 'active';
+    if (status === 'away' || departed.has(a)) continue;
+    const active = s.nocturnal === night && status === 'active';
     const path = a.path;
     const set = (state: Activity, time: number, point: Point = a) => {
       a.state = state;
@@ -298,7 +302,7 @@ export function stepResidents(c: Chunk, animals: Resident[], night: boolean, dt:
     };
     const canGraze = !s.hunter && (zone === 'land' || zone === 'bird' || zone === 'shore');
     const mind = mindOf(a), ground = zone === 'land' || zone === 'shore';
-    tickNeeds(mind, a, animals, dt);
+    tickNeeds(mind, a, animals, dt, env?.thirstRate ?? 1);
     a.hunger = Math.min(1, a.hunger + dt * (a.state === 'sleep' ? .004 : .021));
     if (a.state === 'feed') {
       const p = c.food[a.patch], bite = Math.min(a.hunger, dt * .34, p?.amount ?? 1);

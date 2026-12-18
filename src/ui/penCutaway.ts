@@ -212,7 +212,7 @@ export function restock(cv: HTMLCanvasElement, work: WarrenWork, n: number) {
 }
 
 /** An entrance on the ground. A sett throws its soil out in heaps either side; a den hides under ferns and roots; water burrows open from the bank. */
-export function mouth(g: Brush, x: number, y: number, kind: 'plain' | 'sett' | 'den' | 'water', seed: number) {
+export function mouth(g: Brush, x: number, y: number, kind: 'plain' | 'sett' | 'den' | 'water', seed: number, idle = 0) {
   if (kind === 'water') {
     oval(g, x, y, 12, 8, '#142436');
     return;
@@ -225,6 +225,7 @@ export function mouth(g: Brush, x: number, y: number, kind: 'plain' | 'sett' | '
   }
   oval(g, x, y - 2, kind === 'den' ? 15 : 19, kind === 'den' ? 8 : 10, '#725039');
   oval(g, x, y - 2, kind === 'den' ? 9 : 13, kind === 'den' ? 5 : 8, '#211925');
+  if (idle >= 1) neglected(g, x, y, Math.min(1, idle / 3), seed);
   if (kind === 'den') {
     // Fronds and a root across the opening; most of the hole stays dark behind them.
     const r = randomStream(seed * 977 + 13);
@@ -238,4 +239,19 @@ export function mouth(g: Brush, x: number, y: number, kind: 'plain' | 'sett' | '
     g.fillRect(x - 11, y - 5, 22, 1);
     g.fillRect(x - 6, y - 4, 3, 2);
   }
+}
+
+// A burrow nobody has used for days: leaves drift into the mouth and a cobweb is slung across it.
+function neglected(g: Brush, x: number, y: number, amount: number, seed: number) {
+  const r = randomStream(seed * 31 + 5);
+  for (let i = 0; i < 3 + Math.round(amount * 8); i++) {
+    g.fillStyle = ['#8a5a2e', '#a87a3a', '#6e4a2a'][Math.floor(r() * 3)];
+    g.fillRect(x - 12 + Math.floor(r() * 25), y - 3 + Math.floor(r() * 4), 2 + Math.floor(r() * 2), 1);
+  }
+  g.fillStyle = 'rgba(235,240,245,' + (.35 + amount * .4).toFixed(2) + ')';
+  for (let k = -2; k <= 2; k++) {
+    g.fillRect(x + k * 4, y - 9 + Math.abs(k), 1, 7 - Math.abs(k));
+  }
+  g.fillRect(x - 9, y - 6, 19, 1);
+  g.fillRect(x - 6, y - 8, 13, 1);
 }

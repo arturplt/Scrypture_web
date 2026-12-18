@@ -100,6 +100,8 @@ export interface ColonySave {
   moved?: number;
   /** food the parents have stored in the dug larder, 0..4 */
   larder?: number;
+  /** the species that left when the burrow was taken over */
+  left?: string;
 }
 export type Colonies = Record<number, ColonySave>;
 /** Something placed inside an entrance's room: its catalog entry, and where its foot stands (pixels from the room's middle; from the floor line, down is positive). */
@@ -139,6 +141,7 @@ export function sanitizeColonies(raw: unknown): Colonies {
       ...(valid(item.warren, 3) ? { warren: valid(item.warren, 3) } : {}),
       ...(Math.floor(valid(item.moved, 99)) ? { moved: Math.floor(valid(item.moved, 99)) } : {}),
       ...(Math.floor(valid(item.larder, 4)) ? { larder: Math.floor(valid(item.larder, 4)) } : {}),
+      ...(typeof item.left === 'string' && /^[a-z0-9-]{1,24}$/i.test(item.left) ? { left: item.left } : {}),
       ...(family ? { family } : {}),
     };
   }

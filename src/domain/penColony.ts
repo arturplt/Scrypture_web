@@ -1,6 +1,7 @@
 import { LIFE_STAGES } from './lifeStages';
 import { type Chunk, type Point, randomStream, type Resident, residents, setBed } from './penWorld';
-import { mindOf } from './penMind';
+import { departed, mindOf } from './penMind';
+import type { Env } from './penSeason';
 import { clearOf, effort, soilFeatures } from './penSoil';
 import type { ColonySave } from './valley';
 
@@ -134,7 +135,8 @@ export function larderWork(works: WarrenWork[], warren: number) {
   for (let i = Math.min(works.length, Math.floor(warren)) - 1; i >= 0; i--) if (works[i].chamber) return works[i];
   return undefined;
 }
-export const ABANDON_AFTER = 3 * 24 * 3600 * 1000;
+const DAY_MS = 24 * 3600 * 1000;
+export const ABANDON_AFTER = 3 * DAY_MS;
 export function createColony(c: Chunk, saved?: ColonySave, initialVisit = 0, now = Date.now()) {
   const visit = saved?.visit ?? initialVisit;
   const animals = residents(c, visit);
@@ -149,6 +151,10 @@ export function createColony(c: Chunk, saved?: ColonySave, initialVisit = 0, now
   const warren = isDigger(c, parent) ? Math.min(WARREN_STAGES, saved?.warren ?? 0) : 0;
   const larder = Math.min(LARDER_MAX, saved?.larder ?? 0), stock = 0;
   const tenants = moved + (squatter ? 1 : 0);
+  // The old owner is gone for good once another family lives there.
+  const leaver = squatter ? owner : moved > 0 ? animals.find((a) => a.species.id === saved?.left && a !== parent) : undefined;
+  if (leaver) departed.add(leaver);
+  const idle = saved ? Math.max(0, (now - saved.at) / DAY_MS) : 0;
   const partner = parent ? relative(c, parent, 14) : undefined;
   if (partner) animals.push(partner);
   if (parent && age >= GROWN) animals.push(relative(c, parent, 15, warren >= 1 ? warrenWorks(c)[0] : undefined));
@@ -168,7 +174,7 @@ export function createColony(c: Chunk, saved?: ColonySave, initialVisit = 0, now
     mole.y = bed.y;
     mole.target = bed;
   }
-  return { animals, visit, parent, partner, age, mole, dig, warren, tenants, larder, stock, takenOver: !!squatter, works: isDigger(c, parent) ? warrenWorks(c) : [] };
+  return { animals, visit, parent, partner, age, mole, dig, warren, tenants, larder, stock, takenOver: !!squatter, idle, left: leaver?.species.id ?? saved?.left, works: isDigger(c, parent) ? warrenWorks(c) : [] };
 }
 export type Colony = ReturnType<typeof createColony>;
 
@@ -180,6 +186,7 @@ export function colonySave(c: Chunk, p: Colony, at: number): ColonySave {
     ...(p.warren ? { warren: Math.round(p.warren * 1000) / 1000 } : {}),
     ...(p.tenants ? { moved: p.tenants } : {}),
     ...(p.larder ? { larder: p.larder } : {}),
+    ...(p.left ? { left: p.left } : {}),
     food: c.food.map((f) => Math.round(f.amount * 1000) / 1000),
     hunger: p.animals.map((a) => Math.round(a.hunger * 1000) / 1000),
     ...(p.parent ? { family: { parent: p.parent.species.id, age: p.age } } : {}),
@@ -192,7 +199,15 @@ export function digTip(c: Chunk, progress: number) {
   return { x: start.x + dx * Math.round(progress * 112), y: start.y + Math.round((207 - start.y) * progress) };
 }
 
-export function growColony(c: Chunk, p: Colony, dt: number) {
+/** How readily a colony raises young: the season, the weather, how much there is to eat, and whether a hunter is about. */
+export function breedingRate(c: Chunk, p: Colony, env?: Env) {
+  if (!env) return 1;
+  const fed = c.food.reduce((n, f) => n + f.amount, 0) / Math.max(1, c.food.length);
+  const hunted = p.animals.some((a) => a.species.hunter && a.species !== p.parent?.species && a.state !== 'sleep' && a.y <= 0 && Math.abs(a.x - (p.parent?.x ?? 0)) < 95);
+  return env.breeding * (.4 + .6 * fed) * (hunted ? .5 : 1);
+}
+
+export function growColony(c: Chunk, p: Colony, dt: number, env?: Env) {
   const { parent, partner, mole } = p;
   if (mole && mole.state === 'dig' && p.dig < 1) {
     const tip = mole.path[0];
@@ -244,7 +259,8 @@ export function growColony(c: Chunk, p: Colony, dt: number) {
       }
     }
   }
-  if (!parent || !partner || p.age >= GROWN) return;
+  const rate = breedingRate(c, p, env);
+  if (!parent || !partner || p.age >= GROWN || rate <= 0) return;
   if (p.age === 0) {
     if (
       [parent, partner].some((a) => a.hunger > .52 || a.state === 'sleep' || a.state === 'flee') ||
@@ -254,7 +270,7 @@ export function growColony(c: Chunk, p: Colony, dt: number) {
     if (!patch) return;
     patch.amount -= .3;
   }
-  p.age = Math.min(GROWN, p.age + dt);
+  p.age = Math.min(GROWN, p.age + dt * rate);
   if (p.age === GROWN) {
     const child = relative(c, parent, 15, p.warren >= 1 ? warrenWorks(c)[0] : undefined);
     if (parent.state === 'sleep') child.state = 'sleep';

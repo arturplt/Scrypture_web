@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { colonySave, createColony, digTip, growColony, nursery, warrenWorks, WARREN_STAGES } from './penColony';
 import { generateChunk, settleResidents, stepResidents } from './penWorld';
 import { soilFeatures } from './penSoil';
+import { departed } from './penMind';
 import { emptyValley, mergeValley, sanitizeValley, type Furnishing } from './valley';
 import { createStore } from '../data/store';
 import { normalize } from '../data/storage';
@@ -177,5 +178,14 @@ describe('persistent Pen colonies', () => {
     expect(later.age).toBe(0);
     expect(later.warren).toBe(2);
     expect(colonySave(c, later, week).moved).toBe(1);
+    // the old owner is gone, now and after the takeover is saved and the chunk is loaded again
+    const owner = later.animals.find((a) => a.species.id === saved.family!.parent)!;
+    expect(departed.has(owner)).toBe(true);
+    const again = createColony(generateChunk(id), colonySave(c, later, week), 0, week + 1000);
+    expect(again.takenOver).toBe(false);
+    expect(again.parent!.species.id).toBe(later.parent!.species.id);
+    expect(departed.has(again.animals.find((a) => a.species.id === saved.family!.parent)!)).toBe(true);
+    expect(again.idle).toBeLessThan(.001);
+    expect(createColony(generateChunk(id), saved, 0, 1000 + 2 * 24 * 3600 * 1000).idle).toBeCloseTo(2, 1);
   });
 });

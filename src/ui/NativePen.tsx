@@ -26,6 +26,8 @@ import { actorFrame, blitActor, sleepMark } from './penResidents';
 import { useT } from '../i18n/useT';
 
 import { skyAt as starSky, type Sky } from '../domain/constellations';
+import { departed } from '../domain/penMind';
+import { envAt, statusOf, type Env } from '../domain/penSeason';
 import { colonySave, createColony, growColony, larderWork, nursery, warrenWorks } from '../domain/penColony';
 import { stageUrl } from '../domain/lifeStages';
 import { createFlyby } from '../domain/birdFlocks';
@@ -77,7 +79,8 @@ export function mountNativePen(cv: HTMLCanvasElement, setLocation: (place: strin
       for (const id of Object.keys(pending)) delete pending[+id];
     }
   };
-  let lastSave = 0, month = 0, day = 0, nextFlight = 9;
+  let lastSave = 0, month = 0, day = 0, nextFlight = 9, snow = 0;
+  let env: Env = envAt(Date.now(), new Date().getMonth());
   let flock: ReturnType<typeof createFlyby>;
   const image = (url: string) => {
     let img = images.get(url);
@@ -132,6 +135,7 @@ export function mountNativePen(cv: HTMLCanvasElement, setLocation: (place: strin
       insideRoom = id;
       change(kind);
     };
+    (window as unknown as { __penEnv?: () => unknown }).__penEnv = () => ({ env, snow });   // (and one to read the weather it is drawing)
   }
   penView.pan = scroll;
   penView.panX = (dx) => {
@@ -383,12 +387,14 @@ export function mountNativePen(cv: HTMLCanvasElement, setLocation: (place: strin
     last = now;
     clock += dt;
     acc += dt;
+    snow = Math.max(0, Math.min(1, snow + dt * (env.snowing ? .06 : env.warmth < .2 ? -.0005 : -.02)));
     const ticks = Math.floor(acc * 20);
     acc -= ticks / 20;
     if (now - skyAt > 250) {
       skyAt = now;
       const date = penSkyTime(settings, Date.now(), start), sun = sunAt(date), moon = moonBody(date, false);
       month = date.getMonth();
+      env = envAt(Date.now(), new Date().getMonth(), [12, 13].includes(regionAt(penView.pos).region));
       day = Math.floor(date.getTime() / 86400000);
       night = nightness(sun);
       if (night > .3) sky = starSky(date);
@@ -510,20 +516,35 @@ export function mountNativePen(cv: HTMLCanvasElement, setLocation: (place: strin
       }
       for (const p of c.chambers) if (p.prop) stamp(p.prop, x + p.x, floor + p.y + p.ry - 4);
       if (!c.marine && c.region >= 4 && c.region <= 11) {
+        // The plants follow the year: fresh and flowering in spring, lush in summer, russet in autumn, bare and frosted in winter.
+        const [leaf, bloomA, bloomB] = ({ spring: ['#6a9a3c', '#f2f2e6', '#f6c9d4'], summer: ['#536533', '#f3c054', '#f8e7ba'], autumn: ['#8a6a30', '#c2602e', '#e2a34a'], winter: ['#6d6a58', '#d9dfe3', '#eef3f6'] } as const)[env.season];
         for (const patch of c.food) {
-          for (let j = 0; j < Math.floor(patch.amount * 5); j++) {
-            g.fillStyle = '#536533';
+          const n = Math.floor(patch.amount * (env.drought ? 3 : 5));
+          for (let j = 0; j < n; j++) {
+            g.fillStyle = env.drought ? '#a08a4a' : leaf;
             g.fillRect(x + patch.x + j * 3, floor + patch.y - 3 - j % 3, 1, 4 + j % 3);
-            g.fillStyle = j % 2 ? '#f3c054' : '#f8e7ba';
+            if (env.season === 'winter' && snow > .3) continue;
+            g.fillStyle = j % 2 ? bloomA : bloomB;
             g.fillRect(x + patch.x + j * 3 - 1, floor + patch.y - 4 - j % 3, 3, 2);
           }
         }
+      }
+      if (snow > .05 && !c.marine) {
+        // Snow lies along the ground and in drifts against the entrances.
+        g.fillStyle = '#eef6fb';
+        g.fillRect(x, floor - Math.ceil(snow * 3), 256, Math.ceil(snow * 3));
+        g.fillStyle = '#c9dbe8';
+        g.fillRect(x, floor - 1, 256, 1);
+      }
+      if (env.flood && !c.water) {
+        g.fillStyle = '#4f86a8';
+        for (let i = 0; i < 5; i++) g.fillRect(x + 20 + i * 48 + (i * 17) % 11, floor - 1, 14 + (i * 7) % 9, 2);
       }
       // The ways out the colony has dug reach the ground too, and every mouth looks like its owner's: spoil heaps at a sett, foliage over a den.
       const dugOut = entry.population.works.filter((w, i) => w.surface && entry.population.warren >= i + 1).map((w) => w.surface!);
       for (const entrance of [...c.entrances, ...dugOut]) {
         const ex = x + entrance.x, ey = floor + entrance.y;
-        mouth(g, ex, ey, c.water ? 'water' : c.home === 'sett' ? 'sett' : c.home === 'den' ? 'den' : 'plain', entrance.x + id);
+        mouth(g, ex, ey, c.water ? 'water' : c.home === 'sett' ? 'sett' : c.home === 'den' ? 'den' : 'plain', entrance.x + id, entry.population.idle);
         hits.push({ kind: 'below', key: 'hole' + id, x: ex, y: ey, w: 42, h: 34 });
       }
       if (c.building && (buildings || c.building !== 'cottage')) {
@@ -567,8 +588,8 @@ export function mountNativePen(cv: HTMLCanvasElement, setLocation: (place: strin
       }
       const population = entry.population;
       for (let k = 0; k < ticks; k++) {
-        stepResidents(c, entry.animals, dark, .05);
-        growColony(c, population, .05);
+        stepResidents(c, entry.animals, dark, .05, env);
+        growColony(c, population, .05, env);
         entry.dirty = true;
       }
       if (population.dig - entry.etched >= .01 || (population.dig === 1 && entry.etched < 1)) {
@@ -588,6 +609,7 @@ export function mountNativePen(cv: HTMLCanvasElement, setLocation: (place: strin
       }
       for (const a of entry.animals) {
         if (a.species.zone === 'bird' ? !settings.birds : !wildOn) continue;
+        if (statusOf(a.species, env.month) === 'away' || departed.has(a)) continue;
         const ax = x + Math.round(a.x), ay = floor + Math.round(a.y);
         if (ax < -64 || ax > W + 64 || ay < -32 || ay > H + 80) continue;
         let f = actorFrame(a, clock), img = image(f.url);
@@ -668,6 +690,17 @@ export function mountNativePen(cv: HTMLCanvasElement, setLocation: (place: strin
         }
       }
     } else flock = undefined;
+    if (env.precip > 0 && floor > 0 && !still) {
+      // Rain falls in slanted streaks, snow in slow drifting flakes: all a function of the clock, nothing stored.
+      const n = Math.round((env.snowing ? 70 : 110) * env.precip * (W / 256));
+      g.fillStyle = env.snowing ? '#f4f9fc' : 'rgba(170,205,235,.7)';
+      for (let i = 0; i < n; i++) {
+        const speed = env.snowing ? 14 + i % 9 : 150 + i % 40, fall = (clock * speed + i * 53) % (floor + 8);
+        const px = Math.round((i * 89 + (env.snowing ? 6 * Math.sin(clock * .7 + i) : fall * .18)) % W);
+        if (env.snowing) g.fillRect(px, Math.round(fall), 1 + (i % 4 === 0 ? 1 : 0), 1 + (i % 4 === 0 ? 1 : 0));
+        else g.fillRect(px, Math.round(fall), 1, 5);
+      }
+    }
     if (night > 0) {
       g.fillStyle = 'rgba(10,16,45,' + night * .52 + ')';
       g.fillRect(0, 0, W, H);
