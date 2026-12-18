@@ -1,0 +1,191 @@
+{
+  "layers": [
+    "albedo",
+    "opening",
+    "normal",
+    "height",
+    "emissive",
+    "occlusion",
+    "material"
+  ],
+  "materialRGB": [
+    "roughness",
+    "metallic",
+    "occlusion"
+  ],
+  "normal": "OpenGL +Y",
+  "drawOrder": [
+    "opening (optional)",
+    "albedo"
+  ],
+  "sprites": [
+    {
+      "id": "moss",
+      "rect": [
+        0,
+        0,
+        96,
+        96
+      ],
+      "pivot": [
+        48,
+        94
+      ],
+      "openingPixels": 969
+    },
+    {
+      "id": "sandstone",
+      "rect": [
+        96,
+        0,
+        96,
+        96
+      ],
+      "pivot": [
+        48,
+        94
+      ],
+      "openingPixels": 812
+    },
+    {
+      "id": "glacier",
+      "rect": [
+        192,
+        0,
+        96,
+        96
+      ],
+      "pivot": [
+        48,
+        94
+      ],
+      "openingPixels": 1041
+    },
+    {
+      "id": "basalt",
+      "rect": [
+        288,
+        0,
+        96,
+        96
+      ],
+      "pivot": [
+        48,
+        94
+      ],
+      "openingPixels": 809
+    },
+    {
+      "id": "mine",
+      "rect": [
+        0,
+        96,
+        96,
+        96
+      ],
+      "pivot": [
+        48,
+        94
+      ],
+      "openingPixels": 743
+    },
+    {
+      "id": "amethyst",
+      "rect": [
+        96,
+        96,
+        96,
+        96
+      ],
+      "pivot": [
+        48,
+        94
+      ],
+      "openingPixels": 1210
+    },
+    {
+      "id": "roots",
+      "rect": [
+        192,
+        96,
+        96,
+        96
+      ],
+      "pivot": [
+        48,
+        94
+      ],
+      "openingPixels": 660
+    },
+    {
+      "id": "grotto",
+      "rect": [
+        288,
+        96,
+        96,
+        96
+      ],
+      "pivot": [
+        48,
+        94
+      ],
+      "openingPixels": 872
+    },
+    {
+      "id": "cottage",
+      "rect": [
+        0,
+        192,
+        96,
+        96
+      ],
+      "pivot": [
+        48,
+        94
+      ],
+      "openingPixels": 1155
+    },
+    {
+      "id": "keep",
+      "rect": [
+        96,
+        192,
+        96,
+        96
+      ],
+      "pivot": [
+        48,
+        94
+      ],
+      "openingPixels": 1187
+    },
+    {
+      "id": "emerald",
+      "rect": [
+        192,
+        192,
+        96,
+        96
+      ],
+      "pivot": [
+        48,
+        94
+      ],
+      "openingPixels": 1428
+    },
+    {
+      "id": "sun",
+      "rect": [
+        288,
+        192,
+        96,
+        96
+      ],
+      "pivot": [
+        48,
+        94
+      ],
+      "openingPixels": 1370
+    }
+  ]
+}

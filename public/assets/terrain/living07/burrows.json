@@ -1,0 +1,1657 @@
+{
+  "names": [
+    "Straight horizontal tunnel",
+    "Vertical shaft",
+    "Shallow diagonal tunnel",
+    "Steep diagonal tunnel",
+    "Curved upward tunnel",
+    "Curved downward tunnel",
+    "90-degree bend",
+    "T-junction",
+    "Y-junction",
+    "Four-way junction",
+    "Rounded dead end",
+    "Collapsed tunnel",
+    "Narrow passage",
+    "Widening passage",
+    "Small rounded chamber",
+    "Medium rounded chamber",
+    "Large irregular chamber",
+    "Elongated chamber",
+    "Nesting chamber",
+    "Food storage chamber",
+    "Nursery chamber",
+    "Hibernation chamber",
+    "Ventilation chamber",
+    "Partially flooded chamber",
+    "Chamber beneath tree roots",
+    "Rocky chamber",
+    "Small ground entrance",
+    "Medium ground entrance",
+    "Large ground entrance",
+    "Entrance beneath tree roots",
+    "Entrance beneath boulder",
+    "Riverbank entrance",
+    "Underwater entrance",
+    "Concealed grass entrance",
+    "Ventilation opening",
+    "Sealed entrance",
+    "Molehill",
+    "Excavated soil mound",
+    "Straw bedding",
+    "Dry grass bedding",
+    "Leaf bedding",
+    "Moss bedding",
+    "Twig reinforcement",
+    "Exposed hanging roots",
+    "Loose soil piles",
+    "Seed cache",
+    "Nut cache",
+    "Stored branches",
+    "Stored vegetation",
+    "Damp wall patches",
+    "Ceiling water droplets",
+    "Scratch and excavation marks",
+    "Abandoned nest remains",
+    "Beaver bank den",
+    "Mole tunnel network",
+    "Rabbit warren",
+    "Badger sett",
+    "Fox den",
+    "Wood mouse burrow",
+    "Vole burrow",
+    "Bumblebee nest",
+    "Ant colony",
+    "Earthworm network",
+    "Kingfisher nest",
+    "Mining bee burrow"
+  ],
+  "channels": [
+    "wall",
+    "interior",
+    "foreground",
+    "fill",
+    "albedo",
+    "normal",
+    "height",
+    "orm"
+  ],
+  "levels": [
+    {
+      "size": 64,
+      "rects": [
+        [
+          2,
+          2,
+          64,
+          64
+        ],
+        [
+          70,
+          2,
+          64,
+          64
+        ],
+        [
+          138,
+          2,
+          64,
+          64
+        ],
+        [
+          206,
+          2,
+          64,
+          64
+        ],
+        [
+          274,
+          2,
+          64,
+          64
+        ],
+        [
+          342,
+          2,
+          64,
+          64
+        ],
+        [
+          410,
+          2,
+          64,
+          64
+        ],
+        [
+          478,
+          2,
+          64,
+          64
+        ],
+        [
+          2,
+          70,
+          64,
+          64
+        ],
+        [
+          70,
+          70,
+          64,
+          64
+        ],
+        [
+          138,
+          70,
+          64,
+          64
+        ],
+        [
+          206,
+          70,
+          64,
+          64
+        ],
+        [
+          274,
+          70,
+          64,
+          64
+        ],
+        [
+          342,
+          70,
+          64,
+          64
+        ],
+        [
+          410,
+          70,
+          64,
+          64
+        ],
+        [
+          478,
+          70,
+          64,
+          64
+        ],
+        [
+          2,
+          138,
+          64,
+          64
+        ],
+        [
+          70,
+          138,
+          64,
+          64
+        ],
+        [
+          138,
+          138,
+          64,
+          64
+        ],
+        [
+          206,
+          138,
+          64,
+          64
+        ],
+        [
+          274,
+          138,
+          64,
+          64
+        ],
+        [
+          342,
+          138,
+          64,
+          64
+        ],
+        [
+          410,
+          138,
+          64,
+          64
+        ],
+        [
+          478,
+          138,
+          64,
+          64
+        ],
+        [
+          2,
+          206,
+          64,
+          64
+        ],
+        [
+          70,
+          206,
+          64,
+          64
+        ],
+        [
+          138,
+          206,
+          64,
+          64
+        ],
+        [
+          206,
+          206,
+          64,
+          64
+        ],
+        [
+          274,
+          206,
+          64,
+          64
+        ],
+        [
+          342,
+          206,
+          64,
+          64
+        ],
+        [
+          410,
+          206,
+          64,
+          64
+        ],
+        [
+          478,
+          206,
+          64,
+          64
+        ],
+        [
+          2,
+          274,
+          64,
+          64
+        ],
+        [
+          70,
+          274,
+          64,
+          64
+        ],
+        [
+          138,
+          274,
+          64,
+          64
+        ],
+        [
+          206,
+          274,
+          64,
+          64
+        ],
+        [
+          274,
+          274,
+          64,
+          64
+        ],
+        [
+          342,
+          274,
+          64,
+          64
+        ],
+        [
+          410,
+          274,
+          64,
+          64
+        ],
+        [
+          478,
+          274,
+          64,
+          64
+        ],
+        [
+          2,
+          342,
+          64,
+          64
+        ],
+        [
+          70,
+          342,
+          64,
+          64
+        ],
+        [
+          138,
+          342,
+          64,
+          64
+        ],
+        [
+          206,
+          342,
+          64,
+          64
+        ],
+        [
+          274,
+          342,
+          64,
+          64
+        ],
+        [
+          342,
+          342,
+          64,
+          64
+        ],
+        [
+          410,
+          342,
+          64,
+          64
+        ],
+        [
+          478,
+          342,
+          64,
+          64
+        ],
+        [
+          2,
+          410,
+          64,
+          64
+        ],
+        [
+          70,
+          410,
+          64,
+          64
+        ],
+        [
+          138,
+          410,
+          64,
+          64
+        ],
+        [
+          206,
+          410,
+          64,
+          64
+        ],
+        [
+          274,
+          410,
+          64,
+          64
+        ]
+      ]
+    },
+    {
+      "size": 32,
+      "rects": [
+        [
+          2,
+          2,
+          32,
+          32
+        ],
+        [
+          38,
+          2,
+          32,
+          32
+        ],
+        [
+          74,
+          2,
+          32,
+          32
+        ],
+        [
+          110,
+          2,
+          32,
+          32
+        ],
+        [
+          146,
+          2,
+          32,
+          32
+        ],
+        [
+          182,
+          2,
+          32,
+          32
+        ],
+        [
+          218,
+          2,
+          32,
+          32
+        ],
+        [
+          254,
+          2,
+          32,
+          32
+        ],
+        [
+          2,
+          38,
+          32,
+          32
+        ],
+        [
+          38,
+          38,
+          32,
+          32
+        ],
+        [
+          74,
+          38,
+          32,
+          32
+        ],
+        [
+          110,
+          38,
+          32,
+          32
+        ],
+        [
+          146,
+          38,
+          32,
+          32
+        ],
+        [
+          182,
+          38,
+          32,
+          32
+        ],
+        [
+          218,
+          38,
+          32,
+          32
+        ],
+        [
+          254,
+          38,
+          32,
+          32
+        ],
+        [
+          2,
+          74,
+          32,
+          32
+        ],
+        [
+          38,
+          74,
+          32,
+          32
+        ],
+        [
+          74,
+          74,
+          32,
+          32
+        ],
+        [
+          110,
+          74,
+          32,
+          32
+        ],
+        [
+          146,
+          74,
+          32,
+          32
+        ],
+        [
+          182,
+          74,
+          32,
+          32
+        ],
+        [
+          218,
+          74,
+          32,
+          32
+        ],
+        [
+          254,
+          74,
+          32,
+          32
+        ],
+        [
+          2,
+          110,
+          32,
+          32
+        ],
+        [
+          38,
+          110,
+          32,
+          32
+        ],
+        [
+          74,
+          110,
+          32,
+          32
+        ],
+        [
+          110,
+          110,
+          32,
+          32
+        ],
+        [
+          146,
+          110,
+          32,
+          32
+        ],
+        [
+          182,
+          110,
+          32,
+          32
+        ],
+        [
+          218,
+          110,
+          32,
+          32
+        ],
+        [
+          254,
+          110,
+          32,
+          32
+        ],
+        [
+          2,
+          146,
+          32,
+          32
+        ],
+        [
+          38,
+          146,
+          32,
+          32
+        ],
+        [
+          74,
+          146,
+          32,
+          32
+        ],
+        [
+          110,
+          146,
+          32,
+          32
+        ],
+        [
+          146,
+          146,
+          32,
+          32
+        ],
+        [
+          182,
+          146,
+          32,
+          32
+        ],
+        [
+          218,
+          146,
+          32,
+          32
+        ],
+        [
+          254,
+          146,
+          32,
+          32
+        ],
+        [
+          2,
+          182,
+          32,
+          32
+        ],
+        [
+          38,
+          182,
+          32,
+          32
+        ],
+        [
+          74,
+          182,
+          32,
+          32
+        ],
+        [
+          110,
+          182,
+          32,
+          32
+        ],
+        [
+          146,
+          182,
+          32,
+          32
+        ],
+        [
+          182,
+          182,
+          32,
+          32
+        ],
+        [
+          218,
+          182,
+          32,
+          32
+        ],
+        [
+          254,
+          182,
+          32,
+          32
+        ],
+        [
+          2,
+          218,
+          32,
+          32
+        ],
+        [
+          38,
+          218,
+          32,
+          32
+        ],
+        [
+          74,
+          218,
+          32,
+          32
+        ],
+        [
+          110,
+          218,
+          32,
+          32
+        ],
+        [
+          146,
+          218,
+          32,
+          32
+        ]
+      ]
+    },
+    {
+      "size": 16,
+      "rects": [
+        [
+          2,
+          2,
+          16,
+          16
+        ],
+        [
+          22,
+          2,
+          16,
+          16
+        ],
+        [
+          42,
+          2,
+          16,
+          16
+        ],
+        [
+          62,
+          2,
+          16,
+          16
+        ],
+        [
+          82,
+          2,
+          16,
+          16
+        ],
+        [
+          102,
+          2,
+          16,
+          16
+        ],
+        [
+          122,
+          2,
+          16,
+          16
+        ],
+        [
+          142,
+          2,
+          16,
+          16
+        ],
+        [
+          2,
+          22,
+          16,
+          16
+        ],
+        [
+          22,
+          22,
+          16,
+          16
+        ],
+        [
+          42,
+          22,
+          16,
+          16
+        ],
+        [
+          62,
+          22,
+          16,
+          16
+        ],
+        [
+          82,
+          22,
+          16,
+          16
+        ],
+        [
+          102,
+          22,
+          16,
+          16
+        ],
+        [
+          122,
+          22,
+          16,
+          16
+        ],
+        [
+          142,
+          22,
+          16,
+          16
+        ],
+        [
+          2,
+          42,
+          16,
+          16
+        ],
+        [
+          22,
+          42,
+          16,
+          16
+        ],
+        [
+          42,
+          42,
+          16,
+          16
+        ],
+        [
+          62,
+          42,
+          16,
+          16
+        ],
+        [
+          82,
+          42,
+          16,
+          16
+        ],
+        [
+          102,
+          42,
+          16,
+          16
+        ],
+        [
+          122,
+          42,
+          16,
+          16
+        ],
+        [
+          142,
+          42,
+          16,
+          16
+        ],
+        [
+          2,
+          62,
+          16,
+          16
+        ],
+        [
+          22,
+          62,
+          16,
+          16
+        ],
+        [
+          42,
+          62,
+          16,
+          16
+        ],
+        [
+          62,
+          62,
+          16,
+          16
+        ],
+        [
+          82,
+          62,
+          16,
+          16
+        ],
+        [
+          102,
+          62,
+          16,
+          16
+        ],
+        [
+          122,
+          62,
+          16,
+          16
+        ],
+        [
+          142,
+          62,
+          16,
+          16
+        ],
+        [
+          2,
+          82,
+          16,
+          16
+        ],
+        [
+          22,
+          82,
+          16,
+          16
+        ],
+        [
+          42,
+          82,
+          16,
+          16
+        ],
+        [
+          62,
+          82,
+          16,
+          16
+        ],
+        [
+          82,
+          82,
+          16,
+          16
+        ],
+        [
+          102,
+          82,
+          16,
+          16
+        ],
+        [
+          122,
+          82,
+          16,
+          16
+        ],
+        [
+          142,
+          82,
+          16,
+          16
+        ],
+        [
+          2,
+          102,
+          16,
+          16
+        ],
+        [
+          22,
+          102,
+          16,
+          16
+        ],
+        [
+          42,
+          102,
+          16,
+          16
+        ],
+        [
+          62,
+          102,
+          16,
+          16
+        ],
+        [
+          82,
+          102,
+          16,
+          16
+        ],
+        [
+          102,
+          102,
+          16,
+          16
+        ],
+        [
+          122,
+          102,
+          16,
+          16
+        ],
+        [
+          142,
+          102,
+          16,
+          16
+        ],
+        [
+          2,
+          122,
+          16,
+          16
+        ],
+        [
+          22,
+          122,
+          16,
+          16
+        ],
+        [
+          42,
+          122,
+          16,
+          16
+        ],
+        [
+          62,
+          122,
+          16,
+          16
+        ],
+        [
+          82,
+          122,
+          16,
+          16
+        ]
+      ]
+    }
+  ],
+  "entries": [
+    {
+      "id": "BUR-001",
+      "name": "Straight horizontal tunnel",
+      "kind": "segment",
+      "ports": {
+        "E": [
+          22,
+          42
+        ],
+        "W": [
+          22,
+          42
+        ]
+      }
+    },
+    {
+      "id": "BUR-002",
+      "name": "Vertical shaft",
+      "kind": "segment",
+      "ports": {
+        "N": [
+          22,
+          42
+        ],
+        "S": [
+          22,
+          42
+        ]
+      }
+    },
+    {
+      "id": "BUR-003",
+      "name": "Shallow diagonal tunnel",
+      "kind": "segment",
+      "ports": {
+        "E": [
+          6,
+          27
+        ],
+        "W": [
+          37,
+          58
+        ]
+      }
+    },
+    {
+      "id": "BUR-004",
+      "name": "Steep diagonal tunnel",
+      "kind": "segment",
+      "ports": {
+        "N": [
+          37,
+          58
+        ],
+        "S": [
+          6,
+          27
+        ]
+      }
+    },
+    {
+      "id": "BUR-005",
+      "name": "Curved upward tunnel",
+      "kind": "segment",
+      "ports": {
+        "N": [
+          38,
+          58
+        ],
+        "W": [
+          22,
+          42
+        ]
+      }
+    },
+    {
+      "id": "BUR-006",
+      "name": "Curved downward tunnel",
+      "kind": "segment",
+      "ports": {
+        "S": [
+          38,
+          58
+        ],
+        "W": [
+          22,
+          42
+        ]
+      }
+    },
+    {
+      "id": "BUR-007",
+      "name": "90-degree bend",
+      "kind": "segment",
+      "ports": {
+        "N": [
+          22,
+          42
+        ],
+        "W": [
+          22,
+          42
+        ]
+      }
+    },
+    {
+      "id": "BUR-008",
+      "name": "T-junction",
+      "kind": "segment",
+      "ports": {
+        "N": [
+          22,
+          42
+        ],
+        "E": [
+          22,
+          42
+        ],
+        "W": [
+          22,
+          42
+        ]
+      }
+    },
+    {
+      "id": "BUR-009",
+      "name": "Y-junction",
+      "kind": "segment",
+      "ports": {
+        "N": [
+          0,
+          64
+        ],
+        "E": [
+          0,
+          15
+        ],
+        "S": [
+          22,
+          42
+        ],
+        "W": [
+          0,
+          15
+        ]
+      }
+    },
+    {
+      "id": "BUR-010",
+      "name": "Four-way junction",
+      "kind": "segment",
+      "ports": {
+        "N": [
+          22,
+          42
+        ],
+        "E": [
+          22,
+          42
+        ],
+        "S": [
+          22,
+          42
+        ],
+        "W": [
+          22,
+          42
+        ]
+      }
+    },
+    {
+      "id": "BUR-011",
+      "name": "Rounded dead end",
+      "kind": "segment",
+      "ports": {
+        "W": [
+          22,
+          42
+        ]
+      }
+    },
+    {
+      "id": "BUR-012",
+      "name": "Collapsed tunnel",
+      "kind": "segment",
+      "ports": {
+        "E": [
+          22,
+          42
+        ],
+        "W": [
+          22,
+          42
+        ]
+      }
+    },
+    {
+      "id": "BUR-013",
+      "name": "Narrow passage",
+      "kind": "segment",
+      "ports": {
+        "E": [
+          26,
+          38
+        ],
+        "W": [
+          26,
+          38
+        ]
+      }
+    },
+    {
+      "id": "BUR-014",
+      "name": "Widening passage",
+      "kind": "segment",
+      "ports": {
+        "E": [
+          13,
+          51
+        ],
+        "W": [
+          22,
+          42
+        ]
+      }
+    },
+    {
+      "id": "BUR-015",
+      "name": "Small rounded chamber",
+      "kind": "chamber",
+      "ports": {
+        "E": [
+          22,
+          42
+        ],
+        "W": [
+          22,
+          42
+        ]
+      }
+    },
+    {
+      "id": "BUR-016",
+      "name": "Medium rounded chamber",
+      "kind": "chamber",
+      "ports": {
+        "E": [
+          22,
+          42
+        ],
+        "W": [
+          22,
+          42
+        ]
+      }
+    },
+    {
+      "id": "BUR-017",
+      "name": "Large irregular chamber",
+      "kind": "chamber",
+      "ports": {
+        "E": [
+          22,
+          42
+        ],
+        "W": [
+          22,
+          42
+        ]
+      }
+    },
+    {
+      "id": "BUR-018",
+      "name": "Elongated chamber",
+      "kind": "chamber",
+      "ports": {
+        "E": [
+          22,
+          42
+        ],
+        "W": [
+          22,
+          42
+        ]
+      }
+    },
+    {
+      "id": "BUR-019",
+      "name": "Nesting chamber",
+      "kind": "chamber",
+      "ports": {
+        "E": [
+          22,
+          42
+        ],
+        "W": [
+          22,
+          42
+        ]
+      }
+    },
+    {
+      "id": "BUR-020",
+      "name": "Food storage chamber",
+      "kind": "chamber",
+      "ports": {
+        "E": [
+          22,
+          42
+        ],
+        "W": [
+          22,
+          42
+        ]
+      }
+    },
+    {
+      "id": "BUR-021",
+      "name": "Nursery chamber",
+      "kind": "chamber",
+      "ports": {
+        "E": [
+          22,
+          42
+        ],
+        "W": [
+          22,
+          42
+        ]
+      }
+    },
+    {
+      "id": "BUR-022",
+      "name": "Hibernation chamber",
+      "kind": "chamber",
+      "ports": {
+        "E": [
+          22,
+          42
+        ],
+        "W": [
+          22,
+          42
+        ]
+      }
+    },
+    {
+      "id": "BUR-023",
+      "name": "Ventilation chamber",
+      "kind": "chamber",
+      "ports": {
+        "N": [
+          27,
+          37
+        ],
+        "E": [
+          22,
+          42
+        ],
+        "W": [
+          22,
+          42
+        ]
+      }
+    },
+    {
+      "id": "BUR-024",
+      "name": "Partially flooded chamber",
+      "kind": "chamber",
+      "ports": {
+        "E": [
+          22,
+          42
+        ],
+        "W": [
+          22,
+          42
+        ]
+      }
+    },
+    {
+      "id": "BUR-025",
+      "name": "Chamber beneath tree roots",
+      "kind": "chamber",
+      "ports": {
+        "E": [
+          22,
+          42
+        ],
+        "W": [
+          22,
+          42
+        ]
+      }
+    },
+    {
+      "id": "BUR-026",
+      "name": "Rocky chamber",
+      "kind": "chamber",
+      "ports": {
+        "E": [
+          22,
+          42
+        ],
+        "W": [
+          22,
+          42
+        ]
+      }
+    },
+    {
+      "id": "BUR-027",
+      "name": "Small ground entrance",
+      "kind": "entrance"
+    },
+    {
+      "id": "BUR-028",
+      "name": "Medium ground entrance",
+      "kind": "entrance"
+    },
+    {
+      "id": "BUR-029",
+      "name": "Large ground entrance",
+      "kind": "entrance"
+    },
+    {
+      "id": "BUR-030",
+      "name": "Entrance beneath tree roots",
+      "kind": "entrance"
+    },
+    {
+      "id": "BUR-031",
+      "name": "Entrance beneath boulder",
+      "kind": "entrance"
+    },
+    {
+      "id": "BUR-032",
+      "name": "Riverbank entrance",
+      "kind": "entrance"
+    },
+    {
+      "id": "BUR-033",
+      "name": "Underwater entrance",
+      "kind": "entrance"
+    },
+    {
+      "id": "BUR-034",
+      "name": "Concealed grass entrance",
+      "kind": "entrance"
+    },
+    {
+      "id": "BUR-035",
+      "name": "Ventilation opening",
+      "kind": "entrance"
+    },
+    {
+      "id": "BUR-036",
+      "name": "Sealed entrance",
+      "kind": "entrance"
+    },
+    {
+      "id": "BUR-037",
+      "name": "Molehill",
+      "kind": "entrance"
+    },
+    {
+      "id": "BUR-038",
+      "name": "Excavated soil mound",
+      "kind": "entrance"
+    },
+    {
+      "id": "BUR-039",
+      "name": "Straw bedding",
+      "kind": "decoration"
+    },
+    {
+      "id": "BUR-040",
+      "name": "Dry grass bedding",
+      "kind": "decoration"
+    },
+    {
+      "id": "BUR-041",
+      "name": "Leaf bedding",
+      "kind": "decoration"
+    },
+    {
+      "id": "BUR-042",
+      "name": "Moss bedding",
+      "kind": "decoration"
+    },
+    {
+      "id": "BUR-043",
+      "name": "Twig reinforcement",
+      "kind": "decoration"
+    },
+    {
+      "id": "BUR-044",
+      "name": "Exposed hanging roots",
+      "kind": "decoration"
+    },
+    {
+      "id": "BUR-045",
+      "name": "Loose soil piles",
+      "kind": "decoration"
+    },
+    {
+      "id": "BUR-046",
+      "name": "Seed cache",
+      "kind": "decoration"
+    },
+    {
+      "id": "BUR-047",
+      "name": "Nut cache",
+      "kind": "decoration"
+    },
+    {
+      "id": "BUR-048",
+      "name": "Stored branches",
+      "kind": "decoration"
+    },
+    {
+      "id": "BUR-049",
+      "name": "Stored vegetation",
+      "kind": "decoration"
+    },
+    {
+      "id": "BUR-050",
+      "name": "Damp wall patches",
+      "kind": "decoration"
+    },
+    {
+      "id": "BUR-051",
+      "name": "Ceiling water droplets",
+      "kind": "decoration"
+    },
+    {
+      "id": "BUR-052",
+      "name": "Scratch and excavation marks",
+      "kind": "decoration"
+    },
+    {
+      "id": "BUR-053",
+      "name": "Abandoned nest remains",
+      "kind": "decoration"
+    },
+    {
+      "id": "BUR-054",
+      "name": "Beaver bank den",
+      "kind": "preset"
+    },
+    {
+      "id": "BUR-055",
+      "name": "Mole tunnel network",
+      "kind": "preset"
+    },
+    {
+      "id": "BUR-056",
+      "name": "Rabbit warren",
+      "kind": "preset"
+    },
+    {
+      "id": "BUR-057",
+      "name": "Badger sett",
+      "kind": "preset"
+    },
+    {
+      "id": "BUR-058",
+      "name": "Fox den",
+      "kind": "preset"
+    },
+    {
+      "id": "BUR-059",
+      "name": "Wood mouse burrow",
+      "kind": "preset"
+    },
+    {
+      "id": "BUR-060",
+      "name": "Vole burrow",
+      "kind": "preset"
+    },
+    {
+      "id": "BUR-061",
+      "name": "Bumblebee nest",
+      "kind": "preset"
+    },
+    {
+      "id": "BUR-062",
+      "name": "Ant colony",
+      "kind": "preset"
+    },
+    {
+      "id": "BUR-063",
+      "name": "Earthworm network",
+      "kind": "preset"
+    },
+    {
+      "id": "BUR-064",
+      "name": "Kingfisher nest",
+      "kind": "preset"
+    },
+    {
+      "id": "BUR-065",
+      "name": "Mining bee burrow",
+      "kind": "preset"
+    }
+  ]
+}

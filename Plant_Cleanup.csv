@@ -1,0 +1,48 @@
+ID,Name,LOD,Removed,Recoloured
+ROT-087,Root-to-root fungal connection,2,0,1
+DWD-116,Spider web attachment,1,0,1
+DWD-119,Lichen growth patch,1,0,1
+GCV-048,Common chickweed,2,0,1
+GCV-096,Tree moss lichen,0,0,1
+GCV-101,Map lichen,1,0,3
+GCV-101,Map lichen,2,0,3
+AQU-009,Flowering rush,0,1,0
+TRC-036,Atlas cedar,2,0,1
+TRC-130,Riparian woodland midground,1,0,2
+TRC-130,Riparian woodland midground,2,0,1
+TRC-136,Forest clearing edge,0,0,2
+TRC-136,Forest clearing edge,1,0,1
+AGR-055,Chives,0,0,1
+s-ART-MUSHROOM,Glow caps,2,0,1
+s-VALE-BRAMBLE-01,Berry bush 1,1,0,1
+s-VALE-BRAMBLE-02,Berry bush 2,0,0,1
+s-VALE-BRAMBLE-02,Berry bush 2,1,0,1
+s-VALE-SNOWFIR-01-WOOD,Snowy fir 1 · wood,0,8,0
+s-VALE-SNOWFIR-01-LEAVES,Snowy fir 1 · leaves,0,2,0
+s-VALE-SNOWFIR-02-WOOD,Snowy fir 2 · wood,0,15,0
+s-NAT-OAKCROWN-LEAVES,Meadow oak · leaves,1,1,0
+s-NAT-FIRMANTLE-WOOD,Snow-laden fir · wood,0,9,0
+s-NAT-FIRMANTLE-LEAVES,Snow-laden fir · leaves,0,1,0
+file/trees/dead/wood/branch_secondary_02.png,Dead · Branch Secondary 02,0,0,1
+file/trees/oak/foliage/foliage_large_02.png,Oak · Foliage Large 02,0,0,1
+file/trees/oak/foliage/foliage_large_03.png,Oak · Foliage Large 03,0,0,1
+file/trees/oak/foliage/foliage_medium_02.png,Oak · Foliage Medium 02,0,0,1
+file/trees/oak/foliage/foliage_small_03.png,Oak · Foliage Small 03,0,0,1
+file/trees/oak/wood/branch_main_02.png,Oak · Branch Main 02,0,0,6
+file/trees/oak/wood/branch_small_03.png,Oak · Branch Small 03,0,0,1
+file/trees/oak/wood/branch_small_04.png,Oak · Branch Small 04,0,0,1
+file/trees/oak/wood/roots_base.png,Oak · Roots Base,0,0,1
+file/trees/oak/wood/trunk_top_crown_connector.png,Oak · Trunk Top Crown Connector,0,0,1
+file/trees/oak/wood/twig_02.png,Oak · Twig 02,0,0,2
+file/trees/oak/wood/twig_04.png,Oak · Twig 04,0,0,1
+file/trees/pine/foliage/foliage_small_01.png,Pine · Foliage Small 01,0,0,1
+file/trees/pine/foliage/needle_cluster_03.png,Pine · Needle Cluster 03,0,0,1
+file/trees/pine/foliage/pine_cone_04.png,Pine · Pine Cone 04,0,0,1
+file/trees/pine/wood/branch_main_04_foliage.png,Pine · Branch Main 04 Foliage,0,0,1
+file/trees/pine/wood/branch_secondary_02.png,Pine · Branch Secondary 02,0,0,1
+file/trees/pine/wood/branch_secondary_04.png,Pine · Branch Secondary 04,0,0,1
+file/trees/pine/wood/roots_base.png,Pine · Roots Base,0,0,2
+file/trees/pine/wood/trunk_middle_even.png,Pine · Trunk Middle Even,0,0,1
+file/trees/pine/wood/trunk_middle_odd.png,Pine · Trunk Middle Odd,0,0,1
+file/trees/spruce/wood/branch_main_03.png,Spruce · Branch Main 03,0,0,1
+file/trees/spruce/wood/trunk_top_crown_connector.png,Spruce · Trunk Top Crown Connector,0,0,1

@@ -1,0 +1,122 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Living Pen · Field atlas</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#121e23;color:#e6ede5;font:15px/1.45 system-ui}header,main{max-width:1400px;margin:auto;padding:16px 4vw}header{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}small,label{font:12px monospace;color:#9cd1bc;letter-spacing:.05em}h1,h2{font:normal 30px Georgia;margin:0}h2{font-size:24px;margin:10px 0}button,input,select{min-width:0;border:1px solid #40545b;color:inherit;background:#1c3036;font:inherit;padding:9px;border-radius:6px;cursor:pointer}button:hover,button[aria-current=true]{border-color:#f1be79;background:#354548}nav{display:flex;flex-wrap:wrap;gap:8px}#pack{max-width:100%;flex:2 1 290px}#q{flex:1 1 160px}section{display:grid;grid-template-columns:1fr minmax(300px,32%);gap:22px;margin-top:16px}#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:7px;align-content:start}#grid button{font-size:13px;overflow-wrap:anywhere;display:flex;flex-direction:column;align-items:center;gap:3px}canvas{image-rendering:pixelated;display:block;max-width:100%}aside{padding:16px;background:#21343b;position:sticky;top:10px;align-self:start;border-radius:10px}#detail{margin:12px auto;background:repeating-conic-gradient(#172830 0 25%,#1c2f36 0 50%) 0/24px 24px}#count,p{color:#b7c8c8}#count{margin:12px 0}#mark{color:#ffcd8d}#pond{width:100%;margin:8px auto}details{margin:12px 0}summary{cursor:pointer}#note{width:100%;margin:8px 0}@media(max-width:700px){section{display:flex;flex-direction:column-reverse}aside{position:static}#detail{width:200px}#grid{grid-template-columns:repeat(auto-fill,minmax(100px,1fr))}}
+</style>
+<header><div><small>SCRYPTURE &nbsp; / &nbsp; LIVING PEN</small><h1>Field atlas</h1></div><button id="save">Export review</button></header>
+<main><nav><select id="pack" aria-label="Collection"></select><select id="zone" aria-label="Suggested placement"></select><select id="qa" aria-label="Inspection"><option value="">All checks</option><option value="flag">Inspect flagged</option></select><input id="q" type="search" placeholder="Search name, group or ID" aria-label="Search"><select id="filter" aria-label="Review state"><option>All states</option><option>Unreviewed</option><option>Keep</option><option>Redraw</option></select></nav>
+<nav><button id="backPage">Previous page</button><div id="count" aria-live="polite"></div><button id="morePage">Next page</button></nav><section><div id="grid"></div><aside>
+<small id="key"></small><h2 id="title"></h2><nav><select id="channel" aria-label="Material"><option>albedo</option><option>normal</option><option>height</option><option>orm</option></select><select id="level" aria-label="Level of detail"><option value="0">LOD 0</option><option value="1">LOD 1</option><option value="2">LOD 2</option></select><button id="repeat">Tile</button></nav>
+<canvas id="detail" width="300" height="300"></canvas><p id="info"></p><p id="placement"></p><p id="hint" style="color:#ffcf84"></p><nav><button id="prev">←</button><button id="next">→</button><select id="mark" aria-label="Verdict"><option>Unreviewed</option><option>Keep</option><option>Redraw</option></select></nav>
+<input id="note" placeholder="Review note" aria-label="Note"><small id="state">Export to back up your review.</small>
+<details id="demo"><summary>Water study · 16 ponds</summary><select id="region" aria-label="Pond"></select><canvas id="pond" width="320" height="130"></canvas><label><input id="flow" type="checkbox" checked> Flow</label> <label><input id="reflect" type="checkbox" checked> Reflection</label> <label><input id="refract" type="checkbox" checked> Refraction</label><p>Choose a sprite to place it at the far bank.</p></details>
+</aside></section></main>
+<script src="assets/terrain/world-index.js"></script>
+<script>
+'use strict'
+const $=id=>document.getElementById(id), ids=world.packs.flatMap(p=>p.entries.map(r=>({...r,folder:p.folder,id:r.planning_id})))
+let reviews={}, selected, rows=[],tiled=false, epoch=0
+try{reviews=JSON.parse(localStorage.getItem('pen-field-v1')||'{}')}catch{}
+const status=r=>reviews[r.id]?.state||'Unreviewed'
+const options=(id,pairs)=>pairs.forEach(([label,value])=>$(id).add(new Option(label,value)))
+options('pack',[['All collections',''],...world.packs.map(p=>[p.folder.slice(-2)+' · '+[...new Set(p.entries.map(r=>r.category_title))].join(' · '),p.folder])])
+options('zone',[['All placements',''],...[...new Set(ids.flatMap(r=>r.tags))].sort().map(t=>[t,t])])
+$('pack').selectedIndex=0
+const cache=new Map()
+function load(path){
+ if(!cache.has(path)){
+  const img=new Image()
+  img.src=path
+  cache.set(path,img)
+ }
+ return cache.get(path)
+}
+const atlas=(r,ch='albedo',level=0)=>load('assets/terrain/'+r.folder+'/'+ch+'-'+level+'.png')
+function paint(canvas,r,level=0,ch='albedo',tile=false){
+ const token=canvas.token=++epoch, img=atlas(r,ch,level)
+ const draw=()=>{
+  if(canvas.token!==token)return
+  const ctx=canvas.getContext('2d'),s=canvas.width,[x,y,w,h]=r.lod[level].rect
+  ctx.clearRect(0,0,s,s);ctx.imageSmoothingEnabled=false
+  const n=tile?3:1,k=Math.max(1,Math.floor(s/(n*Math.max(w,h))))
+  for(let i=0;i<n;i++)for(let j=0;j<n;j++)ctx.drawImage(img,x,y,w,h,Math.floor((s-n*w*k)/2)+i*w*k,Math.floor((s-n*h*k)/2)+j*h*k,w*k,h*k)
+ }
+ if(img.naturalWidth)draw();else img.addEventListener('load',draw,{once:true})
+}
+function focusItem(r){
+ if(!r)return
+ selected=r
+ $('title').textContent=r.name;$('key').textContent=r.id+' / '+r.group
+ $('mark').value=status(r);$('note').value=reviews[r.id]?.note||''
+ const l=+$('level').value, {rect:[x,y,w,h],pivot}=r.lod[l]
+ $('info').textContent=w+' × '+h+' px · pivot '+pivot.join(', ')+' · '+(r.repeat?'seamless tile':r.anchor+' anchor')
+ $('placement').textContent='Suggested placement · '+r.tags.join(' / ')
+ $('hint').textContent=r.flags.length?'Inspect · '+r.flags.join(' · '):'Technical checks passed'
+ paint($('detail'),r,l,$('channel').value,tiled)
+ for(const b of $('grid').children)b.setAttribute('aria-current',b.id===r.id)
+}
+let page=0
+const perPage=120
+function render(){
+ const term=$('q').value.trim().toLowerCase()
+ rows=ids.filter(r=>(!$('zone').value||r.tags.includes($('zone').value))&&(!$('qa').value||r.flags.length)&&(!$('pack').value||r.folder===$('pack').value)&&(!$('filter').selectedIndex||status(r)===$('filter').value)&&[r.name,r.id,r.group].some(s=>s.toLowerCase().includes(term)))
+ $('count').textContent=rows.length+' matching · '+ids.length+' candidates · '+ids.filter(r=>status(r)!=='Unreviewed').length+' reviewed'
+ page=Math.min(page,Math.max(0,Math.ceil(rows.length/perPage)-1))
+ $('backPage').disabled=page===0
+ $('morePage').disabled=(page+1)*perPage>=rows.length
+ $('grid').replaceChildren()
+ document.querySelector('aside').hidden=!rows.length
+ for(const r of rows.slice(page*perPage,(page+1)*perPage)){
+  const b=document.createElement('button'),c=document.createElement('canvas'),label=document.createElement('small')
+  c.width=c.height=88;paint(c,r);label.textContent=(r.flags.length?'⚑ ':'')+r.id+({'Keep':' ✓','Redraw':' !'}[status(r)]||'')
+  b.id=r.id;b.append(c,label,r.name);b.onclick=()=>focusItem(r);$('grid').append(b)
+ }
+ if(rows.length)$('count').textContent+=' · Page '+(page+1)+' of '+Math.ceil(rows.length/perPage)
+ const start=page*perPage
+ focusItem(rows.slice(start,start+perPage).includes(selected)?selected:rows[start])
+}
+function record(){
+ reviews[selected.id]={state:$('mark').value,note:$('note').value}
+ try{localStorage.setItem('pen-field-v1',JSON.stringify(reviews))}catch{$('state').textContent='Storage unavailable. Export before closing.'}
+}
+$('note').oninput=record;$('mark').onchange=()=>{record();render()}
+for(const id of ['pack','zone','qa','filter','q'])$(id).oninput=()=>{page=0;render()}
+for(const [id,step] of [['backPage',-1],['morePage',1]])$(id).onclick=()=>{page+=step;render()}
+for(const id of ['level','channel'])$(id).onchange=()=>focusItem(selected)
+$('repeat').onclick=()=>{tiled=!tiled;$('repeat').textContent=tiled?'Single':'Tile';focusItem(selected)}
+for(const [id,step] of [['prev',-1],['next',1]])$(id).onclick=()=>{if(!rows.length)return;const i=(rows.indexOf(selected)+step+rows.length)%rows.length;selected=rows[i];if(page!==Math.floor(i/perPage)){page=Math.floor(i/perPage);render()}else focusItem(selected);$(selected.id)?.scrollIntoView({block:'nearest'})}
+$('save').onclick=()=>{
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(reviews,null,2)],{type:'application/json'}));a.download='Living_Pen_review.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)
+}
+render()
+options('region',world.ponds.regions.map(r=>[r.name,r.id]))
+function pondFrame(t){
+ if(!$('demo').open)return
+ const ctx=$('pond').getContext('2d'),r=world.ponds.regions[$('region').selectedIndex]
+ const layers=world.ponds.layers.map(layer=>load('assets/ponds/'+r.id+'/'+layer+'.png'))
+ const obj=atlas(selected)
+ if(layers.every(l=>l.naturalWidth)&&obj.naturalWidth){
+  const [far,water,reflection,ripples,plants,near]=layers
+  ctx.imageSmoothingEnabled=false
+  ctx.fillStyle='#799da3';ctx.fillRect(0,0,320,130)
+  ctx.drawImage(far,0,50)
+  const [x,y,w,h]=selected.lod[1].rect
+  const mid=Math.floor((r.start+r.end)/2),base=50+r.upper[mid-r.start],left=mid-Math.floor(w/2)
+  ctx.drawImage(obj,x,y,w,h,left,base-h,w,h)
+  ctx.drawImage(water,0,50)
+  if($('reflect').checked){
+   ctx.drawImage(reflection,0,50)
+   ctx.globalAlpha=.42
+   for(let i=0;i<h&&i<r.lower[mid-r.start]-r.upper[mid-r.start];i++){
+    const dx=$('refract').checked?Math.round(2*Math.sin(.75*i+t*.003)):0
+    ctx.drawImage(obj,x,y+h-i-1,w,1,left+dx,base+i,w,1)
+   }
+   ctx.globalAlpha=1
+  }
+  for(let j=0;j<80;j++)ctx.drawImage(ripples,0,j,320,1,$('flow').checked?Math.round(2*Math.sin(t*.002+j*.3)):0,50+j,320,1)
+  ctx.drawImage(plants,0,50);ctx.drawImage(near,0,50)
+ }
+ requestAnimationFrame(pondFrame)
+}
+$('demo').ontoggle=()=>{if($('demo').open)requestAnimationFrame(pondFrame)}
+</script></html>

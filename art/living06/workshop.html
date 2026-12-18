@@ -1,0 +1,108 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Scrypture · Ground workshop</title>
+<style>
+:root{color-scheme:dark;--gold:#f2c083;--line:#394745;--mint:#a1dac1}*{box-sizing:border-box}body{margin:0;background:#101b20;color:#f6eedc;font:15px system-ui}main{max-width:1400px;margin:auto;padding:24px 3%}header,nav,footer,.line{display:flex;align-items:center;flex-wrap:wrap;gap:9px}header,footer,.line{justify-content:space-between}header{border-bottom:1px solid var(--line);padding-bottom:16px}h1,h2{font:normal 32px Georgia;margin:4px 0}h2{font-size:22px}small,output{font:13px monospace;color:var(--mint)}b{font:600 12px monospace;letter-spacing:2px;color:var(--gold)}nav{margin:14px 0}button,select{font:inherit;color:inherit;background:#203239;border:1px solid #415353;padding:9px 12px;border-radius:5px;cursor:pointer;max-width:100%}button:hover,button:focus,button[aria-pressed=true]{border-color:var(--gold);background:#3b3830;color:var(--gold)}button:disabled{opacity:.45}#stage{display:block;touch-action:none;cursor:crosshair;width:100%;image-rendering:pixelated;border-radius:4px;box-shadow:0 0 0 1px #53605b}article{display:grid;grid-template-columns:minmax(0,1fr) 290px;gap:22px}aside{background:#19292e;border-radius:7px;padding:12px}#palette{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:12px 0}#palette button{padding:6px 0;display:grid;justify-items:center;gap:6px;font:12px monospace}canvas{image-rendering:pixelated}p{color:#bac6c2;line-height:1.45;font-size:14px}footer{margin:14px 0}#category{width:100%;margin-top:12px}#status{min-height:20px}.active{color:var(--gold)}@media(max-width:880px){article{grid-template-columns:1fr}#palette{grid-template-columns:repeat(auto-fit,minmax(68px,1fr))}main{padding:12px}button,select{font-size:14px;padding:7px}h1{font-size:26px}}
+</style>
+<main><header><div><b>SCRYPTURE / LIVING PEN 06</b><h1>Ground workshop</h1></div><nav>
+<select id="profile" aria-label="Terrain preset"><option>Meadow</option><option>Sand bank</option><option>Peat bog</option><option>Frozen hillside</option></select>
+<select id="lod" aria-label="Detail level"><option value="0">64 px · LOD 0</option><option value="1" selected>32 px · LOD 1</option><option value="2">16 px · LOD 2</option></select>
+<select id="channel" aria-label="Display"><option value="albedo">Cutaway</option><option value="normal">Normals</option><option value="height">Height</option><option value="orm">Occlusion / roughness / metal</option><option value="collision">Collision</option></select></nav></header>
+<article><section><nav><button id="dig">Dig</button><button id="paint">Paint</button><button id="undo">Undo</button><button id="reset">Reset</button><button id="save">Save layout</button><button id="load">Load</button><input id="file" type="file" accept=".json" hidden><button id="png">Save PNG</button></nav>
+<canvas width="576" height="320" id="stage" aria-label="Editable terrain"></canvas>
+<footer><output id="status">Loading terrain…</output><small id="pos"></small></footer>
+<p>Drag to dig a tunnel. Pick a tile to paint, or right-click to dig. Surface edges change the whole bank. Shapes use brown loam when placed in empty space. Overlays attach to solid ground. Changing the preset resets the layout.</p></section>
+<aside><div class="line"><h2>Tile library</h2><small>38 + 8 shapes</small></div><select id="category" aria-label="Tile category"><option value="fill">Material fills</option><option value="edge">Surface edges</option><option value="transition">Material transitions</option><option value="overlay">Overlays</option><option value="shape">Slopes and lips</option></select><div id="palette"></div><div class="active" id="selected"></div></aside></article></main>
+<script type="module">
+/*MODULE*/
+const meta=/*META*/, sources=/*PNGS*/
+const $=id=>document.getElementById(id)
+const stage=$('stage'),ctx=stage.getContext('2d')
+const levels=[],history=[]
+let field=createGround(), brush=3, digging=true, last=null
+function cache(){return levels[+$('lod').value]}
+function render(){
+ const r=renderGround(field,meta,cache(),$('channel').value)
+ if(stage.width!==r.width){stage.width=r.width;stage.height=r.height}
+ ctx.putImageData(new ImageData(r.pixels,r.width,r.height),0,0)
+ $('undo').disabled=!history.length
+ $('dig').setAttribute('aria-pressed',digging)
+ $('paint').setAttribute('aria-pressed',!digging)
+ $('status').textContent=(digging?'Digging':'Painting · '+label(brush))+'   /   '+field.cells.filter(Boolean).length+' solid cells'
+}
+function label(id){return id<39?meta.entries[id-1].name:meta.masks[id].replace('-',' ')}
+function palette(){
+ const box=$('palette');box.replaceChildren()
+ const cat=$('category').value
+ const ids=cat==='shape'?Array.from({length:8},(_,i)=>47+i):meta.entries.flatMap((v,i)=>v.kind===cat?[i+1]:[])
+ for(const id of ids){
+  const button=document.createElement('button'),c=document.createElement('canvas')
+  c.width=c.height=64
+  const buf=new Uint8ClampedArray(levels[0].tiles.albedo[id<39?id-1:2])
+  if(id>=47)for(let p=0;p<4096;p++)buf[p*4+3]=levels[0].tiles.masks[id][p]
+  c.getContext('2d').putImageData(new ImageData(buf,64,64),0,0)
+  button.append(c,id<39?meta.entries[id-1].id:label(id))
+  button.setAttribute('aria-pressed',brush===id)
+  button.title=label(id);button.setAttribute('aria-label',button.title)
+  button.onclick=()=>{brush=id;digging=false;if(cat==='edge'){remember();field.edge=id}palette();render()}
+  button.onmouseenter=()=>{$('selected').textContent=label(id)}
+  box.append(button)
+ }
+ box.onmouseleave=()=>{$('selected').textContent=label(brush)}
+ $('selected').textContent=label(brush)
+}
+function remember(){history.push(structuredClone(field));if(history.length>80)history.shift()}
+function stroke(e){
+ const rect=stage.getBoundingClientRect()
+ const x=Math.floor((e.clientX-rect.left)/rect.width*field.width), y=Math.floor((e.clientY-rect.top)/rect.height*field.height)
+ if(x<0||x>=field.width||y<0||y>=field.height)return
+ if(last){
+  const dx=x-last.x,dy=y-last.y,steps=Math.max(Math.abs(dx),Math.abs(dy))
+  for(let i=0;i<=steps;i++)paint(field,last.x+Math.round(dx*i/(steps||1)),last.y+Math.round(dy*i/(steps||1)),last.id)
+  last.x=x;last.y=y;render()
+ }
+ const v=field.cells[x+y*field.width]
+ $('pos').textContent=x+', '+y+' · '+(v?label(v):'Air')
+}
+function download(url,name){const a=document.createElement('a');a.href=url;a.download=name;a.click()}
+async function init(){
+ for(const set of sources){
+  const planes={}
+  for(const [key,url] of Object.entries(set)){
+   const img=new Image();img.src=url;await img.decode()
+   const c=document.createElement('canvas');c.width=img.width;c.height=img.height
+   const g=c.getContext('2d');g.drawImage(img,0,0)
+   const buf=g.getImageData(0,0,c.width,c.height).data
+   planes[key]=key==='masks'?buf.filter((_,i)=>i%4===0):buf
+  }
+  levels.push(sliceAtlas(meta,levels.length,planes))
+ }
+ stage.oncontextmenu=e=>e.preventDefault()
+ stage.onpointerdown=e=>{if(last)return;stage.setPointerCapture(e.pointerId);remember();last={x:0,y:0,id:e.button===2||digging?0:brush}
+ const r=stage.getBoundingClientRect();last.x=Math.floor((e.clientX-r.left)*field.width/r.width);last.y=Math.floor((e.clientY-r.top)*field.height/r.height);stroke(e)}
+ stage.onpointermove=stroke
+ stage.onlostpointercapture=stage.onpointercancel=stage.onpointerup=()=>{last=null}
+ $('category').onchange=palette
+ $('dig').onclick=()=>{digging=true;render()}
+ $('paint').onclick=()=>{digging=false;render()}
+ $('undo').onclick=()=>{if(history.length)field=history.pop();render()}
+ $('lod').onchange=$('channel').onchange=render
+ $('profile').onchange=$('reset').onclick=()=>{remember();field=createGround($('profile').selectedIndex);render()}
+ $('png').onclick=()=>download(stage.toDataURL(),'Ground.png')
+ $('save').onclick=()=>download('data:application/json;charset=utf-8,'+encodeURIComponent(JSON.stringify(field,(_,v)=>v instanceof Uint8Array?[...v]:v)),'Ground.json')
+ $('load').onclick=()=>$('file').click()
+ $('file').onchange=async e=>{
+  try{
+   const f=JSON.parse(await e.target.files[0].text())
+   if(f.width!==18||f.height!==10||!Number.isInteger(f.edge)||f.edge<17||f.edge>22)throw Error()
+   for(const [k,ok] of Object.entries({cells:v=>v<=16||v>=23&&v<=28,decals:v=>v>=29&&v<=38,shapes:v=>v>=47&&v<=54})){
+    if(!Array.isArray(f[k])||f[k].length!==180||!f[k].every(v=>Number.isInteger(v)&&v>=0&&(v===0||ok(v))))throw Error()
+    f[k]=Uint8Array.from(f[k])
+   }
+   remember();field=f;render()
+  }catch{$('status').textContent='Could not read this Ground layout.'}
+  e.target.value=''
+ }
+ palette();render()
+}
+init().catch(e=>{$('status').textContent=e.message})
+</script></html>

@@ -1,0 +1,132 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Scrypture · Burrow workshop</title>
+<style>
+:root{color-scheme:dark;--gold:#f4c37e;--green:#9ddbc3;accent-color:var(--green)}
+*{box-sizing:border-box}body{margin:0;background:#101b20;color:#f5ebda;font:15px system-ui}main{max-width:1440px;margin:auto;padding:24px 3%}header,nav,footer{display:flex;flex-wrap:wrap;align-items:center;gap:9px}header,footer{justify-content:space-between}header{padding-bottom:14px;border-bottom:1px solid #34474a}b{font:600 12px monospace;color:var(--gold);letter-spacing:2px}h1,h2{font:32px Georgia;margin:5px 0}h2{font-size:22px}select,button{font:inherit;color:inherit;cursor:pointer;border:1px solid #425258;background:#20333b;border-radius:5px;padding:8px 11px;max-width:100%}button:hover,button[aria-pressed=true]{background:#40362c;border-color:var(--gold);color:var(--gold)}button:disabled{opacity:.4}article{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:20px}aside{background:#19292f;padding:12px;border-radius:8px}article,nav,footer{margin:14px 0}canvas{image-rendering:pixelated}#scene{display:block;width:100%;touch-action:none;cursor:crosshair;border:1px solid #647273}small,output{font:13px monospace;color:var(--green)}p{line-height:1.6;color:#c1ceca}#tray{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:12px 0}#tray button{font:12px monospace;display:grid;justify-items:center;padding:5px}#group{width:100%}label{display:inline-flex;align-items:center;gap:5px}#hint{color:var(--gold)}#route{font-size:16px}input[type=range]{width:120px}
+@media(max-width:890px){article{grid-template-columns:1fr}#tray{grid-template-columns:repeat(auto-fit,minmax(76px,1fr))}main{padding:12px}h1{font-size:27px}select,button{font-size:14px;padding:7px}}
+</style>
+<main><header><div><b>SCRYPTURE / LIVING PEN 07</b><h1>Burrow workshop</h1></div>
+<nav><select id="habitat" aria-label="Habitat"></select><select id="lod" aria-label="Tile size"><option>64 px</option><option selected>32 px</option><option>16 px</option></select><select id="view" aria-label="Display"><option value="scene">Cutaway</option><option value="occupancy">Occupancy</option><option value="wall">Wall</option><option value="interior">Interior</option><option value="foreground">Foreground</option><option value="fill">Opening mask</option></select></nav></header>
+<article><section>
+<nav><select id="mode" aria-label="Tool"><option value="tile">Place tile</option><option value="start">Set start</option><option value="goal">Set goal</option><option value="remove">Fill with soil</option></select>
+<button id="rotate">Rotate 0°</button><button id="undo">Undo</button><button id="reset">Reset</button><button id="save">Save layout</button><button id="load">Load</button><input hidden type="file" id="file" accept=".json"><button id="png">PNG</button></nav>
+<canvas width="512" height="288" id="scene" aria-label="Editable underground cross section"></canvas>
+<nav><label>Water table <input id="water" type="range" min="1" max="9" step=".1"></label><label><input type="checkbox" id="swim">Can swim</label><label><input type="checkbox" id="show" checked>Route</label><label><input type="checkbox" id="grid">Grid</label></nav>
+<footer><output id="route">Loading…</output><small id="stats"></small></footer>
+<p id="hint"></p><p>Choose a tile and click a cell to place it. Entrances go on the surface. Furnishings attach to an existing room or passage. Use R to rotate the next tunnel or chamber. Set the start and goal inside open cells to test a route.</p>
+<p>In occupancy view, amber marks dry space and blue marks flooded space. The water table fills openings below its level, including isolated pockets. Save your layout before switching habitats.</p>
+</section><aside><h2>Module library</h2><select id="group" aria-label="Category"><option value="segment">Tunnel segments</option><option value="chamber">Chambers</option><option value="entrance">Entrances</option><option value="decoration">Furnishings</option></select><div id="tray"></div><output id="hover"></output></aside></article></main>
+<script type="module">
+/*ENGINE*/
+const meta=/*DATA*/,urls=/*ART*/,plans=/*PRESETS*/
+const $=id=>document.getElementById(id),scene=$('scene'),ctx=scene.getContext('2d')
+const art={},soils={},history=[]
+let plan,turn=0,id=1
+const clone=p=>JSON.parse(JSON.stringify(p))
+function remember(){history.push(clone(plan));if(history.length>70)history.shift()}
+function renderScene(){
+ const level=$('lod').selectedIndex,n=64>>level,tiles=art[level],view=$('view').value
+ const w=buildWorld(plan,n,tiles.fill),path=route(w,plan.start,plan.goal,$('swim').checked)
+ const layer=!['scene','occupancy'].includes(view)
+ let px
+ if(layer){
+  px=new Uint8ClampedArray(w.w*w.h*4)
+  for(const [x,y,k,r,p] of plan.tiles){
+   for(const key of p&&view==='foreground'?[k,p]:[k]){
+    const src=tiles[view][key]
+    for(let j=0;j<n;j++)for(let i=0;i<n;i++){
+     const t=key===p?0:r,l=n-1,s=(t===0?j*n+i:t===1?(l-i)*n+j:t===2?(l-j)*n+l-i:i*n+l-j)*4
+     if(src[s+3])px.set(src.subarray(s,s+4),((y*n+j)*w.w+x*n+i)*4)
+    }
+   }
+  }
+  if(view==='foreground')for(const [x,,k] of plan.entrances){
+   const a=tiles[view][k]
+   for(let y=0;y<n;y++)px.set(a.subarray(y*n*4,(y+1)*n*4),((y+(k===33?4*n:0))*w.w+x*n)*4)
+  }
+ }else px=render(plan,w,tiles.albedo,soils,view,$('show').checked?path:[])
+ scene.width=w.w;scene.height=w.h;ctx.putImageData(new ImageData(px,w.w,w.h),0,0)
+ if($('grid').checked){
+  ctx.fillStyle='#ffefd644'
+  for(let i=0;i<columns;i++)ctx.fillRect(i*n,0,1,w.h)
+  for(let j=0;j<rows;j++)ctx.fillRect(0,j*n,w.w,1)
+ }
+ if(!layer&&$('show').checked)for(const [cell,color] of [[plan.start,'#88f4da'],[plan.goal,'#ffad54']]){
+  const [x,y]=cell;ctx.fillStyle=color;ctx.fillRect((x+.41)*n|0,(y+.41)*n|0,Math.ceil(.18*n),Math.ceil(.18*n))
+ }
+ $('route').textContent=path.length?'Connected · '+((path.length-1)/n).toFixed(1)+' tile lengths':'No route between markers'
+ $('stats').textContent=plan.tiles.length+' modules · '+Math.round(100*w.wet.reduce((a,v)=>a+v,0)/Math.max(1,w.open.reduce((a,v)=>a+v,0)))+'% flooded'
+ $('undo').disabled=!history.length
+ $('hint').textContent=plan.name+' · '+meta.names[id-1]+' selected'
+}
+function tray(){
+ const box=$('tray');box.replaceChildren()
+ for(let k=1;k<=53;k++){
+  const e=meta.entries[k-1];if(e.kind!==$('group').value)continue
+  const b=document.createElement('button'),c=document.createElement('canvas')
+  c.width=c.height=64;c.getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(art[0].albedo[k]),64,64),0,0)
+  b.title=e.name;b.setAttribute('aria-label',e.name);b.setAttribute('aria-pressed',k===id)
+  b.append(c,e.id);b.onmouseenter=()=>{$('hover').textContent=e.name}
+  b.onclick=()=>{id=k;$('mode').value='tile';tray();renderScene()};box.append(b)
+ }
+ $('hover').textContent=meta.names[id-1]
+}
+function reset(){
+ plan=clone(plans[$('habitat').selectedIndex]);history.length=0
+ $('water').value=plan.water;$('swim').checked=plan.id==='BUR-054';renderScene()
+}
+function valid(p){
+ const int=(v,l,h)=>Number.isInteger(v)&&v>=l&&v<=h
+ const cell=a=>Array.isArray(a)&&int(a[0],0,15)&&int(a[1],1,8)
+ return plans.some(h=>h.id===p.id)&&Number.isFinite(p.water)&&p.water>=1&&p.water<=9&&cell(p.start)&&cell(p.goal)&&Array.isArray(p.tiles)&&p.tiles.length<=128&&p.tiles.every(a=>cell(a)&&int(a[2],1,26)&&int(a[3],0,3)&&(a[4]===0||int(a[4],39,53)))&&Array.isArray(p.entrances)&&p.entrances.length<=16&&p.entrances.every(a=>cell(a)&&int(a[2],27,38))
+}
+function download(url,name){const a=document.createElement('a');a.href=url;a.download=name;a.click()}
+async function init(){
+ for(const [name,url] of Object.entries(urls)){
+  const image=new Image();image.src=url;await image.decode()
+  const c=document.createElement('canvas');c.width=image.width;c.height=image.height
+  const g=c.getContext('2d');g.drawImage(image,0,0)
+  const bytes=g.getImageData(0,0,c.width,c.height).data
+  if(name.startsWith('soil'))soils[+name.slice(4)]=bytes
+  else{const lod=+name[3];art[lod]??={};art[lod][name.slice(5)]=loadTiles(meta,lod,bytes)}
+ }
+ for(const p of plans)$('habitat').add(new Option(p.name,p.id))
+ $('habitat').onchange=$('reset').onclick=reset
+ $('water').onpointerdown=remember
+ $('water').oninput=()=>{plan.water=+$('water').value;renderScene()}
+ for(const k of ['grid','swim','show','lod','view'])$(k).onchange=renderScene
+ $('group').onchange=tray
+ $('rotate').onclick=()=>{turn=(turn+1)%4;$('rotate').textContent='Rotate '+turn*90+'°'}
+ document.onkeydown=e=>{if(e.key.toLowerCase()==='r'&&e.target.tagName!=='INPUT')$('rotate').click()}
+ $('undo').onclick=()=>{if(history.length)plan=history.pop();$('water').value=plan.water;renderScene()}
+ scene.onclick=e=>{
+  const r=scene.getBoundingClientRect(),x=Math.floor((e.clientX-r.left)*16/r.width),y=Math.floor((e.clientY-r.top)*9/r.height)
+  if(x<0||y<0||x>15||y>8)return
+  const mode=$('mode').value,at=t=>t[0]===x&&t[1]===y
+  if(mode==='tile'&&id>=27&&id<=38){
+   remember();plan.entrances=plan.entrances.filter(t=>t[0]!==x);plan.entrances.push([x,1,id])
+  }else if(y===0){
+   if(mode!=='remove')return
+   remember();plan.entrances=plan.entrances.filter(t=>t[0]!==x)
+  }else if(mode==='start'||mode==='goal'){remember();plan[mode]=[x,y]}
+  else if(mode==='tile'&&id>=39){
+   const t=plan.tiles.find(at);if(!t){$('hint').textContent='Place a tunnel or room here first.';return}
+   remember();t[4]=t[4]===id?0:id
+  }else{
+   remember();plan.tiles=plan.tiles.filter(t=>!at(t))
+   if(mode==='tile')plan.tiles.push([x,y,id,turn,0])
+  }
+  renderScene()
+ }
+ $('png').onclick=()=>download(scene.toDataURL(),'Burrow.png')
+ $('save').onclick=()=>download('data:application/json;charset=utf-8,'+encodeURIComponent(JSON.stringify(plan)),'Burrow.json')
+ $('load').onclick=()=>$('file').click()
+ $('file').onchange=async e=>{
+  try{const p=JSON.parse(await e.target.files[0].text());if(!valid(p))throw Error()
+   $('habitat').value=p.id;reset();plan=p;$('water').value=p.water;renderScene()
+  }catch{$('hint').textContent='Invalid burrow layout.'}e.target.value=''
+ }
+ $('habitat').selectedIndex=2;tray();reset()
+}
+init().catch(e=>{$('route').textContent=e.message})
+</script></html>
