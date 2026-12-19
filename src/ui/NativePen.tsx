@@ -515,6 +515,7 @@ export function mountNativePen(cv: HTMLCanvasElement, setLocation: (place: strin
     viewLeft = left;
     const floor = Math.round(H * (inside ? .67 : .63)) + (inside ? 0 : GROUND_EXTRA) - depth;
     viewFloor = floor;
+    penView.maxDepth = inside ? 1 : Math.max(0, Math.min(1, (H - Math.ceil(56 / unit) - (floor - 19)) / 16));   // (his feet stay above the bottom edge, whatever the zoom or the scroll)
     const feet = floor + (inside ? 12 : -meadowBack(penView.depth));
     penView.worldUnit = unit;
     card.style.setProperty('--world-floor', floor * unit + 'px');

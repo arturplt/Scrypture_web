@@ -138,6 +138,7 @@ function usePen(root: React.RefObject<HTMLDivElement>, held: boolean, mood: Emot
             if (got >= 0) collect(list[got]);
           }
         }
+        if (w.depth > penView.maxDepth) w.depth = w.depthTo = penView.maxDepth;
         penView.depth = w.depth; penView.pos = w.pos; penView.width = W; penView.items = list; penView.ground = gLine ?? -1;
         if (!penView.hold) {   // forward in the meadow: lower (he is drawn from his feet); in front of the Start Here sign once he is past where it stands
           const H = dims.H, r = ratio();

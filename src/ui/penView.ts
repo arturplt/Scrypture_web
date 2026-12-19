@@ -6,6 +6,7 @@ export interface PenBuild { surface?: () => void; underground?: () => void; undo
 export const penView = {
   build: { tool: null, row: 1, open: false, selected: null } as PenBuild,
   /** the zoom step the pen is viewed at (0: one canvas pixel per device pixel, or per the screen's own scale), set by the corner mark */ zoom: 0,
+  /** how far forward he may walk (0..1): the zoomed-in pen has less ground on screen, so his feet would go down into the bottom edge; NativePen sets it each frame */ maxDepth: 1,
   panX: null as null | ((dx: number) => void), worldUnit: 0, depth: 0, exploring: false, pan: null as null | ((dy: number) => void),
   transition: null as null | { entering: boolean; at: number },
   pos: 0, width: 300,
