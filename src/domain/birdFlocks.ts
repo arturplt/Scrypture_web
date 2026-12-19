@@ -52,7 +52,7 @@ export function createFlyby(visible: readonly BirdSpecies[], rnd = Math.random, 
         const y = 40 + across * (pattern === 'cloud' ? 1 + 0.23 * wave : 1)
           + wave * (pattern === 'cloud' ? 6 : pattern === 'party' ? 4 : 1);
         // the flock beats its wings in bursts and glides between them, together (each bird a hair behind the one in front); geese beat slowly and long, gulls glide most of the time
-        const [flap, glide] = RHYTHM[pattern], at = (age - behind / 90 + phase * 0.04) % (flap + glide);
+        const [flap, glide] = RHYTHM[pattern], at = ((age - behind / 90 + phase * 0.04) % (flap + glide) + flap + glide) % (flap + glide);
         const frame = at > flap ? 3 : [2, 3, 4, 3][Math.floor(at * (pattern === 'wedge' ? 6 : 11) + phase) % 4];
         return { x: Math.round(direction === 1 ? x : width - x), y: Math.round(y), direction, frame };
       });

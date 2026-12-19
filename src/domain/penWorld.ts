@@ -1,3 +1,4 @@
+import { resetBird, stepBird } from './penBirdBehaviour';
 import { tunnels } from './penTunnels';
 import { BIRDS, type GroupName } from './birds';
 import { WILDLIFE } from './wildlifeBook';
@@ -233,6 +234,7 @@ export function residents(c: Chunk, visit = 0): Resident[] {
 // return/enter/exit states instead, so the same animal travels both ways.
 export function settleResidents(animals: Resident[], night: boolean) {
   for (const a of animals) {
+    if (a.species.zone === 'bird') resetBird(a);
     if (a.species.nocturnal === night) {
       if (a.state === 'sleep') {
         a.state = 'rest';
@@ -300,7 +302,7 @@ export function stepResidents(c: Chunk, animals: Resident[], night: boolean, dt:
       a.remaining = time;
       a.target = { x: point.x, y: point.y };
     };
-    const canGraze = !s.hunter && (zone === 'land' || zone === 'bird' || zone === 'shore');
+    const canGraze = !s.hunter && (zone === 'land' || zone === 'shore');
     const mind = mindOf(a), ground = zone === 'land' || zone === 'shore';
     tickNeeds(mind, a, animals, dt, env?.thirstRate ?? 1);
     a.hunger = Math.min(1, a.hunger + dt * (a.state === 'sleep' ? .004 : .021));
@@ -312,6 +314,10 @@ export function stepResidents(c: Chunk, animals: Resident[], night: boolean, dt:
         if (p.amount <= 0.01) a.remaining = 0;
       }
     } else if (a.state !== 'forage') a.patch = -1;
+    if (zone === 'bird') {
+      stepBird(c, a, animals, active, dt, mind);
+      continue;
+    }
     const underground = ['enter', 'exit', 'sleep', 'dig'].includes(a.state);
     const danger = zone === 'land' && !s.hunter && !underground &&
       animals.find((b) => b.species.hunter && b.state !== 'sleep' && b.y <= 0 && Math.abs(b.x - a.x) < 46 * (1.35 - .7 * mind.bold));
@@ -322,7 +328,7 @@ export function stepResidents(c: Chunk, animals: Resident[], night: boolean, dt:
         if (a.shelter === 'burrow') {
           a.node = path.length - 2;
           set('exit', Infinity, path[a.node]);
-        } else if (zone === 'air' || zone === 'bird') set('fly', 5, { x: 24 + r() * 208, y: -38 - r() * 65 });
+        } else if (zone === 'air') set('fly', 5, { x: 24 + r() * 208, y: -38 - r() * 65 });
         else set('rest', .1);
       }
     } else if (a.state === 'enter' || a.state === 'exit') {
@@ -390,29 +396,23 @@ export function stepResidents(c: Chunk, animals: Resident[], night: boolean, dt:
       } else if (patch !== -1) {
         a.patch = patch;
         set('forage', Infinity, c.food[patch]);
-      } else if (zone === 'bird' && a.state === 'fly' && a.y >= -16) set('feed', 1 + r() * 3);
-      else if (prey && Math.abs(prey.x - a.x) <= 6) set('feed', 2.5);
+      } else if (prey && Math.abs(prey.x - a.x) <= 6) set('feed', 2.5);
       else if (prey) set(Math.abs(prey.x - a.x) < 52 ? 'chase' : 'stalk', 0.45, prey);
       else if (zone === 'water') set('swim', 6, { x, y: 28 + r() * 55 });
-      else if (zone === 'bird' && a.perch && a.state !== 'perch' && r() < 0.38) {
-        set('perch', 4 + Math.hypot(a.perch.x - a.x, a.perch.y - a.y) / 44, a.perch);
-      } else if (zone === 'air' || (zone === 'bird' && (a.state === 'perch' || r() < 0.65))) {
-        set('fly', 4, { x, y: -30 - r() * 82 });
-      } else if (r() < 0.55 || a.y < -20) set(zone === 'bird' ? 'fly' : 'roam', 5, { x, y: zone === 'bird' ? -r() * 14 : 0 });
+      else if (zone === 'air') set('fly', 4, { x, y: -30 - r() * 82 });
+      else if (r() < 0.55 || a.y < -20) set('roam', 5, { x, y: 0 });
       else if (ground && r() < .3) set(r() < .65 ? 'groom' : 'stretch', 1.4 + r() * 2);
       else set(canGraze ? 'rest' : r() < 0.4 ? 'feed' : 'rest', 1 + r() * 4);
     }
-    // Walkers and feeding birds belong on the ground line: a food patch or a
+    // Walkers belong on the ground line: a food patch or a
     // roaming point above it only sets how far along they go, never how high.
     if (
-      (zone === 'land' || zone === 'shore' || (zone === 'bird' && (a.state === 'feed' || a.state === 'roam'))) &&
+      ground &&
       ['feed', 'rest', 'roam', 'forage', 'stalk', 'chase', 'alert', 'groom', 'stretch'].includes(a.state) && a.target.y < 0
     ) a.target = { x: a.target.x, y: 0 };
     const dx = a.target.x - a.x, dy = a.target.y - a.y, d = Math.hypot(dx, dy);
     const speed = ['return', 'enter', 'exit'].includes(a.state)
-      ? (zone === 'bird' || zone === 'air' ? 64 : 35)
-      : zone === 'bird'
-      ? 44
+      ? (zone === 'air' ? 64 : 35)
       : a.state === 'chase' || a.state === 'flee'
       ? 72
       : a.state === 'fly' || a.state === 'perch'

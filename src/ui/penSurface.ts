@@ -9,6 +9,13 @@ import { createPenPlant, type PenPlant } from './penPlants';
 import type { ValleyPainter } from './penValley';
 import type { PenLight } from './penLight';
 import { penView } from './penView';
+import { groundRegion } from '../domain/ground';
+
+/** How far the meadow reaches up from the floor line, as in /build: the ground band is this tall, with the four rows of things standing on it at these feet (from the floor line, nearest last). */
+export const GROUND_H = 131, ROW_FEET = [-100, -72, -42, -8];
+/** how much taller the pen's ground is than the path picture alone (the sky and ranges stay where they were) */
+export const GROUND_EXTRA = GROUND_H - 61;
+const STRIP_H = 340;
 
 // Cache the stationary scenery separately from the rigged Floralite specimens.
 // A margin on both sides lets the camera walk without rebuilding four rows.
@@ -18,7 +25,7 @@ export function createSurface(painter: ValleyPainter) {
   const row = document.createElement('canvas'), strip = document.createElement('canvas');
   const rg = row.getContext('2d')!, sg = strip.getContext('2d')!;
   row.height = 240;
-  strip.height = 272;
+  strip.height = STRIP_H;
   let origin = 0, revision = -1, previous: readonly Built[] | undefined, previousLight = '';
   return (
     g: CanvasRenderingContext2D,
@@ -41,11 +48,18 @@ export function createSurface(painter: ValleyPainter) {
       previous = built;
       previousLight = key;
       sg.clearRect(0, 0, strip.width, strip.height);
+      // the ground, as in /build: soil colour, then repeating strips of each biome's ground, nearer ones lower
+      const top = STRIP_H - GROUND_H, [upper, lower] = groundRegion((left + w / 2) / CHUNK).soil, soil = sg.createLinearGradient(0, top, 0, STRIP_H);
+      soil.addColorStop(0, upper);
+      soil.addColorStop(1, lower);
+      sg.fillStyle = soil;
+      sg.fillRect(0, top, strip.width, GROUND_H);
+      for (let y = top + 5; y <= STRIP_H + 6; y += 6) painter.ground(sg, origin, strip.width, CHUNK, y, Math.min(3, Math.floor((y - top) / 34)), light);
       painter.path(rg, origin, strip.width);
-      sg.drawImage(row, 0, strip.height - 61);
+      sg.drawImage(row, 0, STRIP_H - 61);
       for (let i = 0; i < 4; i++) {
         painter.row(rg, i, (left + w / 2) / CHUNK, CHUNK, origin, strip.width, row.height, built, { scale: 1, light, selected: penView.build.selected });
-        sg.drawImage(row, 0, 2 + i * 8);
+        sg.drawImage(row, 0, STRIP_H + ROW_FEET[i] - (row.height - 1));
       }
     }
     g.drawImage(strip, origin - left, floor - strip.height);

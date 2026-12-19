@@ -1,4 +1,5 @@
-import { BIRDS, birdUrl, FLIGHT_CYCLE } from '../domain/birds';
+import { birdFrame } from '../domain/penBirdBehaviour';
+import { BIRDS, birdUrl } from '../domain/birds';
 import { FISHING, fishUrl } from '../domain/fishingBook';
 import { LEP_ATLAS_URL, lepCell, LEPIDOPTERA } from '../domain/lepidoptera';
 import { WILDLIFE, wildUrl } from '../domain/wildlifeBook';
@@ -12,8 +13,7 @@ const insects = new Map(LEPIDOPTERA.map((b, i) => [b.id, i]));
 export function actorFrame(a: Resident, time: number) {
   const id = a.species.id, b = birds.get(id), f = fish.get(id), l = insects.get(id);
   if (b) {
-    const moving = a.state !== 'sleep' && Math.hypot(a.target.x - a.x, a.target.y - a.y) > 0.5;
-    const frame = moving ? FLIGHT_CYCLE[Math.floor(time * 9) % 4] : a.state === 'feed' ? Math.floor(time * 3) % 2 : 0;
+    const frame = birdFrame(a, b, time);
     return { url: birdUrl(b), sx: frame * b.frame, sy: 0, w: b.frame, h: b.frame, foot: b.ground };
   }
   if (f) {

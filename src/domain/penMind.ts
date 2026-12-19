@@ -51,7 +51,7 @@ export function mindOf(a: Resident): Mind {
 
 /** Move the needs on by dt seconds. `others` are the animals sharing the chunk. */
 export function tickNeeds(m: Mind, a: Resident, others: Resident[], dt: number, thirstRate = 1) {
-  const asleep = a.state === 'sleep', resting = ['rest', 'groom', 'stretch', 'feed'].includes(a.state);
+  const asleep = a.state === 'sleep', resting = ['rest', 'groom', 'stretch', 'feed', 'perch'].includes(a.state);
   m.thirst = Math.min(1, m.thirst + dt * thirstRate * (asleep ? .002 : .011));
   m.energy = asleep
     ? Math.min(1, m.energy + dt * .06)

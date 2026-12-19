@@ -1,3 +1,4 @@
+import { treeBird } from '../domain/penBirdBehaviour';
 import { useLayoutEffect, useRef, useState } from 'react';
 import { actions, store } from '../data/hooks';
 import {
@@ -17,6 +18,10 @@ import { type Colonies, type ColonySave, DEPTH_ROWS, regionAt, roomChunk, roomKe
 import { penDay } from '../domain/penDay';
 import { actOf, RARE_SPECIES } from '../domain/fieldNotes';
 import { bodyScale, depth as depthOf } from './penScale';
+import { groundRegion } from '../domain/ground';
+import { GROUND_EXTRA, GROUND_H, ROW_FEET } from './penSurface';
+/** how far the distant land stands above the ground's top edge */
+const LAND_LIFT = 5;
 import { eaves, lodgers, mouseHole } from './penLodgers';
 import { createValleyPainter } from './penValley';
 import { penView, type ScopeBird } from './penView';
@@ -349,7 +354,7 @@ export function mountNativePen(cv: HTMLCanvasElement, setLocation: (place: strin
     const mid = Math.floor(W / 2);
     for (const b of [...store.getState().valley.placed].sort((a, c) => c.depth - a.depth)) {
       const e = entry(b.entry), row = Math.min(3, Math.floor(b.depth * 4));
-      const fx = valleyDelta(b.x, (viewLeft + mid) / CHUNK) * CHUNK + mid, fy = viewFloor - 31 + row * 8;
+      const fx = valleyDelta(b.x, (viewLeft + mid) / CHUNK) * CHUNK + mid, fy = viewFloor + ROW_FEET[row];
       if (e && inside_(e, fx, fy)) return { room: false, id: b.id, x: b.x, y: 0, row, depth: b.depth };
     }
     return null;
@@ -453,7 +458,7 @@ export function mountNativePen(cv: HTMLCanvasElement, setLocation: (place: strin
       mid = Math.floor(W / 2),
       left = Math.round(pos * CHUNK) - mid;
     viewLeft = left;
-    const floor = Math.round(H * (inside ? .67 : .63)) - depth;
+    const floor = Math.round(H * (inside ? .67 : .63)) + (inside ? 0 : GROUND_EXTRA) - depth;
     viewFloor = floor;
     const feet = floor + (inside ? 12 : -19 + Math.round(penView.depth * 16));
     penView.worldUnit = unit;
@@ -505,7 +510,7 @@ export function mountNativePen(cv: HTMLCanvasElement, setLocation: (place: strin
       }
       return;
     }
-    const skyH = Math.max(0, floor - 40);
+    const horizon = inside ? floor : floor - GROUND_EXTRA, skyH = Math.max(0, horizon - 40);   // (the sky and ranges stay where they were: the wider ground is added below them)
     for (let j = 0; j < 20; j++) {
       g.fillStyle = 'rgb(' + Math.round((83 + j * 7) * (1 - night * .88)) + ',' +
         Math.round((146 + j * 4) * (1 - night * .88)) + ',' + Math.round((203 + j) * (1 - night * .72)) + ')';
@@ -544,9 +549,11 @@ export function mountNativePen(cv: HTMLCanvasElement, setLocation: (place: strin
     const buildings = settings.valeBuildings ?? true;
     let perches: ReturnType<typeof surface> | undefined;
     if (floor > 0) {
+      g.fillStyle = groundRegion(pos).soil[0];
+      g.fillRect(0, floor - GROUND_H - LAND_LIFT - 20, W, LAND_LIFT + 26);
       for (const kind of ['ranges', 'land'] as const) {
         painter.backdrop(lg, kind, Math.round(pos * CHUNK / (kind === 'ranges' ? 4 : 2)) - mid, W, buildings);
-        g.drawImage(layer, 0, floor - 165);
+        g.drawImage(layer, 0, floor - GROUND_H - 122 - LAND_LIFT + 6);   // (the ranges and land stand LAND_LIFT above the ground's top edge; the gap is filled with the ground's own colour)
       }
       perches = surface(g, left, floor, W, st.valley.placed, settings, penView.light, clock);
       for (const b of st.valley.placed) {
@@ -555,7 +562,7 @@ export function mountNativePen(cv: HTMLCanvasElement, setLocation: (place: strin
             kind: b.entry,
             key: b.id,
             x: mid + Math.round(valleyDelta(b.x, pos) * CHUNK),
-            y: floor - 43,
+            y: floor + ROW_FEET[Math.min(3, Math.floor(b.depth * 4))] - 12,
             w: 44,
             h: 60,
           });
@@ -650,7 +657,7 @@ export function mountNativePen(cv: HTMLCanvasElement, setLocation: (place: strin
       for (const a of entry.animals) {
         if (a.shelter !== 'nest') continue;
         const k = (a.slot + variant) % 3;
-        const perch = branches?.find((p) =>
+        const perch = !treeBird(a.species.id) ? undefined : branches?.find((p) =>
           roosts.every((other) => Math.abs(p.x - other.x) > 40 || Math.abs(p.y - other.y) > 38)
         );
         const nest = perch ?? { x: a.slot === 14 ? 85 : a.slot === 15 ? 172 : c.food[k].x, y: a.slot >= 14 ? -12 : -23 };
@@ -696,8 +703,13 @@ export function mountNativePen(cv: HTMLCanvasElement, setLocation: (place: strin
       }
       // Nobody crowds the front edge: each animal keeps its own lane and drifts a little in depth as it walks,
       // the big ones further back, and the far ones are drawn first so the near ones pass in front.
-      const onGround = (a: Resident) => a.y <= 4 && (a.species.zone === 'land' || a.species.zone === 'shore' || (a.species.zone === 'bird' && ['feed', 'roam', 'rest'].includes(a.state) && a.y > -2));
-      const back = (a: Resident) => onGround(a) ? Math.round(depthOf(a.species.name, a.slot, a.x) * Math.min(1, 1 - Math.max(0, a.y) / 4)) : 0;   // (eases out to nothing over the first pixels of a burrow, so nobody pops)
+      const onGround = (a: Resident) => a.y <= 4 && (a.species.zone === 'land' || a.species.zone === 'shore' || (a.species.zone === 'bird' && ['feed', 'roam', 'rest'].includes(a.state)));
+      // Birds already fly to their exact landing depth. Only walkers need a lane offset.
+      const back = (a: Resident) => {
+        if (!onGround(a)) return 0;
+        if (a.species.zone === 'bird') return -Math.round(a.y);
+        return Math.round(depthOf(a.species.name, a.slot, a.x) * Math.min(1, 1 - Math.max(0, a.y) / 4));
+      };
       const order = [...entry.animals].sort((p, q) => back(q) - back(p));
       // Evidence: a walker leaves prints every few steps, anything that fed leaves a sign. They fade out over a couple of minutes.
       {
@@ -737,7 +749,7 @@ export function mountNativePen(cv: HTMLCanvasElement, setLocation: (place: strin
         if (a.species.zone === 'bird' ? !settings.birds : !wildOn) continue;
         if (statusOf(a.species, env.month) === 'away' || departed.has(a)) continue;
         const walker = a.species.zone === 'land' || a.species.zone === 'shore', sc = walker ? bodyScale(a.species.name) : 1;
-        const ax = x + Math.round(a.x), ay = floor + Math.round(a.y) - back(a);
+        const ax = x + Math.round(a.x), ay = floor + Math.round(a.y) - (walker ? back(a) : 0);
         if (ax < -64 || ax > W + 64 || ay < -32 || ay > H + 80) continue;
         let f = actorFrame(a, clock), img = image(f.url);
         if (img) previous.set(a, { img, f });

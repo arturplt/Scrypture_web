@@ -16,7 +16,7 @@ vi.mock(
 vi.mock('./PenScope', () => ({ scopeIsOn: () => false, setScope: vi.fn() }));
 vi.mock('../i18n/useT', () => ({ useT: () => {} }));
 vi.mock('./penValley', () => ({ createValleyPainter: () => ({ backdrop() {}, destroy() {} }) }));
-vi.mock('./penSurface', () => ({ createSurface: () => () => new Map() }));
+vi.mock('./penSurface', () => ({ createSurface: () => () => new Map(), GROUND_EXTRA: 70, GROUND_H: 131, ROW_FEET: [-100, -72, -42, -8] }));
 afterEach(() => vi.unstubAllGlobals());
 
 it('can draw every animal pose at 1× without sampling outside a file', async () => {
@@ -93,12 +93,12 @@ it('navigates the cottage and tunnel cutaway without moving the saved anchor, th
 
     const click = (clientX: number, clientY: number) =>
       listeners.get('click')!({ clientX, clientY, target: { closest: () => false } });
-    click(278, 197);
+    click(278, 197 + 70);
     expect(places[places.length - 1]).toBe('cottage');
     penView.apply!(1100);
     leave.current();
     penView.apply!(1200);
-    click(200 + generateChunk(44).route[0].x, 252);
+    click(200 + generateChunk(44).route[0].x, 252 + 70);
     expect(places[places.length - 1]).toBe('below');
     penView.pan?.(200);
     penView.panX?.(60);
