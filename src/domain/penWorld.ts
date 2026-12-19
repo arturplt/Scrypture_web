@@ -10,8 +10,9 @@ import { VALE_REGIONS, type ValeRegion } from './vale';
 
 export const CHUNK = VALE_PX_PER_PW;
 export const wrapChunk = (x: number) => ((x % VALLEY_PW) + VALLEY_PW) % VALLEY_PW;
-export function grid(w: number, h: number, dpr: number) {
-  const magnification = Math.max(1, Math.round(dpr));
+/** `zoom` steps the magnification up (bigger pixels, a closer view) or down (never below one device pixel). */
+export function grid(w: number, h: number, dpr: number, zoom = 0) {
+  const magnification = Math.max(1, Math.round(dpr) + zoom);
   const unit = magnification / dpr;
   return { unit, width: Math.ceil(w / unit), height: Math.ceil(h / unit) };
 }

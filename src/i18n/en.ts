@@ -974,6 +974,7 @@ export const en = {
   "groupRock": "Rock throwing",
   "luckyShot": "LUCKY SHOT!",
   "rockThrowing": "Rock Throwing",
+  "penZoom": "Zoom",
   "penFull": "Full screen pen",
   "gamesHint": "Rock Throwing and Paperplane.",
   "arcadeMode": "Arcade Mode",

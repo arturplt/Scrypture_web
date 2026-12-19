@@ -1188,6 +1188,8 @@ img, svg, canvas { -webkit-user-drag: none; user-drag: none; }
 .scene-vale-ranges canvas, .scene-vale-land canvas { height: 100%; width: auto; flex: none; image-rendering: pixelated; }
 /* the ground takes the colour of the region (the shader does it with WebGL; this is for the page's own pictures) */
 .scene > .scene-grass:not(.scene-oak), .scene-ground { filter: var(--ground-filter, none); }
+.pen-zoom-mark { right: auto; left: calc(6 * var(--u)); }
+:root.pen-full[data-layout] .pen-zoom-mark { top: calc(48 * var(--u)); }
 .pen-valley-mark { top: calc(58 * var(--u)); }
 .pen-build-mark { top: calc(94 * var(--u)); }
 :root.pen-full[data-layout] .pen-valley-mark { top: calc(84 * var(--u)); }

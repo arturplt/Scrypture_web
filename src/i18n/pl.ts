@@ -975,6 +975,7 @@ export const pl: Record<Key, string> = {
   "groupRock": "Rzucanie kamieni",
   "luckyShot": "SZCZĘŚLIWY RZUT!",
   "rockThrowing": "Rzucanie Kamieniami",
+  "penZoom": "Przybliż",
   "penFull": "Zagroda na całym ekranie",
   "gamesHint": "Rzucanie kamieniami i papierowy samolot.",
   "arcadeMode": "Tryb Arcade",

@@ -5,6 +5,7 @@ import { DAY } from './penLight';
 export interface PenBuild { surface?: () => void; underground?: () => void; undo?: () => void; redo?: () => void; tool: string | null; row: number; /** the menu is open: with no tool in hand, things can be picked up and moved */ open: boolean; /** the id of what was picked up, outdoors or in a room */ selected: string | null }
 export const penView = {
   build: { tool: null, row: 1, open: false, selected: null } as PenBuild,
+  /** the zoom step the pen is viewed at (0: one canvas pixel per device pixel, or per the screen's own scale), set by the corner mark */ zoom: 0,
   panX: null as null | ((dx: number) => void), worldUnit: 0, depth: 0, exploring: false, pan: null as null | ((dy: number) => void),
   transition: null as null | { entering: boolean; at: number },
   pos: 0, width: 300,

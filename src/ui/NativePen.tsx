@@ -125,7 +125,7 @@ export function mountNativePen(cv: HTMLCanvasElement, setLocation: (place: strin
     return { w, h, px: e.pivot[0], py: e.pivot[1] };
   };
   const layer = document.createElement('canvas'), lg = layer.getContext('2d')!;
-  let offsetX = 0, offsetY = 0, unit = 1, W = 0, H = 0, dpr = 0, dirty = true, avatar: HTMLCanvasElement | null = null;
+  let zoomNow = 0, offsetX = 0, offsetY = 0, unit = 1, W = 0, H = 0, dpr = 0, dirty = true, avatar: HTMLCanvasElement | null = null;
   let sky: Sky = { stars: [], lines: [] };
   let viewLeft = 0, viewFloor = 0, insideRoom = -1, suppress = false;
   let last = 0, clock = 0, acc = 0, skyAt = -Infinity, night = 0, sunX = 0, sunUp = 0;
@@ -456,10 +456,11 @@ export function mountNativePen(cv: HTMLCanvasElement, setLocation: (place: strin
       leave.current();
     }
     const still = !!st.settings.reduceMotion || matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (dirty || devicePixelRatio !== dpr || !avatar?.isConnected) {
+    if (dirty || devicePixelRatio !== dpr || penView.zoom !== zoomNow || !avatar?.isConnected) {
       dpr = devicePixelRatio || 1;
       dirty = false;
-      const size = grid(host.clientWidth, host.clientHeight, dpr);
+      zoomNow = penView.zoom;
+      const size = grid(host.clientWidth, host.clientHeight, dpr, zoomNow);
       unit = size.unit;
       W = size.width;
       H = size.height;
@@ -478,7 +479,7 @@ export function mountNativePen(cv: HTMLCanvasElement, setLocation: (place: strin
         const box = avatar.offsetParent?.getBoundingClientRect();
         offsetX = sx + base.left - (box?.left ?? 0);
         offsetY = sy + base.top - (box?.top ?? 0);
-        avatar.style.width = avatar.width + 'px';
+        avatar.style.width = avatar.width * (Math.max(1, Math.round(dpr) + zoomNow) / Math.max(1, Math.round(dpr))) + 'px';   // (one CSS pixel per texel, times the zoom step)
       }
       card.style.setProperty('--world-unit', String(unit));
       card.style.setProperty('--meadow-back', BACK * unit + 'px');
