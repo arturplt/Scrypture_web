@@ -1061,6 +1061,8 @@ export const en = {
   "appsGroupPlay": "Play",
   "appsInfo": "About these apps",
   "pixelite": "Pixelite",
+  "fireworks": "Pyrorite",
+  "fireworksHint": "Layer bursts, mix sounds and choreograph a show over Coniston Water.",
   "pixeliteHint": "Turn any picture into pixel art: lay a grid over it and every cell becomes one pixel.",
   "pxTimeline": "Timeline",
   "pxPlay": "Play",

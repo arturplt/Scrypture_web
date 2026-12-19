@@ -61,6 +61,7 @@ const loaders = {
   Rhythm: () => import('./screens/Rhythm'),
   Breakrite: () => import('./screens/Breakrite'),
   Maluchrite: () => import('./screens/Maluchrite'),
+  Fireworks: () => import('./screens/Fireworks'),
   Floralite: () => import('./screens/Floralite'),
   Faunarite: () => import('./screens/Faunarite'),
   ValleyMap: () => import('./screens/ValleyMap'),
@@ -100,6 +101,7 @@ const Pushups = lz(loaders.Pushups, 'Pushups');
 const Rhythm = lz(loaders.Rhythm, 'Rhythm');
 const Breakrite = lz(loaders.Breakrite, 'Breakrite');
 const Maluchrite = lz(loaders.Maluchrite, 'Maluchrite');
+const Fireworks = lz(loaders.Fireworks, 'Fireworks');
 const Floralite = lz(loaders.Floralite, 'Floralite');
 const Faunarite = lz(loaders.Faunarite, 'Faunarite');
 const ValleyMap = lz(loaders.ValleyMap, 'ValleyMap');
@@ -153,6 +155,7 @@ function Screen({ route }: { route: string }) {
   if (route === '/apps/rhythm') return <Rhythm />;
   if (route === '/apps/breakrite') return <Breakrite />;
   if (route === '/apps/maluchrite') return <Maluchrite />;
+  if (route === '/apps/fireworks') return <Fireworks />;
   if (route === '/apps/floralite') return <Floralite />;
   if (route === '/apps/faunarite') return <Faunarite />;
   if (route === '/apps/valley') return <ValleyMap />;
@@ -190,7 +193,7 @@ function NavButton({ d, active, label, size, badge, showLabel }: { d: (typeof NA
 
 export function App() {
   const route = useRoute();
-  const playing = route.startsWith('/games/play/') || route.startsWith('/games/paperplane/play/') || route === '/games/paperplane/generate' || route.startsWith('/apps/mindmap/') || route === '/apps/exercise/pushups' || route === '/apps/quiz' || route === '/apps/rhythm' || route === '/apps/breakrite' || route === '/apps/maluchrite';   // the game wants the whole screen: no bottom bar
+  const playing = route.startsWith('/games/play/') || route.startsWith('/games/paperplane/play/') || route === '/games/paperplane/generate' || route.startsWith('/apps/mindmap/') || route === '/apps/exercise/pushups' || route === '/apps/quiz' || route === '/apps/rhythm' || route === '/apps/breakrite' || route === '/apps/maluchrite' || route === '/apps/fireworks';   // the game wants the whole screen: no bottom bar
   const { t, lang } = useI18n();
   const stage = useStage(), mountedIds = [stage.live, stage.id].filter((x, i, a): x is string => !!x && a.indexOf(x) === i);
   useEffect(() => { if (!penFlag('nogrow')) actions.settleGarden(); }, []);   // (the planted growth-stage plants grow up to today, once as the app opens)

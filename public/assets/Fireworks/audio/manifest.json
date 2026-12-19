@@ -1,0 +1,105 @@
+{
+  "file": "fireworks.wav",
+  "sampleRate": 32000,
+  "channels": 1,
+  "clips": {
+    "willow": [
+      {
+        "offsetMs": 0,
+        "durationMs": 2200
+      },
+      {
+        "offsetMs": 2220,
+        "durationMs": 2200
+      },
+      {
+        "offsetMs": 4440,
+        "durationMs": 2200
+      }
+    ],
+    "chrysanthemum": [
+      {
+        "offsetMs": 6660,
+        "durationMs": 1500
+      },
+      {
+        "offsetMs": 8180,
+        "durationMs": 1500
+      },
+      {
+        "offsetMs": 9700,
+        "durationMs": 1500
+      }
+    ],
+    "palm": [
+      {
+        "offsetMs": 11220,
+        "durationMs": 1800
+      },
+      {
+        "offsetMs": 13040,
+        "durationMs": 1800
+      },
+      {
+        "offsetMs": 14860,
+        "durationMs": 1800
+      }
+    ],
+    "peony": [
+      {
+        "offsetMs": 16680,
+        "durationMs": 1200
+      },
+      {
+        "offsetMs": 17900,
+        "durationMs": 1200
+      },
+      {
+        "offsetMs": 19120,
+        "durationMs": 1200
+      }
+    ],
+    "ring": [
+      {
+        "offsetMs": 20340,
+        "durationMs": 1400
+      },
+      {
+        "offsetMs": 21760,
+        "durationMs": 1400
+      },
+      {
+        "offsetMs": 23180,
+        "durationMs": 1400
+      }
+    ],
+    "crossette": [
+      {
+        "offsetMs": 24600,
+        "durationMs": 1600
+      },
+      {
+        "offsetMs": 26220,
+        "durationMs": 1600
+      },
+      {
+        "offsetMs": 27840,
+        "durationMs": 1600
+      }
+    ],
+    "lift": [
+      {
+        "offsetMs": 29460,
+        "durationMs": 800
+      },
+      {
+        "offsetMs": 30280,
+        "durationMs": 800
+      },
+      {
+        "offsetMs": 31100,
+        "durationMs": 800
+      }
+    ]
+  }
+}

@@ -1062,6 +1062,8 @@ export const la: Record<Key, string> = {
   "appsGroupPlay": "Ludus",
   "appsInfo": "De his instrumentis",
   "pixelite": "Pixelite",
+  "fireworks": "Pyrorite",
+  "fireworksHint": "Lumina sonosque misce et spectaculum super lacum compone.",
   "pixeliteHint": "Imaginem in pixelorum artem muta: cratem impone et quaeque cella unum pixel fit.",
   "pxTimeline": "Linea temporis",
   "pxPlay": "Age",

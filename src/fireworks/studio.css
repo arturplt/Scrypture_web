@@ -1,0 +1,120 @@
+.fw{--gold:url(/assets/frames/gold_thick.png);--green:url(/assets/frames/green_button.png);--red:url(/assets/frames/red_button.png);--stone:url(/assets/frames/grey_gun.png);--trim:url(/assets/frames/gold_thin.png);background:var(--bg-1,#23211a);color:var(--text,#e8e5d2);min-height:100dvh;padding:10px;font:14px/1.35 system-ui,sans-serif}
+.fw *{box-sizing:border-box}
+.fw-wrap{max-width:1060px;margin:auto}
+.fw header,.fw-line,.fw-row{display:flex;align-items:center;gap:6px;justify-content:space-between}
+.fw header{margin-bottom:8px}
+.fw h1,.fw h2,.fw button{font:10px/1.45 'Press Start 2P',monospace;text-shadow:1px 2px #140e08;margin:0}
+.fw h1{font-size:17px;letter-spacing:1px;color:#ffd386}
+.fw h1 span{color:#86cac2}
+.fw h2{margin-right:auto;color:#ffda92}
+.fw small{font-size:13px;color:#e3d6b8}
+.fw-grid{display:grid;grid-template-columns:minmax(0,1fr) 352px;grid-template-areas:'sky controls' 'play controls' 'show controls';gap:8px;align-items:start;grid-template-rows:auto auto 1fr}
+.fw section,.fw button{border:solid transparent;background:none;image-rendering:pixelated}
+.fw section{border-width:11px;border-image:var(--gold) 16 fill;padding:3px}
+.fw .fw-sky{grid-area:sky;padding:0;border-width:10px}
+.fw canvas{width:100%;display:block;image-rendering:pixelated;cursor:pointer;touch-action:none}
+.fw-play{grid-area:play}
+.fw-controls{grid-area:controls}
+.fw-show{grid-area:show}
+.fw button{border-width:7px;border-image:var(--stone) 8 fill;color:#fff5cd;font-size:9px;min-height:36px;padding:2px 4px;cursor:pointer;touch-action:manipulation;min-width:0}
+.fw button.green,.fw button[aria-pressed=true],.fw button.lit{border-image-source:var(--green)}
+.fw button.red{border-image-source:var(--red)}
+.fw button:disabled:not(.lit):not(.fw-piano button){opacity:.56}
+.fw button:disabled{cursor:default}
+.fw button:enabled:hover{filter:brightness(1.23)}
+.fw button:enabled:active{transform:translateY(1px)}
+.fw button:focus-visible{outline:2px solid #ffe186;outline-offset:1px}
+.fw-row button{flex:1}
+.fw-line{margin:5px 0}
+.fw-play .fw-line{margin:3px 0 0}
+.fw-line button,.fw header button{min-height:32px}
+.fw select{background:#241c12;color:#fff1c8;font:inherit;border:1px solid #96612a;padding:5px}
+.fw-piano{position:relative;display:flex;gap:2px;background:#161009;padding:0;margin-top:7px;height:66px}
+.fw .fw-piano button{flex:1;display:flex;align-items:end;justify-content:center;padding:0 0 6px;color:#432c1b;background:#ffecc3;border:0;box-shadow:inset 0 -5px #b38355,inset 0 3px #fff7df;text-shadow:none}
+.fw .fw-piano button.sharp{position:absolute;width:7.5%;margin-left:-3.75%;height:58%;background:#25221b;box-shadow:inset 0 -5px #100e09,inset 0 3px #59513a;color:#ffdf9f;font:14px monospace}
+.fw .fw-piano button[aria-pressed=true]{background:#7edac1;color:#163529;box-shadow:inset 0 -5px #33857a,inset 0 3px #caffdd}
+.fw-shapes,.fw-colours,.fw-slots{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;margin:7px 0}
+.fw .fw-shapes button{border:2px solid #805525;background:#171520;padding:0}
+.fw .fw-shapes button[aria-pressed=true]{border-color:#ffce65;background:#283c32}
+.fw-shapes img{width:100%;max-width:52px;aspect-ratio:1;display:block;margin:auto;image-rendering:pixelated}
+.fw-colours,.fw-slots{grid-template-columns:repeat(8,minmax(0,1fr))}
+.fw .fw-colours button{border:2px solid #210f07;color:#19130b;font:900 18px/1 system-ui;min-height:32px;padding:0;box-shadow:inset 0 -4px #0003;text-shadow:none}
+.fw .fw-colours button[aria-pressed=true]{outline:2px solid #ffedb9}
+.fw .fw-members{margin:4px 0}
+.fw .fw-members button{font-size:8px;padding:0;border-width:5px}
+.fw .fw-members button.red{flex:0 0 34px}
+.fw label{display:flex;align-items:center;gap:5px;min-height:30px}
+.fw input{accent-color:#ffbe66;cursor:pointer}
+.fw input[type=checkbox]{width:16px;height:16px}
+.fw .fw-range{display:grid;grid-template-columns:62px 1fr 65px;min-height:35px}
+.fw-range input{min-width:0;width:100%;margin:0}
+.fw output{font:13px monospace;text-align:right;color:#ffdb98}
+.fw-controls>h2{margin:13px 0 4px}
+.fw .fw-slots button{padding:0;font-size:8px;border-width:5px;min-height:42px}
+.fw-slots span{display:flex;justify-content:center;gap:2px;margin-top:4px}
+.fw-slots i{width:5px;height:5px}
+.fw summary{cursor:pointer;color:#f8d198;padding:4px}
+.fw section.fw-show{border-image-source:var(--trim)}
+.fw-show>.fw-line{margin-top:0}
+:root[data-layout] .app.playing .content:has(.fw){padding:0}
+@media(max-width:800px){
+.fw{padding:6px}
+.fw-wrap{max-width:590px}
+.fw-grid{grid-template-columns:100%;grid-template-areas:'sky' 'play' 'controls' 'show';grid-template-rows:auto;gap:5px}
+.fw header{margin-bottom:4px}
+.fw h1{font-size:13px}
+.fw .fw-piano{height:58px}
+.fw section,.fw .fw-sky{border-width:8px}
+.fw button{font-size:8px}
+.fw-shapes img{max-width:40px}
+.fw-shapes,.fw-colours{margin:5px 0}
+.fw-line{margin:2px 0}
+.fw h2{font-size:9px}
+.fw-play small{font-size:12px}
+.fw .fw-slots button{font-size:7px}
+}
+.fw-shapes img{max-width:48px}
+.fw-play .fw-line small{line-height:1.3}
+.fw .fw-members button{font-size:9px}
+@media(max-width:800px){
+.fw-grid{gap:4px}
+.fw .fw-shapes img{max-width:38px;image-rendering:auto}
+.fw .fw-piano{height:54px}
+.fw .fw-shapes,.fw .fw-colours{gap:3px}
+.fw .fw-members button{font-size:8px}
+.fw-show .fw-line{gap:3px}
+.fw .fw-members{margin:1px 0}
+.fw-controls .fw-line{margin:0}
+}
+
+.fw header h1{margin-right:auto}
+.fw-theatre[hidden]{display:none}
+.fw-theatre{
+  position:fixed;inset:0;z-index:2147483647;overflow:hidden;
+  background:#02031a;touch-action:none;overscroll-behavior:none;
+}
+.fw-landscape{
+  position:absolute;inset:0;display:block;
+  width:100vw;height:100vh;width:100dvw;height:100dvh;
+}
+.fw-landscape canvas{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:contain;image-rendering:pixelated}
+.fw-landscape button{
+  position:absolute;top:max(8px,env(safe-area-inset-top));right:max(8px,env(safe-area-inset-right));
+  width:44px;height:44px;color:white;font:24px/1 monospace;
+  border:7px solid transparent;border-image:url(/assets/frames/red_button.png) 8 fill;
+  background:transparent;image-rendering:pixelated;cursor:pointer;opacity:.65;
+}
+.fw-landscape button:hover,.fw-landscape button:focus-visible{opacity:1}
+@media(orientation:portrait){
+  .fw-landscape{
+    width:100vh;height:100vw;width:100dvh;height:100dvw;
+    transform-origin:top left;transform:translateX(100vw) rotate(90deg);
+    transform:translateX(100dvw) rotate(90deg);
+  }
+  .fw-landscape button{right:max(8px,env(safe-area-inset-bottom))}
+}
+@media(max-width:440px){
+  .fw header{gap:3px}
+  .fw header button{font-size:7px;padding:0 1px;border-width:5px}
+  .fw header h1{font-size:11px}
+}

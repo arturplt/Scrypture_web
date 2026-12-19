@@ -19,6 +19,7 @@ const GROUPS: { title: Key; apps: App[] }[] = [
     { path: '/apps/rhythm', icon: 'soul_active', name: 'rhythm', hint: 'rhythmHint' },
   ] },
   { title: 'appsGroupCreate', apps: [
+    { path: '/apps/fireworks', icon: 'soul_active', name: 'fireworks', hint: 'fireworksHint' },
     { path: '/apps/pixelite', icon: 'pencil_yellow', name: 'pixelite', hint: 'pixeliteHint' },
     { path: '/apps/floralite', icon: 'berry', name: 'floralite', hint: 'floraliteHint' },
     { path: '/apps/faunarite', icon: 'berry', name: 'faunarite', hint: 'faunariteHint' },

@@ -1,0 +1,5739 @@
+{
+  "width": 1000,
+  "height": 1023,
+  "origin": "top-left",
+  "rect": "x y width height",
+  "normal": "linear RGB +X right +Y up +Z viewer",
+  "extrusion": 1,
+  "gutter": 1,
+  "atlases": {
+    "color": "../../public/assets/Fireworks/atlas/color.png",
+    "normal": "../../public/assets/Fireworks/atlas/normal.png",
+    "height": "../../public/assets/Fireworks/atlas/height.png"
+  },
+  "sourceSize": [
+    128,
+    128
+  ],
+  "sourcePivot": [
+    64,
+    64
+  ],
+  "loop": false,
+  "animations": [
+    {
+      "type": "willow",
+      "first": 0,
+      "count": 44,
+      "durationMs": 2200
+    },
+    {
+      "type": "chrysanthemum",
+      "first": 44,
+      "count": 30,
+      "durationMs": 1500
+    },
+    {
+      "type": "palm",
+      "first": 74,
+      "count": 36,
+      "durationMs": 1800
+    },
+    {
+      "type": "peony",
+      "first": 110,
+      "count": 24,
+      "durationMs": 1200
+    },
+    {
+      "type": "ring",
+      "first": 134,
+      "count": 28,
+      "durationMs": 1400
+    },
+    {
+      "type": "crossette",
+      "first": 162,
+      "count": 32,
+      "durationMs": 1600
+    },
+    {
+      "type": "lift",
+      "first": 194,
+      "count": 16,
+      "durationMs": 800
+    }
+  ],
+  "frames": [
+    {
+      "id": "willow_00",
+      "type": "willow",
+      "index": 0,
+      "durationMs": 50,
+      "w": 17,
+      "h": 17,
+      "pivot": [
+        8,
+        8
+      ],
+      "offset": [
+        56,
+        56
+      ],
+      "rect": [
+        447,
+        999,
+        17,
+        17
+      ],
+      "files": {
+        "color": "sprites/willow/willow_00_color.png",
+        "normal": "sprites/willow/willow_00_normal.png",
+        "height": "sprites/willow/willow_00_height.png"
+      }
+    },
+    {
+      "id": "willow_01",
+      "type": "willow",
+      "index": 1,
+      "durationMs": 50,
+      "w": 13,
+      "h": 14,
+      "pivot": [
+        6,
+        7
+      ],
+      "offset": [
+        58,
+        57
+      ],
+      "rect": [
+        819,
+        1000,
+        13,
+        14
+      ],
+      "files": {
+        "color": "sprites/willow/willow_01_color.png",
+        "normal": "sprites/willow/willow_01_normal.png",
+        "height": "sprites/willow/willow_01_height.png"
+      }
+    },
+    {
+      "id": "willow_02",
+      "type": "willow",
+      "index": 2,
+      "durationMs": 50,
+      "w": 23,
+      "h": 18,
+      "pivot": [
+        11,
+        13
+      ],
+      "offset": [
+        53,
+        51
+      ],
+      "rect": [
+        420,
+        999,
+        23,
+        18
+      ],
+      "files": {
+        "color": "sprites/willow/willow_02_color.png",
+        "normal": "sprites/willow/willow_02_normal.png",
+        "height": "sprites/willow/willow_02_height.png"
+      }
+    },
+    {
+      "id": "willow_03",
+      "type": "willow",
+      "index": 3,
+      "durationMs": 50,
+      "w": 32,
+      "h": 21,
+      "pivot": [
+        15,
+        18
+      ],
+      "offset": [
+        49,
+        46
+      ],
+      "rect": [
+        607,
+        997,
+        32,
+        21
+      ],
+      "files": {
+        "color": "sprites/willow/willow_03_color.png",
+        "normal": "sprites/willow/willow_03_normal.png",
+        "height": "sprites/willow/willow_03_height.png"
+      }
+    },
+    {
+      "id": "willow_04",
+      "type": "willow",
+      "index": 4,
+      "durationMs": 50,
+      "w": 40,
+      "h": 24,
+      "pivot": [
+        19,
+        22
+      ],
+      "offset": [
+        45,
+        42
+      ],
+      "rect": [
+        105,
+        997,
+        40,
+        24
+      ],
+      "files": {
+        "color": "sprites/willow/willow_04_color.png",
+        "normal": "sprites/willow/willow_04_normal.png",
+        "height": "sprites/willow/willow_04_height.png"
+      }
+    },
+    {
+      "id": "willow_05",
+      "type": "willow",
+      "index": 5,
+      "durationMs": 50,
+      "w": 46,
+      "h": 27,
+      "pivot": [
+        22,
+        26
+      ],
+      "offset": [
+        42,
+        38
+      ],
+      "rect": [
+        557,
+        967,
+        46,
+        27
+      ],
+      "files": {
+        "color": "sprites/willow/willow_05_color.png",
+        "normal": "sprites/willow/willow_05_normal.png",
+        "height": "sprites/willow/willow_05_height.png"
+      }
+    },
+    {
+      "id": "willow_06",
+      "type": "willow",
+      "index": 6,
+      "durationMs": 50,
+      "w": 52,
+      "h": 30,
+      "pivot": [
+        25,
+        29
+      ],
+      "offset": [
+        39,
+        35
+      ],
+      "rect": [
+        260,
+        967,
+        52,
+        30
+      ],
+      "files": {
+        "color": "sprites/willow/willow_06_color.png",
+        "normal": "sprites/willow/willow_06_normal.png",
+        "height": "sprites/willow/willow_06_height.png"
+      }
+    },
+    {
+      "id": "willow_07",
+      "type": "willow",
+      "index": 7,
+      "durationMs": 50,
+      "w": 58,
+      "h": 33,
+      "pivot": [
+        28,
+        32
+      ],
+      "offset": [
+        36,
+        32
+      ],
+      "rect": [
+        913,
+        926,
+        58,
+        33
+      ],
+      "files": {
+        "color": "sprites/willow/willow_07_color.png",
+        "normal": "sprites/willow/willow_07_normal.png",
+        "height": "sprites/willow/willow_07_height.png"
+      }
+    },
+    {
+      "id": "willow_08",
+      "type": "willow",
+      "index": 8,
+      "durationMs": 50,
+      "w": 63,
+      "h": 35,
+      "pivot": [
+        30,
+        34
+      ],
+      "offset": [
+        34,
+        30
+      ],
+      "rect": [
+        473,
+        926,
+        63,
+        35
+      ],
+      "files": {
+        "color": "sprites/willow/willow_08_color.png",
+        "normal": "sprites/willow/willow_08_normal.png",
+        "height": "sprites/willow/willow_08_height.png"
+      }
+    },
+    {
+      "id": "willow_09",
+      "type": "willow",
+      "index": 9,
+      "durationMs": 50,
+      "w": 67,
+      "h": 37,
+      "pivot": [
+        32,
+        36
+      ],
+      "offset": [
+        32,
+        28
+      ],
+      "rect": [
+        273,
+        926,
+        67,
+        37
+      ],
+      "files": {
+        "color": "sprites/willow/willow_09_color.png",
+        "normal": "sprites/willow/willow_09_normal.png",
+        "height": "sprites/willow/willow_09_height.png"
+      }
+    },
+    {
+      "id": "willow_10",
+      "type": "willow",
+      "index": 10,
+      "durationMs": 50,
+      "w": 71,
+      "h": 39,
+      "pivot": [
+        34,
+        38
+      ],
+      "offset": [
+        30,
+        26
+      ],
+      "rect": [
+        558,
+        882,
+        71,
+        39
+      ],
+      "files": {
+        "color": "sprites/willow/willow_10_color.png",
+        "normal": "sprites/willow/willow_10_normal.png",
+        "height": "sprites/willow/willow_10_height.png"
+      }
+    },
+    {
+      "id": "willow_11",
+      "type": "willow",
+      "index": 11,
+      "durationMs": 50,
+      "w": 74,
+      "h": 40,
+      "pivot": [
+        36,
+        39
+      ],
+      "offset": [
+        28,
+        25
+      ],
+      "rect": [
+        315,
+        882,
+        74,
+        40
+      ],
+      "files": {
+        "color": "sprites/willow/willow_11_color.png",
+        "normal": "sprites/willow/willow_11_normal.png",
+        "height": "sprites/willow/willow_11_height.png"
+      }
+    },
+    {
+      "id": "willow_12",
+      "type": "willow",
+      "index": 12,
+      "durationMs": 50,
+      "w": 77,
+      "h": 41,
+      "pivot": [
+        37,
+        40
+      ],
+      "offset": [
+        27,
+        24
+      ],
+      "rect": [
+        477,
+        881,
+        77,
+        41
+      ],
+      "files": {
+        "color": "sprites/willow/willow_12_color.png",
+        "normal": "sprites/willow/willow_12_normal.png",
+        "height": "sprites/willow/willow_12_height.png"
+      }
+    },
+    {
+      "id": "willow_13",
+      "type": "willow",
+      "index": 13,
+      "durationMs": 50,
+      "w": 80,
+      "h": 42,
+      "pivot": [
+        39,
+        41
+      ],
+      "offset": [
+        25,
+        23
+      ],
+      "rect": [
+        769,
+        835,
+        80,
+        42
+      ],
+      "files": {
+        "color": "sprites/willow/willow_13_color.png",
+        "normal": "sprites/willow/willow_13_normal.png",
+        "height": "sprites/willow/willow_13_height.png"
+      }
+    },
+    {
+      "id": "willow_14",
+      "type": "willow",
+      "index": 14,
+      "durationMs": 50,
+      "w": 83,
+      "h": 43,
+      "pivot": [
+        40,
+        42
+      ],
+      "offset": [
+        24,
+        22
+      ],
+      "rect": [
+        568,
+        835,
+        83,
+        43
+      ],
+      "files": {
+        "color": "sprites/willow/willow_14_color.png",
+        "normal": "sprites/willow/willow_14_normal.png",
+        "height": "sprites/willow/willow_14_height.png"
+      }
+    },
+    {
+      "id": "willow_15",
+      "type": "willow",
+      "index": 15,
+      "durationMs": 50,
+      "w": 85,
+      "h": 43,
+      "pivot": [
+        41,
+        42
+      ],
+      "offset": [
+        23,
+        22
+      ],
+      "rect": [
+        2,
+        835,
+        85,
+        43
+      ],
+      "files": {
+        "color": "sprites/willow/willow_15_color.png",
+        "normal": "sprites/willow/willow_15_normal.png",
+        "height": "sprites/willow/willow_15_height.png"
+      }
+    },
+    {
+      "id": "willow_16",
+      "type": "willow",
+      "index": 16,
+      "durationMs": 50,
+      "w": 87,
+      "h": 43,
+      "pivot": [
+        42,
+        42
+      ],
+      "offset": [
+        22,
+        22
+      ],
+      "rect": [
+        477,
+        834,
+        87,
+        43
+      ],
+      "files": {
+        "color": "sprites/willow/willow_16_color.png",
+        "normal": "sprites/willow/willow_16_normal.png",
+        "height": "sprites/willow/willow_16_height.png"
+      }
+    },
+    {
+      "id": "willow_17",
+      "type": "willow",
+      "index": 17,
+      "durationMs": 50,
+      "w": 89,
+      "h": 44,
+      "pivot": [
+        43,
+        42
+      ],
+      "offset": [
+        21,
+        22
+      ],
+      "rect": [
+        337,
+        834,
+        89,
+        44
+      ],
+      "files": {
+        "color": "sprites/willow/willow_17_color.png",
+        "normal": "sprites/willow/willow_17_normal.png",
+        "height": "sprites/willow/willow_17_height.png"
+      }
+    },
+    {
+      "id": "willow_18",
+      "type": "willow",
+      "index": 18,
+      "durationMs": 50,
+      "w": 90,
+      "h": 44,
+      "pivot": [
+        43,
+        41
+      ],
+      "offset": [
+        21,
+        23
+      ],
+      "rect": [
+        112,
+        834,
+        90,
+        44
+      ],
+      "files": {
+        "color": "sprites/willow/willow_18_color.png",
+        "normal": "sprites/willow/willow_18_normal.png",
+        "height": "sprites/willow/willow_18_height.png"
+      }
+    },
+    {
+      "id": "willow_19",
+      "type": "willow",
+      "index": 19,
+      "durationMs": 50,
+      "w": 91,
+      "h": 46,
+      "pivot": [
+        44,
+        41
+      ],
+      "offset": [
+        20,
+        23
+      ],
+      "rect": [
+        573,
+        785,
+        91,
+        46
+      ],
+      "files": {
+        "color": "sprites/willow/willow_19_color.png",
+        "normal": "sprites/willow/willow_19_normal.png",
+        "height": "sprites/willow/willow_19_height.png"
+      }
+    },
+    {
+      "id": "willow_20",
+      "type": "willow",
+      "index": 20,
+      "durationMs": 50,
+      "w": 93,
+      "h": 47,
+      "pivot": [
+        45,
+        41
+      ],
+      "offset": [
+        19,
+        23
+      ],
+      "rect": [
+        673,
+        783,
+        93,
+        47
+      ],
+      "files": {
+        "color": "sprites/willow/willow_20_color.png",
+        "normal": "sprites/willow/willow_20_normal.png",
+        "height": "sprites/willow/willow_20_height.png"
+      }
+    },
+    {
+      "id": "willow_21",
+      "type": "willow",
+      "index": 21,
+      "durationMs": 50,
+      "w": 93,
+      "h": 48,
+      "pivot": [
+        45,
+        41
+      ],
+      "offset": [
+        19,
+        23
+      ],
+      "rect": [
+        184,
+        730,
+        93,
+        48
+      ],
+      "files": {
+        "color": "sprites/willow/willow_21_color.png",
+        "normal": "sprites/willow/willow_21_normal.png",
+        "height": "sprites/willow/willow_21_height.png"
+      }
+    },
+    {
+      "id": "willow_22",
+      "type": "willow",
+      "index": 22,
+      "durationMs": 50,
+      "w": 95,
+      "h": 50,
+      "pivot": [
+        46,
+        41
+      ],
+      "offset": [
+        18,
+        23
+      ],
+      "rect": [
+        673,
+        729,
+        95,
+        50
+      ],
+      "files": {
+        "color": "sprites/willow/willow_22_color.png",
+        "normal": "sprites/willow/willow_22_normal.png",
+        "height": "sprites/willow/willow_22_height.png"
+      }
+    },
+    {
+      "id": "willow_23",
+      "type": "willow",
+      "index": 23,
+      "durationMs": 50,
+      "w": 95,
+      "h": 51,
+      "pivot": [
+        46,
+        41
+      ],
+      "offset": [
+        18,
+        23
+      ],
+      "rect": [
+        288,
+        729,
+        95,
+        51
+      ],
+      "files": {
+        "color": "sprites/willow/willow_23_color.png",
+        "normal": "sprites/willow/willow_23_normal.png",
+        "height": "sprites/willow/willow_23_height.png"
+      }
+    },
+    {
+      "id": "willow_24",
+      "type": "willow",
+      "index": 24,
+      "durationMs": 50,
+      "w": 96,
+      "h": 53,
+      "pivot": [
+        46,
+        41
+      ],
+      "offset": [
+        18,
+        23
+      ],
+      "rect": [
+        573,
+        728,
+        96,
+        53
+      ],
+      "files": {
+        "color": "sprites/willow/willow_24_color.png",
+        "normal": "sprites/willow/willow_24_normal.png",
+        "height": "sprites/willow/willow_24_height.png"
+      }
+    },
+    {
+      "id": "willow_25",
+      "type": "willow",
+      "index": 25,
+      "durationMs": 50,
+      "w": 97,
+      "h": 54,
+      "pivot": [
+        47,
+        41
+      ],
+      "offset": [
+        17,
+        23
+      ],
+      "rect": [
+        472,
+        728,
+        97,
+        54
+      ],
+      "files": {
+        "color": "sprites/willow/willow_25_color.png",
+        "normal": "sprites/willow/willow_25_normal.png",
+        "height": "sprites/willow/willow_25_height.png"
+      }
+    },
+    {
+      "id": "willow_26",
+      "type": "willow",
+      "index": 26,
+      "durationMs": 50,
+      "w": 97,
+      "h": 56,
+      "pivot": [
+        47,
+        41
+      ],
+      "offset": [
+        17,
+        23
+      ],
+      "rect": [
+        806,
+        667,
+        97,
+        56
+      ],
+      "files": {
+        "color": "sprites/willow/willow_26_color.png",
+        "normal": "sprites/willow/willow_26_normal.png",
+        "height": "sprites/willow/willow_26_height.png"
+      }
+    },
+    {
+      "id": "willow_27",
+      "type": "willow",
+      "index": 27,
+      "durationMs": 50,
+      "w": 98,
+      "h": 58,
+      "pivot": [
+        47,
+        41
+      ],
+      "offset": [
+        17,
+        23
+      ],
+      "rect": [
+        704,
+        667,
+        98,
+        58
+      ],
+      "files": {
+        "color": "sprites/willow/willow_27_color.png",
+        "normal": "sprites/willow/willow_27_normal.png",
+        "height": "sprites/willow/willow_27_height.png"
+      }
+    },
+    {
+      "id": "willow_28",
+      "type": "willow",
+      "index": 28,
+      "durationMs": 50,
+      "w": 99,
+      "h": 60,
+      "pivot": [
+        48,
+        41
+      ],
+      "offset": [
+        16,
+        23
+      ],
+      "rect": [
+        72,
+        665,
+        99,
+        60
+      ],
+      "files": {
+        "color": "sprites/willow/willow_28_color.png",
+        "normal": "sprites/willow/willow_28_normal.png",
+        "height": "sprites/willow/willow_28_height.png"
+      }
+    },
+    {
+      "id": "willow_29",
+      "type": "willow",
+      "index": 29,
+      "durationMs": 50,
+      "w": 99,
+      "h": 62,
+      "pivot": [
+        48,
+        41
+      ],
+      "offset": [
+        16,
+        23
+      ],
+      "rect": [
+        222,
+        598,
+        99,
+        62
+      ],
+      "files": {
+        "color": "sprites/willow/willow_29_color.png",
+        "normal": "sprites/willow/willow_29_normal.png",
+        "height": "sprites/willow/willow_29_height.png"
+      }
+    },
+    {
+      "id": "willow_30",
+      "type": "willow",
+      "index": 30,
+      "durationMs": 50,
+      "w": 99,
+      "h": 64,
+      "pivot": [
+        48,
+        41
+      ],
+      "offset": [
+        16,
+        23
+      ],
+      "rect": [
+        562,
+        597,
+        99,
+        64
+      ],
+      "files": {
+        "color": "sprites/willow/willow_30_color.png",
+        "normal": "sprites/willow/willow_30_normal.png",
+        "height": "sprites/willow/willow_30_height.png"
+      }
+    },
+    {
+      "id": "willow_31",
+      "type": "willow",
+      "index": 31,
+      "durationMs": 50,
+      "w": 100,
+      "h": 66,
+      "pivot": [
+        48,
+        41
+      ],
+      "offset": [
+        16,
+        23
+      ],
+      "rect": [
+        371,
+        597,
+        100,
+        66
+      ],
+      "files": {
+        "color": "sprites/willow/willow_31_color.png",
+        "normal": "sprites/willow/willow_31_normal.png",
+        "height": "sprites/willow/willow_31_height.png"
+      }
+    },
+    {
+      "id": "willow_32",
+      "type": "willow",
+      "index": 32,
+      "durationMs": 50,
+      "w": 99,
+      "h": 67,
+      "pivot": [
+        48,
+        41
+      ],
+      "offset": [
+        16,
+        23
+      ],
+      "rect": [
+        770,
+        596,
+        99,
+        67
+      ],
+      "files": {
+        "color": "sprites/willow/willow_32_color.png",
+        "normal": "sprites/willow/willow_32_normal.png",
+        "height": "sprites/willow/willow_32_height.png"
+      }
+    },
+    {
+      "id": "willow_33",
+      "type": "willow",
+      "index": 33,
+      "durationMs": 50,
+      "w": 100,
+      "h": 70,
+      "pivot": [
+        49,
+        41
+      ],
+      "offset": [
+        15,
+        23
+      ],
+      "rect": [
+        666,
+        523,
+        100,
+        70
+      ],
+      "files": {
+        "color": "sprites/willow/willow_33_color.png",
+        "normal": "sprites/willow/willow_33_normal.png",
+        "height": "sprites/willow/willow_33_height.png"
+      }
+    },
+    {
+      "id": "willow_34",
+      "type": "willow",
+      "index": 34,
+      "durationMs": 50,
+      "w": 100,
+      "h": 72,
+      "pivot": [
+        49,
+        41
+      ],
+      "offset": [
+        15,
+        23
+      ],
+      "rect": [
+        98,
+        448,
+        100,
+        72
+      ],
+      "files": {
+        "color": "sprites/willow/willow_34_color.png",
+        "normal": "sprites/willow/willow_34_normal.png",
+        "height": "sprites/willow/willow_34_height.png"
+      }
+    },
+    {
+      "id": "willow_35",
+      "type": "willow",
+      "index": 35,
+      "durationMs": 50,
+      "w": 100,
+      "h": 75,
+      "pivot": [
+        49,
+        41
+      ],
+      "offset": [
+        15,
+        23
+      ],
+      "rect": [
+        368,
+        368,
+        100,
+        75
+      ],
+      "files": {
+        "color": "sprites/willow/willow_35_color.png",
+        "normal": "sprites/willow/willow_35_normal.png",
+        "height": "sprites/willow/willow_35_height.png"
+      }
+    },
+    {
+      "id": "willow_36",
+      "type": "willow",
+      "index": 36,
+      "durationMs": 50,
+      "w": 100,
+      "h": 73,
+      "pivot": [
+        49,
+        37
+      ],
+      "offset": [
+        15,
+        27
+      ],
+      "rect": [
+        854,
+        370,
+        100,
+        73
+      ],
+      "files": {
+        "color": "sprites/willow/willow_36_color.png",
+        "normal": "sprites/willow/willow_36_normal.png",
+        "height": "sprites/willow/willow_36_height.png"
+      }
+    },
+    {
+      "id": "willow_37",
+      "type": "willow",
+      "index": 37,
+      "durationMs": 50,
+      "w": 101,
+      "h": 76,
+      "pivot": [
+        49,
+        37
+      ],
+      "offset": [
+        15,
+        27
+      ],
+      "rect": [
+        263,
+        368,
+        101,
+        76
+      ],
+      "files": {
+        "color": "sprites/willow/willow_37_color.png",
+        "normal": "sprites/willow/willow_37_normal.png",
+        "height": "sprites/willow/willow_37_height.png"
+      }
+    },
+    {
+      "id": "willow_38",
+      "type": "willow",
+      "index": 38,
+      "durationMs": 50,
+      "w": 101,
+      "h": 74,
+      "pivot": [
+        49,
+        36
+      ],
+      "offset": [
+        15,
+        28
+      ],
+      "rect": [
+        81,
+        370,
+        101,
+        74
+      ],
+      "files": {
+        "color": "sprites/willow/willow_38_color.png",
+        "normal": "sprites/willow/willow_38_normal.png",
+        "height": "sprites/willow/willow_38_height.png"
+      }
+    },
+    {
+      "id": "willow_39",
+      "type": "willow",
+      "index": 39,
+      "durationMs": 50,
+      "w": 101,
+      "h": 69,
+      "pivot": [
+        49,
+        28
+      ],
+      "offset": [
+        15,
+        36
+      ],
+      "rect": [
+        371,
+        524,
+        101,
+        69
+      ],
+      "files": {
+        "color": "sprites/willow/willow_39_color.png",
+        "normal": "sprites/willow/willow_39_normal.png",
+        "height": "sprites/willow/willow_39_height.png"
+      }
+    },
+    {
+      "id": "willow_40",
+      "type": "willow",
+      "index": 40,
+      "durationMs": 50,
+      "w": 99,
+      "h": 70,
+      "pivot": [
+        48,
+        27
+      ],
+      "offset": [
+        16,
+        37
+      ],
+      "rect": [
+        98,
+        524,
+        99,
+        70
+      ],
+      "files": {
+        "color": "sprites/willow/willow_40_color.png",
+        "normal": "sprites/willow/willow_40_normal.png",
+        "height": "sprites/willow/willow_40_height.png"
+      }
+    },
+    {
+      "id": "willow_41",
+      "type": "willow",
+      "index": 41,
+      "durationMs": 50,
+      "w": 99,
+      "h": 58,
+      "pivot": [
+        48,
+        12
+      ],
+      "offset": [
+        16,
+        52
+      ],
+      "rect": [
+        369,
+        667,
+        99,
+        58
+      ],
+      "files": {
+        "color": "sprites/willow/willow_41_color.png",
+        "normal": "sprites/willow/willow_41_normal.png",
+        "height": "sprites/willow/willow_41_height.png"
+      }
+    },
+    {
+      "id": "willow_42",
+      "type": "willow",
+      "index": 42,
+      "durationMs": 50,
+      "w": 99,
+      "h": 54,
+      "pivot": [
+        48,
+        5
+      ],
+      "offset": [
+        16,
+        59
+      ],
+      "rect": [
+        806,
+        727,
+        99,
+        54
+      ],
+      "files": {
+        "color": "sprites/willow/willow_42_color.png",
+        "normal": "sprites/willow/willow_42_normal.png",
+        "height": "sprites/willow/willow_42_height.png"
+      }
+    },
+    {
+      "id": "willow_43",
+      "type": "willow",
+      "index": 43,
+      "durationMs": 50,
+      "w": 99,
+      "h": 46,
+      "pivot": [
+        48,
+        -6
+      ],
+      "offset": [
+        16,
+        70
+      ],
+      "rect": [
+        770,
+        785,
+        99,
+        46
+      ],
+      "files": {
+        "color": "sprites/willow/willow_43_color.png",
+        "normal": "sprites/willow/willow_43_normal.png",
+        "height": "sprites/willow/willow_43_height.png"
+      }
+    },
+    {
+      "id": "chrysanthemum_00",
+      "type": "chrysanthemum",
+      "index": 0,
+      "durationMs": 50,
+      "w": 17,
+      "h": 17,
+      "pivot": [
+        8,
+        8
+      ],
+      "offset": [
+        56,
+        56
+      ],
+      "rect": [
+        950,
+        999,
+        17,
+        17
+      ],
+      "files": {
+        "color": "sprites/chrysanthemum/chrysanthemum_00_color.png",
+        "normal": "sprites/chrysanthemum/chrysanthemum_00_normal.png",
+        "height": "sprites/chrysanthemum/chrysanthemum_00_height.png"
+      }
+    },
+    {
+      "id": "chrysanthemum_01",
+      "type": "chrysanthemum",
+      "index": 1,
+      "durationMs": 50,
+      "w": 13,
+      "h": 13,
+      "pivot": [
+        6,
+        6
+      ],
+      "offset": [
+        58,
+        58
+      ],
+      "rect": [
+        855,
+        1000,
+        13,
+        13
+      ],
+      "files": {
+        "color": "sprites/chrysanthemum/chrysanthemum_01_color.png",
+        "normal": "sprites/chrysanthemum/chrysanthemum_01_normal.png",
+        "height": "sprites/chrysanthemum/chrysanthemum_01_height.png"
+      }
+    },
+    {
+      "id": "chrysanthemum_02",
+      "type": "chrysanthemum",
+      "index": 2,
+      "durationMs": 50,
+      "w": 21,
+      "h": 21,
+      "pivot": [
+        10,
+        10
+      ],
+      "offset": [
+        54,
+        54
+      ],
+      "rect": [
+        348,
+        998,
+        21,
+        21
+      ],
+      "files": {
+        "color": "sprites/chrysanthemum/chrysanthemum_02_color.png",
+        "normal": "sprites/chrysanthemum/chrysanthemum_02_normal.png",
+        "height": "sprites/chrysanthemum/chrysanthemum_02_height.png"
+      }
+    },
+    {
+      "id": "chrysanthemum_03",
+      "type": "chrysanthemum",
+      "index": 3,
+      "durationMs": 50,
+      "w": 29,
+      "h": 29,
+      "pivot": [
+        14,
+        14
+      ],
+      "offset": [
+        50,
+        50
+      ],
+      "rect": [
+        420,
+        966,
+        29,
+        29
+      ],
+      "files": {
+        "color": "sprites/chrysanthemum/chrysanthemum_03_color.png",
+        "normal": "sprites/chrysanthemum/chrysanthemum_03_normal.png",
+        "height": "sprites/chrysanthemum/chrysanthemum_03_height.png"
+      }
+    },
+    {
+      "id": "chrysanthemum_04",
+      "type": "chrysanthemum",
+      "index": 4,
+      "durationMs": 50,
+      "w": 35,
+      "h": 35,
+      "pivot": [
+        17,
+        17
+      ],
+      "offset": [
+        47,
+        47
+      ],
+      "rect": [
+        745,
+        926,
+        35,
+        35
+      ],
+      "files": {
+        "color": "sprites/chrysanthemum/chrysanthemum_04_color.png",
+        "normal": "sprites/chrysanthemum/chrysanthemum_04_normal.png",
+        "height": "sprites/chrysanthemum/chrysanthemum_04_height.png"
+      }
+    },
+    {
+      "id": "chrysanthemum_05",
+      "type": "chrysanthemum",
+      "index": 5,
+      "durationMs": 50,
+      "w": 42,
+      "h": 42,
+      "pivot": [
+        21,
+        20
+      ],
+      "offset": [
+        43,
+        44
+      ],
+      "rect": [
+        921,
+        835,
+        42,
+        42
+      ],
+      "files": {
+        "color": "sprites/chrysanthemum/chrysanthemum_05_color.png",
+        "normal": "sprites/chrysanthemum/chrysanthemum_05_normal.png",
+        "height": "sprites/chrysanthemum/chrysanthemum_05_height.png"
+      }
+    },
+    {
+      "id": "chrysanthemum_06",
+      "type": "chrysanthemum",
+      "index": 6,
+      "durationMs": 50,
+      "w": 48,
+      "h": 48,
+      "pivot": [
+        24,
+        23
+      ],
+      "offset": [
+        40,
+        41
+      ],
+      "rect": [
+        184,
+        782,
+        48,
+        48
+      ],
+      "files": {
+        "color": "sprites/chrysanthemum/chrysanthemum_06_color.png",
+        "normal": "sprites/chrysanthemum/chrysanthemum_06_normal.png",
+        "height": "sprites/chrysanthemum/chrysanthemum_06_height.png"
+      }
+    },
+    {
+      "id": "chrysanthemum_07",
+      "type": "chrysanthemum",
+      "index": 7,
+      "durationMs": 50,
+      "w": 53,
+      "h": 53,
+      "pivot": [
+        26,
+        26
+      ],
+      "offset": [
+        38,
+        38
+      ],
+      "rect": [
+        73,
+        729,
+        53,
+        53
+      ],
+      "files": {
+        "color": "sprites/chrysanthemum/chrysanthemum_07_color.png",
+        "normal": "sprites/chrysanthemum/chrysanthemum_07_normal.png",
+        "height": "sprites/chrysanthemum/chrysanthemum_07_height.png"
+      }
+    },
+    {
+      "id": "chrysanthemum_08",
+      "type": "chrysanthemum",
+      "index": 8,
+      "durationMs": 50,
+      "w": 57,
+      "h": 58,
+      "pivot": [
+        28,
+        28
+      ],
+      "offset": [
+        36,
+        36
+      ],
+      "rect": [
+        475,
+        666,
+        57,
+        58
+      ],
+      "files": {
+        "color": "sprites/chrysanthemum/chrysanthemum_08_color.png",
+        "normal": "sprites/chrysanthemum/chrysanthemum_08_normal.png",
+        "height": "sprites/chrysanthemum/chrysanthemum_08_height.png"
+      }
+    },
+    {
+      "id": "chrysanthemum_09",
+      "type": "chrysanthemum",
+      "index": 9,
+      "durationMs": 50,
+      "w": 62,
+      "h": 62,
+      "pivot": [
+        31,
+        30
+      ],
+      "offset": [
+        33,
+        34
+      ],
+      "rect": [
+        222,
+        664,
+        62,
+        62
+      ],
+      "files": {
+        "color": "sprites/chrysanthemum/chrysanthemum_09_color.png",
+        "normal": "sprites/chrysanthemum/chrysanthemum_09_normal.png",
+        "height": "sprites/chrysanthemum/chrysanthemum_09_height.png"
+      }
+    },
+    {
+      "id": "chrysanthemum_10",
+      "type": "chrysanthemum",
+      "index": 10,
+      "durationMs": 50,
+      "w": 66,
+      "h": 66,
+      "pivot": [
+        33,
+        32
+      ],
+      "offset": [
+        31,
+        32
+      ],
+      "rect": [
+        2,
+        597,
+        66,
+        66
+      ],
+      "files": {
+        "color": "sprites/chrysanthemum/chrysanthemum_10_color.png",
+        "normal": "sprites/chrysanthemum/chrysanthemum_10_normal.png",
+        "height": "sprites/chrysanthemum/chrysanthemum_10_height.png"
+      }
+    },
+    {
+      "id": "chrysanthemum_11",
+      "type": "chrysanthemum",
+      "index": 11,
+      "durationMs": 50,
+      "w": 69,
+      "h": 69,
+      "pivot": [
+        34,
+        33
+      ],
+      "offset": [
+        30,
+        31
+      ],
+      "rect": [
+        927,
+        523,
+        69,
+        69
+      ],
+      "files": {
+        "color": "sprites/chrysanthemum/chrysanthemum_11_color.png",
+        "normal": "sprites/chrysanthemum/chrysanthemum_11_normal.png",
+        "height": "sprites/chrysanthemum/chrysanthemum_11_height.png"
+      }
+    },
+    {
+      "id": "chrysanthemum_12",
+      "type": "chrysanthemum",
+      "index": 12,
+      "durationMs": 50,
+      "w": 73,
+      "h": 72,
+      "pivot": [
+        36,
+        34
+      ],
+      "offset": [
+        28,
+        30
+      ],
+      "rect": [
+        465,
+        448,
+        73,
+        72
+      ],
+      "files": {
+        "color": "sprites/chrysanthemum/chrysanthemum_12_color.png",
+        "normal": "sprites/chrysanthemum/chrysanthemum_12_normal.png",
+        "height": "sprites/chrysanthemum/chrysanthemum_12_height.png"
+      }
+    },
+    {
+      "id": "chrysanthemum_13",
+      "type": "chrysanthemum",
+      "index": 13,
+      "durationMs": 50,
+      "w": 75,
+      "h": 76,
+      "pivot": [
+        37,
+        36
+      ],
+      "offset": [
+        27,
+        28
+      ],
+      "rect": [
+        2,
+        367,
+        75,
+        76
+      ],
+      "files": {
+        "color": "sprites/chrysanthemum/chrysanthemum_13_color.png",
+        "normal": "sprites/chrysanthemum/chrysanthemum_13_normal.png",
+        "height": "sprites/chrysanthemum/chrysanthemum_13_height.png"
+      }
+    },
+    {
+      "id": "chrysanthemum_14",
+      "type": "chrysanthemum",
+      "index": 14,
+      "durationMs": 50,
+      "w": 78,
+      "h": 78,
+      "pivot": [
+        39,
+        37
+      ],
+      "offset": [
+        25,
+        27
+      ],
+      "rect": [
+        652,
+        284,
+        78,
+        78
+      ],
+      "files": {
+        "color": "sprites/chrysanthemum/chrysanthemum_14_color.png",
+        "normal": "sprites/chrysanthemum/chrysanthemum_14_normal.png",
+        "height": "sprites/chrysanthemum/chrysanthemum_14_height.png"
+      }
+    },
+    {
+      "id": "chrysanthemum_15",
+      "type": "chrysanthemum",
+      "index": 15,
+      "durationMs": 50,
+      "w": 80,
+      "h": 80,
+      "pivot": [
+        40,
+        37
+      ],
+      "offset": [
+        24,
+        27
+      ],
+      "rect": [
+        263,
+        284,
+        80,
+        80
+      ],
+      "files": {
+        "color": "sprites/chrysanthemum/chrysanthemum_15_color.png",
+        "normal": "sprites/chrysanthemum/chrysanthemum_15_normal.png",
+        "height": "sprites/chrysanthemum/chrysanthemum_15_height.png"
+      }
+    },
+    {
+      "id": "chrysanthemum_16",
+      "type": "chrysanthemum",
+      "index": 16,
+      "durationMs": 50,
+      "w": 82,
+      "h": 82,
+      "pivot": [
+        41,
+        38
+      ],
+      "offset": [
+        23,
+        26
+      ],
+      "rect": [
+        91,
+        284,
+        82,
+        82
+      ],
+      "files": {
+        "color": "sprites/chrysanthemum/chrysanthemum_16_color.png",
+        "normal": "sprites/chrysanthemum/chrysanthemum_16_normal.png",
+        "height": "sprites/chrysanthemum/chrysanthemum_16_height.png"
+      }
+    },
+    {
+      "id": "chrysanthemum_17",
+      "type": "chrysanthemum",
+      "index": 17,
+      "durationMs": 50,
+      "w": 84,
+      "h": 84,
+      "pivot": [
+        42,
+        39
+      ],
+      "offset": [
+        22,
+        25
+      ],
+      "rect": [
+        481,
+        283,
+        84,
+        84
+      ],
+      "files": {
+        "color": "sprites/chrysanthemum/chrysanthemum_17_color.png",
+        "normal": "sprites/chrysanthemum/chrysanthemum_17_normal.png",
+        "height": "sprites/chrysanthemum/chrysanthemum_17_height.png"
+      }
+    },
+    {
+      "id": "chrysanthemum_18",
+      "type": "chrysanthemum",
+      "index": 18,
+      "durationMs": 50,
+      "w": 86,
+      "h": 86,
+      "pivot": [
+        43,
+        39
+      ],
+      "offset": [
+        21,
+        25
+      ],
+      "rect": [
+        93,
+        194,
+        86,
+        86
+      ],
+      "files": {
+        "color": "sprites/chrysanthemum/chrysanthemum_18_color.png",
+        "normal": "sprites/chrysanthemum/chrysanthemum_18_normal.png",
+        "height": "sprites/chrysanthemum/chrysanthemum_18_height.png"
+      }
+    },
+    {
+      "id": "chrysanthemum_19",
+      "type": "chrysanthemum",
+      "index": 19,
+      "durationMs": 50,
+      "w": 87,
+      "h": 88,
+      "pivot": [
+        43,
+        40
+      ],
+      "offset": [
+        21,
+        24
+      ],
+      "rect": [
+        584,
+        192,
+        87,
+        88
+      ],
+      "files": {
+        "color": "sprites/chrysanthemum/chrysanthemum_19_color.png",
+        "normal": "sprites/chrysanthemum/chrysanthemum_19_normal.png",
+        "height": "sprites/chrysanthemum/chrysanthemum_19_height.png"
+      }
+    },
+    {
+      "id": "chrysanthemum_20",
+      "type": "chrysanthemum",
+      "index": 20,
+      "durationMs": 50,
+      "w": 89,
+      "h": 89,
+      "pivot": [
+        44,
+        40
+      ],
+      "offset": [
+        20,
+        24
+      ],
+      "rect": [
+        398,
+        100,
+        89,
+        89
+      ],
+      "files": {
+        "color": "sprites/chrysanthemum/chrysanthemum_20_color.png",
+        "normal": "sprites/chrysanthemum/chrysanthemum_20_normal.png",
+        "height": "sprites/chrysanthemum/chrysanthemum_20_height.png"
+      }
+    },
+    {
+      "id": "chrysanthemum_21",
+      "type": "chrysanthemum",
+      "index": 21,
+      "durationMs": 50,
+      "w": 90,
+      "h": 90,
+      "pivot": [
+        45,
+        40
+      ],
+      "offset": [
+        19,
+        24
+      ],
+      "rect": [
+        778,
+        97,
+        90,
+        90
+      ],
+      "files": {
+        "color": "sprites/chrysanthemum/chrysanthemum_21_color.png",
+        "normal": "sprites/chrysanthemum/chrysanthemum_21_normal.png",
+        "height": "sprites/chrysanthemum/chrysanthemum_21_height.png"
+      }
+    },
+    {
+      "id": "chrysanthemum_22",
+      "type": "chrysanthemum",
+      "index": 22,
+      "durationMs": 50,
+      "w": 91,
+      "h": 91,
+      "pivot": [
+        45,
+        40
+      ],
+      "offset": [
+        19,
+        24
+      ],
+      "rect": [
+        783,
+        2,
+        91,
+        91
+      ],
+      "files": {
+        "color": "sprites/chrysanthemum/chrysanthemum_22_color.png",
+        "normal": "sprites/chrysanthemum/chrysanthemum_22_normal.png",
+        "height": "sprites/chrysanthemum/chrysanthemum_22_height.png"
+      }
+    },
+    {
+      "id": "chrysanthemum_23",
+      "type": "chrysanthemum",
+      "index": 23,
+      "durationMs": 50,
+      "w": 92,
+      "h": 92,
+      "pivot": [
+        46,
+        40
+      ],
+      "offset": [
+        18,
+        24
+      ],
+      "rect": [
+        591,
+        2,
+        92,
+        92
+      ],
+      "files": {
+        "color": "sprites/chrysanthemum/chrysanthemum_23_color.png",
+        "normal": "sprites/chrysanthemum/chrysanthemum_23_normal.png",
+        "height": "sprites/chrysanthemum/chrysanthemum_23_height.png"
+      }
+    },
+    {
+      "id": "chrysanthemum_24",
+      "type": "chrysanthemum",
+      "index": 24,
+      "durationMs": 50,
+      "w": 93,
+      "h": 93,
+      "pivot": [
+        46,
+        40
+      ],
+      "offset": [
+        18,
+        24
+      ],
+      "rect": [
+        494,
+        2,
+        93,
+        93
+      ],
+      "files": {
+        "color": "sprites/chrysanthemum/chrysanthemum_24_color.png",
+        "normal": "sprites/chrysanthemum/chrysanthemum_24_normal.png",
+        "height": "sprites/chrysanthemum/chrysanthemum_24_height.png"
+      }
+    },
+    {
+      "id": "chrysanthemum_25",
+      "type": "chrysanthemum",
+      "index": 25,
+      "durationMs": 50,
+      "w": 94,
+      "h": 94,
+      "pivot": [
+        47,
+        40
+      ],
+      "offset": [
+        17,
+        24
+      ],
+      "rect": [
+        396,
+        2,
+        94,
+        94
+      ],
+      "files": {
+        "color": "sprites/chrysanthemum/chrysanthemum_25_color.png",
+        "normal": "sprites/chrysanthemum/chrysanthemum_25_normal.png",
+        "height": "sprites/chrysanthemum/chrysanthemum_25_height.png"
+      }
+    },
+    {
+      "id": "chrysanthemum_26",
+      "type": "chrysanthemum",
+      "index": 26,
+      "durationMs": 50,
+      "w": 95,
+      "h": 95,
+      "pivot": [
+        47,
+        40
+      ],
+      "offset": [
+        17,
+        24
+      ],
+      "rect": [
+        100,
+        2,
+        95,
+        95
+      ],
+      "files": {
+        "color": "sprites/chrysanthemum/chrysanthemum_26_color.png",
+        "normal": "sprites/chrysanthemum/chrysanthemum_26_normal.png",
+        "height": "sprites/chrysanthemum/chrysanthemum_26_height.png"
+      }
+    },
+    {
+      "id": "chrysanthemum_27",
+      "type": "chrysanthemum",
+      "index": 27,
+      "durationMs": 50,
+      "w": 94,
+      "h": 96,
+      "pivot": [
+        47,
+        40
+      ],
+      "offset": [
+        17,
+        24
+      ],
+      "rect": [
+        2,
+        2,
+        94,
+        96
+      ],
+      "files": {
+        "color": "sprites/chrysanthemum/chrysanthemum_27_color.png",
+        "normal": "sprites/chrysanthemum/chrysanthemum_27_normal.png",
+        "height": "sprites/chrysanthemum/chrysanthemum_27_height.png"
+      }
+    },
+    {
+      "id": "chrysanthemum_28",
+      "type": "chrysanthemum",
+      "index": 28,
+      "durationMs": 50,
+      "w": 94,
+      "h": 95,
+      "pivot": [
+        47,
+        39
+      ],
+      "offset": [
+        17,
+        25
+      ],
+      "rect": [
+        199,
+        2,
+        94,
+        95
+      ],
+      "files": {
+        "color": "sprites/chrysanthemum/chrysanthemum_28_color.png",
+        "normal": "sprites/chrysanthemum/chrysanthemum_28_normal.png",
+        "height": "sprites/chrysanthemum/chrysanthemum_28_height.png"
+      }
+    },
+    {
+      "id": "chrysanthemum_29",
+      "type": "chrysanthemum",
+      "index": 29,
+      "durationMs": 50,
+      "w": 95,
+      "h": 94,
+      "pivot": [
+        47,
+        37
+      ],
+      "offset": [
+        17,
+        27
+      ],
+      "rect": [
+        297,
+        2,
+        95,
+        94
+      ],
+      "files": {
+        "color": "sprites/chrysanthemum/chrysanthemum_29_color.png",
+        "normal": "sprites/chrysanthemum/chrysanthemum_29_normal.png",
+        "height": "sprites/chrysanthemum/chrysanthemum_29_height.png"
+      }
+    },
+    {
+      "id": "palm_00",
+      "type": "palm",
+      "index": 0,
+      "durationMs": 50,
+      "w": 17,
+      "h": 50,
+      "pivot": [
+        8,
+        8
+      ],
+      "offset": [
+        56,
+        56
+      ],
+      "rect": [
+        184,
+        665,
+        17,
+        50
+      ],
+      "files": {
+        "color": "sprites/palm/palm_00_color.png",
+        "normal": "sprites/palm/palm_00_normal.png",
+        "height": "sprites/palm/palm_00_height.png"
+      }
+    },
+    {
+      "id": "palm_01",
+      "type": "palm",
+      "index": 1,
+      "durationMs": 50,
+      "w": 13,
+      "h": 46,
+      "pivot": [
+        6,
+        6
+      ],
+      "offset": [
+        58,
+        58
+      ],
+      "rect": [
+        337,
+        784,
+        13,
+        46
+      ],
+      "files": {
+        "color": "sprites/palm/palm_01_color.png",
+        "normal": "sprites/palm/palm_01_normal.png",
+        "height": "sprites/palm/palm_01_height.png"
+      }
+    },
+    {
+      "id": "palm_02",
+      "type": "palm",
+      "index": 2,
+      "durationMs": 50,
+      "w": 21,
+      "h": 47,
+      "pivot": [
+        10,
+        10
+      ],
+      "offset": [
+        54,
+        54
+      ],
+      "rect": [
+        772,
+        729,
+        21,
+        47
+      ],
+      "files": {
+        "color": "sprites/palm/palm_02_color.png",
+        "normal": "sprites/palm/palm_02_normal.png",
+        "height": "sprites/palm/palm_02_height.png"
+      }
+    },
+    {
+      "id": "palm_03",
+      "type": "palm",
+      "index": 3,
+      "durationMs": 50,
+      "w": 28,
+      "h": 48,
+      "pivot": [
+        13,
+        13
+      ],
+      "offset": [
+        51,
+        51
+      ],
+      "rect": [
+        966,
+        727,
+        28,
+        48
+      ],
+      "files": {
+        "color": "sprites/palm/palm_03_color.png",
+        "normal": "sprites/palm/palm_03_normal.png",
+        "height": "sprites/palm/palm_03_height.png"
+      }
+    },
+    {
+      "id": "palm_04",
+      "type": "palm",
+      "index": 4,
+      "durationMs": 50,
+      "w": 35,
+      "h": 48,
+      "pivot": [
+        17,
+        16
+      ],
+      "offset": [
+        47,
+        48
+      ],
+      "rect": [
+        387,
+        782,
+        35,
+        48
+      ],
+      "files": {
+        "color": "sprites/palm/palm_04_color.png",
+        "normal": "sprites/palm/palm_04_normal.png",
+        "height": "sprites/palm/palm_04_height.png"
+      }
+    },
+    {
+      "id": "palm_05",
+      "type": "palm",
+      "index": 5,
+      "durationMs": 50,
+      "w": 40,
+      "h": 47,
+      "pivot": [
+        19,
+        18
+      ],
+      "offset": [
+        45,
+        46
+      ],
+      "rect": [
+        426,
+        782,
+        40,
+        47
+      ],
+      "files": {
+        "color": "sprites/palm/palm_05_color.png",
+        "normal": "sprites/palm/palm_05_normal.png",
+        "height": "sprites/palm/palm_05_height.png"
+      }
+    },
+    {
+      "id": "palm_06",
+      "type": "palm",
+      "index": 6,
+      "durationMs": 50,
+      "w": 46,
+      "h": 47,
+      "pivot": [
+        22,
+        20
+      ],
+      "offset": [
+        42,
+        44
+      ],
+      "rect": [
+        287,
+        784,
+        46,
+        47
+      ],
+      "files": {
+        "color": "sprites/palm/palm_06_color.png",
+        "normal": "sprites/palm/palm_06_normal.png",
+        "height": "sprites/palm/palm_06_height.png"
+      }
+    },
+    {
+      "id": "palm_07",
+      "type": "palm",
+      "index": 7,
+      "durationMs": 50,
+      "w": 52,
+      "h": 46,
+      "pivot": [
+        25,
+        22
+      ],
+      "offset": [
+        39,
+        42
+      ],
+      "rect": [
+        934,
+        785,
+        52,
+        46
+      ],
+      "files": {
+        "color": "sprites/palm/palm_07_color.png",
+        "normal": "sprites/palm/palm_07_normal.png",
+        "height": "sprites/palm/palm_07_height.png"
+      }
+    },
+    {
+      "id": "palm_08",
+      "type": "palm",
+      "index": 8,
+      "durationMs": 50,
+      "w": 56,
+      "h": 45,
+      "pivot": [
+        27,
+        24
+      ],
+      "offset": [
+        37,
+        40
+      ],
+      "rect": [
+        2,
+        786,
+        56,
+        45
+      ],
+      "files": {
+        "color": "sprites/palm/palm_08_color.png",
+        "normal": "sprites/palm/palm_08_normal.png",
+        "height": "sprites/palm/palm_08_height.png"
+      }
+    },
+    {
+      "id": "palm_09",
+      "type": "palm",
+      "index": 9,
+      "durationMs": 50,
+      "w": 60,
+      "h": 44,
+      "pivot": [
+        29,
+        25
+      ],
+      "offset": [
+        35,
+        39
+      ],
+      "rect": [
+        206,
+        834,
+        60,
+        44
+      ],
+      "files": {
+        "color": "sprites/palm/palm_09_color.png",
+        "normal": "sprites/palm/palm_09_normal.png",
+        "height": "sprites/palm/palm_09_height.png"
+      }
+    },
+    {
+      "id": "palm_10",
+      "type": "palm",
+      "index": 10,
+      "durationMs": 50,
+      "w": 64,
+      "h": 42,
+      "pivot": [
+        31,
+        26
+      ],
+      "offset": [
+        33,
+        38
+      ],
+      "rect": [
+        853,
+        835,
+        64,
+        42
+      ],
+      "files": {
+        "color": "sprites/palm/palm_10_color.png",
+        "normal": "sprites/palm/palm_10_normal.png",
+        "height": "sprites/palm/palm_10_height.png"
+      }
+    },
+    {
+      "id": "palm_11",
+      "type": "palm",
+      "index": 11,
+      "durationMs": 50,
+      "w": 68,
+      "h": 40,
+      "pivot": [
+        33,
+        27
+      ],
+      "offset": [
+        31,
+        37
+      ],
+      "rect": [
+        393,
+        882,
+        68,
+        40
+      ],
+      "files": {
+        "color": "sprites/palm/palm_11_color.png",
+        "normal": "sprites/palm/palm_11_normal.png",
+        "height": "sprites/palm/palm_11_height.png"
+      }
+    },
+    {
+      "id": "palm_12",
+      "type": "palm",
+      "index": 12,
+      "durationMs": 50,
+      "w": 71,
+      "h": 38,
+      "pivot": [
+        34,
+        27
+      ],
+      "offset": [
+        30,
+        37
+      ],
+      "rect": [
+        104,
+        926,
+        71,
+        38
+      ],
+      "files": {
+        "color": "sprites/palm/palm_12_color.png",
+        "normal": "sprites/palm/palm_12_normal.png",
+        "height": "sprites/palm/palm_12_height.png"
+      }
+    },
+    {
+      "id": "palm_13",
+      "type": "palm",
+      "index": 13,
+      "durationMs": 50,
+      "w": 74,
+      "h": 36,
+      "pivot": [
+        36,
+        28
+      ],
+      "offset": [
+        28,
+        36
+      ],
+      "rect": [
+        395,
+        926,
+        74,
+        36
+      ],
+      "files": {
+        "color": "sprites/palm/palm_13_color.png",
+        "normal": "sprites/palm/palm_13_normal.png",
+        "height": "sprites/palm/palm_13_height.png"
+      }
+    },
+    {
+      "id": "palm_14",
+      "type": "palm",
+      "index": 14,
+      "durationMs": 50,
+      "w": 77,
+      "h": 31,
+      "pivot": [
+        37,
+        28
+      ],
+      "offset": [
+        27,
+        36
+      ],
+      "rect": [
+        179,
+        967,
+        77,
+        31
+      ],
+      "files": {
+        "color": "sprites/palm/palm_14_color.png",
+        "normal": "sprites/palm/palm_14_normal.png",
+        "height": "sprites/palm/palm_14_height.png"
+      }
+    },
+    {
+      "id": "palm_15",
+      "type": "palm",
+      "index": 15,
+      "durationMs": 50,
+      "w": 80,
+      "h": 31,
+      "pivot": [
+        39,
+        28
+      ],
+      "offset": [
+        25,
+        36
+      ],
+      "rect": [
+        739,
+        965,
+        80,
+        31
+      ],
+      "files": {
+        "color": "sprites/palm/palm_15_color.png",
+        "normal": "sprites/palm/palm_15_normal.png",
+        "height": "sprites/palm/palm_15_height.png"
+      }
+    },
+    {
+      "id": "palm_16",
+      "type": "palm",
+      "index": 16,
+      "durationMs": 50,
+      "w": 82,
+      "h": 32,
+      "pivot": [
+        40,
+        28
+      ],
+      "offset": [
+        24,
+        36
+      ],
+      "rect": [
+        653,
+        965,
+        82,
+        32
+      ],
+      "files": {
+        "color": "sprites/palm/palm_16_color.png",
+        "normal": "sprites/palm/palm_16_normal.png",
+        "height": "sprites/palm/palm_16_height.png"
+      }
+    },
+    {
+      "id": "palm_17",
+      "type": "palm",
+      "index": 17,
+      "durationMs": 50,
+      "w": 84,
+      "h": 32,
+      "pivot": [
+        41,
+        27
+      ],
+      "offset": [
+        23,
+        37
+      ],
+      "rect": [
+        823,
+        964,
+        84,
+        32
+      ],
+      "files": {
+        "color": "sprites/palm/palm_17_color.png",
+        "normal": "sprites/palm/palm_17_normal.png",
+        "height": "sprites/palm/palm_17_height.png"
+      }
+    },
+    {
+      "id": "palm_18",
+      "type": "palm",
+      "index": 18,
+      "durationMs": 50,
+      "w": 86,
+      "h": 34,
+      "pivot": [
+        42,
+        27
+      ],
+      "offset": [
+        22,
+        37
+      ],
+      "rect": [
+        823,
+        926,
+        86,
+        34
+      ],
+      "files": {
+        "color": "sprites/palm/palm_18_color.png",
+        "normal": "sprites/palm/palm_18_normal.png",
+        "height": "sprites/palm/palm_18_height.png"
+      }
+    },
+    {
+      "id": "palm_19",
+      "type": "palm",
+      "index": 19,
+      "durationMs": 50,
+      "w": 88,
+      "h": 35,
+      "pivot": [
+        43,
+        27
+      ],
+      "offset": [
+        21,
+        37
+      ],
+      "rect": [
+        653,
+        926,
+        88,
+        35
+      ],
+      "files": {
+        "color": "sprites/palm/palm_19_color.png",
+        "normal": "sprites/palm/palm_19_normal.png",
+        "height": "sprites/palm/palm_19_height.png"
+      }
+    },
+    {
+      "id": "palm_20",
+      "type": "palm",
+      "index": 20,
+      "durationMs": 50,
+      "w": 90,
+      "h": 37,
+      "pivot": [
+        44,
+        27
+      ],
+      "offset": [
+        20,
+        37
+      ],
+      "rect": [
+        179,
+        926,
+        90,
+        37
+      ],
+      "files": {
+        "color": "sprites/palm/palm_20_color.png",
+        "normal": "sprites/palm/palm_20_normal.png",
+        "height": "sprites/palm/palm_20_height.png"
+      }
+    },
+    {
+      "id": "palm_21",
+      "type": "palm",
+      "index": 21,
+      "durationMs": 50,
+      "w": 91,
+      "h": 38,
+      "pivot": [
+        44,
+        27
+      ],
+      "offset": [
+        20,
+        37
+      ],
+      "rect": [
+        558,
+        925,
+        91,
+        38
+      ],
+      "files": {
+        "color": "sprites/palm/palm_21_color.png",
+        "normal": "sprites/palm/palm_21_normal.png",
+        "height": "sprites/palm/palm_21_height.png"
+      }
+    },
+    {
+      "id": "palm_22",
+      "type": "palm",
+      "index": 22,
+      "durationMs": 50,
+      "w": 93,
+      "h": 40,
+      "pivot": [
+        45,
+        27
+      ],
+      "offset": [
+        19,
+        37
+      ],
+      "rect": [
+        104,
+        882,
+        93,
+        40
+      ],
+      "files": {
+        "color": "sprites/palm/palm_22_color.png",
+        "normal": "sprites/palm/palm_22_normal.png",
+        "height": "sprites/palm/palm_22_height.png"
+      }
+    },
+    {
+      "id": "palm_23",
+      "type": "palm",
+      "index": 23,
+      "durationMs": 50,
+      "w": 94,
+      "h": 41,
+      "pivot": [
+        46,
+        26
+      ],
+      "offset": [
+        18,
+        38
+      ],
+      "rect": [
+        855,
+        881,
+        94,
+        41
+      ],
+      "files": {
+        "color": "sprites/palm/palm_23_color.png",
+        "normal": "sprites/palm/palm_23_normal.png",
+        "height": "sprites/palm/palm_23_height.png"
+      }
+    },
+    {
+      "id": "palm_24",
+      "type": "palm",
+      "index": 24,
+      "durationMs": 50,
+      "w": 95,
+      "h": 41,
+      "pivot": [
+        46,
+        24
+      ],
+      "offset": [
+        18,
+        40
+      ],
+      "rect": [
+        756,
+        881,
+        95,
+        41
+      ],
+      "files": {
+        "color": "sprites/palm/palm_24_color.png",
+        "normal": "sprites/palm/palm_24_normal.png",
+        "height": "sprites/palm/palm_24_height.png"
+      }
+    },
+    {
+      "id": "palm_25",
+      "type": "palm",
+      "index": 25,
+      "durationMs": 50,
+      "w": 97,
+      "h": 41,
+      "pivot": [
+        47,
+        22
+      ],
+      "offset": [
+        17,
+        42
+      ],
+      "rect": [
+        655,
+        881,
+        97,
+        41
+      ],
+      "files": {
+        "color": "sprites/palm/palm_25_color.png",
+        "normal": "sprites/palm/palm_25_normal.png",
+        "height": "sprites/palm/palm_25_height.png"
+      }
+    },
+    {
+      "id": "palm_26",
+      "type": "palm",
+      "index": 26,
+      "durationMs": 50,
+      "w": 97,
+      "h": 43,
+      "pivot": [
+        47,
+        22
+      ],
+      "offset": [
+        17,
+        42
+      ],
+      "rect": [
+        668,
+        834,
+        97,
+        43
+      ],
+      "files": {
+        "color": "sprites/palm/palm_26_color.png",
+        "normal": "sprites/palm/palm_26_normal.png",
+        "height": "sprites/palm/palm_26_height.png"
+      }
+    },
+    {
+      "id": "palm_27",
+      "type": "palm",
+      "index": 27,
+      "durationMs": 50,
+      "w": 98,
+      "h": 44,
+      "pivot": [
+        48,
+        21
+      ],
+      "offset": [
+        16,
+        43
+      ],
+      "rect": [
+        470,
+        786,
+        98,
+        44
+      ],
+      "files": {
+        "color": "sprites/palm/palm_27_color.png",
+        "normal": "sprites/palm/palm_27_normal.png",
+        "height": "sprites/palm/palm_27_height.png"
+      }
+    },
+    {
+      "id": "palm_28",
+      "type": "palm",
+      "index": 28,
+      "durationMs": 50,
+      "w": 98,
+      "h": 40,
+      "pivot": [
+        48,
+        15
+      ],
+      "offset": [
+        16,
+        49
+      ],
+      "rect": [
+        2,
+        882,
+        98,
+        40
+      ],
+      "files": {
+        "color": "sprites/palm/palm_28_color.png",
+        "normal": "sprites/palm/palm_28_normal.png",
+        "height": "sprites/palm/palm_28_height.png"
+      }
+    },
+    {
+      "id": "palm_29",
+      "type": "palm",
+      "index": 29,
+      "durationMs": 50,
+      "w": 98,
+      "h": 39,
+      "pivot": [
+        49,
+        11
+      ],
+      "offset": [
+        15,
+        53
+      ],
+      "rect": [
+        2,
+        926,
+        98,
+        39
+      ],
+      "files": {
+        "color": "sprites/palm/palm_29_color.png",
+        "normal": "sprites/palm/palm_29_normal.png",
+        "height": "sprites/palm/palm_29_height.png"
+      }
+    },
+    {
+      "id": "palm_30",
+      "type": "palm",
+      "index": 30,
+      "durationMs": 50,
+      "w": 99,
+      "h": 28,
+      "pivot": [
+        49,
+        -2
+      ],
+      "offset": [
+        15,
+        66
+      ],
+      "rect": [
+        2,
+        969,
+        99,
+        28
+      ],
+      "files": {
+        "color": "sprites/palm/palm_30_color.png",
+        "normal": "sprites/palm/palm_30_normal.png",
+        "height": "sprites/palm/palm_30_height.png"
+      }
+    },
+    {
+      "id": "palm_31",
+      "type": "palm",
+      "index": 31,
+      "durationMs": 50,
+      "w": 8,
+      "h": 27,
+      "pivot": [
+        48,
+        -5
+      ],
+      "offset": [
+        16,
+        69
+      ],
+      "rect": [
+        362,
+        967,
+        8,
+        27
+      ],
+      "files": {
+        "color": "sprites/palm/palm_31_color.png",
+        "normal": "sprites/palm/palm_31_normal.png",
+        "height": "sprites/palm/palm_31_height.png"
+      }
+    },
+    {
+      "id": "palm_32",
+      "type": "palm",
+      "index": 32,
+      "durationMs": 50,
+      "w": 5,
+      "h": 21,
+      "pivot": [
+        49,
+        -14
+      ],
+      "offset": [
+        15,
+        78
+      ],
+      "rect": [
+        993,
+        926,
+        5,
+        21
+      ],
+      "files": {
+        "color": "sprites/palm/palm_32_color.png",
+        "normal": "sprites/palm/palm_32_normal.png",
+        "height": "sprites/palm/palm_32_height.png"
+      }
+    },
+    {
+      "id": "palm_33",
+      "type": "palm",
+      "index": 33,
+      "durationMs": 50,
+      "w": 5,
+      "h": 20,
+      "pivot": [
+        49,
+        -18
+      ],
+      "offset": [
+        15,
+        82
+      ],
+      "rect": [
+        993,
+        951,
+        5,
+        20
+      ],
+      "files": {
+        "color": "sprites/palm/palm_33_color.png",
+        "normal": "sprites/palm/palm_33_normal.png",
+        "height": "sprites/palm/palm_33_height.png"
+      }
+    },
+    {
+      "id": "palm_34",
+      "type": "palm",
+      "index": 34,
+      "durationMs": 50,
+      "w": 1,
+      "h": 9,
+      "pivot": [
+        48,
+        -31
+      ],
+      "offset": [
+        16,
+        95
+      ],
+      "rect": [
+        468,
+        966,
+        1,
+        9
+      ],
+      "files": {
+        "color": "sprites/palm/palm_34_color.png",
+        "normal": "sprites/palm/palm_34_normal.png",
+        "height": "sprites/palm/palm_34_height.png"
+      }
+    },
+    {
+      "id": "palm_35",
+      "type": "palm",
+      "index": 35,
+      "durationMs": 50,
+      "w": 1,
+      "h": 7,
+      "pivot": [
+        48,
+        -36
+      ],
+      "offset": [
+        16,
+        100
+      ],
+      "rect": [
+        387,
+        967,
+        1,
+        7
+      ],
+      "files": {
+        "color": "sprites/palm/palm_35_color.png",
+        "normal": "sprites/palm/palm_35_normal.png",
+        "height": "sprites/palm/palm_35_height.png"
+      }
+    },
+    {
+      "id": "peony_00",
+      "type": "peony",
+      "index": 0,
+      "durationMs": 50,
+      "w": 17,
+      "h": 17,
+      "pivot": [
+        8,
+        8
+      ],
+      "offset": [
+        56,
+        56
+      ],
+      "rect": [
+        971,
+        999,
+        17,
+        17
+      ],
+      "files": {
+        "color": "sprites/peony/peony_00_color.png",
+        "normal": "sprites/peony/peony_00_normal.png",
+        "height": "sprites/peony/peony_00_height.png"
+      }
+    },
+    {
+      "id": "peony_01",
+      "type": "peony",
+      "index": 1,
+      "durationMs": 50,
+      "w": 15,
+      "h": 15,
+      "pivot": [
+        7,
+        7
+      ],
+      "offset": [
+        57,
+        57
+      ],
+      "rect": [
+        781,
+        1000,
+        15,
+        15
+      ],
+      "files": {
+        "color": "sprites/peony/peony_01_color.png",
+        "normal": "sprites/peony/peony_01_normal.png",
+        "height": "sprites/peony/peony_01_height.png"
+      }
+    },
+    {
+      "id": "peony_02",
+      "type": "peony",
+      "index": 2,
+      "durationMs": 50,
+      "w": 24,
+      "h": 25,
+      "pivot": [
+        12,
+        12
+      ],
+      "offset": [
+        52,
+        52
+      ],
+      "rect": [
+        105,
+        968,
+        24,
+        25
+      ],
+      "files": {
+        "color": "sprites/peony/peony_02_color.png",
+        "normal": "sprites/peony/peony_02_normal.png",
+        "height": "sprites/peony/peony_02_height.png"
+      }
+    },
+    {
+      "id": "peony_03",
+      "type": "peony",
+      "index": 3,
+      "durationMs": 50,
+      "w": 33,
+      "h": 33,
+      "pivot": [
+        16,
+        16
+      ],
+      "offset": [
+        48,
+        48
+      ],
+      "rect": [
+        913,
+        963,
+        33,
+        33
+      ],
+      "files": {
+        "color": "sprites/peony/peony_03_color.png",
+        "normal": "sprites/peony/peony_03_normal.png",
+        "height": "sprites/peony/peony_03_height.png"
+      }
+    },
+    {
+      "id": "peony_04",
+      "type": "peony",
+      "index": 4,
+      "durationMs": 50,
+      "w": 41,
+      "h": 41,
+      "pivot": [
+        20,
+        20
+      ],
+      "offset": [
+        44,
+        44
+      ],
+      "rect": [
+        270,
+        881,
+        41,
+        41
+      ],
+      "files": {
+        "color": "sprites/peony/peony_04_color.png",
+        "normal": "sprites/peony/peony_04_normal.png",
+        "height": "sprites/peony/peony_04_height.png"
+      }
+    },
+    {
+      "id": "peony_05",
+      "type": "peony",
+      "index": 5,
+      "durationMs": 50,
+      "w": 47,
+      "h": 48,
+      "pivot": [
+        23,
+        23
+      ],
+      "offset": [
+        41,
+        41
+      ],
+      "rect": [
+        236,
+        782,
+        47,
+        48
+      ],
+      "files": {
+        "color": "sprites/peony/peony_05_color.png",
+        "normal": "sprites/peony/peony_05_normal.png",
+        "height": "sprites/peony/peony_05_height.png"
+      }
+    },
+    {
+      "id": "peony_06",
+      "type": "peony",
+      "index": 6,
+      "durationMs": 50,
+      "w": 53,
+      "h": 54,
+      "pivot": [
+        26,
+        26
+      ],
+      "offset": [
+        38,
+        38
+      ],
+      "rect": [
+        909,
+        727,
+        53,
+        54
+      ],
+      "files": {
+        "color": "sprites/peony/peony_06_color.png",
+        "normal": "sprites/peony/peony_06_normal.png",
+        "height": "sprites/peony/peony_06_height.png"
+      }
+    },
+    {
+      "id": "peony_07",
+      "type": "peony",
+      "index": 7,
+      "durationMs": 50,
+      "w": 59,
+      "h": 59,
+      "pivot": [
+        29,
+        28
+      ],
+      "offset": [
+        35,
+        36
+      ],
+      "rect": [
+        641,
+        665,
+        59,
+        59
+      ],
+      "files": {
+        "color": "sprites/peony/peony_07_color.png",
+        "normal": "sprites/peony/peony_07_normal.png",
+        "height": "sprites/peony/peony_07_height.png"
+      }
+    },
+    {
+      "id": "peony_08",
+      "type": "peony",
+      "index": 8,
+      "durationMs": 50,
+      "w": 63,
+      "h": 63,
+      "pivot": [
+        31,
+        30
+      ],
+      "offset": [
+        33,
+        34
+      ],
+      "rect": [
+        155,
+        598,
+        63,
+        63
+      ],
+      "files": {
+        "color": "sprites/peony/peony_08_color.png",
+        "normal": "sprites/peony/peony_08_normal.png",
+        "height": "sprites/peony/peony_08_height.png"
+      }
+    },
+    {
+      "id": "peony_09",
+      "type": "peony",
+      "index": 9,
+      "durationMs": 50,
+      "w": 67,
+      "h": 68,
+      "pivot": [
+        33,
+        32
+      ],
+      "offset": [
+        31,
+        32
+      ],
+      "rect": [
+        2,
+        525,
+        67,
+        68
+      ],
+      "files": {
+        "color": "sprites/peony/peony_09_color.png",
+        "normal": "sprites/peony/peony_09_normal.png",
+        "height": "sprites/peony/peony_09_height.png"
+      }
+    },
+    {
+      "id": "peony_10",
+      "type": "peony",
+      "index": 10,
+      "durationMs": 50,
+      "w": 71,
+      "h": 72,
+      "pivot": [
+        35,
+        34
+      ],
+      "offset": [
+        29,
+        30
+      ],
+      "rect": [
+        927,
+        447,
+        71,
+        72
+      ],
+      "files": {
+        "color": "sprites/peony/peony_10_color.png",
+        "normal": "sprites/peony/peony_10_normal.png",
+        "height": "sprites/peony/peony_10_height.png"
+      }
+    },
+    {
+      "id": "peony_11",
+      "type": "peony",
+      "index": 11,
+      "durationMs": 50,
+      "w": 74,
+      "h": 75,
+      "pivot": [
+        37,
+        35
+      ],
+      "offset": [
+        27,
+        29
+      ],
+      "rect": [
+        569,
+        368,
+        74,
+        75
+      ],
+      "files": {
+        "color": "sprites/peony/peony_11_color.png",
+        "normal": "sprites/peony/peony_11_normal.png",
+        "height": "sprites/peony/peony_11_height.png"
+      }
+    },
+    {
+      "id": "peony_12",
+      "type": "peony",
+      "index": 12,
+      "durationMs": 50,
+      "w": 77,
+      "h": 78,
+      "pivot": [
+        38,
+        36
+      ],
+      "offset": [
+        26,
+        28
+      ],
+      "rect": [
+        2,
+        285,
+        77,
+        78
+      ],
+      "files": {
+        "color": "sprites/peony/peony_12_color.png",
+        "normal": "sprites/peony/peony_12_normal.png",
+        "height": "sprites/peony/peony_12_height.png"
+      }
+    },
+    {
+      "id": "peony_13",
+      "type": "peony",
+      "index": 13,
+      "durationMs": 50,
+      "w": 79,
+      "h": 80,
+      "pivot": [
+        39,
+        37
+      ],
+      "offset": [
+        25,
+        27
+      ],
+      "rect": [
+        569,
+        284,
+        79,
+        80
+      ],
+      "files": {
+        "color": "sprites/peony/peony_13_color.png",
+        "normal": "sprites/peony/peony_13_normal.png",
+        "height": "sprites/peony/peony_13_height.png"
+      }
+    },
+    {
+      "id": "peony_14",
+      "type": "peony",
+      "index": 14,
+      "durationMs": 50,
+      "w": 82,
+      "h": 82,
+      "pivot": [
+        41,
+        37
+      ],
+      "offset": [
+        23,
+        27
+      ],
+      "rect": [
+        177,
+        284,
+        82,
+        82
+      ],
+      "files": {
+        "color": "sprites/peony/peony_14_color.png",
+        "normal": "sprites/peony/peony_14_normal.png",
+        "height": "sprites/peony/peony_14_height.png"
+      }
+    },
+    {
+      "id": "peony_15",
+      "type": "peony",
+      "index": 15,
+      "durationMs": 50,
+      "w": 84,
+      "h": 84,
+      "pivot": [
+        42,
+        38
+      ],
+      "offset": [
+        22,
+        26
+      ],
+      "rect": [
+        766,
+        283,
+        84,
+        84
+      ],
+      "files": {
+        "color": "sprites/peony/peony_15_color.png",
+        "normal": "sprites/peony/peony_15_normal.png",
+        "height": "sprites/peony/peony_15_height.png"
+      }
+    },
+    {
+      "id": "peony_16",
+      "type": "peony",
+      "index": 16,
+      "durationMs": 50,
+      "w": 85,
+      "h": 86,
+      "pivot": [
+        42,
+        38
+      ],
+      "offset": [
+        22,
+        26
+      ],
+      "rect": [
+        2,
+        195,
+        85,
+        86
+      ],
+      "files": {
+        "color": "sprites/peony/peony_16_color.png",
+        "normal": "sprites/peony/peony_16_normal.png",
+        "height": "sprites/peony/peony_16_height.png"
+      }
+    },
+    {
+      "id": "peony_17",
+      "type": "peony",
+      "index": 17,
+      "durationMs": 50,
+      "w": 87,
+      "h": 87,
+      "pivot": [
+        43,
+        38
+      ],
+      "offset": [
+        21,
+        26
+      ],
+      "rect": [
+        390,
+        193,
+        87,
+        87
+      ],
+      "files": {
+        "color": "sprites/peony/peony_17_color.png",
+        "normal": "sprites/peony/peony_17_normal.png",
+        "height": "sprites/peony/peony_17_height.png"
+      }
+    },
+    {
+      "id": "peony_18",
+      "type": "peony",
+      "index": 18,
+      "durationMs": 50,
+      "w": 87,
+      "h": 88,
+      "pivot": [
+        43,
+        38
+      ],
+      "offset": [
+        21,
+        26
+      ],
+      "rect": [
+        675,
+        192,
+        87,
+        88
+      ],
+      "files": {
+        "color": "sprites/peony/peony_18_color.png",
+        "normal": "sprites/peony/peony_18_normal.png",
+        "height": "sprites/peony/peony_18_height.png"
+      }
+    },
+    {
+      "id": "peony_19",
+      "type": "peony",
+      "index": 19,
+      "durationMs": 50,
+      "w": 88,
+      "h": 90,
+      "pivot": [
+        43,
+        38
+      ],
+      "offset": [
+        21,
+        26
+      ],
+      "rect": [
+        591,
+        98,
+        88,
+        90
+      ],
+      "files": {
+        "color": "sprites/peony/peony_19_color.png",
+        "normal": "sprites/peony/peony_19_normal.png",
+        "height": "sprites/peony/peony_19_height.png"
+      }
+    },
+    {
+      "id": "peony_20",
+      "type": "peony",
+      "index": 20,
+      "durationMs": 50,
+      "w": 87,
+      "h": 91,
+      "pivot": [
+        42,
+        38
+      ],
+      "offset": [
+        22,
+        26
+      ],
+      "rect": [
+        878,
+        2,
+        87,
+        91
+      ],
+      "files": {
+        "color": "sprites/peony/peony_20_color.png",
+        "normal": "sprites/peony/peony_20_normal.png",
+        "height": "sprites/peony/peony_20_height.png"
+      }
+    },
+    {
+      "id": "peony_21",
+      "type": "peony",
+      "index": 21,
+      "durationMs": 50,
+      "w": 87,
+      "h": 91,
+      "pivot": [
+        41,
+        37
+      ],
+      "offset": [
+        23,
+        27
+      ],
+      "rect": [
+        687,
+        97,
+        87,
+        91
+      ],
+      "files": {
+        "color": "sprites/peony/peony_21_color.png",
+        "normal": "sprites/peony/peony_21_normal.png",
+        "height": "sprites/peony/peony_21_height.png"
+      }
+    },
+    {
+      "id": "peony_22",
+      "type": "peony",
+      "index": 22,
+      "durationMs": 50,
+      "w": 87,
+      "h": 89,
+      "pivot": [
+        41,
+        35
+      ],
+      "offset": [
+        23,
+        29
+      ],
+      "rect": [
+        2,
+        102,
+        87,
+        89
+      ],
+      "files": {
+        "color": "sprites/peony/peony_22_color.png",
+        "normal": "sprites/peony/peony_22_normal.png",
+        "height": "sprites/peony/peony_22_height.png"
+      }
+    },
+    {
+      "id": "peony_23",
+      "type": "peony",
+      "index": 23,
+      "durationMs": 50,
+      "w": 86,
+      "h": 90,
+      "pivot": [
+        39,
+        35
+      ],
+      "offset": [
+        25,
+        29
+      ],
+      "rect": [
+        494,
+        99,
+        86,
+        90
+      ],
+      "files": {
+        "color": "sprites/peony/peony_23_color.png",
+        "normal": "sprites/peony/peony_23_normal.png",
+        "height": "sprites/peony/peony_23_height.png"
+      }
+    },
+    {
+      "id": "ring_00",
+      "type": "ring",
+      "index": 0,
+      "durationMs": 50,
+      "w": 17,
+      "h": 17,
+      "pivot": [
+        8,
+        8
+      ],
+      "offset": [
+        56,
+        56
+      ],
+      "rect": [
+        739,
+        1000,
+        17,
+        17
+      ],
+      "files": {
+        "color": "sprites/ring/ring_00_color.png",
+        "normal": "sprites/ring/ring_00_normal.png",
+        "height": "sprites/ring/ring_00_height.png"
+      }
+    },
+    {
+      "id": "ring_01",
+      "type": "ring",
+      "index": 1,
+      "durationMs": 50,
+      "w": 15,
+      "h": 13,
+      "pivot": [
+        7,
+        6
+      ],
+      "offset": [
+        57,
+        58
+      ],
+      "rect": [
+        836,
+        1000,
+        15,
+        13
+      ],
+      "files": {
+        "color": "sprites/ring/ring_01_color.png",
+        "normal": "sprites/ring/ring_01_normal.png",
+        "height": "sprites/ring/ring_01_height.png"
+      }
+    },
+    {
+      "id": "ring_02",
+      "type": "ring",
+      "index": 2,
+      "durationMs": 50,
+      "w": 25,
+      "h": 20,
+      "pivot": [
+        12,
+        9
+      ],
+      "offset": [
+        52,
+        55
+      ],
+      "rect": [
+        557,
+        998,
+        25,
+        20
+      ],
+      "files": {
+        "color": "sprites/ring/ring_02_color.png",
+        "normal": "sprites/ring/ring_02_normal.png",
+        "height": "sprites/ring/ring_02_height.png"
+      }
+    },
+    {
+      "id": "ring_03",
+      "type": "ring",
+      "index": 3,
+      "durationMs": 50,
+      "w": 33,
+      "h": 26,
+      "pivot": [
+        16,
+        12
+      ],
+      "offset": [
+        48,
+        52
+      ],
+      "rect": [
+        607,
+        967,
+        33,
+        26
+      ],
+      "files": {
+        "color": "sprites/ring/ring_03_color.png",
+        "normal": "sprites/ring/ring_03_normal.png",
+        "height": "sprites/ring/ring_03_height.png"
+      }
+    },
+    {
+      "id": "ring_04",
+      "type": "ring",
+      "index": 4,
+      "durationMs": 50,
+      "w": 39,
+      "h": 32,
+      "pivot": [
+        19,
+        15
+      ],
+      "offset": [
+        45,
+        49
+      ],
+      "rect": [
+        950,
+        963,
+        39,
+        32
+      ],
+      "files": {
+        "color": "sprites/ring/ring_04_color.png",
+        "normal": "sprites/ring/ring_04_normal.png",
+        "height": "sprites/ring/ring_04_height.png"
+      }
+    },
+    {
+      "id": "ring_05",
+      "type": "ring",
+      "index": 5,
+      "durationMs": 50,
+      "w": 47,
+      "h": 37,
+      "pivot": [
+        23,
+        18
+      ],
+      "offset": [
+        41,
+        46
+      ],
+      "rect": [
+        344,
+        926,
+        47,
+        37
+      ],
+      "files": {
+        "color": "sprites/ring/ring_05_color.png",
+        "normal": "sprites/ring/ring_05_normal.png",
+        "height": "sprites/ring/ring_05_height.png"
+      }
+    },
+    {
+      "id": "ring_06",
+      "type": "ring",
+      "index": 6,
+      "durationMs": 50,
+      "w": 53,
+      "h": 42,
+      "pivot": [
+        26,
+        20
+      ],
+      "offset": [
+        38,
+        44
+      ],
+      "rect": [
+        270,
+        835,
+        53,
+        42
+      ],
+      "files": {
+        "color": "sprites/ring/ring_06_color.png",
+        "normal": "sprites/ring/ring_06_normal.png",
+        "height": "sprites/ring/ring_06_height.png"
+      }
+    },
+    {
+      "id": "ring_07",
+      "type": "ring",
+      "index": 7,
+      "durationMs": 50,
+      "w": 57,
+      "h": 46,
+      "pivot": [
+        28,
+        22
+      ],
+      "offset": [
+        36,
+        42
+      ],
+      "rect": [
+        873,
+        785,
+        57,
+        46
+      ],
+      "files": {
+        "color": "sprites/ring/ring_07_color.png",
+        "normal": "sprites/ring/ring_07_normal.png",
+        "height": "sprites/ring/ring_07_height.png"
+      }
+    },
+    {
+      "id": "ring_08",
+      "type": "ring",
+      "index": 8,
+      "durationMs": 50,
+      "w": 63,
+      "h": 49,
+      "pivot": [
+        31,
+        23
+      ],
+      "offset": [
+        33,
+        41
+      ],
+      "rect": [
+        387,
+        729,
+        63,
+        49
+      ],
+      "files": {
+        "color": "sprites/ring/ring_08_color.png",
+        "normal": "sprites/ring/ring_08_normal.png",
+        "height": "sprites/ring/ring_08_height.png"
+      }
+    },
+    {
+      "id": "ring_09",
+      "type": "ring",
+      "index": 9,
+      "durationMs": 50,
+      "w": 67,
+      "h": 53,
+      "pivot": [
+        33,
+        25
+      ],
+      "offset": [
+        31,
+        39
+      ],
+      "rect": [
+        2,
+        729,
+        67,
+        53
+      ],
+      "files": {
+        "color": "sprites/ring/ring_09_color.png",
+        "normal": "sprites/ring/ring_09_normal.png",
+        "height": "sprites/ring/ring_09_height.png"
+      }
+    },
+    {
+      "id": "ring_10",
+      "type": "ring",
+      "index": 10,
+      "durationMs": 50,
+      "w": 71,
+      "h": 56,
+      "pivot": [
+        35,
+        26
+      ],
+      "offset": [
+        29,
+        38
+      ],
+      "rect": [
+        907,
+        667,
+        71,
+        56
+      ],
+      "files": {
+        "color": "sprites/ring/ring_10_color.png",
+        "normal": "sprites/ring/ring_10_normal.png",
+        "height": "sprites/ring/ring_10_height.png"
+      }
+    },
+    {
+      "id": "ring_11",
+      "type": "ring",
+      "index": 11,
+      "durationMs": 50,
+      "w": 75,
+      "h": 59,
+      "pivot": [
+        37,
+        27
+      ],
+      "offset": [
+        27,
+        37
+      ],
+      "rect": [
+        562,
+        665,
+        75,
+        59
+      ],
+      "files": {
+        "color": "sprites/ring/ring_11_color.png",
+        "normal": "sprites/ring/ring_11_normal.png",
+        "height": "sprites/ring/ring_11_height.png"
+      }
+    },
+    {
+      "id": "ring_12",
+      "type": "ring",
+      "index": 12,
+      "durationMs": 50,
+      "w": 77,
+      "h": 61,
+      "pivot": [
+        38,
+        28
+      ],
+      "offset": [
+        26,
+        36
+      ],
+      "rect": [
+        288,
+        664,
+        77,
+        61
+      ],
+      "files": {
+        "color": "sprites/ring/ring_12_color.png",
+        "normal": "sprites/ring/ring_12_normal.png",
+        "height": "sprites/ring/ring_12_height.png"
+      }
+    },
+    {
+      "id": "ring_13",
+      "type": "ring",
+      "index": 13,
+      "durationMs": 50,
+      "w": 79,
+      "h": 63,
+      "pivot": [
+        39,
+        28
+      ],
+      "offset": [
+        25,
+        36
+      ],
+      "rect": [
+        72,
+        598,
+        79,
+        63
+      ],
+      "files": {
+        "color": "sprites/ring/ring_13_color.png",
+        "normal": "sprites/ring/ring_13_normal.png",
+        "height": "sprites/ring/ring_13_height.png"
+      }
+    },
+    {
+      "id": "ring_14",
+      "type": "ring",
+      "index": 14,
+      "durationMs": 50,
+      "w": 83,
+      "h": 65,
+      "pivot": [
+        41,
+        29
+      ],
+      "offset": [
+        23,
+        35
+      ],
+      "rect": [
+        475,
+        597,
+        83,
+        65
+      ],
+      "files": {
+        "color": "sprites/ring/ring_14_color.png",
+        "normal": "sprites/ring/ring_14_normal.png",
+        "height": "sprites/ring/ring_14_height.png"
+      }
+    },
+    {
+      "id": "ring_15",
+      "type": "ring",
+      "index": 15,
+      "durationMs": 50,
+      "w": 85,
+      "h": 67,
+      "pivot": [
+        42,
+        29
+      ],
+      "offset": [
+        22,
+        35
+      ],
+      "rect": [
+        873,
+        596,
+        85,
+        67
+      ],
+      "files": {
+        "color": "sprites/ring/ring_15_color.png",
+        "normal": "sprites/ring/ring_15_normal.png",
+        "height": "sprites/ring/ring_15_height.png"
+      }
+    },
+    {
+      "id": "ring_16",
+      "type": "ring",
+      "index": 16,
+      "durationMs": 50,
+      "w": 87,
+      "h": 68,
+      "pivot": [
+        43,
+        29
+      ],
+      "offset": [
+        21,
+        35
+      ],
+      "rect": [
+        770,
+        524,
+        87,
+        68
+      ],
+      "files": {
+        "color": "sprites/ring/ring_16_color.png",
+        "normal": "sprites/ring/ring_16_normal.png",
+        "height": "sprites/ring/ring_16_height.png"
+      }
+    },
+    {
+      "id": "ring_17",
+      "type": "ring",
+      "index": 17,
+      "durationMs": 50,
+      "w": 89,
+      "h": 70,
+      "pivot": [
+        44,
+        30
+      ],
+      "offset": [
+        20,
+        34
+      ],
+      "rect": [
+        201,
+        524,
+        89,
+        70
+      ],
+      "files": {
+        "color": "sprites/ring/ring_17_color.png",
+        "normal": "sprites/ring/ring_17_normal.png",
+        "height": "sprites/ring/ring_17_height.png"
+      }
+    },
+    {
+      "id": "ring_18",
+      "type": "ring",
+      "index": 18,
+      "durationMs": 50,
+      "w": 90,
+      "h": 71,
+      "pivot": [
+        45,
+        30
+      ],
+      "offset": [
+        19,
+        34
+      ],
+      "rect": [
+        666,
+        448,
+        90,
+        71
+      ],
+      "files": {
+        "color": "sprites/ring/ring_18_color.png",
+        "normal": "sprites/ring/ring_18_normal.png",
+        "height": "sprites/ring/ring_18_height.png"
+      }
+    },
+    {
+      "id": "ring_19",
+      "type": "ring",
+      "index": 19,
+      "durationMs": 50,
+      "w": 90,
+      "h": 72,
+      "pivot": [
+        45,
+        29
+      ],
+      "offset": [
+        19,
+        35
+      ],
+      "rect": [
+        202,
+        448,
+        90,
+        72
+      ],
+      "files": {
+        "color": "sprites/ring/ring_19_color.png",
+        "normal": "sprites/ring/ring_19_normal.png",
+        "height": "sprites/ring/ring_19_height.png"
+      }
+    },
+    {
+      "id": "ring_20",
+      "type": "ring",
+      "index": 20,
+      "durationMs": 50,
+      "w": 92,
+      "h": 73,
+      "pivot": [
+        46,
+        29
+      ],
+      "offset": [
+        18,
+        35
+      ],
+      "rect": [
+        2,
+        448,
+        92,
+        73
+      ],
+      "files": {
+        "color": "sprites/ring/ring_20_color.png",
+        "normal": "sprites/ring/ring_20_normal.png",
+        "height": "sprites/ring/ring_20_height.png"
+      }
+    },
+    {
+      "id": "ring_21",
+      "type": "ring",
+      "index": 21,
+      "durationMs": 50,
+      "w": 93,
+      "h": 73,
+      "pivot": [
+        46,
+        28
+      ],
+      "offset": [
+        18,
+        36
+      ],
+      "rect": [
+        472,
+        371,
+        93,
+        73
+      ],
+      "files": {
+        "color": "sprites/ring/ring_21_color.png",
+        "normal": "sprites/ring/ring_21_normal.png",
+        "height": "sprites/ring/ring_21_height.png"
+      }
+    },
+    {
+      "id": "ring_22",
+      "type": "ring",
+      "index": 22,
+      "durationMs": 50,
+      "w": 93,
+      "h": 73,
+      "pivot": [
+        46,
+        28
+      ],
+      "offset": [
+        18,
+        36
+      ],
+      "rect": [
+        733,
+        371,
+        93,
+        73
+      ],
+      "files": {
+        "color": "sprites/ring/ring_22_color.png",
+        "normal": "sprites/ring/ring_22_normal.png",
+        "height": "sprites/ring/ring_22_height.png"
+      }
+    },
+    {
+      "id": "ring_23",
+      "type": "ring",
+      "index": 23,
+      "durationMs": 50,
+      "w": 93,
+      "h": 73,
+      "pivot": [
+        45,
+        27
+      ],
+      "offset": [
+        19,
+        37
+      ],
+      "rect": [
+        368,
+        447,
+        93,
+        73
+      ],
+      "files": {
+        "color": "sprites/ring/ring_23_color.png",
+        "normal": "sprites/ring/ring_23_normal.png",
+        "height": "sprites/ring/ring_23_height.png"
+      }
+    },
+    {
+      "id": "ring_24",
+      "type": "ring",
+      "index": 24,
+      "durationMs": 50,
+      "w": 93,
+      "h": 73,
+      "pivot": [
+        46,
+        26
+      ],
+      "offset": [
+        18,
+        38
+      ],
+      "rect": [
+        569,
+        447,
+        93,
+        73
+      ],
+      "files": {
+        "color": "sprites/ring/ring_24_color.png",
+        "normal": "sprites/ring/ring_24_normal.png",
+        "height": "sprites/ring/ring_24_height.png"
+      }
+    },
+    {
+      "id": "ring_25",
+      "type": "ring",
+      "index": 25,
+      "durationMs": 50,
+      "w": 93,
+      "h": 73,
+      "pivot": [
+        46,
+        25
+      ],
+      "offset": [
+        18,
+        39
+      ],
+      "rect": [
+        830,
+        447,
+        93,
+        73
+      ],
+      "files": {
+        "color": "sprites/ring/ring_25_color.png",
+        "normal": "sprites/ring/ring_25_normal.png",
+        "height": "sprites/ring/ring_25_height.png"
+      }
+    },
+    {
+      "id": "ring_26",
+      "type": "ring",
+      "index": 26,
+      "durationMs": 50,
+      "w": 88,
+      "h": 69,
+      "pivot": [
+        41,
+        21
+      ],
+      "offset": [
+        23,
+        43
+      ],
+      "rect": [
+        476,
+        524,
+        88,
+        69
+      ],
+      "files": {
+        "color": "sprites/ring/ring_26_color.png",
+        "normal": "sprites/ring/ring_26_normal.png",
+        "height": "sprites/ring/ring_26_height.png"
+      }
+    },
+    {
+      "id": "ring_27",
+      "type": "ring",
+      "index": 27,
+      "durationMs": 50,
+      "w": 73,
+      "h": 70,
+      "pivot": [
+        26,
+        20
+      ],
+      "offset": [
+        38,
+        44
+      ],
+      "rect": [
+        294,
+        524,
+        73,
+        70
+      ],
+      "files": {
+        "color": "sprites/ring/ring_27_color.png",
+        "normal": "sprites/ring/ring_27_normal.png",
+        "height": "sprites/ring/ring_27_height.png"
+      }
+    },
+    {
+      "id": "crossette_00",
+      "type": "crossette",
+      "index": 0,
+      "durationMs": 50,
+      "w": 17,
+      "h": 17,
+      "pivot": [
+        8,
+        8
+      ],
+      "offset": [
+        56,
+        56
+      ],
+      "rect": [
+        760,
+        1000,
+        17,
+        17
+      ],
+      "files": {
+        "color": "sprites/crossette/crossette_00_color.png",
+        "normal": "sprites/crossette/crossette_00_normal.png",
+        "height": "sprites/crossette/crossette_00_height.png"
+      }
+    },
+    {
+      "id": "crossette_01",
+      "type": "crossette",
+      "index": 1,
+      "durationMs": 50,
+      "w": 13,
+      "h": 13,
+      "pivot": [
+        6,
+        6
+      ],
+      "offset": [
+        58,
+        58
+      ],
+      "rect": [
+        872,
+        1000,
+        13,
+        13
+      ],
+      "files": {
+        "color": "sprites/crossette/crossette_01_color.png",
+        "normal": "sprites/crossette/crossette_01_normal.png",
+        "height": "sprites/crossette/crossette_01_height.png"
+      }
+    },
+    {
+      "id": "crossette_02",
+      "type": "crossette",
+      "index": 2,
+      "durationMs": 50,
+      "w": 15,
+      "h": 15,
+      "pivot": [
+        7,
+        7
+      ],
+      "offset": [
+        57,
+        57
+      ],
+      "rect": [
+        800,
+        1000,
+        15,
+        15
+      ],
+      "files": {
+        "color": "sprites/crossette/crossette_02_color.png",
+        "normal": "sprites/crossette/crossette_02_normal.png",
+        "height": "sprites/crossette/crossette_02_height.png"
+      }
+    },
+    {
+      "id": "crossette_03",
+      "type": "crossette",
+      "index": 3,
+      "durationMs": 50,
+      "w": 19,
+      "h": 19,
+      "pivot": [
+        9,
+        9
+      ],
+      "offset": [
+        55,
+        55
+      ],
+      "rect": [
+        316,
+        999,
+        19,
+        19
+      ],
+      "files": {
+        "color": "sprites/crossette/crossette_03_color.png",
+        "normal": "sprites/crossette/crossette_03_normal.png",
+        "height": "sprites/crossette/crossette_03_height.png"
+      }
+    },
+    {
+      "id": "crossette_04",
+      "type": "crossette",
+      "index": 4,
+      "durationMs": 50,
+      "w": 23,
+      "h": 24,
+      "pivot": [
+        11,
+        11
+      ],
+      "offset": [
+        53,
+        53
+      ],
+      "rect": [
+        149,
+        968,
+        23,
+        24
+      ],
+      "files": {
+        "color": "sprites/crossette/crossette_04_color.png",
+        "normal": "sprites/crossette/crossette_04_normal.png",
+        "height": "sprites/crossette/crossette_04_height.png"
+      }
+    },
+    {
+      "id": "crossette_05",
+      "type": "crossette",
+      "index": 5,
+      "durationMs": 50,
+      "w": 28,
+      "h": 28,
+      "pivot": [
+        13,
+        13
+      ],
+      "offset": [
+        51,
+        51
+      ],
+      "rect": [
+        316,
+        967,
+        28,
+        28
+      ],
+      "files": {
+        "color": "sprites/crossette/crossette_05_color.png",
+        "normal": "sprites/crossette/crossette_05_normal.png",
+        "height": "sprites/crossette/crossette_05_height.png"
+      }
+    },
+    {
+      "id": "crossette_06",
+      "type": "crossette",
+      "index": 6,
+      "durationMs": 50,
+      "w": 31,
+      "h": 32,
+      "pivot": [
+        15,
+        15
+      ],
+      "offset": [
+        49,
+        49
+      ],
+      "rect": [
+        509,
+        965,
+        31,
+        32
+      ],
+      "files": {
+        "color": "sprites/crossette/crossette_06_color.png",
+        "normal": "sprites/crossette/crossette_06_normal.png",
+        "height": "sprites/crossette/crossette_06_height.png"
+      }
+    },
+    {
+      "id": "crossette_07",
+      "type": "crossette",
+      "index": 7,
+      "durationMs": 50,
+      "w": 35,
+      "h": 35,
+      "pivot": [
+        17,
+        16
+      ],
+      "offset": [
+        47,
+        48
+      ],
+      "rect": [
+        784,
+        926,
+        35,
+        35
+      ],
+      "files": {
+        "color": "sprites/crossette/crossette_07_color.png",
+        "normal": "sprites/crossette/crossette_07_normal.png",
+        "height": "sprites/crossette/crossette_07_height.png"
+      }
+    },
+    {
+      "id": "crossette_08",
+      "type": "crossette",
+      "index": 8,
+      "durationMs": 50,
+      "w": 38,
+      "h": 38,
+      "pivot": [
+        18,
+        17
+      ],
+      "offset": [
+        46,
+        47
+      ],
+      "rect": [
+        201,
+        882,
+        38,
+        38
+      ],
+      "files": {
+        "color": "sprites/crossette/crossette_08_color.png",
+        "normal": "sprites/crossette/crossette_08_normal.png",
+        "height": "sprites/crossette/crossette_08_height.png"
+      }
+    },
+    {
+      "id": "crossette_09",
+      "type": "crossette",
+      "index": 9,
+      "durationMs": 50,
+      "w": 41,
+      "h": 41,
+      "pivot": [
+        20,
+        19
+      ],
+      "offset": [
+        44,
+        45
+      ],
+      "rect": [
+        953,
+        881,
+        41,
+        41
+      ],
+      "files": {
+        "color": "sprites/crossette/crossette_09_color.png",
+        "normal": "sprites/crossette/crossette_09_normal.png",
+        "height": "sprites/crossette/crossette_09_height.png"
+      }
+    },
+    {
+      "id": "crossette_10",
+      "type": "crossette",
+      "index": 10,
+      "durationMs": 50,
+      "w": 43,
+      "h": 44,
+      "pivot": [
+        21,
+        20
+      ],
+      "offset": [
+        43,
+        44
+      ],
+      "rect": [
+        430,
+        834,
+        43,
+        44
+      ],
+      "files": {
+        "color": "sprites/crossette/crossette_10_color.png",
+        "normal": "sprites/crossette/crossette_10_normal.png",
+        "height": "sprites/crossette/crossette_10_height.png"
+      }
+    },
+    {
+      "id": "crossette_11",
+      "type": "crossette",
+      "index": 11,
+      "durationMs": 50,
+      "w": 46,
+      "h": 45,
+      "pivot": [
+        22,
+        20
+      ],
+      "offset": [
+        42,
+        44
+      ],
+      "rect": [
+        62,
+        786,
+        46,
+        45
+      ],
+      "files": {
+        "color": "sprites/crossette/crossette_11_color.png",
+        "normal": "sprites/crossette/crossette_11_normal.png",
+        "height": "sprites/crossette/crossette_11_height.png"
+      }
+    },
+    {
+      "id": "crossette_12",
+      "type": "crossette",
+      "index": 12,
+      "durationMs": 50,
+      "w": 48,
+      "h": 47,
+      "pivot": [
+        23,
+        21
+      ],
+      "offset": [
+        41,
+        43
+      ],
+      "rect": [
+        130,
+        783,
+        48,
+        47
+      ],
+      "files": {
+        "color": "sprites/crossette/crossette_12_color.png",
+        "normal": "sprites/crossette/crossette_12_normal.png",
+        "height": "sprites/crossette/crossette_12_height.png"
+      }
+    },
+    {
+      "id": "crossette_13",
+      "type": "crossette",
+      "index": 13,
+      "durationMs": 50,
+      "w": 50,
+      "h": 50,
+      "pivot": [
+        24,
+        22
+      ],
+      "offset": [
+        40,
+        42
+      ],
+      "rect": [
+        130,
+        729,
+        50,
+        50
+      ],
+      "files": {
+        "color": "sprites/crossette/crossette_13_color.png",
+        "normal": "sprites/crossette/crossette_13_normal.png",
+        "height": "sprites/crossette/crossette_13_height.png"
+      }
+    },
+    {
+      "id": "crossette_14",
+      "type": "crossette",
+      "index": 14,
+      "durationMs": 50,
+      "w": 57,
+      "h": 57,
+      "pivot": [
+        28,
+        25
+      ],
+      "offset": [
+        36,
+        39
+      ],
+      "rect": [
+        2,
+        667,
+        57,
+        57
+      ],
+      "files": {
+        "color": "sprites/crossette/crossette_14_color.png",
+        "normal": "sprites/crossette/crossette_14_normal.png",
+        "height": "sprites/crossette/crossette_14_height.png"
+      }
+    },
+    {
+      "id": "crossette_15",
+      "type": "crossette",
+      "index": 15,
+      "durationMs": 50,
+      "w": 63,
+      "h": 64,
+      "pivot": [
+        31,
+        28
+      ],
+      "offset": [
+        33,
+        36
+      ],
+      "rect": [
+        665,
+        597,
+        63,
+        64
+      ],
+      "files": {
+        "color": "sprites/crossette/crossette_15_color.png",
+        "normal": "sprites/crossette/crossette_15_normal.png",
+        "height": "sprites/crossette/crossette_15_height.png"
+      }
+    },
+    {
+      "id": "crossette_16",
+      "type": "crossette",
+      "index": 16,
+      "durationMs": 50,
+      "w": 69,
+      "h": 69,
+      "pivot": [
+        34,
+        30
+      ],
+      "offset": [
+        30,
+        34
+      ],
+      "rect": [
+        568,
+        524,
+        69,
+        69
+      ],
+      "files": {
+        "color": "sprites/crossette/crossette_16_color.png",
+        "normal": "sprites/crossette/crossette_16_normal.png",
+        "height": "sprites/crossette/crossette_16_height.png"
+      }
+    },
+    {
+      "id": "crossette_17",
+      "type": "crossette",
+      "index": 17,
+      "durationMs": 50,
+      "w": 73,
+      "h": 73,
+      "pivot": [
+        36,
+        32
+      ],
+      "offset": [
+        28,
+        32
+      ],
+      "rect": [
+        186,
+        370,
+        73,
+        73
+      ],
+      "files": {
+        "color": "sprites/crossette/crossette_17_color.png",
+        "normal": "sprites/crossette/crossette_17_normal.png",
+        "height": "sprites/crossette/crossette_17_height.png"
+      }
+    },
+    {
+      "id": "crossette_18",
+      "type": "crossette",
+      "index": 18,
+      "durationMs": 50,
+      "w": 77,
+      "h": 77,
+      "pivot": [
+        38,
+        33
+      ],
+      "offset": [
+        26,
+        31
+      ],
+      "rect": [
+        652,
+        366,
+        77,
+        77
+      ],
+      "files": {
+        "color": "sprites/crossette/crossette_18_color.png",
+        "normal": "sprites/crossette/crossette_18_normal.png",
+        "height": "sprites/crossette/crossette_18_height.png"
+      }
+    },
+    {
+      "id": "crossette_19",
+      "type": "crossette",
+      "index": 19,
+      "durationMs": 50,
+      "w": 80,
+      "h": 80,
+      "pivot": [
+        40,
+        34
+      ],
+      "offset": [
+        24,
+        30
+      ],
+      "rect": [
+        347,
+        284,
+        80,
+        80
+      ],
+      "files": {
+        "color": "sprites/crossette/crossette_19_color.png",
+        "normal": "sprites/crossette/crossette_19_normal.png",
+        "height": "sprites/crossette/crossette_19_height.png"
+      }
+    },
+    {
+      "id": "crossette_20",
+      "type": "crossette",
+      "index": 20,
+      "durationMs": 50,
+      "w": 83,
+      "h": 83,
+      "pivot": [
+        41,
+        35
+      ],
+      "offset": [
+        23,
+        29
+      ],
+      "rect": [
+        854,
+        283,
+        83,
+        83
+      ],
+      "files": {
+        "color": "sprites/crossette/crossette_20_color.png",
+        "normal": "sprites/crossette/crossette_20_normal.png",
+        "height": "sprites/crossette/crossette_20_height.png"
+      }
+    },
+    {
+      "id": "crossette_21",
+      "type": "crossette",
+      "index": 21,
+      "durationMs": 50,
+      "w": 86,
+      "h": 86,
+      "pivot": [
+        43,
+        36
+      ],
+      "offset": [
+        21,
+        28
+      ],
+      "rect": [
+        183,
+        194,
+        86,
+        86
+      ],
+      "files": {
+        "color": "sprites/crossette/crossette_21_color.png",
+        "normal": "sprites/crossette/crossette_21_normal.png",
+        "height": "sprites/crossette/crossette_21_height.png"
+      }
+    },
+    {
+      "id": "crossette_22",
+      "type": "crossette",
+      "index": 22,
+      "durationMs": 50,
+      "w": 88,
+      "h": 89,
+      "pivot": [
+        44,
+        37
+      ],
+      "offset": [
+        20,
+        27
+      ],
+      "rect": [
+        200,
+        101,
+        88,
+        89
+      ],
+      "files": {
+        "color": "sprites/crossette/crossette_22_color.png",
+        "normal": "sprites/crossette/crossette_22_normal.png",
+        "height": "sprites/crossette/crossette_22_height.png"
+      }
+    },
+    {
+      "id": "crossette_23",
+      "type": "crossette",
+      "index": 23,
+      "durationMs": 50,
+      "w": 90,
+      "h": 90,
+      "pivot": [
+        45,
+        37
+      ],
+      "offset": [
+        19,
+        27
+      ],
+      "rect": [
+        872,
+        97,
+        90,
+        90
+      ],
+      "files": {
+        "color": "sprites/crossette/crossette_23_color.png",
+        "normal": "sprites/crossette/crossette_23_normal.png",
+        "height": "sprites/crossette/crossette_23_height.png"
+      }
+    },
+    {
+      "id": "crossette_24",
+      "type": "crossette",
+      "index": 24,
+      "durationMs": 50,
+      "w": 92,
+      "h": 91,
+      "pivot": [
+        46,
+        37
+      ],
+      "offset": [
+        18,
+        27
+      ],
+      "rect": [
+        687,
+        2,
+        92,
+        91
+      ],
+      "files": {
+        "color": "sprites/crossette/crossette_24_color.png",
+        "normal": "sprites/crossette/crossette_24_normal.png",
+        "height": "sprites/crossette/crossette_24_height.png"
+      }
+    },
+    {
+      "id": "crossette_25",
+      "type": "crossette",
+      "index": 25,
+      "durationMs": 50,
+      "w": 92,
+      "h": 86,
+      "pivot": [
+        46,
+        37
+      ],
+      "offset": [
+        18,
+        27
+      ],
+      "rect": [
+        481,
+        193,
+        92,
+        86
+      ],
+      "files": {
+        "color": "sprites/crossette/crossette_25_color.png",
+        "normal": "sprites/crossette/crossette_25_normal.png",
+        "height": "sprites/crossette/crossette_25_height.png"
+      }
+    },
+    {
+      "id": "crossette_26",
+      "type": "crossette",
+      "index": 26,
+      "durationMs": 50,
+      "w": 94,
+      "h": 87,
+      "pivot": [
+        47,
+        37
+      ],
+      "offset": [
+        17,
+        27
+      ],
+      "rect": [
+        292,
+        193,
+        94,
+        87
+      ],
+      "files": {
+        "color": "sprites/crossette/crossette_26_color.png",
+        "normal": "sprites/crossette/crossette_26_normal.png",
+        "height": "sprites/crossette/crossette_26_height.png"
+      }
+    },
+    {
+      "id": "crossette_27",
+      "type": "crossette",
+      "index": 27,
+      "durationMs": 50,
+      "w": 96,
+      "h": 88,
+      "pivot": [
+        48,
+        37
+      ],
+      "offset": [
+        16,
+        27
+      ],
+      "rect": [
+        778,
+        191,
+        96,
+        88
+      ],
+      "files": {
+        "color": "sprites/crossette/crossette_27_color.png",
+        "normal": "sprites/crossette/crossette_27_normal.png",
+        "height": "sprites/crossette/crossette_27_height.png"
+      }
+    },
+    {
+      "id": "crossette_28",
+      "type": "crossette",
+      "index": 28,
+      "durationMs": 50,
+      "w": 96,
+      "h": 88,
+      "pivot": [
+        48,
+        36
+      ],
+      "offset": [
+        16,
+        28
+      ],
+      "rect": [
+        878,
+        191,
+        96,
+        88
+      ],
+      "files": {
+        "color": "sprites/crossette/crossette_28_color.png",
+        "normal": "sprites/crossette/crossette_28_normal.png",
+        "height": "sprites/crossette/crossette_28_height.png"
+      }
+    },
+    {
+      "id": "crossette_29",
+      "type": "crossette",
+      "index": 29,
+      "durationMs": 50,
+      "w": 97,
+      "h": 89,
+      "pivot": [
+        48,
+        36
+      ],
+      "offset": [
+        16,
+        28
+      ],
+      "rect": [
+        297,
+        100,
+        97,
+        89
+      ],
+      "files": {
+        "color": "sprites/crossette/crossette_29_color.png",
+        "normal": "sprites/crossette/crossette_29_normal.png",
+        "height": "sprites/crossette/crossette_29_height.png"
+      }
+    },
+    {
+      "id": "crossette_30",
+      "type": "crossette",
+      "index": 30,
+      "durationMs": 50,
+      "w": 96,
+      "h": 89,
+      "pivot": [
+        48,
+        35
+      ],
+      "offset": [
+        16,
+        29
+      ],
+      "rect": [
+        100,
+        101,
+        96,
+        89
+      ],
+      "files": {
+        "color": "sprites/crossette/crossette_30_color.png",
+        "normal": "sprites/crossette/crossette_30_normal.png",
+        "height": "sprites/crossette/crossette_30_height.png"
+      }
+    },
+    {
+      "id": "crossette_31",
+      "type": "crossette",
+      "index": 31,
+      "durationMs": 50,
+      "w": 32,
+      "h": 32,
+      "pivot": [
+        -16,
+        1
+      ],
+      "offset": [
+        80,
+        63
+      ],
+      "rect": [
+        473,
+        965,
+        32,
+        32
+      ],
+      "files": {
+        "color": "sprites/crossette/crossette_31_color.png",
+        "normal": "sprites/crossette/crossette_31_normal.png",
+        "height": "sprites/crossette/crossette_31_height.png"
+      }
+    },
+    {
+      "id": "lift_00",
+      "type": "lift",
+      "index": 0,
+      "durationMs": 50,
+      "w": 5,
+      "h": 5,
+      "pivot": [
+        2,
+        -52
+      ],
+      "offset": [
+        62,
+        116
+      ],
+      "rect": [
+        993,
+        994,
+        5,
+        5
+      ],
+      "files": {
+        "color": "sprites/lift/lift_00_color.png",
+        "normal": "sprites/lift/lift_00_normal.png",
+        "height": "sprites/lift/lift_00_height.png"
+      }
+    },
+    {
+      "id": "lift_01",
+      "type": "lift",
+      "index": 1,
+      "durationMs": 50,
+      "w": 5,
+      "h": 9,
+      "pivot": [
+        1,
+        -47
+      ],
+      "offset": [
+        63,
+        111
+      ],
+      "rect": [
+        644,
+        991,
+        5,
+        9
+      ],
+      "files": {
+        "color": "sprites/lift/lift_01_color.png",
+        "normal": "sprites/lift/lift_01_normal.png",
+        "height": "sprites/lift/lift_01_height.png"
+      }
+    },
+    {
+      "id": "lift_02",
+      "type": "lift",
+      "index": 2,
+      "durationMs": 50,
+      "w": 5,
+      "h": 15,
+      "pivot": [
+        1,
+        -41
+      ],
+      "offset": [
+        63,
+        105
+      ],
+      "rect": [
+        993,
+        975,
+        5,
+        15
+      ],
+      "files": {
+        "color": "sprites/lift/lift_02_color.png",
+        "normal": "sprites/lift/lift_02_normal.png",
+        "height": "sprites/lift/lift_02_height.png"
+      }
+    },
+    {
+      "id": "lift_03",
+      "type": "lift",
+      "index": 3,
+      "durationMs": 50,
+      "w": 5,
+      "h": 20,
+      "pivot": [
+        1,
+        -36
+      ],
+      "offset": [
+        63,
+        100
+      ],
+      "rect": [
+        644,
+        967,
+        5,
+        20
+      ],
+      "files": {
+        "color": "sprites/lift/lift_03_color.png",
+        "normal": "sprites/lift/lift_03_normal.png",
+        "height": "sprites/lift/lift_03_height.png"
+      }
+    },
+    {
+      "id": "lift_04",
+      "type": "lift",
+      "index": 4,
+      "durationMs": 50,
+      "w": 6,
+      "h": 24,
+      "pivot": [
+        2,
+        -32
+      ],
+      "offset": [
+        62,
+        96
+      ],
+      "rect": [
+        149,
+        996,
+        6,
+        24
+      ],
+      "files": {
+        "color": "sprites/lift/lift_04_color.png",
+        "normal": "sprites/lift/lift_04_normal.png",
+        "height": "sprites/lift/lift_04_height.png"
+      }
+    },
+    {
+      "id": "lift_05",
+      "type": "lift",
+      "index": 5,
+      "durationMs": 50,
+      "w": 8,
+      "h": 31,
+      "pivot": [
+        4,
+        -27
+      ],
+      "offset": [
+        60,
+        91
+      ],
+      "rect": [
+        408,
+        966,
+        8,
+        31
+      ],
+      "files": {
+        "color": "sprites/lift/lift_05_color.png",
+        "normal": "sprites/lift/lift_05_normal.png",
+        "height": "sprites/lift/lift_05_height.png"
+      }
+    },
+    {
+      "id": "lift_06",
+      "type": "lift",
+      "index": 6,
+      "durationMs": 50,
+      "w": 8,
+      "h": 33,
+      "pivot": [
+        3,
+        -23
+      ],
+      "offset": [
+        61,
+        87
+      ],
+      "rect": [
+        540,
+        926,
+        8,
+        33
+      ],
+      "files": {
+        "color": "sprites/lift/lift_06_color.png",
+        "normal": "sprites/lift/lift_06_normal.png",
+        "height": "sprites/lift/lift_06_height.png"
+      }
+    },
+    {
+      "id": "lift_07",
+      "type": "lift",
+      "index": 7,
+      "durationMs": 50,
+      "w": 9,
+      "h": 32,
+      "pivot": [
+        3,
+        -19
+      ],
+      "offset": [
+        61,
+        83
+      ],
+      "rect": [
+        544,
+        963,
+        9,
+        32
+      ],
+      "files": {
+        "color": "sprites/lift/lift_07_color.png",
+        "normal": "sprites/lift/lift_07_normal.png",
+        "height": "sprites/lift/lift_07_height.png"
+      }
+    },
+    {
+      "id": "lift_08",
+      "type": "lift",
+      "index": 8,
+      "durationMs": 50,
+      "w": 9,
+      "h": 31,
+      "pivot": [
+        3,
+        -15
+      ],
+      "offset": [
+        61,
+        79
+      ],
+      "rect": [
+        395,
+        966,
+        9,
+        31
+      ],
+      "files": {
+        "color": "sprites/lift/lift_08_color.png",
+        "normal": "sprites/lift/lift_08_normal.png",
+        "height": "sprites/lift/lift_08_height.png"
+      }
+    },
+    {
+      "id": "lift_09",
+      "type": "lift",
+      "index": 9,
+      "durationMs": 50,
+      "w": 8,
+      "h": 29,
+      "pivot": [
+        2,
+        -12
+      ],
+      "offset": [
+        62,
+        76
+      ],
+      "rect": [
+        453,
+        966,
+        8,
+        29
+      ],
+      "files": {
+        "color": "sprites/lift/lift_09_color.png",
+        "normal": "sprites/lift/lift_09_normal.png",
+        "height": "sprites/lift/lift_09_height.png"
+      }
+    },
+    {
+      "id": "lift_10",
+      "type": "lift",
+      "index": 10,
+      "durationMs": 50,
+      "w": 10,
+      "h": 27,
+      "pivot": [
+        3,
+        -9
+      ],
+      "offset": [
+        61,
+        73
+      ],
+      "rect": [
+        348,
+        967,
+        10,
+        27
+      ],
+      "files": {
+        "color": "sprites/lift/lift_10_color.png",
+        "normal": "sprites/lift/lift_10_normal.png",
+        "height": "sprites/lift/lift_10_height.png"
+      }
+    },
+    {
+      "id": "lift_11",
+      "type": "lift",
+      "index": 11,
+      "durationMs": 50,
+      "w": 9,
+      "h": 26,
+      "pivot": [
+        3,
+        -6
+      ],
+      "offset": [
+        61,
+        70
+      ],
+      "rect": [
+        374,
+        967,
+        9,
+        26
+      ],
+      "files": {
+        "color": "sprites/lift/lift_11_color.png",
+        "normal": "sprites/lift/lift_11_normal.png",
+        "height": "sprites/lift/lift_11_height.png"
+      }
+    },
+    {
+      "id": "lift_12",
+      "type": "lift",
+      "index": 12,
+      "durationMs": 50,
+      "w": 9,
+      "h": 25,
+      "pivot": [
+        3,
+        -3
+      ],
+      "offset": [
+        61,
+        67
+      ],
+      "rect": [
+        133,
+        968,
+        9,
+        25
+      ],
+      "files": {
+        "color": "sprites/lift/lift_12_color.png",
+        "normal": "sprites/lift/lift_12_normal.png",
+        "height": "sprites/lift/lift_12_height.png"
+      }
+    },
+    {
+      "id": "lift_13",
+      "type": "lift",
+      "index": 13,
+      "durationMs": 50,
+      "w": 10,
+      "h": 23,
+      "pivot": [
+        4,
+        -1
+      ],
+      "offset": [
+        60,
+        65
+      ],
+      "rect": [
+        159,
+        996,
+        10,
+        23
+      ],
+      "files": {
+        "color": "sprites/lift/lift_13_color.png",
+        "normal": "sprites/lift/lift_13_normal.png",
+        "height": "sprites/lift/lift_13_height.png"
+      }
+    },
+    {
+      "id": "lift_14",
+      "type": "lift",
+      "index": 14,
+      "durationMs": 50,
+      "w": 9,
+      "h": 20,
+      "pivot": [
+        4,
+        0
+      ],
+      "offset": [
+        60,
+        64
+      ],
+      "rect": [
+        374,
+        997,
+        9,
+        20
+      ],
+      "files": {
+        "color": "sprites/lift/lift_14_color.png",
+        "normal": "sprites/lift/lift_14_normal.png",
+        "height": "sprites/lift/lift_14_height.png"
+      }
+    },
+    {
+      "id": "lift_15",
+      "type": "lift",
+      "index": 15,
+      "durationMs": 50,
+      "w": 9,
+      "h": 18,
+      "pivot": [
+        5,
+        1
+      ],
+      "offset": [
+        59,
+        63
+      ],
+      "rect": [
+        586,
+        998,
+        9,
+        18
+      ],
+      "files": {
+        "color": "sprites/lift/lift_15_color.png",
+        "normal": "sprites/lift/lift_15_normal.png",
+        "height": "sprites/lift/lift_15_height.png"
+      }
+    }
+  ]
+}

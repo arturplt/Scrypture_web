@@ -1062,6 +1062,8 @@ export const pl: Record<Key, string> = {
   "appsGroupPlay": "Zabawa",
   "appsInfo": "O tych aplikacjach",
   "pixelite": "Pixelite",
+  "fireworks": "Pyrorite",
+  "fireworksHint": "Łącz efekty i dźwięki, aby stworzyć pokaz nad jeziorem Coniston.",
   "pixeliteHint": "Zamień dowolny obraz w pixel art: nałóż siatkę, a każda komórka stanie się jednym pikselem.",
   "pxTimeline": "Oś czasu",
   "pxPlay": "Odtwórz",
