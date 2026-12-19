@@ -1,6 +1,16 @@
-/** The cloud pictures for the sprite clouds (water cycle, thermals, decorative sky): public/assets/Clouds, shrunk to a handful of small sprites. */
-export const CLOUD_W = 256, CLOUD_H = 85;   // (the pictures are 543 x 181, three to one)
+/**
+ * The cloud pictures for the sprite clouds (water cycle, thermals, the atmosphere's sky): the 24 frames of the cloud atlas (public/assets/Clouds/atlas),
+ * each at its native size, bottom-centre, in a cell 160 x 96 (the largest frame fits: no scaling, so the art keeps its pixel size). If the atlas cannot be
+ * loaded the six old pictures are used instead (drawn at their aspect inside the same cell).
+ */
+export const CLOUD_W = 160, CLOUD_H = 96;
 export const CLOUD_ASPECT = CLOUD_H / CLOUD_W;
+/** Which cells are which: fair-weather clouds (cumulus, stratocumulus) and rain clouds (nimbostratus, cumulonimbus). Filled by `loadCloudSprites`. */
+export const fairCells: number[] = [], rainCells: number[] = [];
+/** One cell for a number among the fair-weather or the rain clouds. */
+export const cloudPickOf = (n: number, rain: boolean) => { const l = rain && rainCells.length ? rainCells : fairCells.length ? fairCells : null; return l ? l[Math.abs(Math.floor(n)) % l.length] : 0; };
+/** Which cell is the atlas frame with this index (the cells are the frames in manifest order); null when the old pictures are in use. */
+export let atlasFrameCells = false;
 const NAMES = ['Cumulus1', 'Cumulus2', 'Cumulus3', 'Stratocumulus1', 'Stratocumulus2', 'Stratocumulus3'];
 
 /** Filled by `loadCloudSprites`; empty until then (or if nothing loads), and every drawing site skips clouds while it is. */
@@ -23,19 +33,42 @@ export const cloudPick = (n: number) => cloudSprites[Math.abs(Math.floor(n)) % c
 
 export function loadCloudSprites(): Promise<void> {
   if (cloudSprites.length) return Promise.resolve();
+  return loadAtlasSprites().catch(() => false).then(ok => (ok ? undefined : loadOldSprites()));
+}
+
+async function loadAtlasSprites(): Promise<boolean> {
+  const { loadCloudAtlas } = await import('../atmosphere/atlas');
+  const a = await loadCloudAtlas();
+  const list: HTMLCanvasElement[] = [];
+  for (const f of a.manifest.frames) {
+    if (f.w > CLOUD_W || f.h > CLOUD_H) return false;   // (a frame that does not fit a cell: the atlas has changed; fall back rather than scale it)
+    const c = document.createElement('canvas'); c.width = CLOUD_W; c.height = CLOUD_H;
+    const g = c.getContext('2d')!; g.imageSmoothingEnabled = false;
+    g.drawImage(a.color, f.rect[0], f.rect[1], f.w, f.h, Math.floor((CLOUD_W - f.w) / 2), CLOUD_H - f.h, f.w, f.h);
+    list.push(c);
+  }
+  if (cloudSprites.length) return true;
+  list.forEach((c, i) => { cloudSprites.push(c); cloudShadows.push(silhouette(c)); const t = a.manifest.frames[i].type; if (t === 'cumulus' || t === 'stratocumulus') fairCells.push(i); else if (t === 'nimbostratus' || t === 'cumulonimbus') rainCells.push(i); });
+  atlasFrameCells = true;
+  return true;
+}
+
+function loadOldSprites(): Promise<void> {
+  if (cloudSprites.length) return Promise.resolve();
   const base = `${import.meta.env.BASE_URL}assets/Clouds/pixelite-543x181-`;
   const load = (names: string[], into: HTMLCanvasElement[], shadows?: HTMLCanvasElement[]) => Promise.all(names.map(n => new Promise<HTMLCanvasElement | null>(res => {
     const im = new Image();
     im.onload = () => {
       const c = document.createElement('canvas'); c.width = CLOUD_W; c.height = CLOUD_H;
       const g = c.getContext('2d')!; g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high';
-      g.drawImage(im, 0, 0, CLOUD_W, CLOUD_H);
+      const h = Math.round(CLOUD_W * im.height / im.width);   // (the old pictures keep their own shape: three to one, bottom of the cell)
+      g.drawImage(im, 0, CLOUD_H - h, CLOUD_W, h);
       res(c);
     };
     im.onerror = () => res(null);
     im.src = `${base}${n}.png`;
   }))).then(list => { for (const c of list) if (c) { into.push(c); shadows?.push(silhouette(c)); } });
-  return Promise.all([load(NAMES, cloudSprites, cloudShadows), load(['Cirrus2', 'Cirrus3'], cirrusSprites)]).then(() => undefined);
+  return Promise.all([load(NAMES, cloudSprites, cloudShadows), load(['Cirrus2', 'Cirrus3'], cirrusSprites)]).then(() => { cloudSprites.forEach((_, i) => fairCells.push(i)); });
 }
 
 // ---- the skybox bands: every picture in public/assets/Clouds, laid out across three 4096 x 683 bands (180 degrees wide, 30 tall: half the sky, repeated, never mirrored) ----------------------

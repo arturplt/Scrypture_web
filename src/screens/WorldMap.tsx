@@ -47,7 +47,8 @@ import femaleIdleUrl from '../assets/female_idle.png';
 import { BEAVER_ASPECT, beaverLook, beaverSprites, loadBeaverSprites } from './beaversprites';
 import { fpvAttitude, fpvBasis, fpvEase, type FpvAtt, MIN_EYE_H, duelLine, duelPose, ZOOM_DEFAULT, ZOOM_RANGE, clampZoom, FREE_TILT_RANGE, flybyStep, newFlyby, orbitEye, pinchBy, zoomBy, type CamMode } from '../domain/cameraman';
 import SHEET_URL from '../assets/world-tiles.png';
-import { CLOUD_ASPECT, cirrusSprites, cloudSprites, loadCloudSprites } from './cloudsprites';
+import { CLOUD_ASPECT, cirrusSprites, cloudPickOf, cloudSprites, loadCloudSprites } from './cloudsprites';
+import { createPlaneSky, type PlaneSky } from './planeSky';
 import { newSas, nextSasMode, stepSas, nodeWarpCap, NODE_LEAD, type SasMode } from '../domain/sas';
 import { newAuto } from '../domain/autoorbit';
 import { DAY_SECONDS } from '../domain/sky';
@@ -757,7 +758,7 @@ function WorldView({ id }: { id: string }) {
     let raf = 0, last = performance.now(), windT = 0, windT0 = Math.floor(Math.random() * 600), windAcc = 0, windShown = { letter: -1, strength: -9 }, liftAcc = 0, hoopAcc = 0, hoopBest: { x: number; y: number; d: number } | null = null, liftBest: { x: number; y: number; r: number; d: number } | null = null, hudAcc = 0, miniAcc = 99, lastMiniH = 0, saveAcc = 0, frames = 0, fpsAcc = 0, fps = 0, anim = 0, tilt = 0, fpvK = 0, walkPh = 0, lastLayer = 5, skyOff = DECO_LAYERS.map(() => ({ x: 0, y: 0 })), sphOff = SKY_BANDS.map(() => ({ x: 0, y: 0 })), lastMini = { x: 1e9, y: 1e9 };
     let W = 1, H = 1, dpr = 1;
     const glCv = glCanvas.current!;
-    let glr: WorldGL | null = null, glFailed = false, glFrames = 0;
+    let glr: WorldGL | null = null, glFailed = false, glFrames = 0, planeSky: { seed: number; sky: PlaneSky } | null = null;
     const hoopsDone = new Set<string>();   // the hoops passed this visit
     // the 3D canvas drops its resolution when frames are slow (and creeps back up when they are quick): fill rate is what runs out first on a phone
     let autoK = 1, autoDraw = 1, glScale = 1, frameEma = 1 / 60, scaleClock = 0, lastScaleChange = 0;
@@ -1760,7 +1761,7 @@ function WorldView({ id }: { id: string }) {
       if (useGL) {
         // ---- the 3D view: the same things the flat map draws, placed in the world and seen through the camera ----------------------
         const G = glr!, ffp = fp!, cdrop = G.cell(SHEET.drop[0], SHEET.drop[1]), cplane = G.cell(SHEET.plane[0], SHEET.plane[1]);
-        const at = G.atlas, cells = at.clouds.slice(0, cloudSprites.length), pickCell = (n: number) => cells[Math.abs(Math.floor(n)) % cells.length], ex = G.eye[0], ey = G.eye[1], lim2 = (G.reach * 0.98) * (G.reach * 0.98);
+        const at = G.atlas, cells = at.clouds.slice(0, cloudSprites.length), pickIdx = (n: number) => cloudPickOf(n, Math.abs(Math.floor(n)) % 3 === 0), pickCell = (n: number) => cells[pickIdx(n)], ex = G.eye[0], ey = G.eye[1], lim2 = (G.reach * 0.98) * (G.reach * 0.98);
         const dens = L.decoDensity * (L.resAuto ? autoK : 1), px0 = f.x, py0 = f.y;   // (how far things are drawn is measured from the plane, not from the camera: the free view's camera stands off to one side, and the distance would change with where it is)
         const nearM = (s.world.kind === 'lakedistrict' ? lakeData()?.tileM ?? 50 : 1), nearFx = (x: number, y: number, hAbs: number): boolean => { const dz = f.mode === 'glide' ? (hAbs - planeAbs.current) / 0.18 : 0, dx = (x - px0) * nearM, dy = (y - py0) * nearM; const lim = NEAR_FX_M; return dx * dx + dy * dy + dz * dz <= lim * lim; };   // (is a spot, at this height in tiles above the sea, within NEAR_FX_M metres of the plane)
         const far = (x: number, y: number) => (x - px0) * (x - px0) + (y - py0) * (y - py0) > lim2;
@@ -1790,7 +1791,7 @@ function WorldView({ id }: { id: string }) {
         for (const c of moonWorld ? [] : s.eco.clouds) {                                               // cloud shadows on the ground
           const hh = cloudH(c.rl ?? c.layer), sx = (c.rx ?? c.x) + hh * 0.25, sy = (c.ry ?? c.y) + hh * 0.4, size = 2 * c.size;
           if (far(sx, sy) || !ffp.inside(sx, sy, size)) continue;
-          if (cells.length) G.flat('decal', sx, sy, 0.01, size * 1.7, size * 1.7 * CLOUD_ASPECT, 0, -1, at.cloudShadows[Math.abs(Math.floor(c.id)) % cells.length], 0, 0, 0, 0.22 * (c.fade ?? 1));   // (the shadow of the very picture that is up there)
+          if (cells.length) G.flat('decal', sx, sy, 0.01, size * 2.1, size * 2.1 * CLOUD_ASPECT, 0, -1, at.cloudShadows[pickIdx(c.id)], 0, 0, 0, 0.22 * (c.fade ?? 1));   // (the shadow of the very picture that is up there)
         }
         for (const pf of pickFx) {   // the picked-up stick pops up, spins and fades
           if (pf.age < 0) continue;
@@ -1874,7 +1875,7 @@ function WorldView({ id }: { id: string }) {
           }
           if (th.w >= 1.6 && th.age >= 0.12 && th.age <= 0.92) {
             const sz = 1.3 + th.w * 0.22, al = Math.min(0.85, (th.w - 1.4) * 0.35) * fadeK;
-            if (cells.length) G.board('blend', th.x, th.y, 6, sz * 2.2, sz * 2.2 * CLOUD_ASPECT, false, pickCell(Math.round(th.x * 7 + th.y * 13)), 1, 1, 1, al);
+            if (cells.length) G.board('blend', th.x, th.y, 6, sz * 2.7, sz * 2.7 * CLOUD_ASPECT, false, pickCell(Math.round(th.x * 7 + th.y * 13)), 1, 1, 1, al);
           }
         }
 
@@ -1946,7 +1947,7 @@ function WorldView({ id }: { id: string }) {
           for (const c of moonWorld ? [] : s.eco.clouds) {
             const size = 2 * c.size, rl = c.rl ?? c.layer, hh = cloudH(rl), fd = c.fade ?? 1;
             if (far((c.rx ?? c.x), (c.ry ?? c.y)) || !ffp.inside((c.rx ?? c.x), (c.ry ?? c.y), size + reach + 3) || Math.hypot((c.rx ?? c.x) - px0, (c.ry ?? c.y) - py0) > HOOP_VIEW) continue;   // (clouds and their rain are seen to 100 tiles, like hoops)
-            if (cells.length) G.board('blend', (c.rx ?? c.x), (c.ry ?? c.y), hh, size * 1.7, size * 1.7 * CLOUD_ASPECT, false, pickCell(c.id), 1, 1, 1, Math.min(1, 0.45 + rl * 0.06 + Math.min(0.3, c.water * 0.3)) * fd * nearFade((c.rx ?? c.x), (c.ry ?? c.y), hh));
+            if (cells.length) G.board('blend', (c.rx ?? c.x), (c.ry ?? c.y), hh, size * 2.1, size * 2.1 * CLOUD_ASPECT, false, pickCell(c.id), 1, 1, 1, Math.min(1, 0.45 + rl * 0.06 + Math.min(0.3, c.water * 0.3)) * fd * nearFade((c.rx ?? c.x), (c.ry ?? c.y), hh));
             if (c.raining) {
               const rx = (c.rx ?? c.x) + dirX * reach, ry = (c.ry ?? c.y) + dirY * reach, spread = (0.8 + 2.4 * c.rain) * RAIN_SCALE, rainA = 0.9 * Math.min(1, c.rain * 4) * fd;
               for (let i = 0; i < 16; i++) {
@@ -1997,7 +1998,14 @@ function WorldView({ id }: { id: string }) {
 
         // the sky: clouds in a sphere round the plane (cumulus low, stratocumulus in the middle, cirrus high), fixed to the world and drifting with the wind
         G.skyMode = true;
-        if (L.decoClouds && at.clouds.length) emitSkyClouds((x, y, z, w, sprite, al) => {
+        if (L.decoClouds && at.clouds.length && (!planeSky || planeSky.seed !== s.world.seed)) { planeSky?.sky.dispose(); planeSky = { seed: s.world.seed, sky: createPlaneSky(s.world.seed) }; }
+        const skyDone = L.decoClouds && at.clouds.length && planeSky ? planeSky.sky.frame(dt, anim, f.x, f.y, s.hour, (x, y, z, w, cell, r, g, b, al) => {
+          const p = G.project(x, y, -z); if (!p) return;
+          const dist = Math.hypot(x - ex, y - ey, z - eyeH), half = (w / 2) / Math.max(dist, 1) * H * 1.6, m = half + 40;
+          if (p[0] < -m || p[0] > W + m || p[1] < -m || p[1] > H + m) return;
+          G.board('blend', x, y, z, w, w * CLOUD_ASPECT, false, at.clouds[cell], r, g, b, al * nearFade(x, y, z));
+        }) : false;
+        if (L.decoClouds && at.clouds.length && !skyDone) emitSkyClouds((x, y, z, w, sprite, al) => {
           const p = G.project(x, y, -z); if (!p) return;
           const dist = Math.hypot(x - ex, y - ey, z - eyeH), half = (w / 2) / Math.max(dist, 1) * H * 1.6, m = half + 40;
           if (p[0] < -m || p[0] > W + m || p[1] < -m || p[1] > H + m) return;   // (a cloud wholly off the screen is never built)
@@ -2309,7 +2317,7 @@ function WorldView({ id }: { id: string }) {
     const unlock = () => eng?.unlock();
     const blip = (e: Event) => { if (e.target instanceof Element && e.target.closest('button')) eng?.play('blip'); };   // every button in the world screen clicks
     addEventListener('keydown', unlock); addEventListener('pointerdown', unlock); addEventListener('click', blip);
-    return () => { holdSync(false); removeEventListener('keydown', unlock); removeEventListener('pointerdown', unlock); removeEventListener('click', blip); eng?.dispose(); prof?.dispose(); perf.panel?.dispose(); audio.current = null; cancelAnimationFrame(raf); cw?.terminate(); far?.terminate(); s.world.record(null); ro.disconnect(); removeEventListener('resize', fit); removeEventListener('pagehide', onHide); persist(); };
+    return () => { holdSync(false); removeEventListener('keydown', unlock); removeEventListener('pointerdown', unlock); removeEventListener('click', blip); eng?.dispose(); planeSky?.sky.dispose(); planeSky = null; prof?.dispose(); perf.panel?.dispose(); audio.current = null; cancelAnimationFrame(raf); cw?.terminate(); far?.terminate(); s.world.record(null); ro.disconnect(); removeEventListener('resize', fit); removeEventListener('pagehide', onHide); persist(); };
   }, [ready, id]);
 
   // joystick

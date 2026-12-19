@@ -870,7 +870,7 @@ export class WorldGL {
     this.aniso = ext ? Math.min(8, gl.getParameter(ext.MAX_TEXTURE_MAX_ANISOTROPY_EXT) as number) : 1;
 
     // the atlas: the sheet, then a strip of extra cells under it
-    const CY0 = TILE_PX + 128 + 192, cloudRows = Math.ceil(clouds.length / 2), aw = sheet.width, FY0 = CY0 + cloudRows * (CLOUD_H + 1) * 2, BY0 = FY0 + FLAME_H + 1 + BOLT_H + 1, extra = BY0 + Math.ceil(beavers.length / 5) * (BEAVER_H + 1), ah = sheet.height + extra, y0 = sheet.height;
+    const CY0 = TILE_PX + 128 + 192, cloudRows = Math.ceil(clouds.length / 2), aw = Math.max(sheet.width, CLOUD_W * 2), FY0 = CY0 + cloudRows * (CLOUD_H + 1) * 2, BY0 = FY0 + FLAME_H + 1 + BOLT_H + 1, extra = BY0 + Math.ceil(beavers.length / 5) * (BEAVER_H + 1), ah = sheet.height + extra, y0 = sheet.height;
     const at = document.createElement('canvas'); at.width = aw; at.height = ah;
     const g = at.getContext('2d')!; g.imageSmoothingEnabled = false;
     g.drawImage(sheet, 0, 0);
