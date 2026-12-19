@@ -1,3 +1,4 @@
+import { drawWalkingBird } from './birdLegs';
 import { birdFrame, birdWalkFrame } from '../domain/penBirdBehaviour';
 import { BIRDS, birdUrl } from '../domain/birds';
 import { FISHING, fishUrl } from '../domain/fishingBook';
@@ -10,12 +11,23 @@ const fish = new Map(FISHING.map((b) => [b.id, b]));
 const wildlife = new Map(WILDLIFE.map((b) => [b.id, b]));
 const insects = new Map(LEPIDOPTERA.map((b, i) => [b.id, i]));
 
-export function actorFrame(a: Resident, time: number) {
+interface ActorFrame {
+  url: string;
+  sx: number;
+  sy: number;
+  w: number;
+  h: number;
+  foot: number;
+  stretch?: number;
+  walk?: { id: string; phase: number };
+}
+
+export function actorFrame(a: Resident, time: number): ActorFrame {
   const id = a.species.id, b = birds.get(id), f = fish.get(id), l = insects.get(id);
   if (b) {
     const walk = birdWalkFrame(a, b);
-    const frame = walk ?? birdFrame(a, b, time);
-    return { url: birdUrl(b, walk !== undefined), sx: frame * b.frame, sy: 0, w: b.frame, h: b.frame, foot: b.ground };
+    const frame = birdFrame(a, b, time);
+    return { url: birdUrl(b), walk: walk === undefined ? undefined : { id, phase: walk }, sx: frame * b.frame, sy: 0, w: b.frame, h: b.frame, foot: b.ground };
   }
   if (f) {
     const w = f.cell[1], h = f.h[1];
@@ -59,7 +71,7 @@ export function actorFrame(a: Resident, time: number) {
 export function blitActor(
   g: CanvasRenderingContext2D,
   img: HTMLImageElement,
-  f: ReturnType<typeof actorFrame>,
+  f: ActorFrame,
   x: number,
   y: number,
   dir: number,
@@ -69,7 +81,8 @@ export function blitActor(
   g.save();
   g.translate(x, y);
   g.scale(dir * (f.stretch ?? 1) * scale, (f.stretch ? .94 : 1) * scale);
-  g.drawImage(img, f.sx, f.sy, f.w, f.h, left, -f.foot, f.w, f.h);
+  if (f.walk) drawWalkingBird(g, img, f.walk.id, f.walk.phase, f.w, f.foot);
+  else g.drawImage(img, f.sx, f.sy, f.w, f.h, left, -f.foot, f.w, f.h);
   g.restore();
 }
 

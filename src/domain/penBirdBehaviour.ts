@@ -1,3 +1,4 @@
+import { birdGaits } from './birdGaits';
 import { BIRDS, FLARE_FRAME, FLIGHT_CYCLE, FRAME, GLIDE_FRAME, type BirdSpecies } from './birds';
 import { departed, type Mind } from './penMind';
 import type { Activity, Chunk, Point, Resident } from './penWorld';
@@ -98,7 +99,7 @@ export function stepBird(c: Chunk, a: Resident, others: Resident[], active: bool
   } else if (aerial) {
     const low = a.y < -65;
     go('fly', { x: across, y: low ? -28 - r() * 26 : -95 - r() * 46 }, 148, low ? -14 : 18, 'fly');
-  } else if (coastal && !c.water && a.state === 'feed' && !hungry && r() < .55) {
+  } else if ((coastal || hunter) && !c.water && a.state === 'feed' && !hungry && birdGaits.has(a.species.id) && r() < (hunter ? .25 : .55)) {
     const x = clampX(a.x + (a.x < 128 ? 1 : -1) * (14 + r() * 18));
     go('roam', { x, y: a.y }, 18, 0, 'rest', .6);
   } else if ((hunter || coastal) && (!hungry || !flying)) {
@@ -131,15 +132,12 @@ export function stepBird(c: Chunk, a: Resident, others: Resident[], active: bool
   }
 }
 
-// Walk strips follow distance, so a planted foot holds its position even on slow frames.
+// Steps follow distance, so a planted foot holds its position even on slow frames.
 export function birdWalkFrame(a: Resident, b: BirdSpecies) {
   if (a.state !== 'roam') return;
-  const style = styles.get(b.id);
-  if (style !== 'stride' && style !== 'wade' && style !== 'paddle' && style !== 'coast') return;
-  const leg = legs.get(a);
-  if (!leg) return;
-  const stride = style === 'wade' && b.frame >= 80 ? 16 : 12;
-  return Math.floor(Math.abs(a.x - leg.from.x) * 8 / stride) % 8;
+  const leg = legs.get(a), gait = birdGaits.get(b.id);
+  if (!leg || !gait) return;
+  return Math.floor(Math.abs(a.x - leg.from.x) * 8 / gait.stride) % 8;
 }
 
 export function birdFrame(a: Resident, b: BirdSpecies, time: number) {

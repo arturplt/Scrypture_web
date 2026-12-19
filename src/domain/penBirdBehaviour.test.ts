@@ -68,18 +68,20 @@ it('gives trailing geese valid wing poses before their first beat', () => {
   for (const p of flock.positions(360)) expect([2, 3, 4]).toContain(p.frame);
 });
 
-it.each(['b13', 'b31', 'b36', 'b61', 'b63', 'b101', 'b114'])('walks %s by distance with a fixed ground anchor', id => {
+it.each(['b13', 'b31', 'b36', 'b61', 'b63', 'b83', 'b88', 'b101', 'b114'])('walks %s by distance with a fixed ground anchor', id => {
   const { a, tick } = scene(id);
-  Object.assign(a, { x: 100, y: -10, state: 'feed', remaining: 0, random: () => .4 });
+  Object.assign(a, { x: 100, y: -10, state: 'feed', remaining: 0, random: () => ['b83', 'b88'].includes(id) ? .2 : .4 });
   tick();
   expect(a.state).toBe('roam');
   const frames = new Set<number>();
   for (let i = 0; i < 60 && a.state === 'roam'; i++) {
     const frame = actorFrame(a, i);
-    expect(frame.url).toContain('/walk/');
+    expect(frame.url).toContain('/birds/' + id + '.png');
+    expect(frame.sx).toBe(0);
     expect(actorFrame(a, i + 10)).toEqual(frame);
     expect(a.y).toBe(-10);
-    frames.add(frame.sx / frame.w);
+    if (!frame.walk) throw Error('Missing gait');
+    frames.add(frame.walk.phase);
     tick();
   }
   expect([...frames]).toEqual([0, 1, 2, 3, 4, 5, 6, 7]);
