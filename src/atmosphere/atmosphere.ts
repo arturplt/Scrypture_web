@@ -30,7 +30,7 @@ export class Atmosphere {
   quality: Quality; readonly governor: QualityGovernor | null;
   sky: SkyInput | null = null; focus = { x: 0, y: 0 };
   /** lightning at the moment, 0..1 */ flash = 0;
-  private tMask = -1e9; private sunVis = 1;
+  private tMask = -1e9; private tSun = -1e9; private sunVis = 1; private maskUntil = 0;
   private readonly tmpA = newAtmos(); private readonly tmpW: [number, number] = [0, 0];
   timers = { sim: 0, shadow: 0, light: 0 };
   /** manual nudges (the inspector): hours added to the clock the weather uses, and additive offsets to the air */
@@ -71,17 +71,22 @@ export class Atmosphere {
     const t1 = performance.now();
     if (this.sky) {
       const s = this.sky, q = this.quality;
-      if (Math.abs(this.sim.t - this.tMask) >= 1 / q.shadowHz || this.sim.t < this.tMask) {
-        this.tMask = this.sim.t;
-        this.sunVis = sunVisibility(this.sim, this.alphas, this.focus.x, this.focus.y, s.sunWorld);
-        const strength = clamp(s.sunWorld[2] * 4) * (1 - (s.night ?? 0)) + 0.25 * s.moonLit * (s.night ?? 0) * clamp(s.moon.up * 4);
-        this.mask.update(this.sim, this.alphas, s.sunWorld, strength, this.focus.x, this.focus.y, this.mask.half);
-      }
+      if (Math.abs(this.sim.t - this.tSun) >= 1 / q.shadowHz || this.sim.t < this.tSun) { this.tSun = this.sim.t; this.sunVis = sunVisibility(this.sim, this.alphas, this.focus.x, this.focus.y, s.sunWorld); }
+      if (performance.now() < this.maskUntil && (Math.abs(this.sim.t - this.tMask) >= 1 / q.shadowHz || this.sim.t < this.tMask)) this.refreshMask();
       this.updateFlash();
       computeLight({ ...s, sunVisibility: this.sunVis, storm: this.stormness(), flash: q.lightning === 'basic' ? Math.round(this.flash) : this.flash, flashX: 0.5, bands: q.bands }, this.light);
     }
     this.timers.shadow = performance.now() - t1;
     this.governor && frameMs > 0 && this.governor.sample(frameMs, dt) && this.setQuality(this.governor.name);
+  }
+
+  /** The ground-shadow mask is the costliest thing here, so it is kept only while someone asks for it (a query, the inspector): `wantMask` keeps it for three more seconds. */
+  wantMask() { const now = performance.now(); if (now >= this.maskUntil && this.sky) { this.maskUntil = now + 3000; this.refreshMask(); } else this.maskUntil = now + 3000; }
+  private refreshMask() {
+    const s = this.sky; if (!s) return;
+    this.tMask = this.sim.t;
+    const strength = clamp(s.sunWorld[2] * 4) * (1 - (s.night ?? 0)) + 0.25 * s.moonLit * (s.night ?? 0) * clamp(s.moon.up * 4);
+    this.mask.update(this.sim, this.alphas, s.sunWorld, strength, this.focus.x, this.focus.y, this.mask.half);
   }
 
   /** How stormy the sky near the focus looks, 0..1 (overcast and storm clouds count; high thin cloud does not). */
@@ -137,7 +142,7 @@ export class Atmosphere {
     return { preset: classify(a, coverage, pr, storm), atmos: a, coverage, precipitation: pr, snow: a.temperature < 1, storm, sunVisibility: this.getSunVisibility(x, y), light: this.getLocalLightLevel(x, y), wind: [w.x, w.y] };
   }
   /** Cloud shadow strength at a world point, 0..1. */
-  getCloudShadow(x: number, y: number): number { return this.mask.sample(x, y); }
+  getCloudShadow(x: number, y: number): number { this.wantMask(); return this.mask.sample(x, y); }
 
   private inView(x: number, y: number) { const v = this.sim.view; return x >= v.x0 && x <= v.x1 && y >= v.y0 && y <= v.y1; }
 

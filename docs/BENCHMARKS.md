@@ -83,3 +83,45 @@ Split on the UHD 630 in that world: far ground ~6.4 of 14 ms (vertex ~4.5, fragm
 Change: the rings' triangles are regrouped in 8 x 8 tiles (`gridTileBounds`, `ringTileShown`), and a tile wholly inside the level's hole, beyond its reach, or outside the view is skipped (the old code only cropped whole rows). Interleaved A/B vs the old row crop: **submitted triangles 1527 k -> 999 k (-35%), GPU 27.7 -> 23.8 ms (-14%)**. `?dbg=notilecull` restores the old path. Brute-force test: no tile with an in-ring, on-screen vertex is skipped (vertex shader's drop by `curveC`, sink included).
 
 Also: the resolution governor's floor was 0.5 (and the report's machine was at it, still at 4 fps). When the frame time stays above 70 ms it may now go to 0.35, and returns to 0.5 under 45 ms. Not measured on slow hardware: HD 400 numbers are the user's, not reproduced here.
+
+
+## Cloud atmosphere (2026-12-19)
+
+What was measured, and what was not. **Measured:** the per-frame cost of the shared atmosphere in the pen's side view (simulation `update`, instance building, one instanced WebGL2 draw followed by `gl.finish()`), 300 frames per scenario at `high` quality (96 sprites), in headless Chromium on this machine's Intel UHD 630 (ANGLE/Mesa). The harness is `bench.js` style: it imports the modules from the dev server, forces a preset, jumps an hour ahead, and then runs frames at a nominal 60 Hz of weather time; "rapid camera" pans 6000 device px/s. Times are ms per frame. **Not measured:** any phone or tablet (the narrow viewports below are only desktop Chromium at those sizes, with a desktop GPU, so they say nothing about mobile hardware); the cost of the old cloud layers (they were DOM/CSS layers and WebGL billboards, not separable in this harness, so there is no like-for-like baseline); the rest of the pen or Paperplane frame. `gl.finish()` under ANGLE may under-report GPU time, treat the draw column as a lower bound.
+
+| viewport | scenario | sprites | sim avg/p95 | build avg | draw avg/p95 | total avg/p95/max |
+|---|---|---|---|---|---|---|
+| 360x800 | clear | 0 | 0.137 / 0.2 | 0.012 | 0.037 / 0.1 | 0.221 / 0.4 / 19.3 |
+| 360x800 | overcast | 45 | 0.248 / 0.9 | 0.21 | 0.089 / 0.3 | 0.57 / 1.3 / 26.5 |
+| 360x800 | thunderstorm | 2 | 0.063 / 0.1 | 0.012 | 0.085 / 0.3 | 0.192 / 0.6 / 5.9 |
+| 360x800 | rapid_camera | 15 | 0.047 / 0.1 | 0.015 | 0.069 / 0.3 | 0.139 / 0.5 / 3.6 |
+| 390x844 | clear | 0 | 0.099 / 0.2 | 0.009 | 0.033 / 0.1 | 0.161 / 0.4 / 13.6 |
+| 390x844 | overcast | 42 | 0.262 / 0.7 | 0.087 | 0.104 / 0.3 | 0.468 / 2 / 22.2 |
+| 390x844 | thunderstorm | 2 | 0.045 / 0.1 | 0.006 | 0.052 / 0.2 | 0.12 / 0.3 / 2.3 |
+| 390x844 | rapid_camera | 15 | 0.127 / 0.2 | 0.044 | 0.068 / 0.2 | 0.25 / 0.5 / 10.4 |
+| 768x1024 | clear | 0 | 0.064 / 0.1 | 0.006 | 0.072 / 0.2 | 0.165 / 0.5 / 7.8 |
+| 768x1024 | overcast | 42 | 0.276 / 0.9 | 0.138 | 0.093 / 0.3 | 0.53 / 1.5 / 6.1 |
+| 768x1024 | thunderstorm | 2 | 0.048 / 0.1 | 0.009 | 0.063 / 0.2 | 0.134 / 0.5 / 3.3 |
+| 768x1024 | rapid_camera | 25 | 0.095 / 0.2 | 0.026 | 0.066 / 0.2 | 0.196 / 0.4 / 6 |
+| 1366x768 | clear | 0 | 0.096 / 0.2 | 0.008 | 0.095 / 0.4 | 0.224 / 0.9 / 12 |
+| 1366x768 | overcast | 45 | 0.198 / 0.7 | 0.07 | 0.131 / 0.4 | 0.425 / 2 / 10.3 |
+| 1366x768 | thunderstorm | 2 | 0.032 / 0.1 | 0.006 | 0.118 / 0.4 | 0.169 / 0.7 / 6.2 |
+| 1366x768 | rapid_camera | 18 | 0.041 / 0.1 | 0.01 | 0.059 / 0.3 | 0.116 / 0.4 / 3.8 |
+| 1920x1080 | clear | 0 | 0.111 / 0.1 | 0.008 | 0.048 / 0.2 | 0.194 / 0.6 / 8.3 |
+| 1920x1080 | overcast | 42 | 0.201 / 0.7 | 0.103 | 0.109 / 0.4 | 0.431 / 1.5 / 8.3 |
+| 1920x1080 | thunderstorm | 2 | 0.023 / 0.1 | 0.004 | 0.033 / 0.2 | 0.071 / 0.4 / 1.3 |
+| 1920x1080 | rapid_camera | 5 | 0.074 / 0.1 | 0.015 | 0.05 / 0.2 | 0.15 / 0.3 / 5.1 |
+| 2560x1440 | clear | 0 | 0.091 / 0.1 | 0.005 | 0.102 / 0.3 | 0.226 / 0.8 / 9.6 |
+| 2560x1440 | overcast | 43 | 0.279 / 0.9 | 0.268 | 0.529 / 3.6 | 1.107 / 5.7 / 29.3 |
+| 2560x1440 | thunderstorm | 2 | 0.053 / 0.1 | 0.009 | 0.112 / 0.5 | 0.191 / 1.1 / 5 |
+| 2560x1440 | rapid_camera | 4 | 0.081 / 0.1 | 0.007 | 0.194 / 0.7 | 0.295 / 1.1 / 9.2 |
+| 3840x2160 | clear | 0 | 0.052 / 0.1 | 0.006 | 0.016 / 0.1 | 0.091 / 0.3 / 6.5 |
+| 3840x2160 | overcast | 43 | 0.238 / 0.7 | 0.114 | 0.101 / 0.3 | 0.469 / 1.3 / 4.5 |
+| 3840x2160 | thunderstorm | 2 | 0.048 / 0.1 | 0.009 | 0.059 / 0.2 | 0.133 / 0.4 / 3 |
+| 3840x2160 | rapid_camera | 2 | 0.063 / 0.1 | 0.012 | 0.038 / 0.1 | 0.123 / 0.2 / 3.4 |
+
+Reading it: the simulation averages 0.05 to 0.3 ms and its p95 stays under 1 ms (the first version spent 2 to 3.5 ms on average and 12 to 17 ms at the p95 in the shadow mask, which nothing in the pen reads, so it is now built only on demand). Instance building is 0.01 to 0.27 ms, the draw 0.02 to 0.5 ms. A whole frame averages 0.1 to 0.6 ms, with one 1.1 ms average (2560 x 1440 overcast, where the draw's p95 is 3.6 ms). Sprite counts look low because the preset is applied and the clouds then live and die at the sim's own pace; the budget (96) was never the limit. The `max` column is dominated by the first frame of each scenario (shader compile, plan cache fill), not by steady state.
+
+**Soak, 5 minutes** (1920 x 1080, weather at 20x real time so five real minutes cover about 100 minutes of weather, ten presets in turn every 30 s, camera panning, frames every 40 ms with the page's own timer): 6201 frames, average 2.69 ms, p95 5.9 ms, max 106 ms (a preset change that rebuilds the sky). That is a stress case (the lifecycle and refresh run 20x as often as in play). JS heap swung between 26 and 38 MB with no upward trend over the run, and the plan cache stayed between 3000 and 5600 entries (it clears at 6000), so no leak was seen. The page ran with `--enable-precise-memory-info`.
+
+Screenshots: `docs/clouds/pen-weather.png` (twelve weather states in the native pen: clear, fair, partly cloudy, mostly cloudy, overcast, mist, drizzle, rain, heavy rain, showers, thunderstorm, snow) and `docs/clouds/paperplane-sky.png` (a landed view in Paperplane).

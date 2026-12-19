@@ -88,7 +88,7 @@ export function installCloudInspector(getAtmo: () => Atmosphere | null): () => v
     const r = cv.getBoundingClientRect(), sx = r.width / h.params.width, sy = r.height / h.params.height;
     overlay.width = innerWidth; overlay.height = innerHeight;
     if (v === 'shadow mask') {
-      const m = a.mask, img = og.createImageData(m.size, m.size);
+      a.wantMask(); const m = a.mask, img = og.createImageData(m.size, m.size);
       for (let i = 0; i < m.data.length; i++) { img.data[i * 4 + 3] = m.data[i] * 0.8; img.data[i * 4 + 2] = 30; }
       const t = document.createElement('canvas'); t.width = t.height = m.size; t.getContext('2d')!.putImageData(img, 0, 0);
       og.imageSmoothingEnabled = false; og.drawImage(t, r.left, r.top, Math.min(r.width, 256), Math.min(r.width, 256)); og.strokeStyle = '#fff'; og.strokeRect(r.left, r.top, Math.min(r.width, 256), Math.min(r.width, 256)); return;
