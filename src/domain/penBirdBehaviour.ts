@@ -72,7 +72,6 @@ export function stepBird(c: Chunk, a: Resident, others: Resident[], active: bool
     const u = landing ? t * (1.6 - .6 * t) : t;
     a.x = leg.from.x + (a.target.x - leg.from.x) * u;
     a.y = leg.from.y + (a.target.y - leg.from.y) * u - 4 * leg.lift * t * (1 - t);
-    if (a.state === 'roam' && style !== 'hop') a.y -= Math.abs(Math.sin((a.x - leg.from.x) * .32)) * 1.5;
     if (a.state === 'swim') a.y -= Math.sin(t * 4 * Math.PI);
     if (t < 1) return;
     a.x = a.target.x;
@@ -99,6 +98,9 @@ export function stepBird(c: Chunk, a: Resident, others: Resident[], active: bool
   } else if (aerial) {
     const low = a.y < -65;
     go('fly', { x: across, y: low ? -28 - r() * 26 : -95 - r() * 46 }, 148, low ? -14 : 18, 'fly');
+  } else if (coastal && !c.water && a.state === 'feed' && !hungry && r() < .55) {
+    const x = clampX(a.x + (a.x < 128 ? 1 : -1) * (14 + r() * 18));
+    go('roam', { x, y: a.y }, 18, 0, 'rest', .6);
   } else if ((hunter || coastal) && (!hungry || !flying)) {
     const height = a.species.nocturnal ? 52 : coastal ? 72 : 115;
     go('fly', { x: across, y: -height - r() * 34 }, coastal ? 80 : 68, 12, 'fly');
@@ -127,6 +129,17 @@ export function stepBird(c: Chunk, a: Resident, others: Resident[], active: bool
     go('roam', { x, y: a.y }, hop ? 54 : wade ? 11 : 23, hop ? 5 : 0,
       r() < .55 ? 'feed' : 'rest', .4 + r() * (wade ? 2.5 : 1));
   }
+}
+
+// Walk strips follow distance, so a planted foot holds its position even on slow frames.
+export function birdWalkFrame(a: Resident, b: BirdSpecies) {
+  if (a.state !== 'roam') return;
+  const style = styles.get(b.id);
+  if (style !== 'stride' && style !== 'wade' && style !== 'paddle' && style !== 'coast') return;
+  const leg = legs.get(a);
+  if (!leg) return;
+  const stride = style === 'wade' && b.frame >= 80 ? 16 : 12;
+  return Math.floor(Math.abs(a.x - leg.from.x) * 8 / stride) % 8;
 }
 
 export function birdFrame(a: Resident, b: BirdSpecies, time: number) {

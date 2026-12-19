@@ -133,7 +133,7 @@ export type Pose = 'idle' | 'eat' | 'fly';
 export const FRAME = { idle: 0, eat: 1 } as const;
 /** wings down, stretched, up, stretched */
 export const FLIGHT_CYCLE = [2, 3, 4, 3] as const;
-export const birdUrl = (b: BirdSpecies) => `${import.meta.env.BASE_URL}assets/birds/${b.id}.png`.replace(/^\/\//, '/');
+export const birdUrl = (b: BirdSpecies, walking = false) => `${import.meta.env.BASE_URL}assets/birds/${walking ? 'walk/' : ''}${b.id}.png`.replace(/^\/\//, '/');
 
 const FLY_SPEED = 60, HOP_SPEED = 14;
 /** the wings in a glide: held out flat */
