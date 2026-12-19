@@ -135,6 +135,7 @@ export function mountNativePen(cv: HTMLCanvasElement, setLocation: (place: strin
   type Mark = { x: number; back: number; kind: 'track' | 'feed'; species: string; name: string; born: number };
   const marks = new Map<number, Mark[]>(), lastPrint = new WeakMap<Resident, number>(), lastFeed = new WeakMap<Resident, number>();
   const markHits: { x: number; y: number; mark: Mark }[] = [];
+  let hover: { x: number; y: number } | null = null, constellationName: { text: string; x: number; y: number } | null = null;
   let flash: { text: string; x: number; y: number; until: number } | null = null;
   const say = (text: string, x: number, y: number) => { flash = { text, x, y, until: clock + 3.2 }; };
   const hits: Hit[] = [], targets: { a: Resident; key: string; x: number; y: number; w: number; h: number }[] = [];
@@ -168,7 +169,7 @@ export function mountNativePen(cv: HTMLCanvasElement, setLocation: (place: strin
   };
   leave.current = () => insideRoom >= 0 && roomLevel(insideRoom) > 0 ? goLevel(0) : change('');
   const scroll = (dy: number) => {
-    if (!inside && !scopeIsOn()) change('', Math.max(-Math.round(H * 0.6), Math.min(610, Math.round(depth + dy / unit))));   // (below 0: looking up, the floor drops and more sky shows)
+    if (!inside && !scopeIsOn()) change('', Math.max(-Math.round(H * 1.7), Math.min(610, Math.round(depth + dy / unit))));   // (below 0: looking up, the floor drops and more sky shows)
   };
   if (import.meta.env.DEV) {   // (a test hook: walk into an entrance without finding its door)
     (window as unknown as { __penEnter?: (kind: string, id: number) => void }).__penEnter = (kind, id) => {
@@ -497,7 +498,7 @@ export function mountNativePen(cv: HTMLCanvasElement, setLocation: (place: strin
       day = Math.floor(date.getTime() / 86400000);
       night = nightness(sun);
       nativeSky?.setTime(date, night);
-      if (night > .3) sky = starSky(date);
+      if (night > .3 || depth < -H * .1) sky = starSky(date);
       sunX = sun.up > 0 ? sun.x : moon.x;
       sunUp = Math.max(sun.up, moon.up);
       penView.light = penLight(sun, moon, moonLit(moonPhase(date)), night);
@@ -562,38 +563,71 @@ export function mountNativePen(cv: HTMLCanvasElement, setLocation: (place: strin
       return;
     }
     const horizon = inside ? floor : floor - GROUND_EXTRA, skyH = Math.max(0, horizon - 40);   // (the sky and ranges stay where they were: the wider ground is added below them)
-    for (let j = 0; j < 20; j++) {
-      g.fillStyle = 'rgb(' + Math.round((83 + j * 7) * (1 - night * .88)) + ',' +
-        Math.round((146 + j * 4) * (1 - night * .88)) + ',' + Math.round((203 + j) * (1 - night * .72)) + ')';
-      g.fillRect(0, Math.floor(j * skyH / 20), W, Math.ceil(skyH / 20) + 1);
+    // The clouds live in the lowest band of the sky (`cloudH` above the horizon). Above them there are none: the air thins to space, with the stars out whatever the hour.
+    const cloudH = Math.min(skyH, Math.round(H * .7)), spaceFrom = skyH - cloudH, spaceLen = Math.round(H * .45);
+    const spaceAt = (y: number) => Math.max(0, Math.min(1, (spaceFrom - y) / spaceLen));
+    const bands = Math.max(20, Math.ceil(skyH / 16));
+    for (let i = 0; i < bands; i++) {
+      const j = Math.floor(i * 20 / bands), y0 = Math.floor(i * skyH / bands), y1 = Math.floor((i + 1) * skyH / bands), space = spaceAt((y0 + y1) / 2);
+      const mix = (v: number, to: number) => Math.round(v * (1 - space) + to * space);
+      g.fillStyle = 'rgb(' + mix((83 + j * 7) * (1 - night * .88), 4) + ',' +
+        mix((146 + j * 4) * (1 - night * .88), 6) + ',' + mix((203 + j) * (1 - night * .72), 22) + ')';
+      g.fillRect(0, y0, W, y1 - y0 + 1);
     }
-    if (night > .35 && settings.milkyway) {
+    const nightFade = settings.milkyway && night > .35 ? Math.min(1, (night - .35) / .4) : 0, starH = Math.min(skyH, H);
+    const starFade = Math.max(nightFade, spaceAt(0));
+    // Pointer over the sky: the constellation under it lights up and is named (only where the stars show).
+    const stars = sky;   // (the real sky for the real hour: the figures keep turning round the Pole Star)
+    let named: string | undefined, namedAt = { x: 0, y: 0 };
+    if (starFade > 0 && hover) {
+      let best = 9;
+      const near = (y: number) => Math.max(nightFade, spaceAt(y)) > .3;
+      for (const [p, q] of stars.lines) {
+        if (!p.figure) continue;
+        const x0 = p.x * W, y0 = p.y * starH, x1 = q.x * W, y1 = q.y * starH, len2 = (x1 - x0) ** 2 + (y1 - y0) ** 2 || 1;
+        const t = Math.max(0, Math.min(1, ((hover.x - x0) * (x1 - x0) + (hover.y - y0) * (y1 - y0)) / len2));
+        const d = Math.hypot(hover.x - (x0 + (x1 - x0) * t), hover.y - (y0 + (y1 - y0) * t));
+        if (d < best && near(y0)) best = d, named = p.figure;
+      }
+      for (const st of stars.stars) {
+        if (!st.figure) continue;
+        const d = Math.hypot(hover.x - st.x * W, hover.y - st.y * starH);
+        if (d < best && near(st.y * starH)) best = d, named = st.figure;
+      }
+      if (named) namedAt = { x: hover.x, y: hover.y };
+    }
+    if (starFade > 0) {
       // Real figures, projected for the real hour: south in the middle, the whole horizon across.
-      const fade = Math.min(1, (night - .35) / .4);
-      g.fillStyle = 'rgba(190,210,255,' + (.2 * fade).toFixed(3) + ')';
-      for (const [p, q] of sky.lines) {
-        const x0 = p.x * W, y0 = p.y * skyH, x1 = q.x * W, y1 = q.y * skyH, n = Math.ceil(Math.hypot(x1 - x0, y1 - y0) / 3);
+      for (const [p, q] of stars.lines) {
+        const x0 = p.x * W, y0 = p.y * starH, x1 = q.x * W, y1 = q.y * starH, n = Math.ceil(Math.hypot(x1 - x0, y1 - y0) / 3);
+        const lit = p.figure === named, high = spaceAt((y0 + y1) / 2);
+        g.fillStyle = 'rgba(' + (lit ? '255,244,200' : '190,210,255') + ',' + Math.min(1, Math.max(.2 * nightFade, high * (lit ? .95 : .6))).toFixed(3) + ')';
         for (let k = 1; k < n; k++) g.fillRect(Math.round(x0 + (x1 - x0) * k / n), Math.round(y0 + (y1 - y0) * k / n), 1, 1);
       }
-      g.globalAlpha = fade;
-      for (const st of sky.stars) {
-        const x = Math.round(st.x * W), y = Math.round(st.y * skyH);
-        g.fillStyle = st.mag < 1 ? '#fff4d8' : '#f4f1ff';
+      for (const st of stars.stars) {
+        const x = Math.round(st.x * W), y = Math.round(st.y * starH), high = spaceAt(y) > .5 ? 1 : 0;
+        g.globalAlpha = Math.max(nightFade, spaceAt(y));
+        g.fillStyle = st.figure && st.figure === named ? '#fffbe0' : st.mag < 1 ? '#fff4d8' : '#f4f1ff';
         g.fillRect(x, y, 1, 1);
-        if (st.mag < 2.6) g.fillRect(x - 1, y, 3, 1), g.fillRect(x, y - 1, 1, 3);
-        if (st.mag < .9) g.fillRect(x - 2, y, 5, 1), g.fillRect(x, y - 2, 1, 5);
+        if (st.mag < 2.6 + high * 1.2) g.fillRect(x - 1, y, 3, 1), g.fillRect(x, y - 1, 1, 3);
+        if (st.mag < .9 + high * 1.1) g.fillRect(x - 2, y, 5, 1), g.fillRect(x, y - 2, 1, 5);
       }
       g.globalAlpha = 1;
     }
+    constellationName = named ? { text: named, x: namedAt.x, y: namedAt.y } : null;
     if (sunUp > 0) {
-      oval(g, Math.round(W * sunX), Math.round(skyH * (1 - sunUp * .7)), 11, 11, night > .5 ? '#e6e9df' : '#ffe696');
+      oval(g, Math.round(W * sunX), Math.round(skyH - Math.min(skyH, H) * sunUp * .7), 11, 11, night > .5 ? '#e6e9df' : '#ffe696');
     }
     if (floor > 0) {
-      if (!nativeSky?.draw(g, W, skyH, left, still)) {   // (until the sky is ready, or if it cannot run: the one old cloud)
+      g.save();
+      g.translate(0, skyH - cloudH);
+      const drawn = nativeSky?.draw(g, W, cloudH, left, still);
+      g.restore();
+      if (!drawn) {   // (until the sky is ready, or if it cannot run: the one old cloud)
         const cloud = image('/assets/Clouds/pixelite-134x40-Stratocumulus_s.png');
         const shift = Math.floor((settings.wind ? clock * 2 : 0) - left / 10);
         if (cloud) {
-          for (let j = ((shift % 296) + 296) % 296 - 296; j < W; j += 296) g.drawImage(cloud, j, Math.round(skyH * .24));
+          for (let j = ((shift % 296) + 296) % 296 - 296; j < W; j += 296) g.drawImage(cloud, j, skyH - cloudH + Math.round(cloudH * .24));
         }
       }
     }
@@ -918,20 +952,27 @@ export function mountNativePen(cv: HTMLCanvasElement, setLocation: (place: strin
         }
       }
     } else flock = undefined;
-    if (env.precip > 0 && floor > 0 && !still) {
+    if (env.precip > 0 && floor > 0 && !still) {   // (weather stays in the lower air: none in space)
       // Rain falls in slanted streaks, snow in slow drifting flakes: all a function of the clock, nothing stored.
       const n = Math.round((env.snowing ? 70 : 110) * env.precip * (W / 256));
       g.fillStyle = env.snowing ? '#f4f9fc' : 'rgba(170,205,235,.7)';
       for (let i = 0; i < n; i++) {
         const speed = env.snowing ? 14 + i % 9 : 150 + i % 40, fall = (clock * speed + i * 53) % (floor + 8);
+        if (fall < spaceFrom) continue;
         const px = Math.round((i * 89 + (env.snowing ? 6 * Math.sin(clock * .7 + i) : fall * .18)) % W);
         if (env.snowing) g.fillRect(px, Math.round(fall), 1 + (i % 4 === 0 ? 1 : 0), 1 + (i % 4 === 0 ? 1 : 0));
         else g.fillRect(px, Math.round(fall), 1, 5);
       }
     }
     if (night > 0) {
-      g.fillStyle = 'rgba(10,16,45,' + night * .52 + ')';
-      g.fillRect(0, 0, W, H);
+      // (the space part of the sky takes no daylight or night shading: it is the same whatever the hour)
+      const topSpace = spaceFrom + spaceLen;
+      for (let y = 0; y < H; y += 8) {
+        const k = y < topSpace ? 1 - spaceAt(y + 4) : 1;
+        if (k <= 0) continue;
+        g.fillStyle = 'rgba(10,16,45,' + (night * .52 * k).toFixed(3) + ')';
+        g.fillRect(0, y, W, 8);
+      }
     }
     if ((night > .4 ? settings.fireflies : settings.particles) && floor > 0) {
       g.fillStyle = night > .4 ? '#ffda79' : '#fff6bb';
@@ -943,6 +984,14 @@ export function mountNativePen(cv: HTMLCanvasElement, setLocation: (place: strin
           1,
         );
       }
+    }
+    if (constellationName) {
+      g.save();
+      g.font = '8px "Press Start 2P", monospace'; g.textAlign = 'center'; g.textBaseline = 'middle';
+      const tw = Math.round(g.measureText(constellationName.text).width), bx = Math.min(Math.max(constellationName.x - tw / 2 - 3, 1), W - tw - 7), by = Math.max(1, constellationName.y - 18);
+      g.fillStyle = 'rgba(6,8,26,.88)'; g.fillRect(Math.round(bx), Math.round(by), tw + 6, 12);
+      g.fillStyle = '#fff4c8'; g.fillText(constellationName.text, Math.round(bx + 3 + tw / 2), Math.round(by + 6));
+      g.restore();
     }
     if (flash && flash.until > clock) {
       g.save();
@@ -972,6 +1021,10 @@ export function mountNativePen(cv: HTMLCanvasElement, setLocation: (place: strin
   window.addEventListener('pointermove', move, true);
   window.addEventListener('pointerup', up, true);
   window.addEventListener('pointercancel', up, true);
+  const hoverMove = (e: PointerEvent) => { const rc = cv.getBoundingClientRect(); hover = { x: (e.clientX - rc.left) / unit, y: (e.clientY - rc.top) / unit }; };
+  const hoverOut = () => { hover = null; };
+  card.addEventListener('pointermove', hoverMove);
+  card.addEventListener('pointerleave', hoverOut);
   card.addEventListener('wheel', wheel, { passive: false });
   window.addEventListener('keydown', key);
   return () => {
@@ -982,6 +1035,8 @@ export function mountNativePen(cv: HTMLCanvasElement, setLocation: (place: strin
     window.removeEventListener('pointermove', move, true);
     window.removeEventListener('pointerup', up, true);
     window.removeEventListener('pointercancel', up, true);
+    card.removeEventListener('pointermove', hoverMove);
+    card.removeEventListener('pointerleave', hoverOut);
     card.removeEventListener('wheel', wheel);
     window.removeEventListener('keydown', key);
     if (avatar) {

@@ -111,7 +111,7 @@ export function horizontal(star: Pick<Star, 'ra' | 'dec'>, lst: number, latitude
   const az = Math.atan2(Math.cos(dec) * Math.sin(ha), Math.cos(dec) * Math.cos(ha) * Math.sin(lat) - Math.sin(dec) * Math.cos(lat));
   return { alt, az };
 }
-export interface SkyStar { x: number; y: number; mag: number; name: string }
+export interface SkyStar { x: number; y: number; mag: number; name: string; /** the constellation it belongs to (lone stars have none) */ figure?: string }
 export interface Sky { stars: SkyStar[]; lines: [SkyStar, SkyStar][] }
 
 /** Project every figure to a 0..1 panorama: x runs round the whole horizon with
@@ -119,15 +119,17 @@ export interface Sky { stars: SkyStar[]; lines: [SkyStar, SkyStar][] }
  * the horizon are dropped. */
 export function skyAt(date: Date, observer = OBSERVER): Sky {
   const lst = siderealHours(date, observer.longitude), cache = new Map<Star, SkyStar | null>();
+  let figure: string | undefined;
   const project = (star: Star) => {
     if (!cache.has(star)) {
       const { alt, az } = horizontal(star, lst, observer.latitude);
-      cache.set(star, alt < 0 ? null : { x: .5 + az / (2 * Math.PI), y: 1 - alt / (Math.PI / 2), mag: star.mag, name: star.name });
+      cache.set(star, alt < 0 ? null : { x: .5 + az / (2 * Math.PI), y: 1 - alt / (Math.PI / 2), mag: star.mag, name: star.name, figure });
     }
     return cache.get(star)!;
   };
   const sky: Sky = { stars: [], lines: [] };
   for (const c of CONSTELLATIONS) {
+    figure = c.name;
     for (const [a, b] of c.lines) {
       const p = project(c.stars[a]), q = project(c.stars[b]);
       if (p && q && Math.abs(p.x - q.x) < .5) sky.lines.push([p, q]);
@@ -137,6 +139,7 @@ export function skyAt(date: Date, observer = OBSERVER): Sky {
       if (p) sky.stars.push(p);
     }
   }
+  figure = undefined;
   for (const st of LONE_STARS) {
     const p = project(st);
     if (p) sky.stars.push(p);
