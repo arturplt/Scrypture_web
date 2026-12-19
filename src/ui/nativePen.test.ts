@@ -3,13 +3,14 @@ import sharp from 'sharp';
 import { type Activity, generateChunk, residents, roster } from '../domain/penWorld';
 import { actorFrame } from './penResidents';
 import { penView } from './penView';
+import { actions } from '../data/hooks';
 import { mountNativePen } from './NativePen';
 
 const settings = vi.hoisted(() => ({ pen: { clock: 'fixed', minutes: 0, birds: true, wind: false } }));
 vi.mock(
   '../data/hooks',
   () => ({
-    actions: { savePenColonies: vi.fn(), fieldNote: vi.fn(), caughtBird: vi.fn() },
+    actions: { editSoil: vi.fn(() => true), savePenColonies: vi.fn(), fieldNote: vi.fn(), caughtBird: vi.fn() },
     store: { getState: () => ({ settings, valley: { trip: 0, placed: [] } }) },
   }),
 );
@@ -105,6 +106,18 @@ it('navigates the cottage and tunnel cutaway without moving the saved anchor, th
     penView.apply!(1300);
     leave.current();
     penView.apply!(1400);
+    // An underground tap is measured relative to the scrolled soil, not the viewport.
+    penView.build.underground?.();
+    penView.apply!(1420);
+    penView.build.tool = 'soil:56';
+    click(280, 304);
+    expect(actions.editSoil).toHaveBeenLastCalledWith(44, [{x:80,y:220,tool:56}]);
+    penView.build.undo?.();
+    expect(actions.editSoil).toHaveBeenLastCalledWith(44, []);
+    penView.build.redo?.();
+    expect(actions.editSoil).toHaveBeenLastCalledWith(44, [{x:80,y:220,tool:56}]);
+    penView.build.tool = null;
+    penView.build.surface?.();
     // Evict the starting chunks, revisit, and exercise fractional device-pixel scaling.
     penView.pos = 60;
     penView.apply!(1500);
@@ -120,6 +133,7 @@ it('navigates the cottage and tunnel cutaway without moving the saved anchor, th
       if (call.length === 9) expect(call.slice(3, 5)).toEqual(call.slice(7, 9));
     }
   } finally {
+    penView.build.tool = null;
     stop();
     penView.pos = 0;
   }

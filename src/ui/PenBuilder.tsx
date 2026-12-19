@@ -1,3 +1,6 @@
+import soilNames from '../../art/living06/names.json';
+import burrowNames from '../../art/living07/names.json';
+import { DIG, ENTRANCE, habitats } from '../domain/penExcavation';
 import { useEffect, useMemo, useState } from 'react';
 import { type Catalog, type CatalogEntry, loadCatalog, type Shelf, SHELVES } from '../domain/catalog';
 import { entryName, SHELF_KEY } from '../screens/Build';
@@ -44,11 +47,15 @@ function Fold({ title, count, children, level, icon }: { title: string; count: n
 
 export function PenBuilder() {
   const t = useT();
+  const [tab, setTab] = useState<'pbObjects' | 'pbSoil' | 'pbBurrow'>('pbObjects');
   const [open, setOpen] = useState(false), [catalog, setCatalog] = useState<Catalog | null>(null);
   const [tool, setTool] = useState<string | null>(null), [row, setRow] = useState(1), [query, setQuery] = useState('');
   useEffect(() => {
-    if (open && !catalog) loadCatalog().then(setCatalog, () => {});
-  }, [open, catalog]);
+    if (open && tab !== 'pbObjects') penView.build.underground?.();
+  }, [open, tab]);
+  useEffect(() => {
+    if (open && tab === 'pbObjects' && !catalog) loadCatalog().then(setCatalog, () => {});
+  }, [open, tab, catalog]);
   useEffect(() => {
     penView.build.tool = open ? tool : null;
     penView.build.open = open;
@@ -91,6 +98,12 @@ export function PenBuilder() {
       {open && (
         <div className='pb-panel'>
           <div className='pb-bar'>
+            {(['pbObjects', 'pbSoil', 'pbBurrow'] as const).map(key =>
+              <button type='button' key={key} aria-pressed={tab === key} className={tab === key ? 'fn-on' : ''}
+                onClick={() => { if (key === 'pbObjects' && tab !== key) penView.build.surface?.(); setTab(key); setTool(null); }}>{t(key)}</button>)}
+          </div>
+          {tab !== 'pbObjects' ? <Underground burrows={tab === 'pbBurrow'} tool={tool} pick={pick}/> : <>
+          <div className='pb-bar'>
             <button type='button' className={tool === 'erase' ? 'fn-on' : ''} title={t('bdRemove')} aria-label={t('bdRemove')} aria-pressed={tool === 'erase'} onClick={() => pick('erase')}>
               ✕
             </button>
@@ -112,6 +125,7 @@ export function PenBuilder() {
               ))}
             </Fold>
           ))}
+          </>}
         </div>
       )}
     </div>
@@ -139,4 +153,36 @@ function Sprite({ e, url }: { e: CatalogEntry; url: string }) {
       />
     </span>
   );
+}
+
+function Underground({burrows, tool, pick}: {burrows: boolean; tool: string | null; pick: (id: string) => void}) {
+  const t = useT();
+  const range = (start: number, n: number) => Array.from({length: n}, (_, i) => start + i);
+  const ids = burrows ? [...range(54,12), ...range(39,15)] : [...range(1,16), ...range(29,10)];
+  const name = (id: number) => id === DIG ? t('pbDig') : id === ENTRANCE ? t('pbEntrance') : (burrows ? burrowNames : soilNames)[id - 1];
+  const selected = Number(tool?.slice(5));
+  return <>
+    <div className='pb-bar'>
+      <button type='button' title={t('undo')} aria-label={t('undo')} onClick={() => penView.build.undo?.()}>↶</button>
+      <button type='button' title={t('pbRedo')} aria-label={t('pbRedo')} onClick={() => penView.build.redo?.()}>↷</button>
+      <button type='button' title={t('bdRemove')} aria-label={t('bdRemove')} className={tool === 'soil:0' ? 'fn-on' : ''} onClick={() => pick('soil:0')}>✕</button>
+      <button type='button' className={tool === 'soil:inspect' ? 'fn-on' : ''} onClick={() => pick('soil:inspect')}>{t('pbRoutes')}</button>
+    </div>
+    <div className='pb-bar'>
+      {[DIG, ENTRANCE].map(id => <button type='button' key={id} className={selected === id ? 'fn-on' : ''} onClick={() => pick('soil:' + id)}>{name(id)}</button>)}
+    </div>
+    <div className='pb-note'>{selected ? name(selected) : t(burrows ? 'pbBurrowHint' : 'pbSoilHint')}</div>
+    <div className='pb-grid'>
+      {ids.map(id => {
+        const k = (id >= 54 ? habitats[id-54][0] : id) - 1;
+        const active = tool === 'soil:' + id;
+        return <button type='button' className={'bd-entry pb-brush' + (active ? ' fn-on' : '')} key={id}
+          title={name(id)} aria-label={name(id)} aria-pressed={active} onClick={() => pick('soil:' + id)}>
+          <span style={{width:32, height:32, backgroundImage:'url(/assets/terrain/living0' + (burrows ? 7 : 6) + '/lod1-albedo.png)',
+            backgroundPosition: (-2 - k%8*36) + 'px ' + (-2 - Math.floor(k/8)*36) + 'px'}}/>
+          {id >= 54 && <small>{name(id)}</small>}
+        </button>;
+      })}
+    </div>
+  </>;
 }

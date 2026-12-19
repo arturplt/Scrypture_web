@@ -2,7 +2,7 @@ import { DAY } from './penLight';
 
 /** Where Bóbr stands in his pen's endless world (in pen widths) and how wide the pen is in pixels: written by BobrPen every frame, read by PenScene to slide the scenery. */
 /** What the Pen's build menu has in hand: an entry id to place, 'erase' to take things back, or none; and which of the four rows (far to near) it goes in. Building here costs nothing. */
-export interface PenBuild { tool: string | null; row: number; /** the menu is open: with no tool in hand, things can be picked up and moved */ open: boolean; /** the id of what was picked up, outdoors or in a room */ selected: string | null }
+export interface PenBuild { surface?: () => void; underground?: () => void; undo?: () => void; redo?: () => void; tool: string | null; row: number; /** the menu is open: with no tool in hand, things can be picked up and moved */ open: boolean; /** the id of what was picked up, outdoors or in a room */ selected: string | null }
 export const penView = {
   build: { tool: null, row: 1, open: false, selected: null } as PenBuild,
   panX: null as null | ((dx: number) => void), worldUnit: 0, depth: 0, exploring: false, pan: null as null | ((dy: number) => void),

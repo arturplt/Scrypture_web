@@ -9,6 +9,7 @@ interface Chamber extends Point {
   ry: number;
   bed: boolean;
   prop?: string;
+  furnishing?: number;
 }
 
 // Routes used by residents are also the centrelines used for carving the soil.

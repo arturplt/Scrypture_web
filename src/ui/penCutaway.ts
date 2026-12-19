@@ -1,3 +1,6 @@
+import { habitat, habitats } from '../domain/penExcavation';
+import type { DigEdit } from '../domain/valley';
+import { strata, tile, type TerrainArt } from './penTerrain';
 import { digTip, type WarrenWork } from '../domain/penColony';
 import { soilFeatures } from '../domain/penSoil';
 import { CHUNK, type Chunk, type Point, randomStream } from '../domain/penWorld';
@@ -8,14 +11,14 @@ export type Stamp = (id: string, x: number, y: number, corner?: boolean) => { w:
 
 // Each scanline is a solid run. Canvas arcs and diagonal strokes would add
 // partially covered pixels to the walls when the camera moves.
-export function oval(g: Brush, x: number, y: number, w: number, h: number, color: string) {
+export function oval(g: Brush, x: number, y: number, w: number, h: number, color: string | CanvasPattern) {
   g.fillStyle = color;
   for (let j = -h; j <= h; j++) {
     const half = Math.round(w * Math.sqrt(1 - j * j / (h * h)));
     g.fillRect(x - half, y + j, half * 2 + 1, 1);
   }
 }
-function passage(g: Brush, points: Point[], radius: number, color: string) {
+function passage(g: Brush, points: Point[], radius: number, color: string | CanvasPattern) {
   for (let i = 1; i < points.length; i++) {
     const a = points[i - 1], b = points[i], n = Math.max(1, Math.ceil(Math.hypot(b.x - a.x, b.y - a.y) / 3));
     for (let j = 0; j <= n; j++) {
@@ -65,7 +68,7 @@ function features(g: Brush, c: Chunk, colors: string[]) {
     g.fillRect(k.x - 1, k.y + Math.round(k.r * .72) - 2, Math.max(2, k.r - 2), 2);
   }
 }
-export function cutaway(c: Chunk, bankLeft = false, bankRight = false) {
+export function cutaway(c: Chunk, bankLeft = false, bankRight = false, art?: TerrainArt, edits: DigEdit[] = []) {
   const cv = document.createElement('canvas');
   cv.width = CHUNK;
   cv.height = 768;
@@ -76,28 +79,32 @@ export function cutaway(c: Chunk, bankLeft = false, bankRight = false) {
     : dry
     ? ['#ce8b52', '#ad613d', '#814337', '#5e3840']
     : ['#955f3e', '#784632', '#603932', '#462f32'];
-  g.fillStyle = '#211f30';
-  g.fillRect(0, 0, 256, 768);
-  for (let x = 0; x < 256; x += 4) {
-    for (const [k, end] of [228, 136, 70, 28].entries()) {
-      g.fillStyle = colors[3 - k];
-      g.fillRect(x, 0, 4, end + roll(5) + Math.round(6 * Math.sin(x * Math.PI / 64)));
+  g.imageSmoothingEnabled = false;
+  if (art) strata(g, c, art, edits, roll);
+  else {
+    g.fillStyle = '#211f30';
+    g.fillRect(0, 0, 256, 768);
+    for (let x = 0; x < 256; x += 4) {
+      for (const [k, end] of [228, 136, 70, 28].entries()) {
+        g.fillStyle = colors[3 - k];
+        g.fillRect(x, 0, 4, end + roll(5) + Math.round(6 * Math.sin(x * Math.PI / 64)));
+      }
     }
-  }
-  for (let i = 0; i < 1900; i++) {
-    const x = roll(256), y = roll(768), w = 2 + roll(y < 150 ? 7 : 17), h = 1 + roll(5);
-    g.fillStyle = y > 215 ? '#302b3e' : '#271e2a42';
-    g.fillRect(x, y, w, h);
-    g.fillStyle = y > 215 ? '#443649' : '#ffc67538';
-    g.fillRect(x + 1, y - 1, Math.max(1, w - 3), 1);
-  }
-  for (let i = 0; i < 10; i++) {
-    let x = roll(256);
-    for (let y = 0; y < 15 + roll(31); y += 2) {
-      g.fillStyle = '#503132';
-      g.fillRect(x, y, y < 12 ? 3 : 1, 3);
-      x += roll(3) - 1;
-      if (roll(5) === 0) g.fillRect(x - 3, y, 5, 1);
+    for (let i = 0; i < 1900; i++) {
+      const x = roll(256), y = roll(768), w = 2 + roll(y < 150 ? 7 : 17), h = 1 + roll(5);
+      g.fillStyle = y > 215 ? '#302b3e' : '#271e2a42';
+      g.fillRect(x, y, w, h);
+      g.fillStyle = y > 215 ? '#443649' : '#ffc67538';
+      g.fillRect(x + 1, y - 1, Math.max(1, w - 3), 1);
+    }
+    for (let i = 0; i < 10; i++) {
+      let x = roll(256);
+      for (let y = 0; y < 15 + roll(31); y += 2) {
+        g.fillStyle = '#503132';
+        g.fillRect(x, y, y < 12 ? 3 : 1, 3);
+        x += roll(3) - 1;
+        if (roll(5) === 0) g.fillRect(x - 3, y, 5, 1);
+      }
     }
   }
   features(g, c, colors);
@@ -130,14 +137,32 @@ export function cutaway(c: Chunk, bankLeft = false, bankRight = false) {
     }
   }
   const rim = ice ? '#657b99' : dry ? '#ab603e' : '#75432e';
-  for (const [extra, color] of [[4, '#291e29'], [2, rim], [0, '#1c1825']] as const) {
+  for (const [extra, color] of [[4, '#291e29'], [2, rim], [0, art?.interior ?? '#1c1825']] as const) {
     for (const tunnel of c.passages) passage(g, tunnel.points, tunnel.radius + extra, color);
     for (const p of c.chambers) oval(g, p.x, p.y - 4, p.rx + extra, p.ry + extra, color);
+  }
+  if (art) {
+    // Soft falloff inside the shaft. Keep the irregular passage silhouette.
+    for (const t of c.passages) {
+      const a = t.points[0];
+      if (a.y !== 0) continue;
+      for (let y = 0; y < 42; y += 3) {
+        const b = t.points[1], dx = Math.round((b.x - a.x) * Math.min(1, y / Math.max(1, b.y)));
+        g.fillStyle = 'rgba(255,191,106,' + (.19 * (1 - y / 42)) + ')';
+        g.fillRect(a.x + dx - t.radius + 2, y, 2*t.radius - 4, 3);
+      }
+    }
   }
   if (!c.marine) {
     for (const p of c.chambers) {
       if (!p.bed) continue;
       const w = p.rx - 7, y = p.y + p.ry - 9;
+      if (art) {
+        const furnishing = p.furnishing ?? habitats[habitat(c)][1];
+        tile(g, art.burrow, furnishing, p.x - 16, y - 27);
+        if (p.rx >= 26 && roll(3) === 0) tile(g, art.burrow, c.water ? 51 : 44, p.x - 16, p.y - p.ry - 6);
+        continue;
+      }
       oval(g, p.x, y, w, 4, '#674032');
       for (let i = 0; i < w; i++) {
         g.fillStyle = i % 2 ? '#ae6e3c' : '#e0a555';
@@ -145,6 +170,8 @@ export function cutaway(c: Chunk, bankLeft = false, bankRight = false) {
       }
     }
   }
+  if (art) for (const e of edits) if (e.tool >= 39 && e.tool <= 53)
+    tile(g, art.burrow, e.tool, e.x - 16, e.y - 16);
   return cv;
 }
 
@@ -162,7 +189,7 @@ export function extendGallery(cv: HTMLCanvasElement, c: Chunk, from: number, to:
 }
 
 // Etch the part of each warren stage dug between two progress values (0..stages).
-export function extendWarren(cv: HTMLCanvasElement, works: WarrenWork[], from: number, to: number) {
+export function extendWarren(cv: HTMLCanvasElement, works: WarrenWork[], from: number, to: number, art?: TerrainArt) {
   const g = cv.getContext('2d')!;
   works.forEach((w, i) => {
     const a = Math.max(0, from - i), b = Math.min(1, to - i);
@@ -188,17 +215,21 @@ export function extendWarren(cv: HTMLCanvasElement, works: WarrenWork[], from: n
       oval(g, end.x, end.y - 4, w.chamber.rx + 3, w.chamber.ry + 3, '#63392e');
       oval(g, end.x, end.y - 4, w.chamber.rx, w.chamber.ry, '#1c1825');
       oval(g, end.x, end.y + w.chamber.ry - 11, w.chamber.rx - 7, 4, w.wet ? '#3f6e86' : '#674032');
+      if (art && !w.wet) tile(g, art.burrow, 39 + i, end.x - 16, end.y + w.chamber.ry - 36);
       if (w.wet) oval(g, end.x - 3, end.y + w.chamber.ry - 12, Math.round((w.chamber.rx - 7) * .6), 1, '#7fc0cf');
     }
   });
 }
 
 /** Redraw a larder chamber with `n` stores (nuts, berries, roots) lying on its floor. */
-export function restock(cv: HTMLCanvasElement, work: WarrenWork, n: number) {
+export function restock(cv: HTMLCanvasElement, work: WarrenWork, n: number, art?: TerrainArt) {
   if (!work.chamber) return;
   const g = cv.getContext('2d')!, end = work.points[work.points.length - 1], { rx, ry } = work.chamber;
   oval(g, end.x, end.y - 4, rx, ry, '#1c1825');
   oval(g, end.x, end.y + ry - 11, rx - 7, 4, work.wet ? '#3f6e86' : '#674032');
+  if (art && n > 0) {
+    tile(g, art.burrow, n > 2 ? 47 : 46, end.x - 16, end.y + ry - 36);
+  }
   const kinds = ['#c2793a', '#8d3b49', '#d8b64e', '#5f8f4a'];
   for (let i = 0; i < n; i++) {
     const x = end.x - rx + 14 + Math.round((2 * rx - 28) * (i + .5) / 4), y = end.y + ry - 13 - (i % 2);
@@ -212,9 +243,10 @@ export function restock(cv: HTMLCanvasElement, work: WarrenWork, n: number) {
 }
 
 /** An entrance on the ground, built from the world's own sprites round a dark hole: small stones at a warren, boulders and spoil heaps at a sett, roots and a hollow stump over a den; water burrows open from the bank. */
-export function mouth(g: Brush, x: number, y: number, kind: 'plain' | 'sett' | 'den' | 'water', seed: number, idle = 0, stamp?: Stamp) {
+export function mouth(g: Brush, x: number, y: number, kind: 'plain' | 'sett' | 'den' | 'water', seed: number, idle = 0, stamp?: Stamp, art?: TerrainArt, entrance = 28) {
   if (kind === 'water') {
-    oval(g, x, y, 12, 8, '#142436');
+    if (art) tile(g, art.burrow, entrance, x - 16, y - 23);
+    else oval(g, x, y, 12, 8, '#142436');
     return;
   }
   const n = Math.abs(Math.floor(seed)), two = (k: number) => String(k).padStart(2, '0');
@@ -241,6 +273,7 @@ export function mouth(g: Brush, x: number, y: number, kind: 'plain' | 'sett' | '
       stamp('s-RCK-02-' + two(1 + (n + 4) % 6), x - 24, y + 2);
     }
   }
+  if (art) tile(g, art.burrow, entrance, x - 16, y - 24);
   if (idle >= 1) neglected(g, x, y, Math.min(1, idle / 3), seed);
 }
 

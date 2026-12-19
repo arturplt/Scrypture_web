@@ -25,8 +25,6 @@ const GROUPS: { title: Key; apps: App[] }[] = [
     { path: '/apps/faunarite', icon: 'berry', name: 'faunarite', hint: 'faunariteHint' },
     { path: '/apps/rigrite', icon: 'body_active', name: 'rigrite', hint: 'rigriteHint' },
     { path: '/apps/emoticons', icon: 'chat_bubble_blue', name: 'emoticons', hint: 'emoticonsHint' },
-    { href: '/Ground_06.html', icon: 'stone', name: 'ground06', hint: 'ground06Hint' },
-    { href: '/Burrows_07.html', icon: 'stick', name: 'burrows07', hint: 'burrows07Hint' },
     { href: 'https://tunerite.scrypture.app', icon: 'tunerite', size: 32, name: 'tunerite', hint: 'tuneriteHint' },
   ] },
   { title: 'appsGroupPlay', apps: [

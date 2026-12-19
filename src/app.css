@@ -1239,5 +1239,11 @@ img, svg, canvas { -webkit-user-drag: none; user-drag: none; }
 .pen-build { display: contents; }
 .pen-quick-mark { top: calc(130 * var(--u)); }
 :root.pen-full[data-layout] .pen-quick-mark { top: calc(156 * var(--u)); }
-.pen-build .pb-panel { position: absolute; right: calc(6 * var(--u)); top: calc(166 * var(--u)); bottom: 54px; z-index: 30; }
-:root.pen-full[data-layout] .pen-build .pb-panel { top: calc(192 * var(--u)); }
+.pen-build .pb-panel { position: absolute; right: calc(42 * var(--u)); top: min(calc(166 * var(--u)), 40%); bottom: min(54px, 12%); z-index: 30; }
+:root.pen-full[data-layout] .pen-build .pb-panel { top: min(calc(192 * var(--u)), 40%); }
+
+.pen-build .pb-panel > * { flex-shrink: 0; }
+.pen-build .pb-brush { display: flex; flex-direction: column; padding: 2px; min-width: 0; }
+.pen-build .pb-brush small { font-size: 8px; line-height: 1.35; overflow-wrap: anywhere; max-width: 100%; }
+.pen-build .pb-brush.fn-on { outline: 2px solid #f3c054; outline-offset: -2px; }
+.pen-build .pb-note { line-height: 1.6; }

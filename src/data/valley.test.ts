@@ -37,3 +37,10 @@ describe('building in the valley', () => {
     expect(back.valley).toMatchObject({ pos: 40.5, trip: 1 });
   });
 });
+
+it('round-trips Pen excavation through the regular save format', () => {
+  const s = mk(), edits = [{x: 25, y: 70, tool: 5}, {x: 80, y: 220, tool: 56}];
+  expect(s.actions.editSoil(44, edits)).toBe(true);
+  expect(s.actions.editSoil(44, [{x:-1,y:80,tool:2}])).toBe(false);
+  expect(normalize(JSON.parse(JSON.stringify(s.getState()))).valley.excavations?.[44].edits).toEqual(edits);
+});

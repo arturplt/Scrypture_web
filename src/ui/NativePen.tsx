@@ -1,3 +1,7 @@
+import { soilFeatures } from '../domain/penSoil';
+import { changesRoutes, ENTRANCE, excavate, habitat, habitats } from '../domain/penExcavation';
+import { loadTerrain, type TerrainArt } from './penTerrain';
+import type { DigEdit } from '../domain/valley';
 import { treeBird } from '../domain/penBirdBehaviour';
 import { useLayoutEffect, useRef, useState } from 'react';
 import { actions, store } from '../data/hooks';
@@ -37,7 +41,7 @@ import { useT } from '../i18n/useT';
 import { skyAt as starSky, type Sky } from '../domain/constellations';
 import { departed, mindOf } from '../domain/penMind';
 import { envAt, statusOf, type Env } from '../domain/penSeason';
-import { colonySave, createColony, growColony, larderWork, nursery, warrenWorks } from '../domain/penColony';
+import { colonySave, createColony, growColony, larderWork, nursery } from '../domain/penColony';
 import { stageUrl } from '../domain/lifeStages';
 import { createFlyby } from '../domain/birdFlocks';
 import { BIRDS, birdUrl } from '../domain/birds';
@@ -48,15 +52,21 @@ import { penFlag } from './penPerf';
 // Bóbr's own sprite is drawn on a much larger sheet than the wildlife; he is shown at this share of it so he stands about as big as the animals he lives among.
 const BOBR_SCALE = .6;
 
-function makeChunk(index: number, saved: ColonySave | undefined, day: number) {
-  const data = generateChunk(index);
-  const population = createColony(data, saved, day);
-  const soil = cutaway(data, !generateChunk(index - 1).water, !generateChunk(index + 1).water);
+const unedited: DigEdit[] = [];
+function paintSoil(data: ReturnType<typeof generateChunk>, population: ReturnType<typeof createColony>, art: TerrainArt | undefined, edits: DigEdit[]) {
+  const index = data.id;
+  const soil = cutaway(data, !generateChunk(index - 1).water, !generateChunk(index + 1).water, art, edits);
   if (population.dig > 0) extendGallery(soil, data, 0, population.dig);
-  if (population.warren > 0) extendWarren(soil, warrenWorks(data), 0, population.warren);
-  const store = larderWork(population.works, population.warren);
-  if (store && population.larder) restock(soil, store, population.larder);
-  return { data, soil, population, animals: population.animals, etched: population.dig, dug: population.warren, stored: population.larder, settled: false, dirty: population.takenOver };
+  if (population.warren > 0) extendWarren(soil, population.works, 0, population.warren, art);
+  const larder = larderWork(population.works, population.warren);
+  if (larder && population.larder) restock(soil, larder, population.larder, art);
+  return { soil, art, edits, etched: population.dig, dug: population.warren, stored: population.larder };
+}
+function makeChunk(index: number, saved: ColonySave | undefined, day: number, art: TerrainArt | undefined, edits: DigEdit[]) {
+  const data = generateChunk(index);
+  excavate(data, edits);
+  const population = createColony(data, saved, day);
+  return { data, ...paintSoil(data, population, art, edits), population, animals: population.animals, settled: false, dirty: population.takenOver };
 }
 type Hit = { x: number; y: number; w: number; h: number; kind: string; key: string };
 export function NativePen() {
@@ -78,6 +88,8 @@ export function NativePen() {
 export function mountNativePen(cv: HTMLCanvasElement, setLocation: (place: string) => void, leave: { current: () => void }) {
   const host = cv.parentElement!, card = host.closest<HTMLElement>('.pen-card')!, g = cv.getContext('2d')!;
   const painter = createValleyPainter(() => {}), surface = createSurface(painter);
+  let terrain: TerrainArt | undefined;
+  loadTerrain().then(art => { terrain = art; }, () => { /* Use the procedural cutaway if offline. */ });
   const chunks = new Map<number, ReturnType<typeof makeChunk>>(), images = new Map<string, HTMLImageElement>();
   const previous = new WeakMap<Resident, { img: HTMLImageElement; f: ReturnType<typeof actorFrame> }>();
   const pending: Colonies = {};
@@ -271,6 +283,33 @@ export function mountNativePen(cv: HTMLCanvasElement, setLocation: (place: strin
     const b = avatar?.getBoundingClientRect();
     if (b && e.clientX >= b.left && e.clientX < b.right && e.clientY >= b.top && e.clientY < b.bottom) return;
     const { tool, row } = penView.build;
+    if (tool?.startsWith('soil:')) {
+      if (inside || tool === 'soil:inspect') return;
+      const worldX = Math.floor(viewLeft + x), id = wrapChunk(Math.floor(worldX / CHUNK));
+      const px = ((worldX % CHUNK) + CHUNK) % CHUNK, py = Math.floor(y - viewFloor);
+      const c = chunks.get(id)?.data;
+      const brush = +tool.slice(5);
+      if (!c || py < (!brush || brush === ENTRANCE ? -12 : c.water ? 146 : 0) || py >= 768) return say('↓', x, y);
+      const old = store.getState().valley.excavations?.[id]?.edits ?? unedited;
+      let next: DigEdit[];
+      if (!brush) {
+        const near = old.map((p, i) => ({ i, d: Math.hypot(px - p.x, py - p.y) }))
+          .filter(p => p.d <= 26).sort((a,b) => a.d - b.d || b.i - a.i)[0];
+        if (!near) return say('×', x, y);
+        next = old.filter((_, i) => i !== near.i);
+      } else {
+        const edit = {x: px, y: brush === ENTRANCE ? (c.water ? 134 : 0) : py, tool: brush};
+        if (changesRoutes(edit) && !excavate(generateChunk(id), [edit])) return say('×', x, y);
+        next = [...old, edit];
+      }
+      if (!actions.editSoil(id, next)) return say('×', x, y);
+      const revert = () => {
+        actions.editSoil(id, old);
+        redo.push(() => { actions.editSoil(id, next); undo.push(revert); });
+      };
+      remember(revert);
+      return;
+    }
     if (tool && inside && insideRoom >= 0) {
       const way = hits.find((p) => p.kind === 'way' && Math.abs(x - p.x) < p.w / 2 && Math.abs(y - p.y) < p.h / 2);
       if (way) return enter(way);
@@ -320,8 +359,20 @@ export function mountNativePen(cv: HTMLCanvasElement, setLocation: (place: strin
   // Undo (Ctrl+Z) for what was built, moved or taken back here; Delete takes back what is picked up.
   const undo: (() => void)[] = [];
   const remember = (back: () => void) => {
+    redo.length = 0;
     undo.push(back);
     if (undo.length > 60) undo.shift();
+  };
+  const redo: (() => void)[] = [];
+  penView.build.undo = () => undo.pop()?.();
+  penView.build.redo = () => {
+    const action = redo.pop();
+    if (action) action();
+  };
+  penView.build.surface = () => change('');
+  penView.build.underground = () => {
+    if (inside) insideRoom = -1;
+    if (inside || depth < 100) change('', Math.round(H * .42) + GROUND_EXTRA);
   };
   const takeBack = (id: string, room: number) => {
     const st = store.getState().valley;
@@ -576,12 +627,35 @@ export function mountNativePen(cv: HTMLCanvasElement, setLocation: (place: strin
       const id = wrapChunk(index), x = index * CHUNK - left;
 
       let entry = chunks.get(id);
+      const edits = st.valley.excavations?.[id]?.edits ?? unedited;
+      // Re-route only when the rooms change. A late atlas or brush stroke
+      // must not reset the animals, their positions or excavation progress.
+      if (entry && entry.edits !== edits) {
+        const rooms = (list: DigEdit[]) => JSON.stringify(list.filter(changesRoutes));
+        if (rooms(entry.edits) !== rooms(edits)) {
+          snapshot(entry);
+          entry = undefined;
+        }
+      }
       if (!entry) {
-        entry = makeChunk(id, pending[id] ?? st.valley.colonies?.[id], day);
+        entry = makeChunk(id, pending[id] ?? st.valley.colonies?.[id], day, terrain, edits);
         chunks.set(id, entry);
+      } else if (entry.art !== terrain || entry.edits !== edits) {
+        Object.assign(entry, paintSoil(entry.data, entry.population, terrain, edits));
       }
       const { data: c, soil } = entry;
       g.drawImage(soil, x, floor);
+      if (penView.build.tool === 'soil:inspect') {
+        for (const route of c.routes) {
+          g.fillStyle = '#8af4cd';
+          for (let i = 1; i < route.length; i++) {
+            const a = route[i-1], b = route[i], n = Math.ceil(Math.hypot(b.x-a.x, b.y-a.y) / 5);
+            for (let j = 0; j < n; j++) g.fillRect(x + a.x + Math.round((b.x-a.x)*j/n), floor + a.y + Math.round((b.y-a.y)*j/n), 2, 2);
+          }
+          const end = route[route.length-1];
+          oval(g, x + end.x, floor + end.y, 3, 3, '#ffc36a');
+        }
+      }
       if (c.water) {
         stamp(c.marine ? 'w-MAR-048' : 'w-AQU-040', x + 44, floor + 132);
         stamp(c.marine ? 'w-MAR-049' : 'w-AQU-041', x + 220, floor + 128);
@@ -621,7 +695,7 @@ export function mountNativePen(cv: HTMLCanvasElement, setLocation: (place: strin
       const dugOut = entry.population.works.filter((w, i) => w.surface && entry.population.warren >= i + 1).map((w) => w.surface!);
       for (const entrance of [...c.entrances, ...dugOut]) {
         const ex = x + entrance.x, ey = floor + entrance.y;
-        mouth(g, ex, ey, c.water ? 'water' : c.home === 'sett' ? 'sett' : c.home === 'den' ? 'den' : 'plain', entrance.x + id, entry.population.idle, stamp);
+        mouth(g, ex, ey, c.water ? 'water' : c.home === 'sett' ? 'sett' : c.home === 'den' ? 'den' : 'plain', entrance.x + id, entry.population.idle, stamp, terrain, habitats[habitat(c)][0]);
         hits.push({ kind: 'below', key: 'hole' + id, x: ex, y: ey, w: 42, h: 34 });
       }
       if (c.building && (buildings || !['cottage', 'barn', 'shed'].includes(c.building))) {
@@ -691,13 +765,13 @@ export function mountNativePen(cv: HTMLCanvasElement, setLocation: (place: strin
         entry.etched = population.dig;
       }
       if (population.warren - entry.dug >= .02 || (population.warren >= 3 && entry.dug < 3)) {
-        extendWarren(soil, warrenWorks(c), entry.dug, population.warren);
+        extendWarren(soil, population.works, entry.dug, population.warren, terrain);
         entry.dug = population.warren;
         entry.stored = -1;
       }
       if (population.larder !== entry.stored) {
         const store = larderWork(population.works, population.warren);
-        if (store) restock(soil, store, population.larder);
+        if (store) restock(soil, store, population.larder, terrain);
         entry.stored = population.larder;
         entry.dirty = true;
       }
@@ -761,6 +835,21 @@ export function mountNativePen(cv: HTMLCanvasElement, setLocation: (place: strin
         blitActor(g, img, f, ax, ay, a.dir, sc);
         if (a.state === 'sleep') sleepMark(g, ax + Math.round(f.w * .23 * sc), ay - Math.round(f.foot * .8 * sc) - 4, clock + a.slot);
         targets.push({ a, key: id + '-' + a.slot + '-' + a.species.id, x: ax, y: ay - (f.foot - f.h / 2) * sc, w: f.w * sc, h: f.h * sc });
+      }
+      if (env.flood && !c.water) {
+        // Only rooms intersecting the groundwater seam collect rain. Draw
+        // over the floor and feet, leaving sleeping residents visible.
+        const seam = soilFeatures(c).seam;
+        if (seam) for (const room of c.chambers) {
+          const bottom = room.y - 4 + room.ry;
+          if (bottom < seam.y - 4 || bottom > seam.y + seam.h + 10) continue;
+          const h = Math.min(8, bottom - seam.y + 5);
+          for (let j = 1; j <= h; j++) {
+            const half = Math.round(room.rx * Math.sqrt(1 - (1 - j / room.ry) ** 2));
+            g.fillStyle = j === h ? '#75b4c9cc' : '#337997a6';
+            g.fillRect(x + room.x - half, floor + bottom - j, half * 2 + 1, 1);
+          }
+        }
       }
       const young = nursery(population, c);
       if (young && (population.parent?.species.zone === 'bird' ? settings.birds : wildOn)) {
@@ -905,6 +994,10 @@ export function mountNativePen(cv: HTMLCanvasElement, setLocation: (place: strin
     ro.disconnect();
     nativeSky?.dispose();
     painter.destroy();
+    delete penView.build.undo;
+    delete penView.build.redo;
+    delete penView.build.underground;
+    delete penView.build.surface;
     penView.pan = null;
     penView.panX = null;
     penView.exploring = false;

@@ -115,8 +115,20 @@ export const ROOM_LEVELS = 3;
 export const roomKey = (chunk: number, level: number) => chunk + level * VALLEY_PW;
 export const roomChunk = (key: number) => key % VALLEY_PW;
 export const roomLevel = (key: number) => Math.floor(key / VALLEY_PW);
+export interface DigEdit { x: number; y: number; tool: number }
+export type Excavations = Record<number, { at: number; edits: DigEdit[] }>;
+export const MAX_DIG_EDITS = 128;
+export function validDig(e: unknown): e is DigEdit {
+  if (!isObj(e)) return false;
+  const {x,y,tool} = e;
+  return typeof x === 'number' && typeof y === 'number' && typeof tool === 'number' &&
+    [x,y,tool].every(Number.isInteger) && x >= 0 && x < VALE_PX_PER_PW && y >= 0 && y < 768 &&
+    ((tool >= 1 && tool <= 18) || (tool >= 29 && tool <= 65));
+}
+
 /** `pos`: where Bóbr is; `trip`: goes up each time he is sent somewhere (the map), so an open pen moves him there */
 export interface ValleySave {
+  excavations?: Excavations;
   pos: number;
   trip: number;
   placed: Built[];
@@ -202,14 +214,24 @@ export function sanitizeValley(raw: unknown): ValleySave {
     seen.add(p.id);
     return [{ id: p.id, entry: p.entry, x: wrapValley(p.x), depth: Math.min(1, Math.max(0, p.depth)), ...(p.flip === true ? { flip: true } : {}), paid: sanitizePaid(p.paid), at: typeof p.at === 'number' && Number.isFinite(p.at) ? p.at : 0 }];
   }).slice(0, MAX_PLACED);
+  const excavations: Excavations = {};
+  if (isObj(raw.excavations)) for (let i = 0; i < VALLEY_PW; i++) {
+    const v = raw.excavations[i];
+    if (isObj(v) && typeof v.at === 'number' && Number.isSafeInteger(v.at) && Array.isArray(v.edits))
+      excavations[i] = {at: v.at, edits: v.edits.slice(0, MAX_DIG_EDITS).filter(validDig).map(({x,y,tool}) => ({x,y,tool}))};
+  }
   const colonies=sanitizeColonies(raw.colonies);
   const rooms = sanitizeRooms(raw.rooms), field = sanitizeField(raw.field);
-  return { pos, trip, placed, ...(Object.keys(field).length ? { field } : {}), ...(Object.keys(colonies).length?{colonies}:{}), ...(Object.keys(rooms).length ? { rooms } : {}) };
+  return { pos, trip, placed, ...(Object.keys(excavations).length ? { excavations } : {}), ...(Object.keys(field).length ? { field } : {}), ...(Object.keys(colonies).length?{colonies}:{}), ...(Object.keys(rooms).length ? { rooms } : {}) };
 }
 /** Two saves of the valley: where he is from `lead` (the side changed last); what is built on either side stays, unless it was taken away (`gone`: the ids with a tombstone). */
 export function mergeValley(lead: ValleySave, other: ValleySave, gone: ReadonlySet<string>): ValleySave {
   const byId = new Map<string, Built>();
   for (const p of [...other.placed, ...lead.placed]) if (!gone.has(p.id)) { const m = byId.get(p.id); if (!m || p.at >= m.at) byId.set(p.id, p); }
+  // Keep empty patches as tombstones when the final brush stroke is undone.
+  const excavations = {...other.excavations};
+  for (const [id, patch] of Object.entries(lead.excavations ?? {}))
+    if (!excavations[+id] || patch.at >= excavations[+id].at) excavations[+id] = patch;
   const colonies={...other.colonies};
   for(const [key,entry] of Object.entries(lead.colonies??{})){
     if(!colonies[+key]||entry.at>=colonies[+key].at)colonies[+key]=entry;
@@ -221,7 +243,7 @@ export function mergeValley(lead: ValleySave, other: ValleySave, gone: ReadonlyS
     rooms[+key] = [...byFurn.values()].sort((a, b) => a.at - b.at).slice(-MAX_FURNISHINGS);
   }
   const field = mergeField(other.field, lead.field);
-  return { ...lead, ...(Object.keys(field).length ? { field } : {}),...(Object.keys(colonies).length?{colonies}:{}), ...(Object.keys(rooms).length ? { rooms } : {}), placed: [...byId.values()].sort((a, b) => a.at - b.at).slice(-MAX_PLACED) };
+  return { ...lead, ...(Object.keys(excavations).length ? { excavations } : {}), ...(Object.keys(field).length ? { field } : {}),...(Object.keys(colonies).length?{colonies}:{}), ...(Object.keys(rooms).length ? { rooms } : {}), placed: [...byId.values()].sort((a, b) => a.at - b.at).slice(-MAX_PLACED) };
 }
 /** what a cost needs from the bag that is not there (an empty object: it can be paid) */
 export function shortOf(cost: Partial<Record<ItemId, number>>, inventory: Record<string, number>): Partial<Record<ItemId, number>> {

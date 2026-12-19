@@ -12,7 +12,7 @@ import { catchBird } from '../domain/birdCollection';
 import { sanitizePen } from '../domain/penSettings';
 import { calendarDay, growSpec, harvest as harvestPlant, plant as plantGrow, settleGrowth } from '../domain/flora/growth';
 import { addNote, type FieldAct } from '../domain/fieldNotes';
-import { MAX_FURNISHINGS, MAX_PLACED, type Colonies, type Furnishing, sanitizePaid, shortOf, wrapValley, TOMBSTONE_KIND as VALLEY_TOMB, type Built } from '../domain/valley';
+import { MAX_DIG_EDITS, VALLEY_PW, validDig, type DigEdit, MAX_FURNISHINGS, MAX_PLACED, type Colonies, type Furnishing, sanitizePaid, shortOf, wrapValley, TOMBSTONE_KIND as VALLEY_TOMB, type Built } from '../domain/valley';
 import type { Cost } from '../domain/catalog';
 import { noteXp } from './xpWhy';
 import { defaultState, MAX_TOMBSTONES, type AppEvent, type AppState, type ChatMessage } from './state';
@@ -372,6 +372,12 @@ export function createStore(kv: KV | null = browserKV(), clock: () => number = D
     fieldNote(species: string, act: FieldAct | null, rare = false) {
       const field = addNote(state.valley.field, species, act, clock(), rare);
       set(withAchievements({ ...state, valley: { ...state.valley, field } }));
+    },
+    editSoil(id: number, edits: DigEdit[]) {
+      if (!Number.isInteger(id) || id < 0 || id >= VALLEY_PW || edits.length > MAX_DIG_EDITS || !edits.every(validDig)) return false;
+      const excavations = { ...state.valley.excavations, [id]: { at: clock(), edits } };
+      set({ ...state, valley: { ...state.valley, excavations } });
+      return true;
     },
     savePenColonies(changes:Colonies) {
       const colonies={...state.valley.colonies};
