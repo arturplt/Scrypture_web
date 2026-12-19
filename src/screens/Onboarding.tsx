@@ -9,7 +9,6 @@ import { PenScene } from '../ui/PenScene';
 import { PenScope, setScope } from '../ui/PenScope';
 import { TEXT_SCALES, UI_SCALES } from '../domain';
 import { useUi } from '../ui/useUi';
-import { SPRITE_SCALE } from '../ui/rigSprites';
 import { Egg, useStarwatcher } from '../ui/Egg';
 import { storyParams } from '../ui/StoryScene';
 import { releaseScene } from '../ui/sceneGate';
@@ -82,7 +81,7 @@ export function Onboarding() {
         <button type="button" className="ob-scope" aria-label={t('faunarite')} title={t('faunarite')} onClick={() => setScope(true)}><img className="pixel" src="/assets/binoculars/icon.png" alt="" /></button>
         <PenScope pen={pen} />
         <PixelFrame theme="green_bev" scale={1} className="ob-bubble" role="heading" aria-level={1}>{title}</PixelFrame>
-        {moving && <img className="pixel ob-bobr" src={moving} alt={t('storyStarwatcher')} onLoad={e => { e.currentTarget.style.setProperty('--nw', String(e.currentTarget.naturalWidth / SPRITE_SCALE.ancient)); setSpriteIn(true); }} />}   {/* (no stand-in picture while his rig loads: the old raw one was a different sprite) */}
+        {moving && <img className="pixel ob-bobr" src={moving} alt={t('storyStarwatcher')} onLoad={() => setSpriteIn(true)} />}   {/* (no stand-in picture while his rig loads: the old raw one was a different sprite) */}
         {page >= EGG_FROM && <Egg state={0} className="story-egg" />}
         <div className="ob-grass" aria-hidden />
       </PixelFrame>

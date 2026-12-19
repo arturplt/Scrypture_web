@@ -85,7 +85,16 @@ it('navigates the cottage and tunnel cutaway without moving the saved anchor, th
   penView.pos = 44;
   const stop = mountNativePen(cv as unknown as HTMLCanvasElement, (v) => places.push(v), leave);
   try {
+    penView.depth = 0;
     penView.apply!(1000);
+    const back = parseFloat((avatar.style as CSSStyleDeclaration).top);
+    penView.depth = 1;
+    penView.apply!(1010);
+    const front = parseFloat((avatar.style as CSSStyleDeclaration).top);
+    penView.depth = 0;
+    expect(front - back).toBe(Math.round(131 * .85));
+    expect(front + avatar.height).toBe(322 - 3);
+    expect(avatar.style).toMatchObject({ width: '48px' });
     // Nighttime still has the rabbits, sleeping in the burrow, and birds on roosts.
     const seen = penView.scopeBirds!();
     expect(seen.some((a) => a.key.startsWith('43-') && a.key.endsWith('ACT-M02-02'))).toBe(true);
@@ -124,6 +133,7 @@ it('navigates the cottage and tunnel cutaway without moving the saved anchor, th
     vi.stubGlobal('devicePixelRatio', 2.625);
     penView.pos = 44;
     penView.apply!(1600);
+    expect(avatar.style).toMatchObject({ width: '48px' });
     expect(penView.scopeBirds!().some((a) => a.key.startsWith('43-') && a.key.endsWith('ACT-M02-02'))).toBe(true);
     expect(penView.exploring).toBe(false);
     expect(penView.pos).toBe(44);

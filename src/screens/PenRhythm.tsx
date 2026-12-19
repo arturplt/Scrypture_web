@@ -19,14 +19,14 @@ const NAMES = { rounds: 'rhRounds', survival: 'rhSurvival', practice: 'rhPractic
 /** Rhythm and Reflex played in Bóbr's pen: the same engines as the full screen, drawn in pixels over the meadow. Tap anywhere (or Space, F, J). */
 export function PenRhythm({ mode, hold, onExit }: { mode: PlayMode; hold: boolean; onExit: () => void }) {
   const { t } = useI18n();
-  const stage = useAppState(s => bobrStage(s.stats.level));
+  const playerLevel = useAppState(s => s.stats.level), stage = bobrStage(playerLevel);
   const [groove] = useState(readGroove);
   const r = useRhythmPlay(mode, groove);
   const [sprites, setSprites] = useState<RhythmSprites | null>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   const fx = useRef(newFx());
   const hop = useRef(0), marks = useRef(0), rt = useRef('');
-  useEffect(() => { let live = true; loadRhythmSprites(stage).then(s => live && setSprites(s), () => {}); return () => { live = false; }; }, [stage]);
+  useEffect(() => { let live = true; loadRhythmSprites(stage, playerLevel).then(s => live && setSprites(s), () => {}); return () => { live = false; }; }, [stage, playerLevel]);
 
   const paint = useRef<(dt: number) => void>(() => {});
   paint.current = dt => {

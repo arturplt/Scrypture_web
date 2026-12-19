@@ -8,7 +8,7 @@ import { rigStageOf, useRigSprite } from './rigSprites';
 /** A mind game's scene in the pen: the question straight over the meadow, Bóbr in the corner under it. `ok`: how the last answer went (he hops and stones fly, or he droops). */
 export function PenBoard({ hold, ok, low, backed, className, children }: { hold: boolean; ok: boolean | null; /** the content sits just over Bóbr, not at the top */ low?: boolean; /** a stone board behind it, so text reads over the clouds */ backed?: boolean; className?: string; children: ReactNode }) {
   const stage = useAppState(s => bobrStage(s.stats.level));
-  const moving = useRigSprite(rigStageOf(stage), ok === null ? 'idle' : ok ? 'cheer' : 'sulk');
+  const moving = useRigSprite(rigStageOf(stage, useAppState(s => s.stats.level)), ok === null ? 'idle' : ok ? 'cheer' : 'sulk');
   return (
     <div className={['pen-scene', low && 'low', className].filter(Boolean).join(' ')} style={{ opacity: hold ? 0 : 1, pointerEvents: hold ? 'none' : undefined }}>
       {backed

@@ -2,8 +2,11 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { EMOTICONS, FIELD_H, MOOD_ENTER, faceFor, faceForAct, flourishFor, stageFor, type Act, type BobrStage, type Emotion } from '../domain';
 import { penCanvas, penSize } from './penBobr';
 import { penView } from './penView';
-import { motionForAct } from '../domain/rig/motions';
-import { frameAt, rigStageOf, SPRITE_SCALE } from './rigSprites';
+import { useAppState, useReaction } from '../data/hooks';
+import { CHUNK } from '../domain/penWorld';
+import { RIGS } from '../domain/rig/rig';
+import { motionForAct, stride, FRAMES, SECONDS } from '../domain/rig/motions';
+import { frameAt, rigStageOf } from './rigSprites';
 import { PixelFrame } from './PixelFrame';
 
 /** Chance, at the end of each round of his frames, that he holds something up unasked. */
@@ -92,33 +95,43 @@ export const PEN_STAND_Y = FIELD_H * 0.79;
 const FILE: Record<BobrStage, string> = { HATCHLING: 'bobr_hatchling', YOUNG: 'bobr_young', MATURE: 'bobr_mature', ANCIENT: 'bobr_ancient' };
 
 export function BobrView({ stage, emotion, talking }: { stage: BobrStage; emotion: Emotion; talking?: boolean }) {
-  const rig = rigStageOf(stage), { width, height } = penSize(rig), k = SPRITE_SCALE[rig];
+  const rig = rigStageOf(stage, useAppState(s => s.stats.level)), { width, height } = penSize(rig);
   const canvas = useRef<HTMLCanvasElement>(null);
   const [failed, setFailed] = useState<BobrStage>();
-  const state = useRef({ talking, emotion }); state.current = { talking, emotion };
+  const reaction = useReaction();
+  const state = useRef({ talking, emotion, reaction }); state.current = { talking, emotion, reaction };
   useLayoutEffect(() => {
     const c = canvas.current, card = c?.closest<HTMLElement>('.pen-card'), pen = c?.closest<HTMLElement>('.pen');
     if (!c || !card || !pen) return;
     // Native canvas, same footprint as the field sprite. Only a stage change moves the ground.
-    const nh = height * k;
+    const nh = height;
     card.style.setProperty('--nh', String(nh));
     card.dataset.nh = String(nh);
     card.style.setProperty('--g', String((PEN_STAND_Y + nh / 2) / FIELD_H));
-    let live = true, previous = '', start = 0;
+    let live = true, previous = '', start = 0, origin = 0;
     let draw: typeof penView.paintBobr = null;
     void penCanvas(rig, c).then(paint => {
       if (!live) return;
       draw = (now, still) => {
-        const { talking, emotion } = state.current;
-        const motion = still ? 'rest' : motionForAct(pen.dataset.act ?? 'idle', !!talking, emotion === 'SLEEPY');
-        if (motion !== previous) { previous = motion; start = now; }
-        paint(motion, frameAt(motion, now - start), pen.dataset.face === '-1' ? -1 : 1, penView.light);
+        const { talking, emotion, reaction } = state.current;
+        const cue = reaction && Date.now() - reaction.at < 1400 ? reaction.cue : '';
+        const door = penView.transition;
+        const doorway = door?.entering ? 'enter' : 'turn';
+        const action = door && performance.now() - door.at < SECONDS[doorway] * 1000 ? doorway
+          : cue === 'berry' ? 'eat' : cue === 'hay' ? 'chew' : cue === 'levelUp' ? 'magic'
+          : cue === 'stick' ? 'carry' : cue === 'stone' ? 'lift' : null;
+        const motion = still ? (emotion === 'SLEEPY' ? 'sleep' : 'rest') : action ?? motionForAct(pen.dataset.act ?? 'idle', !!talking, emotion === 'SLEEPY');
+        if (motion !== previous) { previous = motion; start = now; origin = penView.pos; }
+        const travel = Math.abs(penView.pos - origin) * CHUNK * penView.worldUnit;
+        const frame = still ? 0 : motion === 'walk' && penView.worldUnit && travel > 0
+          ? Math.round(travel * FRAMES.walk / stride(RIGS[rig])) : frameAt(motion, now - start);
+        paint(motion, frame, pen.dataset.face === '-1' ? -1 : 1, penView.light);
       };
       penView.paintBobr = draw;
     }).catch(() => { if (live) setFailed(stage); });
     return () => { live = false; if (penView.paintBobr === draw) penView.paintBobr = null; };
-  }, [rig, stage, height, k]);
-  const size = { '--nw': width * k } as React.CSSProperties;
+  }, [rig, stage, height]);
+  const size = { '--nw': width } as React.CSSProperties;
   return (
     <div className="bobr">
       <div className="bobr-top"><Emoticon emotion={emotion} /></div>

@@ -85,6 +85,28 @@ describe('native Pen', () => {
     }
     expect(exited).toBe(true);
   });
+  it('spreads ground residents across the meadow and moves them between depths at walking speed', () => {
+    const starts: number[] = [];
+    let crossed = false;
+    for (let i = 0; i < 64; i++) {
+      const c = generateChunk(i);
+      for (const a of residents(c)) {
+        if (a.back === undefined) continue;
+        const start = a.back;
+        starts.push(start);
+        a.remaining = 0;
+        for (let tick = 0; tick < 120; tick++) {
+          const before = a.back;
+          stepResidents(c, [a], a.species.nocturnal, .05);
+          if (Math.abs(a.back - before) > 3.61) throw new Error('Depth jump for ' + a.species.name);
+          if (a.state === 'roam' && Math.abs(a.back - start) > 40) crossed = true;
+        }
+      }
+    }
+    expect(Math.max(...starts) - Math.min(...starts)).toBeGreaterThan(105);
+    expect(crossed).toBe(true);
+  });
+
   it('routes hungry animals to food and replenishes the patch after feeding', () => {
     const c = generateChunk(43), a = residents(c).find((a) => a.species.name === 'European rabbit')!;
     a.hunger = 1;
@@ -95,6 +117,7 @@ describe('native Pen', () => {
     for (let i = 0; i < 200 && a.state !== 'feed'; i++) stepResidents(c, [a], false, .05);
     expect(a.state).toBe('feed');
     for (let i = 0; i < 20; i++) stepResidents(c, [a], false, .05);
+    expect(Math.abs(a.back! + p.y)).toBeLessThan(.51);
     expect(p.amount).toBeLessThan(0.8);
     expect(a.hunger).toBeLessThan(0.8);
     for (let i = 0; i < 900; i++) stepResidents(c, [], false, .05);

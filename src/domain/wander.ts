@@ -54,7 +54,7 @@ export function stepWalker(w: Walker, dt: number, items: readonly ItemSpot[], rn
   let picked = -1;
   const hungry = mood === 'HUNGRY' && food;   // (a hungry Bóbr asks for food only when there is some to give: with none in the bag he goes about the meadow and collects what lies there, hay among it)
   if (hungry) w.depthTo = 1;   // (hungry: he heads for the front of the meadow, wandering as he goes)
-  if (w.depth !== w.depthTo) { const d = w.depthTo - w.depth, st = DEPTH_SPEED * dt; w.depth = Math.abs(d) <= st ? w.depthTo : w.depth + Math.sign(d) * st; }   // (he drifts forward or back while he walks, or stands)
+  if ((w.act === 'walk' || hungry) && w.depth !== w.depthTo) { const d = w.depthTo - w.depth, st = DEPTH_SPEED * dt; w.depth = Math.abs(d) <= st ? w.depthTo : w.depth + Math.sign(d) * st; }
   if (w.act === 'walk') {
     const at = (p: number) => items.findIndex(it => { const q = spotOf(it); return Math.abs(q.x - p) <= REACH && Math.abs(q.depth - w.depth) <= PICK_DEPTH; });   // an item here, on his layer
     const g = w.goal;
@@ -72,6 +72,7 @@ export function stepWalker(w: Walker, dt: number, items: readonly ItemSpot[], rn
   else if (hungry && w.depth >= BEG_DEPTH) { w.act = 'beg'; w.t = timeFor('beg', rnd); w.face = 1; }   // (at the front: he stands and asks, and stays until he is fed)
   else if (w.act === 'walk') {
     w.goal = null;
+    if (!hungry) w.depthTo = w.depth;
     const a = restAfterWalk(mood, rnd);
     w.act = a; w.t = timeFor(a, rnd);
     if (a === 'look') w.flip = 0.4;

@@ -1,4 +1,4 @@
-import { BASE_BOUNDS, BOBR_SCALE, maxSpeed, FIELD_H, FIELD_W, RETICLE_REACH, THROWER, trajectory, type BobrStage, type GameState, type HitEvent } from '../domain';
+import { BASE_BOUNDS, maxSpeed, FIELD_H, FIELD_W, RETICLE_REACH, THROWER, trajectory, type BobrStage, type GameState, type HitEvent } from '../domain';
 import type { RigStage } from '../domain/rig/rig';
 import { liveRig, readyRig, rigStageOf } from './rigSprites';
 import { rawUrl } from './themes';
@@ -11,8 +11,8 @@ const load = (name: string) => new Promise<HTMLImageElement>((resolve, reject) =
   img.onerror = () => reject(new Error(`Could not load ${name}`));
   img.src = rawUrl(name);
 });
-export const loadSprites = async (stage: BobrStage): Promise<Sprites> => {
-  const rig = rigStageOf(stage);
+export const loadSprites = async (stage: BobrStage, level = 1): Promise<Sprites> => {
+  const rig = rigStageOf(stage, level);
   const [target, stone, bobr] = await Promise.all([load('target'), load('stone'), readyRig(rig, ['idle', 'cheer'])]);
   return { target, stone, bobr, rig };
 };
@@ -60,7 +60,8 @@ const SHOW_RETICLE = false;
 export function drawGame(ctx: CanvasRenderingContext2D, s: GameState, sp: Sprites, fx: Fx, comboLabel: string, clear = false) {
   ctx.imageSmoothingEnabled = false;
   // ground under the thrower (`clear`: the pen's own scenery is behind the canvas, so nothing is painted under the play)
-  const bw = sp.bobr.width * BOBR_SCALE, bh = sp.bobr.height * BOBR_SCALE;
+  const matrix = ctx.getTransform(), density = window.devicePixelRatio || 1;
+  const bw = sp.bobr.width * density / matrix.a, bh = sp.bobr.height * density / matrix.d;
   const ground = THROWER.y + bh / 2;
   const { top, right } = s.bounds ?? BASE_BOUNDS;
   if (clear) ctx.clearRect(0, top, right, FIELD_H - top);

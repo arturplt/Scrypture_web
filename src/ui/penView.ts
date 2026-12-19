@@ -6,6 +6,7 @@ export interface PenBuild { surface?: () => void; underground?: () => void; undo
 export const penView = {
   build: { tool: null, row: 1, open: false, selected: null } as PenBuild,
   panX: null as null | ((dx: number) => void), worldUnit: 0, depth: 0, exploring: false, pan: null as null | ((dy: number) => void),
+  transition: null as null | { entering: boolean; at: number },
   pos: 0, width: 300,
   /** how far down the card his feet go at the front of the meadow (a share of its height): the card's `--drop`, less when the ground line is low (full screen) */ drop: 0.28,
   light: DAY,

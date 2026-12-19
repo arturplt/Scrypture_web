@@ -1,16 +1,16 @@
-/** Bóbr's rig as pictures the rest of the app can use like any sprite: each frame is rendered once, scaled up from its native size, with his feet on the bottom row. */
+/** Bóbr's rig as pictures the rest of the app can use like any sprite: each frame is rendered once, at its native size, with his feet on the bottom row. */
 import { useEffect, useState } from 'react';
 import type { BobrStage } from '../domain';
 import { FRAMES, motionFrame, SECONDS, type Motion } from '../domain/rig/motions';
 import { padOf, raster, type Pixels } from '../domain/rig/raster';
-import { imageNames, RIGS, solve, type RigStage } from '../domain/rig/rig';
+import { loadPenAtlas } from './penBobr';
+import tiles from '../assets/pen/tiles.json';
+import { RIGS, solve, type RigStage } from '../domain/rig/rig';
 import { useAppState } from '../data/hooks';
 import { prefersReducedMotion } from './reducedMotion';
 import { starCloak } from '../domain/rig/starCloak';
 
-/** how many sprite pixels one rig pixel becomes: the small stages get more, so each is about as big as the drawn picture it stands in for. Whole numbers only, or his pixels come out uneven */
-export const SPRITE_SCALE: Record<RigStage, number> = { hatchling: 3, young: 3, adult: 2, ancient: 2 };
-export const rigStageOf = (stage: BobrStage): RigStage => (stage === 'ANCIENT' ? 'ancient' : stage === 'MATURE' ? 'adult' : stage === 'YOUNG' ? 'young' : 'hatchling');
+export const rigStageOf = (stage: BobrStage, level = 1): RigStage => stage === 'HATCHLING' && level >= 2 ? 'baby' : (stage === 'ANCIENT' ? 'ancient' : stage === 'MATURE' ? 'adult' : stage === 'YOUNG' ? 'young' : 'hatchling');
 
 const parts = new Map<RigStage, Promise<Record<string, Pixels>>>();
 const loaded = new Map<RigStage, Record<string, Pixels>>();
@@ -19,19 +19,20 @@ const frames = new Map<string, HTMLImageElement>();
 export function loadParts(stage: RigStage) {
   let p = parts.get(stage);
   if (!p) {
-    p = Promise.all(imageNames(RIGS[stage]).map(name => new Promise<[string, Pixels]>((resolve, reject) => {
-      const img = new Image();
-      img.onload = () => {
-        const c = document.createElement('canvas');
-        c.width = img.naturalWidth; c.height = img.naturalHeight;
-        const g = c.getContext('2d');
-        if (!g) return reject(new Error('no canvas'));
-        g.drawImage(img, 0, 0);
-        resolve([name, g.getImageData(0, 0, c.width, c.height)]);
-      };
-      img.onerror = () => reject(new Error(`Could not load ${name}`));
-      img.src = `${import.meta.env.BASE_URL}assets/bobr-rig/${stage}/${name}.png`;
-    }))).then(all => { const got = Object.fromEntries(all); loaded.set(stage, got); return got; });
+    // Share the packed atlas with the Pen, including its trim offsets.
+    p = loadPenAtlas(stage).then(atlas => {
+      const got: Record<string, Pixels> = {};
+      for (const [name, [x,y,width,height,left,top]] of Object.entries(tiles[stage])) {
+        const data = new Uint8ClampedArray(width * height * 4);
+        for (let j=0;j<height;j++) {
+          const start=((y+j)*atlas.width+x)*4;
+          data.set(atlas.data.subarray(start,start+width*4),j*width*4);
+        }
+        got[name]={data,width,height,left,top};
+      }
+      loaded.set(stage,got);
+      return got;
+    });
     p.catch(() => parts.delete(stage));
     parts.set(stage, p);
   }
@@ -46,21 +47,18 @@ export function rigImage(stage: RigStage, motion: Motion, frame: number, star = 
   let img = frames.get(key);
   if (!img) {
     const rig = RIGS[stage], { pose, face, view } = motionFrame(rig, motion, f), px = raster(rig, solve(rig, pose, view), images, face);
-    const small = document.createElement('canvas'), big = document.createElement('canvas');
-    small.width = px.width; small.height = px.height;
-    const data = small.getContext('2d')?.createImageData(px.width, px.height);
-    if (!data) return null;
-    data.data.set(px.data);
+    // Clip the transparent padding below the feet without resampling any pixels.
+    const canvas = document.createElement('canvas');
+    canvas.width = px.width;
+    canvas.height = rig.canvas[1] + padOf(rig);
+    const g = canvas.getContext('2d');
+    if (!g) return null;
+    const data = g.createImageData(canvas.width, canvas.height);
+    data.data.set(px.data.subarray(0, data.data.length));
     if (star) starCloak(data.data, px.width);
-    small.getContext('2d')!.putImageData(data, 0, 0);
-    const height = rig.canvas[1] + padOf(rig), k = SPRITE_SCALE[stage];   // (the room under his feet is cut off)
-    big.width = px.width * k; big.height = height * k;
-    const g = big.getContext('2d')!;
-    g.imageSmoothingEnabled = false;
-    g.drawImage(small, 0, 0, px.width, height, 0, 0, big.width, big.height);
+    g.putImageData(data, 0, 0);
     img = new Image();
-    img.width = big.width; img.height = big.height;
-    img.src = big.toDataURL();
+    img.src = canvas.toDataURL();
     frames.set(key, img);
   }
   return img;

@@ -3,12 +3,13 @@ import { padOf, raster, type Pixels } from '../domain/rig/raster';
 import { RIGS, solve, type Placed, type RigStage } from '../domain/rig/rig';
 import tiles from '../assets/pen/tiles.json';
 import hatchling from '../assets/pen/hatchling.png';
+import baby from '../assets/pen/baby.png';
 import young from '../assets/pen/young.png';
 import adult from '../assets/pen/adult.png';
 import ancient from '../assets/pen/ancient.png';
 import type { PenLight } from './penLight';
 
-const urls = { hatchling, young, adult, ancient };
+const urls = { hatchling, baby, young, adult, ancient };
 let current: { stage: RigStage; image: Promise<Pixels> } | undefined;
 
 /** One decode/readback for the current stage, also shared by the run into a game. */
@@ -74,12 +75,13 @@ export function penPainter(stage: RigStage, atlas: Pixels, target: Pixels) {
     const f = motionFrame(rig, act, index), placed = solve(rig, f.pose, f.view);
     motion = act; frame = index;
     if (sky === light && facing === dir && face === f.face && last.length === placed.length && placed.every((p, i) =>
-      p.part === last[i].part && p.x === last[i].x && p.y === last[i].y && p.angle === last[i].angle)) return false;
+      p.part === last[i].part && p.variant === last[i].variant && p.x === last[i].x && p.y === last[i].y && p.angle === last[i].angle)) return false;
     last = placed; light = sky; facing = dir; face = f.face;
-    for (const { part, angle } of placed) {
-      const name = part.id === 'head' && face !== 'neutral' ? 'head@' + face : part.id;
+    for (const { part, angle, variant } of placed) {
+      const key = part.id + '@' + (variant ?? face);
+      const name = rects[key] ? key : part.id;
       const tile = rects[name];
-      if (!tile) continue; // the young rig's transparent front
+      if (!tile) throw Error('Missing Bóbr tile ' + name);
       const [, , width, height, left, top] = tile;
       const p = parts[name] ??= { width, height, left, top, angle, data: new Uint8ClampedArray(width * height * 4) };
       shade(p, atlas, tile, angle, dir, sky);

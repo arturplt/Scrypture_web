@@ -1,7 +1,7 @@
 import { useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import type { RigStage } from '../domain/rig/rig';
 import { penCanvas } from './penBobr';
-import { frameAt, SPRITE_SCALE } from './rigSprites';
+import { frameAt } from './rigSprites';
 import { createPortal } from 'react-dom';
 import { FIELD_H, FIELD_W } from '../domain';
 import { penView } from './penView';
@@ -10,8 +10,8 @@ const FADE_MS = 300;
 const reduced = () => document.documentElement.dataset.motion === 'reduce' || (typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches);
 
 export interface Geo { left: number; width: number; height: number }   // the field inside the game layer (px)
-/** Where Bóbr stands in a game: his feet (px inside the field) and the size of one sprite pixel (px). */
-export type Spot = (g: Geo, nh: number) => { x: number; y: number; s: number };
+/** Where Bóbr stands in a game: his feet in CSS pixels inside the field. */
+export type Spot = (g: Geo, nh: number) => { x: number; y: number };
 
 /**
  * A game played in Bóbr's pen. The pen's scenery (with its leaves and pollen) carries on behind the play, the pen's other contents go, Bóbr's
@@ -43,25 +43,25 @@ export function PenHost({ card, spot, fill, onClose, children }: { card: HTMLEle
     const rig = sprite?.dataset.rig as RigStage | undefined;
     if (reduced() || !sprite || !rig) { setHold(false); return cleanup; }
 
-    // where his feet are now and where the game puts them; his size follows the way the meadow recedes: smaller towards the horizon, bigger towards the bottom edge
-    const nw = sprite.width * SPRITE_SCALE[rig], nh = sprite.height * SPRITE_SCALE[rig], sr = sprite.getBoundingClientRect();
+    // Use the same native canvas for the entire journey.
+    const nw = sprite.width, nh = sprite.height, sr = sprite.getBoundingClientRect();
     const at = spotRef.current(g, nh);
-    const from = { x: sr.left + sr.width / 2, y: sr.bottom, s: sr.width / nw };
-    const to = { x: er.left + g.left + at.x, y: er.top + (er.height - Hf) + at.y, s: at.s };
+    const from = { x: sr.left + sr.width / 2, y: sr.bottom };
+    const to = { x: er.left + g.left + at.x, y: er.top + (er.height - Hf) + at.y };
     const img = document.createElement('canvas');
     img.width = sprite.width; img.height = sprite.height;
     img.getContext('2d')?.drawImage(sprite, 0, 0);
     img.style.filter = getComputedStyle(sprite).filter;
     img.className = 'pen-game-bobr'; img.setAttribute('aria-hidden', 'true');
     img.style.width = `${nw}px`; img.style.height = `${nh}px`; img.style.transformOrigin = '50% 100%';
-    const put = (x: number, y: number, sx: number, sy: number, rot: number) => { img.style.transform = `translate(${x - nw / 2}px, ${y - nh}px) rotate(${rot}deg) scale(${sx}, ${sy})`; };
-    put(from.x, from.y, face * from.s, from.s, 0);
+    const put = (x: number, y: number, direction: number) => { img.style.transform = `translate(${Math.round(x - nw / 2)}px, ${Math.round(y - nh)}px) scaleX(${direction})`; };
+    put(from.x, from.y, face);
     document.body.appendChild(img);
     clone.current = img;
     let walk: Awaited<ReturnType<typeof penCanvas>> | undefined;
     void penCanvas(rig, img).then(paint => { walk = paint; }).catch(() => {}); // keep the initial pose on failure
 
-    // he runs there (wiggling as he does, facing the way he goes), then turns to face the game
+    // Run facing the direction of travel, then flip without stretching the artwork.
     const dist = Math.hypot(to.x - from.x, to.y - from.y), RUN = Math.min(1700, Math.max(900, 600 + dist * 1.6)), TURN = 180, dir = to.x < from.x - 2 ? -1 : 1;
     const ease = (u: number) => (u < 0.5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2);   // eases in and out
     let raf = 0, t0 = 0;
@@ -73,13 +73,12 @@ export function PenHost({ card, spot, fill, onClose, children }: { card: HTMLEle
         walk?.('walk', frameAt('walk', el), dir, penView.light);
         const u = el / RUN, e = ease(u);
         const x = from.x + (to.x - from.x) * e, y = from.y + (to.y - from.y) * e;
-        const sc = from.s + (to.s - from.s) * e;   // the size follows how far down he is (the same law as on the way: bigger the nearer the bottom)
-        put(x, y, dir * sc, sc, Math.sin(el / 1000 * Math.PI * 2 * 3.2) * 3.5 * Math.sin(Math.PI * u));
+        put(x, y, dir);
       } else if (el < RUN + TURN) {
         const u = (el - RUN) / TURN;
-        put(to.x, to.y, to.s * (dir + (1 - dir) * u), to.s, 0);   // turns round on the spot
+        put(to.x, to.y, u < 0.5 ? dir : 1);   // turns round on the spot
       } else {
-        put(to.x, to.y, to.s, to.s, 0);
+        put(to.x, to.y, 1);
         setHold(false);   // the game fades in over him and starts
         later(() => { img.remove(); clone.current = null; }, 450);
         return;

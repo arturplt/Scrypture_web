@@ -1,3 +1,4 @@
+import { GROUND_H } from '../domain/penMeadow';
 import { DEFAULT_TREES } from '../domain/trees/design';
 import { DEFAULT_PLANTS } from '../domain/flora/penPlants';
 import { wavePhase, windAt } from '../domain/environmentWind';
@@ -12,7 +13,8 @@ import { penView } from './penView';
 import { groundRegion } from '../domain/ground';
 
 /** How far the meadow reaches up from the floor line, as in /build: the ground band is this tall, with the four rows of things standing on it at these feet (from the floor line, nearest last). */
-export const GROUND_H = 131, ROW_FEET = [-100, -72, -42, -8];
+export { GROUND_H };
+export const ROW_FEET = [-100, -72, -42, -8];
 /** how much taller the pen's ground is than the path picture alone (the sky and ranges stay where they were) */
 export const GROUND_EXTRA = GROUND_H - 61;
 const STRIP_H = 340;

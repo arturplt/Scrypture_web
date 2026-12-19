@@ -21,7 +21,8 @@ import { moonBody, moonLit, moonPhase, nightness, sunAt } from '../domain/skybod
 import { type Colonies, type ColonySave, DEPTH_ROWS, regionAt, roomChunk, roomKey, roomLevel, valleyDelta } from '../domain/valley';
 import { penDay } from '../domain/penDay';
 import { actOf, RARE_SPECIES } from '../domain/fieldNotes';
-import { bodyScale, depth as depthOf } from './penScale';
+import { bodyScale } from './penScale';
+import { BACK, MEADOW_SPAN, meadowBack } from '../domain/penMeadow';
 import { groundRegion } from '../domain/ground';
 import { GROUND_EXTRA, GROUND_H, ROW_FEET } from './penSurface';
 /** how far the distant land stands above the ground's top edge */
@@ -49,8 +50,6 @@ import type { PenPerf } from './penGl';
 import { createNativeSky } from './nativeSky';
 import { penFlag } from './penPerf';
 
-// Bóbr's own sprite is drawn on a much larger sheet than the wildlife; he is shown at this share of it so he stands about as big as the animals he lives among.
-const BOBR_SCALE = .6;
 
 const unedited: DigEdit[] = [];
 function paintSoil(data: ReturnType<typeof generateChunk>, population: ReturnType<typeof createColony>, art: TerrainArt | undefined, edits: DigEdit[]) {
@@ -153,6 +152,7 @@ export function mountNativePen(cv: HTMLCanvasElement, setLocation: (place: strin
   });
   ro.observe(host);
   const change = (kind: string, offset = 0) => {
+    if (kind !== inside) penView.transition = { entering: !!kind, at: performance.now() };
     inside = kind;
     depth = offset;
     if (!offset) horizontal = 0;
@@ -478,9 +478,11 @@ export function mountNativePen(cv: HTMLCanvasElement, setLocation: (place: strin
         const box = avatar.offsetParent?.getBoundingClientRect();
         offsetX = sx + base.left - (box?.left ?? 0);
         offsetY = sy + base.top - (box?.top ?? 0);
-        avatar.style.width = avatar.width * BOBR_SCALE * unit + 'px';
+        avatar.style.width = avatar.width + 'px';
       }
       card.style.setProperty('--world-unit', String(unit));
+      card.style.setProperty('--meadow-back', BACK * unit + 'px');
+      card.style.setProperty('--meadow-span', MEADOW_SPAN * unit + 'px');
     }
     if (!W || !H) return;
     const dt = still ? 0 : Math.min(.1, (now - last) / 1000);
@@ -512,16 +514,17 @@ export function mountNativePen(cv: HTMLCanvasElement, setLocation: (place: strin
     viewLeft = left;
     const floor = Math.round(H * (inside ? .67 : .63)) + (inside ? 0 : GROUND_EXTRA) - depth;
     viewFloor = floor;
-    const feet = floor + (inside ? 12 : -19 + Math.round(penView.depth * 16));
+    const feet = floor + (inside ? 12 : -meadowBack(penView.depth));
     penView.worldUnit = unit;
     card.style.setProperty('--world-floor', floor * unit + 'px');
     if (avatar) {
-      const bw = avatar.width * BOBR_SCALE, bh = avatar.height * BOBR_SCALE;
+      // The ground follows the world grid. The rig stays at one CSS pixel per texel.
+      const bw = avatar.width / unit, bh = avatar.height / unit;
       avatar.style.visibility = depth && (Math.abs(horizontal) + bw / 2 > W / 2 || feet < bh)
         ? 'hidden'
         : '';
-      avatar.style.left = offsetX + (mid + (inside ? horizontal : -horizontal) - Math.floor(bw / 2)) * unit + 'px';
-      avatar.style.top = offsetY + (feet - bh) * unit + 'px';
+      avatar.style.left = Math.round(offsetX + (mid + (inside ? horizontal : -horizontal)) * unit - avatar.width / 2) + 'px';
+      avatar.style.top = Math.round(offsetY + feet * unit) - avatar.height + 'px';
     }
     hits.length = targets.length = markHits.length = 0;
     if (inside) {
@@ -816,7 +819,7 @@ export function mountNativePen(cv: HTMLCanvasElement, setLocation: (place: strin
       const back = (a: Resident) => {
         if (!onGround(a)) return 0;
         if (a.species.zone === 'bird') return -Math.round(a.y);
-        return Math.round(depthOf(a.species.name, a.slot, a.x) * Math.min(1, 1 - Math.max(0, a.y) / 4));
+        return Math.round(a.back ?? 0);
       };
       const order = [...entry.animals].sort((p, q) => back(q) - back(p));
       // Evidence: a walker leaves prints every few steps, anything that fed leaves a sign. They fade out over a couple of minutes.
@@ -1055,6 +1058,7 @@ export function mountNativePen(cv: HTMLCanvasElement, setLocation: (place: strin
     delete penView.build.surface;
     penView.pan = null;
     penView.panX = null;
+    penView.transition = null;
     penView.exploring = false;
     penView.worldUnit = 0;
     penView.apply = null;

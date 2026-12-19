@@ -1,0 +1,142 @@
+{
+  "rest": {
+    "frames": 1,
+    "durationMs": 1000
+  },
+  "idle": {
+    "frames": 64,
+    "durationMs": 7000
+  },
+  "walk": {
+    "frames": 8,
+    "durationMs": 800
+  },
+  "run": {
+    "frames": 8,
+    "durationMs": 500
+  },
+  "turn": {
+    "frames": 12,
+    "durationMs": 1200
+  },
+  "sit": {
+    "frames": 16,
+    "durationMs": 3000
+  },
+  "talk": {
+    "frames": 8,
+    "durationMs": 800
+  },
+  "wave": {
+    "frames": 10,
+    "durationMs": 1000
+  },
+  "cheer": {
+    "frames": 12,
+    "durationMs": 900
+  },
+  "ponder": {
+    "frames": 16,
+    "durationMs": 3000
+  },
+  "startle": {
+    "frames": 8,
+    "durationMs": 800
+  },
+  "sulk": {
+    "frames": 16,
+    "durationMs": 3000
+  },
+  "sleep": {
+    "frames": 16,
+    "durationMs": 4000
+  },
+  "wake": {
+    "frames": 12,
+    "durationMs": 1400
+  },
+  "look": {
+    "frames": 12,
+    "durationMs": 2000
+  },
+  "stretch": {
+    "frames": 12,
+    "durationMs": 1600
+  },
+  "shiver": {
+    "frames": 8,
+    "durationMs": 550
+  },
+  "pick": {
+    "frames": 10,
+    "durationMs": 500
+  },
+  "lift": {
+    "frames": 12,
+    "durationMs": 1400
+  },
+  "chew": {
+    "frames": 12,
+    "durationMs": 1400
+  },
+  "eat": {
+    "frames": 12,
+    "durationMs": 1400
+  },
+  "carry": {
+    "frames": 8,
+    "durationMs": 900
+  },
+  "dig": {
+    "frames": 12,
+    "durationMs": 1100
+  },
+  "read": {
+    "frames": 16,
+    "durationMs": 3000
+  },
+  "observe": {
+    "frames": 12,
+    "durationMs": 2000
+  },
+  "swim": {
+    "frames": 12,
+    "durationMs": 1400
+  },
+  "dive": {
+    "frames": 12,
+    "durationMs": 1300
+  },
+  "enter": {
+    "frames": 8,
+    "durationMs": 1200
+  },
+  "groom": {
+    "frames": 12,
+    "durationMs": 1500
+  },
+  "slap": {
+    "frames": 10,
+    "durationMs": 1000
+  },
+  "laugh": {
+    "frames": 10,
+    "durationMs": 1100
+  },
+  "yawn": {
+    "frames": 12,
+    "durationMs": 2000
+  },
+  "nod": {
+    "frames": 6,
+    "durationMs": 800
+  },
+  "shake": {
+    "frames": 8,
+    "durationMs": 800
+  },
+  "magic": {
+    "frames": 16,
+    "durationMs": 2200
+  }
+}

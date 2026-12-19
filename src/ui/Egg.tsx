@@ -3,7 +3,7 @@ import { EGG_H, EGG_W, eggPixels, type EggState } from '../domain/egg';
 import { penSize } from './penBobr';
 import { PEN_STAND_Y } from './BobrView';
 import { FIELD_H } from '../domain';
-import { SPRITE_SCALE, useRigSprite } from './rigSprites';
+import { useRigSprite } from './rigSprites';
 import type { Motion } from '../domain/rig/motions';
 
 const urls = new Map<EggState, string>();
@@ -39,21 +39,21 @@ export const useStarwatcher = (motion: Motion) => useRigSprite('ancient', motion
 export function EggPen({ knocks, knockKey, talking }: { knocks: number; knockKey: number; talking?: boolean }) {
   const root = useRef<HTMLDivElement>(null);
   const src = useStarwatcher(talking ? 'talk' : 'idle');
-  const { width, height } = useMemo(() => penSize('ancient'), []), k = SPRITE_SCALE.ancient;
+  const { width, height } = useMemo(() => penSize('ancient'), []);
   useLayoutEffect(() => {
     const card = root.current?.closest<HTMLElement>('.pen-card');
     if (!card) return;
-    const nh = height * k;
+    const nh = height;
     card.style.setProperty('--nh', String(nh));
     card.dataset.nh = String(nh);
     card.style.setProperty('--g', String((PEN_STAND_Y + nh / 2) / FIELD_H));
-  }, [height, k]);
+  }, [height]);
   return (
     <div className="pen egg-pen" ref={root} data-act="idle">
       <div className="bobr">
         <div className="bobr-top" />
         <div className="egg-pair">
-          {src && <img className="pixel bobr-img starwatcher" style={{ ['--nw' as string]: width * k }} src={src} alt="" role="img" aria-label="Starwatcher" />}
+          {src && <img className="pixel bobr-img starwatcher" style={{ ['--nw' as string]: width }} src={src} alt="" role="img" aria-label="Starwatcher" />}
           <Egg state={Math.min(5, knocks) as EggState} knockKey={knockKey} className="pen-egg" />
         </div>
       </div>

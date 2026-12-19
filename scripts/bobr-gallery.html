@@ -1,0 +1,86 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bóbr · Animation review</title>
+<style>
+*{box-sizing:border-box}
+body{margin:auto;max-width:1600px;background:#121b26;color:#f6eacf;font:15px system-ui;padding:20px}
+h1{font: bold 25px Georgia;margin:0}p{color:#adbdc7;margin:6px 0 14px}
+nav,header,footer{display:flex;align-items:center;flex-wrap:wrap;gap:6px}
+header{padding:12px 0;justify-content:space-between;position:sticky;top:0;background:#121b26;z-index:1}
+button,select{font:inherit;text-transform:capitalize;color:inherit;border:1px solid #4f6272;background:#1b2836;padding:7px 10px;border-radius:5px;cursor:pointer}
+button:hover,select:hover{border-color:#fdc58a}button[aria-pressed=true]{background:#f6c07e;color:#241f1b}
+main{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,var(--cell)),1fr));gap:9px}
+main button{padding:0;overflow:auto;background:#263646;border-color:#354658}
+canvas{image-rendering:pixelated;display:block;margin:auto}
+footer{padding:9px 12px;background:#1b2836;justify-content:space-between;font-weight:600}
+small,output{font:12px monospace;color:#a8c1cd}
+dialog{background:#182536;color:inherit;border:1px solid #657687;border-radius:10px;width:min(1150px,98vw);padding:14px}
+dialog::backdrop{background:#080f18e0}
+#compare{display:flex;align-items:end;overflow:auto;gap:6px;background:#263646;padding:10px;margin:12px 0}
+figure{margin:auto;text-transform:capitalize;text-align:center}
+input{flex:1;min-width:90px;accent-color:#ffc989}
+#title{font-size:21px;text-transform:capitalize;margin-right:auto}
+@media(max-width:650px){body{padding:9px}button,select{font-size:13px;padding:6px}header{position:static}}
+</style>
+<h1>Bóbr <span style="color:#eeb777">/</span> Animation review</h1>
+<p>35 motions per stage. Select a motion to compare all five stages frame by frame.</p>
+<header><nav id="stages"></nav><nav>
+<button id="play">Pause</button>
+<select aria-label="Playback speed" id="speed"><option value=".25">¼ speed</option><option value=".5">½ speed</option><option selected value="1">Normal speed</option></select>
+<select aria-label="Pixel scale" id="zoom"><option value="1">1×</option><option selected value="2">2×</option><option value="3">3×</option></select>
+</nav></header>
+<main></main>
+<dialog><nav><b id="title"></b><button id="close">Close ✕</button></nav>
+<div id="compare"></div><nav><button id="toggle">Pause</button><button id="prev" aria-label="Previous frame">◀</button><input type="range" aria-label="Frame" min="0" id="seek"><button id="next" aria-label="Next frame">▶</button><output></output></nav></dialog>
+<script>
+const {cols,sheets,clips}=/*ATLAS*/;
+const $=s=>document.querySelector(s), dialog=$('dialog'),seek=$('#seek');
+let stage=0,time=0,last=performance.now(),playing=true,selected,detail=[],tiles=[],current=0,live=true;
+const images=sheets.map(s=>{const img=new Image();img.src=s.url;return img});
+function picture(i,k){
+ const {w,h}=sheets[i],c=document.createElement('canvas');
+ c.width=w;c.height=h;c.style.width=w*k+'px';c.style.height=h*k+'px';
+ const ctx=c.getContext('2d');let prev=-1;
+ return {c,paint(n){if(prev===n||!images[i].naturalWidth)return;
+ prev=n;ctx.clearRect(0,0,w,h);ctx.drawImage(images[i],n%cols*w,Math.floor(n/cols)*h,w,h,0,0,w,h)}};
+}
+function grid(){
+ const main=$('main'),k=Number($('#zoom').value);
+ main.replaceChildren();main.style.setProperty('--cell',Math.max(150,sheets[stage].w*k+4)+'px');
+ [...$('#stages').children].forEach((b,i)=>b.setAttribute('aria-pressed',String(i===stage)));
+ tiles=clips.map(clip=>{
+ const tile=picture(stage,k),b=document.createElement('button');
+ b.append(tile.c);b.insertAdjacentHTML('beforeend','<footer>'+clip.name+'<small>'+clip.frames+' f</small></footer>');
+ b.onclick=()=>inspect(clip);main.append(b);return tile;
+ });
+}
+function show(f){
+ current=(f+selected.frames)%selected.frames;seek.value=current;
+ $('output').textContent=(current+1)+' / '+selected.frames;
+ detail.forEach(t=>t.paint(selected.start+current));
+}
+function toggle(on){live=on;$('#toggle').textContent=on?'Pause':'Play'}
+function inspect(clip){
+ selected=clip;$('#title').textContent=clip.name+' · '+clip.ms+' ms';
+ $('#compare').replaceChildren();seek.max=clip.frames-1;
+ detail=sheets.map(({stage},i)=>{
+ const tile=picture(i,Math.max(2,Number($('#zoom').value))),fig=document.createElement('figure');
+ fig.append(tile.c);fig.insertAdjacentHTML('beforeend','<figcaption>'+stage+'</figcaption>');$('#compare').append(fig);return tile});
+ toggle(playing);show(Math.floor(time%clip.ms*clip.frames/clip.ms));dialog.showModal();$('#compare').scrollLeft=0;
+}
+function jump(n){toggle(false);show(n)}
+$('#prev').onclick=()=>jump(current-1);$('#next').onclick=()=>jump(current+1);
+seek.oninput=()=>jump(+seek.value);
+$('#toggle').onclick=()=>{time=current*selected.ms/selected.frames;toggle(!live)};
+$('#close').onclick=()=>dialog.close();
+$('#play').onclick=()=>{$('#play').textContent=(playing=!playing)?'Pause':'Play'};
+$('#zoom').onchange=grid;
+sheets.forEach((s,i)=>{const b=document.createElement('button');b.textContent=s.stage;b.onclick=()=>{stage=i;grid()};$('#stages').append(b)});
+function tick(now){
+ if(dialog.open?live:playing)time+=(now-last)*Number($('#speed').value);
+ last=now;
+ if(dialog.open){if(live)show(Math.floor(time%selected.ms*selected.frames/selected.ms))}
+ else tiles.forEach((tile,i)=>{const clip=clips[i];tile.paint(clip.start+Math.floor(time%clip.ms*clip.frames/clip.ms))});
+ requestAnimationFrame(tick);
+}
+grid();requestAnimationFrame(tick);
+</script></html>

@@ -18,33 +18,12 @@ const write = ({ data, w, h }: Picture, file: string) => sharp(data, { raw: { wi
 const clamp = (x: number, max = 255) => Math.min(max, Math.max(0, x));
 const lum = (r: number, g: number, b: number) => 0.3 * r + 0.6 * g + 0.1 * b;
 const palette = (hex: string) => hex.split(' ').map(c => [...Buffer.from(c, 'hex')]);
-const fur = palette('241529 432137 62303b 873c35 aa4d32 c96335 e68144 f8a15d ffc581 ffe2a9 fff5da');
-const leather = palette('26192a 432334 63323e 81454a a45c50 c07b5f e3a477 f5c991');
-const moss = palette('242034 323230 48502e 6f7125 969126 b9ab37 d7c64c');
-const brass = palette('4e292e 783d23 a46526 d5952a f4c343 ffea83');
-const glass = palette('142237 164652 177771 44b6a0 a8eccc');
-const silver = palette('201927 413041 67505a 98777a c4a09a e6c9b3 fff9e1');
 const grass = palette('142c32 1c4338 30603b 548139 83a73d b8ca4b e7e670');
 const pink = palette('632742 9d3957 d45670 f48b8e ffc8af');
 const poppy = palette('591f31 a12a32 e44728 ff842d');
 const violet = palette('504370 8061a0 b28ac1 f1c5db');
 const daisies = palette('8a5541 ca8e37 f7be38 ffe081 fff3c9 fffff1');
 const ramp = (colours: number[][], v: number) => colours[Math.round(clamp(v, colours.length - 1))];
-
-function coat(r: number, g: number, b: number, tail: boolean, x: number, y: number, size: number) {
-  const v = lum(r, g, b);
-  if (tail) {
-    const step = size >= 96 ? 10 : 7;
-    const d = (x + y) % step === 0 || (x - y) % step === 0;
-    return ramp(leather, (v - 17) / 24 - (d ? 0.85 : 0));
-  }
-  if (g > r + 8 && b > r) return ramp(glass, (v - 20) / 47);
-  if (g > b * 1.55 && g > r * 0.79 && v > 32) return ramp(moss, (v - 28) / 30);
-  if (g > b * 1.85 && g > r * 0.59 && r > 92) return ramp(brass, (v - 48) / 36);
-  if (r - b < 32 && g - b < 9) return ramp(silver, (v - 20) / 37);
-  if (g < b * 1.17 && r - b < 95) return ramp(leather, (v - 21) / 25);
-  return ramp(fur, (v - 18) / 22);
-}
 
 function leaf(r: number, g: number, b: number) {
   const v = lum(r, g, b);
@@ -81,6 +60,7 @@ if (process.argv[2]) await importStrips(process.argv[2]);
 // Relief above the rounded base, in native coordinates. The muzzle, cheek, ear and bedroll
 // project in front of their surroundings even where the coat is dark.
 const lobes: Record<RigStage, number[][]> = {
+  baby: [[30, 16, 16, 13], [31, 34, 13, 12]],
   hatchling: [[22, 16, 13, 11], [27, 23, 7, 5]],
   young: [[41, 15, 18, 14], [52, 21, 9, 7], [25, 14, 8, 8], [27, 43, 13, 13]],
   adult: [[63, 18, 23, 18], [77, 24, 12, 9], [48, 14, 9, 9], [24, 24, 11, 11], [51, 50, 15, 12], [42, 63, 11, 9]],
@@ -88,7 +68,7 @@ const lobes: Record<RigStage, number[][]> = {
 };
 function material(pic: Picture, name: string, stage?: RigStage, surround?: Buffer) {
   const { w, h, data } = pic, n = w * h, strip = !stage && name.startsWith('grass');
-  const tail = name.endsWith('tail'), z = new Float32Array(n), dist = new Float32Array(n), rgba = Buffer.alloc(n * 4);
+  const tail = /^(tail|paddle)(@|$)/.test(name), z = new Float32Array(n), dist = new Float32Array(n), rgba = Buffer.alloc(n * 4);
   const index = (x: number, y: number) => {
     if (strip) x = (x + w) % w;
     return x < 0 || y < 0 || x >= w || y >= h ? -1 : y * w + x;
@@ -104,21 +84,7 @@ function material(pic: Picture, name: string, stage?: RigStage, surround?: Buffe
       continue;
     }
     const r = data[p], g = data[p + 1], b = data[p + 2];
-    if (stage) {
-      const x = i % w, y = Math.floor(i / w);
-      let colour = coat(r, g, b, tail, x, y, w);
-      if (stage === 'adult' && y >= 32 && y <= 52 && x >= 40 && g > r * 0.61 && b < g * 0.22) {
-        colour = ramp(moss, (lum(r, g, b) - 26) / 26);
-      }
-      // Resolve the tiny eye highlights on the walking profile by hand.
-      if (name === 'walk-body') {
-        if (stage === 'young' && x === 52 && y === 21) colour = silver[6];
-        if (stage === 'adult' && x === 67 && (y === 19 || y === 20)) colour = silver[0];
-        if (stage === 'adult' && x === 68 && y === 19) colour = silver[6];
-      }
-      data.set(colour, p);
-    }
-    else if (!strip && g > r && g > b) data.set(leaf(r, g, b), p);
+    if (!stage && !strip && g > r && g > b) data.set(leaf(r, g, b), p);
     data[p + 3] = 255;
     z[i] = lum(r, g, b) / 255;
     dist[i] = 99;
@@ -134,7 +100,7 @@ function material(pic: Picture, name: string, stage?: RigStage, surround?: Buffe
   for (let i = 0; i < n; i++) if (dist[i]) {
     const x = i % w, y = Math.floor(i / w);
     let volume = 0;
-    if (stage && !tail && !name.startsWith('walk-')) for (const [cx, cy, rx, ry] of lobes[stage]) {
+    if (stage && !tail && !name.endsWith('@stride')) for (const [cx, cy, rx, ry] of lobes[stage]) {
       volume += Math.max(0, 1 - ((x - cx) / rx) ** 2 - ((y - cy) / ry) ** 2) ** 2;
     }
     const round = 1 - Math.exp(-dist[i] / (stage ? w / 14 : 2.2));
@@ -202,7 +168,7 @@ for (const stage of RIG_STAGES) {
     for (let i = 0; i < rest.length; i += 4) if (pic.data[i + 3]) pic.data.copy(rest, i, i, i + 4);
   }
   await pack(stage, sources.map(({ name, pic }) =>
-    material(pic, name, stage, name.startsWith('walk-') || name === 'tail' ? undefined : rest)));
+    material(pic, name, stage, name.endsWith('@stride') || name === 'tail' ? undefined : rest)));
 }
 const meadow = await Promise.all(strips.map(async (_, i) => material(await read(`${dest}/grass${i + 1}.png`), `grass${i + 1}`)));
 for (const [name] of PEN_FLORA) meadow.push(material(await read(`public/assets/flora/standalone/${name}.png`), name));

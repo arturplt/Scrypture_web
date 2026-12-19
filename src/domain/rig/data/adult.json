@@ -19,36 +19,17 @@
   ],
   "parts": [
     {
-      "id": "tail",
-      "file": "tail.png",
-      "parent": "body",
-      "z": 0,
-      "size": [
-        96,
-        88
-      ],
-      "origin": [
-        0,
-        0
-      ],
-      "pivot": [
-        35,
-        80
-      ],
-      "pivot_world": [
-        35,
-        80
-      ],
-      "offset_from_parent_pivot": [
-        -13,
-        -7
-      ]
-    },
-    {
-      "id": "body",
-      "file": "body.png",
+      "id": "pelvis",
       "parent": null,
-      "z": 10,
+      "z": 12,
+      "pivot": [
+        54,
+        68
+      ],
+      "pivot_world": [
+        54,
+        68
+      ],
       "size": [
         96,
         88
@@ -57,21 +38,25 @@
         0,
         0
       ],
-      "pivot": [
-        48,
-        87
-      ],
-      "pivot_world": [
-        48,
-        87
+      "file": "pelvis.png",
+      "gear": false,
+      "variants": [
+        "stride"
       ],
       "offset_from_parent_pivot": null
     },
     {
-      "id": "head",
-      "file": "head.png",
-      "parent": "body",
-      "z": 20,
+      "id": "body",
+      "parent": "pelvis",
+      "z": 15,
+      "pivot": [
+        54,
+        62
+      ],
+      "pivot_world": [
+        54,
+        62
+      ],
       "size": [
         96,
         88
@@ -80,50 +65,28 @@
         0,
         0
       ],
-      "pivot": [
-        61,
-        28
-      ],
-      "pivot_world": [
-        61,
-        28
-      ],
-      "offset_from_parent_pivot": [
-        13,
-        -59
-      ]
-    },
-    {
-      "id": "front",
-      "file": "front.png",
-      "parent": "body",
-      "z": 30,
-      "size": [
-        96,
-        88
-      ],
-      "origin": [
-        0,
-        0
-      ],
-      "pivot": [
-        48,
-        87
-      ],
-      "pivot_world": [
-        48,
-        87
+      "file": "body.png",
+      "gear": false,
+      "variants": [
+        "stride"
       ],
       "offset_from_parent_pivot": [
         0,
-        0
+        -6
       ]
     },
     {
-      "id": "walk-tail",
-      "file": "walk-tail.png",
-      "parent": "walk-body",
-      "z": 0,
+      "id": "belly",
+      "parent": "body",
+      "z": 16,
+      "pivot": [
+        59,
+        34
+      ],
+      "pivot_world": [
+        59,
+        34
+      ],
       "size": [
         96,
         88
@@ -132,25 +95,444 @@
         0,
         0
       ],
+      "file": "belly.png",
+      "gear": false,
+      "variants": [
+        "stride"
+      ],
+      "offset_from_parent_pivot": [
+        5,
+        -28
+      ]
+    },
+    {
+      "id": "tail",
+      "parent": "pelvis",
+      "z": 1,
       "pivot": [
-        38,
-        76
+        42,
+        73
       ],
       "pivot_world": [
-        38,
-        76
+        42,
+        73
+      ],
+      "size": [
+        96,
+        88
+      ],
+      "origin": [
+        0,
+        0
+      ],
+      "file": "tail.png",
+      "gear": false,
+      "variants": [
+        "stride"
+      ],
+      "offset_from_parent_pivot": [
+        -12,
+        5
+      ]
+    },
+    {
+      "id": "paddle",
+      "parent": "tail",
+      "z": 2,
+      "pivot": [
+        30,
+        73
+      ],
+      "pivot_world": [
+        30,
+        73
+      ],
+      "size": [
+        96,
+        88
+      ],
+      "origin": [
+        0,
+        0
+      ],
+      "file": "paddle.png",
+      "gear": false,
+      "variants": [
+        "stride"
+      ],
+      "offset_from_parent_pivot": [
+        -12,
+        0
+      ]
+    },
+    {
+      "id": "pack",
+      "parent": "body",
+      "z": 7,
+      "pivot": [
+        40,
+        38
+      ],
+      "pivot_world": [
+        40,
+        38
+      ],
+      "size": [
+        96,
+        88
+      ],
+      "origin": [
+        0,
+        0
+      ],
+      "file": "pack.png",
+      "gear": true,
+      "variants": [],
+      "offset_from_parent_pivot": [
+        -14,
+        -24
+      ]
+    },
+    {
+      "id": "bedroll",
+      "parent": "pack",
+      "z": 8,
+      "pivot": [
+        31,
+        34
+      ],
+      "pivot_world": [
+        31,
+        34
+      ],
+      "size": [
+        96,
+        88
+      ],
+      "origin": [
+        0,
+        0
+      ],
+      "file": "bedroll.png",
+      "gear": true,
+      "variants": [],
+      "offset_from_parent_pivot": [
+        -9,
+        -4
+      ]
+    },
+    {
+      "id": "scarf",
+      "parent": "body",
+      "z": 32,
+      "pivot": [
+        54,
+        32
+      ],
+      "pivot_world": [
+        54,
+        32
+      ],
+      "size": [
+        96,
+        88
+      ],
+      "origin": [
+        0,
+        0
+      ],
+      "file": "scarf.png",
+      "gear": true,
+      "variants": [
+        "stride"
+      ],
+      "offset_from_parent_pivot": [
+        0,
+        -30
+      ]
+    },
+    {
+      "id": "pouch",
+      "parent": "pelvis",
+      "z": 24,
+      "pivot": [
+        40,
+        58
+      ],
+      "pivot_world": [
+        40,
+        58
+      ],
+      "size": [
+        96,
+        88
+      ],
+      "origin": [
+        0,
+        0
+      ],
+      "file": "pouch.png",
+      "gear": true,
+      "variants": [],
+      "offset_from_parent_pivot": [
+        -14,
+        -10
+      ]
+    },
+    {
+      "id": "nearThigh",
+      "parent": "pelvis",
+      "z": 18,
+      "pivot": [
+        44,
+        65
+      ],
+      "pivot_world": [
+        44,
+        65
+      ],
+      "size": [
+        96,
+        88
+      ],
+      "origin": [
+        0,
+        0
+      ],
+      "file": "nearThigh.png",
+      "gear": false,
+      "variants": [
+        "stride"
       ],
       "offset_from_parent_pivot": [
         -10,
-        -11
-      ],
-      "view": "walk"
+        -3
+      ]
     },
     {
-      "id": "walk-body",
-      "file": "walk-body.png",
-      "parent": null,
+      "id": "nearShin",
+      "parent": "nearThigh",
+      "z": 17,
+      "pivot": [
+        46,
+        74
+      ],
+      "pivot_world": [
+        46,
+        74
+      ],
+      "size": [
+        96,
+        88
+      ],
+      "origin": [
+        0,
+        0
+      ],
+      "file": "nearShin.png",
+      "gear": false,
+      "variants": [],
+      "offset_from_parent_pivot": [
+        2,
+        9
+      ]
+    },
+    {
+      "id": "near-foot",
+      "parent": "nearShin",
+      "z": 19,
+      "pivot": [
+        44,
+        79
+      ],
+      "pivot_world": [
+        44,
+        79
+      ],
+      "size": [
+        96,
+        88
+      ],
+      "origin": [
+        0,
+        0
+      ],
+      "file": "near-foot.png",
+      "gear": false,
+      "variants": [
+        "toe",
+        "lift"
+      ],
+      "offset_from_parent_pivot": [
+        -2,
+        5
+      ]
+    },
+    {
+      "id": "nearArm",
+      "parent": "body",
+      "z": 34,
+      "pivot": [
+        42,
+        37
+      ],
+      "pivot_world": [
+        42,
+        37
+      ],
+      "size": [
+        96,
+        88
+      ],
+      "origin": [
+        0,
+        0
+      ],
+      "file": "nearArm.png",
+      "gear": false,
+      "variants": [
+        "stride"
+      ],
+      "offset_from_parent_pivot": [
+        -12,
+        -25
+      ]
+    },
+    {
+      "id": "nearForearm",
+      "parent": "nearArm",
+      "z": 35,
+      "pivot": [
+        40,
+        47
+      ],
+      "pivot_world": [
+        40,
+        47
+      ],
+      "size": [
+        96,
+        88
+      ],
+      "origin": [
+        0,
+        0
+      ],
+      "file": "nearForearm.png",
+      "gear": false,
+      "variants": [
+        "stride"
+      ],
+      "offset_from_parent_pivot": [
+        -2,
+        10
+      ]
+    },
+    {
+      "id": "nearPaw",
+      "parent": "nearForearm",
+      "z": 37,
+      "pivot": [
+        49,
+        47
+      ],
+      "pivot_world": [
+        49,
+        47
+      ],
+      "size": [
+        96,
+        88
+      ],
+      "origin": [
+        0,
+        0
+      ],
+      "file": "nearPaw.png",
+      "gear": false,
+      "variants": [
+        "open",
+        "grip",
+        "point",
+        "wave",
+        "closed",
+        "stride"
+      ],
+      "offset_from_parent_pivot": [
+        9,
+        0
+      ]
+    },
+    {
+      "id": "backThigh",
+      "parent": "pelvis",
+      "z": 9,
+      "pivot": [
+        64,
+        65
+      ],
+      "pivot_world": [
+        64,
+        65
+      ],
+      "size": [
+        96,
+        88
+      ],
+      "origin": [
+        0,
+        0
+      ],
+      "file": "backThigh.png",
+      "gear": false,
+      "variants": [
+        "stride"
+      ],
+      "offset_from_parent_pivot": [
+        10,
+        -3
+      ]
+    },
+    {
+      "id": "backShin",
+      "parent": "backThigh",
+      "z": 8,
+      "pivot": [
+        66,
+        74
+      ],
+      "pivot_world": [
+        66,
+        74
+      ],
+      "size": [
+        96,
+        88
+      ],
+      "origin": [
+        0,
+        0
+      ],
+      "file": "backShin.png",
+      "gear": false,
+      "variants": [],
+      "offset_from_parent_pivot": [
+        2,
+        9
+      ]
+    },
+    {
+      "id": "back-foot",
+      "parent": "backShin",
       "z": 10,
+      "pivot": [
+        64,
+        79
+      ],
+      "pivot_world": [
+        64,
+        79
+      ],
       "size": [
         96,
         88
@@ -159,22 +541,29 @@
         0,
         0
       ],
-      "pivot": [
-        48,
-        87
+      "file": "back-foot.png",
+      "gear": false,
+      "variants": [
+        "toe",
+        "lift"
       ],
-      "pivot_world": [
-        48,
-        87
-      ],
-      "offset_from_parent_pivot": null,
-      "view": "walk"
+      "offset_from_parent_pivot": [
+        -2,
+        5
+      ]
     },
     {
-      "id": "walk-foot0",
-      "file": "walk-foot0.png",
-      "parent": "walk-body",
-      "z": 20,
+      "id": "backArm",
+      "parent": "body",
+      "z": 27,
+      "pivot": [
+        67,
+        37
+      ],
+      "pivot_world": [
+        67,
+        37
+      ],
       "size": [
         96,
         88
@@ -183,25 +572,28 @@
         0,
         0
       ],
-      "pivot": [
-        61,
-        78
-      ],
-      "pivot_world": [
-        61,
-        78
+      "file": "backArm.png",
+      "gear": false,
+      "variants": [
+        "stride"
       ],
       "offset_from_parent_pivot": [
         13,
-        -9
-      ],
-      "view": "walk"
+        -25
+      ]
     },
     {
-      "id": "walk-far0",
-      "file": "walk-far0.png",
-      "parent": "walk-body",
-      "z": 5,
+      "id": "backForearm",
+      "parent": "backArm",
+      "z": 28,
+      "pivot": [
+        66,
+        47
+      ],
+      "pivot_world": [
+        66,
+        47
+      ],
       "size": [
         96,
         88
@@ -210,19 +602,396 @@
         0,
         0
       ],
+      "file": "backForearm.png",
+      "gear": false,
+      "variants": [
+        "stride"
+      ],
+      "offset_from_parent_pivot": [
+        -1,
+        10
+      ]
+    },
+    {
+      "id": "backPaw",
+      "parent": "backForearm",
+      "z": 30,
+      "pivot": [
+        71,
+        48
+      ],
+      "pivot_world": [
+        71,
+        48
+      ],
+      "size": [
+        96,
+        88
+      ],
+      "origin": [
+        0,
+        0
+      ],
+      "file": "backPaw.png",
+      "gear": false,
+      "variants": [
+        "open",
+        "grip",
+        "point",
+        "wave",
+        "closed",
+        "stride"
+      ],
+      "offset_from_parent_pivot": [
+        5,
+        1
+      ]
+    },
+    {
+      "id": "head",
+      "parent": "body",
+      "z": 40,
       "pivot": [
         54,
-        77
+        32
       ],
       "pivot_world": [
         54,
-        77
+        32
+      ],
+      "size": [
+        96,
+        88
+      ],
+      "origin": [
+        0,
+        0
+      ],
+      "file": "head.png",
+      "gear": false,
+      "variants": [
+        "profile",
+        "rear"
       ],
       "offset_from_parent_pivot": [
-        6,
-        -10
+        0,
+        -30
+      ]
+    },
+    {
+      "id": "ear",
+      "parent": "head",
+      "z": 41,
+      "pivot": [
+        44,
+        19
       ],
-      "view": "walk"
+      "pivot_world": [
+        44,
+        19
+      ],
+      "size": [
+        96,
+        88
+      ],
+      "origin": [
+        0,
+        0
+      ],
+      "file": "ear.png",
+      "gear": false,
+      "variants": [],
+      "offset_from_parent_pivot": [
+        -10,
+        -13
+      ]
+    },
+    {
+      "id": "earBack",
+      "parent": "head",
+      "z": 38,
+      "pivot": [
+        68,
+        14
+      ],
+      "pivot_world": [
+        68,
+        14
+      ],
+      "size": [
+        96,
+        88
+      ],
+      "origin": [
+        0,
+        0
+      ],
+      "file": "earBack.png",
+      "gear": false,
+      "variants": [],
+      "offset_from_parent_pivot": [
+        14,
+        -18
+      ]
+    },
+    {
+      "id": "eye",
+      "parent": "head",
+      "z": 44,
+      "pivot": [
+        55,
+        21
+      ],
+      "pivot_world": [
+        55,
+        21
+      ],
+      "size": [
+        96,
+        88
+      ],
+      "origin": [
+        0,
+        0
+      ],
+      "file": "eye.png",
+      "gear": false,
+      "variants": [
+        "blink",
+        "happy",
+        "open",
+        "curious",
+        "surprised",
+        "sad",
+        "sleep",
+        "turnHalf",
+        "turnFull"
+      ],
+      "offset_from_parent_pivot": [
+        1,
+        -11
+      ]
+    },
+    {
+      "id": "eyeBack",
+      "parent": "head",
+      "z": 44,
+      "pivot": [
+        70,
+        18
+      ],
+      "pivot_world": [
+        70,
+        18
+      ],
+      "size": [
+        96,
+        88
+      ],
+      "origin": [
+        0,
+        0
+      ],
+      "file": "eyeBack.png",
+      "gear": false,
+      "variants": [
+        "blink",
+        "happy",
+        "open",
+        "curious",
+        "surprised",
+        "sad",
+        "sleep",
+        "turnHalf",
+        "turnFull"
+      ],
+      "offset_from_parent_pivot": [
+        16,
+        -14
+      ]
+    },
+    {
+      "id": "mouth",
+      "parent": "head",
+      "z": 46,
+      "pivot": [
+        66,
+        24
+      ],
+      "pivot_world": [
+        66,
+        24
+      ],
+      "size": [
+        96,
+        88
+      ],
+      "origin": [
+        0,
+        0
+      ],
+      "file": "mouth.png",
+      "gear": false,
+      "variants": [
+        "blink",
+        "happy",
+        "open",
+        "curious",
+        "surprised",
+        "sad",
+        "sleep",
+        "yawnHalf",
+        "yawnWide"
+      ],
+      "offset_from_parent_pivot": [
+        12,
+        -8
+      ]
+    },
+    {
+      "id": "berry",
+      "parent": "nearPaw",
+      "z": 49,
+      "pivot": [
+        49,
+        47
+      ],
+      "pivot_world": [
+        49,
+        47
+      ],
+      "size": [
+        96,
+        88
+      ],
+      "origin": [
+        0,
+        0
+      ],
+      "file": "berry.png",
+      "gear": true,
+      "variants": [],
+      "prop": true,
+      "offset_from_parent_pivot": [
+        0,
+        0
+      ]
+    },
+    {
+      "id": "stick",
+      "parent": "nearPaw",
+      "z": 49,
+      "pivot": [
+        49,
+        47
+      ],
+      "pivot_world": [
+        49,
+        47
+      ],
+      "size": [
+        96,
+        88
+      ],
+      "origin": [
+        0,
+        0
+      ],
+      "file": "stick.png",
+      "gear": true,
+      "variants": [],
+      "prop": true,
+      "offset_from_parent_pivot": [
+        0,
+        0
+      ]
+    },
+    {
+      "id": "book",
+      "parent": "nearPaw",
+      "z": 49,
+      "pivot": [
+        49,
+        47
+      ],
+      "pivot_world": [
+        49,
+        47
+      ],
+      "size": [
+        96,
+        88
+      ],
+      "origin": [
+        0,
+        0
+      ],
+      "file": "book.png",
+      "gear": true,
+      "variants": [],
+      "prop": true,
+      "offset_from_parent_pivot": [
+        0,
+        0
+      ]
+    },
+    {
+      "id": "stone",
+      "parent": "nearPaw",
+      "z": 49,
+      "pivot": [
+        49,
+        47
+      ],
+      "pivot_world": [
+        49,
+        47
+      ],
+      "size": [
+        96,
+        88
+      ],
+      "origin": [
+        0,
+        0
+      ],
+      "file": "stone.png",
+      "gear": true,
+      "variants": [],
+      "prop": true,
+      "offset_from_parent_pivot": [
+        0,
+        0
+      ]
+    },
+    {
+      "id": "lens",
+      "parent": "nearPaw",
+      "z": 49,
+      "pivot": [
+        49,
+        47
+      ],
+      "pivot_world": [
+        49,
+        47
+      ],
+      "size": [
+        96,
+        88
+      ],
+      "origin": [
+        0,
+        0
+      ],
+      "file": "lens.png",
+      "gear": true,
+      "variants": [],
+      "prop": true,
+      "offset_from_parent_pivot": [
+        0,
+        0
+      ]
     }
   ]
 }

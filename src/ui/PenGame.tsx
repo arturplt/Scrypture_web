@@ -1,5 +1,5 @@
 import { lazy, Suspense } from 'react';
-import { BOBR_SCALE, FIELD_H, FIELD_W, THROWER, type GameMode } from '../domain';
+import { FIELD_H, FIELD_W, THROWER, type GameMode } from '../domain';
 import type { PlayMode } from '../screens/useRhythmPlay';
 import { PenHost, type Spot } from './PenHost';
 
@@ -18,11 +18,11 @@ const Chat = lazy(() => import('../screens/Chat').then(m => ({ default: m.Chat }
 
 const Pushups = lazy(() => import('../screens/Pushups').then(m => ({ default: m.Pushups })));
 
-const rockSpot: Spot = (g, nh) => { const k = Math.min(g.width / FIELD_W, g.height / FIELD_H); return { x: THROWER.x * k, y: g.height - (FIELD_H - THROWER.y - (nh * BOBR_SCALE) / 2) * k, s: k * BOBR_SCALE }; };
+const rockSpot: Spot = (g, nh) => { const k = Math.min(g.width / FIELD_W, g.height / FIELD_H); return { x: THROWER.x * k, y: g.height - (FIELD_H - THROWER.y) * k + nh / 2 }; };
 /** Rhythm: low on the left of the field (see rhythmDraw). */
-const rhythmSpot: Spot = g => { const k = g.width / FIELD_W; return { x: 170 * k, y: 1170 * k, s: k }; };
+const rhythmSpot: Spot = g => { const k = g.width / FIELD_W; return { x: 170 * k, y: 1170 * k }; };
 /** Mind games: in the bottom corner under the signboard (see PenBoard). */
-const boardSpot: Spot = g => ({ x: g.width * 0.14, y: g.height - 4, s: (g.width / FIELD_W) * 0.8 });
+const boardSpot: Spot = g => ({ x: g.width * 0.14, y: g.height - 4 });
 
 export function PenGame({ card, play, onClose }: { card: HTMLElement; play: PenPlay; onClose: () => void }) {
   const fill = play.kind !== 'rhythm';   // (rhythm keeps the field's shape; the others use the whole pen)

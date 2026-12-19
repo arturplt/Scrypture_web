@@ -11,6 +11,7 @@
     "soak": "SOAK=${SOAK:-60} vitest run src/domain/ecostats.test.ts -t \"soak report\"",
     "frames": "node scripts/prepare-frames.mjs",
     "pen:materials": "vite-node scripts/pen-materials.mts",
+    "bobr:build": "node scripts/build-bobr-rig.mjs && npm run pen:materials && vite-node scripts/bobr-bake.mts && vite-node scripts/bobr-review.mts && vite-node scripts/bobr-gallery.mts",
     "e2e": "node scripts/e2e.mjs"
   },
   "dependencies": {

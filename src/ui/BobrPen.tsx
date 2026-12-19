@@ -5,6 +5,7 @@ import { frameClock, quantize, snap } from '../domain/snap';
 import { DEPTH_DROP, penView, SIGN_FAR } from './penView';
 import { ITEM_SPRITE, MAX_SPAWNED, SPAWN_MAX_MS, SPAWN_MIN_MS, SPAWN_TTL_MS, HOME_ITEMS, type BobrStage, type Emotion, type ItemId } from '../domain';
 import { actions, store, useAppState } from '../data/hooks';
+import { meadowBack } from '../domain/penMeadow';
 import { CHUNK } from '../domain/penWorld';
 import { greenAt } from '../domain/valley';
 import { useT } from '../i18n/useT';
@@ -18,11 +19,6 @@ import { useUi } from './useUi';
 const SIGN_AT = 0.25;
 /** where the pond lies in the meadow, in pen widths, on the sign's strip (ui/PenPond.tsx) */
 const POND_AT = -0.3;
-/** Forward in the meadow he is drawn this much lower (of the card's height) and this much bigger at depth 1; the sign stands at SIGN_DEPTH. */
-/** Forward in the meadow he grows in this many clean sizes per whole unit of scale (never in fractions, which make pixel art crawl). */
-const DEPTH_STEPS = 16;
-/** At the back of the meadow he is this big (a share of his full pen size) and at the front he is DEPTH_FAR + DEPTH_GROW as big. */
-const DEPTH_FAR = 0.55, DEPTH_GROW = 0.95;
 const SIGN_DEPTH = 0.25;   // (the sign's base is at 0.87 of the card's height: see app.css; his feet are at --g, 0.69, and go DEPTH_DROP further down)
 
 export type { PenChoice };
@@ -42,7 +38,7 @@ function usePen(root: React.RefObject<HTMLDivElement>, held: boolean, mood: Emot
   const [items, setItems] = useState<Spawned[]>([]);
   const itemsRef = useRef<Spawned[]>([]); itemsRef.current = items;
   const els = useRef(new Map<number, HTMLElement>());
-  const walker = useRef((() => { const w = newWalker(); w.pos = store.getState().valley.pos; return w; })());   // (where he was along the valley last time)
+  const walker = useRef((() => { const w = newWalker(); w.pos = store.getState().valley.pos; w.depth = w.depthTo = .85; return w; })());   // (where he was along the valley last time)
   const counter = useRef(0);
 
   const collect = useCallback((it: Spawned) => {
@@ -111,7 +107,7 @@ function usePen(root: React.RefObject<HTMLDivElement>, held: boolean, mood: Emot
     const onUp = (e: PointerEvent) => { if (e.pointerId !== pid) return; pid = -1; for (const k of 'wasd') keys.delete(k); if (slid) { const eat = (c: Event) => { c.stopPropagation(); c.preventDefault(); }; card0?.addEventListener('click', eat, { capture: true, once: true }); setTimeout(() => card0?.removeEventListener('click', eat, true), 0); } slid = false; };
     card0?.addEventListener('pointerdown', onDown); card0?.addEventListener('pointermove', onMove); card0?.addEventListener('pointerup', onUp); card0?.addEventListener('pointercancel', onUp);
     const touchWas = (card0 as HTMLElement | null)?.style.touchAction ?? ''; if (card0) (card0 as HTMLElement).style.touchAction = 'none';
-    let lastG = 0, raf = 0, shown = '', shownDy = '', shownZs = '', spots: { x: number; depth: number }[] = [], lastPos = NaN, lastW = 0, lastN = -1, gLine: number | undefined, tall: string | undefined;
+    let lastG = 0, raf = 0, shown = '', shownDy = '', spots: { x: number; depth: number }[] = [], lastPos = NaN, lastW = 0, lastN = -1, gLine: number | undefined, tall: string | undefined;
     const frame = (now: number) => {
       const dt = tick(now);
       const el = root.current, w = walker.current, list = itemsRef.current;
@@ -143,17 +139,16 @@ function usePen(root: React.RefObject<HTMLDivElement>, held: boolean, mood: Emot
           }
         }
         penView.depth = w.depth; penView.pos = w.pos; penView.width = W; penView.items = list; penView.ground = gLine ?? -1;
-        if (!penView.hold) {   // forward in the meadow: lower and bigger (he is drawn from his feet); in front of the Start Here sign once he is past where it stands
-          const H = dims.H, z = quantize(DEPTH_FAR + w.depth * DEPTH_GROW, DEPTH_STEPS), r = ratio();
+        if (!penView.hold) {   // forward in the meadow: lower (he is drawn from his feet); in front of the Start Here sign once he is past where it stands
+          const H = dims.H, r = ratio();
           const nh = (card as HTMLElement | null)?.dataset.nh;
           if (nh !== tall) { tall = nh; gLine = undefined; }   // (another picture of him, so another ground line)
           if (gLine === undefined && card) gLine = parseFloat(getComputedStyle(card).getPropertyValue('--g')) || -1;   // (only the home pen has the ground line)
           if (gLine && gLine > 0 && lastG !== gLine) { lastG = gLine; penView.drop = gLine <= 0.7 ? DEPTH_DROP : (1 - gLine) * 0.8; (card as HTMLElement | null)?.style.setProperty('--drop', String(penView.drop)); }   // (a low ground line, on a phone: less ground to walk down, so the drop is smaller and he stops above the inventory)
           penView.feet = gLine && gLine > 0 ? 1 - gLine - w.depth * penView.drop : -1;
-          const dy = `${snap(w.depth * penView.drop * H, r)}px`, zs = z.toFixed(4);   // (written only when they change: each write dirties the style of everything inside)
+          const dy = `${snap(w.depth * penView.drop * H, r)}px`;   // (written only when they change: each write dirties the style of everything inside)
           if (dy !== shownDy) { shownDy = dy; el.style.setProperty('--dy', dy); }
-          if (zs !== shownZs) { shownZs = zs; el.style.setProperty('--zs', zs); }
-          const front = w.depth > SIGN_DEPTH;
+          const front = penView.worldUnit ? meadowBack(w.depth) * penView.worldUnit < 12 : w.depth > SIGN_DEPTH;
           if (el.dataset.front !== String(front)) { el.dataset.front = String(front); const hit = el.querySelector<HTMLElement>('.pen-hit'); if (hit) hit.style.zIndex = front ? '2' : '0'; (card as HTMLElement | null)?.style.setProperty('--row-z', front ? '7' : '1'); }   // (past the sign, he is drawn over the sign's layer too)
         }
         const look = `${w.act} ${w.face}`;

@@ -15,8 +15,8 @@ const load = (src: string) => new Promise<HTMLImageElement>((resolve, reject) =>
   img.onerror = () => reject(new Error(`Could not load ${src}`));
   img.src = src;
 });
-export const loadRhythmSprites = async (stage: BobrStage): Promise<RhythmSprites> => {
-  const rig = rigStageOf(stage);
+export const loadRhythmSprites = async (stage: BobrStage, level = 1): Promise<RhythmSprites> => {
+  const rig = rigStageOf(stage, level);
   const [note, stone, stick, target, berry, bobr] = await Promise.all(['/assets/items/totem.png', rawUrl('stone'), rawUrl('stick'), rawUrl('target'), rawUrl('berry')].map(load).concat(readyRig(rig, ['idle', 'cheer'])));
   return { note, stone, stick, target, berry, bobr, rig };
 };
@@ -38,7 +38,8 @@ function plank(ctx: CanvasRenderingContext2D, y: number) {
 /** Bóbr at his spot; `hop` runs 1 to 0 after a tap or a beat. */
 function bobr(ctx: CanvasRenderingContext2D, sp: RhythmSprites, hop: number) {
   const img = liveRig(sp.rig, hop > 0 ? 'cheer' : 'idle', sp.bobr);
-  const w = img.width, h = img.height;
+  const matrix = ctx.getTransform(), density = window.devicePixelRatio || 1;
+  const w = img.width * density / matrix.a, h = img.height * density / matrix.d;
   ctx.drawImage(img, 170 - w / 2, 1170 - h - Math.round(Math.sin(Math.PI * (1 - hop)) * 12) * 6 * (hop > 0 ? 1 : 0), w, h);
 }
 

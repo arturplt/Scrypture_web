@@ -21,8 +21,8 @@ export function raster(rig: Rig, placed: Placed[], images: Record<string, Pixels
   const pad = padOf(rig), width = rig.canvas[0] + pad * 2, height = target?.height ?? rig.canvas[1] + pad * 2;
   if (target && target.width !== width) throw Error('Wrong rig canvas width');
   const data = target ? target.data.fill(0) : new Uint8ClampedArray(width * height * 4);
-  for (const { part, x, y, angle } of placed) {
-    const src = images[`${part.id}@${face}`] ?? images[part.id];
+  for (const { part, x, y, angle, variant } of placed) {
+    const src = images[`${part.id}@${variant ?? face}`] ?? images[part.id];
     if (!src) continue;
     const ax = part.pivot[0] - (src.left ?? 0), ay = part.pivot[1] - (src.top ?? 0);
     const r = angle * Math.PI / 180, k = -Math.tan(r / 2), sin = Math.sin(r);

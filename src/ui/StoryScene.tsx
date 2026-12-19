@@ -7,7 +7,7 @@ import { PixelFrame } from './PixelFrame';
 import { PixelButton } from './PixelButton';
 import { PenScene } from './PenScene';
 import { Egg } from './Egg';
-import { rigStageOf, SPRITE_SCALE, useRigSprite } from './rigSprites';
+import { rigStageOf, useRigSprite } from './rigSprites';
 
 /** The words of a story bubble with the names filled in: yours, in capitals, the first syllable, or the next keeper's. */
 export function storyParams(name: string, toNext = false) {
@@ -20,7 +20,7 @@ function Speaker({ who, star }: { who: Speaker; star: boolean }) {
   const rig = who === 'STARWATCHER' ? 'ancient' : rigStageOf(who);
   const src = useRigSprite(rig, 'talk', who === 'STARWATCHER' || star);
   // (the bubble stands just over whoever is speaking: the frame learns how tall they are drawn)
-  const fit = (img: HTMLImageElement) => { img.style.setProperty('--nw', String(img.naturalWidth / SPRITE_SCALE[rig])); requestAnimationFrame(() => img.closest<HTMLElement>('.ob-sprite')?.style.setProperty('--bh', `${img.getBoundingClientRect().height}px`)); };
+  const fit = (img: HTMLImageElement) => { requestAnimationFrame(() => img.closest<HTMLElement>('.ob-sprite')?.style.setProperty('--bh', `${img.getBoundingClientRect().height}px`)); };
   return src ? <img className="pixel ob-bobr" src={src} alt="" onLoad={e => fit(e.currentTarget)} /> : null;
 }
 
