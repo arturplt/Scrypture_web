@@ -568,8 +568,8 @@ export function mountNativePen(cv: HTMLCanvasElement, setLocation: (place: strin
       return;
     }
     const horizon = inside ? floor : floor - GROUND_EXTRA, skyH = Math.max(0, horizon - 40);   // (the sky and ranges stay where they were: the wider ground is added below them)
-    // The clouds live in the lowest band of the sky (`cloudH` above the horizon). Above them there are none: the air thins to space, with the stars out whatever the hour.
-    const cloudH = Math.min(skyH, Math.round(H * .7)), spaceFrom = skyH - cloudH, spaceLen = Math.round(H * .45);
+    // The clouds live in a band of fixed height above the horizon (`cloudH`: the sky's height at rest, so they are never resized or re-laid when the view scrolls). Above them there are none: the air thins to space, with the stars out whatever the hour.
+    const cloudH = Math.max(8, Math.round(H * .63) - 40), spaceFrom = skyH - cloudH, spaceLen = Math.round(H * .45);
     const spaceAt = (y: number) => Math.max(0, Math.min(1, (spaceFrom - y) / spaceLen));
     const bands = Math.max(20, Math.ceil(skyH / 16));
     for (let i = 0; i < bands; i++) {
