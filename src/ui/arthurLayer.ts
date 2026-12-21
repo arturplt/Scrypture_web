@@ -1,10 +1,11 @@
 import { buzz } from '../audio/haptics';
 import { uiPlay } from '../audio/uiSound';
-import { cancel, heightOf, HOP, jump, newParty, partyAt, perform, stepParty, TICKS, together, useCrate, walkTo, type ArthurAct, type Body, type Gesture, type Move, type Steer } from '../domain/arthur';
+import { cancel, heightOf, HOP, jump, newParty, partyAt, perform, setDrowsy, stepParty, TICKS, together, useCrate, walkTo, type ArthurAct, type Body, type Gesture, type Move, type Steer } from '../domain/arthur';
 import { BACK, MEADOW_SPAN } from '../domain/penMeadow';
 import { CHUNK } from '../domain/penWorld';
 import { drawArthur, drawCompanion } from './arthurActors';
-import type { PenActors, PenProjection } from './penView';
+import { pickMark } from './penMarker';
+import type { Door, PenActors, PenProjection } from './penView';
 
 const TAU = Math.PI * 2, TURNS = 24, TILT = -.35, SCALE = .8;
 const SHADOW = '#203d396b';
@@ -20,6 +21,7 @@ export interface ArthurLayer extends PenActors {
   /** put away (Bóbr's own picture stands in): his menu, his sleep, a game, the binoculars */ suspend(on: boolean): void;
   use(): void;
   perform(move: Move): boolean;
+  /** bedtime */ drowsy(on: boolean): void;
   /** he stoops for what was just picked up, once he stands still */ stoop(): void;
   /** what he could do now */ readonly state: { low: boolean; holding: boolean; crate: boolean };
   /** he jumps; with the crate in his arms he sets it down instead */ jump(): void;
@@ -27,12 +29,17 @@ export interface ArthurLayer extends PenActors {
   destroy(): void;
 }
 
+/** how far to the side of a door he can be and still go through it with E (native pixels) */
+const DOOR_REACH = 56;
+
 /**
  * Arthur, Bóbr following him and the crate, drawn on their own canvas at the Pen's own pixel grid. BobrPen moves them (`step`) and NativePen draws them (`draw`),
  * in the same frame as the ground, so nothing slides. `root` is Bóbr's `.pen`: while they are up it carries `data-arthur-live`, which hides his own picture.
  */
 export function mountArthur(cv: HTMLCanvasElement, root: HTMLElement, onBobr: () => void): ArthurLayer {
   const g = cv.getContext('2d')!, poses = new Map<string, HTMLCanvasElement>();
+  /** the door the triangle is over (null: it is over the crate, or nowhere) */
+  let door: Door | null = null;
   let out = newParty(0, 0), party = out, away = true, shown = false, rev = -1, clock = 0, view: PenProjection | null = null;
   /** the room on show ('': outdoors), and where the crate stands when it is not in his arms */
   let here = '', crateAt = { room: '', x: out.crate.x, y: out.crate.y, a: out.crate.a };
@@ -98,9 +105,10 @@ export function mountArthur(cv: HTMLCanvasElement, root: HTMLElement, onBobr: ()
       if (up && party.hop === null) uiPlay('bounce', 0);
     },
     suspend(on) { away = on; if (on) show(false); },
-    use() { useCrate(party); },
+    use() { const way = shown ? door : null; door = null; if (way) way.enter(); else useCrate(party); },
     perform(move) { const ok = perform(party, move); if (ok) { uiPlay('bounce', move === 'Roll' ? .6 : .3); buzz('tap'); } return ok; },
     stoop() { party.stoop = true; },
+    drowsy(on) { setDrowsy(party, on); },
     get state() { return { low: party.low, holding: party.holding, crate: party.holding || party.crateHere }; },
     jump: hop,
     stop() { const was = !!party.target || !!party.seq.length || !!party.haul; party.target = null; cancel(party); return was; },
@@ -128,18 +136,6 @@ export function mountArthur(cv: HTMLCanvasElement, root: HTMLElement, onBobr: ()
         g.fillStyle = target.kind === 'go' ? '#ffe7a1' : '#fff6c2';
         for (let k = 0; k < 24; k++) g.fillRect(X(target.mark.x) + Math.round(12 * Math.sin(k * TAU / 24)), Y(target.mark.y) + Math.round(5 * Math.cos(k * TAU / 24)), 2, 2);
       }
-      if (loose) {   // the arrow over the crate
-        const x = X(crate.x), y = Y(crate.y) - 24 + Math.round(2 * Math.sin(clock * 4));
-        for (let i = 0; i < 4; i++) { g.fillStyle = '#66352d'; g.fillRect(x - 4 + i, y + i, 9 - i * 2, 3); g.fillStyle = '#fff4a2'; g.fillRect(x - 4 + i, y + i, 9 - i * 2, 1); }
-      }
-      if (loose && party.haul?.ready) {   // the tether he drags it by, or the handle he pushes and pulls
-        const x = X(crate.x), y = Y(crate.y), s = party.haul.side;
-        if (party.haul.kind === 'Drag') {
-          for (let i = 4; i < 26; i++) { g.fillStyle = '#5e322c'; g.fillRect(x - i * s, y - 9 - Math.round(i * .2), 1, 3); g.fillStyle = '#ffc565'; g.fillRect(x - i * s, y - 9 - Math.round(i * .2), 1, 1); }
-        } else {
-          for (const [c, d] of [['#452635', 3], ['#dda259', 1]] as const) { const u = x - 6 * s; g.fillStyle = c; g.fillRect(u - Math.round(d / 2), y - 20, d, 13); g.fillRect(Math.min(u, u - 4 * s), y - 20, 5, d); }
-        }
-      }
       // petting and hugging are drawn as one picture of the two, centred a little ahead of him
       const pair = together(arthur.act), ahead = pair ? Math.round(10 * Math.sin(arthur.a)) : 0;
       const body = (kind: 'arthur' | 'bobr', b: Body, ox: number, oy: number, up = 0) => ({ y: b.y, x: X(b.x), w: kind === 'bobr' ? 15 : 11 - Math.round(4 * up / HOP), put: () => g.drawImage(pose(kind, b.a, b.phase, b.act).c, X(b.x) + (kind === 'arthur' ? ahead : 0) - ox, Y(b.y) - oy - Math.round(up)) });   // (his shadow stays on the ground, smaller the higher he is)
@@ -147,13 +143,42 @@ export function mountArthur(cv: HTMLCanvasElement, root: HTMLElement, onBobr: ()
       if (!pair) row.push(body('bobr', bobr, 32, 44));
       if (loose) {
         row.push({ y: crate.y, x: X(crate.x), w: 11, put: () => {
+          if (party.haul?.ready) {   // the tether he drags it by, or the handle he pushes and pulls
+            const x = X(crate.x), y = Y(crate.y), s = party.haul.side;
+            if (party.haul.kind === 'Drag') {
+              for (let i = 4; i < 26; i++) { g.fillStyle = '#5e322c'; g.fillRect(x - i * s, y - 9 - Math.round(i * .2), 1, 3); g.fillStyle = '#ffc565'; g.fillRect(x - i * s, y - 9 - Math.round(i * .2), 1, 1); }
+            } else {
+              for (const [c, d] of [['#452635', 3], ['#dda259', 1]] as const) { const u = x - 6 * s; g.fillStyle = c; g.fillRect(u - Math.round(d / 2), y - 20, d, 13); g.fillRect(Math.min(u, u - 4 * s), y - 20, 5, d); }
+            }
+          }
           const { c, turn } = pose('crate', crate.a, 0, 'Lift');   // (the crate is modelled in front of Arthur: moved back under its own spot)
           g.drawImage(c, X(crate.x) - 40 - Math.round(14 * Math.sin(turn)), Y(crate.y) - 65 - Math.round(4.8 * Math.cos(turn)));
         } });
       }
-      for (const r of row) shadow(r.x, Y(r.y), r.w);
-      if (pair) shadow(X(bobr.x), Y(bobr.y), 15);
-      for (const r of row.sort((a, b) => a.y - b.y)) r.put();
+      // Back to front, together with what stands on the ground: whatever is nearer than one of them rubs out the part of them it covers, and the scene below shows it.
+      const things = [
+        ...row.map((r) => ({ foot: Y(r.y), body: r })),
+        ...v.cover.map((c) => ({ foot: c.foot, body: null, cover: c })),
+      ].sort((a, b) => a.foot - b.foot || (a.body ? 1 : 0) - (b.body ? 1 : 0));
+      let any = false;
+      for (const t of things) {
+        if (t.body) {
+          g.globalCompositeOperation = 'source-over';
+          shadow(t.body.x, t.foot, t.body.w);
+          if (pair) shadow(X(bobr.x), Y(bobr.y), 15);
+          t.body.put();
+          any = true;
+        } else if (any && 'cover' in t) {
+          g.globalCompositeOperation = 'destination-out';
+          t.cover.draw(g);
+        }
+      }
+      g.globalCompositeOperation = 'source-over';
+      // one triangle at a time, over what E would do: the door or ladder beside him, else the crate that is waiting to be fetched.
+      const off = (x: number) => Math.abs(x - X(arthur.x));
+      door = v.doors.reduce<Door | null>((best, d) => off(d.x) < (best ? off(best.x) : DOOR_REACH) ? d : best, null);
+      if (door) pickMark(g, door.x, door.mark, clock);
+      else if (loose) pickMark(g, X(crate.x), Y(crate.y) - 24, clock);
     },
     tap(x, y, taken) {
       if (!shown || !view) return false;

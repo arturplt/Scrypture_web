@@ -37,7 +37,8 @@ const reducedMotion = () => typeof matchMedia === 'function' && matchMedia('(pre
  * them or they are tapped. The scenery follows `penView.pos`; the items slide with the ground, so they come closer as he walks.
  * With Arthur in the pen (`arthur`) it is he who is steered and whom the scenery follows, and Bóbr goes after him; `away`: Bóbr's own picture is wanted (his menu, his sleep, the binoculars), so Arthur waits.
  */
-function usePen(root: React.RefObject<HTMLDivElement>, held: boolean, mood: Emotion, food: boolean, arthur: React.RefObject<ArthurLayer | null>, away: boolean) {
+function usePen(root: React.RefObject<HTMLDivElement>, held: boolean, mood: Emotion, food: boolean, arthur: React.RefObject<ArthurLayer | null>, away: boolean, talking: boolean) {
+  const talkRef = useRef(talking); talkRef.current = talking;
   const awayRef = useRef(away); awayRef.current = away;
   const foodRef = useRef(food); foodRef.current = food;
   const moodRef = useRef(mood); moodRef.current = mood;   // (his mood sways what he does while he rests)
@@ -93,7 +94,7 @@ function usePen(root: React.RefObject<HTMLDivElement>, held: boolean, mood: Emot
     const tick = frameClock();
     const keys = new Set<string>(); let steered = false, lastTaken = -1;
     const keyOf = (e: KeyboardEvent) => { const t = e.target as HTMLElement | null; if (e.ctrlKey || e.metaKey || e.altKey || t?.closest('input, textarea, select, [contenteditable="true"]')) return ''; const k = e.key.toLowerCase(); return k.length === 1 && 'wasd'.includes(k) ? k : ''; };
-    /** Arthur's own keys: the arrows, Shift to run, Space to jump, E for the crate, C to crouch (or slide, running), X to roll, Escape to stop. */
+    /** Arthur's own keys: the arrows, Shift to run, Space to jump, E for what the triangle is over (a door, else the crate), C to crouch (or slide, running), X to roll, Escape to stop. */
     const arthurKey = (e: KeyboardEvent) => {
       const a = arthur.current, t = e.target as HTMLElement | null, k = e.key.toLowerCase();
       if (!a || !penView.actors?.live || (penView.exploring && !a.indoors) || e.ctrlKey || e.metaKey || e.altKey || t?.closest('input, textarea, select, [contenteditable="true"]') || document.querySelector('dialog[open], [aria-modal="true"]')) return;
@@ -153,7 +154,8 @@ function usePen(root: React.RefObject<HTMLDivElement>, held: boolean, mood: Emot
           if (a.pos !== w.pos) a.place(w.pos, w.depth);   // (just come in, or the map sent them somewhere)
           if (!penView.exploring || a.indoors) {
             const dx = (keys.has('d') ? 1 : 0) - (keys.has('a') ? 1 : 0), dz = (keys.has('s') ? 1 : 0) - (keys.has('w') ? 1 : 0);
-            a.step(dt, { dx, dz, run: keys.has('shift') }, penView.maxDepth, heldRef.current);
+            a.drowsy(moodRef.current === 'SLEEPY');
+            a.step(dt, { dx, dz, run: keys.has('shift') }, penView.maxDepth, talkRef.current);
           }
           if (!penView.exploring) {
             if (a.pos !== w.pos) { w.dir = w.face = a.pos > w.pos ? 1 : -1; }
@@ -230,11 +232,11 @@ export function BobrPen({ stage, emotion, onBobr, bobrLabel, bobrOn, talking, on
   const root = useRef<HTMLDivElement>(null);
   const t = useT(), inv = useAppState(s => s.inventory), hay = inv.hay ?? 0, berry = inv.berry ?? 0;   // (a hungry Bóbr who has come to the front shows what he could be fed)
   const scopeOn = useScopeOn();   // (the binoculars are up: Bóbr stands still, out of sight)
-  const away = !!bobrOn || emotion === 'SLEEPY' || scopeOn;
+  const sleepy = emotion === 'SLEEPY', away = !!bobrOn || scopeOn;   // (at bedtime Arthur and Bóbr stay, and lie down to sleep)
   const arthur = useRef<ArthurLayer | null>(null), arthurCanvas = useRef<HTMLCanvasElement>(null);
   const [withArthur, setWithArthur] = useState(true);
   const canArthur = !!onBobr && !reducedMotion();   // (with reduced motion nobody walks in the pen)
-  const { items, collect, els } = usePen(root, away || !!talking, emotion, hay > 0 || berry > 0, arthur, away);
+  const { items, collect, els } = usePen(root, away || sleepy || !!talking, emotion, hay > 0 || berry > 0, arthur, away, !!talking);
   const { px } = useUi();
   const [signHost, setSignHost] = useState<Element | null>(null);   // the Start Here sign stands in the scenery's own layer, between the grass strips
   useEffect(() => { setSignHost(root.current?.closest('.pen-card')?.querySelector('.scene-mid') ?? null); });

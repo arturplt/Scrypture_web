@@ -9,7 +9,7 @@ import { createPenTree, OAK_H, OAK_W, type PenTree, perchPoints } from './penTre
 import { createPenPlant, type PenPlant } from './penPlants';
 import type { ValleyPainter } from './penValley';
 import type { PenLight } from './penLight';
-import { penView } from './penView';
+import { penView, type Cover } from './penView';
 import { groundRegion } from '../domain/ground';
 
 /** How far the meadow reaches up from the floor line, as in /build: the ground band is this tall, with the four rows of things standing on it at these feet (from the floor line, nearest last). */
@@ -24,9 +24,12 @@ const STRIP_H = 340;
 export function createSurface(painter: ValleyPainter) {
   const perches = new Map<number, { x: number; y: number }[]>();
   const trees = new Map<number, PenTree>(), plants = new Map<number, PenPlant>();
-  const row = document.createElement('canvas'), strip = document.createElement('canvas');
-  const rg = row.getContext('2d')!, sg = strip.getContext('2d')!;
-  row.height = 240;
+  const path = document.createElement('canvas'), strip = document.createElement('canvas');
+  // the four rows are kept apart too, so that whoever walks among them can go behind the nearer ones
+  const rows = ROW_FEET.map(() => document.createElement('canvas'));
+  const pg = path.getContext('2d')!, sg = strip.getContext('2d')!;
+  path.height = 240;
+  for (const r of rows) r.height = 240;
   strip.height = STRIP_H;
   let origin = 0, revision = -1, previous: readonly Built[] | undefined, previousLight = '';
   return (
@@ -38,13 +41,14 @@ export function createSurface(painter: ValleyPainter) {
     settings: PenSettings,
     light: PenLight,
     time: number,
+    cover?: Cover[],
   ) => {
     const key = light.join(',') + '|' + (penView.build.selected ?? '');
     if (
       strip.width !== w + 192 || left < origin || left + w > origin + strip.width || revision !== painter.ready ||
       previous !== built || key !== previousLight
     ) {
-      if (strip.width !== w + 192) strip.width = row.width = w + 192;
+      if (strip.width !== w + 192) { strip.width = path.width = w + 192; for (const r of rows) r.width = w + 192; }
       origin = left - 96;
       revision = painter.ready;
       previous = built;
@@ -57,14 +61,19 @@ export function createSurface(painter: ValleyPainter) {
       sg.fillStyle = soil;
       sg.fillRect(0, top, strip.width, GROUND_H);
       for (let y = top + 5; y <= STRIP_H + 6; y += 6) painter.ground(sg, origin, strip.width, CHUNK, y, Math.min(3, Math.floor((y - top) / 34)), light);
-      painter.path(rg, origin, strip.width);
-      sg.drawImage(row, 0, STRIP_H - 61);
+      painter.path(pg, origin, strip.width);
+      sg.drawImage(path, 0, STRIP_H - 61);
       for (let i = 0; i < 4; i++) {
-        painter.row(rg, i, (left + w / 2) / CHUNK, CHUNK, origin, strip.width, row.height, built, { scale: 1, light, selected: penView.build.selected });
+        const row = rows[i];
+        painter.row(row.getContext('2d')!, i, (left + w / 2) / CHUNK, CHUNK, origin, strip.width, row.height, built, { scale: 1, light, selected: penView.build.selected });
         sg.drawImage(row, 0, STRIP_H + ROW_FEET[i] - (row.height - 1));
       }
     }
     g.drawImage(strip, origin - left, floor - strip.height);
+    if (cover) {
+      const x = origin - left;
+      rows.forEach((row, i) => cover.push({ foot: floor + ROW_FEET[i], draw: (c) => c.drawImage(row, x, floor + ROW_FEET[i] - (row.height - 1)) }));
+    }
     perches.clear();
     const t = settings.wind ? Math.floor(time * 10) / 10 : 0;
     const wind = windAt(t);
@@ -92,7 +101,9 @@ export function createSurface(painter: ValleyPainter) {
             ),
           );
         }
-        g.drawImage(tree.canvas as HTMLCanvasElement, x + 114 - Math.floor(OAK_W / 2), floor - OAK_H - 34);
+        const art = tree.canvas as HTMLCanvasElement, tx = x + 114 - Math.floor(OAK_W / 2);
+        g.drawImage(art, tx, floor - OAK_H - 34);
+        cover?.push({ foot: floor - 34, draw: (c) => c.drawImage(art, tx, floor - OAK_H - 34) });
       }
       const k = id % flowers.length, design = flowers[k];
       let plant = plants.get(k);
@@ -101,7 +112,9 @@ export function createSurface(painter: ValleyPainter) {
         plants.set(k, plant);
       }
       plant.update();
-      g.drawImage(plant.canvas, x + 221 - Math.floor(plant.canvas.width / 2), floor - 24);
+      const art = plant.canvas as HTMLCanvasElement, px = x + 221 - Math.floor(art.width / 2);
+      g.drawImage(art, px, floor - 24);
+      cover?.push({ foot: floor - 24, draw: (c) => c.drawImage(art, px, floor - 24) });
     }
     return perches;
   };

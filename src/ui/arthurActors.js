@@ -1,4 +1,4 @@
-// Arthur, the crate and Bóbr: software-rendered models. Generated from Arthur_Workshop (model, cargo, wardrobe, beaver, pair, render, fur); do not edit by hand.
+// Arthur, the crate and Bóbr: software-rendered models. Generated from Arthur_Workshop (model, cargo, wardrobe, beaver, pair, render, fur); apart from Bóbr's resting poses, added below.
 // Arthur. Right-handed Y-up model. A unit is approximately one sprite pixel.
 const ramps={
  pine:'162632 254031 396135 619136 9ab943',leaf:'22322c 395523 5d8527 89ab34 c9dc64',
@@ -874,6 +874,19 @@ function pose(name,act,t){
  else{x=angle;v=8*(cos(angle)-1)-(run?.95:.37)*sin(2*r)}
  }
  return [x,y,z,u,v,w]
+}
+// Resting with Arthur (added here by hand: the workshop's Bóbr only stands, walks and runs). `sit`: how far down on his haunches; `lie`: how far from there onto his belly.
+const awake=pose,RESTS={'Sit down':t=>[t,0],Sit:()=>[1,0],'Lie down':t=>[1,t],Sleep:()=>[1,1],'Wake up':t=>[1,1-t],'Stand up':t=>[1-t,0]}
+pose=(name,act,t)=>{
+ if(!RESTS[act])return awake(name,act,t)
+ const ease=v=>v*v*(3-2*v),[s0,l0]=RESTS[act](Math.min(1,Math.max(0,t))),s=ease(s0),l=ease(l0),sitting=s*(1-l),front=name.startsWith('Front'),breath=act==='Sleep'?sin(TAU*t):.0
+ if(name==='Body')return [-.5*sitting+.02*breath*l,0,0,0,-2*sitting-3.6*l+.35*breath*l,0]
+ if(name==='Head')return [.42*sitting+.16*l+.02*breath,0,.2*l,0,-2.6*l,0]
+ if(name==='Tail')return [-.45*sitting+.04*l,.5*l,0,0,.8*l,0]
+ if(name.startsWith('Foot'))return [front?0:-.9*sitting,0,0,0,0,0]
+ if(/^(Front|Hind)/.test(name))return [front?.5*sitting-1.25*l:-.4*sitting+1.2*l,0,0,0,2.6*l,0]
+ if(name.startsWith('Eye'))return [0,0,0,0,0,-4.2*ease(Math.min(1,Math.max(0,l*2-.6)))]
+ return [0,0,0,0,0,0]
 }
 
 function matrix(x,y,z,u,v,w){

@@ -4,7 +4,11 @@ import { DAY } from './penLight';
 /** What the Pen's build menu has in hand: an entry id to place, 'erase' to take things back, or none; and which of the four rows (far to near) it goes in. Building here costs nothing. */
 export interface PenBuild { surface?: () => void; underground?: () => void; undo?: () => void; redo?: () => void; tool: string | null; row: number; /** the menu is open: with no tool in hand, things can be picked up and moved */ open: boolean; /** the id of what was picked up, outdoors or in a room */ selected: string | null }
 /** How the native Pen is drawn this frame, in its own pixels: `left` is the world pixel at its left edge, `floor` the lip of the soil. `rev` goes up each time it is measured again. */
-export interface PenProjection { canvas: HTMLCanvasElement; rev: number; /** CSS pixels per native pixel */ unit: number; W: number; H: number; left: number; floor: number; /** which room is on show ('': outdoors) */ room: string }
+export interface PenProjection { canvas: HTMLCanvasElement; rev: number; /** CSS pixels per native pixel */ unit: number; W: number; H: number; left: number; floor: number; /** which room is on show ('': outdoors) */ room: string; /** what stands on the ground in this frame: whoever stands further back than it is hidden behind it */ cover: readonly Cover[]; readonly doors: readonly Door[] }
+/** something drawn on the ground: `foot` is the line of the picture it stands on; `draw` paints its shape again */
+export interface Cover { foot: number; draw(g: CanvasRenderingContext2D): void }
+/** A door or ladder of the picture: its middle, where its triangle goes, and the way through. */
+export interface Door { x: number; mark: number; enter(): void }
 /** Arthur and his company (ui/arthurLayer.ts), as NativePen sees them. `tap` and `walk` take a point of its picture, in native pixels. */
 export interface PenActors { /** they are on screen, in Bóbr's place */ readonly live: boolean; /** they are in a room */ readonly indoors: boolean; draw(v: PenProjection): void; /** true: something of theirs was there. `taken`: something of the room's is there too, so the crate is not set down on it */ tap(x: number, y: number, taken?: boolean): boolean; /** nothing else was there: go */ walk(x: number, y: number): void; /** the top of Bóbr's head, in CSS pixels from the picture's corner (his speech bubble points there) */ head(): { x: number; y: number } }
 export const penView = {

@@ -37,6 +37,7 @@ export interface Party {
   /** a roll or a slide under way */ burst: { act: 'Roll' | 'Slide'; t: number } | null;
   /** the crate being pushed, pulled or dragged: `side` is which way he faces it from (1: he stands left of it) */ haul: { kind: Haul; side: 1 | -1; left: number; travel: number; ready: boolean } | null;
   /** something was picked up: he stoops for it when he next stands still */ stoop: boolean;
+  /** bedtime: left alone for a little, he sits, lies down and sleeps; `idle` is how long he has been left alone */ drowsy: boolean; idle: number;
 }
 /** `dx`, `dz`: -1, 0 or 1 (right and towards us are positive). */
 export interface Steer { dx: number; dz: number; run: boolean }
@@ -45,6 +46,9 @@ const { PI, sin, cos, abs, atan2, hypot, min, max } = Math;
 export const WALK = 48, RUN = 144;   // native pixels per second: the stride of each gait is drawn for these
 const CARRY = 29, CARRY_FAST = 46, LIFT_TIME = .85, GAP = 46, HOP_TIME = .62, LAND_TIME = .2;
 const CREEP = 28.8, DOWN_TIME = 8 / 24, UP_TIME = 10 / 24, HAUL = 48;
+/** how long he stands about at bedtime before he lies down: just come in, and after being up and about */
+const NOD = 1.5, DOZE = 12;
+const RESTING: ArthurAct[] = ['Sit down', 'Sit', 'Lie down', 'Sleep', 'Wake up', 'Stand up'];
 const BURST = { Roll: { time: .58, run: 70 }, Slide: { time: .75, run: 100 } };
 /** how far from the crate he stands to move it each way, and the stride and length (ticks) of the gait */
 const HAULS: Record<Haul, { reach: number; stride: number; ticks: number }> = { Push: { reach: 22, stride: 24, ticks: 24 }, Pull: { reach: 17, stride: 24, ticks: 28 }, Drag: { reach: 29, stride: 20, ticks: 30 } };
@@ -62,11 +66,11 @@ const along = (p: Party, x: number) => clamp(x, p.minX, p.maxX);
 
 export function newParty(x: number, y: number, front = MEADOW_SPAN): Party {
   const at = clamp(y, 0, front), body = (dx: number, dy: number, a: number): Body => ({ x: x + dx, y: clamp(at + dy, 0, front), a, phase: 0, act: 'Idle' });
-  return { arthur: body(0, 0, .85), bobr: body(55, 6, 1.18), crate: { x: x + 88, y: clamp(at - 10, 0, front), a: .66 }, holding: false, target: null, busy: null, progress: 0, trail: [], hop: null, landing: 0, front, minX: -Infinity, maxX: Infinity, crateHere: true, seq: [], t: 0, gather: false, low: false, shift: 0, burst: null, haul: null, stoop: false };
+  return { arthur: body(0, 0, .85), bobr: body(55, 6, 1.18), crate: { x: x + 88, y: clamp(at - 10, 0, front), a: .66 }, holding: false, target: null, busy: null, progress: 0, trail: [], hop: null, landing: 0, front, minX: -Infinity, maxX: Infinity, crateHere: true, seq: [], t: 0, gather: false, low: false, shift: 0, burst: null, haul: null, stoop: false, drowsy: false, idle: DOZE - NOD };
 }
 
 /** Leave off whatever he was asked to do (the crouch stays). */
-export function cancel(p: Party) { p.seq = []; p.gather = false; p.haul = null; p.stoop = false; p.t = 0; }
+export function cancel(p: Party) { p.seq = []; p.gather = false; p.haul = null; p.stoop = false; p.t = 0; p.idle = 0; }
 function stand(p: Party) { p.low = false; p.shift = 0; }
 
 /** Start a movement. False: he cannot now (crate in his arms, mid-air, or no room for it). */
@@ -247,7 +251,16 @@ function tick(p: Party, dt: number, { dx, dz, run }: Steer, stay: boolean) {
   if (p.hop !== null) { arthur.act = 'Jump'; arthur.phase = p.hop; }
   else if (p.landing && gait === 'Idle') { arthur.act = 'Land'; arthur.phase = 1 - p.landing / LAND_TIME; }
   else p.landing = 0;   // (he runs straight on)
+  // Bóbr rests when he does, where he is.
+  if (RESTING.includes(arthur.act) && dist(arthur, p.bobr) < 90) { p.bobr.act = arthur.act; p.bobr.phase = arthur.phase; return; }
   if (!together(arthur.act) && !p.gather) follow(p, dt, stay, gait);
+  bedtime(p, dt, !!(dx || dz));
+}
+
+function bedtime(p: Party, dt: number, steered: boolean) {
+  const still = !steered && !p.target && !p.seq.length && !p.haul && !p.busy && !p.burst && !p.holding && p.hop === null;
+  p.idle = still ? p.idle + dt : 0;
+  if (p.drowsy && p.idle >= DOZE) { p.low = false; p.shift = 0; p.idle = 0; p.seq = ['Sit down', 'Lie down', 'Sleep']; p.t = 0; }
 }
 
 function burst(p: Party, dt: number) {
@@ -268,7 +281,18 @@ function acting(p: Party, dt: number) {
   }
   p.t += dt;
   arthur.act = act; arthur.phase = min(1, p.t * 24 / TICKS[act]);
-  if (arthur.phase >= 1) { p.seq.shift(); p.t = 0; }
+  if (arthur.phase < 1) return;
+  p.t = 0;
+  if (act === 'Sleep' && p.drowsy && p.seq.length === 1) return;   // (he sleeps on)
+  p.seq.shift();
+}
+
+/** Bedtime begins or ends; asleep when it ends, he wakes and gets up. */
+export function setDrowsy(p: Party, on: boolean) {
+  if (p.drowsy === on) return;
+  p.drowsy = on;
+  if (on) p.idle = DOZE - NOD;
+  else if (p.seq[0] === 'Sleep' && p.seq.length === 1) { p.seq = ['Wake up', 'Stand up']; p.t = 0; }
 }
 
 function hauling(p: Party, dt: number) {

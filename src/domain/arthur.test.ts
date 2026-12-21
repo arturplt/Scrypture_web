@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { MEADOW_SPAN } from './penMeadow';
-import { heightOf, HOP, jump, newParty, partyAt, perform, RUN, stepParty, useCrate, WALK, walkTo, type Party } from './arthur';
+import { heightOf, HOP, jump, newParty, partyAt, perform, RUN, setDrowsy, TICKS, stepParty, useCrate, WALK, walkTo, type Party } from './arthur';
 
 const STILL = { dx: 0, dz: 0, run: false };
 const run = (p: Party, seconds: number, steer = STILL, front = MEADOW_SPAN, stay = false) => { for (let i = 0; i < seconds * 60; i++) stepParty(p, 1 / 60, steer, front, stay); };
@@ -209,5 +209,41 @@ describe('the workshop movements', () => {
     const p = at();
     useCrate(p); run(p, 6);
     expect(perform(p, 'Wave')).toBe(false);
+  });
+});
+
+describe('bedtime', () => {
+  const asleep = () => { const p = at(); setDrowsy(p, true); run(p, 8); return p; };
+
+  it('sits, lies down and sleeps on, with Bóbr beside him', () => {
+    const p = at();
+    setDrowsy(p, true);
+    const seen: string[] = [];
+    for (let i = 0; i < 60 * 30; i++) { stepParty(p, 1 / 60, STILL, MEADOW_SPAN, false); if (seen[seen.length - 1] !== p.arthur.act) seen.push(p.arthur.act); }
+    expect(seen).toEqual(['Idle', 'Sit down', 'Lie down', 'Sleep']);
+    expect(p.bobr.act).toBe('Sleep');
+  });
+
+  it('wakes when steered, and lies down again once left alone', () => {
+    const p = asleep();
+    run(p, 1, { dx: 1, dz: 0, run: false });
+    expect(p.arthur.act).toBe('Walk');
+    run(p, 20);
+    expect(p.arthur.act).toBe('Sleep');
+  });
+
+  it('wakes and gets up when bedtime is over', () => {
+    const p = asleep();
+    setDrowsy(p, false);
+    run(p, 0.1);
+    expect(p.arthur.act).toBe('Wake up');
+    run(p, (TICKS['Wake up'] + TICKS['Stand up']) / 10);
+    expect(p.arthur.act).toBe('Idle');
+  });
+
+  it('stays up in the daytime', () => {
+    const p = at();
+    run(p, 40);
+    expect(p.arthur.act).toBe('Idle');
   });
 });

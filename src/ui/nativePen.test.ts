@@ -107,7 +107,7 @@ it('navigates the cottage and tunnel cutaway without moving the saved anchor, th
     const arthur = { live: true, indoors: false, draw: vi.fn(), tap: vi.fn((x: number) => x === 7), walk: vi.fn(), head: () => ({ x: 0, y: 0 }) };
     penView.actors = arthur;
     penView.apply!(1020);
-    expect(arthur.draw).toHaveBeenLastCalledWith(expect.objectContaining({ unit: 1, W: 400, H: 400, left: 44 * 256 - 200, floor: 322, room: '' }));
+    expect(arthur.draw).toHaveBeenLastCalledWith(expect.objectContaining({ unit: 1, W: 400, H: 400, left: 44 * 256 - 200, floor: 322, room: '', cover: expect.any(Array) }));
     click(7, 300);
     expect(arthur.walk).not.toHaveBeenCalled();
     click(120, 316);

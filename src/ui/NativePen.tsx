@@ -29,7 +29,7 @@ import { GROUND_EXTRA, GROUND_H, ROW_FEET } from './penSurface';
 const LAND_LIFT = 5;
 import { eaves, lodgers, mouseHole } from './penLodgers';
 import { createValleyPainter } from './penValley';
-import { penView, type ScopeBird } from './penView';
+import { penView, type Cover, type ScopeBird } from './penView';
 import { penLight } from './penLight';
 import { scopeIsOn, setScope } from './PenScope';
 import { wildOn } from './penPerf';
@@ -67,7 +67,7 @@ function makeChunk(index: number, saved: ColonySave | undefined, day: number, ar
   const population = createColony(data, saved, day);
   return { data, ...paintSoil(data, population, art, edits), population, animals: population.animals, settled: false, dirty: population.takenOver };
 }
-type Hit = { x: number; y: number; w: number; h: number; kind: string; key: string };
+type Hit = { x: number; y: number; w: number; h: number; kind: string; key: string; mark?: number };
 export function NativePen() {
   const canvas = useRef<HTMLCanvasElement>(null);
   const [location, setLocation] = useState('');
@@ -117,11 +117,17 @@ export function mountNativePen(cv: HTMLCanvasElement, setLocation: (place: strin
     if (images.size > 160) images.delete(images.keys().next().value!);
     return img.complete && img.naturalWidth ? img : null;
   };
+  // What stands on the ground in this frame, noted as it is drawn, so that Arthur can pass behind it. (Flat things, a rug or a pool, never hide anyone.)
+  const cover: Cover[] = [];
+  let covering = false;
+  const FLAT = new Set(['w-HOM-069', 'w-HOM-070', 'w-HOM-151', 'w-HOM-193']);
   const stamp: Stamp = (id, x, y, corner) => {
     const e = painter.catalog?.byId.get(id), page = e && painter.page(e);
     if (!e || !page) return;
     const [u, v, w, h] = e.rect;
-    g.drawImage(page, u, v, w, h, corner ? x : x - e.pivot[0], corner ? y : y - e.pivot[1], w, h);
+    const sx = corner ? x : x - e.pivot[0], sy = corner ? y : y - e.pivot[1];
+    g.drawImage(page, u, v, w, h, sx, sy, w, h);
+    if (covering && !corner && !FLAT.has(id)) cover.push({ foot: y, draw: (c) => c.drawImage(page, u, v, w, h, sx, sy, w, h) });
     return { w, h, px: e.pivot[0], py: e.pivot[1] };
   };
   const layer = document.createElement('canvas'), lg = layer.getContext('2d')!;
@@ -275,6 +281,8 @@ export function mountNativePen(cv: HTMLCanvasElement, setLocation: (place: strin
       change(hit.kind);
     }
   };
+  /** a door or ladder under a point, its triangle included */
+  const doorAt = (x: number, y: number) => hits.find((p) => p.mark !== undefined && ((Math.abs(x - p.x) < p.w / 2 && Math.abs(y - p.y) < p.h / 2) || (Math.abs(x - p.x) < 12 && Math.abs(y - p.mark) < 12)));
   const click = (e: MouseEvent) => {
     if (suppress) {
       suppress = false;
@@ -284,7 +292,7 @@ export function mountNativePen(cv: HTMLCanvasElement, setLocation: (place: strin
     const rect = cv.getBoundingClientRect(), x = (e.clientX - rect.left) / unit, y = (e.clientY - rect.top) / unit;
     // Arthur's company stands in Bóbr's place. While building, taps build.
     const actors = !penView.build.open && (!penView.exploring || inside) && penView.actors?.live ? penView.actors : null;
-    const overWay = !!inside && hits.some((p) => Math.abs(x - p.x) < p.w / 2 && Math.abs(y - p.y) < p.h / 2);
+    const overWay = !!doorAt(x, y);
     if (actors?.tap(x, y, overWay)) return;
     const b = penView.actors?.live ? null : avatar?.getBoundingClientRect();
     if (b && e.clientX >= b.left && e.clientX < b.right && e.clientY >= b.top && e.clientY < b.bottom) return;
@@ -344,7 +352,7 @@ export function mountNativePen(cv: HTMLCanvasElement, setLocation: (place: strin
       }
       return;
     }
-    const hit = hits.find((p) => Math.abs(x - p.x) < p.w / 2 && Math.abs(y - p.y) < p.h / 2);
+    const hit = doorAt(x, y) ?? hits.find((p) => Math.abs(x - p.x) < p.w / 2 && Math.abs(y - p.y) < p.h / 2);
     if (hit) {
       enter(hit);
       return;
@@ -536,11 +544,14 @@ export function mountNativePen(cv: HTMLCanvasElement, setLocation: (place: strin
       avatar.style.left = Math.round(offsetX + (mid + (inside ? horizontal : -horizontal)) * unit - avatar.width / 2) + 'px';
       avatar.style.top = Math.round(offsetY + feet * unit) - avatar.height + 'px';
     }
-    penView.actors?.draw({ canvas: cv, rev, unit, W, H, left, floor, room: inside && inside + ':' + insideRoom });
+    cover.length = 0;
+    covering = !!penView.actors?.live;
+    const actors = () => { covering = false; penView.actors?.draw({ canvas: cv, rev, unit, W, H, left, floor, room: inside && inside + ':' + insideRoom, cover,
+      doors: penView.build.open ? [] : hits.flatMap((p) => p.mark === undefined ? [] : [{ x: Math.round(p.x), mark: p.mark, enter: () => enter(p) }]) }); };
     hits.length = targets.length = markHits.length = 0;
     if (inside) {
       const at = { chunk: roomChunk(insideRoom), level: roomLevel(insideRoom) };
-      for (const w of room(g, W, H, stamp, inside, night, at)) hits.push({ kind: 'way', key: 'go' + w.go, x: w.x, y: w.y, w: w.w, h: w.h });
+      for (const w of room(g, W, H, stamp, inside, night, at)) hits.push({ kind: 'way', key: 'go' + w.go, x: w.x, y: w.y, w: w.w, h: w.h, mark: Math.round(w.h > 80 ? w.y + w.h / 2 - 100 : w.y - w.h / 2 - 8) });   // (a tall ladder: low on it, clear of the buttons)
       {
         const cx = Math.floor(W / 2), base = Math.round(H * .67);
         if (at.level !== 1) {
@@ -555,7 +566,10 @@ export function mountNativePen(cv: HTMLCanvasElement, setLocation: (place: strin
           const guest = { species: l.species, state: l.state, dir: l.dir, phase: l.phase, x: 0, y: 0, target: { x: 0, y: 0 } } as unknown as Resident;
           const f = actorFrame(guest, clock), img = image(f.url);
           if (l.nest) stamp(l.nest, cx + l.x, base + l.y + 14);
-          if (img) blitActor(g, img, f, cx + l.x, base + l.y, l.dir);
+          if (img) {
+            blitActor(g, img, f, cx + l.x, base + l.y, l.dir);
+            if (covering) cover.push({ foot: base + l.y, draw: (c) => blitActor(c, img, f, cx + l.x, base + l.y, l.dir) });
+          }
         }
       }
       const furniture = store.getState().valley.rooms?.[insideRoom];
@@ -574,6 +588,7 @@ export function mountNativePen(cv: HTMLCanvasElement, setLocation: (place: strin
         g.fillStyle = 'rgba(0,0,0,' + fade.toFixed(2) + ')';
         g.fillRect(0, 0, W, H);
       }
+      actors();
       return;
     }
     const horizon = inside ? floor : floor - GROUND_EXTRA, skyH = Math.max(0, horizon - 40);   // (the sky and ranges stay where they were: the wider ground is added below them)
@@ -654,10 +669,11 @@ export function mountNativePen(cv: HTMLCanvasElement, setLocation: (place: strin
         painter.backdrop(lg, kind, Math.round(pos * CHUNK / (kind === 'ranges' ? 4 : 2)) - mid, W, buildings);
         g.drawImage(layer, 0, floor - GROUND_H - 122 - LAND_LIFT + 6);   // (the ranges and land stand LAND_LIFT above the ground's top edge; the gap is filled with the ground's own colour)
       }
-      perches = surface(g, left, floor, W, st.valley.placed, settings, penView.light, clock);
+      perches = surface(g, left, floor, W, st.valley.placed, settings, penView.light, clock, covering ? cover : undefined);
       for (const b of st.valley.placed) {
         if (painter.catalog?.byId.get(b.entry)?.category === 'buildings') {
           hits.push({
+            mark: floor + ROW_FEET[Math.min(3, Math.floor(b.depth * 4))] - 72,
             kind: b.entry,
             key: b.id,
             x: mid + Math.round(valleyDelta(b.x, pos) * CHUNK),
@@ -751,7 +767,10 @@ export function mountNativePen(cv: HTMLCanvasElement, setLocation: (place: strin
         if (['oak', 'lodge'].includes(c.building)) stamp('t-' + c.building, dx, floor - 21);
         else {for (const suffix of ['opening', 'albedo']) {
             const img = image('/assets/entrances/' + (farm ? 'cottage' : c.building) + '_' + suffix + '.png');
-            if (img) g.drawImage(img, dx - 48, floor - 115);
+            if (img) {
+              g.drawImage(img, dx - 48, floor - 115);
+              if (covering) cover.push({ foot: floor - 21, draw: (k) => k.drawImage(img, dx - 48, floor - 115) });
+            }
           }}
         // Barns and sheds wear the cottage's walls, with their trade stacked at the door; swallows nest under every roof in their season.
         if (c.building === 'barn') {
@@ -770,7 +789,7 @@ export function mountNativePen(cv: HTMLCanvasElement, setLocation: (place: strin
             if (img) blitActor(g, img, f, nx, floor - 100, -e.side);
           }
         }
-        hits.push({ kind: c.building, key: 'door' + id, x: dx, y: floor - 55, w: 62, h: 76 });
+        hits.push({ kind: c.building, key: 'door' + id, x: dx, y: floor - 55, w: 62, h: 76, mark: floor - 116 });
       }
       const branches = perches?.get(id);
       // Give each bird its own roost, even while the tree art is loading.
@@ -881,6 +900,7 @@ export function mountNativePen(cv: HTMLCanvasElement, setLocation: (place: strin
           ({ img, f } = lastFrame);
         }
         blitActor(g, img, f, ax, ay, a.dir, sc);
+        if (covering && onGround(a)) { const art = img, frame = f, dir = a.dir; cover.push({ foot: ay, draw: (k) => blitActor(k, art, frame, ax, ay, dir, sc) }); }
         if (a.state === 'sleep') sleepMark(g, ax + Math.round(f.w * .23 * sc), ay - Math.round(f.foot * .8 * sc) - 4, clock + a.slot);
         targets.push({ a, key: id + '-' + a.slot + '-' + a.species.id, x: ax, y: ay - (f.foot - f.h / 2) * sc, w: f.w * sc, h: f.h * sc });
       }
@@ -1007,6 +1027,7 @@ export function mountNativePen(cv: HTMLCanvasElement, setLocation: (place: strin
       g.fillStyle = '#fff4c8'; g.fillText(constellationName.text, Math.round(bx + 3 + tw / 2), Math.round(by + 6));
       g.restore();
     }
+    actors();
     if (flash && flash.until > clock) {
       g.save();
       g.font = '8px "Press Start 2P", monospace'; g.textAlign = 'center'; g.textBaseline = 'middle';
