@@ -159,6 +159,7 @@ export function mountNativePen(cv: HTMLCanvasElement, setLocation: (place: strin
     penView.exploring = !!kind || offset !== 0;
     setLocation(kind || (offset > 0 ? 'below' : offset < 0 ? 'above' : ''));
     card.toggleAttribute('data-below', penView.exploring);
+    card.toggleAttribute('data-inside', !!kind);
   };
   let fade = 0;
   // Up the ladder, down the trapdoor: the same house, another level, with a short fade between.
@@ -282,8 +283,9 @@ export function mountNativePen(cv: HTMLCanvasElement, setLocation: (place: strin
     if (scopeIsOn() || (e.target as Element).closest('button,a,.emoticon,.disc-layer,.pen-needs,.pen-inv,.pen-build')) return;
     const rect = cv.getBoundingClientRect(), x = (e.clientX - rect.left) / unit, y = (e.clientY - rect.top) / unit;
     // Arthur's company stands in Bóbr's place. While building, taps build.
-    const actors = !penView.build.open && !penView.exploring && penView.actors?.live ? penView.actors : null;
-    if (actors?.tap(x, y)) return;
+    const actors = !penView.build.open && (!penView.exploring || inside) && penView.actors?.live ? penView.actors : null;
+    const overWay = !!inside && hits.some((p) => Math.abs(x - p.x) < p.w / 2 && Math.abs(y - p.y) < p.h / 2);
+    if (actors?.tap(x, y, overWay)) return;
     const b = penView.actors?.live ? null : avatar?.getBoundingClientRect();
     if (b && e.clientX >= b.left && e.clientX < b.right && e.clientY >= b.top && e.clientY < b.bottom) return;
     const { tool, row } = penView.build;
@@ -534,7 +536,7 @@ export function mountNativePen(cv: HTMLCanvasElement, setLocation: (place: strin
       avatar.style.left = Math.round(offsetX + (mid + (inside ? horizontal : -horizontal)) * unit - avatar.width / 2) + 'px';
       avatar.style.top = Math.round(offsetY + feet * unit) - avatar.height + 'px';
     }
-    penView.actors?.draw({ canvas: cv, rev, unit, W, H, left, floor, indoors: !!inside });
+    penView.actors?.draw({ canvas: cv, rev, unit, W, H, left, floor, room: inside && inside + ':' + insideRoom });
     hits.length = targets.length = markHits.length = 0;
     if (inside) {
       const at = { chunk: roomChunk(insideRoom), level: roomLevel(insideRoom) };

@@ -1,4 +1,4 @@
-// The models and their software renderer. How they move in the Pen: domain/arthur.ts, how they are drawn there: ui/arthurLayer.ts.
+// Arthur, the crate and Bóbr: software-rendered models. Generated from Arthur_Workshop (model, cargo, wardrobe, beaver, pair, render, fur); do not edit by hand.
 // Arthur. Right-handed Y-up model. A unit is approximately one sprite pixel.
 const ramps={
  pine:'162632 254031 396135 619136 9ab943',leaf:'22322c 395523 5d8527 89ab34 c9dc64',
@@ -104,6 +104,9 @@ for(let s of [-1,1]){
  orb('Fist','skin',[s*9.45,14.1,1.2],[2.85,2.75,2.96],.79)
  orb('Thumb','skin',[s*8.9,14.45,3.52],[1.5,1.55,1.47])
 }
+const gloveIndex=bones.findIndex(b=>b.name==='Glove-1')
+bone('Fingers',[-9.45,14.1,1.2],gloveIndex)
+for(let i=-1;i<=1;i++)orb('Fingertip','skin',[-9.45,14.1+i*.18,1.2+1.08*i],[.68,1.55-.22*Math.abs(i),.62],.73,10,6)
 const head=bone('Head',[0,28,1],body)
 function hood(name,mat,levels){
  surface(name,mat,levels.map(([z,y,x,h,s=0])=>ring(32,t=>[s+x*sp(cos(t),.91),y+h*sp(sin(t),.91),z+Math.sin(t)*Math.min(2.5,x*.2)])))
@@ -144,7 +147,7 @@ function basePose(name,action,t){
 }
 const sat=x=>Math.max(0,Math.min(1,x)),ease=x=>sat(x)**2*(3-2*sat(x))
 // +Z is forward. The boot travels backwards at ground speed during stance.
-const stride={Walk:[32,1.5,.50,3],Run:[54,24/9,.30,5.4],Carry:[24,24/28,.53,2.4]}
+const stride={'Crouch walk':[24,1.2,.55,2],Walk:[32,1.5,.50,3],Run:[54,24/9,.30,5.4],Carry:[24,24/28,.53,2.4]}
 function footPath(act,t,s){
  const [length,rate,stance,h]=stride[act],f=(t+(s<0?.5:0))%1,u=sat((f-stance)/(1-stance))
  let z=length*(stance/2-f+ease(u)),lift=h*sin(PI*u)**2
@@ -164,6 +167,12 @@ function gait(name,act,t){
  return basePose(name,act,t)
 }
 function joint(name,act,t){
+ if(name==='Fingers'){
+ let q=act==='Think'?ease((t-.09)/.28)*ease((.94-t)/.25):0
+ return [0,0,.48*q,-1.1*q,-2.29*q,.65*q]
+ }
+ if(social[act])return expression(name,act,t)
+ if(['Eyes','Lids','Mouth','Brows','Yawn'].includes(name))return expression(name,'Idle',t)
  let s=name.endsWith('-1')?-1:1,r=TAU*t
  if(act==='Walk'||act==='Run')return gait(name,act,t)
  if(act==='Idle'){
@@ -214,7 +223,7 @@ function floorOffset(act,t){
  m.push([l*cos(z)+j*sin(z),j*cos(z)-l*sin(z),a*sin(y)+k*cos(y),h])
  })
  for(let p of pieces){
- if(p.parent>=12||p.extra)continue
+ if(p.parent>head||p.extra)continue
  let [a,b,c,h]=m[p.parent],o=bones[p.parent].pivot
  h-=a*o[0]+b*o[1]+c*o[2]
  for(let v of p.P)lo=Math.min(lo,h+a*v[0]+b*v[1]+c*v[2])
@@ -222,11 +231,208 @@ function floorOffset(act,t){
  floorCache.set(id,-lo);return -lo
 }
 function pose(name,act,t){
+ if(name==='Fingers')return joint(name,act,t)
+ if(['Eyes','Lids','Mouth','Brows','Yawn'].includes(name))return expression(name,act,t)
  if(["Lift","Hold","Carry","Lower"].includes(act)&&typeof cargoPose==="function")return cargoPose(name,act,t)
  let p=joint(name,act,t)
- if(name==='Torso'&&['Roll','Land','Vault'].includes(act))p[4]+=floorOffset(act,t)
+ if(name==='Torso'&&(['Roll','Land','Vault'].includes(act)||social[act]&&!workClips[act]))p[4]+=floorOffset(act,t)+(act==='Celebrate'?p[4]:0)
  return p
 }
+// Duration in 24 Hz ticks. Rest transitions share exact boundary poses.
+const lowClips={'Crouch down':8,Crouch:48,'Crouch walk':20,'Rise':10,Slide:18}
+function lowPose(n,A,t){
+ const s=n.endsWith('-1')?-1:1,walk=A==='Crouch walk',slide=A==='Slide',r=TAU*t
+ const q=A==='Crouch down'?ease(t):A==='Rise'?ease(1-t):slide?ease(t/.23):1
+ const glide=slide?ease(t/.28)*ease((1-t)/.32):0
+ const breath=A==='Crouch'?sin(r):0
+ const {z,lift}=walk?footPath(A,t,s):{z:0,lift:0}
+ const bend=q*(.94+.022*breath+(walk?.04*sin(r)**2:0))+.23*glide
+ const dip=q*(4.25+.18*breath-(walk?.5*sin(r)**2:0))+glide*1.5
+ const thigh=q*1.15+.06*z+glide*(s>0?.34:-.85)
+ const dz=.1+z+q*(walk?0:s*1.6)+glide*(s>0?15:-2)
+ const dy=-6+dip+lift
+ if(n==='Torso')return [bend,0,0,0,-dip,-q*3.4+3.4*glide]
+ if(n==='Head')return [-.73*q+.02*breath-.12*glide,0,0,0,0,0]
+ if(n.startsWith('Leg'))return [-thigh-bend,0,0,0,0,0]
+ if(n.startsWith('Boot'))return [thigh-glide*(s>0?.87:0),0,0,0,6+dy*cos(thigh)-dz*sin(thigh),dy*sin(thigh)+dz*cos(thigh)-.1]
+ if(n.startsWith('Arm'))return [-.42*q+.18*s*q+z*.125+glide*(s>0?1.08:-.48),0,s*(.085+.24*q+.25*glide),0,0,0]
+ if(n.startsWith('Glove'))return [-.11-.97*q+.72*glide,0,0,0,0,0]
+ if(n==='Pack')return [-.09*q,0,0,0,0,0]
+ if(n==='Brows')return [0,0,0,0,-.35*q,0]
+ return expression(n,'Idle',t)
+}
+// World contacts in the sagittal plane. One step cycle covers two rungs.
+const workClips={Push:24,Pull:28,Drag:30,'Ladder up':24,'Ladder down':24,'Pick low':26,'Pick middle':22,'Pick high':28,'Open door':32}
+const workLoops=Object.keys(workClips).slice(0,5)
+Object.assign(stride,{Push:[24,1,.58,2.5],Pull:[-24,24/28,.58,2.2],Drag:[20,.8,.62,2.1]})
+function workPose(n,A,t){
+ const s=n.endsWith('-1')?-1:1,push=A==='Push',pull=A==='Pull',drag=A==='Drag',lad=A.startsWith('Ladder')
+ const moving=push||pull||drag,low=A==='Pick low',high=A==='Pick high',door=A==='Open door'
+ const q=moving||lad?1:ease(t/.41)*ease((1-t)/.35),r=TAU*t
+ const a=sin(r),b=sin(r)**2
+ const h=lad?(A==='Ladder up'?t:1-t):t
+ const step=(side)=>{let f=(h+(side===1?0:.5))%1,u=sat((f-.55)/.45);return [20*(.275-f+ease(u)),sin(u*PI)**2]}
+ const pitch=push?.36:pull?-.27:drag?.32:lad?.09:(low?.72:high?.22:.28)*q
+ let bob=moving?.55*b-.85:lad?0:low?-5*q:high?1.2*q:0
+ const shift=low?-2.6*q:0
+ if(n==='Torso')return [pitch,0,0,0,bob,shift]
+ if(n==='Pack')return [-pitch*.24,0,0,0,.24*b,0]
+ if(n==='Head')return [lad?(A==='Ladder up'?-.38:.28):drag?-.21:low?-.34*q:high?-.49*q:-pitch*.78,drag?-.32:0,0,0,0,0]
+ if(/^(Leg|Boot)/.test(n)){
+ let {z,lift}=moving?footPath(A,t,s):{z:0,lift:0}
+ if(lad){let [dy,off]=step(s);lift=dy+2;z=5-4*off}
+ let thigh=lad?.6+.09*lift:moving?.27+z*.11:low?1.19*q:.12*q
+ let y=-6+lift-bob,d=.1+z-shift
+ if(n.startsWith('Leg'))return [-thigh-pitch,0,0,0,0,0]
+ return [thigh,0,0,0,6+y*cos(thigh)-d*sin(thigh),y*sin(thigh)+d*cos(thigh)-.1]
+ }
+ if(/^(Arm|Glove)/.test(n)){
+ if((!moving&&!lad&&s<0)||(drag&&s>0))return n.startsWith('Arm')?[drag?.82*a:.56*q,0,s*(.085+.27*q),0,0,0]:[drag?-.9:-.11-.32*q,0,0,0,0,0]
+ let y=push?20:pull?19:drag?14:high?32:low?6:door?19-2*ease((t-.36)/.15):19
+ let z=push?13:pull?8:drag?-4:high?12:door?12+3*ease((t-.48)/.24):12
+ if(lad){let [dy,off]=step(-s);y=27.5+dy;z=9-3*off}
+ let Y=12+bob+11*cos(pitch)-y,Z=z-shift-11*sin(pitch)
+ const L=Math.hypot(Y,Z),fore=Math.hypot(5.4,1.2),upper=Math.max(4,L-fore+.02)
+ const alpha=Math.atan2(Z,Y)-Math.acos(limitUnit((L*L+upper*upper-fore*fore)/(2*L*upper)))
+ let beta=Math.atan2(Z-upper*sin(alpha),Y-upper*cos(alpha))-Math.atan2(1.2,5.4)
+ if(beta-alpha>PI)beta-=TAU
+ if(n.startsWith('Arm'))return [(-alpha-pitch)*q,0,.085*s*(1-q),0,0,0]
+ return [(alpha-beta)*q-.11*(1-q),0,0,0,(3.5-upper)*q,0]
+ }
+ return expression(n,'Idle',t)
+}
+function limitUnit(x){return Math.min(1,Math.max(-1,x))}
+const social={...workClips,...lowClips,Blink:12,'Look around':66,'Look up':34,'Look down':34,'Foot tap':36,Examine:50,Stretch:52,Yawn:64,'Sit down':22,Sit:60,'Stand up':24,'Lie down':48,Sleep:96,'Wake up':60,Wave:40,Bow:36,Celebrate:45,Sad:56,Surprised:27,Think:72,'Pet Bóbr':60,'Hug Bóbr':72}
+const duo=act=>act==='Pet Bóbr'||act==='Hug Bóbr'
+const socialOnce=Object.keys(social).filter(a=>!workLoops.includes(a)&&!['Crouch','Crouch walk','Sit','Sleep','Foot tap'].includes(a))
+// Separate animated face parts. Closed lids, mouth and brows move independently.
+function groupFace(n,match){
+ let k=bone(n,[0,38,12],head)
+ for(let p of pieces)if(p.parent===head&&match.includes(p.name))p.parent=k
+}
+groupFace('Eyes',['Eye','Catchlight'])
+groupFace('Brows',['Brow'])
+groupFace('Mouth',['Smile'])
+bone('Lids',[0,38,12],head)
+for(let s of [-1,1])sweep('Closed lid','eye',[[s*3.24,38.26,13.64,.21],[s*4.77,38.05,13.38,.42],[s*6.33,38.42,12.7,.25]],8)
+bone('Yawn',[0,34,13],head)
+orb('Open mouth','ink',[0,34.1,13.8],[1.73,1.56,.6])
+orb('Lip','peach',[0,33.48,14.28],[1,.53,.24])
+parent=head
+// Pose in torso space. Aim each sleeve and forearm independently, then
+// convert the forearm direction into its sleeve's local frame.
+function chinPose(n,s,t){
+ const q=ease((t-(s>0?0:.09))/.28)*ease((1-t-(s>0?0:.06))/.25)
+ const U=s>0?[5.5,22.5,3.1]:[-6.3,21.9,3.25]
+ const E=s>0?[4.05,20.75,9.45]:[-4.65,18.4,8.5]
+ const F=s>0?[-.32,27.3,11.4]:[2.08,19.16,10.25]
+ function aim(v,lat,down,depth){
+ const length=Math.hypot(lat,down,depth),h=Math.hypot(lat,down)
+ const ratio=Math.max(-1,Math.min(1,length*unit(v)[0]/h))
+ const rad=Math.asin(ratio)
+ return [Math.atan2(depth,h*cos(rad))-Math.atan2(v[2],-v[1]),rad-Math.atan2(lat,down)]
+ }
+ let [ax,az]=aim(sub(E,U),1.3*s,3.5,0)
+ if(n.startsWith('Arm'))return [ax*q,0,s*.085*(1-q)+az*q,(U[0]-7.4*s)*q,(U[1]-23)*q,U[2]*q]
+ const local=([x,y,z])=>{let h=y*cos(ax)+z*sin(ax);return [x*cos(az)+h*sin(az),-x*sin(az)+h*cos(az),z*cos(ax)-y*sin(ax)]}
+ const [gx,gz]=aim(local(sub(F,E)),.75*s,5.4,1.2)
+ const u=.75*s*cos(gz)+5.4*sin(gz),v=.75*s*sin(gz)-5.4*cos(gz)
+ const hand=[u,v*cos(gx)-1.2*sin(gx),v*sin(gx)+1.2*cos(gx)]
+ const off=sub(sub(local(sub(F,U)),hand),[s*1.3,-3.5,0])
+ return [-.11*(1-q)+gx*q,0,gz*q,off[0]*q,off[1]*q,off[2]*q]
+}
+function restPose(n,A,t){
+ const s=n.endsWith('-1')?-1:1,down=A==='Lie down',wake=A==='Wake up'
+ let f=down?ease((t-.08)/.78):wake?1-ease((t-.29)/.55):1
+ let breathe=A==='Sleep'?sin(TAU*t):0
+ let brace=down?ease(t/.25)*ease((.94-t)/.27):wake?ease((t-.15)/.22)*ease((.91-t)/.27):0
+ let settle=down?sin(PI*sat((t-.7)/.3)):0
+ let stretch=wake?ease((t-.07)/.19)*ease((.6-t)/.3):0
+ let rub=wake?ease((t-.59)/.16)*ease((.96-t)/.12):0
+ let close=down?ease((t-.57)/.18):wake?1-ease((t-.08)/.07)+ease((t-.19)/.06)*ease((.37-t)/.06):1
+ let tilt=-1.50*f-.035*settle+.018*breathe
+ if(n==='Torso')return [-.13+.17*f+.15*brace,-.12*f,tilt,-8*ease((f-.1)/.9),0,0]
+ if(n==='Head')return [.14+.115*f+.025*breathe+.12*rub-.18*stretch,-.12*f,.245*f+.21*brace-.12*stretch,0,0,0]
+ if(n==='Pack')return [.025*breathe,0,0,0,0,0]
+ if(n==='Cloak')return [0,0,0,0,0,0]
+ if(n.startsWith('Leg'))return [-1.39+f*(s>0?.96:.65)-.21*brace+.16*stretch,0,(s>0?.112:.38)*f,0,0,0]
+ if(n.startsWith('Boot'))return [.23+f*(s>0?.63:.96)-.24*stretch,0,0,0,0,0]
+ if(n.startsWith('Arm')){
+ if(s>0)return [-.82-.82*f+.97*brace,0,.205-.54*f+.58*brace,0,0,0]
+ return [-.82-.18*f-.15*stretch-.25*rub+.055*breathe,0,-.205+.48*f-1.56*stretch,-1.1*stretch,0,0]
+ }
+ if(n.startsWith('Glove'))return [s>0?-.45-1.18*f+1.04*brace:-.45-1.18*f+.84*stretch-1.24*rub,0,s>0?-.27*f:.46*f,0,-f*.9-rub,0]
+ const hide=n==='Lids'?1-close:n==='Eyes'?close:n==='Mouth'?stretch:n==='Yawn'?1-stretch:0
+ return [0,0,0,0,0,-3.5*hide]
+}
+function expression(n,A,t){
+ if(workClips[A])return workPose(n,A,t)
+ if(lowClips[A])return lowPose(n,A,t)
+ if(['Lie down','Sleep','Wake up'].includes(A))return restPose(n,A,t)
+ const s=n.endsWith('-1')?-1:1,r=t*TAU,a=sin(r),b=cos(r)
+ const windowed=(start,peak,end,off)=>ease((t-start)/(peak-start))*(1-ease((t-end)/(off-end)))
+ let q=windowed(0,.28,.72,1),k=sin(PI*t)**2,shut=0,open=0,brow=0
+ let lean=0,twist=0,tilt=0,nod=.022*a,look=0,ear=0,arm=.04*s*a,spread=.085,elbow=-.11,leg=0,boot=0,up=0,z=0,pack=0,extend=0
+ switch(A){
+ case 'Blink':shut=windowed(.22,.38,.6,.78);nod=.05*shut;break
+ case 'Look around':{
+ let turn=windowed(.02,.14,.32,.46)-windowed(.46,.63,.81,.98)
+ look=.91*turn;twist=.28*turn;ear=.085*turn;nod=-.09*k;shut=windowed(.38,.416,.44,.49);break}
+ case 'Look up':case 'Look down':{
+ let sign=A==='Look up'?-1:1;nod=.55*sign*q;lean=.095*q*sign;arm=.13*q*sign;brow=.65*q;break}
+ case 'Foot tap':
+ if(s===1){let f=(1-cos(2*r))/2;boot=-.45*f;leg=-.11*f}
+ tilt=.04*a;nod=.056*sin(2*r);arm=.14*a*s;break
+ case 'Examine':lean=.43*q;nod=.19*q;ear=-.21*q;look=.29*a*q;leg=-.81*q;boot=.4*q;arm=s>0?-.25*q:.38*q;elbow=-.11-(s>0?1.48:.42)*q;break
+ case 'Stretch':case 'Yawn':{
+ let y=A==='Yawn';q=windowed(.04,.32,.65,.97)
+ lean=-.14*q;nod=-.19*q;ear=.11*a*q;shut=y?windowed(.13,.23,.68,.82):0;open=y?windowed(.11,.28,.62,.84):0
+ spread+=(y&&s<0?.15:2.11)*q;arm=(y&&s<0?-1.47:-.22)*q;elbow-=q*(y&&s<0?1.38:.27);extend=1.4*q;break}
+ case 'Sit down':case 'Sit':case 'Stand up':{
+ let sit=A==='Sit down'?ease(t):A==='Stand up'?ease(1-t):1
+ let lie=0
+ let flex=(A==='Sit down'||A==='Stand up')?k:0
+ lean=.48*flex-.13*sit+.13*lie;tilt=-1.44*lie;nod=-.23*flex+.14*sit+.22*lie
+ leg=-1.39*sit-.93*flex+.69*lie;boot=.23*sit+1.15*flex+.79*lie
+ arm=-.82*sit+.29*lie+.47*flex;elbow-=.34*sit+.13*lie;spread+=.12*sit
+ z=0;ear=.16*lie;shut=ease((lie-.35)/.4)
+ if(A==='Sleep'){nod+=.05*a;arm+=.07*a;pack=.045*a}
+ if(A==='Sit'){look=.21*a;nod+=.035*sin(2*r);shut=windowed(.63,.67,.7,.74)}
+ if(A==='Wake up'){let rub=windowed(.6,.75,.86,1);nod+=.34*rub;arm-=.73*rub;elbow-=1.05*rub}
+ break}
+ case 'Wave':{
+ let f=windowed(.02,.22,.79,1);ear=.17*f;tilt=-.08*f;look=-.14*f
+ if(s<0){spread+=f*(2.08+.37*sin(3*r));arm=.14*f;elbow-=.54*f;extend=2.1*f}
+ break}
+ case 'Bow':lean=.86*q;nod=.21*q;arm=.57*q;elbow-=.4*q;shut=q;leg=-.95*q;boot=.11*q;break
+ case 'Celebrate':{
+ let f=windowed(.12,.28,.69,.95),spring=windowed(.02,.11,.14,.26)+windowed(.64,.73,.77,.95)
+ up=9*Math.max(0,1-((t-.45)/.23)**2)
+ lean=.28*spring;spread+=2.08*f;arm=-.18*f;elbow-=.38*f;ear=.19*sin(r*2)*f
+ leg=-1.5*spring-(s<0?.89:.2)*f;boot=1.17*spring+(s<0?.22:1.18)*f;open=f;break}
+ case 'Sad':lean=.25*q;nod=.34*q;ear=-.11*q;arm=-.41*q;shut=windowed(.23,.34,.69,.82);brow=-.5*q;leg=-.46*q;boot=.18*q;break
+ case 'Surprised':q=windowed(.02,.13,.56,1);lean=-.22*q;nod=.11*q;arm=-.95*q;spread+=.78*q;elbow-=.61*q;brow=1.4*q;open=q;break
+ case 'Think':{
+ if(n.startsWith('Arm')||n.startsWith('Glove'))return chinPose(n,s,t)
+ lean=.064*q;look=-.095*q+.078*a*q;ear=.09*q;nod=.03*q;brow=.38*q;shut=windowed(.54,.57,.59,.63);break}
+ case 'Pet Bóbr':case 'Hug Bóbr':{
+ let hug=A==='Hug Bóbr';q=windowed(.01,.26,.76,1);let pat=sin(3*r)*q
+ lean=(hug?.31:.25)*q;leg=-1.73*q;boot=1.27*q;nod=.09*q;ear=(hug?.28:.09)*q
+ arm=(hug?-1.09:s<0?-1.67+.18*pat:.03)*q;elbow-=(hug?.61:s<0?.36:.55)*q;spread+=hug?.08*q:-.18*q
+ extend=(hug?2.1:s<0?2.2:0)*q;shut=hug?windowed(.26,.35,.68,.79):0;break}
+ }
+ if(n==='Torso')return [lean,twist,tilt,-10*ease((-tilt-.06)/1.38),up,z]
+ if(n==='Head')return [nod,look,ear,0,0,0]
+ if(n==='Pack')return [pack,0,0,0,0,0]
+ if(n==='Cloak')return [0,0,0,0,0,0]
+ if(n.startsWith('Arm'))return [arm,0,s*spread,s*3.3*ease((spread-.54)/1.3),0,0]
+ if(n.startsWith('Glove'))return [elbow,0,0,0,-extend,0]
+ if(n.startsWith('Leg'))return [leg,0,0,0,0,0]
+ if(n.startsWith('Boot'))return [boot,0,0,0,0,0]
+ let off= n==='Eyes'?shut:n==='Lids'?1-shut:n==='Mouth'?open:n==='Yawn'?1-open:0
+ return [0,0,0,0,n==='Brows'?brow:0,-3.5*off]
+}
+
 
 const crate=bone('Crate',[0,6,14])
 Object.assign(ramps,{oak:'502531 813c2a ae582d d9853c ffba5b',rim:'683025 99532f cb793f f4ac54 ffdd83'})
@@ -342,6 +548,146 @@ function dress(p,action){
  return m
 }
 
+const companion=(()=>{// Bóbr. Right-handed Y-up model. A unit is approximately one sprite pixel.
+const ramps={
+ pine:'162632 254031 396135 619136 9ab943',leaf:'22322c 395523 5d8527 89ab34 c9dc64',
+ gold:'733725 b96629 eba635 ffd55a fff39c',brass:'532934 925023 c47c31 f8b94d ffe39a',
+ leather:'341e29 5b2d28 924830 bc663a e19249',hide:'241a27 40202b 67372b 8e4830 b66331',
+ boot:'291b29 432333 713633 9e4e2d ce7340',sole:'171624 251929 38212e 593434 743e32',
+ red:'581d32 942139 c43532 eb5033 ff8251',wine:'481e34 791c32 98283a bb322c e0523a',
+ skin:'a54836 d97146 f3a160 ffc482 ffdf9d',peach:'ae4438 d85c42 ed7750 ff935a ffa272',
+ hair:'301726 59202a 883729 b8552b db7534',bang:'4a1c22 76222a a64325 ce652e f1933f',
+ cream:'854637 b07145 d99857 f5cb86 ffeaa5',bark:'251828 422534 5c3436 814432 995739',
+ ink:'171222 171222 1c1321 261b2b 2e1d2a',eye:'151520 161427 211930 2c1b2b 372137',
+ snow:'ffe8bc fff1cf fffbe4 ffffff ffffff',roll:'663130 994325 c16c33 e29548 fcc071'
+}
+const PI=Math.PI,TAU=2*PI,{sin,cos,sqrt,abs,pow}=Math
+const add=(a,b)=>a.map((v,i)=>v+b[i]),sub=(a,b)=>a.map((v,i)=>v-b[i]),mul=(a,k)=>a.map(v=>v*k),cross=([x,y,z],[a,b,c])=>[y*c-z*b,z*a-x*c,x*b-y*a],dot=(a,b)=>a.reduce((s,x,i)=>s+x*b[i],0),unit=a=>mul(a,1/(Math.hypot(...a)||1)),sp=(x,p)=>Math.sign(x)*abs(x)**p
+const bones=[],pieces=[]
+let parent
+function bone(name,pivot,up=-1){parent=bones.length;bones.push({name,pivot,up});return parent}
+function surface(name,mat,rings,reverse=false){
+ const n=rings[0].length,P=rings.flat(),N=P.map(()=>[0,0,0]),I=[]
+ function tri(a,b,c){
+ if(reverse)[b,c]=[c,b]
+ let u=cross(sub(P[b],P[a]),sub(P[c],P[a]));if(dot(u,u)<1e-11)return
+ I.push(a,b,c);for(let j of [a,b,c])N[j]=add(N[j],u)
+ }
+ for(let j=0;j<rings.length-1;j++)for(let i=0;i<n;i++){
+ let a=j*n+i,b=j*n+(i+1)%n;tri(a,b,b+n);tri(a,b+n,a+n)
+ }
+ pieces.push({name,mat,parent,P,N:N.map(unit),I})
+}
+const ring=(n,fn)=>Array.from({length:n},(_,i)=>fn(TAU*i/n))
+function orb(name,mat,o,r,p=1,n=16,m=10,rot=0){
+ let list=[]
+ for(let j=0;j<=m;j++){
+ let t=PI*(j/m-.5)
+ list.push(ring(n,a=>{
+ let x=r[0]*sp(cos(t)*cos(a),p),y=r[1]*sp(sin(t),p),z=r[2]*sp(cos(t)*sin(a),p)
+ return add(o,[x*cos(rot)-y*sin(rot),x*sin(rot)+y*cos(rot),z])
+ }))
+ }
+ surface(name,mat,list,true)
+}
+function lathe(name,mat,levels,p=.86,n=20){
+ surface(name,mat,levels.map(([y,x,z,d=0])=>ring(n,t=>[x*sp(cos(t),p),y,d+z*sp(sin(t),p)])),true)
+}
+function sweep(name,mat,coords,n=10,axis=[0,0,1],p=1){
+ let rows=coords.map((q,i)=>{
+ let t=unit(sub(coords[Math.min(coords.length-1,i+1)].slice(0,3),coords[Math.max(0,i-1)].slice(0,3)))
+ let a=unit(cross(t,axis));if(!dot(a,a))a=[1,0,0]
+ let b=cross(t,a)
+ return ring(n,u=>add(q.slice(0,3),add(mul(a,sp(cos(u),p)*q[3]),mul(b,sp(sin(u),p)*(q[4]??q[3])))))
+ })
+ surface(name,mat,rows)
+}
+Object.assign(ramps,{
+ fur:'392034 66302c 974125 c45d2d e98a44',
+ rust:'481e29 7d3524 ac4b25 d46c30 f79b49',
+ caramel:'7d3226 b1542d de8946 fcb766 ffda90',
+ paw:'22192b 41202a 622e28 87432e b36338',
+ fin:'18172a 2b1d32 442839 674044 92574b',
+ teal:'122738 16424a 16706a 31aa89 7adaac'
+})
+const root=bone('Body',[0,10,0])
+orb('Coat','fur',[0,11,-2],[10.8,9,13.8],.91,24,16)
+orb('Bib','caramel',[0,9,5],[7.9,6.7,6.7])
+const tail=bone('Tail',[0,5,-12],root)
+sweep('Paddle','fin',[[0,6,-10,.01],[0,5,-12,2.4,3.4],[0,3.3,-15,1.9,4],[0,2.4,-19,1.8,5.6],[0,2,-23,1.7,6],[0,1.8,-26,1.5,5.4],[0,1.7,-28,1.15,4.1],[0,1.6,-29,.85,2.5],[0,1.6,-29.5,.01,.01]],18,[1,0,0])
+for(let j=0;j<4;j++)for(let i=-1;i<=1;i++){
+ let z=-18-j*2.6,x=i*3+(j%2?.65:-.65)
+ orb('Scale','hide',[x,4.35-j*.35-x*x*.03,z],[1.12,.19,.94],1.5,8,6)
+}
+for(let side of [-1,1])for(let front of [true,false]){
+ let id=(front?'Front':'Hind')+(side===1?'R':'L'),x=side*(front?6.9:7.7),z=front?7:-8
+ let leg=bone(id,[x,10,z],root)
+ orb('Haunch','fur',[x,7,z],[front?2.8:3.95,front?4.1:5.2,front?3:4.9])
+ orb('Wrist','paw',[x,4,z],[2.35,2.7,2.3])
+ bone('Foot'+id,[x,2,z],leg)
+ orb('Paw','paw',[x,1.65,z+1],[2.85,1.58,front?3.65:4.5],.77)
+ for(let k=-1;k<=1;k++)orb('Toe','hide',[x+1.56*k,1.43,z+(front?3.7:4.6)-.46*abs(k)],[.91,1.1,1.36])
+}
+const bag=bone('Neckerchief',[0,12,7],root)
+orb('Kerchief','teal',[0,12,7],[11.55,4.2,7.8])
+sweep('Fold','teal',[[0,4.8,11.3,.15],[0,7.7,12,3.6,1.1],[0,11,10,8,3]],14)
+orb('Brooch','brass',[0,7.85,13.1],[1.72,1.72,.6],.35,12,8,PI/4)
+orb('Gem','gold',[0,7.85,13.65],[1,1,.32],.38,12,8,PI/4)
+sweep('Knot','teal',[[8,12,5,.1],[10,13,2,2],[12,12,-2,1.65],[12,11,-5,.1]],10,[1,0,0])
+const face=bone('Head',[0,16,10],root)
+orb('Crown','rust',[0,20,10],[12.3,10.25,10.2],.91,28,18)
+orb('Chin','caramel',[0,14.8,16],[7.5,3.95,5.1])
+orb('Smile','ink',[0,15.6,20.85],[3.9,2.25,1.1])
+for(let s of [-1,1]){
+ orb('Ear','paw',[9*s,27,8],[3.85,3.95,2.33])
+ orb('Inner ear','leather',[9.45*s,27.35,9.55],[2.56,2.58,1.18])
+ orb('Cheek','fur',[8.25*s,17.4,13],[5,4.8,5.75])
+ orb('Tooth','snow',[1.36*s,15.12,22],[.91,1.66,.84],.35)
+ orb('Muzzle','caramel',[3.44*s,17.8,19],[4.93,3.22,3.48])
+ orb('Brow','caramel',[6*s,25.75,16.05],[1.83,.7,.75],1,14,8,-s*.25)
+ orb('Lid','eye',[6.55*s,21.76,18.34],[2.21,.42,1.03],1,12,6,s*.06)
+ for(let i of [0,1,2])orb('Freckle','leather',[(4+i*1.2)*s,17.7+(i%2)*.98,22.43-.32*i],[.31,.34,.33])
+}
+orb('Nose','ink',[0,20,22.14],[3.3,1.96,1.8],.78)
+orb('Nose glint','fin',[-.67,20.92,23.53],[1.4,.44,.37])
+for(let j=0;j<3;j++)sweep('Cowlick','rust',[[j*2-4,28,10,1.8],[j*2-3,30,10,1.55],[j*2-.9,32.9-abs(j-1)*1.45,9.4,.05]])
+for(let s of [-1,1]){
+ bone('Eye'+s,[6.55*s,22,18.4],face)
+ orb('Eye','eye',[6.55*s,22,18.4],[2.06,2.62,1.53])
+ orb('Catchlight','snow',[6.55*s-.46,22.97,19.64],[.77,.86,.55])
+}
+function pose(name,act,t){
+ let r=t*TAU,run=act==='Run',move=act!=='Idle',a=sin(r),b=cos(r),x=0,y=0,z=0,u=0,v=0,w=0
+ if(name==='Body'){v=move?(run?.95:.37)*sin(2*r):0;u=move?.46*a:0;z=move?.034*a:0}
+ if(name==='Head'){x=move?.045*cos(2*r):.034*a;y=move?-.045*a:.145*a;z=move?-.02*a:.047*b;v=move?0:.34*sin(r*2)}
+ if(name==='Tail'){y=(move?.14:.074)*sin(r-.6);x=move?(run?.066:.026)-(run?.95:.37)*sin(2*r)/17:.009*b;z=-.03*a}
+ if(name.startsWith('Eye')){let blink=Math.min(1,Math.max(0,2-abs(t-.65)*40));w=-4.2*blink;u=(name.endsWith('-1')?1:-1)*2*blink}
+ if(move&&/Front|Hind/.test(name)){
+ let f=name.includes('Front'),phase=r+(name.endsWith('R')?PI:0)+(f?0:PI-.38)
+ let angle=(run?.72:.46)*sin(phase)
+ if(name.startsWith('Foot')){x=-angle;v=(run?1.9:1.28)*Math.max(0,-cos(phase))}
+ else{x=angle;v=8*(cos(angle)-1)-(run?.95:.37)*sin(2*r)}
+ }
+ return [x,y,z,u,v,w]
+}
+
+return {bones,pieces,ramps,pose}})()
+const petOffset=bones.length
+for(let [k,v] of Object.entries(companion.ramps))ramps['pet'+k]=v
+for(let part of companion.pieces){
+ pieces.push({...part,P:part.P.map(p=>mul(p,.60)),mat:'pet'+part.mat,parent:part.parent+petOffset,pet:true,extra:true})
+}
+function companionMatrices(M,view,action,t){
+ const hug=action==='Hug Bóbr',q=ease(t/.26)*ease((1-t)/.24),root=mm(view,matrix(0,PI,0,0,0,24-(hug?3:0)*q))
+ companion.bones.forEach(({name,pivot,up},i)=>{
+  let p=companion.pose(name,'Idle',t),a=up<0?pivot:sub(pivot,companion.bones[up].pivot)
+  if(name==='Head'){p[0]-=hug?.19*q:.08*cos(TAU*t*3)*q;p[1]*=.45}
+  if(name.startsWith('Eye')&&hug)p[5]-=4*q
+  if(name==='Tail')p[1]+=.19*sin(3*TAU*t)*q
+  M.push(mm(up<0?root:M[up+petOffset],matrix(p[0],p[1],p[2],...a.map((v,k)=>(v+p[k+3])*.60))))
+ })
+}
+
 function matrix(x,y,z,u,v,w){
  let a=cos(x),b=sin(x),c=cos(y),d=sin(y),e=cos(z),f=sin(z)
  return [c*e,-c*f,d,u,a*f+b*d*e,a*e-b*d*f,-b*c,v,b*f-a*d*e,b*e+a*d*f,a*c,w]
@@ -349,7 +695,7 @@ function matrix(x,y,z,u,v,w){
 function mm(A,B){let C=[];for(let i=0;i<12;i+=4)for(let j=0;j<4;j++)C.push(A[i]*B[j]+A[i+1]*B[j+4]+A[i+2]*B[j+8]+(j===3?A[i+3]:0));return C}
 let colors=Object.fromEntries(Object.entries(ramps).map(([k,s])=>[k,s.split(' ').map(x=>parseInt('ff'+x.slice(4)+x.slice(2,4)+x.slice(0,2),16)>>>0)]))
 for(let p of pieces){
- let o=bones[p.parent].pivot
+ let o=p.pet?mul(companion.bones[p.parent-petOffset].pivot,.60):bones[p.parent].pivot
  p.V=new Float32Array(p.P.flatMap((v,i)=>[...sub(v,o),...p.N[i]]))
  p.S=new Float32Array(p.V.length/6*4)
 }
@@ -360,15 +706,17 @@ function render(canvas,n,yaw,tilt,action,t,outline=true,bagOn=true,zoom=1,onlyBo
  let buf=buffers[n]??={pic:ctx.createImageData(n,n),depth:new Float32Array(n*n)}
  const Z=buf.depth,C=new Uint32Array(buf.pic.data.buffer),s=n*zoom/64
  Z.fill(-1000);C.fill(0)
- const view=mm(matrix(-tilt,yaw,0,0,0,0),matrix(0,0,0,0,-27,0)),M=[]
+ const view=mm(matrix(-tilt,yaw,0,0,0,0),matrix(0,0,0,0,-27,duo(action)?-10:0)),M=[]
  bones.forEach(({name,pivot,up},i)=>{
  let a=pose(name,action,t),q=up<0?pivot:sub(pivot,bones[up].pivot)
  M.push(mm(up<0?view:M[up],matrix(a[0],a[1],a[2],a[3]+q[0],a[4]+q[1],a[5]+q[2])))
  })
+ if(duo(action))companionMatrices(M,view,action,t)
  for(let piece of pieces){
+ if(piece.pet&&!duo(action))continue
  let {parent,V,S,I,mat}=piece
  if(onlyBox&&parent!==crate)continue
- mat=dress(piece,action);if(!mat)continue
+ if(!piece.pet)mat=dress(piece,action);if(!mat)continue
  if(!bagOn&&(parent===bag||piece.name==='Harness'||piece.name==='Stud'))continue
  const m=M[parent],ramp=colors[mat],lx=-.47*m[0]+.68*m[4]+.56*m[8],ly=-.47*m[1]+.68*m[5]+.56*m[9],lz=-.47*m[2]+.68*m[6]+.56*m[10]
  for(let i=0,k=0;i<V.length;i+=6,k+=4){

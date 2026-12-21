@@ -1,3 +1,4 @@
+import { ArthurMoves } from './ArthurMoves';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { DEPTH_SPEED, newWalker, PICK_DEPTH, REACH, stepWalker, WALK_SPEED } from '../domain/wander';
@@ -92,12 +93,14 @@ function usePen(root: React.RefObject<HTMLDivElement>, held: boolean, mood: Emot
     const tick = frameClock();
     const keys = new Set<string>(); let steered = false, lastTaken = -1;
     const keyOf = (e: KeyboardEvent) => { const t = e.target as HTMLElement | null; if (e.ctrlKey || e.metaKey || e.altKey || t?.closest('input, textarea, select, [contenteditable="true"]')) return ''; const k = e.key.toLowerCase(); return k.length === 1 && 'wasd'.includes(k) ? k : ''; };
-    /** Arthur's own keys: the arrows, Shift to run, Space to jump, E for the crate, Escape to stop. */
+    /** Arthur's own keys: the arrows, Shift to run, Space to jump, E for the crate, C to crouch (or slide, running), X to roll, Escape to stop. */
     const arthurKey = (e: KeyboardEvent) => {
       const a = arthur.current, t = e.target as HTMLElement | null, k = e.key.toLowerCase();
-      if (!a || !penView.actors?.live || penView.exploring || e.ctrlKey || e.metaKey || e.altKey || t?.closest('input, textarea, select, [contenteditable="true"]') || document.querySelector('dialog[open], [aria-modal="true"]')) return;
+      if (!a || !penView.actors?.live || (penView.exploring && !a.indoors) || e.ctrlKey || e.metaKey || e.altKey || t?.closest('input, textarea, select, [contenteditable="true"]') || document.querySelector('dialog[open], [aria-modal="true"]')) return;
       if (ARROWS[k]) keys.add(ARROWS[k]);
       else if (k === 'e') { if (!e.repeat) a.use(); }
+      else if (k === 'c') { if (!e.repeat) a.perform('Crouch'); }
+      else if (k === 'x') { if (!e.repeat) a.perform('Roll'); }
       else if (k === ' ' && !t?.closest('button, a, [role="button"]')) { if (!e.repeat) a.jump(); }
       else if (k === 'escape' && a.stop()) e.stopImmediatePropagation();   // (it only stops him: the pen stays full screen)
       else return;
@@ -110,15 +113,16 @@ function usePen(root: React.RefObject<HTMLDivElement>, held: boolean, mood: Emot
     // tap and slide: press on the pen and drag, and he walks the way the finger has gone from where it touched (left or right along the valley, up or down into the meadow); lift to let him go
     const SLIDE = 12;
     let pid = -1, ox = 0, oy = 0, prevX = 0, prevY = 0, vertical = false, slid = false;
+    const inRoom = () => !!penView.actors?.live && penView.actors.indoors;   // (Arthur walks the room's floor: a slide steers him there too)
     const setTouch = (k: string, on: boolean) => { if (on) keys.add(k); else keys.delete(k); };
-    const onDown = (e: PointerEvent) => { const t = e.target as Element | null; if (e.button > 0 || t?.closest('button, a, input, select, textarea, [role="button"], .emoticon, .disc-layer, .disc-floor, .pen-inv, .pen-needs, .pen-hit')) return; if (pid >= 0) { if (e.pointerId !== pid && slid && !vertical && !penView.exploring && penView.actors?.live) arthur.current?.jump(); return; }   /* (a second finger while the first steers: he jumps in his stride) */ pid = e.pointerId; prevX = ox = e.clientX; prevY = oy = e.clientY; vertical = false; slid = false; };
+    const onDown = (e: PointerEvent) => { const t = e.target as Element | null; if (e.button > 0 || t?.closest('button, a, input, select, textarea, [role="button"], .emoticon, .disc-layer, .disc-floor, .pen-inv, .pen-needs, .pen-hit')) return; if (pid >= 0) { if (e.pointerId !== pid && slid && !vertical && (!penView.exploring || inRoom()) && penView.actors?.live) arthur.current?.jump(); return; }   /* (a second finger while the first steers: he jumps in his stride) */ pid = e.pointerId; prevX = ox = e.clientX; prevY = oy = e.clientY; vertical = false; slid = false; };
     const onMove = (e: PointerEvent) => {
       if (e.pointerId !== pid) return;
       const dx = e.clientX - ox, dy = e.clientY - oy;
       if (!slid && Math.hypot(dx, dy) < SLIDE) return;
-      if (!slid) { vertical = !!penView.pan && Math.abs(dy) > Math.abs(dx); slid = true; try { card0?.setPointerCapture(pid); } catch { /* gone */ } }
+      if (!slid) { vertical = !inRoom() && !!penView.pan && Math.abs(dy) > Math.abs(dx); slid = true; try { card0?.setPointerCapture(pid); } catch { /* gone */ } }
       if (vertical) { penView.pan?.(prevY - e.clientY); prevY = e.clientY; return; }
-      if (penView.exploring) { penView.panX?.(prevX - e.clientX); prevX = e.clientX; return; }
+      if (penView.exploring && !inRoom()) { penView.panX?.(prevX - e.clientX); prevX = e.clientX; return; }
       setTouch('d', dx > SLIDE); setTouch('a', dx < -SLIDE); setTouch('s', dy > SLIDE); setTouch('w', dy < -SLIDE);
     };
     const onUp = (e: PointerEvent) => { if (e.pointerId !== pid) return; pid = -1; for (const k of 'wasd') keys.delete(k); if (slid) { const eat = (c: Event) => { c.stopPropagation(); c.preventDefault(); }; card0?.addEventListener('click', eat, { capture: true, once: true }); setTimeout(() => card0?.removeEventListener('click', eat, true), 0); } slid = false; };
@@ -143,13 +147,15 @@ function usePen(root: React.RefObject<HTMLDivElement>, held: boolean, mood: Emot
         /** what lies where he has been steered to is picked up, once */
         const pickUp = () => {
           const at = list.findIndex(it => Math.abs(it.x - w.pos) <= REACH && Math.abs(it.depth - w.depth) <= PICK_DEPTH);
-          if (at >= 0 && list[at].id !== lastTaken) { lastTaken = list[at].id; collect(list[at]); }
+          if (at >= 0 && list[at].id !== lastTaken) { lastTaken = list[at].id; collect(list[at]); arthur.current?.stoop(); }
         };
         if (leads) {
           if (a.pos !== w.pos) a.place(w.pos, w.depth);   // (just come in, or the map sent them somewhere)
-          if (!penView.exploring) {
+          if (!penView.exploring || a.indoors) {
             const dx = (keys.has('d') ? 1 : 0) - (keys.has('a') ? 1 : 0), dz = (keys.has('s') ? 1 : 0) - (keys.has('w') ? 1 : 0);
             a.step(dt, { dx, dz, run: keys.has('shift') }, penView.maxDepth, heldRef.current);
+          }
+          if (!penView.exploring) {
             if (a.pos !== w.pos) { w.dir = w.face = a.pos > w.pos ? 1 : -1; }
             w.pos = a.pos; w.depth = w.depthTo = a.depth; w.goal = null;
             pickUp();
@@ -267,6 +273,7 @@ export function BobrPen({ stage, emotion, onBobr, bobrLabel, bobrOn, talking, on
         <button type="button" className="pen-full-mark pen-arthur-mark" aria-label={t('penArthur')} title={t('penArthur')} aria-pressed={withArthur} onClick={() => setWithArthur(v => !v)}>
           <svg viewBox="0 0 12 12" shapeRendering="crispEdges" aria-hidden="true"><path d="M4 0h3v1h-3zM3 1h5v1h-5zM1 2h7v1h-7zM0 3h6v1h-6zM0 4h1v1h-1zM3 4h5v1h-5zM3 5h4v1h-4zM2 6h7v1h-7zM1 7h1v1h-1zM3 7h4v1h-4zM8 7h1v1h-1zM1 8h1v1h-1zM3 8h4v1h-4zM3 9h2v1h-2zM6 9h2v1h-2zM2 10h2v1h-2zM7 10h2v1h-2zM2 11h3v1h-3zM7 11h3v1h-3z" fill="currentColor" /></svg>
         </button>, card)}
+      {canArthur && withArthur && card && !away && createPortal(<ArthurMoves arthur={arthur} />, card)}
       {emotion === 'HUNGRY' && (hay > 0 || berry > 0) && (
         <div className="bobr-food">
           {hay > 0 && <Slot id="hay" n={hay} as="button" aria-label={t('feedAria')} title={t('feedAria')} onClick={() => actions.feedBobr()} />}

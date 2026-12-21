@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { MEADOW_SPAN } from './penMeadow';
-import { heightOf, HOP, jump, newParty, partyAt, RUN, stepParty, useCrate, WALK, walkTo, type Party } from './arthur';
+import { heightOf, HOP, jump, newParty, partyAt, perform, RUN, stepParty, useCrate, WALK, walkTo, type Party } from './arthur';
 
 const STILL = { dx: 0, dz: 0, run: false };
 const run = (p: Party, seconds: number, steer = STILL, front = MEADOW_SPAN, stay = false) => { for (let i = 0; i < seconds * 60; i++) stepParty(p, 1 / 60, steer, front, stay); };
@@ -123,5 +123,91 @@ describe('Arthur in the pen', () => {
     expect(partyAt(p, { x: p.bobr.x, y: p.bobr.y - 10 })).toBe('bobr');
     expect(partyAt(p, { x: p.crate.x, y: p.crate.y - 7 })).toBe('crate');
     expect(partyAt(p, { x: p.arthur.x - 60, y: p.arthur.y })).toBeNull();
+  });
+});
+
+describe('Arthur in a room', () => {
+  const room = () => { const p = newParty(-30, 28, 56); p.minX = -100; p.maxX = 100; return p; };
+
+  it('stops at the walls, and so does Bóbr', () => {
+    const p = room();
+    run(p, 6, { dx: 1, dz: 0, run: true }, 56);
+    expect(p.arthur.x).toBe(100);
+    expect(p.bobr.x).toBeLessThanOrEqual(100);
+    walkTo(p, { x: -900, y: 28 });
+    run(p, 10, STILL, 56);
+    expect(p.arthur.x).toBeCloseTo(-100, 0);
+  });
+
+  it('has no crate to tap or fetch when it was left elsewhere', () => {
+    const p = room();
+    p.crateHere = false;
+    useCrate(p);
+    expect(p.target).toBeNull();
+    expect(partyAt(p, p.crate)).not.toBe('crate');
+  });
+});
+
+describe('the workshop movements', () => {
+  it('plays a chain to its end and goes back to standing', () => {
+    const p = at();
+    expect(perform(p, 'Nap')).toBe(true);
+    run(p, 3);
+    expect(p.arthur.act).toBe('Sleep');
+    run(p, 9);
+    expect(p.arthur.act).toBe('Idle');
+    expect(p.seq).toEqual([]);
+  });
+
+  it('is left off as soon as he is steered', () => {
+    const p = at();
+    perform(p, 'Wave');
+    run(p, .2, { dx: 1, dz: 0, run: false });
+    expect(p.seq).toEqual([]);
+    expect(p.arthur.act).toBe('Walk');
+  });
+
+  it('brings Bóbr over before he is hugged', () => {
+    const p = at();
+    perform(p, 'Hug Bóbr');
+    run(p, 1.5);
+    expect(p.arthur.act).toBe('Hug Bóbr');
+    expect(Math.abs(Math.abs(p.bobr.x - p.arthur.x) - 24)).toBeLessThan(1);
+  });
+
+  it('crouches, creeps, rises, and slides out of a run', () => {
+    const p = at();
+    perform(p, 'Crouch');
+    run(p, 1, { dx: 1, dz: 0, run: false });
+    expect(p.arthur.act).toBe('Crouch walk');
+    perform(p, 'Crouch');
+    run(p, 1, { dx: 1, dz: 0, run: true });
+    expect(p.arthur.act).toBe('Run');
+    perform(p, 'Crouch');
+    run(p, .1);
+    expect(p.arthur.act).toBe('Slide');
+    run(p, 1);
+    expect(p.arthur.act).toBe('Crouch');
+  });
+
+  it('rolls forward', () => {
+    const p = at(), x = p.arthur.x;
+    perform(p, 'Roll');
+    run(p, 1);
+    expect(p.arthur.x).toBeGreaterThan(x + 30);
+  });
+
+  for (const [kind, way] of [['Push', 1], ['Pull', -1], ['Drag', -1]] as const) it(`${kind.toLowerCase()}s the crate`, () => {
+    const p = at(), x = p.crate.x;
+    expect(perform(p, kind)).toBe(true);
+    run(p, 8);
+    expect(p.haul).toBeNull();
+    expect(p.crate.x - x).toBeCloseTo(48 * way, 0);
+  });
+
+  it('does none of it with the crate in his arms', () => {
+    const p = at();
+    useCrate(p); run(p, 6);
+    expect(perform(p, 'Wave')).toBe(false);
   });
 });
