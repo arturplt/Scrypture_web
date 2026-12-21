@@ -125,7 +125,7 @@ export function mountNativePen(cv: HTMLCanvasElement, setLocation: (place: strin
     return { w, h, px: e.pivot[0], py: e.pivot[1] };
   };
   const layer = document.createElement('canvas'), lg = layer.getContext('2d')!;
-  let zoomNow = 0, offsetX = 0, offsetY = 0, unit = 1, W = 0, H = 0, dpr = 0, dirty = true, avatar: HTMLCanvasElement | null = null;
+  let rev = 0, zoomNow = 0, offsetX = 0, offsetY = 0, unit = 1, W = 0, H = 0, dpr = 0, dirty = true, avatar: HTMLCanvasElement | null = null;
   let sky: Sky = { stars: [], lines: [] };
   let viewLeft = 0, viewFloor = 0, insideRoom = -1, suppress = false;
   let last = 0, clock = 0, acc = 0, skyAt = -Infinity, night = 0, sunX = 0, sunUp = 0;
@@ -281,7 +281,10 @@ export function mountNativePen(cv: HTMLCanvasElement, setLocation: (place: strin
     }
     if (scopeIsOn() || (e.target as Element).closest('button,a,.emoticon,.disc-layer,.pen-needs,.pen-inv,.pen-build')) return;
     const rect = cv.getBoundingClientRect(), x = (e.clientX - rect.left) / unit, y = (e.clientY - rect.top) / unit;
-    const b = avatar?.getBoundingClientRect();
+    // Arthur's company stands in Bóbr's place. While building, taps build.
+    const actors = !penView.build.open && !penView.exploring && penView.actors?.live ? penView.actors : null;
+    if (actors?.tap(x, y)) return;
+    const b = penView.actors?.live ? null : avatar?.getBoundingClientRect();
     if (b && e.clientX >= b.left && e.clientX < b.right && e.clientY >= b.top && e.clientY < b.bottom) return;
     const { tool, row } = penView.build;
     if (tool?.startsWith('soil:')) {
@@ -354,7 +357,9 @@ export function mountNativePen(cv: HTMLCanvasElement, setLocation: (place: strin
       const m = sign.mark;
       actions.fieldNote(m.species, m.kind === 'track' ? 'tracks' : 'feeding', RARE_SPECIES.test(m.name));
       say(m.name + (m.kind === 'track' ? ' tracks' : ' feeding sign'), sign.x, sign.y - 8);
+      return;
     }
+    actors?.walk(x, y);
   };
   // Build mode with nothing in hand: pick something up and drag it. Sideways moves it along; up and down moves it between depths outdoors, or within the room indoors.
   // Undo (Ctrl+Z) for what was built, moved or taken back here; Delete takes back what is picked up.
@@ -459,6 +464,7 @@ export function mountNativePen(cv: HTMLCanvasElement, setLocation: (place: strin
     if (dirty || devicePixelRatio !== dpr || penView.zoom !== zoomNow || !avatar?.isConnected) {
       dpr = devicePixelRatio || 1;
       dirty = false;
+      rev++;
       zoomNow = penView.zoom;
       const size = grid(host.clientWidth, host.clientHeight, dpr, zoomNow);
       unit = size.unit;
@@ -528,6 +534,7 @@ export function mountNativePen(cv: HTMLCanvasElement, setLocation: (place: strin
       avatar.style.left = Math.round(offsetX + (mid + (inside ? horizontal : -horizontal)) * unit - avatar.width / 2) + 'px';
       avatar.style.top = Math.round(offsetY + feet * unit) - avatar.height + 'px';
     }
+    penView.actors?.draw({ canvas: cv, rev, unit, W, H, left, floor, indoors: !!inside });
     hits.length = targets.length = markHits.length = 0;
     if (inside) {
       const at = { chunk: roomChunk(insideRoom), level: roomLevel(insideRoom) };

@@ -103,6 +103,22 @@ it('navigates the cottage and tunnel cutaway without moving the saved anchor, th
 
     const click = (clientX: number, clientY: number) =>
       listeners.get('click')!({ clientX, clientY, target: { closest: () => false } });
+    // Arthur is drawn from the ground's own place. A tap is his company's first, then the scenery's; bare grass is somewhere to walk.
+    const arthur = { live: true, draw: vi.fn(), tap: vi.fn((x: number) => x === 7), walk: vi.fn(), head: () => ({ x: 0, y: 0 }) };
+    penView.actors = arthur;
+    penView.apply!(1020);
+    expect(arthur.draw).toHaveBeenLastCalledWith(expect.objectContaining({ unit: 1, W: 400, H: 400, left: 44 * 256 - 200, floor: 322, indoors: false }));
+    click(7, 300);
+    expect(arthur.walk).not.toHaveBeenCalled();
+    click(120, 316);
+    expect(arthur.walk).toHaveBeenLastCalledWith(120, 316);
+    penView.build.open = true;
+    click(120, 316);
+    penView.build.open = false;
+    expect(arthur.walk).toHaveBeenCalledTimes(1);
+    expect(places).toEqual([]);
+    penView.actors = null;
+
     click(278, 197 + 70);
     expect(places[places.length - 1]).toBe('cottage');
     penView.apply!(1100);

@@ -975,6 +975,7 @@ export const en = {
   "luckyShot": "LUCKY SHOT!",
   "rockThrowing": "Rock Throwing",
   "penZoom": "Zoom",
+  "penArthur": "Walk with Arthur",
   "penFull": "Full screen pen",
   "gamesHint": "Rock Throwing and Paperplane.",
   "arcadeMode": "Arcade Mode",

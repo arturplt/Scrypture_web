@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
 import { createPortal } from 'react-dom';
 import { prefersReducedMotion } from './CompleteFx';
+import { penView } from './penView';
 
 /** How long the XP stars take to fly from Bóbr to the level bar (the bar fills when they land), ms. */
 export const XP_FLY_MS = 750;
@@ -68,7 +69,25 @@ export function BobrBubble({ text, onClick, label, live, kind = 'say', onDismiss
     const el = ref.current, card = el?.closest<HTMLElement>('.pen-card');
     if (!el || !card) return;
     // placed over him once he has stopped (he stands still while he talks, see BobrPen `talking`), and again if the window changes size: the bubble itself never moves about
+    let raf = 0;
+    /** Bóbr behind Arthur (ui/arthurLayer.ts): the ground may slide under him while he talks, so the bubble goes with him */
+    const follow = (layer: HTMLElement) => {
+      const op = (el.offsetParent ?? card) as HTMLElement, c = op.getBoundingClientRect(), r = layer.getBoundingClientRect();
+      const left = r.left - c.left - op.clientLeft, foot = c.bottom - (op.offsetHeight - op.clientHeight - op.clientTop) - r.top, half = el.offsetWidth / 2 + 4, W = op.clientWidth;
+      let was = '';
+      const frame = () => {
+        const a = penView.actors;
+        if (!a?.live) { place(); return; }
+        const h = a.head(), x = Math.round(Math.max(half, Math.min(W - half, left + h.x))), y = Math.round(foot - h.y + 8);
+        if (was !== `${x} ${y}`) { was = `${x} ${y}`; el.style.left = `${x}px`; el.style.top = 'auto'; el.style.bottom = `${y}px`; }
+        raf = requestAnimationFrame(frame);
+      };
+      frame();
+    };
     const place = () => {
+      cancelAnimationFrame(raf);
+      const layer = penView.actors?.live && card.querySelector<HTMLElement>('.arthur-layer');
+      if (layer) { follow(layer); return; }
       const img = card.querySelector<HTMLElement>('.bobr-img'); if (!img) return;
       const c = (el.offsetParent ?? card).getBoundingClientRect(), r = img.getBoundingClientRect();
       const op = (el.offsetParent ?? card) as HTMLElement, bl = op.clientLeft, bb = op.offsetHeight - op.clientHeight - op.clientTop;   // (left and bottom are measured from the padding box: inside the frame's border)
@@ -79,7 +98,7 @@ export function BobrBubble({ text, onClick, label, live, kind = 'say', onDismiss
     place();
     const later = window.setTimeout(place, 250);   // (once he has settled: he may have been mid-step when it opened)
     window.addEventListener('resize', place);
-    return () => { clearTimeout(later); window.removeEventListener('resize', place); };
+    return () => { clearTimeout(later); cancelAnimationFrame(raf); window.removeEventListener('resize', place); };
   }, [text, kind]);
   return <button ref={ref} type="button" className={live ? 'bobr-say bobr-say-live' : 'bobr-say'} data-kind={kind} role="status" aria-label={`${label}: ${text}`}
     style={onDismiss ? { touchAction: 'none' } : undefined}

@@ -976,6 +976,7 @@ export const la: Record<Key, string> = {
   "luckyShot": "IACTUS FELIX!",
   "rockThrowing": "Lapides Iacere",
   "penZoom": "Prope",
+  "penArthur": "Cum Arturo ambulare",
   "penFull": "Saeptum per totum scrinium",
   "gamesHint": "Lapides iacere et charta volans.",
   "arcadeMode": "Modus Arcadius",
