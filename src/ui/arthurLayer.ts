@@ -3,7 +3,7 @@ import { uiPlay } from '../audio/uiSound';
 import { cancel, heightOf, HOP, jump, newParty, partyAt, perform, setDrowsy, stepParty, TICKS, together, useCrate, walkTo, type ArthurAct, type Body, type Gesture, type Move, type Steer } from '../domain/arthur';
 import { BACK, MEADOW_SPAN } from '../domain/penMeadow';
 import { CHUNK } from '../domain/penWorld';
-import { drawArthur, drawCompanion } from './arthurActors';
+import { createActors } from './arthurActors';
 import { pickMark } from './penMarker';
 import type { Door, PenActors, PenProjection } from './penView';
 
@@ -17,17 +17,21 @@ const KEPT = 490;
 export interface ArthurLayer extends PenActors {
   /** where he is, as the Pen counts it: along the valley (Pen widths) and into the meadow (0 the back, 1 the front) */ readonly pos: number; readonly depth: number;
   /** put all three down here, the crate beside them */ place(pos: number, depth: number): void;
-  step(dt: number, steer: Steer, maxDepth: number, stay: boolean): void;
+  /** `loot`: what lies on the ground outdoors; the id of what Bóbr has just got to, else -1 */ step(dt: number, steer: Steer, maxDepth: number, stay: boolean, loot?: readonly Loot[]): number;
   /** put away (Bóbr's own picture stands in): his menu, his sleep, a game, the binoculars */ suspend(on: boolean): void;
   use(): void;
   perform(move: Move): boolean;
   /** bedtime */ drowsy(on: boolean): void;
+  /** which Bóbr follows (ui/arthurActors.d.ts) */ grow(stage: number): void;
   /** he stoops for what was just picked up, once he stands still */ stoop(): void;
   /** what he could do now */ readonly state: { low: boolean; holding: boolean; crate: boolean };
   /** he jumps; with the crate in his arms he sets it down instead */ jump(): void;
   /** forget where he was going; false if he was not going anywhere */ stop(): boolean;
   destroy(): void;
 }
+
+/** something lying on the ground: `x` along the valley and `depth` into the meadow, as BobrPen keeps them */
+export interface Loot { id: number; x: number; depth: number }
 
 /** how far to the side of a door he can be and still go through it with E (native pixels) */
 const DOOR_REACH = 56;
@@ -38,6 +42,11 @@ const DOOR_REACH = 56;
  */
 export function mountArthur(cv: HTMLCanvasElement, root: HTMLElement, onBobr: () => void): ArthurLayer {
   const g = cv.getContext('2d')!, poses = new Map<string, HTMLCanvasElement>();
+  // (building a Bóbr's models takes a moment: each stage is made once, when first wanted)
+  const made = new Map<number, ReturnType<typeof createActors>>();
+  const actorsOf = (stage: number) => { let a = made.get(stage); if (!a) made.set(stage, a = createActors(stage)); return a; };
+  let stage = 3, actors: ReturnType<typeof createActors> | null = null;
+  const current = () => actors ??= actorsOf(stage);
   /** the door the triangle is over (null: it is over the crate, or nowhere) */
   let door: Door | null = null;
   let out = newParty(0, 0), party = out, away = true, shown = false, rev = -1, clock = 0, view: PenProjection | null = null;
@@ -55,8 +64,8 @@ export function mountArthur(cv: HTMLCanvasElement, root: HTMLElement, onBobr: ()
     let c = poses.get(key);
     if (!c) {
       c = document.createElement('canvas');
-      if (kind === 'bobr') drawCompanion(c, 64, rot * TAU / TURNS, TILT, act, f / frames, true, true, SCALE);
-      else drawArthur(c, 80, rot * TAU / TURNS, TILT, act, f / frames, true, true, SCALE, kind === 'crate');
+      if (kind === 'bobr') current().drawCompanion(c, 64, rot * TAU / TURNS, TILT, act, f / frames, true, true, SCALE);
+      else current().drawArthur(c, 80, rot * TAU / TURNS, TILT, act, f / frames, true, true, SCALE, kind === 'crate');
       if (poses.size >= KEPT) poses.delete(poses.keys().next().value!);
       poses.set(key, c);
     }
@@ -76,7 +85,7 @@ export function mountArthur(cv: HTMLCanvasElement, root: HTMLElement, onBobr: ()
     if (!holding && party.crateHere) crateAt = { room: here, x: party.crate.x, y: party.crate.y, a: party.crate.a };
     here = room;
     party = room ? newParty(-30, IN_SPAN / 2, IN_SPAN) : out;
-    if (room) { party.bobr.x = 30; party.arthur.a = 0; }
+    if (room) { party.bobr.x = 30; party.arthur.a = 0; party.pace = out.pace; }
     cancel(party);
     Object.assign(party, { holding, target: null, busy: null, burst: null, low: false, shift: 0, hop: null, landing: 0, trail: [], crateHere: holding || crateAt.room === room });
     if (!holding && party.crateHere) Object.assign(party.crate, { x: crateAt.x, y: crateAt.y, a: crateAt.a });
@@ -95,20 +104,36 @@ export function mountArthur(cv: HTMLCanvasElement, root: HTMLElement, onBobr: ()
     get indoors() { return !!here; },
     get live() { return shown; },
     place(pos, depth) {
+      const pace = out.pace;
       out = newParty(pos * CHUNK, depth * MEADOW_SPAN, out.front);
+      out.pace = pace;
       crateAt = { room: '', x: out.crate.x, y: out.crate.y, a: out.crate.a };
       if (here) Object.assign(party, { holding: false, crateHere: false }); else party = out;
     },
-    step(dt, steer, maxDepth, stay) {
+    step(dt, steer, maxDepth, stay, loot = []) {
       const up = party.hop !== null;
-      clock += dt; stepParty(party, dt, steer, here ? party.front : maxDepth * MEADOW_SPAN, stay);
+      clock += dt;
+      // Bóbr fetches what lies within a pen's width of Arthur, nearest first: not from a room, nor at bedtime.
+      let got: Loot | null = null, near = Infinity;
+      if (!here && !party.drowsy) for (const it of loot) {
+        const x = it.x * CHUNK, d = Math.abs(x - party.bobr.x);
+        if (Math.abs(x - party.arthur.x) <= CHUNK && d < near) { near = d; got = it; }
+      }
+      party.loot = got ? { x: got.x * CHUNK, y: got.depth * MEADOW_SPAN } : null;
+      party.found = false;
+      stepParty(party, dt, steer, here ? party.front : maxDepth * MEADOW_SPAN, stay);
       if (up && party.hop === null) uiPlay('bounce', 0);
+      return got && party.found ? got.id : -1;
     },
     suspend(on) { away = on; if (on) show(false); },
     use() { const way = shown ? door : null; door = null; if (way) way.enter(); else useCrate(party); },
     perform(move) { const ok = perform(party, move); if (ok) { uiPlay('bounce', move === 'Roll' ? .6 : .3); buzz('tap'); } return ok; },
     stoop() { party.stoop = true; },
     drowsy(on) { setDrowsy(party, on); },
+    grow(next) {
+      if (next !== stage) { stage = next; actors = null; poses.clear(); }
+      out.pace = party.pace = current().stride / 20;
+    },
     get state() { return { low: party.low, holding: party.holding, crate: party.holding || party.crateHere }; },
     jump: hop,
     stop() { const was = !!party.target || !!party.seq.length || !!party.haul; party.target = null; cancel(party); return was; },

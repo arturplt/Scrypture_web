@@ -10,6 +10,7 @@ import { meadowBack } from '../domain/penMeadow';
 import { CHUNK } from '../domain/penWorld';
 import { greenAt } from '../domain/valley';
 import { mountArthur, type ArthurLayer } from './arthurLayer';
+import { rigStageOf } from './rigSprites';
 import { useT } from '../i18n/useT';
 import { BobrView } from './BobrView';
 import { Slot } from './Inventory';
@@ -155,7 +156,9 @@ function usePen(root: React.RefObject<HTMLDivElement>, held: boolean, mood: Emot
           if (!penView.exploring || a.indoors) {
             const dx = (keys.has('d') ? 1 : 0) - (keys.has('a') ? 1 : 0), dz = (keys.has('s') ? 1 : 0) - (keys.has('w') ? 1 : 0);
             a.drowsy(moodRef.current === 'SLEEPY');
-            a.step(dt, { dx, dz, run: keys.has('shift') }, penView.maxDepth, talkRef.current);
+            const got = a.step(dt, { dx, dz, run: keys.has('shift') }, penView.maxDepth, talkRef.current, list);
+            const found = got >= 0 && got !== lastTaken ? list.find(it => it.id === got) : undefined;
+            if (found) { lastTaken = found.id; collect(found); }
           }
           if (!penView.exploring) {
             if (a.pos !== w.pos) { w.dir = w.face = a.pos > w.pos ? 1 : -1; }
@@ -230,7 +233,7 @@ function usePen(root: React.RefObject<HTMLDivElement>, held: boolean, mood: Emot
 
 export function BobrPen({ stage, emotion, onBobr, bobrLabel, bobrOn, talking, onSign, signLabel, choice }: { /** a speech bubble is up over him: he stands still while he talks */ talking?: boolean;  /** tapping Bóbr opens his disc: the choices stand round it as icons */ choice?: { open: boolean; items: PenChoice[]; onClose: () => void }; /** the Start Here sign on the ground */ onSign?: () => void; signLabel?: string; /** tapping Bóbr (opens / closes his disc) */ onBobr?: () => void; bobrLabel?: string; bobrOn?: boolean; stage: BobrStage; emotion: Emotion }) {
   const root = useRef<HTMLDivElement>(null);
-  const t = useT(), inv = useAppState(s => s.inventory), hay = inv.hay ?? 0, berry = inv.berry ?? 0;   // (a hungry Bóbr who has come to the front shows what he could be fed)
+  const level = useAppState(s => s.stats.level), t = useT(), inv = useAppState(s => s.inventory), hay = inv.hay ?? 0, berry = inv.berry ?? 0;   // (a hungry Bóbr who has come to the front shows what he could be fed)
   const scopeOn = useScopeOn();   // (the binoculars are up: Bóbr stands still, out of sight)
   const sleepy = emotion === 'SLEEPY', away = !!bobrOn || scopeOn;   // (at bedtime Arthur and Bóbr stay, and lie down to sleep)
   const arthur = useRef<ArthurLayer | null>(null), arthurCanvas = useRef<HTMLCanvasElement>(null);
@@ -248,6 +251,9 @@ export function BobrPen({ stage, emotion, onBobr, bobrLabel, bobrOn, talking, on
     arthur.current = penView.actors = layer;
     return () => { arthur.current = penView.actors = null; layer.destroy(); };
   }, [canArthur, withArthur]);
+  // Bóbr grows with the level (the pack's Adult F is not used: nothing says which he is).
+  const grown = { hatchling: 0, baby: 1, young: 2, adult: 3, ancient: 5 }[rigStageOf(stage, level)];
+  useEffect(() => { arthur.current?.grow(grown); }, [grown, canArthur, withArthur]);
   const [card, setCard] = useState<Element | null>(null);
   useEffect(() => { setCard(root.current?.closest('.pen-card') ?? null); }, []);
   useEffect(() => {

@@ -1,4 +1,279 @@
-// Arthur, the crate and Bóbr: software-rendered models. Generated from Arthur_Workshop (model, cargo, wardrobe, beaver, pair, render, fur); apart from Bóbr's resting poses, added below.
+// Arthur, the crate and Bóbr: software-rendered models. Generated from Arthur_Workshop (model, cargo, wardrobe, pair, render, fur) and Bobr_Stages (stages.js: Bóbr's six looks); Bóbr's resting poses are added by hand.
+const boberNames=['Hatchling','Baby','Young','Adult M','Adult F','Ancient'];function createBober(stage){
+// Bóbr. Right-handed Y-up model. A unit is approximately one sprite pixel.
+const ramps={
+ pine:'162632 254031 396135 619136 9ab943',leaf:'22322c 395523 5d8527 89ab34 c9dc64',
+ gold:'733725 b96629 eba635 ffd55a fff39c',brass:'532934 925023 c47c31 f8b94d ffe39a',
+ leather:'341e29 5b2d28 924830 bc663a e19249',hide:'241a27 40202b 67372b 8e4830 b66331',
+ boot:'291b29 432333 713633 9e4e2d ce7340',sole:'171624 251929 38212e 593434 743e32',
+ red:'581d32 942139 c43532 eb5033 ff8251',wine:'481e34 791c32 98283a bb322c e0523a',
+ skin:'a54836 d97146 f3a160 ffc482 ffdf9d',peach:'ae4438 d85c42 ed7750 ff935a ffa272',
+ hair:'301726 59202a 883729 b8552b db7534',bang:'4a1c22 76222a a64325 ce652e f1933f',
+ cream:'854637 b07145 d99857 f5cb86 ffeaa5',bark:'251828 422534 5c3436 814432 995739',
+ ink:'171222 171222 1c1321 261b2b 2e1d2a',eye:'151520 161427 211930 2c1b2b 372137',
+ snow:'ffe8bc fff1cf fffbe4 ffffff ffffff',roll:'663130 994325 c16c33 e29548 fcc071'
+}
+const PI=Math.PI,TAU=2*PI,{sin,cos,sqrt,abs,pow}=Math
+const add=(a,b)=>a.map((v,i)=>v+b[i]),sub=(a,b)=>a.map((v,i)=>v-b[i]),mul=(a,k)=>a.map(v=>v*k),cross=([x,y,z],[a,b,c])=>[y*c-z*b,z*a-x*c,x*b-y*a],dot=(a,b)=>a.reduce((s,x,i)=>s+x*b[i],0),unit=a=>mul(a,1/(Math.hypot(...a)||1)),sp=(x,p)=>Math.sign(x)*abs(x)**p
+const bones=[],pieces=[]
+let parent
+function bone(name,pivot,up=-1){parent=bones.length;bones.push({name,pivot,up});return parent}
+function surface(name,mat,rings,reverse=false){
+ const n=rings[0].length,P=rings.flat(),N=P.map(()=>[0,0,0]),I=[]
+ function tri(a,b,c){
+ if(reverse)[b,c]=[c,b]
+ let u=cross(sub(P[b],P[a]),sub(P[c],P[a]));if(dot(u,u)<1e-11)return
+ I.push(a,b,c);for(let j of [a,b,c])N[j]=add(N[j],u)
+ }
+ for(let j=0;j<rings.length-1;j++)for(let i=0;i<n;i++){
+ let a=j*n+i,b=j*n+(i+1)%n;tri(a,b,b+n);tri(a,b+n,a+n)
+ }
+ pieces.push({name,mat,parent,P,N:N.map(unit),I})
+}
+const ring=(n,fn)=>Array.from({length:n},(_,i)=>fn(TAU*i/n,i))
+function orb(name,mat,o,r,p=1,n=16,m=10,rot=0){
+ let list=[]
+ for(let j=0;j<=m;j++){
+ let t=PI*(j/m-.5)
+ list.push(ring(n,a=>{
+ let x=r[0]*sp(cos(t)*cos(a),p),y=r[1]*sp(sin(t),p),z=r[2]*sp(cos(t)*sin(a),p)
+ return add(o,[x*cos(rot)-y*sin(rot),x*sin(rot)+y*cos(rot),z])
+ }))
+ }
+ surface(name,mat,list,true)
+}
+function lathe(name,mat,levels,p=.86,n=20){
+ surface(name,mat,levels.map(([y,x,z,d=0])=>ring(n,t=>[x*sp(cos(t),p),y,d+z*sp(sin(t),p)])),true)
+}
+function sweep(name,mat,coords,n=10,axis=[0,0,1],p=1){
+ let rows=coords.map((q,i)=>{
+ let t=unit(sub(coords[Math.min(coords.length-1,i+1)].slice(0,3),coords[Math.max(0,i-1)].slice(0,3)))
+ let a=unit(cross(t,axis));if(!dot(a,a))a=[1,0,0]
+ let b=cross(t,a)
+ return ring(n,u=>add(q.slice(0,3),add(mul(a,sp(cos(u),p)*q[3]),mul(b,sp(sin(u),p)*(q[4]??q[3])))))
+ })
+ surface(name,mat,rows)
+}
+Object.assign(ramps,{
+ fur:'392034 66302c 974125 c45d2d e98a44',
+ rust:'481e29 7d3524 ac4b25 d46c30 f79b49',
+ caramel:'7d3226 b1542d de8946 fcb766 ffda90',
+ paw:'22192b 41202a 622e28 87432e b36338',
+ fin:'18172a 2b1d32 442839 674044 92574b',
+ teal:'122738 16424a 16706a 31aa89 7adaac'
+})
+const root=bone('Body',[0,10,0])
+orb('Coat','fur',[0,11,-2],[10.8,9,13.8],.91,24,16)
+orb('Bib','caramel',[0,9,5],[7.9,6.7,6.7])
+const tail=bone('Tail',[0,5,-12],root)
+sweep('Paddle','fin',[[0,6,-10,.01],[0,5,-12,2.4,3.4],[0,3.3,-15,1.9,4],[0,2.4,-19,1.8,5.6],[0,2,-23,1.7,6],[0,1.8,-26,1.5,5.4],[0,1.7,-28,1.15,4.1],[0,1.6,-29,.85,2.5],[0,1.6,-29.5,.01,.01]],18,[1,0,0])
+for(let j=0;j<4;j++)for(let i=-1;i<=1;i++){
+ let z=-18-j*2.6,x=i*3+(j%2?.65:-.65)
+ orb('Scale','hide',[x,4.35-j*.35-x*x*.03,z],[1.12,.19,.94],1.5,8,6)
+}
+for(let side of [-1,1])for(let front of [true,false]){
+ let id=(front?'Front':'Hind')+(side===1?'R':'L'),x=side*(front?6.9:7.7),z=front?7:-8
+ let leg=bone(id,[x,10,z],root)
+ orb('Haunch','fur',[x,7,z],[front?2.8:3.95,front?4.1:5.2,front?3:4.9])
+ orb('Wrist','paw',[x,4,z],[2.35,2.7,2.3])
+ bone('Foot'+id,[x,2,z],leg)
+ orb('Paw','paw',[x,1.65,z+1],[2.85,1.58,front?3.65:4.5],.77)
+ for(let k=-1;k<=1;k++)orb('Toe','hide',[x+1.56*k,1.43,z+(front?3.7:4.6)-.46*abs(k)],[.91,1.1,1.36])
+}
+const bag=bone('Neckerchief',[0,12,7],root)
+orb('Kerchief','teal',[0,12,7],[11.55,4.2,7.8])
+sweep('Fold','teal',[[0,4.8,11.3,.15],[0,7.7,12,3.6,1.1],[0,11,10,8,3]],14)
+orb('Brooch','brass',[0,7.85,13.1],[1.72,1.72,.6],.35,12,8,PI/4)
+orb('Gem','gold',[0,7.85,13.65],[1,1,.32],.38,12,8,PI/4)
+sweep('Knot','teal',[[8,12,5,.1],[10,13,2,2],[12,12,-2,1.65],[12,11,-5,.1]],10,[1,0,0])
+const face=bone('Head',[0,16,10],root)
+orb('Crown','rust',[0,20,10],[12.3,10.25,10.2],.91,28,18)
+orb('Chin','caramel',[0,14.8,16],[7.5,3.95,5.1])
+orb('Smile','ink',[0,15.6,20.85],[3.9,2.25,1.1])
+for(let s of [-1,1]){
+ orb('Ear','paw',[9*s,27,8],[3.85,3.95,2.33])
+ orb('Inner ear','leather',[9.45*s,27.35,9.55],[2.56,2.58,1.18])
+ orb('Cheek','fur',[8.25*s,17.4,13],[5,4.8,5.75])
+ orb('Tooth','snow',[1.36*s,15.12,22],[.91,1.66,.84],.35)
+ orb('Muzzle','caramel',[3.44*s,17.8,19],[4.93,3.22,3.48])
+ orb('Brow','caramel',[6*s,25.75,16.05],[1.83,.7,.75],1,14,8,-s*.25)
+ orb('Lid','eye',[6.55*s,21.76,18.34],[2.21,.42,1.03],1,12,6,s*.06)
+ for(let i of [0,1,2])orb('Freckle','leather',[(4+i*1.2)*s,17.7+(i%2)*.98,22.43-.32*i],[.31,.34,.33])
+}
+orb('Nose','ink',[0,20,22.14],[3.3,1.96,1.8],.78)
+orb('Nose glint','fin',[-.67,20.92,23.53],[1.4,.44,.37])
+for(let j=0;j<3;j++)sweep('Cowlick','rust',[[j*2-4,28,10,1.8],[j*2-3,30,10,1.55],[j*2-.9,32.9-abs(j-1)*1.45,9.4,.05]])
+for(let s of [-1,1]){
+ bone('Eye'+s,[6.55*s,22,18.4],face)
+ orb('Eye','eye',[6.55*s,22,18.4],[2.06,2.62,1.53])
+ orb('Catchlight','snow',[6.55*s-.46,22.97,19.64],[.77,.86,.55])
+}
+
+const egg=stage===0,baby=stage===1,young=stage===2,doe=stage===4,elder=stage===5
+const size=[.59,.655,.84,1,.95,1.08][stage]
+const headRatio=[1.09,1.22,1.09,1,1.03,.98][stage]
+const lengthRatio=[.55,.74,.91,1,.98,1.025][stage]
+const tailRatio=[0,.57,.83,1,.97,.93][stage]
+const silk='433244 785663 bba18a ead6ae fff2ce'
+if(egg||baby)Object.assign(ramps,{fur:'482137 863933 b45c33 eb8d4d ffbd74',rust:'5e2d32 9f472a cb6c32 ed994e ffd58a',caramel:'96452f c26f3c f0a358 ffd190 fff3c7'})
+if(young)ramps.teal='162135 29374b 365a72 3c90a5 94e6d8'
+if(doe)Object.assign(ramps,{teal:'331735 60213a 9a2f49 d34e5c ff9a74',rust:'50213a 873433 b84e30 e67440 ffac69'})
+if(elder)Object.assign(ramps,{fur:'291d33 4c303d 704537 99684d c59269',rust:'382236 614044 89604d b78358 dba877',caramel:silk,teal:'211930 39304c 58436a 76567c c39db0',silver:silk})
+for(let i=pieces.length-1;i>=0;i--){
+ const p=pieces[i]
+ if((egg&&p.parent<face)||(baby&&p.parent===bag)||(young&&['Brooch','Gem','Knot'].includes(p.name))||((egg||baby)&&p.name==='Freckle')||(elder&&p.name==='Brow')){pieces.splice(i,1);continue}
+ if(elder&&['Cowlick','Muzzle','Inner ear'].includes(p.name))p.mat='silver'
+ if(egg&&p.name==='Tooth')pieces.splice(i,1)
+}
+parent=face
+if(elder){
+ for(let s of [-1,1]){
+ orb('Silver brow','silver',[6.1*s,26,16.6],[3.8,1.45,1.5],.83,14,8,-s*.19)
+ let path=Array.from({length:33},(_,i)=>[s*6.35+4.23*cos(i*TAU/32),22.1+3.96*sin(i*TAU/32),20.44,.49])
+ sweep('Round spectacles','brass',path,8)
+ sweep('Temple','brass',[[s*10.5,22,20.4,.46],[s*12,22.3,15,.47],[s*11,24,10,.46]],8,[0,1,0])
+ sweep('Sideburn','silver',[[s*10,19,15,2.7],[s*11,16,16,2],[s*11.8,13,15,.1]],10)
+ }
+ sweep('Bridge','brass',[[-2.3,22,20.5,.47],[0,22.65,21,.48],[2.3,22,20.5,.47]],8)
+ for(let s=-1;s<=1;s++)sweep('Beard','silver',[[s*3.4,14,19,2.5],[s*3,12.4,19,2.1],[s*2.5,8+2*abs(s),17,.1]])
+}
+if(doe){
+ for(let j=0;j<3;j++)sweep('Fringe','fur',[[-6+j*2,29,14,1.65],[-3+j*2,28.6,16,1.55],[j*2,26.6,17,.1]])
+ orb('Hair clasp','brass',[-8,28,13],[1.7,1.7,.86],.38,12,6,PI/4)
+ orb('Inlay','gold',[-8,28,14],[.9,.9,.5],.36,12,6,PI/4)
+}
+if(baby||egg){
+ for(let p of pieces)if(p.name==='Eye'||p.name==='Catchlight'){
+ let [x,y,z]=bones[p.parent].pivot
+ p.P=p.P.map(([a,b,c])=>[x+1.14*(a-x),y+1.13*(b-y),z+1.14*(c-z)])
+ }
+}
+function resizePart([x,y,z],i,normal=false){
+ let sx=1,sy=1,sz=lengthRatio,oy=0,oz=0
+ if(i>=face){sx=sy=sz=headRatio;oy=(egg?20.8:baby?15.4:16)-16*sy;oz=(egg?0:10*lengthRatio)-10*sz}
+ else if(i===tail){sx=sy=sz=tailRatio;oy=2-2*sy;oz=-12*lengthRatio+12*sz}
+ else if(i===root){sx=elder?1.09:baby?.96:1}
+ if(normal)return unit([x/sx,y/sy,z/sz])
+ return mul([x*sx,y*sy+oy,z*sz+oz],size)
+}
+for(let p of pieces){p.P=p.P.map(v=>resizePart(v,p.parent));p.N=p.N.map(v=>resizePart(v,p.parent,true))}
+bones.forEach((b,i)=>b.pivot=resizePart(b.pivot,i))
+if(egg){
+ parent=root
+ const start=pieces.length
+ ramps.shell='633d4a a06b5e d79f72 f7d39c fff2ce'
+ const shellRing=(r,y,tooth=0)=>ring(24,(a,i)=>[r*cos(a),y+tooth*(i%2),r*sin(a)])
+ surface('Broken shell','shell',[shellRing(.1,0),shellRing(6,0),shellRing(10,3),shellRing(13,8),shellRing(14.2,14,4.8),shellRing(13,14,4.8),shellRing(11,8),shellRing(.1,5)],true)
+ for(let j=0;j<10;j++){let a=j*TAU/10;orb('Shell fleck','caramel',[12.7*cos(a),8.2+sin(4*a),12.7*sin(a)],[1.25,1.12,1.24],1,8,6)}
+ for(let s of [-1,1])orb('Tiny paw','paw',[s*7.5,15,11.4],[3.3,2.16,2.6])
+ for(let p of pieces.slice(start))p.P=p.P.map(v=>mul(v,size))
+}
+const rates=[.77,.82,.91,1,1,1.22],stride=[10,13,17,21,20,20][stage]
+const clips={Idle:Math.round(60*rates[stage]),Walk:Math.round(24*rates[stage]),Run:Math.round(14*rates[stage]),Sniff:42,Cheer:36,Sleep:84}
+function pose(name,act,t){
+ let r=t*TAU,run=act==='Run',move=run||act==='Walk',a=sin(r),b=cos(r),sleep=act==='Sleep',sniff=act==='Sniff',joy=act==='Cheer'
+ let x=0,y=0,z=0,u=0,v=0,w=0
+ const hop=joy?(elder?2:5)*Math.max(0,sin(r))**2:0
+ const lift=egg?(move?(run?5:2)*(1-b)/2:0):move?(run?1.04:.42)*sin(2*r):sleep?-1.68+.19*a:.11*a
+ if(name==='Body'){v=lift+hop;u=move?.32*a:0;z=egg&&move?.13*a:0}
+ if(name==='Head'){
+ x=sleep?(egg?.21:.26)+.014*a:sniff?.23+.115*cos(3*r):joy?-.26*sin(PI*t):move?.058*cos(2*r):.035*a
+ y=sleep?.08:sniff?.27*a:move?-.04*a:.119*a
+ z=sleep?.12:joy?.095*sin(2*r):move?-.025*a:.045*b
+ v=sleep?(egg?-1.6:-3.35):sniff?-1.25+.42*cos(3*r):egg?1.02*a:move?0:.28*sin(r*2)
+ w=sleep&&!egg?2:sniff?1.3:0
+ }
+ if(name==='Tail'){y=(move?.135:joy?.39:sleep?.02:.088)*sin(r-.6);x=(move?.04:.012)-lift/17;z=-.03*a}
+ if(name.startsWith('Eye')){let blink=sleep?1:Math.min(1,Math.max(0,2-abs(t-.65)*40));w=-5*blink;u=(name.endsWith('-1')?1:-1)*2*blink}
+ if(!egg&&/Front|Hind/.test(name)){
+ const front=name.includes('Front'),f=(t+(name.endsWith('R')?.5:0)+(front?0:run?.44:.39))%1
+ const stance=run?.37:.59,k=Math.max(0,(f-stance)/(1-stance))
+ const dz=move?stride*(run?1.45:1)/size*(stance/2-f+k*k*(3-2*k)):sleep?(front?4:-2.6):0
+ let rise=move?(run?2.8:1.75)*sin(PI*k)**2:joy&&front?hop*.76:0
+ let ang=Math.atan2(-dz,8)
+ if(name.startsWith('Foot')){
+ x=-ang
+ let dy=-8+rise-lift
+ v=8+dy*cos(ang)+dz*sin(ang);w=dz*cos(ang)-dy*sin(ang)
+ }else x=ang
+ }
+ return [x,y,z,u*size,v*size,w*size]
+}
+
+function matrix(x,y,z,u,v,w){
+ let a=cos(x),b=sin(x),c=cos(y),d=sin(y),e=cos(z),f=sin(z)
+ return [c*e,-c*f,d,u,a*f+b*d*e,a*e-b*d*f,-b*c,v,b*f-a*d*e,b*e+a*d*f,a*c,w]
+}
+function mm(A,B){let C=[];for(let i=0;i<12;i+=4)for(let j=0;j<4;j++)C.push(A[i]*B[j]+A[i+1]*B[j+4]+A[i+2]*B[j+8]+(j===3?A[i+3]:0));return C}
+let colors=Object.fromEntries(Object.entries(ramps).map(([k,s])=>[k,s.split(' ').map(x=>parseInt('ff'+x.slice(4)+x.slice(2,4)+x.slice(0,2),16)>>>0)]))
+for(let p of pieces){
+ let o=bones[p.parent].pivot
+ p.V=new Float32Array(p.P.flatMap((v,i)=>[...sub(v,o),...p.N[i]]))
+ p.S=new Float32Array(p.V.length/6*4)
+}
+const buffers={}
+function render(canvas,n,yaw,tilt,action,t,outline=true,bagOn=true,zoom=1){
+ if(canvas.width!==n){canvas.width=canvas.height=n}
+ let ctx=canvas.getContext('2d')
+ let buf=buffers[n]??={pic:ctx.createImageData(n,n),depth:new Float32Array(n*n)}
+ const Z=buf.depth,C=new Uint32Array(buf.pic.data.buffer),s=n*zoom/64
+ Z.fill(-1000);C.fill(0)
+ const view=mm(matrix(-tilt,yaw,0,0,0,0),matrix(0,0,0,0,-15,2)),M=[]
+ bones.forEach(({name,pivot,up},i)=>{
+ let a=pose(name,action,t),q=up<0?pivot:sub(pivot,bones[up].pivot)
+ M.push(mm(up<0?view:M[up],matrix(a[0],a[1],a[2],a[3]+q[0],a[4]+q[1],a[5]+q[2])))
+ })
+ for(let piece of pieces){
+ let {parent,V,S,I,mat}=piece
+ if(!bagOn&&(parent===bag||piece.name==='Harness'||piece.name==='Stud'))continue
+ const m=M[parent],ramp=colors[mat],lx=-.47*m[0]+.68*m[4]+.56*m[8],ly=-.47*m[1]+.68*m[5]+.56*m[9],lz=-.47*m[2]+.68*m[6]+.56*m[10]
+ for(let i=0,k=0;i<V.length;i+=6,k+=4){
+ let x=V[i],y=V[i+1],z=V[i+2]
+ S[k]=(x*m[0]+y*m[1]+z*m[2]+m[3])*s+n*.5
+ S[k+1]=n*.5-(x*m[4]+y*m[5]+z*m[6]+m[7])*s
+ S[k+2]=x*m[8]+y*m[9]+z*m[10]+m[11]
+ S[k+3]=V[i+3]*lx+V[i+4]*ly+V[i+5]*lz
+ }
+ for(let j=0;j<I.length;j+=3){
+ let a=I[j]*4,b=I[j+1]*4,c=I[j+2]*4
+ let ax=S[a],ay=S[a+1],bx=S[b],by=S[b+1],cx=S[c],cy=S[c+1],dx=bx-ax,dy=by-ay,ex=cx-ax,ey=cy-ay,D=dx*ey-ex*dy
+ if(D>=-.000001)continue
+ let x0=Math.max(0,Math.ceil(Math.min(ax,bx,cx)-.5)),x1=Math.min(n-1,Math.floor(Math.max(ax,bx,cx)-.5)),y0=Math.max(0,Math.ceil(Math.min(ay,by,cy)-.5)),y1=Math.min(n-1,Math.floor(Math.max(ay,by,cy)-.5))
+ if(x1<x0||y1<y0)continue
+ let z=S[a+2],uz=S[b+2]-z,vz=S[c+2]-z,l=S[a+3],ul=S[b+3]-l,vl=S[c+3]-l
+ for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){
+ let u=((x+.5-ax)*ey-(y+.5-ay)*ex)/D,v=((y+.5-ay)*dx-(x+.5-ax)*dy)/D
+ if(u<-.000001||v<-.000001||u+v>1.000001)continue
+ let k=y*n+x,zz=z+u*uz+v*vz;if(zz<=Z[k])continue
+ let light=l+ul*u+vl*v
+ Z[k]=zz;C[k]=ramp[light<-.43?0:light<-.06?1:light<.36?2:light<.81?3:4]
+ }
+ }
+ }
+ if(outline){
+ let w=Math.max(1,Math.min(3,Math.round(n/80)))
+ for(let y=0;y<n;y++)for(let x=0;x<n;x++){
+ let k=y*n+x,z=Z[k],b=Math.max(x>=w?Z[k-w]:-1000,x<n-w?Z[k+w]:-1000,Z[k-w*n]??-1000,Z[k+w*n]??-1000)
+ if(z===-1000&&b>z)C[k]=0xff271429
+ else if(b-z>Math.max(3,4.3/s))C[k]=0xff301b38
+ }}
+ ctx.putImageData(buf.pic,0,0)
+}
+
+// Resting with Arthur (added here, not in the Bóbr pack, which only has Sleep). `sit`: how far down on his haunches; `lie`: how far from there into the pack's sleeping pose. An egg has nothing to fold.
+const awake=pose,RESTS={'Sit down':t=>[t,0],Sit:()=>[1,0],'Lie down':t=>[1,t],'Wake up':t=>[1,1-t],'Stand up':t=>[1-t,0]}
+pose=(name,act,t)=>{
+ if(!RESTS[act])return awake(name,act,t)
+ const ease=v=>v*v*(3-2*v),[s0,l0]=RESTS[act](Math.min(1,Math.max(0,t))),s=egg?0:ease(s0),l=ease(l0),front=name.startsWith('Front')
+ const sit=name==='Body'?[-.5,0,0,0,-2*size,0]:name==='Head'?[.42,0,0,0,0,0]:name==='Tail'?[-.45,0,0,0,0,0]:name.startsWith('Foot')?[front?0:-.9,0,0,0,0,0]:/^(Front|Hind)/.test(name)?[front?.5:-.4,0,0,0,0,0]:[0,0,0,0,0,0]
+ const idle=awake(name,'Idle',0),down=awake(name,'Sleep',0)
+ return idle.map((v,i)=>{const up=v+sit[i]*s;return up+(down[i]-up)*l})
+}
+return {bones,pieces,ramps,pose,clips,stride,size,render}}
+
+// Arthur, the crate and one stage of Bóbr, built together (petting and hugging draw the two as one).
+export function createActors(stage){
+const companion=createBober(stage)
 // Arthur. Right-handed Y-up model. A unit is approximately one sprite pixel.
 const ramps={
  pine:'162632 254031 396135 619136 9ab943',leaf:'22322c 395523 5d8527 89ab34 c9dc64',
@@ -548,130 +823,6 @@ function dress(p,action){
  return m
 }
 
-const companion=(()=>{// Bóbr. Right-handed Y-up model. A unit is approximately one sprite pixel.
-const ramps={
- pine:'162632 254031 396135 619136 9ab943',leaf:'22322c 395523 5d8527 89ab34 c9dc64',
- gold:'733725 b96629 eba635 ffd55a fff39c',brass:'532934 925023 c47c31 f8b94d ffe39a',
- leather:'341e29 5b2d28 924830 bc663a e19249',hide:'241a27 40202b 67372b 8e4830 b66331',
- boot:'291b29 432333 713633 9e4e2d ce7340',sole:'171624 251929 38212e 593434 743e32',
- red:'581d32 942139 c43532 eb5033 ff8251',wine:'481e34 791c32 98283a bb322c e0523a',
- skin:'a54836 d97146 f3a160 ffc482 ffdf9d',peach:'ae4438 d85c42 ed7750 ff935a ffa272',
- hair:'301726 59202a 883729 b8552b db7534',bang:'4a1c22 76222a a64325 ce652e f1933f',
- cream:'854637 b07145 d99857 f5cb86 ffeaa5',bark:'251828 422534 5c3436 814432 995739',
- ink:'171222 171222 1c1321 261b2b 2e1d2a',eye:'151520 161427 211930 2c1b2b 372137',
- snow:'ffe8bc fff1cf fffbe4 ffffff ffffff',roll:'663130 994325 c16c33 e29548 fcc071'
-}
-const PI=Math.PI,TAU=2*PI,{sin,cos,sqrt,abs,pow}=Math
-const add=(a,b)=>a.map((v,i)=>v+b[i]),sub=(a,b)=>a.map((v,i)=>v-b[i]),mul=(a,k)=>a.map(v=>v*k),cross=([x,y,z],[a,b,c])=>[y*c-z*b,z*a-x*c,x*b-y*a],dot=(a,b)=>a.reduce((s,x,i)=>s+x*b[i],0),unit=a=>mul(a,1/(Math.hypot(...a)||1)),sp=(x,p)=>Math.sign(x)*abs(x)**p
-const bones=[],pieces=[]
-let parent
-function bone(name,pivot,up=-1){parent=bones.length;bones.push({name,pivot,up});return parent}
-function surface(name,mat,rings,reverse=false){
- const n=rings[0].length,P=rings.flat(),N=P.map(()=>[0,0,0]),I=[]
- function tri(a,b,c){
- if(reverse)[b,c]=[c,b]
- let u=cross(sub(P[b],P[a]),sub(P[c],P[a]));if(dot(u,u)<1e-11)return
- I.push(a,b,c);for(let j of [a,b,c])N[j]=add(N[j],u)
- }
- for(let j=0;j<rings.length-1;j++)for(let i=0;i<n;i++){
- let a=j*n+i,b=j*n+(i+1)%n;tri(a,b,b+n);tri(a,b+n,a+n)
- }
- pieces.push({name,mat,parent,P,N:N.map(unit),I})
-}
-const ring=(n,fn)=>Array.from({length:n},(_,i)=>fn(TAU*i/n))
-function orb(name,mat,o,r,p=1,n=16,m=10,rot=0){
- let list=[]
- for(let j=0;j<=m;j++){
- let t=PI*(j/m-.5)
- list.push(ring(n,a=>{
- let x=r[0]*sp(cos(t)*cos(a),p),y=r[1]*sp(sin(t),p),z=r[2]*sp(cos(t)*sin(a),p)
- return add(o,[x*cos(rot)-y*sin(rot),x*sin(rot)+y*cos(rot),z])
- }))
- }
- surface(name,mat,list,true)
-}
-function lathe(name,mat,levels,p=.86,n=20){
- surface(name,mat,levels.map(([y,x,z,d=0])=>ring(n,t=>[x*sp(cos(t),p),y,d+z*sp(sin(t),p)])),true)
-}
-function sweep(name,mat,coords,n=10,axis=[0,0,1],p=1){
- let rows=coords.map((q,i)=>{
- let t=unit(sub(coords[Math.min(coords.length-1,i+1)].slice(0,3),coords[Math.max(0,i-1)].slice(0,3)))
- let a=unit(cross(t,axis));if(!dot(a,a))a=[1,0,0]
- let b=cross(t,a)
- return ring(n,u=>add(q.slice(0,3),add(mul(a,sp(cos(u),p)*q[3]),mul(b,sp(sin(u),p)*(q[4]??q[3])))))
- })
- surface(name,mat,rows)
-}
-Object.assign(ramps,{
- fur:'392034 66302c 974125 c45d2d e98a44',
- rust:'481e29 7d3524 ac4b25 d46c30 f79b49',
- caramel:'7d3226 b1542d de8946 fcb766 ffda90',
- paw:'22192b 41202a 622e28 87432e b36338',
- fin:'18172a 2b1d32 442839 674044 92574b',
- teal:'122738 16424a 16706a 31aa89 7adaac'
-})
-const root=bone('Body',[0,10,0])
-orb('Coat','fur',[0,11,-2],[10.8,9,13.8],.91,24,16)
-orb('Bib','caramel',[0,9,5],[7.9,6.7,6.7])
-const tail=bone('Tail',[0,5,-12],root)
-sweep('Paddle','fin',[[0,6,-10,.01],[0,5,-12,2.4,3.4],[0,3.3,-15,1.9,4],[0,2.4,-19,1.8,5.6],[0,2,-23,1.7,6],[0,1.8,-26,1.5,5.4],[0,1.7,-28,1.15,4.1],[0,1.6,-29,.85,2.5],[0,1.6,-29.5,.01,.01]],18,[1,0,0])
-for(let j=0;j<4;j++)for(let i=-1;i<=1;i++){
- let z=-18-j*2.6,x=i*3+(j%2?.65:-.65)
- orb('Scale','hide',[x,4.35-j*.35-x*x*.03,z],[1.12,.19,.94],1.5,8,6)
-}
-for(let side of [-1,1])for(let front of [true,false]){
- let id=(front?'Front':'Hind')+(side===1?'R':'L'),x=side*(front?6.9:7.7),z=front?7:-8
- let leg=bone(id,[x,10,z],root)
- orb('Haunch','fur',[x,7,z],[front?2.8:3.95,front?4.1:5.2,front?3:4.9])
- orb('Wrist','paw',[x,4,z],[2.35,2.7,2.3])
- bone('Foot'+id,[x,2,z],leg)
- orb('Paw','paw',[x,1.65,z+1],[2.85,1.58,front?3.65:4.5],.77)
- for(let k=-1;k<=1;k++)orb('Toe','hide',[x+1.56*k,1.43,z+(front?3.7:4.6)-.46*abs(k)],[.91,1.1,1.36])
-}
-const bag=bone('Neckerchief',[0,12,7],root)
-orb('Kerchief','teal',[0,12,7],[11.55,4.2,7.8])
-sweep('Fold','teal',[[0,4.8,11.3,.15],[0,7.7,12,3.6,1.1],[0,11,10,8,3]],14)
-orb('Brooch','brass',[0,7.85,13.1],[1.72,1.72,.6],.35,12,8,PI/4)
-orb('Gem','gold',[0,7.85,13.65],[1,1,.32],.38,12,8,PI/4)
-sweep('Knot','teal',[[8,12,5,.1],[10,13,2,2],[12,12,-2,1.65],[12,11,-5,.1]],10,[1,0,0])
-const face=bone('Head',[0,16,10],root)
-orb('Crown','rust',[0,20,10],[12.3,10.25,10.2],.91,28,18)
-orb('Chin','caramel',[0,14.8,16],[7.5,3.95,5.1])
-orb('Smile','ink',[0,15.6,20.85],[3.9,2.25,1.1])
-for(let s of [-1,1]){
- orb('Ear','paw',[9*s,27,8],[3.85,3.95,2.33])
- orb('Inner ear','leather',[9.45*s,27.35,9.55],[2.56,2.58,1.18])
- orb('Cheek','fur',[8.25*s,17.4,13],[5,4.8,5.75])
- orb('Tooth','snow',[1.36*s,15.12,22],[.91,1.66,.84],.35)
- orb('Muzzle','caramel',[3.44*s,17.8,19],[4.93,3.22,3.48])
- orb('Brow','caramel',[6*s,25.75,16.05],[1.83,.7,.75],1,14,8,-s*.25)
- orb('Lid','eye',[6.55*s,21.76,18.34],[2.21,.42,1.03],1,12,6,s*.06)
- for(let i of [0,1,2])orb('Freckle','leather',[(4+i*1.2)*s,17.7+(i%2)*.98,22.43-.32*i],[.31,.34,.33])
-}
-orb('Nose','ink',[0,20,22.14],[3.3,1.96,1.8],.78)
-orb('Nose glint','fin',[-.67,20.92,23.53],[1.4,.44,.37])
-for(let j=0;j<3;j++)sweep('Cowlick','rust',[[j*2-4,28,10,1.8],[j*2-3,30,10,1.55],[j*2-.9,32.9-abs(j-1)*1.45,9.4,.05]])
-for(let s of [-1,1]){
- bone('Eye'+s,[6.55*s,22,18.4],face)
- orb('Eye','eye',[6.55*s,22,18.4],[2.06,2.62,1.53])
- orb('Catchlight','snow',[6.55*s-.46,22.97,19.64],[.77,.86,.55])
-}
-function pose(name,act,t){
- let r=t*TAU,run=act==='Run',move=act!=='Idle',a=sin(r),b=cos(r),x=0,y=0,z=0,u=0,v=0,w=0
- if(name==='Body'){v=move?(run?.95:.37)*sin(2*r):0;u=move?.46*a:0;z=move?.034*a:0}
- if(name==='Head'){x=move?.045*cos(2*r):.034*a;y=move?-.045*a:.145*a;z=move?-.02*a:.047*b;v=move?0:.34*sin(r*2)}
- if(name==='Tail'){y=(move?.14:.074)*sin(r-.6);x=move?(run?.066:.026)-(run?.95:.37)*sin(2*r)/17:.009*b;z=-.03*a}
- if(name.startsWith('Eye')){let blink=Math.min(1,Math.max(0,2-abs(t-.65)*40));w=-4.2*blink;u=(name.endsWith('-1')?1:-1)*2*blink}
- if(move&&/Front|Hind/.test(name)){
- let f=name.includes('Front'),phase=r+(name.endsWith('R')?PI:0)+(f?0:PI-.38)
- let angle=(run?.72:.46)*sin(phase)
- if(name.startsWith('Foot')){x=-angle;v=(run?1.9:1.28)*Math.max(0,-cos(phase))}
- else{x=angle;v=8*(cos(angle)-1)-(run?.95:.37)*sin(2*r)}
- }
- return [x,y,z,u,v,w]
-}
-
-return {bones,pieces,ramps,pose}})()
 const petOffset=bones.length
 for(let [k,v] of Object.entries(companion.ramps))ramps['pet'+k]=v
 for(let part of companion.pieces){
@@ -752,203 +903,5 @@ function render(canvas,n,yaw,tilt,action,t,outline=true,bagOn=true,zoom=1,onlyBo
  ctx.putImageData(buf.pic,0,0)
 }
 
-const beaver=(()=>{
-// Bóbr. Right-handed Y-up model. A unit is approximately one sprite pixel.
-const ramps={
- pine:'162632 254031 396135 619136 9ab943',leaf:'22322c 395523 5d8527 89ab34 c9dc64',
- gold:'733725 b96629 eba635 ffd55a fff39c',brass:'532934 925023 c47c31 f8b94d ffe39a',
- leather:'341e29 5b2d28 924830 bc663a e19249',hide:'241a27 40202b 67372b 8e4830 b66331',
- boot:'291b29 432333 713633 9e4e2d ce7340',sole:'171624 251929 38212e 593434 743e32',
- red:'581d32 942139 c43532 eb5033 ff8251',wine:'481e34 791c32 98283a bb322c e0523a',
- skin:'a54836 d97146 f3a160 ffc482 ffdf9d',peach:'ae4438 d85c42 ed7750 ff935a ffa272',
- hair:'301726 59202a 883729 b8552b db7534',bang:'4a1c22 76222a a64325 ce652e f1933f',
- cream:'854637 b07145 d99857 f5cb86 ffeaa5',bark:'251828 422534 5c3436 814432 995739',
- ink:'171222 171222 1c1321 261b2b 2e1d2a',eye:'151520 161427 211930 2c1b2b 372137',
- snow:'ffe8bc fff1cf fffbe4 ffffff ffffff',roll:'663130 994325 c16c33 e29548 fcc071'
+return {drawArthur:render,drawCompanion:companion.render,stride:companion.stride}
 }
-const PI=Math.PI,TAU=2*PI,{sin,cos,sqrt,abs,pow}=Math
-const add=(a,b)=>a.map((v,i)=>v+b[i]),sub=(a,b)=>a.map((v,i)=>v-b[i]),mul=(a,k)=>a.map(v=>v*k),cross=([x,y,z],[a,b,c])=>[y*c-z*b,z*a-x*c,x*b-y*a],dot=(a,b)=>a.reduce((s,x,i)=>s+x*b[i],0),unit=a=>mul(a,1/(Math.hypot(...a)||1)),sp=(x,p)=>Math.sign(x)*abs(x)**p
-const bones=[],pieces=[]
-let parent
-function bone(name,pivot,up=-1){parent=bones.length;bones.push({name,pivot,up});return parent}
-function surface(name,mat,rings,reverse=false){
- const n=rings[0].length,P=rings.flat(),N=P.map(()=>[0,0,0]),I=[]
- function tri(a,b,c){
- if(reverse)[b,c]=[c,b]
- let u=cross(sub(P[b],P[a]),sub(P[c],P[a]));if(dot(u,u)<1e-11)return
- I.push(a,b,c);for(let j of [a,b,c])N[j]=add(N[j],u)
- }
- for(let j=0;j<rings.length-1;j++)for(let i=0;i<n;i++){
- let a=j*n+i,b=j*n+(i+1)%n;tri(a,b,b+n);tri(a,b+n,a+n)
- }
- pieces.push({name,mat,parent,P,N:N.map(unit),I})
-}
-const ring=(n,fn)=>Array.from({length:n},(_,i)=>fn(TAU*i/n))
-function orb(name,mat,o,r,p=1,n=16,m=10,rot=0){
- let list=[]
- for(let j=0;j<=m;j++){
- let t=PI*(j/m-.5)
- list.push(ring(n,a=>{
- let x=r[0]*sp(cos(t)*cos(a),p),y=r[1]*sp(sin(t),p),z=r[2]*sp(cos(t)*sin(a),p)
- return add(o,[x*cos(rot)-y*sin(rot),x*sin(rot)+y*cos(rot),z])
- }))
- }
- surface(name,mat,list,true)
-}
-function lathe(name,mat,levels,p=.86,n=20){
- surface(name,mat,levels.map(([y,x,z,d=0])=>ring(n,t=>[x*sp(cos(t),p),y,d+z*sp(sin(t),p)])),true)
-}
-function sweep(name,mat,coords,n=10,axis=[0,0,1],p=1){
- let rows=coords.map((q,i)=>{
- let t=unit(sub(coords[Math.min(coords.length-1,i+1)].slice(0,3),coords[Math.max(0,i-1)].slice(0,3)))
- let a=unit(cross(t,axis));if(!dot(a,a))a=[1,0,0]
- let b=cross(t,a)
- return ring(n,u=>add(q.slice(0,3),add(mul(a,sp(cos(u),p)*q[3]),mul(b,sp(sin(u),p)*(q[4]??q[3])))))
- })
- surface(name,mat,rows)
-}
-Object.assign(ramps,{
- fur:'392034 66302c 974125 c45d2d e98a44',
- rust:'481e29 7d3524 ac4b25 d46c30 f79b49',
- caramel:'7d3226 b1542d de8946 fcb766 ffda90',
- paw:'22192b 41202a 622e28 87432e b36338',
- fin:'18172a 2b1d32 442839 674044 92574b',
- teal:'122738 16424a 16706a 31aa89 7adaac'
-})
-const root=bone('Body',[0,10,0])
-orb('Coat','fur',[0,11,-2],[10.8,9,13.8],.91,24,16)
-orb('Bib','caramel',[0,9,5],[7.9,6.7,6.7])
-const tail=bone('Tail',[0,5,-12],root)
-sweep('Paddle','fin',[[0,6,-10,.01],[0,5,-12,2.4,3.4],[0,3.3,-15,1.9,4],[0,2.4,-19,1.8,5.6],[0,2,-23,1.7,6],[0,1.8,-26,1.5,5.4],[0,1.7,-28,1.15,4.1],[0,1.6,-29,.85,2.5],[0,1.6,-29.5,.01,.01]],18,[1,0,0])
-for(let j=0;j<4;j++)for(let i=-1;i<=1;i++){
- let z=-18-j*2.6,x=i*3+(j%2?.65:-.65)
- orb('Scale','hide',[x,4.35-j*.35-x*x*.03,z],[1.12,.19,.94],1.5,8,6)
-}
-for(let side of [-1,1])for(let front of [true,false]){
- let id=(front?'Front':'Hind')+(side===1?'R':'L'),x=side*(front?6.9:7.7),z=front?7:-8
- let leg=bone(id,[x,10,z],root)
- orb('Haunch','fur',[x,7,z],[front?2.8:3.95,front?4.1:5.2,front?3:4.9])
- orb('Wrist','paw',[x,4,z],[2.35,2.7,2.3])
- bone('Foot'+id,[x,2,z],leg)
- orb('Paw','paw',[x,1.65,z+1],[2.85,1.58,front?3.65:4.5],.77)
- for(let k=-1;k<=1;k++)orb('Toe','hide',[x+1.56*k,1.43,z+(front?3.7:4.6)-.46*abs(k)],[.91,1.1,1.36])
-}
-const bag=bone('Neckerchief',[0,12,7],root)
-orb('Kerchief','teal',[0,12,7],[11.55,4.2,7.8])
-sweep('Fold','teal',[[0,4.8,11.3,.15],[0,7.7,12,3.6,1.1],[0,11,10,8,3]],14)
-orb('Brooch','brass',[0,7.85,13.1],[1.72,1.72,.6],.35,12,8,PI/4)
-orb('Gem','gold',[0,7.85,13.65],[1,1,.32],.38,12,8,PI/4)
-sweep('Knot','teal',[[8,12,5,.1],[10,13,2,2],[12,12,-2,1.65],[12,11,-5,.1]],10,[1,0,0])
-const face=bone('Head',[0,16,10],root)
-orb('Crown','rust',[0,20,10],[12.3,10.25,10.2],.91,28,18)
-orb('Chin','caramel',[0,14.8,16],[7.5,3.95,5.1])
-orb('Smile','ink',[0,15.6,20.85],[3.9,2.25,1.1])
-for(let s of [-1,1]){
- orb('Ear','paw',[9*s,27,8],[3.85,3.95,2.33])
- orb('Inner ear','leather',[9.45*s,27.35,9.55],[2.56,2.58,1.18])
- orb('Cheek','fur',[8.25*s,17.4,13],[5,4.8,5.75])
- orb('Tooth','snow',[1.36*s,15.12,22],[.91,1.66,.84],.35)
- orb('Muzzle','caramel',[3.44*s,17.8,19],[4.93,3.22,3.48])
- orb('Brow','caramel',[6*s,25.75,16.05],[1.83,.7,.75],1,14,8,-s*.25)
- orb('Lid','eye',[6.55*s,21.76,18.34],[2.21,.42,1.03],1,12,6,s*.06)
- for(let i of [0,1,2])orb('Freckle','leather',[(4+i*1.2)*s,17.7+(i%2)*.98,22.43-.32*i],[.31,.34,.33])
-}
-orb('Nose','ink',[0,20,22.14],[3.3,1.96,1.8],.78)
-orb('Nose glint','fin',[-.67,20.92,23.53],[1.4,.44,.37])
-for(let j=0;j<3;j++)sweep('Cowlick','rust',[[j*2-4,28,10,1.8],[j*2-3,30,10,1.55],[j*2-.9,32.9-abs(j-1)*1.45,9.4,.05]])
-for(let s of [-1,1]){
- bone('Eye'+s,[6.55*s,22,18.4],face)
- orb('Eye','eye',[6.55*s,22,18.4],[2.06,2.62,1.53])
- orb('Catchlight','snow',[6.55*s-.46,22.97,19.64],[.77,.86,.55])
-}
-function pose(name,act,t){
- let r=t*TAU,run=act==='Run',move=act!=='Idle',a=sin(r),b=cos(r),x=0,y=0,z=0,u=0,v=0,w=0
- if(name==='Body'){v=move?(run?.95:.37)*sin(2*r):0;u=move?.46*a:0;z=move?.034*a:0}
- if(name==='Head'){x=move?.045*cos(2*r):.034*a;y=move?-.045*a:.145*a;z=move?-.02*a:.047*b;v=move?0:.34*sin(r*2)}
- if(name==='Tail'){y=(move?.14:.074)*sin(r-.6);x=move?(run?.066:.026)-(run?.95:.37)*sin(2*r)/17:.009*b;z=-.03*a}
- if(name.startsWith('Eye')){let blink=Math.min(1,Math.max(0,2-abs(t-.65)*40));w=-4.2*blink;u=(name.endsWith('-1')?1:-1)*2*blink}
- if(move&&/Front|Hind/.test(name)){
- let f=name.includes('Front'),phase=r+(name.endsWith('R')?PI:0)+(f?0:PI-.38)
- let angle=(run?.72:.46)*sin(phase)
- if(name.startsWith('Foot')){x=-angle;v=(run?1.9:1.28)*Math.max(0,-cos(phase))}
- else{x=angle;v=8*(cos(angle)-1)-(run?.95:.37)*sin(2*r)}
- }
- return [x,y,z,u,v,w]
-}
-// Resting with Arthur (added here by hand: the workshop's Bóbr only stands, walks and runs). `sit`: how far down on his haunches; `lie`: how far from there onto his belly.
-const awake=pose,RESTS={'Sit down':t=>[t,0],Sit:()=>[1,0],'Lie down':t=>[1,t],Sleep:()=>[1,1],'Wake up':t=>[1,1-t],'Stand up':t=>[1-t,0]}
-pose=(name,act,t)=>{
- if(!RESTS[act])return awake(name,act,t)
- const ease=v=>v*v*(3-2*v),[s0,l0]=RESTS[act](Math.min(1,Math.max(0,t))),s=ease(s0),l=ease(l0),sitting=s*(1-l),front=name.startsWith('Front'),breath=act==='Sleep'?sin(TAU*t):.0
- if(name==='Body')return [-.5*sitting+.02*breath*l,0,0,0,-2*sitting-3.6*l+.35*breath*l,0]
- if(name==='Head')return [.42*sitting+.16*l+.02*breath,0,.2*l,0,-2.6*l,0]
- if(name==='Tail')return [-.45*sitting+.04*l,.5*l,0,0,.8*l,0]
- if(name.startsWith('Foot'))return [front?0:-.9*sitting,0,0,0,0,0]
- if(/^(Front|Hind)/.test(name))return [front?.5*sitting-1.25*l:-.4*sitting+1.2*l,0,0,0,2.6*l,0]
- if(name.startsWith('Eye'))return [0,0,0,0,0,-4.2*ease(Math.min(1,Math.max(0,l*2-.6)))]
- return [0,0,0,0,0,0]
-}
-
-function matrix(x,y,z,u,v,w){
- let a=cos(x),b=sin(x),c=cos(y),d=sin(y),e=cos(z),f=sin(z)
- return [c*e,-c*f,d,u,a*f+b*d*e,a*e-b*d*f,-b*c,v,b*f-a*d*e,b*e+a*d*f,a*c,w]
-}
-function mm(A,B){let C=[];for(let i=0;i<12;i+=4)for(let j=0;j<4;j++)C.push(A[i]*B[j]+A[i+1]*B[j+4]+A[i+2]*B[j+8]+(j===3?A[i+3]:0));return C}
-let colors=Object.fromEntries(Object.entries(ramps).map(([k,s])=>[k,s.split(' ').map(x=>parseInt('ff'+x.slice(4)+x.slice(2,4)+x.slice(0,2),16)>>>0)]))
-for(let p of pieces){
- let o=bones[p.parent].pivot
- p.V=new Float32Array(p.P.flatMap((v,i)=>[...sub(v,o),...p.N[i]]))
- p.S=new Float32Array(p.V.length/6*4)
-}
-const buffers={}
-function render(canvas,n,yaw,tilt,action,t,outline=true,bagOn=true,zoom=1){
- if(canvas.width!==n){canvas.width=canvas.height=n}
- let ctx=canvas.getContext('2d')
- let buf=buffers[n]??={pic:ctx.createImageData(n,n),depth:new Float32Array(n*n)}
- const Z=buf.depth,C=new Uint32Array(buf.pic.data.buffer),s=n*zoom/64
- Z.fill(-1000);C.fill(0)
- const view=mm(matrix(-tilt,yaw,0,0,0,0),matrix(0,0,0,0,-15,2)),M=[]
- bones.forEach(({name,pivot,up},i)=>{
- let a=pose(name,action,t),q=up<0?pivot:sub(pivot,bones[up].pivot)
- M.push(mm(up<0?view:M[up],matrix(a[0],a[1],a[2],a[3]+q[0],a[4]+q[1],a[5]+q[2])))
- })
- for(let piece of pieces){
- let {parent,V,S,I,mat}=piece
- if(!bagOn&&(parent===bag||piece.name==='Harness'||piece.name==='Stud'))continue
- const m=M[parent],ramp=colors[mat],lx=-.47*m[0]+.68*m[4]+.56*m[8],ly=-.47*m[1]+.68*m[5]+.56*m[9],lz=-.47*m[2]+.68*m[6]+.56*m[10]
- for(let i=0,k=0;i<V.length;i+=6,k+=4){
- let x=V[i],y=V[i+1],z=V[i+2]
- S[k]=(x*m[0]+y*m[1]+z*m[2]+m[3])*s+n*.5
- S[k+1]=n*.5-(x*m[4]+y*m[5]+z*m[6]+m[7])*s
- S[k+2]=x*m[8]+y*m[9]+z*m[10]+m[11]
- S[k+3]=V[i+3]*lx+V[i+4]*ly+V[i+5]*lz
- }
- for(let j=0;j<I.length;j+=3){
- let a=I[j]*4,b=I[j+1]*4,c=I[j+2]*4
- let ax=S[a],ay=S[a+1],bx=S[b],by=S[b+1],cx=S[c],cy=S[c+1],dx=bx-ax,dy=by-ay,ex=cx-ax,ey=cy-ay,D=dx*ey-ex*dy
- if(D>=-.000001)continue
- let x0=Math.max(0,Math.ceil(Math.min(ax,bx,cx)-.5)),x1=Math.min(n-1,Math.floor(Math.max(ax,bx,cx)-.5)),y0=Math.max(0,Math.ceil(Math.min(ay,by,cy)-.5)),y1=Math.min(n-1,Math.floor(Math.max(ay,by,cy)-.5))
- if(x1<x0||y1<y0)continue
- let z=S[a+2],uz=S[b+2]-z,vz=S[c+2]-z,l=S[a+3],ul=S[b+3]-l,vl=S[c+3]-l
- for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){
- let u=((x+.5-ax)*ey-(y+.5-ay)*ex)/D,v=((y+.5-ay)*dx-(x+.5-ax)*dy)/D
- if(u<-.000001||v<-.000001||u+v>1.000001)continue
- let k=y*n+x,zz=z+u*uz+v*vz;if(zz<=Z[k])continue
- let light=l+ul*u+vl*v
- Z[k]=zz;C[k]=ramp[light<-.43?0:light<-.06?1:light<.36?2:light<.81?3:4]
- }
- }
- }
- if(outline){
- let w=Math.max(1,Math.min(3,Math.round(n/80)))
- for(let y=0;y<n;y++)for(let x=0;x<n;x++){
- let k=y*n+x,z=Z[k],b=Math.max(x>=w?Z[k-w]:-1000,x<n-w?Z[k+w]:-1000,Z[k-w*n]??-1000,Z[k+w*n]??-1000)
- if(z===-1000&&b>z)C[k]=0xff271429
- else if(b-z>Math.max(3,4.3/s))C[k]=0xff301b38
- }}
- ctx.putImageData(buf.pic,0,0)
-}
-
-return render})()
-
-export { render as drawArthur, beaver as drawCompanion };

@@ -247,3 +247,24 @@ describe('bedtime', () => {
     expect(p.arthur.act).toBe('Idle');
   });
 });
+
+describe('Bóbr fetching', () => {
+  it('runs to what lies near, and comes back to Arthur after', () => {
+    const p = at();
+    p.loot = { x: 1150, y: 40 };
+    for (let i = 0; i < 180 && !p.found; i++) stepParty(p, 1 / 60, STILL, MEADOW_SPAN, false);
+    expect(p.found).toBe(true);
+    expect(Math.abs(p.bobr.x - 1150)).toBeLessThan(3);
+    p.loot = null;
+    run(p, 4);
+    expect(Math.abs(p.bobr.x - p.arthur.x)).toBeLessThan(60);
+  });
+
+  it('stays where he is while he is held', () => {
+    const p = at(), was = p.bobr.x;
+    p.loot = { x: 1150, y: 40 };
+    run(p, 2, STILL, MEADOW_SPAN, true);
+    expect(p.bobr.x).toBe(was);
+    expect(p.found).toBe(false);
+  });
+});

@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type RefObject } from 'react';
 import { together, type ArthurAct, type Move } from '../domain/arthur';
 import { useT } from '../i18n/useT';
-import { drawArthur } from './arthurActors';
+import { createActors } from './arthurActors';
 import type { ArthurLayer } from './arthurLayer';
 
 /** each movement, and the pose and moment that best shows it */
@@ -20,6 +20,7 @@ export function ArthurMoves({ arthur }: { arthur: RefObject<ArthurLayer | null> 
   const state = open ? arthur.current?.state : undefined;
   useEffect(() => {
     if (!open) return;
+    const { drawArthur } = createActors(3);
     box.current?.querySelectorAll('canvas').forEach((cv, i) => {
       const [, act, at] = MOVES[i];
       drawArthur(cv, 80, together(act) ? .55 : .85, -.35, act, at, true, true, together(act) ? .9 : 1.05);

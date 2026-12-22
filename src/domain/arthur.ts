@@ -38,6 +38,8 @@ export interface Party {
   /** the crate being pushed, pulled or dragged: `side` is which way he faces it from (1: he stands left of it) */ haul: { kind: Haul; side: 1 | -1; left: number; travel: number; ready: boolean } | null;
   /** something was picked up: he stoops for it when he next stands still */ stoop: boolean;
   /** bedtime: left alone for a little, he sits, lies down and sleeps; `idle` is how long he has been left alone */ drowsy: boolean; idle: number;
+  /** the length of Bóbr's step beside a grown one's (the young ones take more of them) */ pace: number;
+  /** something lying on the ground that Bóbr is off to fetch; `found` once he is on it */ loot: Spot | null; found: boolean;
 }
 /** `dx`, `dz`: -1, 0 or 1 (right and towards us are positive). */
 export interface Steer { dx: number; dz: number; run: boolean }
@@ -49,6 +51,8 @@ const CREEP = 28.8, DOWN_TIME = 8 / 24, UP_TIME = 10 / 24, HAUL = 48;
 /** how long he stands about at bedtime before he lies down: just come in, and after being up and about */
 const NOD = 1.5, DOZE = 12;
 const RESTING: ArthurAct[] = ['Sit down', 'Sit', 'Lie down', 'Sleep', 'Wake up', 'Stand up'];
+/** how fast Bóbr runs for what he has seen (native pixels per second) */
+const FETCH = 120;
 const BURST = { Roll: { time: .58, run: 70 }, Slide: { time: .75, run: 100 } };
 /** how far from the crate he stands to move it each way, and the stride and length (ticks) of the gait */
 const HAULS: Record<Haul, { reach: number; stride: number; ticks: number }> = { Push: { reach: 22, stride: 24, ticks: 24 }, Pull: { reach: 17, stride: 24, ticks: 28 }, Drag: { reach: 29, stride: 20, ticks: 30 } };
@@ -66,7 +70,7 @@ const along = (p: Party, x: number) => clamp(x, p.minX, p.maxX);
 
 export function newParty(x: number, y: number, front = MEADOW_SPAN): Party {
   const at = clamp(y, 0, front), body = (dx: number, dy: number, a: number): Body => ({ x: x + dx, y: clamp(at + dy, 0, front), a, phase: 0, act: 'Idle' });
-  return { arthur: body(0, 0, .85), bobr: body(55, 6, 1.18), crate: { x: x + 88, y: clamp(at - 10, 0, front), a: .66 }, holding: false, target: null, busy: null, progress: 0, trail: [], hop: null, landing: 0, front, minX: -Infinity, maxX: Infinity, crateHere: true, seq: [], t: 0, gather: false, low: false, shift: 0, burst: null, haul: null, stoop: false, drowsy: false, idle: DOZE - NOD };
+  return { arthur: body(0, 0, .85), bobr: body(55, 6, 1.18), crate: { x: x + 88, y: clamp(at - 10, 0, front), a: .66 }, holding: false, target: null, busy: null, progress: 0, trail: [], hop: null, landing: 0, front, minX: -Infinity, maxX: Infinity, crateHere: true, seq: [], t: 0, gather: false, low: false, shift: 0, burst: null, haul: null, stoop: false, drowsy: false, idle: DOZE - NOD, pace: 1, loot: null, found: false };
 }
 
 /** Leave off whatever he was asked to do (the crouch stays). */
@@ -184,10 +188,16 @@ function follow(p: Party, dt: number, stay: boolean, gait: ArthurAct) {
     const side = (aim.x - arthur.x || bobr.x - arthur.x) >= 0 ? 1 : -1;
     aim = { x: along(p, arthur.x + side * 39), y: ground(p, arthur.y + (arthur.y > p.front - 18 ? -13 : 13)) };
   }
-  const d = dist(bobr, aim);
+  // something lies near: he leaves the trail to fetch it
+  if (p.loot && !stay) {
+    const to = { x: along(p, p.loot.x), y: ground(p, p.loot.y) };
+    advance(bobr, to, FETCH, dt, 'Run', 21 * p.pace);
+    p.found = dist(bobr, to) < 3;
+  }
+  const d = p.loot && !stay ? 0 : dist(bobr, aim);
   if (d > 3 && !stay) {
     const pace = gait === 'Run' ? RUN : gait === 'Walk' ? WALK : 30, speed = clamp(pace * .82 + d * 2.5, 22, 208), run = speed > 78;
-    advance(bobr, aim, speed, dt, run ? 'Run' : 'Walk', run ? 21 : 15);
+    advance(bobr, aim, speed, dt, run ? 'Run' : 'Walk', (run ? 21 : 15) * p.pace);
   }
   if (bobr.act === 'Idle') {
     if (was !== 'Idle') bobr.phase = 0;
