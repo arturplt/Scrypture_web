@@ -37,9 +37,10 @@ const reducedMotion = () => typeof matchMedia === 'function' && matchMedia('(pre
 /**
  * Bóbr wanders (see domain/wander.ts) and items appear on the ground ahead of him every 8-15s, gone after 20s unless he reaches
  * them or they are tapped. The scenery follows `penView.pos`; the items slide with the ground, so they come closer as he walks.
- * With Arthur in the pen (`arthur`) it is he who is steered and whom the scenery follows, and Bóbr goes after him; `away`: Bóbr's own picture is wanted (his menu, his sleep, the binoculars), so Arthur waits.
+ * With Arthur in the pen (`arthur`) it is he who is steered and whom the scenery follows, and Bóbr goes after him; `away`: his menu is open or the binoculars are up, so Arthur waits (`scoped`: and is out of sight).
  */
-function usePen(root: React.RefObject<HTMLDivElement>, held: boolean, mood: Emotion, food: boolean, arthur: React.RefObject<ArthurLayer | null>, away: boolean, talking: boolean) {
+function usePen(root: React.RefObject<HTMLDivElement>, held: boolean, mood: Emotion, food: boolean, arthur: React.RefObject<ArthurLayer | null>, away: boolean, talking: boolean, scoped: boolean) {
+  const scopedRef = useRef(scoped); scopedRef.current = scoped;
   const talkRef = useRef(talking); talkRef.current = talking;
   const awayRef = useRef(away); awayRef.current = away;
   const foodRef = useRef(food); foodRef.current = food;
@@ -99,7 +100,7 @@ function usePen(root: React.RefObject<HTMLDivElement>, held: boolean, mood: Emot
     /** Arthur's own keys: the arrows, Shift to run, Space to jump, E for what the triangle is over (a door, else the crate), C to crouch (or slide, running), X to roll, Escape to stop. */
     const arthurKey = (e: KeyboardEvent) => {
       const a = arthur.current, t = e.target as HTMLElement | null, k = e.key.toLowerCase();
-      if (!a || !penView.actors?.live || (penView.exploring && !a.indoors) || e.ctrlKey || e.metaKey || e.altKey || t?.closest('input, textarea, select, [contenteditable="true"]') || document.querySelector('dialog[open], [aria-modal="true"]')) return;
+      if (!a || !penView.actors?.live || awayRef.current || (penView.exploring && !a.indoors) || e.ctrlKey || e.metaKey || e.altKey || t?.closest('input, textarea, select, [contenteditable="true"]') || document.querySelector('dialog[open], [aria-modal="true"]')) return;
       if (ARROWS[k]) keys.add(ARROWS[k]);
       else if (k === 'e') { if (!e.repeat) a.use(); }
       else if (k === 'c') { if (!e.repeat) a.perform('Crouch'); }
@@ -145,7 +146,7 @@ function usePen(root: React.RefObject<HTMLDivElement>, held: boolean, mood: Emot
         }
         const W = penView.worldUnit ? CHUNK * penView.worldUnit : dims.W;
         const a = arthur.current, leads = !!a && !!penView.worldUnit && !penView.hold && !awayRef.current;
-        a?.suspend(!leads);
+        a?.suspend(!!penView.hold || scopedRef.current);
         if ((leads || heldRef.current || penView.exploring) && w.act !== 'idle') { w.act = 'idle'; w.t = 0.6; }   // (stops the wiggle too)
         /** what lies where he has been steered to is picked up, once */
         const pickUp = () => {
@@ -166,6 +167,8 @@ function usePen(root: React.RefObject<HTMLDivElement>, held: boolean, mood: Emot
             w.pos = a.pos; w.depth = w.depthTo = a.depth; w.goal = null;
             pickUp();
           }
+        } else if (a && penView.actors?.live && awayRef.current) {
+          a.step(dt, { dx: 0, dz: 0, run: false }, penView.maxDepth, true);   // (his menu is open: they stay where they are, still breathing)
         } else if (!still && !penView.hold && !heldRef.current && !penView.exploring) {
           while (spots.length < list.length) spots.push({ x: 0, depth: 0 }); spots.length = list.length;   // (one list reused every frame, not a new one)
           list.forEach((i, k) => { spots[k].x = i.x; spots[k].depth = i.depth; });
@@ -238,23 +241,22 @@ export function BobrPen({ stage, emotion, onBobr, bobrLabel, bobrOn, talking, on
   const scopeOn = useScopeOn();   // (the binoculars are up: Bóbr stands still, out of sight)
   const sleepy = emotion === 'SLEEPY', away = !!bobrOn || scopeOn;   // (at bedtime Arthur and Bóbr stay, and lie down to sleep)
   const arthur = useRef<ArthurLayer | null>(null), arthurCanvas = useRef<HTMLCanvasElement>(null);
-  const [withArthur, setWithArthur] = useState(true);
   const canArthur = !!onBobr && !reducedMotion();   // (with reduced motion nobody walks in the pen)
-  const { items, collect, els } = usePen(root, away || sleepy || !!talking, emotion, hay > 0 || berry > 0, arthur, away, !!talking);
+  const { items, collect, els } = usePen(root, away || sleepy || !!talking, emotion, hay > 0 || berry > 0, arthur, away, !!talking, scopeOn);
   const { px } = useUi();
   const [signHost, setSignHost] = useState<Element | null>(null);   // the Start Here sign stands in the scenery's own layer, between the grass strips
   useEffect(() => { setSignHost(root.current?.closest('.pen-card')?.querySelector('.scene-mid') ?? null); });
   // Bóbr's click area: exactly his picture as drawn, wherever he has walked and whatever is drawn over him (the hit box of his picture does not follow him forward). A click on the card inside it, that is not on a button or the emoticon, counts as a tap on him.
   const onBobrRef = useRef(onBobr); onBobrRef.current = onBobr;
   useEffect(() => {
-    if (!canArthur || !withArthur || !arthurCanvas.current || !root.current) return;
-    const layer = mountArthur(arthurCanvas.current, root.current, () => onBobrRef.current?.());
+    if (!canArthur || !arthurCanvas.current || !root.current) return;
+    const layer = mountArthur(arthurCanvas.current, () => onBobrRef.current?.());
     arthur.current = penView.actors = layer;
     return () => { arthur.current = penView.actors = null; layer.destroy(); };
-  }, [canArthur, withArthur]);
+  }, [canArthur]);
   // Bóbr grows with the level (the pack's Adult F is not used: nothing says which he is).
   const grown = { hatchling: 0, baby: 1, young: 2, adult: 3, ancient: 5 }[rigStageOf(stage, level)];
-  useEffect(() => { arthur.current?.grow(grown); }, [grown, canArthur, withArthur]);
+  useEffect(() => { arthur.current?.grow(grown); }, [grown, canArthur]);
   const [card, setCard] = useState<Element | null>(null);
   useEffect(() => { setCard(root.current?.closest('.pen-card') ?? null); }, []);
   useEffect(() => {
@@ -273,17 +275,13 @@ export function BobrPen({ stage, emotion, onBobr, bobrLabel, bobrOn, talking, on
   }, [onBobr]);
   const signBtn = onSign && <button type="button" className="pen-sign" aria-label={signLabel} title={signLabel} onClick={onSign}><img className="pixel" src="/assets/raw/starthere.png" width={px(90)} alt="" /></button>;
   return (
-    <div className="pen" ref={root} data-act="idle" data-face="1">
+    <div className="pen" ref={root} data-act="idle" data-face="1" data-company={canArthur || undefined}>   {/* (with Arthur's company in the pen Bóbr's own rigged picture is never shown) */}
       {onBobr
         ? <div className="pen-hit" role="button" tabIndex={0} aria-label={bobrLabel} aria-pressed={bobrOn} onClick={onBobr} onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onBobr(); } }}><BobrView stage={stage} emotion={emotion} talking={talking} /></div>
         : <BobrView stage={stage} emotion={emotion} talking={talking} />}
       {canArthur && <canvas className="arthur-layer" ref={arthurCanvas} role="img" aria-label={t('penArthur')} />}
-      {canArthur && card && !away && createPortal(
-        <button type="button" className="pen-full-mark pen-arthur-mark" aria-label={t('penArthur')} title={t('penArthur')} aria-pressed={withArthur} onClick={() => setWithArthur(v => !v)}>
-          <svg viewBox="0 0 12 12" shapeRendering="crispEdges" aria-hidden="true"><path d="M4 0h3v1h-3zM3 1h5v1h-5zM1 2h7v1h-7zM0 3h6v1h-6zM0 4h1v1h-1zM3 4h5v1h-5zM3 5h4v1h-4zM2 6h7v1h-7zM1 7h1v1h-1zM3 7h4v1h-4zM8 7h1v1h-1zM1 8h1v1h-1zM3 8h4v1h-4zM3 9h2v1h-2zM6 9h2v1h-2zM2 10h2v1h-2zM7 10h2v1h-2zM2 11h3v1h-3zM7 11h3v1h-3z" fill="currentColor" /></svg>
-        </button>, card)}
-      {canArthur && withArthur && card && !away && createPortal(<ArthurMoves arthur={arthur} />, card)}
-      {canArthur && withArthur && card && !away && createPortal(<ArthurWardrobe arthur={arthur} />, card)}
+      {canArthur && card && !away && createPortal(<ArthurMoves arthur={arthur} />, card)}
+      {canArthur && card && !away && createPortal(<ArthurWardrobe arthur={arthur} />, card)}
       {emotion === 'HUNGRY' && (hay > 0 || berry > 0) && (
         <div className="bobr-food">
           {hay > 0 && <Slot id="hay" n={hay} as="button" aria-label={t('feedAria')} title={t('feedAria')} onClick={() => actions.feedBobr()} />}

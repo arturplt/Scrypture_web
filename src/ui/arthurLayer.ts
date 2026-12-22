@@ -19,7 +19,7 @@ export interface ArthurLayer extends PenActors {
   /** where he is, as the Pen counts it: along the valley (Pen widths) and into the meadow (0 the back, 1 the front) */ readonly pos: number; readonly depth: number;
   /** put all three down here, the crate beside them */ place(pos: number, depth: number): void;
   /** `loot`: what lies on the ground outdoors; the id of what Bóbr has just got to, else -1 */ step(dt: number, steer: Steer, maxDepth: number, stay: boolean, loot?: readonly Loot[]): number;
-  /** put away (Bóbr's own picture stands in): his menu, his sleep, a game, the binoculars */ suspend(on: boolean): void;
+  /** out of sight: a game has the pen, or the binoculars are up */ suspend(on: boolean): void;
   use(): void;
   perform(move: Move): boolean;
   /** bedtime */ drowsy(on: boolean): void;
@@ -40,9 +40,9 @@ const DOOR_REACH = 56;
 
 /**
  * Arthur, Bóbr following him and the crate, drawn on their own canvas at the Pen's own pixel grid. BobrPen moves them (`step`) and NativePen draws them (`draw`),
- * in the same frame as the ground, so nothing slides. `root` is Bóbr's `.pen`: while they are up it carries `data-arthur-live`, which hides his own picture.
+ * in the same frame as the ground, so nothing slides. (Bóbr's own picture is hidden by `.pen[data-company]`, app.css.)
  */
-export function mountArthur(cv: HTMLCanvasElement, root: HTMLElement, onBobr: () => void): ArthurLayer {
+export function mountArthur(cv: HTMLCanvasElement, onBobr: () => void): ArthurLayer {
   const g = cv.getContext('2d')!, poses = new Map<string, HTMLCanvasElement>();
   // (building a Bóbr's models takes a moment: each stage is made once, when first wanted)
   const made = new Map<number, ReturnType<typeof createActors>>();
@@ -60,7 +60,6 @@ export function mountArthur(cv: HTMLCanvasElement, root: HTMLElement, onBobr: ()
     if (on === shown) return;
     shown = on;
     cv.style.visibility = on ? 'visible' : 'hidden';
-    root.toggleAttribute('data-arthur-live', on);
   };
   const pose = (kind: 'arthur' | 'bobr' | 'crate', a: number, phase: number, act: ArthurAct) => {
     const frames = act in TICKS ? Math.round(TICKS[act as Gesture] / 2) : act === 'Idle' ? 12 : act === 'Run' ? 14 : 18, rot = Math.round(a * TURNS / TAU), f = Math.round(phase * frames), key = `${kind}/${act}/${rot}/${f}`;
