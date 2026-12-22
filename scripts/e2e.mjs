@@ -4,7 +4,7 @@
  * E2E_URL when that is set, starts headless Chromium with a fresh profile and drives it over the DevTools protocol (no test library: Node's own WebSocket).
  *
  * The flow: onboarding, add a task and tick it (XP paid), add a habit, ask Bóbr in the chat, export the data, change something, import the export back
- * (the change is gone), reload (everything is still there). Any error thrown in the page fails the run.
+ * (the change is gone), reload (everything is still there), then stop the server and open the app offline. Any error thrown in the page fails the run.
  *
  *   npm run build && npm run e2e
  *   E2E_URL=http://192.168.1.10:5173 npm run e2e        (another server, e.g. the LAN address of the dev server)
@@ -178,13 +178,23 @@ const STEPS = [
     for (let i = 0; i < 8 && document.querySelector('.story-overlay'); i++) { click(/^(Next|Close)$/, document.querySelector('.story-overlay')); await sleep(300); }
     await waitFor(() => st().story.seen.includes('firstWords'), 'the scene to be marked seen');
     await waitFor(() => !document.querySelector('.egg-pen') && document.querySelector('.pen .bobr-img'), 'Bóbr in the pen after hatching');`],
+  ['the offline copy installs', `
+    await waitFor(async () => (await navigator.serviceWorker.getRegistration())?.active?.state === 'activated', 'the service worker to install', 60000);`, { local: true }],
+  ['opens with the server gone', `
+    await waitFor(() => document.querySelector('nav') && document.querySelector('.pen'), 'Home while offline', 20000);
+    await sleep(1500);
+    assert(st().tasks.some(t => t.title === 'Water the plants'), 'the data is missing offline');
+    await go('#/tasks');
+    await waitFor(() => [...document.querySelectorAll('main button')].some(b => /Water the plants|Completed|New$/.test(label(b))), 'the Tasks screen offline');
+    assert(!/Something broke/.test(document.body.innerText), 'the app crashed offline');`, { local: true, offline: true }],
 ];
 
+let server = null;
 async function main() {
   if (!process.env.E2E_URL) {
     if (!existsSync(join(ROOT, 'dist', 'index.html'))) fail('No build in dist/: run `npm run build` first (or set E2E_URL)');
     const srv = spawn(process.execPath, [join(ROOT, 'node_modules', 'vite', 'bin', 'vite.js'), 'preview', '--port', String(PORT), '--strictPort'], { cwd: ROOT, stdio: ['ignore', 'pipe', 'pipe'] });
-    procs.push(srv);
+    procs.push(srv); server = srv;
     srv.stderr.on('data', d => process.stderr.write(d));
   }
   await waitHttp(URL_, 30000);
@@ -222,7 +232,9 @@ async function main() {
 
   console.log(`Testing ${URL_} at ${W}x${H}`);
   for (const [name, code, opt] of STEPS) {
+    if (opt?.local && !server) continue;   // (E2E_URL: another machine's server, perhaps the dev server, which has no service worker)
     const t = Date.now();
+    if (opt?.offline) { const gone = new Promise(r => server.once('exit', r)); server.kill('SIGKILL'); await gone; await navigate(URL_); }
     const done = opt?.reload ? new Promise(r => { loaded = r; }) : null;
     const r = await s.send('Runtime.evaluate', { expression: `(async () => {${PAGE}\n${code}\n})()`, awaitPromise: !opt?.reload, returnByValue: true });
     if (r.exceptionDetails) fail(`${name}: ${r.exceptionDetails.exception?.description?.split('\n')[0] ?? r.exceptionDetails.text}`);

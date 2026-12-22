@@ -2,10 +2,10 @@
 // into public/assets/sprites/, and re-crops 9-slice frames when new *.9.png files appear.
 import sharp from 'sharp';
 import { readdirSync, statSync, writeFileSync, mkdirSync, readFileSync, existsSync } from 'node:fs';
-import { createHash } from 'node:crypto';
 import { join, extname, basename } from 'node:path';
 import { prepareFrames } from './prepare-frames.mjs';
 import { addFrame } from './frame-collection.mjs';
+import { serviceWorker } from './precache.mjs';
 
 const ROOT = 'public/assets';
 const IMG = new Set(['.png', '.gif', '.webp', '.jpg', '.jpeg']);
@@ -76,15 +76,11 @@ export default function spritesPlugin() {
     async handleHotUpdate({ file }) {
       if (file.endsWith('.9.png')) await prepareFrames(() => {});
     },
-    async generateBundle(_opts, bundle) {
-      // Service worker: precache the app shell + every sprite the app can draw (not dev-only folders / raw 9-slice sources)
-      const skip = /\/(atlas|sprites)\/|\/quiz\/(geo|words)\/|\.9\.png$|lakedistrict25\.png$/;   // (the 25 m Lake District map is 8 MB: fetched when a terraced Lake District world opens, not with every install)
-      const files = walk(ROOT).map(p => '/' + p.slice('public/'.length).replaceAll('\\', '/')).filter(u => !skip.test(u));
-      const precache = ['/', '/manifest.webmanifest', ...walk('public/icons').map(p => '/' + p.slice('public/'.length)), ...Object.keys(bundle).map(n => '/' + n), ...files]
-        .filter((u, i, a) => u !== '/index.html' && a.indexOf(u) === i);
-      const version = createHash('sha1').update(precache.join('|')).digest('hex').slice(0, 10);
-      const src = readFileSync('scripts/sw-template.js', 'utf8').replaceAll('__VERSION__', version).replace('__PRECACHE__', JSON.stringify(precache));
-      this.emitFile({ type: 'asset', fileName: 'sw.js', source: src });
-    },
+    // After everything is on disk: Vite still drops files (a chunk that held only CSS) after `generateBundle`, and one listed file that is missing cancels the whole offline install
+    writeBundle: { order: 'post', sequential: true, handler({ dir }) {
+      const { src, urls, bytes } = serviceWorker(dir);
+      writeFileSync(join(dir, 'sw.js'), src);
+      console.log(`offline download: ${urls.length} files, ${(bytes / 1e6).toFixed(1)} MB`);
+    } },
   };
 }
