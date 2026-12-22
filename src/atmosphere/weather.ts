@@ -42,15 +42,24 @@ const WOB = [[5400, 0.0], [13000, 1.7], [31000, 4.1]] as const;   // periods (s)
 function wobbleAmp(seed: number, i: number) { return 0.18 + 0.2 * noise1(i * 3.1, seed + 40); }
 /** Development only: turns and scales the mean wind (moving every cloud, since positions are the wind's integral). Neutral unless the inspector changes it. */
 export const windTweak = { rot: 0, scale: 1 };
+const mean = { seed: NaN, rot: 0, scale: 1, wind: [0, 0] as [number, number], amp: [0, 0, 0] };
+/** the mean wind and the size of its wobbles, worked out once per seed (they are asked for several times by every cloud planned) */
+function meanOf(seed: number) {
+  if (mean.seed !== seed || mean.rot !== windTweak.rot || mean.scale !== windTweak.scale) {
+    mean.seed = seed; mean.rot = windTweak.rot; mean.scale = windTweak.scale;
+    mean.wind = meanWind(seed); for (let i = 0; i < WOB.length; i++) mean.amp[i] = wobbleAmp(seed, i);
+  }
+  return mean;
+}
 function meanWind(seed: number): [number, number] {
   const dir = noise1(11.3, seed + 31) * Math.PI * 2 + windTweak.rot, sp = (4 + 7 * noise1(5.7, seed + 32)) * windTweak.scale;
   return [Math.cos(dir) * sp, Math.sin(dir) * sp];
 }
 /** How far the air has travelled by weather time `t` (m), in `out`. */
 export function drift(seed: number, t: number, out: [number, number] = [0, 0]): [number, number] {
-  const [mx, my] = meanWind(seed); let dx = mx * t, dy = my * t;
+  const { wind: [mx, my], amp } = meanOf(seed); let dx = mx * t, dy = my * t;
   for (let i = 0; i < WOB.length; i++) {
-    const w = (Math.PI * 2) / WOB[i][0], a = wobbleAmp(seed, i), ph = WOB[i][1], rot = (i + 1) * 1.1;
+    const w = (Math.PI * 2) / WOB[i][0], a = amp[i], ph = WOB[i][1], rot = (i + 1) * 1.1;
     const s = Math.sin(w * t + ph) / w * a;   // bounded: amplitude a * period / 2π  (the wind varies by a fraction a of its mean)
     dx += s * (mx * Math.cos(rot) - my * Math.sin(rot)); dy += s * (mx * Math.sin(rot) + my * Math.cos(rot));
   }
@@ -58,9 +67,9 @@ export function drift(seed: number, t: number, out: [number, number] = [0, 0]): 
 }
 /** The wind (m/s) at 3 km at weather time `t`: the derivative of `drift`. */
 export function steer(seed: number, t: number, out: [number, number] = [0, 0]): [number, number] {
-  const [mx, my] = meanWind(seed); let vx = mx, vy = my;
+  const { wind: [mx, my], amp } = meanOf(seed); let vx = mx, vy = my;
   for (let i = 0; i < WOB.length; i++) {
-    const w = (Math.PI * 2) / WOB[i][0], a = wobbleAmp(seed, i), ph = WOB[i][1], rot = (i + 1) * 1.1, c = Math.cos(w * t + ph) * a;
+    const w = (Math.PI * 2) / WOB[i][0], a = amp[i], ph = WOB[i][1], rot = (i + 1) * 1.1, c = Math.cos(w * t + ph) * a;
     vx += c * (mx * Math.cos(rot) - my * Math.sin(rot)); vy += c * (mx * Math.sin(rot) + my * Math.cos(rot));
   }
   out[0] = vx; out[1] = vy; return out;

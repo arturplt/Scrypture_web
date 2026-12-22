@@ -244,9 +244,10 @@ export function mountArthur(cv: HTMLCanvasElement, onBobr: () => void): ArthurLa
         if (loose) { const p = pose('crate', crate.a, 0, 'Lift'), turn = turned(crate.a); cast(p, 40 + Math.round(14 * Math.sin(turn)), 65 + Math.round(4.8 * Math.cos(turn)), crate.x, crate.y); }
       }
       // Back to front, together with what stands on the ground: whatever is nearer than one of them rubs out the part of them it covers, and the scene below shows it.
+      const near = [...row.map((r) => r.x), ...(target ? [X(target.mark.x)] : [])];
       const things = [
         ...row.map((r) => ({ foot: Y(r.y), body: r })),
-        ...v.cover.map((c) => ({ foot: c.foot, body: null, cover: c })),
+        ...v.cover.filter(({ span }) => !span || near.some((x) => x > span[0] - 110 && x < span[1] + 110)).map((c) => ({ foot: c.foot, body: null, cover: c })),
       ].sort((a, b) => a.foot - b.foot || (a.body ? 1 : 0) - (b.body ? 1 : 0));
       let any = false;
       for (const t of things) {

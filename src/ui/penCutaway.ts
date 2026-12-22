@@ -2,6 +2,7 @@ import { habitat, habitats } from '../domain/penExcavation';
 import type { DigEdit } from '../domain/valley';
 import { strata, tile, type TerrainArt } from './penTerrain';
 import { digTip, type WarrenWork } from '../domain/penColony';
+import { anyCanvas } from './anyCanvas';
 import { soilFeatures } from '../domain/penSoil';
 import { CHUNK, type Chunk, type Point, randomStream } from '../domain/penWorld';
 
@@ -69,9 +70,7 @@ function features(g: Brush, c: Chunk, colors: string[]) {
   }
 }
 export function cutaway(c: Chunk, bankLeft = false, bankRight = false, art?: TerrainArt, edits: DigEdit[] = []) {
-  const cv = document.createElement('canvas');
-  cv.width = CHUNK;
-  cv.height = 768;
+  const cv = anyCanvas(CHUNK, 768);
   const g = cv.getContext('2d')!, r = randomStream(c.seed), roll = (n: number) => Math.floor(r() * n);
   const dry = [1, 2, 3, 4].includes(c.region), ice = [12, 13].includes(c.region);
   const colors = ice
@@ -223,9 +222,7 @@ export function extendWarren(cv: HTMLCanvasElement, works: WarrenWork[], from: n
 
 /** Which pixels of a chunk's soil are dug out: its own passages and rooms, and what its colony has added (1: open). */
 export function hollow(c: Chunk, works: WarrenWork[], dig: number, warren: number) {
-  const cv = document.createElement('canvas');
-  cv.width = CHUNK;
-  cv.height = 768;
+  const cv = anyCanvas(CHUNK, 768);
   const g = cv.getContext('2d', { willReadFrequently: true })!;
   if (dig > 0) extendGallery(cv, c, 0, dig);
   if (warren > 0) extendWarren(cv, works, 0, warren);

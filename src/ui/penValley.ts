@@ -41,8 +41,8 @@ export interface ValleyPainter {
   readonly ready: number;
   catalog: Catalog | null;
   layout: ValleyLayout | null;
-  /** A repeating band of ground at one depth, clipped to the region it belongs to. */
-  ground(g: CanvasRenderingContext2D, s0: number, w: number, ppw: number, y: number, index: number, /** the pen's light (accepted for callers that pass it; the ground tiles are not lit) */ light?: PenLight): void;
+  /** A repeating band of ground at one depth, clipped to the region it belongs to. Returns whether its picture was in. */
+  ground(g: CanvasRenderingContext2D, s0: number, w: number, ppw: number, y: number, index: number, /** the pen's light (accepted for callers that pass it; the ground tiles are not lit) */ light?: PenLight): boolean;
   /** The region ground-and-path pictures, one per region, 2048 px wide; `scale` canvas pixels a picture pixel. Returns whether every picture needed was in. */
   path(g: CanvasRenderingContext2D, s0: number, w: number, scale?: number): boolean;
   /** whether the last paint of each row drew a sprite with the pen's light (a change of light matters only to such a row) */
@@ -112,7 +112,7 @@ export function createValleyPainter(onReady: () => void): ValleyPainter {
     catalog: null, layout: null, litRows: [],
     ground(g, s0, w, ppw, y, index) {   // (light: not used)
       const img = image(groundAtlas);
-      if (!img) return;
+      if (!img) return false;
       g.imageSmoothingEnabled = false;
       // Each strip is a repeating tile. A tile is turned round by a hash of its number (the strips tile, so a mirror joins without a seam), and
       // each depth starts far from the others, so the same patch does not show again at a regular spacing.
@@ -138,6 +138,7 @@ export function createValleyPainter(onReady: () => void): ValleyPainter {
         for (let r = 0; r < th; r += 2) if (hash(cell * 31 + r, index + 7) < chance) draw(other, x, n, [r, Math.min(th, r + 2)]);
         x += n;
       }
+      return true;
     },
     ponds(g, s0, w, ppw, top, height, unit) {
       g.imageSmoothingEnabled = false;
@@ -224,6 +225,7 @@ export function createValleyPainter(onReady: () => void): ValleyPainter {
         const img = small ?? p.page(e);
         if (!img) { all = false; continue; }
         const nm = !small && (opts.light || opts.cuts) ? p.normalPage(e) : null;
+        if (!nm && !small && (opts.light || opts.cuts) && c.normals[e.shelf]?.[e.page]) all = false;   // (drawn unlit until its normal map is in)
         const lit = nm && opts.light ? lighter.lit(e, img, nm, opts.light, t.flip) : null;
         if (lit) { usedLight = true; g.drawImage(lit, 0, 0, sw, sh, x, y, dw, dh); }
         else {

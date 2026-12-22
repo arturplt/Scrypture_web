@@ -1,18 +1,14 @@
 import type { Chunk } from '../domain/penWorld';
 import type { DigEdit } from '../domain/valley';
+import { anyCanvas, anyPicture } from './anyCanvas';
 
 type Brush = CanvasRenderingContext2D;
 type Page = HTMLCanvasElement;
 export type TerrainArt = { soil: Page; burrow: Page; interior: CanvasPattern; patterns: CanvasPattern[] };
 const url = (pack: number, channel: string) => '/assets/terrain/living0' + pack + '/lod1-' + channel + '.png';
 async function page(pack: number, channel: string) {
-  const img = new Image();
-  img.src = url(pack, channel);
-  await img.decode();
-  const cv = document.createElement('canvas');
-  cv.width = img.naturalWidth;
-  cv.height = img.naturalHeight;
-  cv.getContext('2d')!.drawImage(img, 0, 0);
+  const { picture, w, h } = await anyPicture(url(pack, channel)), cv = anyCanvas(w, h);
+  cv.getContext('2d')!.drawImage(picture, 0, 0);
   return cv;
 }
 // Bake relief into the small shared pages once. Day/night tint is applied by NativePen.
@@ -40,8 +36,7 @@ export function loadTerrain() {
     // Break up repeating strata at integer pixel offsets. The 128px
     // sampling window repeats twice per chunk with no fractional scaling.
     const pattern = (page: Page, sx: number, sy: number, w: number, h: number) => {
-      const cv = document.createElement('canvas');
-      cv.width = cv.height = 128;
+      const cv = anyCanvas(128, 128);
       const g = cv.getContext('2d')!;
       const src = page.getContext('2d')!.getImageData(sx, sy, w, h);
       const dst = g.createImageData(128, 128);

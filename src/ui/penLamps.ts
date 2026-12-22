@@ -9,6 +9,7 @@
  */
 import type { Chunk, Point } from '../domain/penWorld';
 import { facing, lightIndoors, type Relief } from './actorLight';
+import { anyCanvas } from './anyCanvas';
 
 type Brush = CanvasRenderingContext2D;
 /** a sprite: where it is on its page, and its foot */
@@ -65,7 +66,7 @@ const gather = (v: number) => v / (1 + v * .45);
 const css = ([r, g, b, a]: Tint) => `rgba(${r},${g},${b},${(a / 255).toFixed(3)})`;
 const WARM_CSS = WARM.map(css);
 
-function canvas(w: number, h: number) { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; }
+const canvas = anyCanvas;
 function write(c: HTMLCanvasElement, w: number, h: number, light: Float32Array, cool: Float32Array | null, base: number, warm = WARM, only?: (i: number) => boolean) {
   const g = c.getContext('2d')!, out = g.createImageData(w, h), p = out.data;
   for (let y = 0, i = 0; y < h; y++) for (let x = 0; x < w; x++, i++) {

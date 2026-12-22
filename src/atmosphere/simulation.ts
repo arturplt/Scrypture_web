@@ -42,6 +42,9 @@ export interface PrecipCell { x: number; y: number; r: number; intensity: number
 
 export interface SimStats { formations: number; records: number; drawn: number; culled: number; stepMs: number; lastStep: number }
 
+/** how many plans are kept before the older ones start to go */
+const PLANS = 12000;
+
 export class CloudSim {
   t = 0;
   readonly env: Env; readonly manifest: CloudManifest; readonly catalog: Catalog;
@@ -56,6 +59,10 @@ export class CloudSim {
   readonly stats: SimStats = { formations: 0, records: 0, drawn: 0, culled: 0, stepMs: 0, lastStep: 0 };
   frozen = false; speed = 1;
   private plans = new Map<number, Plan | null>();
+  /** the plans before the last clear-out: one still in use is taken over from here instead of being made again */
+  private older = new Map<number, Plan | null>();
+  /** per family, the plans of the cells its view covers, for as long as it covers the same ones */
+  private near: { range: number[]; plans: Plan[] }[] = FAMILY_IDS.map(() => ({ range: [], plans: [] }));
   private active = new Map<number, Formation>();
   private pool: Formation[] = [];
   /** the active formations in a fixed order (by id), so the records come out the same however the sky was reached */
@@ -75,7 +82,7 @@ export class CloudSim {
   setLayerViews(v: readonly View[]) { this.layerViews = v; }
   private viewOf(layer: number): View { return this.layerViews?.[layer] ?? this.view; }
   /** Forget every plan and formation (a new seed, or a forced regeneration). */
-  regenerate() { this.plans.clear(); for (const f of this.active.values()) this.pool.push(f); this.active.clear(); this.list.length = 0; this.tRefresh = this.tLife = this.tMove = -1e9; }
+  regenerate() { this.plans.clear(); this.older.clear(); for (const n of this.near) n.range = []; for (const f of this.active.values()) this.pool.push(f); this.active.clear(); this.list.length = 0; this.tRefresh = this.tLife = this.tMove = -1e9; }
 
   /** Moves weather time on by `dt` seconds of real time (a huge dt is fine: it is just a later `t`) and brings whatever is due up to date. */
   advance(dt: number, now = performance.now()) {
@@ -105,11 +112,16 @@ export class CloudSim {
       const cx0 = Math.floor((v.x0 - this.shift[0] - margin) / cell), cx1 = Math.floor((v.x1 - this.shift[0] + margin) / cell);
       const cy0 = Math.floor((v.y0 - this.shift[1] - margin) / cell), cy1 = Math.floor((v.y1 - this.shift[1] + margin) / cell);
       if ((cx1 - cx0 + 1) * (cy1 - cy0 + 1) > 400) continue;   // (a view this wide is a planning mistake; skip rather than stall)
-      for (let e = e0; e <= e1; e++) for (let cx = cx0; cx <= cx1; cx++) for (let cy = cy0; cy <= cy1; cy++) for (let s = 0; s < (fam === 'cumulonimbus' ? 1 : SLOTS); s++) {
-        const fi = this.famIndex[fam], key = hash32(fi, cx, cy, e * 8 + s) * 2097152 + (hash32(e * 8 + s, cy, cx, fi + 91) & 0x1fffff);   // (a 53-bit key: no allocation, collisions of no concern)
-        let p = this.plans.get(key);
-        if (p === undefined) { p = planFormation(this.env, this.catalog, this.manifest, fam, cx, cy, e, s); this.plans.set(key, p); }
-        if (!p || t < p.birth || t > p.birth + p.life) continue;
+      const fi = this.famIndex[fam], near = this.near[fi], range = [e0, e1, cx0, cx1, cy0, cy1];
+      if (range.some((n, i) => n !== near.range[i])) {
+        near.range = range; near.plans.length = 0;
+        for (let e = e0; e <= e1; e++) for (let cx = cx0; cx <= cx1; cx++) for (let cy = cy0; cy <= cy1; cy++) for (let s = 0; s < (fam === 'cumulonimbus' ? 1 : SLOTS); s++) {
+          const p = this.planOf(fam, fi, cx, cy, e, s);
+          if (p) near.plans.push(p);
+        }
+      }
+      for (const p of near.plans) {
+        if (t < p.birth || t > p.birth + p.life) continue;
         if (this.layerViews) { frameShift(this.env, t, p.k, this.shift); const lv = this.layerViews[p.layer]; if (p.fx + this.shift[0] + p.radius < lv.x0 || p.fx + this.shift[0] - p.radius > lv.x1 || p.fy + this.shift[1] + p.radius < lv.y0 || p.fy + this.shift[1] - p.radius > lv.y1) continue; }
         let f = act.get(p.id);
         if (!f) {
@@ -121,7 +133,18 @@ export class CloudSim {
     }
     for (const [id, f] of act) if (f.seen !== this.tick) { act.delete(id); this.pool.push(f); }
     this.list.length = 0; for (const f of act.values()) this.list.push(f); this.list.sort((a, b) => a.plan.id - b.plan.id);
-    if (this.plans.size > 6000) this.plans.clear();
+  }
+
+  /** The plan for one cell, from memory if it is there. What has gone out of use is forgotten in two steps, so the plans of the present view (over six thousand, full screen) are never made again all at once. */
+  private planOf(fam: FamilyId, fi: number, cx: number, cy: number, e: number, s: number): Plan | null {
+    const key = hash32(fi, cx, cy, e * 8 + s) * 2097152 + (hash32(e * 8 + s, cy, cx, fi + 91) & 0x1fffff);   // (a 53-bit key: no allocation, collisions of no concern)
+    let p = this.plans.get(key);
+    if (p !== undefined) return p;
+    p = this.older.get(key);
+    if (p === undefined) p = planFormation(this.env, this.catalog, this.manifest, fam, cx, cy, e, s);
+    if (this.plans.size >= PLANS) { this.older = this.plans; this.plans = new Map(); }
+    this.plans.set(key, p);
+    return p;
   }
 
   /** The area a family's cells must cover: the whole view, or (per-layer views) the union of the views of the layers it can live in. */

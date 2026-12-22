@@ -52,7 +52,7 @@ export function createNativeSky(canvasHost: HTMLElement): NativeSky {
     draw(g, W, skyH, scroll, still) {
       if (failed || !atmo || !drawer || skyH < 8 || W < 8) return false;
       const a = atmo, now = performance.now();
-      if (!hasFrame || now - lastStep >= (drawnAt === scroll || still ? 120 : 60)) {   // (the sky is slow, and pixel art moves in steps: some 8 times a second, twice that while the view moves)
+      if (!hasFrame || now - lastStep >= (drawnAt === scroll || still ? 120 : 90)) {   // (the sky is slow, and pixel art moves in steps: some 8 times a second, a little oftener while the view moves; each time the whole sky is copied off the graphics card)
         drawnAt = scroll;
         const dt = Math.min(5, (now - last) / 1000); last = now; lastStep = now;
         const sz = `${W}x${skyH}`; if (sz !== size) { size = sz; drawer.resize(W, skyH); copy.width = W; copy.height = skyH; }

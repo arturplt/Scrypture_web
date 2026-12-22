@@ -37,9 +37,10 @@ import type { CatalogEntry } from '../domain/catalog';
 import { penLight } from './penLight';
 import { scopeIsOn, setScope } from './PenScope';
 import { wildOn } from './penPerf';
-import { cutaway, extendGallery, extendWarren, hollow, mouth, oval, restock, type Stamp } from './penCutaway';
+import { extendGallery, extendWarren, mouth, oval, restock, type Stamp } from './penCutaway';
+import { type CavePictures, createSoilMaker, paintCave, paintSoil } from './penSoil';
 import { room, roomScene } from './penRooms';
-import { CAVE_TORCH, caveLamps, caveLight, createRoomLight, type CaveLamp, type Piece, type Sprite } from './penLamps';
+import { CAVE_TORCH, caveLamps, createRoomLight, type CaveLamp, type Piece, type Sprite } from './penLamps';
 import { createSurface } from './penSurface';
 import { actorFrame, blitActor, sleepMark } from './penResidents';
 import { useT } from '../i18n/useT';
@@ -58,20 +59,16 @@ import { penFlag } from './penPerf';
 
 
 const unedited: DigEdit[] = [];
-function paintSoil(data: ReturnType<typeof generateChunk>, population: ReturnType<typeof createColony>, art: TerrainArt | undefined, edits: DigEdit[]) {
-  const index = data.id;
-  const soil = cutaway(data, !generateChunk(index - 1).water, !generateChunk(index + 1).water, art, edits);
-  if (population.dig > 0) extendGallery(soil, data, 0, population.dig);
-  if (population.warren > 0) extendWarren(soil, population.works, 0, population.warren, art);
-  const larder = larderWork(population.works, population.warren);
-  if (larder && population.larder) restock(soil, larder, population.larder, art);
-  return { soil, art, edits, etched: population.dig, dug: population.warren, stored: population.larder };
-}
-function makeChunk(index: number, saved: ColonySave | undefined, day: number, art: TerrainArt | undefined, edits: DigEdit[]) {
+type Population = ReturnType<typeof createColony>;
+/** what of a colony's digging is in its soil's picture */
+const dugOf = (p: Population) => ({ etched: p.dig, dug: p.warren, stored: p.larder });
+const jobOf = (p: Population) => ({ dig: p.dig, warren: p.warren, works: p.works, larder: p.larder });
+/** A chunk, without its soil's picture yet. */
+function makeChunk(index: number, saved: ColonySave | undefined, day: number, edits: DigEdit[]) {
   const data = generateChunk(index);
   excavate(data, edits);
   const population = createColony(data, saved, day);
-  return { data, ...paintSoil(data, population, art, edits), population, animals: population.animals, settled: false, dirty: population.takenOver };
+  return { data, soil: null as HTMLCanvasElement | null, /** what the soil was painted with (`worker`: the terrain's art, in the worker) */ art: undefined as TerrainArt | 'worker' | undefined, asked: false, edits, ...dugOf(population), population, animals: population.animals, settled: false, dirty: population.takenOver };
 }
 type Hit = { x: number; y: number; w: number; h: number; kind: string; key: string; mark?: number };
 export function NativePen() {
@@ -128,7 +125,7 @@ export function mountNativePen(cv: HTMLCanvasElement, setLocation: (place: strin
   let covering = false;
   const FLAT = new Set(['w-HOM-069', 'w-HOM-070', 'w-HOM-151', 'w-HOM-193']);
   const torchScene = createTorchScene(), relight = createRelight(), lighter = createLighter();
-  let glow: ReturnType<typeof torchScene> | null = null, glowAt = { now: 0, place: '', left: 0, floor: 0, waited: 0 };
+  let glowAt = { now: 0, place: '' };
   const stamp: Stamp = (id, x, y, corner) => {
     const e = painter.catalog?.byId.get(id), page = e && painter.page(e);
     if (!e || !page) return;
@@ -152,15 +149,32 @@ export function mountNativePen(cv: HTMLCanvasElement, setLocation: (place: strin
   const roomLight = createRoomLight({ albedo: (id) => sprite(id, false), normal: (id) => sprite(id, true), name: (id) => painter.catalog?.byId.get(id)?.name ?? '' });
   const noFurniture: readonly never[] = [];
   let furnished: readonly unknown[] = noFurniture, furnishedRev = 0;
-  const caves = new WeakMap<ReturnType<typeof makeChunk>, { key: string; lamps: CaveLamp[]; light: ReturnType<typeof caveLight> | null }>();
+  type Entry = ReturnType<typeof makeChunk>;
+  const caves = new WeakMap<Entry, { key: string; lamps: CaveLamp[]; light: CavePictures | null }>(), soils = createSoilMaker();
   let cavesMade = 0;
+  const caveKey = ({ population: { dig, warren } }: Entry) => Math.floor(dig * 4) + '|' + Math.floor(warren * 4);
+  /** the soil's picture, here and now */
+  const paintHere = (entry: Entry, edits: DigEdit[]) => Object.assign(entry, { soil: paintSoil(entry.data, jobOf(entry.population), terrain, edits), art: terrain, edits, ...dugOf(entry.population) });
+  /** has the worker make a chunk's soil and cave light, or paints the soil here if there is none */
+  const prepare = (entry: Entry) => {
+    if (entry.soil || entry.asked) return;
+    const { edits, population } = entry, had = dugOf(population), key = caveKey(entry);
+    entry.asked = soils.ask({ id: entry.data.id, edits, dug: jobOf(population), soil: true, cave: true }, (made) => {
+      if (!made?.soil) return void (entry.soil ?? paintHere(entry, entry.edits));
+      if (entry.soil || entry.edits !== edits) return;   // (it has been dug in since, and painted here)
+      Object.assign(entry, { soil: made.soil, art: made.art ? 'worker' : undefined, ...had });
+      caves.set(entry, { key, lamps: caveLamps(entry.data), light: made.cave });
+    });
+    if (!entry.asked) paintHere(entry, edits);
+  };
   /** a chunk's lamps and their light; null until its turn comes (one chunk a frame is worked out) */
   const caveOf = (entry: ReturnType<typeof makeChunk>) => {
-    const { dig, warren, works } = entry.population, key = Math.floor(dig * 4) + '|' + Math.floor(warren * 4), had = caves.get(entry);
+    const key = caveKey(entry), had = caves.get(entry);
     if (had?.key === key || cavesMade > 0) return had;
     cavesMade++;
-    const lamps = had?.lamps ?? caveLamps(entry.data), made = { key, lamps, light: entry.data.marine ? null : caveLight(hollow(entry.data, works, dig, warren), CHUNK, 768, lamps) };
-    caves.set(entry, made);
+    const lamps = had?.lamps ?? caveLamps(entry.data), dug = jobOf(entry.population), made = { key, lamps, light: had?.light ?? null };
+    caves.set(entry, made);   // (the old light stays until the new one is there)
+    if (!soils.ask({ id: entry.data.id, edits: entry.edits, dug, soil: false, cave: true }, (done) => { made.light = done ? done.cave : paintCave(entry.data, dug); })) made.light = paintCave(entry.data, dug);
     return made;
   };
   // The ranges, the land and the stars are kept, each on a sheet of its own, until something about them changes.
@@ -741,6 +755,7 @@ export function mountNativePen(cv: HTMLCanvasElement, setLocation: (place: strin
     g.fillRect(0, floor, W, H);
     const flicker = still ? 0 : [0, 1, 0, 0, 1, 0, 1, 1][Math.floor(clock * 5) % 8], lit: [CaveLamp, number][] = [];
     cavesMade = 0;
+    soils.next();
     const lo = Math.floor((left - 60) / CHUNK), hi = Math.floor((left + W + 60) / CHUNK);
     for (let index = lo; index <= hi; index++) {
       const id = wrapChunk(index), x = index * CHUNK - left;
@@ -757,14 +772,13 @@ export function mountNativePen(cv: HTMLCanvasElement, setLocation: (place: strin
         }
       }
       if (!entry) {
-        entry = makeChunk(id, pending[id] ?? st.valley.colonies?.[id], day, terrain, edits);
+        entry = makeChunk(id, pending[id] ?? st.valley.colonies?.[id], day, edits);
         chunks.set(id, entry);
-      } else if (entry.art !== terrain || entry.edits !== edits) {
-        Object.assign(entry, paintSoil(entry.data, entry.population, terrain, edits));
-      }
+      } else if (entry.edits !== edits || (entry.soil && entry.art !== 'worker' && entry.art !== terrain)) paintHere(entry, edits);
+      prepare(entry);
       const { data: c, soil } = entry;
-      g.drawImage(soil, x, floor);
-      const cave = floor < H ? caveOf(entry) : undefined;
+      if (soil) g.drawImage(soil, x, floor);
+      const cave = floor < H && soil ? caveOf(entry) : undefined;
       if (cave?.light) {
         g.drawImage(cave.light.glow[flicker], x, floor);
         for (const l of cave.lamps) if (floor + l.foot > 0 && floor + l.foot < H + 40) lit.push([l, x]);
@@ -891,16 +905,17 @@ export function mountNativePen(cv: HTMLCanvasElement, setLocation: (place: strin
         growColony(c, population, .05, env);
         entry.dirty = true;
       }
-      if (population.dig - entry.etched >= .01 || (population.dig === 1 && entry.etched < 1)) {
+      if (!soil) { /* (its picture is on its way, and catches up with the digging then) */ }
+      else if (population.dig - entry.etched >= .01 || (population.dig === 1 && entry.etched < 1)) {
         extendGallery(soil, c, entry.etched, population.dig);
         entry.etched = population.dig;
       }
-      if (population.warren - entry.dug >= .02 || (population.warren >= 3 && entry.dug < 3)) {
+      if (soil && (population.warren - entry.dug >= .02 || (population.warren >= 3 && entry.dug < 3))) {
         extendWarren(soil, population.works, entry.dug, population.warren, terrain);
         entry.dug = population.warren;
         entry.stored = -1;
       }
-      if (population.larder !== entry.stored) {
+      if (soil && population.larder !== entry.stored) {
         const store = larderWork(population.works, population.warren);
         if (store) restock(soil, store, population.larder, terrain);
         entry.stored = population.larder;
@@ -1005,8 +1020,17 @@ export function mountNativePen(cv: HTMLCanvasElement, setLocation: (place: strin
         }
       }
     }
+    // The chunk just past each edge is got ready before it comes into sight.
+    for (const index of [hi + 1, lo - 1]) {
+      const id = wrapChunk(index);
+      if (chunks.has(id)) continue;
+      const entry = makeChunk(id, pending[id] ?? st.valley.colonies?.[id], day, st.valley.excavations?.[id]?.edits ?? unedited);
+      chunks.set(id, entry);
+      prepare(entry);
+      break;
+    }
     for (const [id, entry] of chunks) {
-      if (Math.abs(valleyDelta(id, pos)) > W / CHUNK / 2 + 2) {
+      if (Math.abs(valleyDelta(id, pos)) > W / CHUNK / 2 + 3) {   // (farther out than the ones got ready above, or they would be made again every frame)
         snapshot(entry);
         chunks.delete(id);
       }
@@ -1092,18 +1116,19 @@ export function mountNativePen(cv: HTMLCanvasElement, setLocation: (place: strin
     // Arthur's torch gives the meadow round him its colours back: what stands behind it, not the backs of what stands before it.
     const torch = penView.actors?.live ? penView.torch : null;
     if (torch && night > .05 && floor > 0) {
-      // (put together at most thirty times a second, ten if he stands still, never two frames running, and moved along with the ground in between)
+      // (put together at most thirty times a second, ten if he stands still, in a worker; it is moved along with the ground in between)
       const place = `${Math.round(torch.x)},${Math.round(torch.y)},${torch.foot},${left},${floor}`, age = now - glowAt.now;
-      if (!glow || age < 0 || (age > (place === glowAt.place ? 95 : 30) && ++glowAt.waited > 1)) {
+      if (!torchScene.busy && (!torchScene.glow || age < 0 || age > (place === glowAt.place ? 95 : 30))) {
         const fire = { x: Math.round(torch.x) - left, y: floor + Math.round(torch.y), foot: floor + torch.foot }, things: Standing[] = [];
         freshCuts();
         for (const c of cover) c.cuts?.((foot, x0, x1) => within(fire, foot, x0, x1), (o) => things.push(o));
         for (const o of torch.casts) things.push({ ...o, foot: o.foot + floor, x: o.x - left, y: o.y + floor, only: true });
-        glow = torchScene(fire, things, floor - GROUND_H, floor, [left, -floor]);
-        glowAt = { now, place, left, floor, waited: 0 };
+        torchScene.light(fire, things, floor - GROUND_H, floor, left, floor);
+        glowAt = { now, place };
       }
-      relight(g, glow.canvas, glow.x + glowAt.left - left, glow.y + floor - glowAt.floor, Math.min(1, torch.power * night));
-    } else glow = null;
+      const glow = torchScene.glow;
+      if (glow) relight(g, glow.canvas, glow.x + glow.left - left, glow.y + floor - glow.floor, Math.min(1, torch.power * night));
+    } else torchScene.out();
     for (const [l, x] of lit) {
       const e = painter.catalog?.byId.get(CAVE_TORCH), small = e?.lod2;
       if (!e || !small) continue;
@@ -1187,6 +1212,8 @@ export function mountNativePen(cv: HTMLCanvasElement, setLocation: (place: strin
     observer?.disconnect();
     ro.disconnect();
     nativeSky?.dispose();
+    soils.stop();
+    torchScene.stop();
     painter.destroy();
     delete penView.build.undo;
     delete penView.build.redo;

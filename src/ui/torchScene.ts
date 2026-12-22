@@ -124,24 +124,71 @@ export function shine(fire: Fire, things: readonly Standing[], top: number, bott
 export const scratch = () => ({ owner: new Uint16Array(W * H), gain: new Uint8Array(W * H), masks: [] as Uint8Array[] });
 export const SIZE = [W, H] as const;
 
-export function createTorchScene() {
-  const canvas = document.createElement('canvas'), room = scratch(), steps = new Uint8Array(W * H);
-  let g: CanvasRenderingContext2D | null = null, img: ImageData, px: Uint32Array;
+/** The light as pixels, ready for a canvas of `SIZE`. (Runs in the worker, or on the page where there is none.) */
+export function createTorchPixels() {
+  const room = scratch(), steps = new Uint8Array(W * H);
   // how much more of itself a pixel gets, a third at a time (it can be nearly three times)
   const more = (v: number, s: number) => { const k = v * s / STEPS / 255; return Math.round(255 * Math.min(1, k / (1 - k) / 3)); };
   const TONE = Uint32Array.from({ length: STEPS + 1 }, (_, s) => (0xff000000 | more(FIRE[2], s) << 16 | more(FIRE[1], s) << 8 | more(FIRE[0], s)) >>> 0);
-  /** the light, and where in the picture it goes */
-  return (fire: Fire, things: readonly Standing[], top: number, bottom: number, phase: readonly [number, number]): { canvas: HTMLCanvasElement; x: number; y: number } => {
-    if (!g) {
-      canvas.width = W; canvas.height = H;
-      g = canvas.getContext('2d')!;
-      img = g.createImageData(W, H);
-      px = new Uint32Array(img.data.buffer);
-    }
+  return ({ fire, top, bottom, phase }: Pick<TorchJob, 'fire' | 'top' | 'bottom' | 'phase'>, things: readonly Standing[], px: Uint32Array) => {
     shine(fire, things, top, bottom, phase, steps, room);
     for (let i = 0; i < px.length; i++) px[i] = TONE[steps[i]];
+  };
+}
+
+/** what the page sends the worker: the scene, with each cut-out named by a number; `cuts` are the ones it has not seen, `forget`: drop all the earlier ones */
+export interface TorchJob {
+  fire: Fire; top: number; bottom: number; phase: readonly [number, number];
+  things: (Omit<Standing, 'cut'> & { cut: number })[]; cuts: [number, Cut][]; forget: boolean; /** a buffer to answer in */ px: Uint32Array;
+}
+/** the light as it was last worked out, where in the picture it goes, and where the view was then */
+export interface Glow { canvas: HTMLCanvasElement; x: number; y: number; left: number; floor: number }
+
+/** The torch's light, worked out in a worker (torch.worker.ts) a frame or so behind the picture. */
+export function createTorchScene() {
+  const canvas = document.createElement('canvas');
+  let g: CanvasRenderingContext2D | null = null, img: ImageData | null = null, spare: Uint32Array | null = null, own: ReturnType<typeof createTorchPixels> | null = null;
+  let glow: Glow | null = null, asked: Omit<Glow, 'canvas'> | null = null, wanted = true, worker: Worker | null = null, ids = new WeakMap<Cut, number>(), known = 0;
+  const show = (px: Uint32Array | null, at: Omit<Glow, 'canvas'>) => {
+    if (!g) { canvas.width = W; canvas.height = H; g = canvas.getContext('2d')!; }
+    img ??= g.createImageData(W, H);
+    if (px) new Uint32Array(img.data.buffer).set(px);
     g.putImageData(img, 0, 0);
-    return { canvas, x: fire.x - REACH, y: fire.foot - ABOVE };
+    glow = { canvas, ...at };
+  };
+  const quit = () => { worker?.terminate(); worker = null; asked = null; };
+  if (typeof Worker !== 'undefined') {
+    try {
+      worker = new Worker(new URL('./torch.worker.ts', import.meta.url), { type: 'module' });
+      worker.onmessage = (e: MessageEvent<Uint32Array>) => { spare = e.data; if (asked && wanted) show(spare, asked); asked = null; };
+      worker.onerror = quit;
+    } catch { worker = null; }
+  }
+  return {
+    get glow() { return glow; },
+    /** it is still working on the last one */ get busy() { return !!asked; },
+    light(fire: Fire, things: readonly Standing[], top: number, bottom: number, left: number, floor: number) {
+      const at = { x: fire.x - REACH, y: fire.foot - ABOVE, left, floor }, scene = { fire, top, bottom, phase: [left, -floor] as const };
+      wanted = true;
+      if (!worker) {
+        img ??= (g ??= (canvas.width = W, canvas.height = H, canvas.getContext('2d')!)).createImageData(W, H);
+        (own ??= createTorchPixels())(scene, things, new Uint32Array(img.data.buffer));
+        return show(null, at);
+      }
+      if (asked) return;
+      const cuts: [number, Cut][] = [], forget = known > 1500;
+      if (forget) { ids = new WeakMap(); known = 0; }
+      const px = spare ?? new Uint32Array(W * H), named = things.map((o) => {
+        let id = ids.get(o.cut);
+        if (id === undefined) { ids.set(o.cut, id = ++known); cuts.push([id, o.cut]); }
+        return { ...o, cut: id };
+      });
+      asked = at;
+      spare = null;
+      worker.postMessage({ ...scene, things: named, cuts, forget, px } satisfies TorchJob, [px.buffer as ArrayBuffer]);
+    },
+    /** the torch is out */ out() { glow = null; wanted = false; },
+    stop: quit,
   };
 }
 

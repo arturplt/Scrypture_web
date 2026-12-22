@@ -19,29 +19,78 @@ export { GROUND_H };
 export const ROW_FEET = [-100, -72, -42, -8];
 /** how much taller the pen's ground is than the path picture alone (the sky and ranges stay where they were) */
 export const GROUND_EXTRA = GROUND_H - 61;
-const STRIP_H = 340;
+const STRIP_H = 340, ROW_SHEET = 240;
 
 /** a short name for a design, for as long as it is around */
 const names = new WeakMap<object, number>();
 let named = 0;
 const nameOf = (o: object) => { let n = names.get(o); if (!n) names.set(o, n = ++named); return n; };
 
-// Cache the stationary scenery separately from the rigged Floralite specimens.
-// A margin on both sides lets the camera walk without rebuilding four rows.
+/** one piece of the meadow, a chunk wide: its picture, and its four rows apart too, so that whoever walks among them can go behind the nearer ones */
+interface Tile {
+  n: number; strip: HTMLCanvasElement; rows: HTMLCanvasElement[];
+  /** once a torch is carried by night, the cut-outs of what stands in each row (from the piece's left edge and the row's foot), and how often to look again for ones still loading */
+  cuts: (Standing[] | null)[]; wait: number[];
+  /** which of its parts is painted next (the four rows, then the whole); PARTS: it is ready */ part: number;
+  /** it has been painted through at least once */ whole: boolean;
+  /** what it was painted for: the light and what is chosen, */ look: string; /** and, if some of its pictures were still missing, how many had come in by then */ short: number;
+}
+const PARTS = ROW_FEET.length + 1;
+/** how many pieces are kept ready beyond each edge of the view */
+const AHEAD = 1;
+
+// The stationary scenery is kept apart from the rigged Floralite specimens, in pieces a chunk wide. As the view moves on, the next piece is
+// painted before it comes into sight, a part at a time, so no single frame pays for a whole meadow.
 export function createSurface(painter: ValleyPainter) {
   const perches = new Map<number, { x: number; y: number }[]>();
   const trees = new Map<number, PenTree>(), plants = new Map<number, PenPlant>();
-  const path = document.createElement('canvas'), strip = document.createElement('canvas');
-  // the four rows are kept apart too, so that whoever walks among them can go behind the nearer ones
-  const rows = ROW_FEET.map(() => document.createElement('canvas'));
-  // and, once a torch is carried by night, the cut-outs of what stands in each of them (from the row's own left edge and foot)
-  const cuts: (Standing[] | null)[] = ROW_FEET.map(() => null);
-  let wait = ROW_FEET.map(() => 0);
-  const pg = path.getContext('2d')!, sg = strip.getContext('2d')!;
+  const tiles = new Map<number, Tile>(), spare: Tile[] = [];
+  const path = document.createElement('canvas'), pg = path.getContext('2d')!;
+  path.width = CHUNK;
   path.height = 240;
-  for (const r of rows) r.height = 240;
-  strip.height = STRIP_H;
-  let origin = 0, middle = 0, revision = -1, previous: readonly Built[] | undefined, previousLight = '';
+  const sheet = (h: number) => { const c = document.createElement('canvas'); c.width = CHUNK; c.height = h; return c; };
+  const tileAt = (n: number) => {
+    let t = tiles.get(n);
+    if (!t) {
+      t = spare.pop() ?? { n, strip: sheet(STRIP_H), rows: ROW_FEET.map(() => sheet(ROW_SHEET)), cuts: [], wait: [], part: 0, whole: false, look: '', short: -1 };
+      t.n = n;
+      t.cuts = ROW_FEET.map(() => null);
+      t.wait = ROW_FEET.map(() => 60);
+      t.part = 0;
+      t.whole = false;
+      tiles.set(n, t);
+    }
+    return t;
+  };
+  let edited = '', previous: readonly Built[] | undefined, lastLeft = 0;
+  /** paints the next part of a piece */
+  const paint = (t: Tile, look: string, built: readonly Built[], light: PenLight) => {
+    const origin = t.n * CHUNK, middle = t.n + .5;
+    if (t.part >= PARTS) t.part = 0;
+    if (t.part === 0) { t.look = look; t.short = -1; }
+    const missing = () => { if (t.short < 0) t.short = painter.ready; };
+    if (t.part < ROW_FEET.length) {
+      const i = t.part, row = t.rows[i];
+      const all = painter.row(row.getContext('2d')!, i, middle, CHUNK, origin, CHUNK, ROW_SHEET, built, { scale: 1, light, selected: penView.build.selected });
+      if (!all) missing();
+      t.cuts[i] = null;
+      t.wait[i] = 60;
+    } else {
+      // the ground, as in /build: soil colour, then repeating strips of each biome's ground, nearer ones lower
+      const sg = t.strip.getContext('2d')!, top = STRIP_H - GROUND_H, [upper, lower] = groundRegion(middle).soil, soil = sg.createLinearGradient(0, top, 0, STRIP_H);
+      sg.clearRect(0, 0, CHUNK, STRIP_H);
+      soil.addColorStop(0, upper);
+      soil.addColorStop(1, lower);
+      sg.fillStyle = soil;
+      sg.fillRect(0, top, CHUNK, GROUND_H);
+      for (let y = top + 5; y <= STRIP_H + 6; y += 6) if (!painter.ground(sg, origin, CHUNK, CHUNK, y, Math.min(3, Math.floor((y - top) / 34)), light)) missing();
+      if (!painter.path(pg, origin, CHUNK)) missing();
+      sg.drawImage(path, 0, STRIP_H - 61);
+      t.rows.forEach((row, i) => sg.drawImage(row, 0, STRIP_H + ROW_FEET[i] - (ROW_SHEET - 1)));
+      t.whole = true;
+    }
+    t.part++;
+  };
   return (
     g: CanvasRenderingContext2D,
     left: number,
@@ -53,52 +102,43 @@ export function createSurface(painter: ValleyPainter) {
     time: number,
     cover?: Cover[],
   ) => {
-    const key = light.join(',') + '|' + (penView.build.selected ?? '');
-    if (
-      strip.width !== w + 192 || left < origin || left + w > origin + strip.width || revision !== painter.ready ||
-      previous !== built || key !== previousLight
-    ) {
-      if (strip.width !== w + 192) { strip.width = path.width = w + 192; for (const r of rows) r.width = w + 192; }
-      origin = left - 96;
-      revision = painter.ready;
+    const selected = penView.build.selected ?? '', look = light.join(',') + '|' + selected, old = (t: Tile) => t.look !== look || (t.short >= 0 && t.short !== painter.ready);
+    const first = Math.floor(left / CHUNK), last = Math.floor((left + w - 1) / CHUNK), began = performance.now();
+    for (const [n, t] of tiles) if (n < first - AHEAD - 1 || n > last + AHEAD + 1) { tiles.delete(n); if (spare.length < 4) spare.push(t); }
+    // (something was built, moved or chosen: that shows at once)
+    if (previous !== built || edited !== selected) {
       previous = built;
-      previousLight = key;
-      middle = (left + w / 2) / CHUNK;
-      cuts.fill(null);
-      wait = wait.map(() => 60);
-      sg.clearRect(0, 0, strip.width, strip.height);
-      // the ground, as in /build: soil colour, then repeating strips of each biome's ground, nearer ones lower
-      const top = STRIP_H - GROUND_H, [upper, lower] = groundRegion((left + w / 2) / CHUNK).soil, soil = sg.createLinearGradient(0, top, 0, STRIP_H);
-      soil.addColorStop(0, upper);
-      soil.addColorStop(1, lower);
-      sg.fillStyle = soil;
-      sg.fillRect(0, top, strip.width, GROUND_H);
-      for (let y = top + 5; y <= STRIP_H + 6; y += 6) painter.ground(sg, origin, strip.width, CHUNK, y, Math.min(3, Math.floor((y - top) / 34)), light);
-      painter.path(pg, origin, strip.width);
-      sg.drawImage(path, 0, STRIP_H - 61);
-      for (let i = 0; i < 4; i++) {
-        const row = rows[i];
-        painter.row(row.getContext('2d')!, i, (left + w / 2) / CHUNK, CHUNK, origin, strip.width, row.height, built, { scale: 1, light, selected: penView.build.selected });
-        sg.drawImage(row, 0, STRIP_H + ROW_FEET[i] - (row.height - 1));
-      }
+      edited = selected;
+      for (const t of tiles.values()) { t.part = 0; if (t.n >= first && t.n <= last) t.whole = false; }
     }
-    g.drawImage(strip, origin - left, floor - strip.height);
+    for (let n = first; n <= last; n++) { const t = tileAt(n); while (!t.whole) paint(t, look, built, light); }
+    // Then a little work on what is coming: the pieces beyond the edges, the way the view is going first, and then those painted for another light or before all their pictures were in.
+    const ahead = left < lastLeft ? [first - AHEAD, last + AHEAD] : [last + AHEAD, first - AHEAD], budget = left === lastLeft ? 3 : 1;
+    lastLeft = left;
+    do {
+      let next = ahead.map(tileAt).find((t) => !t.whole);
+      if (!next) for (const t of tiles.values()) if (t.part < PARTS || old(t)) { next = t; if (t.part < PARTS) break; }
+      if (!next) break;
+      paint(next, look, built, light);
+    } while (performance.now() - began < budget);
+    for (let n = first; n <= last; n++) g.drawImage(tileAt(n).strip, n * CHUNK - left, floor - STRIP_H);
     if (cover) {
-      const x = origin - left;
-      rows.forEach((row, i) => {
-        const y = floor + ROW_FEET[i] - (row.height - 1);
-        cover.push({ foot: floor + ROW_FEET[i], draw: (c) => c.drawImage(row, x, y), cuts: (near, add) => {
-          let all = cuts[i];
-          if (!all || wait[i]) {   // (until every sprite's cut-out is there)
+      for (let i = 0; i < ROW_FEET.length; i++) for (let n = first - 1; n <= last; n++) {
+        const t = tiles.get(n);
+        if (!t?.whole) continue;
+        const foot = floor + ROW_FEET[i], x = n * CHUNK - left, y = foot - (ROW_SHEET - 1), row = t.rows[i];
+        cover.push({ foot, span: [x, x + CHUNK], draw: (c) => c.drawImage(row, x, y), cuts: (near, add) => {
+          if (!near(foot, x, x + CHUNK * 2)) return;   // (what stands on the piece's right edge reaches into the next)
+          let all = t.cuts[i];
+          if (!all || t.wait[i]) {   // (until every sprite's cut-out is there)
             const got: Standing[] = [];
-            const done = painter.row(row.getContext('2d')!, i, middle, CHUNK, origin, row.width, row.height, built, { scale: 1, cuts: (cut, cx, cy, flip) => got.push({ foot: 0, cut, x: cx, y: cy, flip }) });
-            wait[i] = done ? 0 : wait[i] - 1;
-            all = cuts[i] = got;
+            const done = painter.row(row.getContext('2d')!, i, n + .5, CHUNK, n * CHUNK, CHUNK, ROW_SHEET, built, { scale: 1, cuts: (cut, cx, cy, flip) => { if (cx >= 0 && cx < CHUNK) got.push({ foot: 0, cut, x: cx, y: cy, flip }); } });   // (one that began in the piece before is that one's)
+            t.wait[i] = done ? 0 : t.wait[i] - 1;
+            all = t.cuts[i] = got;
           }
-          const foot = floor + ROW_FEET[i];
           for (const o of all) if (near(foot, x + o.x, x + o.x + o.cut.w)) add({ ...o, foot, x: x + o.x, y: y + o.y });
         } });
-      });
+      }
     }
     perches.clear();
     const designs = settings.trees ?? DEFAULT_TREES, flowers = settings.plants ?? DEFAULT_PLANTS;
@@ -129,7 +169,7 @@ export function createSurface(painter: ValleyPainter) {
         }
         const art = tree.canvas as HTMLCanvasElement, shown = tree.version > 0, tx = x + 114 - Math.floor(OAK_W / 2);
         g.drawImage(art, tx, floor - OAK_H - 34);
-        cover?.push({ foot: floor - 34, draw: (c) => c.drawImage(art, tx, floor - OAK_H - 34), cuts: (near, add) => {   // (made once, as it first stood: the wind moves it by a pixel or two)
+        cover?.push({ foot: floor - 34, span: [tx, tx + OAK_W], draw: (c) => c.drawImage(art, tx, floor - OAK_H - 34), cuts: (near, add) => {   // (made once, as it first stood: the wind moves it by a pixel or two)
           const cut = near(floor - 34, tx, tx + OAK_W) && shown ? reliefOf('tree|' + nameOf(design), art, null, [0, 0, OAK_W, OAK_H]) : null;
           if (cut) add({ foot: floor - 34, cut, x: tx, y: floor - OAK_H - 34 });
         } });
@@ -143,7 +183,7 @@ export function createSurface(painter: ValleyPainter) {
       plant.update();
       const art = plant.canvas as HTMLCanvasElement, grown = plant.version > 0, px = x + 221 - Math.floor(art.width / 2);
       g.drawImage(art, px, floor - 24);
-      cover?.push({ foot: floor - 24, draw: (c) => c.drawImage(art, px, floor - 24), cuts: (near, add) => {
+      cover?.push({ foot: floor - 24, span: [px, px + art.width], draw: (c) => c.drawImage(art, px, floor - 24), cuts: (near, add) => {
         const cut = near(floor - 24, px, px + art.width) && grown ? reliefOf('plant|' + nameOf(design), art, null, [0, 0, art.width, art.height]) : null;
         if (cut) add({ foot: floor - 24, cut, x: px, y: floor - 24 });
       } });
