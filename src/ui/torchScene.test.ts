@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { fall, ray, REACH, shine, SIZE, type Standing } from './torchScene';
+import { fall, ray, REACH, shine, SIZE, standsOn, type Standing } from './torchScene';
 import { type Cut, guess, taken } from './torchRelief';
 
 describe('the torch on the meadow', () => {
@@ -52,6 +52,22 @@ describe('the light worked out', () => {
     expect(at([stands(210)])(200, 220)).toBeLessThan(open(200, 220) / 2);
     expect(at([stands(190, 190, 20, 30)])(200, 215)).toBe(open(200, 215));
     expect(at([stands(190, 150, 20, 30)])(130, 184)).toBeLessThan(open(130, 184));
+  });
+  it('starts a shadow right under the picture, whatever empty rows are below it', () => {
+    const o = stands(212, 190, 20, 20);
+    o.y -= 5;   // (its lowest pixel is on row 206, its line on 212)
+    const v = at([o]), open = at([]);
+    expect(standsOn(o)).toBe(207);
+    for (let y = 207; y < 212; y++) expect(v(200, y)).toBeLessThan(open(200, y) / 2);
+    expect(standsOn({ ...o, y: o.y - 30 })).toBe(212);   // (it hangs in the air: it keeps its line)
+    const beside = at([{ ...o, foot: 204, y: 180 }]);   // (it ends level with the torch: no stripe of shadow further down)
+    for (let y = 202; y < 230; y++) expect(beside(200, y)).toBe(open(200, y));
+  });
+  it('joins it to the rounded ends of a drift', () => {
+    const o = stands(212, 180, 40, 12);
+    for (let x = 0; x < 6; x++) for (let y = 7 + x; y < 12; y++) o.cut.left[y * 40 + x] = o.cut.right[y * 40 + x] = 0;
+    const v = at([o]), open = at([]);
+    for (let y = 209; y < 214; y++) expect(v(183, y)).toBeLessThan(open(183, y) / 2);
   });
   it('throws a shadow on what stands further back', () => {
     const back = stands(165, 180, 40, 80);

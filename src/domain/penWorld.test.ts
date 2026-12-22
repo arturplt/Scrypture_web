@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { generateChunk, grid, residents, roster, settleResidents, stepResidents } from './penWorld';
-import { actorFrame } from '../ui/penResidents';
+import { actorFrame, soleOf } from '../ui/penResidents';
 
 describe('native Pen', () => {
   it('keeps every world pixel an integer number of device pixels', () => {
@@ -149,4 +149,12 @@ describe('native Pen', () => {
     }
     expect(worst).toBeGreaterThan(-2);
   });
+});
+
+it('finds the row a creature stands on under the empty rows of its cell', () => {
+  const a = new Uint8ClampedArray(4 * 6 * 4);
+  expect(soleOf(a, 4, 6)).toBe(0);
+  a[(3 * 4 + 1) * 4 + 3] = 255;
+  a[(4 * 4 + 1) * 4 + 3] = 40;   // (a soft edge is not a foot)
+  expect(soleOf(a, 4, 6)).toBe(4);
 });

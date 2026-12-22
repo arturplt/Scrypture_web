@@ -43,7 +43,7 @@ import { type CavePictures, createSoilMaker, paintCave, paintSoil } from './penS
 import { room, roomScene } from './penRooms';
 import { CAVE_TORCH, caveLamps, createRoomLight, type CaveLamp, type Piece, type Sprite } from './penLamps';
 import { createSurface } from './penSurface';
-import { actorFrame, blitActor, sleepMark } from './penResidents';
+import { actorFrame, blitActor, onItsFeet, sleepMark } from './penResidents';
 import { useT } from '../i18n/useT';
 
 import { skyAt as starSky, type Sky } from '../domain/constellations';
@@ -1020,7 +1020,7 @@ export function mountNativePen(cv: HTMLCanvasElement, setLocation: (place: strin
         const ax = x + Math.round(a.x), ay = floor + Math.round(a.y) - (walker ? back(a) : 0);
         if (ax < -64 || ax > W + 64 || ay < -32 || ay > H + 80) continue;
         let f = actorFrame(a, clock), img = image(f.url);
-        if (img) previous.set(a, { img, f });
+        if (img) { if (walker) f = onItsFeet(img, f); previous.set(a, { img, f }); }
         else {
           const lastFrame = previous.get(a);
           if (!lastFrame) continue;

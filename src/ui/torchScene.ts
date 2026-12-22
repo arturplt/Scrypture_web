@@ -54,26 +54,64 @@ function blit(o: Standing, ox: number, oy: number, to: Uint8Array | Uint16Array,
     }
   }
 }
+/** how far above a thing's lowest pixel its outline may be and still be taken to rest on the ground there (the rounded ends of a rock or a drift) */
+const RIM = 4;
+/** each cut-out's lowest pixel in every column (-1: none), and the lowest of all */
+const feet = new WeakMap<Cut, { low: Int16Array; base: number }>();
+function feetOf(cut: Cut) {
+  let f = feet.get(cut);
+  if (!f) {
+    const low = new Int16Array(cut.w).fill(-1);
+    let base = -1;
+    for (let i = 0; i < cut.left.length; i++) if (cut.left[i]) { base = Math.floor(i / cut.w); low[i % cut.w] = base; }
+    feet.set(cut, f = { low, base });
+  }
+  return f;
+}
+/** The line a thing's picture really ends on, which its shadow starts from: sprites have a few empty rows below them, or stand a little back in their row. One that hangs well above its line keeps that line. */
+export function standsOn(o: Standing) {
+  const { base } = feetOf(o.cut), end = Math.round(o.y) + Math.round((base + 1) * (o.scale ?? 1));
+  return base < 0 || Math.abs(end - o.foot) > 12 ? o.foot : end;
+}
+/** Fills in, under a thing's outline, what is between it and the line its lowest pixel is on; only where `to` is still 0. */
+function rim(o: Standing, ox: number, oy: number, to: Uint8Array | Uint16Array, v: number) {
+  const { low, base } = feetOf(o.cut), k = o.scale ?? 1, w = Math.round(o.cut.w * k), l = Math.round(o.x) - ox, t = Math.round(o.y) - oy, end = Math.min(H, t + Math.round((base + 1) * k));
+  for (let x = Math.max(0, -l), xe = Math.min(w, W - l); x < xe; x++) {
+    const u = Math.min(o.cut.w - 1, Math.floor((x + .5) / k)), at = low[o.flip ? o.cut.w - 1 - u : u];
+    if (at < 0 || base - at > RIM) continue;
+    for (let y = Math.max(0, t + Math.floor((at + 1) * k)); y < end; y++) if (!to[y * W + x + l]) to[y * W + x + l] = v;
+  }
+}
 /** how much a thing at this place across the canvas is lit from its left: left of the torch it is lit from its right */
 const SIDE = Float32Array.from({ length: W }, (_, x) => Math.max(0, Math.min(1, (x - REACH) / 48 + .5)));
 
+/** in `owner`: the ground right under something's edge */
+const UNDER = 65535;
 export interface Shadow { foot: number; mask: Uint8Array }
 /** The light itself, one byte (0..STEPS) a pixel, into `out`. The ground runs from `top` to `bottom`; `phase`: where the picture's corner is in the world, so the dither stays with the ground. */
 export function shine(fire: Fire, things: readonly Standing[], top: number, bottom: number, phase: readonly [number, number], out: Uint8Array, room = scratch()) {
   const { x: tx, y: ty, foot: t } = fire, high = t - ty, ox = tx - REACH, oy = t - ABOVE, { owner, gain, masks } = room;
   // what throws shadows, those standing nearly side by side as one
   const groups: Shadow[] = [], byLine = new Map<number, Shadow>();
-  for (const o of things) {
-    if (Math.abs(o.foot - t) < 1) continue;
-    const key = Math.round((o.foot - t) / 5) * 2 + (o.foot > t ? 1 : 0);
+  const line = things.map((o) => standsOn(o)), keyOf = (o: Standing, n: number) => Math.round((line[n] - t) / 5) * 2 + (o.foot > t ? 1 : 0);
+  // (of those taken together, the shadow starts where the furthest back of them ends: the others hide the little that is too much)
+  const starts = new Map<number, number>();
+  /** level with the torch, or its picture ends on the other side of it: a shadow would start away from it, so it throws none */
+  const level = (o: Standing, n: number) => o.foot > t ? line[n] - t < 3 : t - line[n] < 1;
+  things.forEach((o, n) => { if (level(o, n)) return; const key = keyOf(o, n); starts.set(key, Math.min(starts.get(key) ?? Infinity, line[n])); });
+  for (const [n, o] of things.entries()) {
+    if (level(o, n)) continue;
+    const key = keyOf(o, n);
     let s = byLine.get(key);
     if (!s) {
       const mask = masks[groups.length] ??= new Uint8Array(W * H);
       mask.fill(0);
-      byLine.set(key, s = { foot: o.foot, mask });
+      byLine.set(key, s = { foot: starts.get(key)!, mask });
       groups.push(s);
     }
-    blit(o, ox, oy - (s.foot - o.foot), s.mask, 1);
+    const up = oy - (s.foot - line[n]);
+    blit(o, ox, up, s.mask, 1);
+    rim(o, ox, up, s.mask, 1);
   }
   // what is seen where: 0 the ground, 1 something with its dark side to the viewer, else the thing's number + 2
   owner.fill(0);
@@ -81,6 +119,8 @@ export function shine(fire: Fire, things: readonly Standing[], top: number, bott
     if (o.only) return;
     if (o.foot > t) blit(o, ox, oy, owner, 1); else blit(o, ox, oy, owner, n + 2, gain);
   });
+  // (under the rounded ends of what is nearer than the torch the ground is dark as well: its shadow joins it all along)
+  for (const o of things) if (o.foot > t) rim(o, ox, oy, owner, UNDER);
   // for each thing lit, the shadows that reach it: how much bigger they are there, and where a line of the picture comes from
   const reached = things.map((o) => o.only || o.foot > t ? [] : groups.filter((s) => s.foot > o.foot + 4 && s.foot < t - 1).map((s) => {
     const k = (o.foot - t) / (s.foot - t);
@@ -91,7 +131,7 @@ export function shine(fire: Fire, things: readonly Standing[], top: number, bott
     const py = y + oy, ground = py >= top && py < bottom, by = ((py + phase[1]) & 3) * 4, gy = ((py - t) * 2) ** 2 + pool, wy = (py - ty) ** 2;
     lines.length = 0;
     if (ground) for (const s of groups) {
-      const r = ray(py, s.foot, t, high);
+      const r = ray(py + .5, s.foot, t, high);   // (the middle of the row: the first one below the thing is in its shadow already)
       if (!r) continue;
       const row = Math.round(s.foot - r.z) - 1 - oy;
       if (row >= 0 && row < H) lines.push({ mask: s.mask, k: 1 / r.s, row: row * W });
@@ -99,12 +139,13 @@ export function shine(fire: Fire, things: readonly Standing[], top: number, bott
     for (let x = 0; x < W; x++, i++) {
       const who = owner[i], dx = x - REACH;
       let v = 0;
-      if (who === 0) {
+      if (who === 0 || who === UNDER) {
         if (!ground) { out[i] = 0; continue; }
         const r2 = dx * dx + gy;
         if (r2 < REACH * REACH) {
           v = FALL[r2 >> 4] * 1.25;
-          for (const l of lines) if (l.mask[l.row + ((REACH + dx * l.k) | 0)]) { v *= SHADE; break; }
+          if (who === UNDER) v *= SHADE;
+          else for (const l of lines) if (l.mask[l.row + ((REACH + dx * l.k) | 0)]) { v *= SHADE; break; }
         }
       } else if (who > 1) {
         const back = (t - things[who - 2].foot) * 2, r2 = dx * dx + wy + back * back;

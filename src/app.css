@@ -1225,7 +1225,11 @@ img, svg, canvas { -webkit-user-drag: none; user-drag: none; }
 .pen-card .native-items .pen-sign { bottom: calc(100% - var(--world-floor) + 12px) !important; }
 .pen-card .native-items .pen-sign img { width: calc(90px * var(--world-unit)); }
 .pen-card .native-items .spawn.ground {
-  bottom: calc(100% - var(--world-floor) + var(--meadow-back) - var(--meadow-span) * var(--idepth) - 7px * var(--world-unit)) !important;
+  bottom: calc(100% - var(--world-floor) + var(--meadow-back) - var(--meadow-span) * var(--idepth) - 8 * var(--u) - var(--sink, 3) * 1px * var(--world-unit)) !important;   /* (its lowest pixel is on its line: 8u of padding, and --sink empty rows in its picture) */
+}
+.pen-card .native-items .spawn.ground::before {   /* what it stands on: a shadow like Arthur's */
+  content: ''; position: absolute; z-index: -1; left: 50%; bottom: calc(8 * var(--u) + (var(--sink, 3) - 3) * 1px * var(--world-unit)); width: calc(24px * var(--world-unit)); height: calc(6px * var(--world-unit));
+  translate: -50% 0; background: #203d396b; clip-path: polygon(17% 0, 83% 0, 83% 17%, 96% 17%, 96% 33%, 100% 33%, 100% 67%, 96% 67%, 96% 83%, 83% 83%, 83% 100%, 17% 100%, 17% 83%, 4% 83%, 4% 67%, 0 67%, 0 33%, 4% 33%, 4% 17%, 17% 17%);
 }
 .pen-card .native-items .spawn.ground img {
   animation: none; scale: none; width: calc(32px * var(--world-unit)); height: auto;

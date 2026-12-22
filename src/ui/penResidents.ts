@@ -68,6 +68,30 @@ export function actorFrame(a: Resident, time: number): ActorFrame {
     ...(stretch ? { stretch } : {}),
   };
 }
+/** each walker's lowest pixel, by its picture (a pose: by the pose; a gait: the lowest of all its steps, so it still rises and falls) */
+const soles = new Map<string, number>();
+/** The frame with its foot at the walker's lowest pixel: small creatures are drawn in the middle of their cells, and would walk on air. */
+export function onItsFeet(img: HTMLImageElement, f: ActorFrame): ActorFrame {
+  const pose = f.url.includes('-poses-'), key = pose ? f.url + '|' + f.sx : f.url;
+  let sole = soles.get(key);
+  if (sole === undefined) {
+    sole = f.foot;
+    try {
+      const c = document.createElement('canvas'), w = c.width = pose ? f.w : img.naturalWidth;
+      c.height = f.h;
+      const g = c.getContext('2d', { willReadFrequently: true })!;
+      g.drawImage(img, pose ? f.sx : 0, f.sy, w, f.h, 0, 0, w, f.h);
+      sole = soleOf(g.getImageData(0, 0, w, f.h).data, w, f.h) || f.foot;
+    } catch { /* (its pixels cannot be read: it stays as it is) */ }
+    soles.set(key, sole);
+  }
+  return sole < f.foot ? { ...f, foot: sole } : f;
+}
+/** the row just under the lowest solid pixel of a picture (RGBA, w × h); 0: it is empty */
+export function soleOf(a: Uint8ClampedArray, w: number, h: number) {
+  for (let i = w * h - 1; i >= 0; i--) if (a[i * 4 + 3] >= 128) return Math.floor(i / w) + 1;
+  return 0;
+}
 export function blitActor(
   g: CanvasRenderingContext2D,
   img: HTMLImageElement,

@@ -239,8 +239,8 @@ function usePen(root: React.RefObject<HTMLDivElement>, held: boolean, mood: Emot
           if (pond) { const half = pond.offsetWidth / 2; pond.style.transform = `translate3d(${snap(place(POND_AT, half) - half, r)}px, 0, 0)`; const g = greenAt(w.pos).toFixed(2); if (pond.dataset.green !== g) { pond.dataset.green = g; pond.style.opacity = g; pond.style.visibility = g === '0.00' ? 'hidden' : ''; } }   // (the pond lies only in the green parts of the valley)
         }
         if (!unmoved && list.length) {
-          const r = ratio();
-          list.forEach(it => { const e = els.current.get(it.id); if (e) { if (!dims.itemHalf) dims.itemHalf = e.offsetWidth / 2; e.style.transform = `translate3d(${snap((it.x - w.pos) * W - dims.itemHalf, r)}px, 0, 0)`; } });
+          const r = ratio(), step = penView.worldUnit ? CHUNK * penView.worldUnit : W;   // (they keep to the ground: a pen width of it is a chunk)
+          list.forEach(it => { const e = els.current.get(it.id); if (e) { if (!dims.itemHalf) dims.itemHalf = e.offsetWidth / 2; e.style.transform = `translate3d(${snap((it.x - w.pos) * step - dims.itemHalf, r)}px, 0, 0)`; } });
         }
         penView.drivenAt = now; penView.apply?.(now);   // (the scenery, from this very position)
       }
@@ -253,6 +253,8 @@ function usePen(root: React.RefObject<HTMLDivElement>, held: boolean, mood: Emot
   return { items, collect, els };
 }
 
+/** the empty rows below each thing's picture, in world pixels (it is drawn 32 wide) */
+const ITEM_SINK: Record<ItemId, number> = { bcoin: 3.5, stone: 7, hay: 3, stick: 3, berry: 1, moonrock: 7 };
 export function BobrPen({ stage, emotion, onBobr, bobrLabel, bobrOn, talking, onSign, signLabel, choice }: { /** a speech bubble is up over him: he stands still while he talks */ talking?: boolean;  /** tapping Bóbr opens his disc: the choices stand round it as icons */ choice?: { open: boolean; items: PenChoice[]; onClose: () => void }; /** the Start Here sign on the ground */ onSign?: () => void; signLabel?: string; /** tapping Bóbr (opens / closes his disc) */ onBobr?: () => void; bobrLabel?: string; bobrOn?: boolean; stage: BobrStage; emotion: Emotion }) {
   const root = useRef<HTMLDivElement>(null);
   const level = useAppState(s => s.stats.level), t = useT(), inv = useAppState(s => s.inventory), hay = inv.hay ?? 0, berry = inv.berry ?? 0;   // (a hungry Bóbr who has come to the front shows what he could be fed)
@@ -312,7 +314,7 @@ export function BobrPen({ stage, emotion, onBobr, bobrLabel, bobrOn, talking, on
       {items.map(it => {
         const btn = (
         <button key={it.id} ref={e => { if (e) els.current.set(it.id, e); else els.current.delete(it.id); }} className="spawn ground" aria-label={`Collect ${it.itemId}`}
-          style={{ transform: 'translate3d(0, 0, 0)', ['--idepth' as string]: it.depth, ['--iz' as string]: quantize(0.65 + 0.75 * it.depth, 8) }} onClick={() => collect(it)}>
+          style={{ transform: 'translate3d(0, 0, 0)', ['--idepth' as string]: it.depth, ['--sink' as string]: ITEM_SINK[it.itemId], ['--iz' as string]: quantize(0.65 + 0.75 * it.depth, 8) }} onClick={() => collect(it)}>
           <img className="pixel" src={`/assets/raw/${ITEM_SPRITE[it.itemId]}.png`} width={px(32)} height={px(32)} alt="" />
         </button>);
         return signHost ? createPortal(btn, signHost, String(it.id)) : btn;   // (things on the ground lie in the scenery's own layer, like the sign: over the grass strips, under the nearest)

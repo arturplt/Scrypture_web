@@ -20,6 +20,8 @@ export const ROW_FEET = [-100, -72, -42, -8];
 /** how much taller the pen's ground is than the path picture alone (the sky and ranges stay where they were) */
 export const GROUND_EXTRA = GROUND_H - 61;
 const STRIP_H = 340, ROW_SHEET = 240;
+/** how far above its row's line the pictures of a row end, about (they stand up to 6 back in it, over an empty row or two): whoever's feet are nearer than that is in front of them, or his boots would show under a drift that hides his legs */
+const SET_BACK = 5;
 
 /** a short name for a design, for as long as it is around */
 const names = new WeakMap<object, number>();
@@ -126,7 +128,7 @@ export function createSurface(painter: ValleyPainter) {
       for (let i = 0; i < ROW_FEET.length; i++) for (let n = first - 1; n <= last; n++) {
         const t = tiles.get(n);
         if (!t?.whole) continue;
-        const foot = floor + ROW_FEET[i], x = n * CHUNK - left, y = foot - (ROW_SHEET - 1), row = t.rows[i];
+        const y = floor + ROW_FEET[i] - (ROW_SHEET - 1), foot = floor + ROW_FEET[i] - SET_BACK, x = n * CHUNK - left, row = t.rows[i];
         cover.push({ foot, span: [x, x + CHUNK], draw: (c) => c.drawImage(row, x, y), cuts: (near, add) => {
           if (!near(foot, x, x + CHUNK * 2)) return;   // (what stands on the piece's right edge reaches into the next)
           let all = t.cuts[i];
