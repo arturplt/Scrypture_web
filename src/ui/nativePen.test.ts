@@ -5,6 +5,7 @@ import { actorFrame } from './penResidents';
 import { penView } from './penView';
 import { actions } from '../data/hooks';
 import { mountNativePen } from './NativePen';
+import { LOOK_MS } from './penLook';
 
 const settings = vi.hoisted(() => ({ pen: { clock: 'fixed', minutes: 0, birds: true, wind: false } }));
 vi.mock(
@@ -86,9 +87,9 @@ it('navigates the cottage and tunnel cutaway without moving the saved anchor, th
   vi.stubGlobal('matchMedia', () => ({ matches: false }));
   vi.stubGlobal('devicePixelRatio', 1);
   vi.stubGlobal('ImageData', class { constructor(public data: Uint8ClampedArray, public width: number, public height: number) {} });
-  const leave = { current: () => {} }, places: string[] = [];
+  const leave = { current: () => {} }, look = { current: (_dir: 1 | -1) => {} }, places: string[] = [], ends: number[] = [];
   penView.pos = 44;
-  const stop = mountNativePen(cv as unknown as HTMLCanvasElement, (v) => places.push(v), leave);
+  const stop = mountNativePen(cv as unknown as HTMLCanvasElement, (v) => places.push(v), leave, look, (v) => ends.push(v));
   try {
     penView.depth = 0;
     penView.apply!(1000);
@@ -134,11 +135,30 @@ it('navigates the cottage and tunnel cutaway without moving the saved anchor, th
     penView.pan?.(200);
     penView.panX?.(60);
     penView.apply!(1300);
+    // Back takes the view up smoothly, and what it had gone sideways too.
     leave.current();
     penView.apply!(1400);
+    penView.apply!(1400 + LOOK_MS / 2);
+    expect(penView.exploring).toBe(true);
+    penView.apply!(1400 + LOOK_MS);
+    expect(penView.exploring).toBe(false);
+    expect(places[places.length - 1]).toBe('');
+    // The stone arrows: up to the sky, no further, and down again to the ground, then into the soil.
+    let t = 1400 + LOOK_MS;
+    const glide = () => { penView.apply!(t += 10); penView.apply!(t += LOOK_MS); };
+    look.current(-1); glide();
+    expect([places[places.length - 1], ends[ends.length - 1]]).toEqual(['above', -1]);
+    look.current(-1); glide();
+    expect(places[places.length - 1]).toBe('above');
+    look.current(1); glide();
+    expect([places[places.length - 1], ends[ends.length - 1]]).toEqual(['', 0]);
+    look.current(1); glide();
+    expect([places[places.length - 1], ends[ends.length - 1]]).toEqual(['below', 1]);
+    look.current(-1); glide();
+    expect(penView.exploring).toBe(false);
     // An underground tap is measured relative to the scrolled soil, not the viewport.
     penView.build.underground?.();
-    penView.apply!(1420);
+    penView.apply!(t += 20);
     penView.build.tool = 'soil:56';
     click(280, 304);
     expect(actions.editSoil).toHaveBeenLastCalledWith(44, [{x:80,y:220,tool:56}]);
@@ -150,10 +170,10 @@ it('navigates the cottage and tunnel cutaway without moving the saved anchor, th
     penView.build.surface?.();
     // Evict the starting chunks, revisit, and exercise fractional device-pixel scaling.
     penView.pos = 60;
-    penView.apply!(1500);
+    penView.apply!(t += 80);
     vi.stubGlobal('devicePixelRatio', 2.625);
     penView.pos = 44;
-    penView.apply!(1600);
+    penView.apply!(t += 100);
     expect(avatar.style).toMatchObject({ width: '48px' });
     expect(penView.scopeBirds!().some((a) => a.key.startsWith('43-') && a.key.endsWith('ACT-M02-02'))).toBe(true);
     expect(penView.exploring).toBe(false);

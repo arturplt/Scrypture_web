@@ -30,6 +30,7 @@ const LAND_LIFT = 5;
 import { eaves, lodgers, mouseHole } from './penLodgers';
 import { createValleyPainter } from './penValley';
 import { penView, type Cover, type ScopeBird } from './penView';
+import { ease, LOOK_MS, lookStop } from './penLook';
 import { createRelight, createTorchScene, type Standing, within } from './torchScene';
 import { freshCuts, reliefOf } from './torchRelief';
 import { createLighter } from './catalogLight';
@@ -74,20 +75,45 @@ type Hit = { x: number; y: number; w: number; h: number; kind: string; key: stri
 export function NativePen() {
   const canvas = useRef<HTMLCanvasElement>(null);
   const [location, setLocation] = useState('');
-  const t = useT(), leave = useRef(() => {});
-  useLayoutEffect(() => mountNativePen(canvas.current!, setLocation, leave), []);
+  const [end, setEnd] = useState<-1 | 0 | 1>(0);   // (the view can go no further up, or down)
+  const t = useT(), leave = useRef(() => {}), look = useRef((_dir: 1 | -1) => {});
+  useLayoutEffect(() => mountNativePen(canvas.current!, setLocation, leave, look, setEnd), []);
+  const outdoors = !location || location === 'above' || location === 'below';
+  // How much of the pen's foot is behind the menu or past the end of the screen: the lower arrow stays above that, whatever the size of the interface.
+  useLayoutEffect(() => {
+    const card = canvas.current!.closest<HTMLElement>('.pen-card')!, nav = document.querySelector('.app > .nav');
+    const measure = () => {
+      const c = card.getBoundingClientRect(), n = nav?.getBoundingClientRect(), mid = c.left + c.width / 2;
+      const end = Math.min(innerHeight, n?.height && n.left < mid && n.right > mid ? n.top : Infinity);
+      card.style.setProperty('--look-cover', Math.round(Math.max(0, Math.min(c.height * .6, c.bottom - end))) + 'px');
+    };
+    measure();
+    const ro = new ResizeObserver(measure);
+    for (const el of [...card.parentElement?.children ?? [card], nav]) if (el) ro.observe(el, { box: 'border-box' });   // (what stands over the pen moves it too)
+    addEventListener('resize', measure); addEventListener('scroll', measure, true);
+    return () => { ro.disconnect(); removeEventListener('resize', measure); removeEventListener('scroll', measure, true); };
+  }, []);
   return (
     <>
       <div className='scene native-world'>
         <canvas className='scene-gl' ref={canvas} />
       </div>
       <div className='scene scene-mid native-items' />
-      {location && <button type='button' className='world-return' onClick={() => leave.current()}>{location === 'above' ? '↓' : '↑'} {t('back')}</button>}
+      {location && <button type='button' className={'world-return' + (outdoors ? ' world-return-look' : '')} onClick={() => leave.current()}>{location === 'above' ? '↓' : '↑'} {t('back')}</button>}
+      {outdoors && (
+        <div className='pen-look'>   {/* (on a touch screen: one finger walks Arthur, so these move the view) */}
+          {([[-1, 'up', location === 'below' ? 'lookGround' : 'lookSky'], [1, 'down', location === 'above' ? 'lookGround' : 'lookUnder']] as const).map(([dir, way, label]) => (
+            <button key={way} type='button' disabled={end === dir} aria-label={t(label)} title={t(label)} onClick={() => look.current(dir)}>
+              <img className='pixel' src={`/assets/raw/pen_arrow_${way}.png`} alt='' draggable={false} />
+            </button>
+          ))}
+        </div>
+      )}
     </>
   );
 }
 
-export function mountNativePen(cv: HTMLCanvasElement, setLocation: (place: string) => void, leave: { current: () => void }) {
+export function mountNativePen(cv: HTMLCanvasElement, setLocation: (place: string) => void, leave: { current: () => void }, look: { current: (dir: 1 | -1) => void } = { current: () => {} }, setEnd: (end: -1 | 0 | 1) => void = () => {}) {
   const host = cv.parentElement!, card = host.closest<HTMLElement>('.pen-card')!, g = cv.getContext('2d')!;
   const painter = createValleyPainter(() => {}), surface = createSurface(painter);
   let terrain: TerrainArt | undefined;
@@ -207,7 +233,12 @@ export function mountNativePen(cv: HTMLCanvasElement, setLocation: (place: strin
     dirty = true;
   });
   ro.observe(host);
+  /** the view on its way up or down (`side`: how far along the valley it had gone, which it comes back from) */
+  let glide: { from: number; to: number; side: number; /** the frame it set off in (-1: not yet) */ at: number } | null = null;
+  /** where the arrows stop: the ground just out of sight below, or the soil filling the picture */
+  const skyStop = () => -(Math.round(H * .4) + GROUND_EXTRA), soilStop = () => Math.min(610, Math.round(H * .42) + GROUND_EXTRA);
   const change = (kind: string, offset = 0) => {
+    glide = null;
     if (kind !== inside) penView.transition = { entering: !!kind, at: performance.now() };
     inside = kind;
     depth = offset;
@@ -216,6 +247,15 @@ export function mountNativePen(cv: HTMLCanvasElement, setLocation: (place: strin
     setLocation(kind || (offset > 0 ? 'below' : offset < 0 ? 'above' : ''));
     card.toggleAttribute('data-below', penView.exploring);
     card.toggleAttribute('data-inside', !!kind);
+    card.toggleAttribute('data-aside', horizontal !== 0);
+    setEnd(kind || !offset ? 0 : lookStop(offset, offset > 0 ? 1 : -1, skyStop(), soilStop()) !== null ? 0 : offset > 0 ? 1 : -1);
+  };
+  const glideTo = (to: number) => { glide = { from: depth, to, side: horizontal, at: -1 }; };
+  look.current = (dir) => {
+    if (inside || scopeIsOn() || !H) return;
+    // (pressed again on the way: on to the stop after)
+    const to = lookStop(glide && (glide.to - depth) * dir > 0 ? glide.to : depth, dir, skyStop(), soilStop());
+    if (to !== null) glideTo(to);
   };
   let fade = 0;
   // Up the ladder, down the trapdoor: the same house, another level, with a short fade between.
@@ -224,7 +264,7 @@ export function mountNativePen(cv: HTMLCanvasElement, setLocation: (place: strin
     penView.build.selected = null;
     fade = 1;
   };
-  leave.current = () => insideRoom >= 0 && roomLevel(insideRoom) > 0 ? goLevel(0) : change('');
+  leave.current = () => insideRoom >= 0 && roomLevel(insideRoom) > 0 ? goLevel(0) : inside ? change('') : glideTo(0);
   const scroll = (dy: number) => {
     if (!inside && !scopeIsOn()) change('', Math.max(-Math.round(H * 1.7), Math.min(610, Math.round(depth + dy / unit))));   // (below 0: looking up, the floor drops and more sky shows)
   };
@@ -237,7 +277,7 @@ export function mountNativePen(cv: HTMLCanvasElement, setLocation: (place: strin
   }
   penView.pan = scroll;
   penView.panX = (dx) => {
-    if (depth) horizontal += Math.round(dx / unit);
+    if (depth) { horizontal += Math.round(dx / unit); card.toggleAttribute('data-aside', horizontal !== 0); }
     else if (inside) {
       horizontal = Math.max(
         -Math.min(130, W / 2 - 36),
@@ -438,7 +478,7 @@ export function mountNativePen(cv: HTMLCanvasElement, setLocation: (place: strin
   penView.build.surface = () => change('');
   penView.build.underground = () => {
     if (inside) insideRoom = -1;
-    if (inside || depth < 100) change('', Math.round(H * .42) + GROUND_EXTRA);
+    if (inside || glide || depth < 100) change('', Math.round(H * .42) + GROUND_EXTRA);
   };
   const takeBack = (id: string, room: number) => {
     const st = store.getState().valley;
@@ -518,7 +558,7 @@ export function mountNativePen(cv: HTMLCanvasElement, setLocation: (place: strin
     const st = store.getState(), settings = st.settings.pen ?? DEFAULT_PEN;
     if (trip !== st.valley.trip) {
       trip = st.valley.trip;
-      leave.current();
+      if (inside) leave.current(); else change('');
     }
     const still = !!st.settings.reduceMotion || matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (dirty || devicePixelRatio !== dpr || penView.zoom !== zoomNow || !avatar?.isConnected) {
@@ -553,6 +593,14 @@ export function mountNativePen(cv: HTMLCanvasElement, setLocation: (place: strin
       card.style.setProperty('--meadow-span', MEADOW_SPAN * unit + 'px');
     }
     if (!W || !H) return;
+    if (glide) {
+      const on = glide;
+      if (on.at < 0) on.at = now;
+      const k = still ? 1 : (now - on.at) / LOOK_MS, e = ease(k);
+      if (!on.to) horizontal = Math.round(on.side * (1 - e));
+      change('', Math.round(on.from + (on.to - on.from) * e));
+      if (k < 1) glide = on;
+    }
     const dt = still ? 0 : Math.min(.1, (now - last) / 1000);
     last = now;
     clock += dt;
@@ -1227,6 +1275,7 @@ export function mountNativePen(cv: HTMLCanvasElement, setLocation: (place: strin
     penView.apply = null;
     penView.scopeBirds = null;
     delete card.dataset.below;
+    delete card.dataset.aside;
     delete card.dataset.night;
     card.style.setProperty('--scene-night', '');
   };

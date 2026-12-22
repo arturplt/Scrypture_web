@@ -98,7 +98,10 @@ export function BobrBubble({ text, onClick, label, live, kind = 'say', onDismiss
     place();
     const later = window.setTimeout(place, 250);   // (once he has settled: he may have been mid-step when it opened)
     window.addEventListener('resize', place);
-    return () => { clearTimeout(later); cancelAnimationFrame(raf); window.removeEventListener('resize', place); };
+    // the pen itself changes size without the window doing so: full screen, and back
+    const ro = typeof ResizeObserver === 'function' ? new ResizeObserver(place) : null, company = card.querySelector('.arthur-layer');
+    ro?.observe(card); if (company) ro?.observe(company);
+    return () => { ro?.disconnect(); clearTimeout(later); cancelAnimationFrame(raf); window.removeEventListener('resize', place); };
   }, [text, kind]);
   return <button ref={ref} type="button" className={live ? 'bobr-say bobr-say-live' : 'bobr-say'} data-kind={kind} role="status" aria-label={`${label}: ${text}`}
     style={onDismiss ? { touchAction: 'none' } : undefined}

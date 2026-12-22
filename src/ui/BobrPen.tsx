@@ -4,6 +4,8 @@ import { createPortal } from 'react-dom';
 import { DEPTH_SPEED, newWalker, PICK_DEPTH, REACH, stepWalker, WALK_SPEED } from '../domain/wander';
 import { frameClock, quantize, snap } from '../domain/snap';
 import { DEPTH_DROP, penView, SIGN_FAR } from './penView';
+import { DOUBLE_TAP, secondFinger, steerOf } from './penLook';
+import { buzz } from '../audio/haptics';
 import { ITEM_SPRITE, MAX_SPAWNED, SPAWN_MAX_MS, SPAWN_MIN_MS, SPAWN_TTL_MS, HOME_ITEMS, type BobrStage, type Emotion, type ItemId } from '../domain';
 import { actions, store, useAppState } from '../data/hooks';
 import { meadowBack } from '../domain/penMeadow';
@@ -115,22 +117,37 @@ function usePen(root: React.RefObject<HTMLDivElement>, held: boolean, mood: Emot
     const onKeyUp = (e: KeyboardEvent) => { const k = e.key.toLowerCase(); keys.delete(ARROWS[k] ?? k); };
     const onBlur = () => keys.clear();
     addEventListener('keydown', arthurKey, true); addEventListener('keydown', onKeyDown); addEventListener('keyup', onKeyUp); addEventListener('blur', onBlur);
-    // tap and slide: press on the pen and drag, and he walks the way the finger has gone from where it touched (left or right along the valley, up or down into the meadow); lift to let him go
-    const SLIDE = 12;
-    let pid = -1, ox = 0, oy = 0, prevX = 0, prevY = 0, vertical = false, slid = false;
+    // tap and slide: press on the pen and drag, and he walks the way the finger has gone from where it touched (left or right along the valley, up or down into the meadow); lift to let him go. A second finger tapped meanwhile: he jumps; tapped twice: he runs until the first is lifted (twice again: he walks).
+    // A mouse dragged up or down moves the view instead, and so does a finger while the view is off the ground (the stone arrows take it there: NativePen).
+    const SLIDE = 12, second = secondFinger();
+    let pid = -1, ox = 0, oy = 0, prevX = 0, prevY = 0, vertical = false, slid = false, both = false, dash = false, drop: ReturnType<typeof setTimeout> | undefined;
     const inRoom = () => !!penView.actors?.live && penView.actors.indoors;   // (Arthur walks the room's floor: a slide steers him there too)
     const setTouch = (k: string, on: boolean) => { if (on) keys.add(k); else keys.delete(k); };
-    const onDown = (e: PointerEvent) => { const t = e.target as Element | null; if (e.button > 0 || t?.closest('button, a, input, select, textarea, [role="button"], .emoticon, .disc-layer, .disc-floor, .pen-inv, .pen-needs, .pen-hit')) return; if (pid >= 0) { if (e.pointerId !== pid && slid && !vertical && (!penView.exploring || inRoom()) && penView.actors?.live) arthur.current?.jump(); return; }   /* (a second finger while the first steers: he jumps in his stride) */ pid = e.pointerId; prevX = ox = e.clientX; prevY = oy = e.clientY; vertical = false; slid = false; };
+    /** the click that a slide or a second finger would end in is nobody's */
+    const eatClick = (ms: number) => { const eat = (c: Event) => { c.stopPropagation(); c.preventDefault(); }; card0?.addEventListener('click', eat, { capture: true, once: true }); setTimeout(() => card0?.removeEventListener('click', eat, true), ms); };
+    const secondTap = (at: number) => {   // (`at`: when the finger came down, not when a busy phone got round to it)
+      const a = arthur.current;
+      if (!a || !penView.actors?.live || awayRef.current || (penView.exploring && !inRoom())) return;
+      both = true;
+      clearTimeout(drop);
+      if (second(at) === 'run') { dash = !dash; buzz('tap'); }
+      else if (a.state.holding) drop = setTimeout(() => a.jump(), DOUBLE_TAP);   // (with the crate in his arms a jump puts it down: not if he is only being told to hurry)
+      else a.jump();
+    };
+    const onDown = (e: PointerEvent) => { const t = e.target as Element | null, more = pid >= 0 && e.pointerId !== pid; if (e.button > 0 || (t?.closest('button, a, input, select, textarea, [role="button"], .emoticon, .disc-layer, .disc-floor, .pen-inv, .pen-needs, .pen-hit') && !(more && t.closest('.pen-sign, .spawn')))) return;   /* (the sign and what lies about go by under the second finger as he walks: it is not meant for them) */ if (more) secondTap(e.timeStamp); if (pid >= 0) return; pid = e.pointerId; prevX = ox = e.clientX; prevY = oy = e.clientY; vertical = slid = both = dash = false; };
     const onMove = (e: PointerEvent) => {
       if (e.pointerId !== pid) return;
       const dx = e.clientX - ox, dy = e.clientY - oy;
       if (!slid && Math.hypot(dx, dy) < SLIDE) return;
-      if (!slid) { vertical = !inRoom() && !!penView.pan && Math.abs(dy) > Math.abs(dx); slid = true; try { card0?.setPointerCapture(pid); } catch { /* gone */ } }
-      if (vertical) { penView.pan?.(prevY - e.clientY); prevY = e.clientY; return; }
-      if (penView.exploring && !inRoom()) { penView.panX?.(prevX - e.clientX); prevX = e.clientX; return; }
-      setTouch('d', dx > SLIDE); setTouch('a', dx < -SLIDE); setTouch('s', dy > SLIDE); setTouch('w', dy < -SLIDE);
+      const px = prevX - e.clientX, py = prevY - e.clientY;
+      prevX = e.clientX; prevY = e.clientY;
+      if (!slid) { vertical = !inRoom() && !!penView.pan && Math.abs(dy) > Math.abs(dx) && (e.pointerType === 'mouse' || penView.exploring || penView.build.open || !penView.actors?.live); slid = true; try { card0?.setPointerCapture(pid); } catch { /* gone */ } }
+      if (vertical) { penView.pan?.(py); return; }
+      if (penView.exploring && !inRoom()) { penView.panX?.(px); return; }
+      const { x, y } = steerOf(dx, dy, SLIDE);
+      setTouch('d', x > 0); setTouch('a', x < 0); setTouch('s', y > 0); setTouch('w', y < 0);
     };
-    const onUp = (e: PointerEvent) => { if (e.pointerId !== pid) return; pid = -1; for (const k of 'wasd') keys.delete(k); if (slid) { const eat = (c: Event) => { c.stopPropagation(); c.preventDefault(); }; card0?.addEventListener('click', eat, { capture: true, once: true }); setTimeout(() => card0?.removeEventListener('click', eat, true), 0); } slid = false; };
+    const onUp = (e: PointerEvent) => { if (e.pointerId !== pid) { if (both) eatClick(50); return; } pid = -1; for (const k of 'wasd') keys.delete(k); if (slid || both) eatClick(both ? 50 : 0); slid = dash = false; };
     card0?.addEventListener('pointerdown', onDown); card0?.addEventListener('pointermove', onMove); card0?.addEventListener('pointerup', onUp); card0?.addEventListener('pointercancel', onUp);
     const touchWas = (card0 as HTMLElement | null)?.style.touchAction ?? ''; if (card0) (card0 as HTMLElement).style.touchAction = 'none';
     let lastG = 0, raf = 0, shown = '', shownDy = '', spots: { x: number; depth: number }[] = [], lastPos = NaN, lastW = 0, lastN = -1, gLine: number | undefined, tall: string | undefined;
@@ -159,7 +176,7 @@ function usePen(root: React.RefObject<HTMLDivElement>, held: boolean, mood: Emot
           if (!penView.exploring || a.indoors) {
             const dx = (keys.has('d') ? 1 : 0) - (keys.has('a') ? 1 : 0), dz = (keys.has('s') ? 1 : 0) - (keys.has('w') ? 1 : 0);
             a.drowsy(moodRef.current === 'SLEEPY');
-            const got = a.step(dt, { dx, dz, run: keys.has('shift') }, penView.maxDepth, talkRef.current, list);
+            const got = a.step(dt, { dx, dz, run: dash || keys.has('shift') }, penView.maxDepth, talkRef.current, list);
             const found = got >= 0 && got !== lastTaken ? list.find(it => it.id === got) : undefined;
             if (found) { lastTaken = found.id; collect(found); }
           }
@@ -230,7 +247,7 @@ function usePen(root: React.RefObject<HTMLDivElement>, held: boolean, mood: Emot
       raf = requestAnimationFrame(frame);
     };
     raf = requestAnimationFrame(frame);
-    return () => { clearTimeout(timer); ttls.forEach(clearTimeout); cancelAnimationFrame(raf); ro?.disconnect(); removeEventListener('resize', onResize); removeEventListener('keydown', arthurKey, true); removeEventListener('keydown', onKeyDown); removeEventListener('keyup', onKeyUp); removeEventListener('blur', onBlur); card0?.removeEventListener('pointerdown', onDown); card0?.removeEventListener('pointermove', onMove); card0?.removeEventListener('pointerup', onUp); card0?.removeEventListener('pointercancel', onUp); if (card0) (card0 as HTMLElement).style.touchAction = touchWas; };
+    return () => { clearTimeout(timer); clearTimeout(drop); ttls.forEach(clearTimeout); cancelAnimationFrame(raf); ro?.disconnect(); removeEventListener('resize', onResize); removeEventListener('keydown', arthurKey, true); removeEventListener('keydown', onKeyDown); removeEventListener('keyup', onKeyUp); removeEventListener('blur', onBlur); card0?.removeEventListener('pointerdown', onDown); card0?.removeEventListener('pointermove', onMove); card0?.removeEventListener('pointerup', onUp); card0?.removeEventListener('pointercancel', onUp); if (card0) (card0 as HTMLElement).style.touchAction = touchWas; };
   }, [root, collect, arthur]);
 
   return { items, collect, els };
