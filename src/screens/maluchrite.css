@@ -28,7 +28,8 @@
 .ml-cars { display: grid; gap: calc(8 * var(--u)); }
 .ml-car { display: grid; grid-template-columns: calc(96 * var(--u)) minmax(0, 1fr) auto; gap: calc(8 * var(--u)); align-items: center; }
 .ml-car > div { display: grid; gap: calc(4 * var(--u)); }
-.ml-car-pic { width: 100%; image-rendering: pixelated; }
+.ml-car-pic { width: 100%; }
+.ml-car-pic image { image-rendering: pixelated; }
 .ml-wheels { display: grid; grid-template-columns: repeat(auto-fill, minmax(calc(96 * var(--u)), 1fr)); gap: calc(8 * var(--u)); }
 .ml-wheel { display: grid; justify-items: center; gap: calc(4 * var(--u)); }
 .ml-wheel img { image-rendering: pixelated; }

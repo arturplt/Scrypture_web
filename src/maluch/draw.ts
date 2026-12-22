@@ -12,7 +12,7 @@ import { displaySettings, type DisplaySettings } from './performance';
 import { createCarBatch } from './carGl';
 import { DriveEffects } from './effects';
 import materials from './materials.json';
-import { carArt } from './cars';
+import { carArt, CENTRE_X, CENTRE_Y } from './cars';
 import { frameOf, sharedRally, type Rally } from './rally';
 import { hash, heightAt as heightAtScenery, paintBack, paintFar, paintFront, paintHedge, paintRoad, type Glow, type View } from './scenery';
 import { visibleRange } from './trackCache';
@@ -39,9 +39,6 @@ export function loadArt(onLoad: (() => void) | null, wheel = 'silver_steel', pen
     pack: pack && { right: pack.right, left: pack.left, front: pack.front, rear: pack.rear, wheel: pack.wheelSize }, cone: img('pinecone', 'items'), target: img('target', 'raw'), soil: img('soil', 'terrain'), track: Object.fromEntries([...TRACK_IDS, ...Object.keys(BEAMS), 'brace_left', 'half_loop_left'].map(n => [n, img(n, 'maluch/track')])), flipped: new Map(),
     meadow: pen ? [grass1, grass2, grass3, grass4].map(src => ({ strip: load(src) })) : undefined };
 }
-/** Where the chassis centre sits in a body sprite. */
-const CENTRE_X = 67.4, CENTRE_Y = 34;
-
 /** What there is to see: a level's run or a hill run. */
 export interface Scene { car: Car; phase?: readonly number[]; ticks: number; taken: readonly boolean[]; /** hill mode: what is left in the tank */ fuel?: number; /** hill mode: the front of the snow slide */ slide?: number; /** the half pipe: draw heights, with a line at this record */ ruler?: number; level: { ground: readonly Point[]; segments?: Level['segments']; start?: Point; wood?: Level['wood']; decks?: Level['decks']; floors?: Level['floors']; loops?: Level['loops']; platforms?: readonly (readonly Point[])[]; spikes: readonly Point[]; apples: readonly Point[]; flower?: Point; cans?: readonly Point[] } }
 

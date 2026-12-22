@@ -45,3 +45,18 @@ export const carOfCode = (ch: string | undefined): string => CARS[ch ? ch.charCo
 
 /** Where a car's sprites sit (see the pack's script): offsets from the hub midpoint in sprite pixels, sizes, and the folder. */
 export const carArt = (id: string) => { const d = carDef(id); return d.art === undefined ? undefined : { ...art[d.art], dir: `${d.art + 1}` }; };
+
+/** Where the chassis centre sits in the Maluch's body sprites, and how big its sprites are. The pack's cars carry their own numbers. */
+export const CENTRE_X = 67.4, CENTRE_Y = 34, MALUCH_BODY = [136, 60] as const, MALUCH_WHEEL = 24;
+
+/** A car standing still, seen from the side, for a menu: its sprites, and where each goes on a picture `width` by `height` sprite pixels. */
+export interface CarPicture { width: number; height: number; body: string; size: readonly number[]; wheel: string; wheelSize: number; /** the top left corners of the two wheels */ wheels: readonly (readonly [number, number])[]; /** the Maluch's arches cover its tyres; the pack's cars have them on top, as in the game */ wheelsBehind: boolean }
+export function carPicture(id: string, wheel: string): CarPicture {
+  const pack = carArt(id), wheelSize = pack?.wheelSize ?? MALUCH_WHEEL, size = pack?.rightSize ?? MALUCH_BODY;
+  const hubX = pack ? -pack.right[0] : CENTRE_X, hubY = pack ? -pack.right[1] : CENTRE_Y + AXLE_Y * PX, axle = carDef(id).geo.axle * PX;
+  const wheels = [hubX - axle, hubX + axle].map(x => [Math.round(x - wheelSize / 2), Math.round(hubY - wheelSize / 2)] as const);
+  return {
+    width: size[0], height: Math.max(size[1], wheels[0][1] + wheelSize), size, wheelSize, wheels, wheelsBehind: !pack,
+    body: pack ? `cars/${pack.dir}/body_right` : 'side_right_body', wheel: pack ? `cars/${pack.dir}/wheel` : `wheel_${wheel}`,
+  };
+}

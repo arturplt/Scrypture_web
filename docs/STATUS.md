@@ -35,7 +35,7 @@ Change this page in the same commit that finishes or starts a feature. The code 
 |---|---|---|
 | Rock throwing | Built: arcade, practice, time trial | Touch aiming |
 | Paperplane | Built: flat, hills, planet and Lake District worlds, gliding, orbit, moon trip, photo mode, world generator with sculpting | Most of the 3D work on a real phone or graphics card |
-| Maluchrite | Built: campaign, endless hills, half-pipe, garage, level editor | The slowdown on phones is not measured. Levels cannot be shared by code |
+| Maluchrite | Built: campaign, endless hills, half-pipe, garage, level editor | The slowdown on phones is gone, Artur reported on 2026-12-22. Levels cannot be shared by code |
 | Breakrite | Built, with an editor | |
 | Mind Arcade | Built: quiz topics, maps, daily challenge, word games | More facts, reviewed by a person |
 | Rhythm & Reflex | Built | |

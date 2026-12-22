@@ -7,7 +7,6 @@ When something here is done, delete it and update STATUS.md in the same commit.
 
 Most open questions need a device, and the answers may change what comes after.
 
-- **Maluchrite** starts smooth and turns choppy after a few seconds. Record the first 2 seconds, seconds 5 to 20, and the last minute of a 5-minute run with its performance display, in both orientations. Look for the cause before changing anything.
 - **The pen:** `?perf` standing still, walking, at night, and in a room with lamps.
 - **Paperplane:** a Hills world with `?perf`, then an ascent to orbit.
 - **Everything else:** touch gestures, typing with the on-screen keyboard, installing, opening offline, vibration, reminders, and Pushups with the camera.

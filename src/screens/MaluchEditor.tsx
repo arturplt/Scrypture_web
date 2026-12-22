@@ -52,7 +52,7 @@ export function MaluchEditor({ onMenu }: { onMenu: () => void }) {
 function Board({ work, setWork, view, history, onMenu, onTest }: { work: Work; setWork: (w: Work) => void; view: View; history: History; onMenu: () => void; onTest: () => void }) {
   const { t } = useI18n();
   const draft = work.draft, setDraft = (d: Draft) => setWork({ ...now.current, draft: d });
-  const custom = useAppState(s => s.maluch.custom);
+  const custom = useAppState(s => s.maluch.custom), build = useAppState(s => s.maluch.build), car = useAppState(s => s.maluch.car);   // (each car has its own wheelbase)
   const saved = custom.find(c => c.id === work.id);
   const [stamps, setStamps] = useState(false);
   const [track, setTrack] = useState(false);
@@ -74,7 +74,7 @@ function Board({ work, setWork, view, history, onMenu, onTest }: { work: Work; s
     const w = Math.ceil(r.width / view.zoom), h = Math.ceil(r.height / view.zoom);
     if (c.width !== w || c.height !== h) { c.width = w; c.height = h; }
     const d = now.current.draft;
-    draw(ctx, { ...newGame(makeLevel(d)) }, view, art.current, undefined, lite ? 'lite-editor' : 'editor');
+    draw(ctx, newGame(makeLevel(d), specOf(build, car)), view, art.current, undefined, lite ? 'lite-editor' : 'editor');
     const o = origin(c), dot = (p: Point, color: string, size: number) => { const s = Math.round(size / view.zoom); ctx.fillStyle = color; ctx.fillRect(o.x + p[0] * PX - s / 2, o.y + p[1] * PX - s / 2, s, s); };
     ctx.fillStyle = '#00000022';   // a line every metre
     for (let x = ((o.x % PX) + PX) % PX; x < w; x += PX) ctx.fillRect(x, 0, 1 / view.zoom, h);
@@ -84,12 +84,12 @@ function Board({ work, setWork, view, history, onMenu, onTest }: { work: Work; s
   };
   useEffect(paint);
   useEffect(() => {
-    const loaded = loadArt(look, store.getState().maluch.wheel, false, store.getState().maluch.car, lite);
+    const loaded = loadArt(look, store.getState().maluch.wheel, false, car, lite);
     art.current = loaded;
     const ro = new ResizeObserver(look);
     ro.observe(canvas.current!.parentElement!);
     return () => { ro.disconnect(); loaded.atlas?.listeners.delete(look); };
-  }, [lite]);
+  }, [lite, car]);
 
   const remember = (before: Work) => { history.past.push(before); history.past.splice(0, history.past.length - 100); history.future = []; };
   const commit = (next: Draft, before = now.current.draft) => {

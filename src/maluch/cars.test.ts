@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import { applesLeft, newGame, tick, type Controls, type Game } from './game';
 import { newHill, tickHill } from './hill';
-import { CARS, carCode, carDef, carOfCode } from './cars';
+import { CARS, carCode, carDef, carOfCode, carPicture } from './cars';
 import { LEVELS, type Level } from './levels';
 import { buildCode, buildFrom, carFrom, specOf } from './spec';
-import { DT } from './tuning';
+import { DT, PX } from './tuning';
 
 function drive(level: Level, cap: number, car: string, seconds = 90): Game {
   const g = newGame(level, specOf({}, car));
@@ -20,7 +20,19 @@ function drive(level: Level, cap: number, car: string, seconds = 90): Game {
   return g;
 }
 
+const FILES = Object.keys(import.meta.glob('/public/assets/maluch/**/*.png'));
+
 describe('maluch cars', () => {
+  it('the garage shows every car on two wheels, as far apart as when it drives', () => {
+    for (const c of CARS) {
+      const p = carPicture(c.id, 'gold_multispoke'), [[rear, y], [front]] = p.wheels, car = newGame(LEVELS[0], specOf({}, c.id)).car;
+      for (const f of [p.body, p.wheel]) expect(FILES).toContain(`/public/assets/maluch/${f}.png`);
+      expect(Math.abs(front - rear - (car.wheels[1].x - car.wheels[0].x) * PX), c.id).toBeLessThanOrEqual(1);
+      expect(rear, c.id).toBeGreaterThan(0);
+      expect(front + p.wheelSize, c.id).toBeLessThan(p.width);
+      expect(y + p.wheelSize, c.id).toBeLessThanOrEqual(p.height);
+    }
+  });
   it('a build code carries the car; old codes mean the Maluch', () => {
     for (const c of CARS) expect(carOfCode(carCode(c.id)[0])).toBe(c.id);
     expect(carFrom(buildCode({ engine: 2 }, 'zuk'))).toBe('zuk');
