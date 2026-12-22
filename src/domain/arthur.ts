@@ -9,14 +9,17 @@ import { MEADOW_SPAN } from './penMeadow';
 export const TICKS = {
   Blink: 12, 'Look around': 66, 'Look up': 34, 'Look down': 34, 'Foot tap': 36, Examine: 50, Stretch: 52, Yawn: 64, Wave: 40, Bow: 36, Celebrate: 45, Sad: 56, Surprised: 27, Think: 72,
   'Sit down': 22, Sit: 60, 'Stand up': 24, 'Lie down': 48, Sleep: 96, 'Wake up': 60, 'Pet Bóbr': 60, 'Hug Bóbr': 72, 'Pick low': 26,
+  'Pick middle': 22, 'Pick high': 28, 'Open door': 32, 'Ladder up': 24, 'Ladder down': 24, Climb: 14, Hang: 36, Vault: 10, Fall: 12,
+  Chop: 32, Mine: 34, Dig: 40, Plant: 34, Water: 50, Fish: 96, Eat: 48, Drink: 44,
 } as const;
 export type Gesture = keyof typeof TICKS;
 export type Haul = 'Push' | 'Pull' | 'Drag';
 export type ArthurAct = 'Idle' | 'Walk' | 'Run' | 'Hold' | 'Carry' | 'Lift' | 'Lower' | 'Jump' | 'Land' | 'Crouch' | 'Crouch walk' | 'Crouch down' | 'Rise' | 'Roll' | 'Slide' | Haul | Gesture;
 /** what he can be asked to do (`Crouch` also rises again, and slides if he is running) */
-export type Move = Exclude<Gesture, 'Sit down' | 'Sit' | 'Stand up' | 'Lie down' | 'Sleep' | 'Wake up' | 'Pick low'> | 'Rest' | 'Nap' | 'Crouch' | 'Roll' | Haul;
+export type Move = Exclude<Gesture, 'Sit down' | 'Sit' | 'Stand up' | 'Lie down' | 'Sleep' | 'Wake up'> | 'Rest' | 'Nap' | 'Crouch' | 'Roll' | Haul;
 export const together = (act: ArthurAct) => act === 'Pet Bóbr' || act === 'Hug Bóbr';
-const CHAINS: Partial<Record<Move, Gesture[]>> = { Rest: ['Sit down', 'Sit', 'Stand up'], Nap: ['Sit down', 'Lie down', 'Sleep', 'Wake up', 'Stand up'] };
+const CHAINS: Partial<Record<Move, Gesture[]>> = { Rest: ['Sit down', 'Sit', 'Stand up'], Nap: ['Sit down', 'Lie down', 'Sleep', 'Wake up', 'Stand up'],
+  Chop: ['Chop', 'Chop'], Mine: ['Mine', 'Mine'], 'Ladder up': ['Ladder up', 'Ladder up'], 'Ladder down': ['Ladder down', 'Ladder down'] };
 export interface Spot { x: number; y: number }
 /** `a`: which way he faces (radians, 0 towards us, positive to the right). `phase`: how far through the action's cycle, 0 to 1. */
 export interface Body extends Spot { a: number; phase: number; act: ArthurAct }

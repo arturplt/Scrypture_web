@@ -7,11 +7,14 @@ import { savedOutfit } from './outfit';
 
 /** each movement, and the pose and moment that best shows it */
 const MOVES: [Move, ArthurAct, number][] = [
+  ['Chop', 'Chop', .3], ['Mine', 'Mine', .3], ['Dig', 'Dig', .45], ['Plant', 'Plant', .5], ['Water', 'Water', .5], ['Fish', 'Fish', .6], ['Eat', 'Eat', .5], ['Drink', 'Drink', .5],
   ['Wave', 'Wave', .45], ['Bow', 'Bow', .5], ['Celebrate', 'Celebrate', .4], ['Pet Bóbr', 'Pet Bóbr', .5], ['Hug Bóbr', 'Hug Bóbr', .5],
   ['Crouch', 'Crouch', 0], ['Roll', 'Roll', .4], ['Push', 'Push', .2], ['Pull', 'Pull', .2], ['Drag', 'Drag', .2],
   ['Rest', 'Sit', 0], ['Nap', 'Sleep', 0], ['Stretch', 'Stretch', .5], ['Yawn', 'Yawn', .5], ['Think', 'Think', .5],
   ['Surprised', 'Surprised', .4], ['Sad', 'Sad', .5], ['Examine', 'Examine', .5], ['Look around', 'Look around', .3], ['Look up', 'Look up', .5],
   ['Look down', 'Look down', .5], ['Foot tap', 'Foot tap', .3], ['Blink', 'Blink', .5],
+  ['Pick low', 'Pick low', .5], ['Pick middle', 'Pick middle', .5], ['Pick high', 'Pick high', .5], ['Open door', 'Open door', .5],
+  ['Climb', 'Climb', .3], ['Hang', 'Hang', .3], ['Vault', 'Vault', .5], ['Fall', 'Fall', .5], ['Ladder up', 'Ladder up', .3], ['Ladder down', 'Ladder down', .7],
 ];
 const NEEDS_CRATE: Move[] = ['Push', 'Pull', 'Drag'];
 

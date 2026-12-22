@@ -1211,11 +1211,11 @@ img, svg, canvas { -webkit-user-drag: none; user-drag: none; }
 .pen-arthur-mark[aria-pressed='true'] { opacity: 1; }
 .pen-card:not(:has(.native-world)) .pen-arthur-mark, .pen-card[data-below] .pen-arthur-mark { display: none; }
 /* everything Arthur can do (ui/ArthurMoves.tsx) */
-.pen-moves-mark { right: auto; left: calc(6 * var(--u)); top: calc(84 * var(--u)); }
+.pen-moves-mark { right: auto; left: calc(6 * var(--u)); top: calc(94 * var(--u)); }
 .pen-card[data-inside] .pen-moves-mark { top: calc(122 * var(--u)); }   /* (below the Back button) */
 .pen-card:not(:has(.native-world)) :is(.pen-moves-mark, .pen-moves), .pen-card[data-below]:not([data-inside]) :is(.pen-moves-mark, .pen-moves) { display: none; }
-.pen-wardrobe-mark { right: auto; left: calc(6 * var(--u)); top: calc(102 * var(--u)); }
-.pen-card[data-inside] .pen-wardrobe-mark { top: calc(140 * var(--u)); }
+.pen-wardrobe-mark { right: auto; left: calc(6 * var(--u)); top: calc(130 * var(--u)); }   /* (each mark is 36u tall) */
+.pen-card[data-inside] .pen-wardrobe-mark { top: calc(158 * var(--u)); }
 .pen-card:not(:has(.native-world)) :is(.pen-wardrobe-mark, .pen-wardrobe), .pen-card[data-below]:not([data-inside]) :is(.pen-wardrobe-mark, .pen-wardrobe) { display: none; }
 .pen-wardrobe button[aria-checked="true"] { border-color: #ffdea3; background: #35556f; }
 .pen-moves { position: absolute; z-index: 20; left: calc(4 * var(--u)); right: calc(4 * var(--u)); bottom: calc(4 * var(--u)); max-height: 72%; overflow-y: auto; overscroll-behavior: contain; touch-action: pan-y; display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 4px; padding: 4px; background: #142434f0; border: 2px solid #957b54; border-radius: 4px; }
@@ -1224,6 +1224,8 @@ img, svg, canvas { -webkit-user-drag: none; user-drag: none; }
 .pen-moves button:disabled { opacity: .4; cursor: default; }
 .pen-moves canvas { width: 64px; height: 64px; image-rendering: pixelated; }
 :root.pen-full[data-layout] .pen-arthur-mark { top: calc(84 * var(--u)); }
+:root.pen-full[data-layout] .pen-moves-mark { top: calc(122 * var(--u)); }
+:root.pen-full[data-layout] .pen-wardrobe-mark { top: calc(158 * var(--u)); }
 .pen-card .native-items .pen-sign { bottom: calc(100% - var(--world-floor) + 12px) !important; }
 .pen-card .native-items .pen-sign img { width: calc(90px * var(--world-unit)); }
 .pen-card .native-items .spawn.ground {

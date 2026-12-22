@@ -1,4 +1,4 @@
-// Arthur, the crate and Bóbr: software-rendered models. Generated from Arthur_Workshop (model, cargo, pair, render, fur), Arthur_Wardrobe (wardrobe.js) and Bobr_Stages (stages.js: Bóbr's six looks); Bóbr's resting poses are added by hand.
+// Arthur, the crate and Bóbr: software-rendered models. Generated from Arthur_Riverside (model, cargo), Arthur_Workshop (pair, render, fur), Arthur_Wardrobe (wardrobe.js) and Bobr_Stages (stages.js: Bóbr's six looks); Bóbr's resting poses are added by hand.
 const boberNames=['Hatchling','Baby','Young','Adult M','Adult F','Ancient'];function createBober(stage){
 // Bóbr. Right-handed Y-up model. A unit is approximately one sprite pixel.
 const ramps={
@@ -508,6 +508,8 @@ function floorOffset(act,t){
  floorCache.set(id,-lo);return -lo
 }
 function pose(name,act,t){
+ if(name.startsWith('Gear '))return name==='Gear '+act?fieldPose(name,act,t):[0,0,0,0,0,0]
+ if(fieldClips[act]&&name!=='Fingers')return fieldPose(name,act,t)
  if(name==='Fingers')return joint(name,act,t)
  if(['Eyes','Lids','Mouth','Brows','Yawn'].includes(name))return expression(name,act,t)
  if(["Lift","Hold","Carry","Lower"].includes(act)&&typeof cargoPose==="function")return cargoPose(name,act,t)
@@ -579,7 +581,90 @@ function workPose(n,A,t){
  return expression(n,'Idle',t)
 }
 function limitUnit(x){return Math.min(1,Math.max(-1,x))}
-const social={...workClips,...lowClips,Blink:12,'Look around':66,'Look up':34,'Look down':34,'Foot tap':36,Examine:50,Stretch:52,Yawn:64,'Sit down':22,Sit:60,'Stand up':24,'Lie down':48,Sleep:96,'Wake up':60,Wave:40,Bow:36,Celebrate:45,Sad:56,Surprised:27,Think:72,'Pet Bóbr':60,'Hug Bóbr':72}
+const fieldClips={Chop:32,Mine:34,Dig:40,Plant:34,Water:50,Fish:96,Eat:48,Drink:44}
+const fieldNames=Object.keys(fieldClips)
+ramps.steel='192337 334760 65839a b2cfd1 f4fff0'
+ramps.copper='481e31 8b3d28 c75f36 f5a44d ffe383'
+ramps.aqua='143245 165668 198681 4fc7aa aaffd5'
+ramps.fruit='4e1f35 9d2834 d4432b ff6742 ffd088'
+for(let A of fieldNames){
+ let i=pieces.length
+ bone('Gear '+A,[0,0,0])
+ const part=(m,y,z,a,b,c)=>orb(A+' detail',m,[0,y,z],[a,b,c],.56,10,6)
+ const shaft=(m,y,z,v,w,r)=>sweep(A+' grip',m,[[0,y,z,r],[0,v,w,r]],8,[1,0,0])
+ if(['Chop','Mine','Dig','Fish'].includes(A)){
+ shaft('leather',-4,0,13,0,.88);shaft('copper',-3,0,3,0,1.12)
+ for(let y of [-3,3,10])part('gold',y,0,1,.48,1.1)
+ }
+ if(A==='Chop'){
+ part('steel',12,1,1.5,2.6,2.75);part('steel',11.6,3.6,.88,3.8,1.3);part('snow',11.6,4.7,.45,3.6,.45);part('brass',12,0,1.8,1.2,.98)
+ }
+ if(A==='Mine'){
+ sweep('Pick','steel',[[0,9,-6,.25],[0,11,-4,1],[0,12,0,1.7],[0,11,4,1],[0,9,6,.25]],10,[1,0,0]);part('copper',12,0,1.8,1.65,1.6)
+ }
+ if(A==='Dig'){part('steel',13,0,2.7,3.4,2.2);part('steel',15,0,1.9,2.2,1.55);part('snow',16,0,1.55,.65,1)}
+ if(A==='Plant'){part('gold',0,2.8,1,1.3,.8);part('leaf',1,3.4,.88,1.5,.65)}
+ if(A==='Water'){
+ part('aqua',-4,1,3.3,3.8,4.1);part('brass',-1,1,3.48,.57,4.25)
+ shaft('aqua',-5,4,-.6,10,.93);part('gold',-.5,10,1.55,1.35,1.2)
+ shaft('aqua',-1,-2,2,-2,.63);shaft('aqua',2,-2,2,4,.63);shaft('aqua',2,4,-1,4,.63)
+ }
+ if(A==='Fish'){
+ shaft('brass',12,0,23,0,.62);part('gold',23,0,1,.7,.7);part('steel',-2,1.8,1.5,1.9,1.8)
+ }
+ if(A==='Eat'){orb('Apple','fruit',[0,2,1],[3,3,3],.81);shaft('bark',4,1,6,1,.55);part('leaf',5,2.5,.8,.7,1.65)}
+ if(A==='Drink'){part('aqua',-.5,0,2.85,3.25,2.55);part('brass',2.7,0,1.3,1.55,1.35);part('gold',4,0,1.55,.65,1.55)}
+ for(let p of pieces.slice(i))p.gear=A
+}
+// Return pitch, knee compression, grip height, forward reach and shaft angle.
+function fieldKey(A,t){
+ const arc=(a,b,c,d)=>ease((t-a)/(b-a))*ease((d-t)/(d-c))
+ let up=arc(0,.31,.36,.57),hit=arc(.34,.56,.62,1),q=arc(0,.32,.7,1),r=sin(TAU*t)
+ if(A==='Chop'||A==='Mine'){
+ let m=A==='Mine'
+ return [.12-.26*up+(m?.58:.36)*hit,1.5-1.3*up+3*hit,16+12*up-(m?5:1)*hit,9+2*up+4*hit,.46-.66*up+(m?1.58:1.12)*hit]
+ }
+ if(A==='Dig'){
+ let sink=arc(.1,.39,.53,.74),throwing=arc(.53,.77,.79,1)
+ return [.25+.48*sink-.36*throwing,1+4*sink,17-5*sink+4*throwing,11+2*sink,1.74+.64*sink-.7*throwing]
+ }
+ if(A==='Plant')return [.12+.62*q,5.5*q,15-10*q,8+6*q,1.22*q]
+ if(A==='Water')return [.08+.29*q,1+1.7*q,16+2*q,9+4*q,.1+.85*q+.045*r]
+ if(A==='Fish'){
+ let cast=arc(0,.13,.14,.26),wait=arc(.14,.26,.76,.86),catching=arc(.76,.87,.9,1)
+ return [.13-.34*cast+.12*wait-.33*catching,1+wait,18+6*cast+5*catching,9-5*cast+3*wait,.39-1.09*cast+.71*wait-.61*catching+.03*sin(6*TAU*t)]
+ }
+ let sip=A==='Drink',chew=sin(3*TAU*t)**2*q
+ return [.04-.12*q,0,15+(sip?15:13)*q-.9*chew,7+6*q,(sip?-.87:-.53)*q]
+}
+function fieldPose(n,A,t){
+ if(!fieldClips[A])return [0,0,0,0,0,0]
+ let [pitch,dip,y,z,angle]=fieldKey(A,t),s=n.endsWith('-1')?-1:1
+ let meal=A==='Eat'||A==='Drink',q=ease(t/.32)*ease((1-t)/.3)
+ let x=meal?8-6*q:A==="Chop"||A==="Mine"?11.5:8
+ if(n.startsWith('Gear '))return [angle,0,0,-x,y,z]
+ if(n==='Torso')return [pitch,0,0,0,-dip,0]
+ if(n==='Head')return [meal?(A==='Drink'?-.24:.12)*q+.035*sin(6*TAU*t):-.53*pitch,0,0,0,0,0]
+ if(n==='Pack')return [-.18*pitch,0,0,0,0,0]
+ if(n.startsWith('Leg')||n.startsWith('Boot')){
+ let thigh=.21*dip,d=-6+dip,h=.1+s*2*dip/5
+ return n.startsWith('Leg')?[-pitch-thigh,0,0,0,0,0]:[thigh,0,0,0,6+d*cos(thigh)-h*sin(thigh),d*sin(thigh)+h*cos(thigh)-.1]
+ }
+ if(/^(Arm|Glove)/.test(n)){
+ if(s>0)return n.startsWith('Arm')?[.58*pitch+.21,0,.32,0,0,0]:[-.67,0,0,0,0,0]
+ let Y=23-dip+11*(cos(pitch)-1)-y,Z=z-11*sin(pitch)
+ const L=Math.hypot(Y,Z),fore=Math.hypot(5.4,1.2),upper=Math.max(4,L-fore+.02)
+ const a=Math.atan2(Z,Y)-Math.acos(limitUnit((L*L+upper*upper-fore*fore)/(2*L*upper)))
+ let b=Math.atan2(Z-upper*sin(a),Y-upper*cos(a))-Math.atan2(1.2,5.4)
+ if(b-a>PI)b-=TAU
+ if(n.startsWith('Arm'))return [-a-pitch,0,0,9.45-(meal?8:x),0,0]
+ return [a-b,0,0,meal?8-x:0,3.5-upper,0]
+ }
+ if(meal&&n==='Mouth')return [0,0,0,0,0,-3.5*q]
+ if(meal&&n==='Yawn')return [0,0,0,0,0,-3.5*(1-q)]
+ return expression(n,'Idle',t)
+}
+const social={...fieldClips,...workClips,...lowClips,Blink:12,'Look around':66,'Look up':34,'Look down':34,'Foot tap':36,Examine:50,Stretch:52,Yawn:64,'Sit down':22,Sit:60,'Stand up':24,'Lie down':48,Sleep:96,'Wake up':60,Wave:40,Bow:36,Celebrate:45,Sad:56,Surprised:27,Think:72,'Pet Bóbr':60,'Hug Bóbr':72}
 const duo=act=>act==='Pet Bóbr'||act==='Hug Bóbr'
 const socialOnce=Object.keys(social).filter(a=>!workLoops.includes(a)&&!['Crouch','Crouch walk','Sit','Sleep','Foot tap'].includes(a))
 // Separate animated face parts. Closed lids, mouth and brows move independently.
@@ -710,7 +795,7 @@ function expression(n,A,t){
  return [0,0,0,0,n==='Brows'?brow:0,-3.5*off]
 }
 
-
+if(typeof module!=='undefined')module.exports={bones,pieces,ramps,pose,social}
 const crate=bone('Crate',[0,6,14])
 Object.assign(ramps,{oak:'502531 813c2a ae582d d9853c ffba5b',rim:'683025 99532f cb793f f4ac54 ffdd83'})
 function plank(name,m,x,y,z,a,b,c,angle=0){
@@ -772,7 +857,6 @@ function cargoPose(name,act,t){
  if(name.startsWith('Glove'))return [(ang-wrist)*g-.11*(1-g),0,0,0,(3.5-upper)*g,0]
  return [0,0,0,0,0,0]
 }
-
 const shades={
  Pearl:['555472 9191ac bfc4d0 e4e6e4 fffbee','3e405e 666d89 9099ae bdc8d6 edeade'],
  Rose:['562542 9c3459 d35376 f28694 ffc2b1','40203b 732848 a2385c ca5173 f28a99'],
