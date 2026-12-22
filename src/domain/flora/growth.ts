@@ -1,5 +1,5 @@
 /**
- * Plant growth, apart from how a plant is drawn (docs/PEN_ENVIRONMENT_ROADMAP.md, phase 3). Three things are kept apart and never derived from one
+ * Plant growth, apart from how a plant is drawn (docs/archive/PEN_ENVIRONMENT_ROADMAP.md, phase 3). Three things are kept apart and never derived from one
  * another's numbers: the plant's AGE (days since it was planted), the SEASON (a look the calendar gives it) and its HARVEST (when it was last picked).
  * The Growth-stage art of the Mega Pack (GROW-001..016, four poses each) is mapped by an explicit table per species, not by frame number: the
  * generator's `stage` (0 early, 1 prime, 2 late: flora/generate.ts) is a look, not an age, and stays what it was in every saved design.

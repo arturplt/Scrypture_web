@@ -1,5 +1,7 @@
 # Mind Arcade roadmap
 
+> **Archived 2026-12-22, no longer kept up to date.** Replaced by ../ROADMAP.md (Mind Arcade).
+
 The quiz hosted by Bóbr (`/apps/quiz`). Specs: `~/Downloads/scrypture-universal-quiz-spec.md` (universal engine) and the earlier GeoQuiz spec. Engine in `src/quiz/`, screen in `src/screens/MindArcade.tsx`, save in `src/domain/quizsave.ts`, data pipelines in `scripts/quiz-data/`.
 
 ## Done

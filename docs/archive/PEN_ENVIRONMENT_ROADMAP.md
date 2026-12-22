@@ -1,5 +1,7 @@
 # Scrypture · Inanimate objects and flora
 
+> **Archived 2026-12-22, no longer kept up to date.** Replaced by ../PEN.md and ../ROADMAP.md. It was written for the classic pen, the day before the native pen took over Home.
+
 Implementation roadmap for the Pen, Long Vale, Build and Floralite · 17 December 2026
 
 ## Start here
@@ -10,7 +12,7 @@ Share the page loader, memory accounting and performance instrumentation propose
 
 ## Evidence and scope
 
-[Environment inventory](pen-environment-inventory.csv) assigns a proposed delivery phase to 5,888 records in the V2 mega pack. These are catalogue records including variants, parts and auxiliary images. They are not a count of unique placeable objects.
+[Environment inventory](../pen-environment-inventory.csv) assigns a proposed delivery phase to 5,888 records in the V2 mega pack. These are catalogue records including variants, parts and auxiliary images. They are not a count of unique placeable objects.
 
 | Scope | Entries | Intended use |
 |---|---:|---|

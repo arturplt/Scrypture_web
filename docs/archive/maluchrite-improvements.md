@@ -1,10 +1,12 @@
 # Maluchrite lighting and mobile performance plan
 
+> **Archived 2026-12-22, no longer kept up to date.** Replaced by ../maluchrite-rendering.md; the phone measurement is in ../ROADMAP.md.
+
 **First priority — keep the moving reflections and stop recalculating the whole car for each passing lamp.** Then improve how light lands on hills and how the car looks during turns. Keep the current pixel grid, sprite pivots, camera framing, controls and fixed 120 Hz physics throughout.
 
 ## Implementation results
 
-The [rendering guide](maluchrite-rendering.md) describes the new controls and includes the lighting and weather previews. Canvas 2D, clear weather and no spectators are the defaults. The optional WebGL 2 car shader is ready for comparison on physical devices.
+The [rendering guide](../maluchrite-rendering.md) describes the new controls and includes the lighting and weather previews. Canvas 2D, clear weather and no spectators are the defaults. The optional WebGL 2 car shader is ready for comparison on physical devices.
 
 I repeated the original 1,200-frame mobile workload three times for each starting hour on each revision. Each drive ended at 186.38 m after 2,400 ticks with the same position, fuel, four cones and run state. Half-pipe, a campaign ghost in level 1 and the Polonez on level 3 also matched their original runs.
 
@@ -22,7 +24,7 @@ Both shader stages compiled and linked under GLSL ES 3. A software OpenGL ES tes
 
 ## Original baseline
 
-The [rendering guide](maluchrite-rendering.md) describes the material sheets and drawing order. All six cars already use normals, height and roughness. The game starts at 05:00 and reaches sunrise about ten seconds later, so test the opening stretch as well as steady daylight.
+The [rendering guide](../maluchrite-rendering.md) describes the material sheets and drawing order. All six cars already use normals, height and roughness. The game starts at 05:00 and reaches sunrise about ten seconds later, so test the opening stretch as well as steady daylight.
 
 I ran the same 20 seconds of Endless Hills on revision `ef1bf49` with the default Fiat, mobile rendering, a 585 × 1266 canvas and seed `x`. All runs followed the same trajectory to 186.38 m. Each run started with empty caches.
 
@@ -68,7 +70,7 @@ These counts come from a software harness with real sprites and simulated canvas
 | Material response | Use roughness to vary highlight width as well as intensity. Start with the Fiat's glass, painted panels and rubber. | A reflection travels across the window without bleaching the white paint or obscuring the number 69. |
 | Dawn and dusk | Fade between moon and sun contributions around the horizon. Smooth transitions between competing lamps without adding another full-car pass. | Stepping through 06:00 and 18:00 shows no sudden reversal of highlights or shadows. |
 
-Compare the [original visual reference](maluchrite-lighting.png) and [new lighting](maluchrite-road-lighting.png) with fixed-camera captures at 05:00, 07:00, noon, 17:00 and 22:00, plus a crest, a turn and a floodlight pass.
+Compare the [original visual reference](../maluchrite-lighting.png) and [new lighting](../maluchrite-road-lighting.png) with fixed-camera captures at 05:00, 07:00, noon, 17:00 and 22:00, plus a crest, a turn and a floodlight pass.
 
 ## 4. Scale quality using the measurements
 

@@ -1,5 +1,5 @@
 /**
- * A least-recently-used set with a byte budget (docs/PEN_ENVIRONMENT_ROADMAP.md, phase 5): the valley's pictures stay while they are in use, the
+ * A least-recently-used set with a byte budget (docs/archive/PEN_ENVIRONMENT_ROADMAP.md, phase 5): the valley's pictures stay while they are in use, the
  * ones not used for the longest go first when the total is over the budget, and nothing used within the `pin` window is ever dropped (a picture
  * a canvas is being painted from is not pulled out from under it). Pure: time is passed in, and what is dropped is returned for the caller to free.
  */

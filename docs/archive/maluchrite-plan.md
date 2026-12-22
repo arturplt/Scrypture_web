@@ -1,5 +1,7 @@
 # Maluchrite (working name): Elastomania-style hill climber with the Maluch #69
 
+> **Archived 2026-12-22, no longer kept up to date.** Replaced by ../maluchrite-rendering.md and ../ROADMAP.md. All of it but the extras is built.
+
 A 2D side-view driving game at `/apps/maluchrite`. Elastomania rules first, an endless hill-climb mode later on the same physics.
 
 ## The game

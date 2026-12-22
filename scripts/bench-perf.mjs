@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Phase 0 benchmark of the 3D view (SCRYPTURE_TERRAIN_OPTIMISATION_ROADMAP.md): opens Paperplane with `?perf` in headless Chromium, starts a Hills world, lets the plane
+ * Phase 0 benchmark of the 3D view (docs/archive/SCRYPTURE_TERRAIN_OPTIMISATION_ROADMAP.md): opens Paperplane with `?perf` in headless Chromium, starts a Hills world, lets the plane
  * cruise for BENCH_SECS and writes the page's `window.__perfLog` (one row per 2 s: frame p50/p95/p99, draws, triangles, passes, upload bytes, GPU ms, worker latency...)
  * plus the GL renderer string to JSON. It starts the Vite dev server itself unless BENCH_URL is given.
  *

@@ -2,7 +2,7 @@ import { VALLEY_PW, valleyDelta, wrapValley, type Built, type Flora } from './va
 
 /**
  * A spatial index over the valley's wild flora: one cell per pen width per row, so a row query looks at the few cells around the view instead of
- * every placement (docs/PEN_ENVIRONMENT_ROADMAP.md, step 1). Pure and immutable: build it once per layout. It returns exactly what the plain scan
+ * every placement (docs/archive/PEN_ENVIRONMENT_ROADMAP.md, step 1). Pure and immutable: build it once per layout. It returns exactly what the plain scan
  * returns (same inclusion rule, `valleyDelta`, and the same order: the layout's own), so callers can swap one for the other.
  */
 /** the valley's four depth rows, and the row of a depth (the same as ui/penValley.ts's `ROWS` and `rowOf`: a test keeps them equal) */

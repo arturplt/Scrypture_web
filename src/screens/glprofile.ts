@@ -1,5 +1,5 @@
 /**
- * Phase 0 profiling for the 3D view (see SCRYPTURE_TERRAIN_OPTIMISATION_ROADMAP.md). Only created when `?perf` is in the address, so ordinary play never wraps the context.
+ * Phase 0 profiling for the 3D view (see docs/archive/SCRYPTURE_TERRAIN_OPTIMISATION_ROADMAP.md). Only created when `?perf` is in the address, so ordinary play never wraps the context.
  *
  *  - `GlProfile` counts draw calls, submitted triangles, render passes (framebuffer binds) and bytes handed to the GPU, per frame, by wrapping the context's own methods.
  *    Nothing in worldgl.ts has to be touched, so every draw site is counted, present and future.

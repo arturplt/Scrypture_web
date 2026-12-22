@@ -1,6 +1,8 @@
 # Backlog: done
 
-Finished items moved out of [BACKLOG.md](BACKLOG.md) on 2026-11-24, with their original wording: what was built, how it differs from Android, and what was left out at the time. Where a piece was left out and is still open, it is also in `BACKLOG.md`. Sections follow the old backlog's order.
+> **Archived 2026-12-22, no longer kept up to date.** Replaced by ../STATUS.md.
+
+Finished items moved out of [BACKLOG.md](BACKLOG_2026-12-06.md) on 2026-11-24, with their original wording: what was built, how it differs from Android, and what was left out at the time. Where a piece was left out and is still open, it is also in `BACKLOG.md`. Sections follow the old backlog's order.
 
 ## Big features (already planned as "Later")
 - [x] Rock-throwing minigame (menu, Arcade + Practice + Time Trial, 12 target movements, combo, leaderboard, rewards/drops, all 7 achievements). CHALLENGE mode was never reachable in Android; see "Found while porting the rock-throwing game" at the end

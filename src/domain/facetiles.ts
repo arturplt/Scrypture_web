@@ -1,5 +1,5 @@
 /**
- * Planet faces drawn in tiles (Phase 1 of SCRYPTURE_TERRAIN_OPTIMISATION_ROADMAP.md): a face's far mesh is one 210 x 210 cell grid, and every frame it was drawn whole, twice, however little of it
+ * Planet faces drawn in tiles (Phase 1 of docs/archive/SCRYPTURE_TERRAIN_OPTIMISATION_ROADMAP.md): a face's far mesh is one 210 x 210 cell grid, and every frame it was drawn whole, twice, however little of it
  * showed. Its triangles are regrouped by tile (the same triangles, in a different order), each tile has a bounding cap on the ball, and a tile over the horizon or outside the view is not drawn.
  * Pure functions, so they can be tested without a GL context.
  */

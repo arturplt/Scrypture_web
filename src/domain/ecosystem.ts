@@ -3,7 +3,7 @@
  * (ECOSYSTEM_DOCUMENTATION.md, ECOSYSTEM_FLAWS_AND_FIXES.md) rather than line by line: the water cycle (evaporation ->
  * clouds in 10 layers -> wind -> rain -> terrain change) and the vegetation ladder SAND -> GRASS -> flowers -> bush/tree -> bigger tree.
  *
- * Differences from Android, on purpose (also in BACKLOG.md and BACKLOG_DONE.md):
+ * Differences from Android, on purpose (also in docs/archive/BACKLOG_2026-12-06.md and BACKLOG_DONE.md there):
  *  - Android's own review lists seven bugs in the rain code; they are fixed here by design: a cloud remembers which tiles it
  *    already rained on and only pays for new ones (no 20x repeated tiles), it stays visible until its animation ends, it never
  *    rains with an empty belly, wind on/off is a single flag, rain lands `wind strength` tiles downwind (not `10x`, which put it
@@ -328,7 +328,7 @@ export class Ecosystem {
    * So the shore is made sand like that: grass touching water and sand becomes sand, and grass behind a shore sand tile that also
    * touches grass becomes sand too, and the check repeats round every tile changed. Plain shores (grass or sand against water only)
    * are fine and untouched. (It used to fill such tiles with water instead; the phase 0 soak run showed that one rule drowned most
-   * of every world within half an hour, see ROADMAP.md.)
+   * of every world within half an hour, see docs/archive/ROADMAP_ECOSYSTEM.md.)
    */
   private settle(x: number, y: number) {
     if (this.settling) return;

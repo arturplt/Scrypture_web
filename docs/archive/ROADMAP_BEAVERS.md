@@ -1,5 +1,7 @@
 # Beavers roadmap
 
+> **Archived 2026-12-22, no longer kept up to date.** Replaced by ../ROADMAP.md (World simulation).
+
 What is built, and what comes next for the beavers of the world map. The code is `src/domain/beavers.ts` (simulation),
 `src/domain/berries.ts` (berry bushes), `src/screens/beaversprites.ts` (pictures) and the beaver blocks in
 `src/screens/WorldMap.tsx` (drawing, the interaction panel).

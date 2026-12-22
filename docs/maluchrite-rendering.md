@@ -1,6 +1,6 @@
 # Maluchrite rendering modules
 
-How the game is drawn since the Mototeka track pack (v2.0, 188 sprites) and the Polish cars pack came in. The physics and game rules are described in `maluchrite-plan.md`; this covers only the drawing side and the files that feed it.
+How the game is drawn since the Mototeka track pack (v2.0, 188 sprites) and the Polish cars pack came in. The physics and game rules are described in `archive/maluchrite-plan.md`; this covers only the drawing side and the files that feed it.
 
 Everything draws in `draw.ts` (`draw(ctx, scene, cam, art, ghost?, mode)`), which calls the modules below in this order:
 
@@ -91,7 +91,7 @@ Under **Maluchrite → Display**, select clear skies, rain, snow or fog. Clear i
 
 The overlay reports frame rate, 95th percentile frame interval, actual car renderer, simulation and drawing time. R counts material reads, B counts base paints, L counts local reflection paints and kpx counts thousands of pixels submitted by the CPU material path. The display menu shows the most recent monitored run, including startup, seconds 5–20 and the final minute. The local keys are `maluchrite.display` and `maluchrite.lastRun`. These measurements stay on the device and exclude hidden tabs, the pen hold and completed runs.
 
-See [measurement results and device checks](maluchrite-improvements.md).
+See [measurement results and device checks](archive/maluchrite-improvements.md).
 
 ## Performance notes
 

@@ -1,7 +1,7 @@
 /**
  * Ecosystem numbers: a census of what the map holds in an area (water, sand, grass, flowers, trees, fire...), and the soak run that
  * steps a seeded world headless for a long time and records the census once a simulated minute. The stats window in the world map
- * shows the census live; the soak run (`npm run soak`) is phase 0 of ROADMAP.md: it tells whether a world drifts (dries out, burns,
+ * shows the census live; the soak run (`npm run soak`) is phase 0 of docs/archive/ROADMAP_ECOSYSTEM.md: it tells whether a world drifts (dries out, burns,
  * turns to forest) over a long session.
  */
 import { Ecosystem, type EcoTally, type Wind } from './ecosystem';
@@ -155,7 +155,7 @@ export function findBiome(seed: number, biome: BiomeId): [number, number] | null
 
 const pct = (n: number, of: number) => (of ? `${Math.round((n / of) * 100)}%` : '-');
 
-/** A plain-text table of soak rows (every `every` minutes, and the last one), for the console and ROADMAP.md. */
+/** A plain-text table of soak rows (every `every` minutes, and the last one), for the console and docs/archive/ROADMAP_ECOSYSTEM.md. */
 export function soakTable(rows: SoakRow[], every = 5): string {
   const head = ['min', 'water', 'sand', 'grass', 'flower', 'bush', 'tree', 'size', 'fire', 'char', 'cloud', 'rain', 'river', 'evap', 'wet+', 'grow', 'bolt', 'burnt', 'doused', 'damped', 'fclouds', 'frain', 'irrig', 'beck', 'rocks'];
   const lines = [head.map(h => h.padStart(6)).join('')];

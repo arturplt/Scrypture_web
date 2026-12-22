@@ -1,5 +1,5 @@
 /**
- * The world generator's own small renderer (see SCRYPTURE_WORLD_GENERATOR_ROADMAP.md, milestone 3): the whole terraced planet (planetmesh.ts), an opaque sea sphere, a star field, an orbit camera
+ * The world generator's own small renderer (see docs/archive/SCRYPTURE_WORLD_GENERATOR_ROADMAP.md, milestone 3): the whole terraced planet (planetmesh.ts), an opaque sea sphere, a star field, an orbit camera
  * and a ray picker. It shares the terrain's maths with the game, not `WorldGL`, which is built around the flight camera, chunks and rings.
  *
  *  - Render on demand: a frame is drawn only when something changed (the camera, a resize, a mesh being uploaded, the brush); the animation frame loop stops by itself when nothing moves, and stops

@@ -1,5 +1,7 @@
 # Scrypture · Pen wildlife implementation roadmap
 
+> **Archived 2026-12-22, no longer kept up to date.** Replaced by ../PEN.md and ../ROADMAP.md. It was written for the classic pen, the day before the native pen took over Home.
+
 17 December 2026 · Proposed rollout for Living World Gaits V2
 
 ## Decision

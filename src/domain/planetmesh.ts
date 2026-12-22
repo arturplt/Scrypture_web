@@ -1,5 +1,5 @@
 /**
- * The whole planet as one terraced mesh, for the world generator's preview (see SCRYPTURE_WORLD_GENERATOR_ROADMAP.md, milestone 2). Pure: no GL, no DOM, no worker scope.
+ * The whole planet as one terraced mesh, for the world generator's preview (see docs/archive/SCRYPTURE_WORLD_GENERATOR_ROADMAP.md, milestone 2). Pure: no GL, no DOM, no worker scope.
  *
  * The planet is sampled once per detail N: a (N+1) x (N+1) grid of points on each of the six faces (equal-angle net, as cube.ts), with the points on a face's edge and the cube's corners shared by
  * the faces that meet there (one sample, one height), so neighbouring patches and faces always agree exactly. The heights are the game's own `elevation` (or `elevationBroad`), in layers.

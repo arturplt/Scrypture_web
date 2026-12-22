@@ -1,5 +1,7 @@
 # Floralite: sprites still needed (checklist)
 
+> **Archived 2026-12-22, no longer kept up to date.** Replaced by nothing: all 39 sprites it asks for are in public/assets/trees. The optional ones at its end are in ../../BACKLOG.md (Art).
+
 Checked against `~/Downloads/Trees/` on 2026-12-10: **none of the 39 sprites below are in it.** The packs there are the ones already in the app (plus unused extras, listed at the end).
 
 ## Rules for every sprite

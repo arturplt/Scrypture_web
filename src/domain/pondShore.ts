@@ -4,7 +4,7 @@ import { VALE_REGION_COUNT } from './vale';
 
 /**
  * Where a pond's water is, so plants and animals can stand on its shore, float on it or sit in its shallows instead of floating beside it
- * (docs/PEN_ENVIRONMENT_ROADMAP.md, phase 4). Each pond picture (public/assets/ponds, 320x80) comes with `upper` and `lower` per column: the
+ * (docs/archive/PEN_ENVIRONMENT_ROADMAP.md, phase 4). Each pond picture (public/assets/ponds, 320x80) comes with `upper` and `lower` per column: the
  * row of its farthest and nearest water edge, from column `start` to `end` (they match the water layer's pixels to within one). Pure: the data
  * is passed in (fetched once by the caller), and the world position is in pen widths along the valley, like everything else.
  */

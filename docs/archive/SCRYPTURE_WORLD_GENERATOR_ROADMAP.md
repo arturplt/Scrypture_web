@@ -1,5 +1,7 @@
 # Scrypture — Terraced World Generator Roadmap (v2)
 
+> **Archived 2026-12-22, no longer kept up to date.** Replaced by ../ROADMAP.md (Paperplane). Milestones 1 to 5 are built although their boxes were never ticked; 6 and 7 are open.
+
 > Implementation brief for Claude Code (Sonnet). It merges the first brief with `SCRYPTURE_WORLD_GENERATOR_SONNET_ROADMAP.md` (the "consolidated spec"). **Where they disagree, this file wins.** Section 10 lists each deviation and why. The consolidated spec stays useful as a checklist of later ideas (§13 there, P2).
 >
 > Work one milestone at a time. Stop at every exit gate and report using the template in §11. Begin with **Milestone 0 only**.

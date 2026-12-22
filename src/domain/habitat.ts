@@ -2,7 +2,7 @@ import { valleyDelta, wrapValley } from './valley';
 import { buildIndex, queryIndex, rowOfDepth as rowOf, VALLEY_ROWS as ROWS, type PlaceIndex } from './valleyIndex';
 
 /**
- * Habitat structures and their sockets (docs/PEN_ENVIRONMENT_ROADMAP.md, phase 4): a dam, a nest, a burrow, a log. Each has points where an
+ * Habitat structures and their sockets (docs/archive/PEN_ENVIRONMENT_ROADMAP.md, phase 4): a dam, a nest, a burrow, a log. Each has points where an
  * animal can use it (an entrance to go in by, a perch to sit on, a shelter to rest in, a place to feed). A habitat is a record with socket OFFSETS;
  * who is using which socket (`Occupancy`) is runtime state, never saved and never in a filename, so a save, a reload or an edit cannot leave an
  * animal "inside" something that is gone. Pure: positions are pen widths along the valley and depth 0 (far) .. 1 (near), like the rest.

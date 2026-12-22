@@ -1,5 +1,7 @@
 # Maluchrite map editor: plan
 
+> **Archived 2026-12-22, no longer kept up to date.** Replaced by ../ROADMAP.md. Built, except sharing levels by code.
+
 Draw your own level, test-drive it at once, keep it, share it. It follows the Breakrite editor: up to 20 custom levels that sync with the profile.
 
 ## The screen

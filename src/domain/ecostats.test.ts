@@ -53,7 +53,7 @@ describe('soak run', () => {
   });
 });
 
-// The long run (phase 0 of ROADMAP.md): `npm run soak` (SOAK=<minutes>). Skipped in the normal test run; it takes a minute or two.
+// The long run (phase 0 of docs/archive/ROADMAP_ECOSYSTEM.md): `npm run soak` (SOAK=<minutes>). Skipped in the normal test run; it takes a minute or two.
 const ENV = (globalThis as { process?: { env: Record<string, string | undefined> } }).process?.env ?? {};
 const SOAK_MINUTES = Number(ENV.SOAK ?? 0);
 const SOAK_BIOMES: BiomeId[] = ['grassland', 'forest', 'wetland', 'desert', 'lake'];

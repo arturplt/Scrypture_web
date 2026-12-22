@@ -1,5 +1,7 @@
 # Scrypture — Terrain and WebGL Optimisation Roadmap
 
+> **Archived 2026-12-22, no longer kept up to date.** Replaced by ../ROADMAP.md (Paperplane); results are in ../BENCHMARKS.md.
+
 > Implementation brief for Claude Code. Treat this as a phased engineering plan, not an instruction to rewrite the engine in one pass.
 
 ## 1. Mission

@@ -1,5 +1,7 @@
 # App roadmap: what is left to build
 
+> **Archived 2026-12-22, no longer kept up to date.** Replaced by ../ROADMAP.md.
+
 The order to work through what is still open in Scrypture-web, as of 2026-11-24. `BACKLOG.md` stays the full list of what is open (about 155 items: 118 unchecked boxes and 38 dated notes with leftovers, with the detail and the Android references); what is finished is in `BACKLOG_DONE.md`; this file groups them into phases and puts them in order. The world
 simulation has its own roadmaps and is only summarised here: `ROADMAP.md` (ecosystem) and `ROADMAP_BEAVERS.md` (beavers).
 

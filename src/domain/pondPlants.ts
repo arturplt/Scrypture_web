@@ -2,7 +2,7 @@ import type { PlantName } from './flora/generate';
 import type { ShoreKind } from './pondShore';
 
 /**
- * The plants that stand on each pond's shore (docs/PEN_ENVIRONMENT_ROADMAP.md, phase 4's trial: reedmace, yellow flag iris, white water lily),
+ * The plants that stand on each pond's shore (docs/archive/PEN_ENVIRONMENT_ROADMAP.md, phase 4's trial: reedmace, yellow flag iris, white water lily),
  * chosen once from the region and nothing else, so a pond looks the same every visit. Where along the pond (`t`, 0..1 across its water) and on
  * which part of it (`kind`) come from the shore anchors (pondShore.ts); the pen paints the result.
  */

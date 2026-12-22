@@ -1,5 +1,5 @@
 /**
- * The macro sculpt (milestone 5 of SCRYPTURE_WORLD_GENERATOR_ROADMAP.md): the player raises and lowers the planet's ground at the scale of the sample grid of 64 x 64 cells a face (one point every 82 tiles).
+ * The macro sculpt (milestone 5 of docs/archive/SCRYPTURE_WORLD_GENERATOR_ROADMAP.md): the player raises and lowers the planet's ground at the scale of the sample grid of 64 x 64 cells a face (one point every 82 tiles).
  * A point's value is whole quarter layers, kept sparse in the saved settings (`GenParams.sculpt`: pairs of point number and value). The points on a face's edges and the cube's corners are shared, so the field
  * has one value per place and is continuous across faces; between points it is bilinear in the face's net coordinates (equal-angle: a fraction of the way along a face is a fraction of the angle).
  * The terrain adds it once, to the base ground before the lakes are laid in and the terraces cut (terrace.ts), so chunks, far meshes, maps, minimap, collision and the workers all see it.

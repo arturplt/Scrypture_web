@@ -1,6 +1,6 @@
 # Terrain / WebGL benchmarks
 
-Phase 0 of `SCRYPTURE_TERRAIN_OPTIMISATION_ROADMAP.md`. Results go in `bench-results/` (JSON, one row per 2 s window); notes go below.
+Phase 0 of `archive/SCRYPTURE_TERRAIN_OPTIMISATION_ROADMAP.md`. Results go in `bench-results/` (JSON, one row per 2 s window); notes go below.
 
 ## How to measure
 

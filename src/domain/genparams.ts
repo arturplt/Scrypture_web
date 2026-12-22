@@ -1,5 +1,5 @@
 /**
- * A seeded planet's generation settings: the knobs of the world generator (see SCRYPTURE_WORLD_GENERATOR_ROADMAP.md). They are saved with the world and change the game's own terrain formula
+ * A seeded planet's generation settings: the knobs of the world generator (see docs/archive/SCRYPTURE_WORLD_GENERATOR_ROADMAP.md). They are saved with the world and change the game's own terrain formula
  * (terrace.ts reads the active set, see `setGenParams`), so the chunks, the far meshes, the maps and the workers all agree. Every field's default is the identity: a world made without
  * settings (every world made before the generator) is exactly as it always was.
  *

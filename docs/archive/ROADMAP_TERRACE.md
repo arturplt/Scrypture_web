@@ -1,5 +1,7 @@
 # Terraced "Hills" world: improvements and optimisations
 
+> **Archived 2026-12-22, no longer kept up to date.** Replaced by ../ROADMAP.md (Paperplane); how it works is in ../MAP_GENERATION_DOCUMENTATION.md.
+
 Follow-up work for the Godus-style terraced world (`kind: 'terraced'`). Each task stands on its own. Do them in the order given unless noted. Keep the code style of the files you touch:
 - long one-line statements;
 - comments in plain British English that explain *why*;

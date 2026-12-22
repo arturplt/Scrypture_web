@@ -1,0 +1,48 @@
+# Bóbr's pen
+
+How the pen on Home works now. It replaced the classic pen on Home on 2026-12-18.
+
+## Two pens
+
+| | Native pen | Classic pen |
+|---|---|---|
+| Code | `src/ui/NativePen.tsx` | `src/ui/PenScene.tsx`, `PenPond.tsx` |
+| Used by | Home | Onboarding, story scenes, the egg, games played in the pen, and `?pen=classic` |
+| Drawn with | Canvas 2D at whole pixels | Scrolling canvases and WebGL, partly in a worker |
+
+`BobrPen.tsx` holds Bóbr, Arthur and the things on the ground over either pen, and `penView.ts` is how the parts share positions.
+New work goes in the native pen. The rules live in `src/domain/pen*.ts` with tests, and the drawing in `src/ui/pen*.ts`.
+
+## The world
+
+- The valley is a loop of 128 chunks in 16 regions (`valley.ts`, `vale.ts`). `generateChunk` in `penWorld.ts` makes a chunk from its number, so nothing but changes is saved.
+- **Ground:** `ground.ts`, `penMeadow.ts` and `penSurface.ts`.
+- **Underground:** `penSoil.ts` (stones, roots, wet seams), `penTunnels.ts` (passages), `penExcavation.ts` (the player's digging and entrances), `penCutaway.ts` and `penTerrain.ts` (drawing, from the Ground 06 and Burrows 07 packs).
+- **Sky:** clouds and weather come from the shared atmosphere, see [CLOUDS.md](CLOUDS.md). Scrolling up leads above the clouds to the stars.
+
+## The animals
+
+- **Colonies** (`penColony.ts`): warrens, setts, dens and lodges grow in stages. They have larders and young, and abandoned burrows pass to others.
+- **Minds** (`penMind.ts`): thirst, energy, fear, loneliness, personality, territory and herds.
+- **Seasons** (`penSeason.ts`): snow, drought and flood, migration, hibernation and breeding.
+- **Birds** (`penBirdBehaviour.ts`): behaviour for each species, with walking legs from a shared atlas (`birdLegs.ts`).
+- **Houses** (`penRooms.ts`, `penLodgers.ts`): a main floor, an attic or loft, a cellar, and lodgers such as mice, owls and swallows.
+- **Lamps** (`penLamps.ts`): lantern and torch light with cast shadows, worked out once per room and kept until something changes.
+- **Watching** (`fieldNotes.ts`): labels, tracks and feeding signs, notes in Faunarite, and trophies.
+
+## Arthur
+
+- `src/domain/arthur.ts` has the movement rules, with tests. `src/ui/arthurLayer.ts` draws him, Bóbr following him, and the crate.
+- W A S D or the arrow keys walk him, or tap the ground. E goes through the door or up the ladder under the triangle.
+- `ArthurMoves.tsx` and `ArthurWardrobe.tsx` are his menus. His outfit is kept on the device and is not synced (`outfit.ts`).
+
+## Checking it
+
+- `?perf` shows frame gaps and counters.
+- `?pen=` takes switches for comparing, listed as `PenFlag` in `penPerf.ts`. Most of them act on the classic pen only. `?pen=eco` turns on the closed food web there.
+- The native pen has no quality levels: `penQuality.ts` serves the classic pen.
+
+## Groundwork not used yet
+
+- `habitat.ts`: places an animal can use on a dam, nest, burrow or log.
+- `valleyIndex.ts`: a faster way to find what stands in view, behind `?pen=vindex` in the classic pen.
