@@ -4,6 +4,7 @@ import { cancel, heightOf, HOP, jump, newParty, partyAt, perform, setDrowsy, ste
 import { BACK, MEADOW_SPAN } from '../domain/penMeadow';
 import { CHUNK } from '../domain/penWorld';
 import { createActors } from './arthurActors';
+import { savedOutfit } from './outfit';
 import { pickMark } from './penMarker';
 import type { Door, PenActors, PenProjection } from './penView';
 
@@ -23,6 +24,7 @@ export interface ArthurLayer extends PenActors {
   perform(move: Move): boolean;
   /** bedtime */ drowsy(on: boolean): void;
   /** which Bóbr follows (ui/arthurActors.d.ts) */ grow(stage: number): void;
+  /** change Arthur's clothes (ui/arthurActors.d.ts) */ wear(outfit: string): void;
   /** he stoops for what was just picked up, once he stands still */ stoop(): void;
   /** what he could do now */ readonly state: { low: boolean; holding: boolean; crate: boolean };
   /** he jumps; with the crate in his arms he sets it down instead */ jump(): void;
@@ -44,7 +46,8 @@ export function mountArthur(cv: HTMLCanvasElement, root: HTMLElement, onBobr: ()
   const g = cv.getContext('2d')!, poses = new Map<string, HTMLCanvasElement>();
   // (building a Bóbr's models takes a moment: each stage is made once, when first wanted)
   const made = new Map<number, ReturnType<typeof createActors>>();
-  const actorsOf = (stage: number) => { let a = made.get(stage); if (!a) made.set(stage, a = createActors(stage)); return a; };
+  const actorsOf = (stage: number) => { let a = made.get(stage); if (!a) made.set(stage, a = createActors(stage)); a.wear(outfit); return a; };
+  let outfit = savedOutfit();
   let stage = 3, actors: ReturnType<typeof createActors> | null = null;
   const current = () => actors ??= actorsOf(stage);
   /** the door the triangle is over (null: it is over the crate, or nowhere) */
@@ -64,8 +67,8 @@ export function mountArthur(cv: HTMLCanvasElement, root: HTMLElement, onBobr: ()
     let c = poses.get(key);
     if (!c) {
       c = document.createElement('canvas');
-      if (kind === 'bobr') current().drawCompanion(c, 64, rot * TAU / TURNS, TILT, act, f / frames, true, true, SCALE);
-      else current().drawArthur(c, 80, rot * TAU / TURNS, TILT, act, f / frames, true, true, SCALE, kind === 'crate');
+      if (kind === 'bobr') current().drawCompanion(c, 64, rot * TAU / TURNS, TILT, act, f / frames, false, true, SCALE);
+      else current().drawArthur(c, 80, rot * TAU / TURNS, TILT, act, f / frames, false, true, SCALE, kind === 'crate');
       if (poses.size >= KEPT) poses.delete(poses.keys().next().value!);
       poses.set(key, c);
     }
@@ -130,6 +133,7 @@ export function mountArthur(cv: HTMLCanvasElement, root: HTMLElement, onBobr: ()
     perform(move) { const ok = perform(party, move); if (ok) { uiPlay('bounce', move === 'Roll' ? .6 : .3); buzz('tap'); } return ok; },
     stoop() { party.stoop = true; },
     drowsy(on) { setDrowsy(party, on); },
+    wear(name) { outfit = name; current().wear(name); poses.clear(); },
     grow(next) {
       if (next !== stage) { stage = next; actors = null; poses.clear(); }
       out.pace = party.pace = current().stride / 20;

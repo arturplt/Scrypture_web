@@ -9,6 +9,7 @@ import { actions, store, useAppState } from '../data/hooks';
 import { meadowBack } from '../domain/penMeadow';
 import { CHUNK } from '../domain/penWorld';
 import { greenAt } from '../domain/valley';
+import { ArthurWardrobe } from './ArthurWardrobe';
 import { mountArthur, type ArthurLayer } from './arthurLayer';
 import { rigStageOf } from './rigSprites';
 import { useT } from '../i18n/useT';
@@ -282,6 +283,7 @@ export function BobrPen({ stage, emotion, onBobr, bobrLabel, bobrOn, talking, on
           <svg viewBox="0 0 12 12" shapeRendering="crispEdges" aria-hidden="true"><path d="M4 0h3v1h-3zM3 1h5v1h-5zM1 2h7v1h-7zM0 3h6v1h-6zM0 4h1v1h-1zM3 4h5v1h-5zM3 5h4v1h-4zM2 6h7v1h-7zM1 7h1v1h-1zM3 7h4v1h-4zM8 7h1v1h-1zM1 8h1v1h-1zM3 8h4v1h-4zM3 9h2v1h-2zM6 9h2v1h-2zM2 10h2v1h-2zM7 10h2v1h-2zM2 11h3v1h-3zM7 11h3v1h-3z" fill="currentColor" /></svg>
         </button>, card)}
       {canArthur && withArthur && card && !away && createPortal(<ArthurMoves arthur={arthur} />, card)}
+      {canArthur && withArthur && card && !away && createPortal(<ArthurWardrobe arthur={arthur} />, card)}
       {emotion === 'HUNGRY' && (hay > 0 || berry > 0) && (
         <div className="bobr-food">
           {hay > 0 && <Slot id="hay" n={hay} as="button" aria-label={t('feedAria')} title={t('feedAria')} onClick={() => actions.feedBobr()} />}

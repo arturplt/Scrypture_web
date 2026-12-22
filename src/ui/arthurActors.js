@@ -1,4 +1,4 @@
-// Arthur, the crate and Bóbr: software-rendered models. Generated from Arthur_Workshop (model, cargo, wardrobe, pair, render, fur) and Bobr_Stages (stages.js: Bóbr's six looks); Bóbr's resting poses are added by hand.
+// Arthur, the crate and Bóbr: software-rendered models. Generated from Arthur_Workshop (model, cargo, pair, render, fur), Arthur_Wardrobe (wardrobe.js) and Bobr_Stages (stages.js: Bóbr's six looks); Bóbr's resting poses are added by hand.
 const boberNames=['Hatchling','Baby','Young','Adult M','Adult F','Ancient'];function createBober(stage){
 // Bóbr. Right-handed Y-up model. A unit is approximately one sprite pixel.
 const ramps={
@@ -272,6 +272,8 @@ pose=(name,act,t)=>{
 return {bones,pieces,ramps,pose,clips,stride,size,render}}
 
 // Arthur, the crate and one stage of Bóbr, built together (petting and hugging draw the two as one).
+export const OUTFITS=['Chef', 'Baker', 'Miner', 'Angler', 'Gardener', 'Shepherd', 'Aviator', 'Monarch', 'Bard', 'Dandy', 'Cub', 'Mariner', 'Ranger', 'Courier', 'Scout', 'Highland', 'Knight', 'Sailor'];
+
 export function createActors(stage){
 const companion=createBober(stage)
 // Arthur. Right-handed Y-up model. A unit is approximately one sprite pixel.
@@ -772,6 +774,10 @@ function cargoPose(name,act,t){
 }
 
 const shades={
+ Pearl:['555472 9191ac bfc4d0 e4e6e4 fffbee','3e405e 666d89 9099ae bdc8d6 edeade'],
+ Rose:['562542 9c3459 d35376 f28694 ffc2b1','40203b 732848 a2385c ca5173 f28a99'],
+ Ice:['203460 315896 5197c8 86cce0 d0fff5','1b294a 243f74 386aa2 539dc8 89d7eb'],
+ Mint:['123839 206254 439c73 77d890 c8f3ae','10273a 194441 28765c 50ab77 93de92'],
  Moss:['22322c 395523 5d8527 89ab34 c9dc64','162632 254031 396135 619136 9ab943'],
  Fjord:['142639 1c4858 20777a 34aaa1 7cdebb','151f32 213752 315471 438091 66bea6'],
  Ember:['491d30 882337 be3936 eb5941 ff975b','34192b 5e2237 8a303a c34336 e97543'],
@@ -782,6 +788,18 @@ const shades={
  Hide:[ramps.leather,ramps.boot]
 }
 const looks={
+ Chef:['Toque','Pearl','Pearl','Ember','Slate',false,false,false,'Chef jacket','Pearl'],
+ Baker:['Beret','Ember','Linen','Honey','Hide',false,false,false,'Apron','Pearl'],
+ Miner:['Lamp','Honey','Slate','Ember','Hide',false,false,true,'Bib','Hide'],
+ Angler:['Angler','Moss','Linen','Honey','Hide',true,false,false,'Bib','Fjord'],
+ Gardener:['Straw','Honey','Mint','Ember','Hide',false,false,false,'Bib','Ice'],
+ Shepherd:['Bobble','Fjord','Slate','Pearl','Hide',true,false,true,'Knit','Pearl'],
+ Aviator:['Pilot','Hide','Honey','Pearl','Hide',false,true,true,'Waistcoat','Hide'],
+ Monarch:['Crown','Ember','Ember','Pearl','Slate',false,true,true,'Armour','Pearl'],
+ Bard:['Plume','Mint','Dusk','Rose','Hide',false,true,false,'Waistcoat','Honey'],
+ Dandy:['Top hat','Slate','Pearl','Rose','Slate',false,false,false,'Waistcoat','Slate'],
+ Cub:['Bear','Hide','Rose','Linen','Hide',false,false,true,'Knit','Linen'],
+ Mariner:['Rain','Honey','Honey','Ice','Slate',false,false,true,'Knit','Fjord'],
  Ranger:['Hood','Moss','Moss','Ember','Hide',true,true,true],
  Courier:['Cap','Honey','Fjord','Honey','Slate',true,false,true],
  Scout:['Hair','Moss','Slate','Fjord','Hide',false,false,true],
@@ -789,7 +807,8 @@ const looks={
  Knight:['Hood','Slate','Slate','Ember','Slate',false,true,true],
  Sailor:['Hair','Honey','Fjord','Ember','Hide',false,false,false]
 }
-const fields=['hat','hoodColour','tunic','scarfColour','boots','pack','cloak','scarf']
+for(const a of Object.values(looks))if(a.length===8)a.push('Plain','Hide')
+const fields=['hat','hoodColour','tunic','scarfColour','boots','pack','cloak','scarf','layer','trim']
 const outfitOf=k=>Object.fromEntries(fields.map((f,i)=>[f,looks[k][i]]))
 let outfit=outfitOf('Ranger')
 for(let [k,a] of Object.entries(shades))a.forEach((v,i)=>ramps[k+i]=v)
@@ -805,8 +824,116 @@ orb('Cap','leaf',[0,47,-1],[14.5,7.7,13.6],.83,24,12)
 orb('Cap band','pine',[0,45.4,.2],[14.96,2.31,14.1],.6,24,10)
 orb('Cap pin','gold',[-8.6,46,11.9],[1.63,1.63,.8],.6)
 for(let p of pieces.slice(normalCount))p.extra=true
+const layers=['Plain','Apron','Bib','Chef jacket','Armour','Waistcoat','Knit']
+const hats=['Hood','Cap','Hair']
+function sew(slot,style,fn){
+ const start=pieces.length
+ if(slot==='hat')hats.push(style)
+ fn()
+ for(const p of pieces.slice(start))Object.assign(p,{slot,style,extra:true})
+}
+parent=head
+const hatStyle=(s,f)=>sew('hat',s,f)
+const dome=()=>orb('Crown','H',[0,47,0],[14.4,7.7,13.9],.79,24)
+const band=(m='D',y=46)=>orb('Ribbon',m,[0,y,0],[14.95,2,14.55],.42,24)
+const brim=(w,m='H')=>orb('Brim',m,[0,45,0],[w,1.24,w-.6],.78,32)
+hatStyle('Toque',()=>{
+ lathe('Pleats','D',[[44,0,0],[44,14.4,14],[51,14,13],[51,0,0]])
+ for(let i=0;i<8;i++)orb('Puff','H',[10*cos(i*PI/4),51.6,9*sin(i*PI/4)],[6.9,4.7,6.9],.85)
+ orb('Puff','H',[0,53,0],[11,4.4,11])
+})
+hatStyle('Angler',()=>{
+ dome();brim(18);band('A',47)
+ for(let i=-1;i<=1;i++)orb('Fly',i?'cream':'red',[-8+i*2,47,12+i*1.3],[.8,1.9,.8],.8)
+})
+hatStyle('Lamp',()=>{
+ dome();brim(15.8);band('hide',47)
+ for(let [z,r,m] of [[14,4.3,'brass'],[15,3.35,'ink'],[16,2.65,'gold'],[16.7,1.85,'snow']])orb('Lamp',m,[0,48,z],[r,r,1])
+})
+hatStyle('Bobble',()=>{
+ dome();band('A');band('D',49);orb('Pom','A',[0,54,-1],[3.8,3.6,3.8])
+})
+hatStyle('Straw',()=>{
+ dome();brim(21,'D');brim(20.5);band('A',47)
+ for(let i=0;i<6;i++)orb('Petal','snow',[-9+2*cos(i*PI/3),47+2*sin(i*PI/3),12-cos(i*PI/3)],[1.2,1.2,1])
+ orb('Centre','gold',[-9,47,13.3],[1.3,1.3,1])
+})
+hatStyle('Top hat',()=>{
+ brim(17);lathe('Silk','H',[[45,14,14],[50,13,13],[56,14.5,14.5],[56,0,0]],1,28);band('A',47)
+ orb('Pin','gold',[-9,47,12],[1.7,1.7,1])
+})
+hatStyle('Crown',()=>{
+ band('gold')
+ for(let i=0;i<10;i++){
+ let a=i*PI/5,x=14*sin(a),z=14*cos(a)
+ sweep('Point','gold',[[x,45,z,3],[x,48,z,3],[x*1.07,i%2?52:55,z*1.07,.2]])
+ orb('Gem','H',[x*1.18,47,z*1.18],[1.35,1.8,1.35],.65)
+ }
+})
+hatStyle('Pilot',()=>{
+ dome();band('hide',47)
+ for(let s of [-1,1]){
+ orb('Flap','D',[14*s,40,1],[2,7,5])
+ for(let [z,r,m] of [[13,4.7,'brass'],[14,3.8,'hide'],[15,3.1,'Fjord0']])orb('Goggles',m,[5*s,47,z],[r,r,1.6])
+ orb('Glint','snow',[s*5-1,48,16.4],[1,.8,.45])
+ }
+})
+hatStyle('Plume',()=>{
+ dome();band('gold')
+ sweep('Feather','A',[[-10,45,11,.2],[-13,49,9,2],[-16,53,6,2.8],[-21,56,3,.1]])
+ orb('Brooch','brass',[-11,46,10],[2,2,2])
+})
+hatStyle('Bear',()=>{
+ dome();band('D')
+ for(let s of [-1,1]){
+ orb('Ear','H',[11*s,52,0],[4.7,4.7,3.6])
+ orb('Ear lining','A',[11*s,52,2.6],[2.9,2.9,1.5])
+ }
+})
+hatStyle('Rain',()=>{
+ dome();lathe('Storm brim','H',[[43,18,17,-2],[44,18,17,-2],[48,13,13],[48,0,0]])
+ band('D',48)
+})
+hatStyle('Beret',()=>{
+ band('D');orb('Beret','H',[-2,49,0],[16,5.5,14.6],.78,24,12,-.16)
+ orb('Button','D',[-3,54,0],[1.6,1.3,1.6])
+})
+parent=body
+orb('Neck','skin',[0,27,1],[3.8,4.7,3.7],.68)
+orb('Collar','pine',[0,25.4,0],[6.2,1.8,5.4],.63)
+const layer=(s,f)=>sew('layer',s,f)
+const panel=(m,w,y,h,z)=>orb('Panel',m,[0,y,z],[w,h,.86],.34)
+const buttons=(m,x)=>{for(let s of [-1,1])for(let y of [17,20,23])orb('Button',m,[x*s,y,6.85],[.86,.86,.5])}
+for(let bib of [false,true])layer(bib?'Bib':'Apron',()=>{
+ panel('L',6.6,12.3,4.6,6.8);panel('S',6.7,15.3,.8,7.3)
+ panel('S',3.7,12,1.8,7.2)
+ if(bib){
+ panel('L',4.6,20,4.8,5.9)
+ for(let s of [-1,1]){orb('Tie','S',[s*3.7,23,5.7],[1,3,1]);orb('Rivet','gold',[s*3.7,21.6,6.9],[.8,.8,.45])}
+ }
+})
+layer('Chef jacket',()=>{panel('L',5.6,20,4.6,5.6);buttons('ink',2.9)})
+layer('Armour',()=>{
+ lathe('Mail','L',[[15,7.5,6],[18,8,6.5],[23,8.6,7],[25,7,5.8],[25,0,0]])
+ orb('Badge','gold',[0,20,6.9],[2,2,.65],.4,12,8,.78)
+ for(let p of pieces.filter(p=>p.name==='Sleeve')){parent=p.parent;let s=Math.sign(bones[parent].pivot[0]);orb('Pauldron','S',[9*s,23,0],[4.7,3.55,4.6],.6)}
+ parent=body
+})
+layer('Waistcoat',()=>{
+ for(let s of [-1,1])orb('Lapel','L',[3.1*s,20,5.6],[2.7,5.1,.93],.45,16,10,-s*.31)
+ for(let y of [17,20,23])orb('Button','gold',[0,y,6.4],[.85,.85,.5])
+})
+layer('Knit',()=>{
+ for(let y of [17,21])lathe('Stripe','L',[[y,7.5,5.9],[y+1.75,7.75,6.1]])
+})
+
 function dress(p,action){
+ if(p.gear)return p.gear===action?p.mat:null
  let n=p.name,m=p.mat,o=outfit
+ if(p.slot){
+ if(o[p.slot]!==p.style)return null
+ return m==='H'?o.hoodColour+'0':m==='D'?o.hoodColour+'1':m==='A'?o.scarfColour+'0':m==='L'?o.trim+'0':m==='S'?o.trim+'1':m
+ }
  if(p.parent===crate)return ['Lift','Hold','Carry','Lower'].includes(action)?m:null
  if(!o.cloak&&p.parent===cape||!o.pack&&(p.parent===bag||n==='Harness'||n==='Stud'))return null
  if(p.extra){
@@ -903,5 +1030,5 @@ function render(canvas,n,yaw,tilt,action,t,outline=true,bagOn=true,zoom=1,onlyBo
  ctx.putImageData(buf.pic,0,0)
 }
 
-return {drawArthur:render,drawCompanion:companion.render,stride:companion.stride}
+return {drawArthur:render,drawCompanion:companion.render,stride:companion.stride,wear(name){if(looks[name])outfit=outfitOf(name)}}
 }

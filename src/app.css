@@ -1214,6 +1214,10 @@ img, svg, canvas { -webkit-user-drag: none; user-drag: none; }
 .pen-moves-mark { right: auto; left: calc(6 * var(--u)); top: calc(84 * var(--u)); }
 .pen-card[data-inside] .pen-moves-mark { top: calc(122 * var(--u)); }   /* (below the Back button) */
 .pen-card:not(:has(.native-world)) :is(.pen-moves-mark, .pen-moves), .pen-card[data-below]:not([data-inside]) :is(.pen-moves-mark, .pen-moves) { display: none; }
+.pen-wardrobe-mark { right: auto; left: calc(6 * var(--u)); top: calc(102 * var(--u)); }
+.pen-card[data-inside] .pen-wardrobe-mark { top: calc(140 * var(--u)); }
+.pen-card:not(:has(.native-world)) :is(.pen-wardrobe-mark, .pen-wardrobe), .pen-card[data-below]:not([data-inside]) :is(.pen-wardrobe-mark, .pen-wardrobe) { display: none; }
+.pen-wardrobe button[aria-checked="true"] { border-color: #ffdea3; background: #35556f; }
 .pen-moves { position: absolute; z-index: 20; left: calc(4 * var(--u)); right: calc(4 * var(--u)); bottom: calc(4 * var(--u)); max-height: 72%; overflow-y: auto; overscroll-behavior: contain; touch-action: pan-y; display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 4px; padding: 4px; background: #142434f0; border: 2px solid #957b54; border-radius: 4px; }
 .pen-moves button { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 2px; background: #1f3548; border: 1px solid #47607a; border-radius: 3px; color: #ffdea3; font: inherit; font-size: 11px; line-height: 1.1; cursor: pointer; }
 .pen-moves button:is(:hover, :focus-visible) { border-color: #ffdea3; }

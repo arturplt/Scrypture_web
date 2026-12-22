@@ -3,6 +3,7 @@ import { together, type ArthurAct, type Move } from '../domain/arthur';
 import { useT } from '../i18n/useT';
 import { createActors } from './arthurActors';
 import type { ArthurLayer } from './arthurLayer';
+import { savedOutfit } from './outfit';
 
 /** each movement, and the pose and moment that best shows it */
 const MOVES: [Move, ArthurAct, number][] = [
@@ -20,10 +21,11 @@ export function ArthurMoves({ arthur }: { arthur: RefObject<ArthurLayer | null> 
   const state = open ? arthur.current?.state : undefined;
   useEffect(() => {
     if (!open) return;
-    const { drawArthur } = createActors(3);
+    const { drawArthur, wear } = createActors(3);
+    wear(savedOutfit());
     box.current?.querySelectorAll('canvas').forEach((cv, i) => {
       const [, act, at] = MOVES[i];
-      drawArthur(cv, 80, together(act) ? .55 : .85, -.35, act, at, true, true, together(act) ? .9 : 1.05);
+      drawArthur(cv, 80, together(act) ? .55 : .85, -.35, act, at, false, true, together(act) ? .9 : 1.05);
     });
     const away = (e: Event) => { if (!(e.target as Element).closest?.('.pen-moves, .pen-moves-mark')) setOpen(false); };
     const esc = (e: KeyboardEvent) => { if (e.key === 'Escape') { e.stopImmediatePropagation(); setOpen(false); } };
