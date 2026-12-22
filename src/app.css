@@ -625,7 +625,7 @@ img, svg, canvas { -webkit-user-drag: none; user-drag: none; }
 .scene.scene-over { z-index: 2; background: none; }   /* the grass in front of Bóbr: over the pen row, which holds him */
 .scene.scene-mid { z-index: 4; background: none; }
 .scene.scene-top { z-index: 6; background: none; }
-[data-night] > .scene:not(.scene-flies), [data-night] .pen :is(.bobr-img, .arthur-layer) { filter: brightness(calc(1 - 0.5 * var(--scene-night, var(--night)))) saturate(calc(1 - 0.25 * var(--scene-night, var(--night)))); }   /* night: everything of the scenery darkens as the sun sinks (set by PenScene; no filter at all by day) */
+[data-night] > .scene:not(.scene-flies), [data-night] .pen .bobr-img { filter: brightness(calc(1 - 0.5 * var(--scene-night, var(--night)))) saturate(calc(1 - 0.25 * var(--scene-night, var(--night)))); }   /* night: everything of the scenery darkens as the sun sinks (set by PenScene; no filter at all by day). Arthur's canvas is darkened as it is drawn, so that his torch can light it (ui/actorLight.ts) */
 .scene-sky { position: absolute; left: 0; right: 0; top: 0; height: 60%; pointer-events: none; }   /* the sky above the horizon: the sun and the moon cross it, behind the clouds and mountains */
 .dash .pen-card .scene-sky { height: calc(100% * var(--hz)); }
 .scene-body { position: absolute; translate: -50% 50%; width: calc(16 * 5 * var(--u)); height: auto; image-rendering: pixelated; border-radius: 50%; }
@@ -1111,7 +1111,7 @@ img, svg, canvas { -webkit-user-drag: none; user-drag: none; }
 
 /* measuring the pen (see ui/penPerf.ts, `?pen=nofx,nofilter,noblend`): parts switched off to find what costs the frames */
 [data-pen-nofx] .ff-rig, [data-pen-nofx] .pollen, [data-pen-nofx] .leaf { display: none !important; }
-[data-pen-nofilter] .scene, [data-pen-nofilter] .pen :is(.bobr-img, .arthur-layer) { filter: none !important; }
+[data-pen-nofilter] .scene, [data-pen-nofilter] .pen .bobr-img { filter: none !important; }
 [data-pen-noblend] .pen-card * { mix-blend-mode: normal !important; }
 [data-pen-nopollen] .pollen, [data-pen-nopollen] .leaf { display: none !important; }
 [data-pen-nofly] .ff-rig { display: none !important; }

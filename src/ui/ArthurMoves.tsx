@@ -1,12 +1,14 @@
 import { useEffect, useRef, useState, type RefObject } from 'react';
-import { together, type ArthurAct, type Move } from '../domain/arthur';
+import { together, type ArthurAct, type Move, type TorchAct } from '../domain/arthur';
 import { useT } from '../i18n/useT';
 import { createActors } from './arthurActors';
 import type { ArthurLayer } from './arthurLayer';
 import { savedOutfit } from './outfit';
 
 /** each movement, and the pose and moment that best shows it */
-const MOVES: [Move, ArthurAct, number][] = [
+const MOVES: [Move, ArthurAct | TorchAct, number][] = [
+  ['Torch', 'Hold torch', 0], ['Torch sweep', 'Torch sweep', .25], ['Torch inspect', 'Torch inspect', .5],
+  ['Point', 'Point', .5], ['Beckon', 'Beckon', .4], ['Shield eyes', 'Shield eyes', .5], ['Shiver', 'Shiver', .3],
   ['Chop', 'Chop', .3], ['Mine', 'Mine', .3], ['Dig', 'Dig', .45], ['Plant', 'Plant', .5], ['Water', 'Water', .5], ['Fish', 'Fish', .6], ['Eat', 'Eat', .5], ['Drink', 'Drink', .5],
   ['Wave', 'Wave', .45], ['Bow', 'Bow', .5], ['Celebrate', 'Celebrate', .4], ['Pet Bóbr', 'Pet Bóbr', .5], ['Hug Bóbr', 'Hug Bóbr', .5],
   ['Crouch', 'Crouch', 0], ['Roll', 'Roll', .4], ['Push', 'Push', .2], ['Pull', 'Pull', .2], ['Drag', 'Drag', .2],
@@ -35,7 +37,7 @@ export function ArthurMoves({ arthur }: { arthur: RefObject<ArthurLayer | null> 
     addEventListener('pointerdown', away, true); addEventListener('keydown', esc, true);
     return () => { removeEventListener('pointerdown', away, true); removeEventListener('keydown', esc, true); };
   }, [open]);
-  const name = (m: Move) => m === 'Crouch' && state?.low ? t('arthurRise') : t(`arthur.${m}`);
+  const name = (m: Move) => m === 'Crouch' && state?.low ? t('arthurRise') : m === 'Torch' && state?.torch ? t('arthurTorchAway') : t(`arthur.${m}`);
   return (
     <>
       <button type="button" className="pen-full-mark pen-moves-mark" aria-label={t('arthurMoves')} title={t('arthurMoves')} aria-expanded={open} onClick={e => { e.stopPropagation(); setOpen(v => !v); }}>

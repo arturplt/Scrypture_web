@@ -11,13 +11,17 @@ export const TICKS = {
   'Sit down': 22, Sit: 60, 'Stand up': 24, 'Lie down': 48, Sleep: 96, 'Wake up': 60, 'Pet Bóbr': 60, 'Hug Bóbr': 72, 'Pick low': 26,
   'Pick middle': 22, 'Pick high': 28, 'Open door': 32, 'Ladder up': 24, 'Ladder down': 24, Climb: 14, Hang: 36, Vault: 10, Fall: 12,
   Chop: 32, Mine: 34, Dig: 40, Plant: 34, Water: 50, Fish: 96, Eat: 48, Drink: 44,
+  'Raise torch': 16, 'Lower torch': 16, 'Torch sweep': 60, 'Torch inspect': 48, Point: 32, Beckon: 40, 'Shield eyes': 42, Shiver: 32,
 } as const;
 export type Gesture = keyof typeof TICKS;
 export type Haul = 'Push' | 'Pull' | 'Drag';
 export type ArthurAct = 'Idle' | 'Walk' | 'Run' | 'Hold' | 'Carry' | 'Lift' | 'Lower' | 'Jump' | 'Land' | 'Crouch' | 'Crouch walk' | 'Crouch down' | 'Rise' | 'Roll' | 'Slide' | Haul | Gesture;
-/** what he can be asked to do (`Crouch` also rises again, and slides if he is running) */
-export type Move = Exclude<Gesture, 'Sit down' | 'Sit' | 'Stand up' | 'Lie down' | 'Sleep' | 'Wake up'> | 'Rest' | 'Nap' | 'Crouch' | 'Roll' | Haul;
-export const together = (act: ArthurAct) => act === 'Pet Bóbr' || act === 'Hug Bóbr';
+/** how he stands and moves with the torch in his hand; for everything else he puts it away until he is done */
+const TORCHED = { Idle: 'Hold torch', Walk: 'Torch walk', Run: 'Torch run', Crouch: 'Torch crouch', 'Crouch walk': 'Torch crouch walk', 'Crouch down': 'Torch crouch down', Rise: 'Torch rise', Jump: 'Torch jump', Land: 'Torch land' } as const;
+export type TorchAct = typeof TORCHED[keyof typeof TORCHED];
+/** what he can be asked to do (`Crouch` also rises again, and slides if he is running; `Torch` takes the torch out, or puts it away) */
+export type Move = Exclude<Gesture, 'Sit down' | 'Sit' | 'Stand up' | 'Lie down' | 'Sleep' | 'Wake up' | 'Raise torch' | 'Lower torch'> | 'Torch' | 'Rest' | 'Nap' | 'Crouch' | 'Roll' | Haul;
+export const together = (act: ArthurAct | TorchAct) => act === 'Pet Bóbr' || act === 'Hug Bóbr';
 const CHAINS: Partial<Record<Move, Gesture[]>> = { Rest: ['Sit down', 'Sit', 'Stand up'], Nap: ['Sit down', 'Lie down', 'Sleep', 'Wake up', 'Stand up'],
   Chop: ['Chop', 'Chop'], Mine: ['Mine', 'Mine'], 'Ladder up': ['Ladder up', 'Ladder up'], 'Ladder down': ['Ladder down', 'Ladder down'] };
 export interface Spot { x: number; y: number }
@@ -43,6 +47,7 @@ export interface Party {
   /** bedtime: left alone for a little, he sits, lies down and sleeps; `idle` is how long he has been left alone */ drowsy: boolean; idle: number;
   /** the length of Bóbr's step beside a grown one's (the young ones take more of them) */ pace: number;
   /** something lying on the ground that Bóbr is off to fetch; `found` once he is on it */ loot: Spot | null; found: boolean;
+  /** he has the torch with him */ torch: boolean;
 }
 /** `dx`, `dz`: -1, 0 or 1 (right and towards us are positive). */
 export interface Steer { dx: number; dz: number; run: boolean }
@@ -73,8 +78,11 @@ const along = (p: Party, x: number) => clamp(x, p.minX, p.maxX);
 
 export function newParty(x: number, y: number, front = MEADOW_SPAN): Party {
   const at = clamp(y, 0, front), body = (dx: number, dy: number, a: number): Body => ({ x: x + dx, y: clamp(at + dy, 0, front), a, phase: 0, act: 'Idle' });
-  return { arthur: body(0, 0, .85), bobr: body(55, 6, 1.18), crate: { x: x + 88, y: clamp(at - 10, 0, front), a: .66 }, holding: false, target: null, busy: null, progress: 0, trail: [], hop: null, landing: 0, front, minX: -Infinity, maxX: Infinity, crateHere: true, seq: [], t: 0, gather: false, low: false, shift: 0, burst: null, haul: null, stoop: false, drowsy: false, idle: DOZE - NOD, pace: 1, loot: null, found: false };
+  return { arthur: body(0, 0, .85), bobr: body(55, 6, 1.18), crate: { x: x + 88, y: clamp(at - 10, 0, front), a: .66 }, holding: false, target: null, busy: null, progress: 0, trail: [], hop: null, landing: 0, front, minX: -Infinity, maxX: Infinity, crateHere: true, seq: [], t: 0, gather: false, low: false, shift: 0, burst: null, haul: null, stoop: false, drowsy: false, idle: DOZE - NOD, pace: 1, loot: null, found: false, torch: false };
 }
+
+/** What he is seen doing: the movement, or the same one with the torch in his hand. */
+export const shownAct = (p: Party): ArthurAct | TorchAct => (p.torch && TORCHED[p.arthur.act as keyof typeof TORCHED]) || p.arthur.act;
 
 /** Leave off whatever he was asked to do (the crouch stays). */
 export function cancel(p: Party) { p.seq = []; p.gather = false; p.haul = null; p.stoop = false; p.t = 0; p.idle = 0; }
@@ -92,7 +100,14 @@ export function perform(p: Party, move: Move): boolean {
   }
   if (move === 'Roll') { cancel(p); stand(p); p.target = null; p.burst = { act: 'Roll', t: 0 }; return true; }
   if (move === 'Push' || move === 'Pull' || move === 'Drag') return haul(p, move);
+  if (move === 'Torch') {
+    p.torch = !p.torch;
+    cancel(p);
+    if (!p.low) { p.target = null; p.seq = [p.torch ? 'Raise torch' : 'Lower torch']; }
+    return true;
+  }
   cancel(p); stand(p); p.target = null;
+  if (move === 'Torch sweep' || move === 'Torch inspect') { p.seq = p.torch ? [move] : ['Raise torch', move]; p.torch = true; return true; }
   p.seq = [...(CHAINS[move] ?? [move as Gesture])];
   if (together(p.seq[0])) {   // (side on, towards where Bóbr has room to stand)
     p.gather = true;
@@ -100,6 +115,25 @@ export function perform(p: Party, move: Move): boolean {
     p.arthur.a = (p.arthur.x + side * 24 > p.maxX || p.arthur.x + side * 24 < p.minX ? -side : side) * PI / 2;
   }
   return true;
+}
+
+/** One sky clock per Pen, shared across rooms. A manual toggle lasts until the next dawn or dusk. */
+export function createSkyTorch() {
+  let dark = false, pending = false;
+  return (p: Party, night: number, moving: boolean) => {
+    // Separate thresholds prevent repeated gestures near the horizon.
+    if (dark ? night < .45 : night >= .55) {
+      dark = !dark;
+      pending = true;
+    }
+    if (!pending) return;
+    if (p.torch === dark) { pending = false; return; }
+    if (p.seq.length || p.holding || p.busy || p.haul || p.burst || p.hop !== null || p.landing || p.shift || p.stoop) return;
+    // Keep his destination and stride. Only play the standing gesture when free to stop.
+    if (moving || p.target || p.low) p.torch = dark;
+    else perform(p, 'Torch');
+    pending = false;
+  };
 }
 
 /** Push, pull or drag the crate along the ground: from the side he is on, unless the walls leave no room that way. */

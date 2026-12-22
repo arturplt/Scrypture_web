@@ -1,19 +1,22 @@
 import { buzz } from '../audio/haptics';
 import { uiPlay } from '../audio/uiSound';
-import { cancel, heightOf, HOP, jump, newParty, partyAt, perform, setDrowsy, stepParty, TICKS, together, useCrate, walkTo, type ArthurAct, type Body, type Gesture, type Move, type Steer } from '../domain/arthur';
+import { cancel, createSkyTorch, heightOf, HOP, jump, newParty, partyAt, perform, setDrowsy, shownAct, stepParty, TICKS, together, useCrate, walkTo, type ArthurAct, type Body, type Gesture, type Move, type Steer, type TorchAct } from '../domain/arthur';
 import { BACK, MEADOW_SPAN } from '../domain/penMeadow';
 import { CHUNK } from '../domain/penWorld';
+import { lightOutdoors, type Flame, type Relief } from './actorLight';
 import { createActors } from './arthurActors';
 import { savedOutfit } from './outfit';
 import { pickMark } from './penMarker';
-import type { Door, PenActors, PenProjection } from './penView';
+import { penView, type Door, type PenActors, type PenProjection } from './penView';
 
-const TAU = Math.PI * 2, TURNS = 24, TILT = -.35, SCALE = .8;
+const TAU = Math.PI * 2, TURNS = 24, TILT = -.35;
 const SHADOW = '#203d396b';
 /** indoors: how far below the foot of the wall they can go, how deep the floor is, how near the walls */
 const IN_BACK = 6, IN_SPAN = 56, IN_HALF = 150;
-/** Poses kept ready: each is a small canvas, drawn once by the software renderer. */
+/** Poses kept ready: each is a small canvas with the way its pixels face, drawn once by the software renderer. */
 const KEPT = 490;
+type Kind = 'arthur' | 'bobr' | 'crate';
+interface Pose extends Relief { canvas: HTMLCanvasElement; /** the ground under him, in the picture */ foot: readonly number[]; /** the torch's flame: x, y, how near, and its flicker in percent */ lamp: readonly number[] | null }
 
 export interface ArthurLayer extends PenActors {
   /** where he is, as the Pen counts it: along the valley (Pen widths) and into the meadow (0 the back, 1 the front) */ readonly pos: number; readonly depth: number;
@@ -26,7 +29,7 @@ export interface ArthurLayer extends PenActors {
   /** which Bóbr follows (ui/arthurActors.d.ts) */ grow(stage: number): void;
   /** change Arthur's clothes (ui/arthurActors.d.ts) */ wear(outfit: string): void;
   /** he stoops for what was just picked up, once he stands still */ stoop(): void;
-  /** what he could do now */ readonly state: { low: boolean; holding: boolean; crate: boolean };
+  /** what he could do now */ readonly state: { low: boolean; holding: boolean; crate: boolean; torch: boolean };
   /** he jumps; with the crate in his arms he sets it down instead */ jump(): void;
   /** forget where he was going; false if he was not going anywhere */ stop(): boolean;
   destroy(): void;
@@ -43,7 +46,7 @@ const DOOR_REACH = 56;
  * in the same frame as the ground, so nothing slides. (Bóbr's own picture is hidden by `.pen[data-company]`, app.css.)
  */
 export function mountArthur(cv: HTMLCanvasElement, onBobr: () => void): ArthurLayer {
-  const g = cv.getContext('2d')!, poses = new Map<string, HTMLCanvasElement>();
+  const g = cv.getContext('2d')!, poses = new Map<string, Pose>();
   // (building a Bóbr's models takes a moment: each stage is made once, when first wanted)
   const made = new Map<number, ReturnType<typeof createActors>>();
   const actorsOf = (stage: number) => { let a = made.get(stage); if (!a) made.set(stage, a = createActors(stage)); a.wear(outfit); return a; };
@@ -52,7 +55,8 @@ export function mountArthur(cv: HTMLCanvasElement, onBobr: () => void): ArthurLa
   const current = () => actors ??= actorsOf(stage);
   /** the door the triangle is over (null: it is over the crate, or nowhere) */
   let door: Door | null = null;
-  let out = newParty(0, 0), party = out, away = true, shown = false, rev = -1, clock = 0, view: PenProjection | null = null;
+  const skyTorch = createSkyTorch();
+  let out = newParty(0, 0), party = out, away = true, shown = false, rev = -1, clock = 0, carriedAt = 0, view: PenProjection | null = null;
   /** the room on show ('': outdoors), and where the crate stands when it is not in his arms */
   let here = '', crateAt = { room: '', x: out.crate.x, y: out.crate.y, a: out.crate.a };
 
@@ -61,31 +65,54 @@ export function mountArthur(cv: HTMLCanvasElement, onBobr: () => void): ArthurLa
     shown = on;
     cv.style.visibility = on ? 'visible' : 'hidden';
   };
-  const pose = (kind: 'arthur' | 'bobr' | 'crate', a: number, phase: number, act: ArthurAct) => {
-    const frames = act in TICKS ? Math.round(TICKS[act as Gesture] / 2) : act === 'Idle' ? 12 : act === 'Run' ? 14 : 18, rot = Math.round(a * TURNS / TAU), f = Math.round(phase * frames), key = `${kind}/${act}/${rot}/${f}`;
+  const pose = (kind: Kind, a: number, phase: number, act: ArthurAct | TorchAct): Pose => {
+    const frames = act in TICKS ? Math.round(TICKS[act as Gesture] / 2) : act === 'Idle' ? 12 : act === 'Hold torch' || act === 'Torch crouch' ? 24 : act === 'Run' || act === 'Torch run' ? 14 : 18, rot = Math.round(a * TURNS / TAU), f = Math.round(phase * frames), key = `${kind}/${act}/${rot}/${f}`;
     let c = poses.get(key);
     if (!c) {
-      c = document.createElement('canvas');
-      if (kind === 'bobr') current().drawCompanion(c, 64, rot * TAU / TURNS, TILT, act, f / frames, false, true, SCALE);
-      else current().drawArthur(c, 80, rot * TAU / TURNS, TILT, act, f / frames, false, true, SCALE, kind === 'crate');
+      c = current().scan(kind, rot * TAU / TURNS, TILT, act, f / frames);
       if (poses.size >= KEPT) poses.delete(poses.keys().next().value!);
       poses.set(key, c);
     }
-    return { c, turn: rot * TAU / TURNS };
+    return c;
   };
-  // In a room everybody is as light or dark as the lamps make the spot where they stand (ui/penLamps.ts).
-  const toned = document.createElement('canvas'), tg = toned.getContext('2d')!;
-  const put = (c: HTMLCanvasElement, x: number, y: number, footX: number, footY: number) => {
-    const light = view?.light;
-    if (!light) { g.drawImage(c, x, y); return; }
-    if (toned.width < c.width || toned.height < c.height) { toned.width = Math.max(toned.width, c.width); toned.height = Math.max(toned.height, c.height); }
-    tg.globalCompositeOperation = 'source-over';
-    tg.clearRect(0, 0, toned.width, toned.height);
-    tg.drawImage(c, 0, 0);
-    tg.globalCompositeOperation = 'source-atop';
-    tg.fillStyle = light.tint(footX, footY);
-    tg.fillRect(0, 0, c.width, c.height);
-    g.drawImage(toned, 0, 0, c.width, c.height, x, y, c.width, c.height);
+  // Each of them is lit where it stands, by the way its pixels face: by the lamps in a room, by the sun or the moon outdoors, and by the torch.
+  /** the torch: where its flame is in the picture of the ground, how near, how high; `power` rises and sinks as it is taken out and put away */
+  const torch = { x: 0, y: 0, high: 40, foot: 0, out: 12, power: 0, flicker: 1 };
+  const lit = new Map<Kind, { c: HTMLCanvasElement; g: CanvasRenderingContext2D; img: ImageData; to: Uint32Array; of: HTMLCanvasElement | null; key: string }>();
+  const put = (kind: Kind, p: Pose, footX: number, footY: number, up = 0) => {
+    const n = p.canvas.width, ox = Math.round(p.foot[0]), oy = Math.round(p.foot[1]), x = footX - ox, y = footY - oy - Math.round(up);
+    let s = lit.get(kind);
+    if (!s) {
+      const c = document.createElement('canvas'), cg = c.getContext('2d')!, img = cg.createImageData(n, n);
+      c.width = c.height = n;
+      lit.set(kind, s = { c, g: cg, img, to: new Uint32Array(img.data.buffer), of: null, key: '' });
+    }
+    const light = view!.light, night = view!.night, near = torch.power > .02 && (torch.x - footX) ** 2 + (torch.foot - footY) ** 2 < 12000;
+    if (light) { light.dress(p, n, s.to, ox, oy, footX, footY, Math.round(up)); s.key = ''; }
+    else {
+      // (by day the torch pales beside the sun)
+      const flame: Flame | null = near ? { x: torch.x - x, y: torch.y - y, z: torch.out + (torch.foot - footY) * 2, power: Math.round(torch.power * torch.flicker * (.35 + .65 * night) * 20) / 20 } : null;
+      const key = [...penView.light, night.toFixed(2), flame && [flame.x, flame.y, flame.z, flame.power]].join();
+      if (s.of === p.canvas && s.key === key) { g.drawImage(s.c, x, y); return; }
+      s.of = p.canvas; s.key = key;
+      lightOutdoors(p, n, s.to, penView.light, night, flame);
+    }
+    s.g.putImageData(s.img, 0, 0);
+    g.drawImage(s.c, x, y);
+  };
+  const turned = (a: number) => Math.round(a * TURNS / TAU) * TAU / TURNS;
+  /** where the torch is now, and how bright: told to the room, or to the meadow (NativePen lights the ground by it) */
+  const carry = (p: Pose, x: number, y: number, up: number) => {
+    const l = p.lamp, { act, phase } = party.arthur, aim = !l ? 0 : act === 'Raise torch' ? phase : act === 'Lower torch' ? 1 - phase : 1;
+    torch.power += (aim - torch.power) * Math.min(1, (clock - carriedAt) * 9);
+    carriedAt = clock;
+    if (l) {
+      torch.x = x + l[0] - Math.round(p.foot[0]); torch.y = y + l[1] - Math.round(p.foot[1]) - up;
+      torch.out = l[2]; torch.high = y - torch.y; torch.foot = y; torch.flicker = l[3] / 100;
+    }
+    const on = torch.power > .02;
+    if (view!.light) { penView.torch = null; view!.light.carry(on ? { x: torch.x, high: torch.high, y: torch.foot, out: torch.out, power: torch.power * torch.flicker * .95 } : null); }
+    else penView.torch = on ? { x: torch.x + view!.left, y: torch.y - view!.floor, power: torch.power * torch.flicker } : null;
   };
   const shadow = (x: number, y: number, w: number) => {
     g.fillStyle = SHADOW;
@@ -97,13 +124,13 @@ export function mountArthur(cv: HTMLCanvasElement, onBobr: () => void): ArthurLa
   const top = () => view!.floor + (here ? IN_BACK : -BACK);
   /** through a door, up the ladder or out again: outdoors they are where they were, in a room they stand just inside it. The crate comes only if it is in his arms. */
   const enter = (room: string) => {
-    const holding = party.holding;
+    const was = party, holding = was.holding;
     if (!holding && party.crateHere) crateAt = { room: here, x: party.crate.x, y: party.crate.y, a: party.crate.a };
     here = room;
     party = room ? newParty(-30, IN_SPAN / 2, IN_SPAN) : out;
     if (room) { party.bobr.x = 30; party.arthur.a = 0; party.pace = out.pace; }
     cancel(party);
-    Object.assign(party, { holding, target: null, busy: null, burst: null, low: false, shift: 0, hop: null, landing: 0, trail: [], crateHere: holding || crateAt.room === room });
+    Object.assign(party, { holding, torch: was.torch, target: null, busy: null, burst: null, low: false, shift: 0, hop: null, landing: 0, trail: [], crateHere: holding || crateAt.room === room });
     if (!holding && party.crateHere) Object.assign(party.crate, { x: crateAt.x, y: crateAt.y, a: crateAt.a });
   };
 
@@ -120,15 +147,16 @@ export function mountArthur(cv: HTMLCanvasElement, onBobr: () => void): ArthurLa
     get indoors() { return !!here; },
     get live() { return shown; },
     place(pos, depth) {
-      const pace = out.pace;
+      const { pace, torch } = out;
       out = newParty(pos * CHUNK, depth * MEADOW_SPAN, out.front);
-      out.pace = pace;
+      out.pace = pace; out.torch = torch;
       crateAt = { room: '', x: out.crate.x, y: out.crate.y, a: out.crate.a };
       if (here) Object.assign(party, { holding: false, crateHere: false }); else party = out;
     },
     step(dt, steer, maxDepth, stay, loot = []) {
       const up = party.hop !== null;
       clock += dt;
+      if (view) skyTorch(party, view.night, !!(steer.dx || steer.dz));
       // Bóbr fetches what lies within a pen's width of Arthur, nearest first: not from a room, nor at bedtime.
       let got: Loot | null = null, near = Infinity;
       if (!here && !party.drowsy) for (const it of loot) {
@@ -151,7 +179,7 @@ export function mountArthur(cv: HTMLCanvasElement, onBobr: () => void): ArthurLa
       if (next !== stage) { stage = next; actors = null; poses.clear(); }
       out.pace = party.pace = current().stride / 20;
     },
-    get state() { return { low: party.low, holding: party.holding, crate: party.holding || party.crateHere }; },
+    get state() { return { low: party.low, holding: party.holding, crate: party.holding || party.crateHere, torch: party.torch }; },
     jump: hop,
     stop() { const was = !!party.target || !!party.seq.length || !!party.haul; party.target = null; cancel(party); return was; },
     draw(v) {
@@ -179,13 +207,14 @@ export function mountArthur(cv: HTMLCanvasElement, onBobr: () => void): ArthurLa
         for (let k = 0; k < 24; k++) g.fillRect(X(target.mark.x) + Math.round(12 * Math.sin(k * TAU / 24)), Y(target.mark.y) + Math.round(5 * Math.cos(k * TAU / 24)), 2, 2);
       }
       // petting and hugging are drawn as one picture of the two, centred a little ahead of him
-      const pair = together(arthur.act), ahead = pair ? Math.round(10 * Math.sin(arthur.a)) : 0;
-      const body = (kind: 'arthur' | 'bobr', b: Body, ox: number, oy: number, up = 0) => ({ y: b.y, x: X(b.x), w: kind === 'bobr' ? 15 : 11 - Math.round(4 * up / HOP), cast: () => v.light?.cast(g, pose(kind, b.a, b.phase, b.act).c, ox - (kind === 'arthur' ? ahead : 0), oy, X(b.x), Y(b.y)), put: () => put(pose(kind, b.a, b.phase, b.act).c, X(b.x) + (kind === 'arthur' ? ahead : 0) - ox, Y(b.y) - oy - Math.round(up), X(b.x), Y(b.y)) });   // (his shadow stays on the ground, smaller the higher he is)
-      const row = [body('arthur', arthur, 40, 65, heightOf(party))];
-      if (!pair) row.push(body('bobr', bobr, 32, 44));
+      const pair = together(arthur.act), him = pose('arthur', arthur.a, arthur.phase, shownAct(party));
+      carry(him, X(arthur.x), Y(arthur.y), Math.round(heightOf(party)));
+      const body = (kind: 'arthur' | 'bobr', b: Body, p: Pose, up = 0) => ({ y: b.y, x: X(b.x), w: kind === 'bobr' ? 15 : 11 - Math.round(4 * up / HOP), cast: () => v.light?.cast(g, p.canvas, Math.round(p.foot[0]), Math.round(p.foot[1]), X(b.x), Y(b.y), kind === 'arthur'), put: () => put(kind, p, X(b.x), Y(b.y), up) });   // (his shadow stays on the ground, smaller the higher he is)
+      const row = [body('arthur', arthur, him, heightOf(party))];
+      if (!pair) row.push(body('bobr', bobr, pose('bobr', bobr.a, bobr.phase, bobr.act)));
       if (loose) {
         row.push({ y: crate.y, x: X(crate.x), w: 11, cast: () => {
-          const { c, turn } = pose('crate', crate.a, 0, 'Lift');
+          const { canvas: c } = pose('crate', crate.a, 0, 'Lift'), turn = turned(crate.a);
           v.light?.cast(g, c, 40 + Math.round(14 * Math.sin(turn)), 65 + Math.round(4.8 * Math.cos(turn)), X(crate.x), Y(crate.y));
         }, put: () => {
           if (party.haul?.ready) {   // the tether he drags it by, or the handle he pushes and pulls
@@ -196,8 +225,8 @@ export function mountArthur(cv: HTMLCanvasElement, onBobr: () => void): ArthurLa
               for (const [c, d] of [['#452635', 3], ['#dda259', 1]] as const) { const u = x - 6 * s; g.fillStyle = c; g.fillRect(u - Math.round(d / 2), y - 20, d, 13); g.fillRect(Math.min(u, u - 4 * s), y - 20, 5, d); }
             }
           }
-          const { c, turn } = pose('crate', crate.a, 0, 'Lift');   // (the crate is modelled in front of Arthur: moved back under its own spot)
-          put(c, X(crate.x) - 40 - Math.round(14 * Math.sin(turn)), Y(crate.y) - 65 - Math.round(4.8 * Math.cos(turn)), X(crate.x), Y(crate.y));
+          const p = pose('crate', crate.a, 0, 'Lift'), turn = turned(crate.a);   // (the crate is modelled in front of Arthur: moved back under its own spot)
+          put('crate', { ...p, foot: [40 + Math.round(14 * Math.sin(turn)), 65 + Math.round(4.8 * Math.cos(turn))] }, X(crate.x), Y(crate.y));
         } });
       }
       // Back to front, together with what stands on the ground: whatever is nearer than one of them rubs out the part of them it covers, and the scene below shows it.
@@ -242,6 +271,6 @@ export function mountArthur(cv: HTMLCanvasElement, onBobr: () => void): ArthurLa
       if (onGround(at)) walkTo(party, at);
     },
     head() { return view ? { x: (Math.round(party.bobr.x) - view.left) * view.unit, y: (top() + Math.round(party.bobr.y) - 34) * view.unit } : { x: 0, y: 0 }; },
-    destroy() { show(false); poses.clear(); },
+    destroy() { show(false); penView.torch = null; poses.clear(); },
   };
 }

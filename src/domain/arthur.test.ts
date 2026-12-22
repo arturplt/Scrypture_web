@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { MEADOW_SPAN } from './penMeadow';
-import { heightOf, HOP, jump, newParty, partyAt, perform, RUN, setDrowsy, TICKS, stepParty, useCrate, WALK, walkTo, type Party } from './arthur';
+import { createSkyTorch, heightOf, HOP, jump, newParty, partyAt, perform, RUN, setDrowsy, shownAct, TICKS, stepParty, useCrate, WALK, walkTo, type Party } from './arthur';
 
 const STILL = { dx: 0, dz: 0, run: false };
 const run = (p: Party, seconds: number, steer = STILL, front = MEADOW_SPAN, stay = false) => { for (let i = 0; i < seconds * 60; i++) stepParty(p, 1 / 60, steer, front, stay); };
@@ -266,5 +266,75 @@ describe('Bóbr fetching', () => {
     run(p, 2, STILL, MEADOW_SPAN, true);
     expect(p.bobr.x).toBe(was);
     expect(p.found).toBe(false);
+  });
+});
+
+describe('the torch', () => {
+  it('raises on a night start, respects a manual toggle and lowers at dawn', () => {
+    const p = at(), sky = createSkyTorch();
+    sky(p, 1, false); run(p, .1);
+    expect(shownAct(p)).toBe('Raise torch');
+    run(p, 1); perform(p, 'Torch'); run(p, 1);
+    sky(p, 1, false); sky(p, .5, false);
+    expect(p.torch).toBe(false);
+    sky(p, 0, false); sky(p, .6, false); run(p, 1);
+    expect(shownAct(p)).toBe('Hold torch');
+    sky(p, .4, false); run(p, .1);
+    expect(shownAct(p)).toBe('Lower torch');
+  });
+
+  it('waits for free hands and keeps the walking destination', () => {
+    const p = at(), sky = createSkyTorch();
+    p.holding = true; sky(p, 1, false);
+    expect(p.torch).toBe(false);
+    p.holding = false;
+    walkTo(p, { x: 1100, y: 60 });
+    sky(p, 1, false); run(p, .2);
+    expect(shownAct(p)).toBe('Torch walk');
+    expect(p.target?.x).toBe(1100);
+  });
+
+  it('is raised, stays in his hand as he goes about, and is lowered again', () => {
+    const p = at();
+    expect(perform(p, 'Torch')).toBe(true);
+    run(p, .3);
+    expect(shownAct(p)).toBe('Raise torch');
+    run(p, 1);
+    expect(shownAct(p)).toBe('Hold torch');
+    run(p, .5, { dx: 1, dz: 0, run: false });
+    expect(shownAct(p)).toBe('Torch walk');
+    run(p, .5, { dx: 1, dz: 0, run: true });
+    expect(shownAct(p)).toBe('Torch run');
+    jump(p); run(p, .1);
+    expect(shownAct(p)).toBe('Torch jump');
+    run(p, 2);
+    perform(p, 'Crouch'); run(p, 1);
+    expect(shownAct(p)).toBe('Torch crouch');
+    perform(p, 'Crouch'); run(p, 1);
+    perform(p, 'Torch'); run(p, .3);
+    expect(shownAct(p)).toBe('Lower torch');
+    run(p, 1);
+    expect(shownAct(p)).toBe('Idle');
+  });
+
+  it('is put away for work and for the crate, and comes back after', () => {
+    const p = at();
+    perform(p, 'Torch'); run(p, 1);
+    perform(p, 'Dig'); run(p, .5);
+    expect(shownAct(p)).toBe('Dig');
+    run(p, 3);
+    expect(shownAct(p)).toBe('Hold torch');
+    useCrate(p); run(p, 6);
+    expect(shownAct(p)).toBe('Hold');
+  });
+
+  it('is taken out first when he is to search with it', () => {
+    const p = at();
+    perform(p, 'Torch inspect'); run(p, .3);
+    expect(shownAct(p)).toBe('Raise torch');
+    run(p, 1);
+    expect(shownAct(p)).toBe('Torch inspect');
+    run(p, 3);
+    expect(shownAct(p)).toBe('Hold torch');
   });
 });

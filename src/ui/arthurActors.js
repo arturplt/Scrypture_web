@@ -1,4 +1,4 @@
-// Arthur, the crate and Bóbr: software-rendered models. Generated from Arthur_Riverside (model, cargo), Arthur_Workshop (pair, render, fur), Arthur_Wardrobe (wardrobe.js) and Bobr_Stages (stages.js: Bóbr's six looks); Bóbr's resting poses are added by hand.
+// Arthur, the crate and Bóbr: software-rendered models. Generated from Arthur_Bobr_Torchlight_v3 (source/: model, cargo, wardrobe, pair, render; Bobr/stages.js: Bóbr's six looks). Marked "added here": Bóbr's resting poses, more torch gaits, and the pictures the Pen lights.
 const boberNames=['Hatchling','Baby','Young','Adult M','Adult F','Ancient'];function createBober(stage){
 // Bóbr. Right-handed Y-up model. A unit is approximately one sprite pixel.
 const ramps={
@@ -212,12 +212,12 @@ for(let p of pieces){
  p.S=new Float32Array(p.V.length/6*4)
 }
 const buffers={}
-function render(canvas,n,yaw,tilt,action,t,outline=true,bagOn=true,zoom=1){
+function render(canvas,n,yaw,tilt,action,t,_unused=false,bagOn=true,zoom=1){
  if(canvas.width!==n){canvas.width=canvas.height=n}
  let ctx=canvas.getContext('2d')
  let buf=buffers[n]??={pic:ctx.createImageData(n,n),depth:new Float32Array(n*n)}
  const Z=buf.depth,C=new Uint32Array(buf.pic.data.buffer),s=n*zoom/64
- Z.fill(-1000);C.fill(0)
+ Z.fill(-1000);C.fill(0);if(ctx.normals)ctx.normals.fill(0)
  const view=mm(matrix(-tilt,yaw,0,0,0,0),matrix(0,0,0,0,-15,2)),M=[]
  bones.forEach(({name,pivot,up},i)=>{
  let a=pose(name,action,t),q=up<0?pivot:sub(pivot,bones[up].pivot)
@@ -245,18 +245,16 @@ function render(canvas,n,yaw,tilt,action,t,outline=true,bagOn=true,zoom=1){
  let u=((x+.5-ax)*ey-(y+.5-ay)*ex)/D,v=((y+.5-ay)*dx-(x+.5-ax)*dy)/D
  if(u<-.000001||v<-.000001||u+v>1.000001)continue
  let k=y*n+x,zz=z+u*uz+v*vz;if(zz<=Z[k])continue
+ if(ctx.normals){
+ const h=1-u-v,A=a*1.5+3,B=b*1.5+3,F=c*1.5+3
+ const nx=V[A]*h+V[B]*u+V[F]*v,ny=V[A+1]*h+V[B+1]*u+V[F+1]*v,nz=V[A+2]*h+V[B+2]*u+V[F+2]*v
+ ctx.normals[k]=ctx.encode(nx*m[0]+ny*m[1]+nz*m[2],nx*m[4]+ny*m[5]+nz*m[6],nx*m[8]+ny*m[9]+nz*m[10])
+ }
  let light=l+ul*u+vl*v
- Z[k]=zz;C[k]=ramp[light<-.43?0:light<-.06?1:light<.36?2:light<.81?3:4]
+ Z[k]=zz;C[k]=ramp[light<.26?2:light<.81?3:4]
  }
  }
  }
- if(outline){
- let w=Math.max(1,Math.min(3,Math.round(n/80)))
- for(let y=0;y<n;y++)for(let x=0;x<n;x++){
- let k=y*n+x,z=Z[k],b=Math.max(x>=w?Z[k-w]:-1000,x<n-w?Z[k+w]:-1000,Z[k-w*n]??-1000,Z[k+w*n]??-1000)
- if(z===-1000&&b>z)C[k]=0xff271429
- else if(b-z>Math.max(3,4.3/s))C[k]=0xff301b38
- }}
  ctx.putImageData(buf.pic,0,0)
 }
 
@@ -269,7 +267,7 @@ pose=(name,act,t)=>{
  const idle=awake(name,'Idle',0),down=awake(name,'Sleep',0)
  return idle.map((v,i)=>{const up=v+sit[i]*s;return up+(down[i]-up)*l})
 }
-return {bones,pieces,ramps,pose,clips,stride,size,render}}
+return {bones,pieces,ramps,pose,clips,stride,size,render,buffers}}
 
 // Arthur, the crate and one stage of Bóbr, built together (petting and hugging draw the two as one).
 export const OUTFITS=['Chef', 'Baker', 'Miner', 'Angler', 'Gardener', 'Shepherd', 'Aviator', 'Monarch', 'Bard', 'Dandy', 'Cub', 'Mariner', 'Ranger', 'Courier', 'Scout', 'Highland', 'Knight', 'Sailor'];
@@ -508,6 +506,7 @@ function floorOffset(act,t){
  floorCache.set(id,-lo);return -lo
 }
 function pose(name,act,t){
+ if(nightClips[act])return nightPose(name,act,t)
  if(name.startsWith('Gear '))return name==='Gear '+act?fieldPose(name,act,t):[0,0,0,0,0,0]
  if(fieldClips[act]&&name!=='Fingers')return fieldPose(name,act,t)
  if(name==='Fingers')return joint(name,act,t)
@@ -796,6 +795,39 @@ function expression(n,A,t){
 }
 
 if(typeof module!=='undefined')module.exports={bones,pieces,ramps,pose,social}
+
+const nightClips={'Hold torch':48,'Torch walk':16,'Torch run':9,'Torch crouch':48,'Raise torch':16,'Lower torch':16,'Torch sweep':60,'Torch inspect':48,Point:32,Beckon:40,'Shield eyes':42,Shiver:32}
+// (added here: the torch stays in his hand through these too)
+for(let [k,v] of [['Crouch walk',20],['Crouch down',8],['Rise',10],['Jump',10],['Land',6]])nightClips['Torch '+k.toLowerCase()]=v
+const torchAction=a=>!!nightClips[a]&&a.toLowerCase().includes('torch')
+const nightOnce=['Raise torch','Lower torch','Torch inspect','Point','Beckon','Shield eyes']
+const gaitFor={'Torch walk':'Walk','Torch run':'Run','Torch crouch':'Crouch','Torch crouch walk':'Crouch walk','Torch crouch down':'Crouch down','Torch rise':'Rise','Torch jump':'Jump','Torch land':'Land'}
+function nightPose(n,a,t){
+ const r=TAU*t,q=ease(t/.28)*ease((1-t)/.27),s=n.endsWith('-1')?-1:1
+ let p=pose(n,gaitFor[a]||'Idle',t)
+ if(torchAction(a)){
+ const sweep=a==='Torch sweep'?sin(r):0,low=a==='Raise torch'?1-ease(t):a==='Lower torch'?ease(t):0
+ const search=a==='Torch inspect'?q:0,walk=a==='Torch walk'||a==='Torch run'
+ if(n==='Arm-1')return [-.87+.96*low+.43*search+.14*sweep+(walk?.11:.035)*sin(r),.07,-.76-.23*sweep,0,0,0]
+ if(n==='Glove-1')return [-1.06+.35*low+.32*search+.06*cos(r),0,-.1,0,0,0]
+ if(n==='Head'){p[1]+=-.22-.54*sweep;p[0]+=.48*search+.14*low-.05}
+ if(n==='Arm1'&&!walk)p[0]+=.22*search
+ return p
+ }
+ if(a==='Shiver'){
+ if(n.startsWith('Arm'))return [-.68+.09*sin(4*r),0,s*.32,0,.4*cos(4*r),0]
+ if(n.startsWith('Glove'))return [-1.42,0,-s*1.28,0,0,0]
+ if(n==='Head'){p[0]+=.23;p[2]+=.052*sin(4*r)}
+ if(n==='Torso')p[3]+=.38*sin(4*r)
+ return p
+ }
+ const pointing=a==='Point',beckon=a==='Beckon'
+ if(n==='Arm-1'){p[0]+=q*((pointing?-1.52:beckon?-1.06:-1.92)-p[0]);p[2]-=.21*q}
+ if(n==='Glove-1'){p[0]+=q*((pointing?.14:beckon?-.92+.68*cos(3*r):-.89)-p[0]);p[2]+=(pointing?0:.6)*q}
+ if(n==='Head'){p[1]-=.47*q;p[0]+=(pointing?-.08:beckon?.15*sin(3*r):-.28)*q}
+ return p
+}
+
 const crate=bone('Crate',[0,6,14])
 Object.assign(ramps,{oak:'502531 813c2a ae582d d9853c ffba5b',rim:'683025 99532f cb793f f4ac54 ffdd83'})
 function plank(name,m,x,y,z,a,b,c,angle=0){
@@ -857,6 +889,7 @@ function cargoPose(name,act,t){
  if(name.startsWith('Glove'))return [(ang-wrist)*g-.11*(1-g),0,0,0,(3.5-upper)*g,0]
  return [0,0,0,0,0,0]
 }
+
 const shades={
  Pearl:['555472 9191ac bfc4d0 e4e6e4 fffbee','3e405e 666d89 9099ae bdc8d6 edeade'],
  Rose:['562542 9c3459 d35376 f28694 ffc2b1','40203b 732848 a2385c ca5173 f28a99'],
@@ -898,7 +931,7 @@ let outfit=outfitOf('Ranger')
 for(let [k,a] of Object.entries(shades))a.forEach((v,i)=>ramps[k+i]=v)
 const normalCount=pieces.length
 parent=head
-orb('Back hair','hair',[0,39,-.2],[13.45,12.25,12.2],.88,22,16)
+orb('Back hair','hair',[0,40.5,-1],[13.45,10.5,11.7],.88,22,16)
 for(let s of [-1,1]){
  orb('Side curls','bang',[s*10.7,39,4.1],[2.42,6.45,5.8],.92,14,10,-s*.19)
  sweep('Lock','hair',[[s*11,39,1,2.6],[s*11.2,35,.5,2.15],[s*10.7,31,1,.1]])
@@ -1012,6 +1045,7 @@ layer('Knit',()=>{
 })
 
 function dress(p,action){
+ if(p.torch)return torchAction(action)?p.mat:null
  if(p.gear)return p.gear===action?p.mat:null
  let n=p.name,m=p.mat,o=outfit
  if(p.slot){
@@ -1030,8 +1064,27 @@ function dress(p,action){
  }
  if(m==='wine'||m==='red')return o.scarf?o.scarfColour+(m==='wine'?1:0):null
  if(m==='leaf'||m==='pine')return o.tunic+(m==='pine'?1:0)
+ if(n==='Sole')return o.boots+'1'
  if(m==='boot'||n==='Cuff')return o.boots+(n==='Cuff'?0:1)
  return m
+}
+
+Object.assign(ramps,{fire:'ff641c ff641c ff7020 ff9d27 ffd340',heart:'ffdc52 ffda50 ffea72 fff39b fffcd0'})
+{
+ const start=pieces.length
+ parent=gloveIndex
+ lathe('Torch handle','leather',[[-3.35,0,0],[-3.25,1.1,1.1],[9,1.25,1.25],[9,0,0]])
+ for(let y of [-2.8,3,8])orb('Binding','brass',[0,y,0],[1.5,.64,1.5],.5)
+ lathe('Basket','hide',[[8,1,1],[10,2.5,2.5],[13,2.9,2.9],[13,0,0]])
+ for(let y of [10,12])orb('Band','gold',[0,y,0],[2.95,.47,2.95],.5)
+ const wick=pieces.length
+ sweep('Flame','fire',[[0,12,0,1.8],[0,14,0,3.15],[.7,17,0,2.1],[-.35,19,0,1.1],[.8,22,0,.05]])
+ for(let i of [-1,1]){
+ sweep('Lick','fire',[[i*2,13,0,.75],[i*2.6,15,0,1.25],[i*3.5,18,0,.05]])
+ orb('Core','heart',[0,14.7,2*i],[1.75,2.4,1.4])
+ orb('Core','heart',[2*i,14.7,0],[1.4,2.4,1.75])
+ }
+ for(let i=start;i<pieces.length;i++)Object.assign(pieces[i],{torch:true,flame:i>=wick,extra:true})
 }
 
 const petOffset=bones.length
@@ -1057,30 +1110,46 @@ function matrix(x,y,z,u,v,w){
 function mm(A,B){let C=[];for(let i=0;i<12;i+=4)for(let j=0;j<4;j++)C.push(A[i]*B[j]+A[i+1]*B[j+4]+A[i+2]*B[j+8]+(j===3?A[i+3]:0));return C}
 let colors=Object.fromEntries(Object.entries(ramps).map(([k,s])=>[k,s.split(' ').map(x=>parseInt('ff'+x.slice(4)+x.slice(2,4)+x.slice(0,2),16)>>>0)]))
 for(let p of pieces){
- let o=p.pet?mul(companion.bones[p.parent-petOffset].pivot,.60):bones[p.parent].pivot
+ let o=p.torch?[0,0,0]:p.pet?mul(companion.bones[p.parent-petOffset].pivot,.60):bones[p.parent].pivot
  p.V=new Float32Array(p.P.flatMap((v,i)=>[...sub(v,o),...p.N[i]]))
  p.S=new Float32Array(p.V.length/6*4)
 }
 const buffers={}
-function render(canvas,n,yaw,tilt,action,t,outline=true,bagOn=true,zoom=1,onlyBox=false){
+function render(canvas,n,yaw,tilt,action,t,_unused=false,bagOn=true,zoom=1,onlyBox=false){
  if(canvas.width!==n){canvas.width=canvas.height=n}
  let ctx=canvas.getContext('2d')
  let buf=buffers[n]??={pic:ctx.createImageData(n,n),depth:new Float32Array(n*n)}
  const Z=buf.depth,C=new Uint32Array(buf.pic.data.buffer),s=n*zoom/64
- Z.fill(-1000);C.fill(0)
- const view=mm(matrix(-tilt,yaw,0,0,0,0),matrix(0,0,0,0,-27,duo(action)?-10:0)),M=[]
+ Z.fill(-1000);C.fill(0);if(ctx.normals)ctx.normals.fill(0)
+ const view=mm(matrix(-tilt,yaw,0,0,0,0),matrix(0,0,0,["Lie down","Sleep","Wake up"].includes(action)?-6:0,action==='Celebrate'?-33:-27,duo(action)?-10:action==='Bow'?-6:0)),M=[]
  bones.forEach(({name,pivot,up},i)=>{
  let a=pose(name,action,t),q=up<0?pivot:sub(pivot,bones[up].pivot)
  M.push(mm(up<0?view:M[up],matrix(a[0],a[1],a[2],a[3]+q[0],a[4]+q[1],a[5]+q[2])))
  })
+ canvas.foot=[n/2+s*view[3],n/2-s*view[7]] // (added here: where the ground under him is in the picture)
  if(duo(action))companionMatrices(M,view,action,t)
+ let stick,flame
+ if(ctx.emit)ctx.emit.fill(0)
+ canvas.lamp=null
+ if(torchAction(action)){
+ const hand=mm(M[gloveIndex],matrix(0,0,0,-.75,-5.4,1.2))
+ let phase=t*TAU,f=.55*sin(phase*3)+.32*sin(phase*5)+.13*cos(phase*7)
+ stick=mm(view,matrix(.81+(action==='Torch inspect'?.4*sin(phase/2)**2:0),0,.56,0,0,0))
+ for(let i of [3,7,11])stick[i]=hand[i]
+ for(let j of [1,5,9])stick[j]*=1.55
+ const wick=mm(stick,matrix(0,0,0,0,12,0))
+ flame=mm(view,matrix(-.07+.1*sin(phase*2),0,.14*f,0,0,0))
+ for(let i of [3,7,11]){flame[i-2]*=1+.13*f;flame[i]=wick[i]-12*flame[i-2]}
+ const center=mm(flame,matrix(0,0,0,0,16,0))
+ canvas.lamp=[Math.round(n/2+s*center[3]),Math.round(n/2-s*center[7]),Math.round(center[11]),Math.round(100+10*f)]
+ }
  for(let piece of pieces){
  if(piece.pet&&!duo(action))continue
  let {parent,V,S,I,mat}=piece
  if(onlyBox&&parent!==crate)continue
  if(!piece.pet)mat=dress(piece,action);if(!mat)continue
  if(!bagOn&&(parent===bag||piece.name==='Harness'||piece.name==='Stud'))continue
- const m=M[parent],ramp=colors[mat],lx=-.47*m[0]+.68*m[4]+.56*m[8],ly=-.47*m[1]+.68*m[5]+.56*m[9],lz=-.47*m[2]+.68*m[6]+.56*m[10]
+ const m=piece.torch?(piece.flame?flame:stick):M[parent],ramp=colors[mat],lx=-.47*m[0]+.68*m[4]+.56*m[8],ly=-.47*m[1]+.68*m[5]+.56*m[9],lz=-.47*m[2]+.68*m[6]+.56*m[10]
  for(let i=0,k=0;i<V.length;i+=6,k+=4){
  let x=V[i],y=V[i+1],z=V[i+2]
  S[k]=(x*m[0]+y*m[1]+z*m[2]+m[3])*s+n*.5
@@ -1099,20 +1168,34 @@ function render(canvas,n,yaw,tilt,action,t,outline=true,bagOn=true,zoom=1,onlyBo
  let u=((x+.5-ax)*ey-(y+.5-ay)*ex)/D,v=((y+.5-ay)*dx-(x+.5-ax)*dy)/D
  if(u<-.000001||v<-.000001||u+v>1.000001)continue
  let k=y*n+x,zz=z+u*uz+v*vz;if(zz<=Z[k])continue
+ if(ctx.normals){
+ const h=1-u-v,A=a*1.5+3,B=b*1.5+3,F=c*1.5+3
+ const nx=V[A]*h+V[B]*u+V[F]*v,ny=V[A+1]*h+V[B+1]*u+V[F+1]*v,nz=V[A+2]*h+V[B+2]*u+V[F+2]*v
+ ctx.normals[k]=ctx.encode(nx*m[0]+ny*m[1]+nz*m[2],nx*m[4]+ny*m[5]+nz*m[6],nx*m[8]+ny*m[9]+nz*m[10])
+ }
+ if(ctx.emit)ctx.emit[k]=piece.flame?255:0
  let light=l+ul*u+vl*v
- Z[k]=zz;C[k]=ramp[light<-.43?0:light<-.06?1:light<.36?2:light<.81?3:4]
+ Z[k]=zz;C[k]=ramp[light<.26?2:light<.81?3:4]
  }
  }
  }
- if(outline){
- let w=Math.max(1,Math.min(3,Math.round(n/80)))
- for(let y=0;y<n;y++)for(let x=0;x<n;x++){
- let k=y*n+x,z=Z[k],b=Math.max(x>=w?Z[k-w]:-1000,x<n-w?Z[k+w]:-1000,Z[k-w*n]??-1000,Z[k+w*n]??-1000)
- if(z===-1000&&b>z)C[k]=0xff271429
- else if(b-z>Math.max(3,4.3/s))C[k]=0xff301b38
- }}
  ctx.putImageData(buf.pic,0,0)
 }
 
-return {drawArthur:render,drawCompanion:companion.render,stride:companion.stride,wear(name){if(looks[name])outfit=outfitOf(name)}}
+// A pose for the Pen to light (added here): its colours, and for each pixel the way it faces and how near it is, packed as x, y, z, depth (each + 128).
+// A pixel of the torch's flame, which gives light and takes none, has 255 for its z. (ui/actorLight.ts)
+const byte=v=>Math.max(0,Math.min(255,128+Math.round(v)))
+function scan(kind,yaw,tilt,action,t){
+ const n=kind==='bobr'?64:80,canvas=document.createElement('canvas');canvas.width=canvas.height=n
+ const g=canvas.getContext('2d'),normal=g.normals=new Uint32Array(n*n),emit=g.emit=new Uint8Array(n*n)
+ g.encode=(x,y,z)=>{const k=126/(Math.hypot(x,y,z)||1);return byte(x*k)|byte(y*k)<<8|byte(z*k)<<16}
+ if(kind==='bobr')companion.render(canvas,n,yaw,tilt,action,t,false,true,.8)
+ else render(canvas,n,yaw,tilt,action,t,false,true,.8,kind==='crate')
+ const buf=(kind==='bobr'?companion.buffers:buffers)[n],colour=new Uint32Array(buf.pic.data.buffer.slice(0))
+ for(let i=0;i<normal.length;i++)if(colour[i])normal[i]=(normal[i]&0xffffff|(emit[i]?0xff0000:0)|byte(buf.depth[i])<<24)>>>0
+ delete g.normals;delete g.emit;delete g.encode
+ return {canvas,colour,normal,foot:canvas.foot??[32,44],lamp:canvas.lamp??null}
+}
+
+return {drawArthur:render,drawCompanion:companion.render,scan,stride:companion.stride,wear(name){if(looks[name])outfit=outfitOf(name)}}
 }

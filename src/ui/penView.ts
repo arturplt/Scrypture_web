@@ -5,7 +5,7 @@ import { DAY } from './penLight';
 /** What the Pen's build menu has in hand: an entry id to place, 'erase' to take things back, or none; and which of the four rows (far to near) it goes in. Building here costs nothing. */
 export interface PenBuild { surface?: () => void; underground?: () => void; undo?: () => void; redo?: () => void; tool: string | null; row: number; /** the menu is open: with no tool in hand, things can be picked up and moved */ open: boolean; /** the id of what was picked up, outdoors or in a room */ selected: string | null }
 /** How the native Pen is drawn this frame, in its own pixels: `left` is the world pixel at its left edge, `floor` the lip of the soil. `rev` goes up each time it is measured again. */
-export interface PenProjection { /** the lamps, in a room */ light?: RoomLight; canvas: HTMLCanvasElement; rev: number; /** CSS pixels per native pixel */ unit: number; W: number; H: number; left: number; floor: number; /** which room is on show ('': outdoors) */ room: string; /** what stands on the ground in this frame: whoever stands further back than it is hidden behind it */ cover: readonly Cover[]; readonly doors: readonly Door[] }
+export interface PenProjection { /** the lamps, in a room */ light?: RoomLight; /** how dark it is out of doors, 0..1 */ night: number; canvas: HTMLCanvasElement; rev: number; /** CSS pixels per native pixel */ unit: number; W: number; H: number; left: number; floor: number; /** which room is on show ('': outdoors) */ room: string; /** what stands on the ground in this frame: whoever stands further back than it is hidden behind it */ cover: readonly Cover[]; readonly doors: readonly Door[] }
 /** something drawn on the ground: `foot` is the line of the picture it stands on; `draw` paints its shape again */
 export interface Cover { foot: number; draw(g: CanvasRenderingContext2D): void }
 /** A door or ladder of the picture: its middle, where its triangle goes, and the way through. */
@@ -22,6 +22,7 @@ export const penView = {
   pos: 0, width: 300,
   /** how far down the card his feet go at the front of the meadow (a share of its height): the card's `--drop`, less when the ground line is low (full screen) */ drop: 0.28,
   light: DAY,
+  /** Arthur's torch out of doors, for the ground to be lit by: its flame along the world and below the soil's lip (native pixels), and how bright; null: none */ torch: null as null | { x: number; y: number; power: number },
   paintBobr: null as null | ((now: number, still: boolean) => void),
   /** a game draws its own ground: the meadow, the oaks and the tree line are put away */ bare: false,
   /** the rock game has the pen: Bóbr stands still, so the scenery does too */ hold: false,

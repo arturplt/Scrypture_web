@@ -97,7 +97,7 @@ function usePen(root: React.RefObject<HTMLDivElement>, held: boolean, mood: Emot
     const tick = frameClock();
     const keys = new Set<string>(); let steered = false, lastTaken = -1;
     const keyOf = (e: KeyboardEvent) => { const t = e.target as HTMLElement | null; if (e.ctrlKey || e.metaKey || e.altKey || t?.closest('input, textarea, select, [contenteditable="true"]')) return ''; const k = e.key.toLowerCase(); return k.length === 1 && 'wasd'.includes(k) ? k : ''; };
-    /** Arthur's own keys: the arrows, Shift to run, Space to jump, E for what the triangle is over (a door, else the crate), C to crouch (or slide, running), X to roll, Escape to stop. */
+    /** Arthur's own keys: the arrows, Shift to run, Space to jump, E for what the triangle is over (a door, else the crate), C to crouch (or slide, running), X to roll, T for the torch, Escape to stop. */
     const arthurKey = (e: KeyboardEvent) => {
       const a = arthur.current, t = e.target as HTMLElement | null, k = e.key.toLowerCase();
       if (!a || !penView.actors?.live || awayRef.current || (penView.exploring && !a.indoors) || e.ctrlKey || e.metaKey || e.altKey || t?.closest('input, textarea, select, [contenteditable="true"]') || document.querySelector('dialog[open], [aria-modal="true"]')) return;
@@ -105,6 +105,7 @@ function usePen(root: React.RefObject<HTMLDivElement>, held: boolean, mood: Emot
       else if (k === 'e') { if (!e.repeat) a.use(); }
       else if (k === 'c') { if (!e.repeat) a.perform('Crouch'); }
       else if (k === 'x') { if (!e.repeat) a.perform('Roll'); }
+      else if (k === 't') { if (!e.repeat) a.perform('Torch'); }
       else if (k === ' ' && !t?.closest('button, a, [role="button"]')) { if (!e.repeat) a.jump(); }
       else if (k === 'escape' && a.stop()) e.stopImmediatePropagation();   // (it only stops him: the pen stays full screen)
       else return;

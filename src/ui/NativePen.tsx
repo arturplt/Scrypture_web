@@ -30,6 +30,7 @@ const LAND_LIFT = 5;
 import { eaves, lodgers, mouseHole } from './penLodgers';
 import { createValleyPainter } from './penValley';
 import { penView, type Cover, type ScopeBird } from './penView';
+import { GLOW, torchGlow } from './actorLight';
 import { penLight } from './penLight';
 import { scopeIsOn, setScope } from './PenScope';
 import { wildOn } from './penPerf';
@@ -570,7 +571,7 @@ export function mountNativePen(cv: HTMLCanvasElement, setLocation: (place: strin
     }
     cover.length = 0;
     covering = !!penView.actors?.live;
-    const actors = () => { covering = false; penView.actors?.draw({ canvas: cv, rev, unit, W, H, left, floor, room: inside && inside + ':' + insideRoom, cover, light: inside ? roomLight.light : undefined,
+    const actors = () => { covering = false; penView.actors?.draw({ canvas: cv, rev, unit, W, H, left, floor, night, room: inside && inside + ':' + insideRoom, cover, light: inside ? roomLight.light : undefined,
       doors: penView.build.open ? [] : hits.flatMap((p) => p.mark === undefined ? [] : [{ x: Math.round(p.x), mark: p.mark, enter: () => enter(p) }]) }); };
     hits.length = targets.length = markHits.length = 0;
     if (inside) {
@@ -1057,6 +1058,15 @@ export function mountNativePen(cv: HTMLCanvasElement, setLocation: (place: strin
         g.fillStyle = 'rgba(0,0,0,' + (night * .5 * under).toFixed(3) + ')';
         g.fillRect(0, 0, W, floor);
       }
+    }
+    // Arthur's torch gives the meadow round him its colours back.
+    const torch = penView.actors?.live ? penView.torch : null;
+    if (torch && night > .05 && floor > 0) {
+      g.save();
+      g.globalCompositeOperation = 'color-dodge';
+      g.globalAlpha = Math.min(1, torch.power * night);
+      g.drawImage(torchGlow(), Math.round(torch.x) - left - GLOW, floor + Math.round(torch.y) - GLOW);
+      g.restore();
     }
     for (const [l, x] of lit) {
       const e = painter.catalog?.byId.get(CAVE_TORCH), small = e?.lod2;

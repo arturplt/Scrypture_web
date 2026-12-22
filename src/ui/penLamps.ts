@@ -8,6 +8,7 @@
  * It is all worked out once for a room and kept until something in it changes; the flames' flicker is three such pictures taken in turn.
  */
 import type { Chunk, Point } from '../domain/penWorld';
+import { facing, lightIndoors, type Relief } from './actorLight';
 
 type Brush = CanvasRenderingContext2D;
 /** a sprite: where it is on its page, and its foot */
@@ -62,7 +63,7 @@ const step = (light: number, x: number, y: number) => Math.max(0, Math.min(7, Ma
 /** several lamps together: each adds less, so a well-lit room keeps its shapes */
 const gather = (v: number) => v / (1 + v * .45);
 const css = ([r, g, b, a]: Tint) => `rgba(${r},${g},${b},${(a / 255).toFixed(3)})`;
-const WARM_CSS = WARM.map(css), COOL_CSS = COOL.map(css);
+const WARM_CSS = WARM.map(css);
 
 function canvas(w: number, h: number) { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; }
 function write(c: HTMLCanvasElement, w: number, h: number, light: Float32Array, cool: Float32Array | null, base: number, warm = WARM, only?: (i: number) => boolean) {
@@ -85,16 +86,61 @@ export interface RoomScene {
 }
 /** the lamps of the room on show, for whoever walks about in it (ui/arthurLayer.ts) */
 export interface RoomLight {
-  /** the colour to lay over somebody whose feet are at this point of the picture */ tint(x: number, y: number): string;
-  /** throw somebody's shadow: their picture `c`, whose foot (ox, oy) stands at (x, y) */ cast(g: Brush, c: HTMLCanvasElement, ox: number, oy: number, x: number, y: number): void;
+  /** light somebody's picture `r` (`n` wide) into `to`: its foot (ox, oy) is over the point (x, y) of the floor, `up` above it */ dress(r: Relief, n: number, to: Uint32Array, ox: number, oy: number, x: number, y: number, up: number): void;
+  /** the torch somebody carries (null: none): where its flame is in the picture, `y` its feet's line, `out` how far nearer than they are */ carry(torch: { x: number; high: number; y: number; out: number; power: number } | null): void;
+  /** throw somebody's shadow: their picture `c`, whose foot (ox, oy) stands at (x, y). `bearer`: it is he who has the torch, which throws no shadow of him */ cast(g: Brush, c: HTMLCanvasElement, ox: number, oy: number, x: number, y: number, bearer?: boolean): void;
 }
 export interface LampArt { albedo(id: string): Sprite | null; normal(id: string): Sprite | null; name(id: string): string }
 
 const FLAT = new Set(['w-HOM-069', 'w-HOM-070', 'w-HOM-151', 'w-HOM-193']);   // (a rug or a pool throws no shadow)
 
+/** how far a carried torch lights a room */
+const CARRIED = 124;
+/** what a room's pixels are like: which way they face, how high and how far out they are; and the light its own lamps give them */
+interface Field { id: number; w: number; h: number; floor: number; N: Uint8ClampedArray; Z: Float32Array; D: Float32Array; blockers: readonly Blocker[]; sum: Float32Array[]; blue: Float32Array[] | null }
+let fields = 0;
+/** how much of a lamp's light a pixel at (x, z, d) takes. `N` at `j` is the normal map, which says which way it faces; the floor's lies on its back. */
+function reachOf(l: Lamp, x: number, z: number, d: number, N: Uint8ClampedArray, j: number, ground: boolean, near: readonly Blocker[]) {
+  const vx = l.x - x, vz = l.z - z, vd = l.d - d, fall = falloff(vx * vx + vz * vz + vd * vd, l.reach);
+  if (fall < .02) return 0;
+  const a = N[j] / 127.5 - 1, b = N[j + 1] / 127.5 - 1, c = N[j + 2] / 127.5 - 1;
+  const v = fall * (ground ? facing(a, c, -b, vx, vz, vd) : facing(a, b, c, vx, vz, vd));
+  return shaded(l, x, z, d, near) ? v * .12 : v;
+}
+
 export function createRoomLight(art: LampArt) {
   const masks = new Map<string, { w: number; h: number; alpha: Uint8Array }>(), flames = new Map<string, HTMLCanvasElement>(), shapes = new WeakMap<HTMLCanvasElement, HTMLCanvasElement>();
   let lamps: Lamp[] = [], shown: { id: string; x: number; y: number }[] = [], frames: HTMLCanvasElement[] = [], made = '', madeAt = -1e9, complete = false, job: Generator<void, boolean> | null = null, scene: RoomScene | null = null, now = 0;
+
+  /** the torch being carried about, and what is kept of the room to light by it as it moves */
+  let carried: Lamp | null = null, field: Field | null = null, mix: HTMLCanvasElement | null = null, mixed = '', mixedAt = -1e9;
+
+  /** The room's picture for this moment with the torch's light added: only the part it reaches is worked out again. */
+  const withTorch = (c: HTMLCanvasElement, s: RoomScene, f: number) => {
+    const l = carried, q = field;
+    if (!l || !q || q.w !== c.width || q.h !== c.height) { mixed = ''; return c; }
+    const key = [l.x, l.z, l.d, l.power, f, q.id].join();
+    if (mix && mixed && (key === mixed || (now - mixedAt < 45 && now >= mixedAt))) return mix;
+    if (!mix || mix.width !== q.w || mix.height !== q.h) mix = canvas(q.w, q.h);
+    mixed = key; mixedAt = now;
+    const g = mix.getContext('2d')!, { w, h, N, Z, D, floor } = q, sy = floor - l.z, near = q.blockers.filter((b) => Math.abs(b.x + b.w / 2 - l.x) < l.reach + b.w);
+    const x0 = Math.max(0, l.x - l.reach), x1 = Math.min(w, l.x + l.reach), y0 = Math.max(0, sy - l.reach), y1 = Math.min(h, sy + l.reach);
+    g.clearRect(0, 0, w, h);
+    g.drawImage(c, 0, 0);
+    if (x1 <= x0 || y1 <= y0) return mix;
+    const out = g.createImageData(x1 - x0, y1 - y0), p = out.data, warm = q.sum[f], cool = q.blue?.[f];
+    // (what it adds is worked out for every second pixel each way: it is done again at each of his steps, and a phone has to keep up)
+    const span = x1 - x0, row = new Float32Array((span + 1) >> 1);
+    for (let y = y0, j = 0; y < y1; y++) for (let x = x0; x < x1; x++, j += 4) {
+      const i = y * w + x, k = (x - x0) >> 1;
+      if (!((y - y0) & 1) && !((x - x0) & 1)) row[k] = reachOf(l, x, Z[i], D[i], N, i * 4, y >= floor && Z[i] === 0, near) * l.power;
+      const blue = cool ? cool[i] : 0, v = warm[i] + row[k];
+      const t = (blue > v ? COOL : WARM)[step(s.base + gather(v + blue), x, y)];
+      p[j] = t[0]; p[j + 1] = t[1]; p[j + 2] = t[2]; p[j + 3] = t[3];
+    }
+    g.putImageData(out, x0, y0);
+    return mix;
+  };
 
   const pixels = (s: Sprite) => {
     const [x, y, w, h] = s.rect, c = canvas(w, h), g = c.getContext('2d', { willReadFrequently: true })!;
@@ -160,31 +206,36 @@ export function createRoomLight(art: LampArt) {
       yield;
       const to = l.cool ? blue! : sum, sy = floor - l.z, near = blockers.filter((b) => Math.abs(b.x + b.w / 2 - l.x) < l.reach + b.w);
       for (let y = Math.max(0, Math.floor(sy - l.reach)); y < Math.min(h, sy + l.reach); y++) for (let x = Math.max(0, l.x - l.reach); x < Math.min(w, l.x + l.reach); x++) {
-        const i = y * w + x, vx = l.x - x, vz = l.z - Z[i], vd = l.d - D[i], r2 = vx * vx + vz * vz + vd * vd, fall = falloff(r2, l.reach);
-        if (fall < .02) continue;
-        // The normal map says which way the pixel faces; the floor's lies on its back.
-        const j = i * 4, a = N[j] / 127.5 - 1, b = N[j + 1] / 127.5 - 1, c = N[j + 2] / 127.5 - 1, ground = y >= floor && Z[i] === 0;
-        const facing = (a * vx + (ground ? c * vz - b * vd : b * vz + c * vd)) / Math.sqrt(r2 || 1);
-        let v = fall * l.power * (l.cool ? s.gain ** 3 : s.gain) * (.5 + .5 * Math.max(-.4, Math.min(1, facing * 1.25)));
-        if (shaded(l, x, Z[i], D[i], near)) v *= .12;
-        for (let f = 0; f < FLICKER; f++) to[f][i] += v * flare(k, f);
+        const i = y * w + x, v = reachOf(l, x, Z[i], D[i], N, i * 4, y >= floor && Z[i] === 0, near) * l.power * (l.cool ? s.gain ** 3 : s.gain);
+        if (v) for (let f = 0; f < FLICKER; f++) to[f][i] += v * flare(k, f);
       }
     }
     const next: HTMLCanvasElement[] = [];
     for (const [f, light] of sum.entries()) { yield; const c = canvas(w, h); write(c, w, h, light, blue && blue[f], s.base); next.push(c); }
     frames = next;
+    field = { id: ++fields, w, h, floor, N, Z, D, blockers, sum, blue };
     return whole;
   }
 
   const light: RoomLight = {
-    tint(x, y) {
-      if (!scene) return WARM_CSS[5];
-      const d = (y - scene.floor) * DEPTH, f = frame();
-      let warm = 0, cool = 0;
-      lamps.forEach((l, k) => { const v = falloff((l.x - x) ** 2 + (l.z - 22) ** 2 + (l.d - d) ** 2, l.reach) * l.power * (l.cool ? scene!.gain ** 3 : scene!.gain) * .8 * flare(k, f); if (l.cool) cool += v; else warm += v; });
-      return (cool > warm ? COOL_CSS : WARM_CSS)[Math.max(1, Math.min(6, Math.floor((scene.base + gather(warm + cool)) * 8)))];   // (never quite as dark as an empty corner: they are who one is looking at)
+    carry(t) {
+      const d = t && scene ? (t.y - scene.floor) * DEPTH + t.out : 0;
+      carried = t && scene && t.power > .02 ? { x: Math.round(t.x), z: Math.round(t.high), d: Math.max(3, d), reach: CARRIED, power: Math.round(t.power * 24) / 24, cool: false } : null;
     },
-    cast(g, c, ox, oy, x, y) {
+    dress(r, n, to, ox, oy, x, y, up) {
+      if (!scene) { to.set(r.colour); return; }
+      const { base, gain, floor } = scene, d = (y - floor) * DEPTH, f = frame(), dx = x - ox, high = oy + up;
+      // (the room's own lamps are far enough off to come from one side for the whole of somebody; the torch is not)
+      const from = lamps.map((l, k) => ({ x: l.x - x, y: l.z - 22, z: l.d - d, cool: l.cool, v: falloff((l.x - x) ** 2 + (l.z - 22) ** 2 + (l.d - d) ** 2, l.reach) * l.power * (l.cool ? gain ** 3 : gain) * flare(k, f) })).filter((l) => l.v > .02);
+      const t = carried;
+      lightIndoors(r, n, to, (nx, ny, nz, px, py, pz) => {
+        let warm = 0, cool = 0;
+        for (const l of from) { const v = l.v * facing(nx, ny, nz, l.x, l.y, l.z); if (l.cool) cool += v; else warm += v; }
+        if (t) { const u = t.x - px - dx, v = t.z - high + py, w = t.d - d - pz; warm += falloff(u * u + v * v + w * w, t.reach) * t.power * facing(nx, ny, nz, u, v, w); }
+        return (cool > warm ? COOL : WARM)[Math.max(1, Math.min(7, Math.floor((base + gather(warm + cool)) * 8)))];   // (never quite as dark as an empty corner: they are who one is looking at)
+      });
+    },
+    cast(g, c, ox, oy, x, y, bearer) {
       if (!scene) return;
       let shape = shapes.get(c);
       if (!shape) {
@@ -197,7 +248,7 @@ export function createRoomLight(art: LampArt) {
         shapes.set(c, shape);
       }
       const { floor, w, h } = scene, d = (y - floor) * DEPTH;
-      const strongest = lamps.map((l) => ({ l, v: falloff((l.x - x) ** 2 + (l.z - 20) ** 2 + (l.d - d) ** 2, l.reach) * l.power })).filter((o) => o.v > .1).sort((a, b) => b.v - a.v).slice(0, 2);
+      const strongest = (carried && !bearer ? [...lamps, carried] : lamps).map((l) => ({ l, v: falloff((l.x - x) ** 2 + (l.z - 20) ** 2 + (l.d - d) ** 2, l.reach) * l.power })).filter((o) => o.v > .1).sort((a, b) => b.v - a.v).slice(0, 2);
       for (const { l, v } of strongest) {
         const pull = Math.min(.03, l.z > 48 ? 1 / (l.z - 40) : .03), clamp = (n: number, m: number) => Math.max(-m, Math.min(m, n));
         const ax = clamp((x - l.x) * pull, 1.3), way = (d - l.d) / DEPTH * pull, ay = way < 0 ? Math.min(-.15, clamp(way, .8)) : Math.max(.15, clamp(way, .8));
@@ -239,13 +290,13 @@ export function createRoomLight(art: LampArt) {
       // Rebuilt at once for another room; while pictures come in or furniture is dragged, a few times a second.
       const other = !scene || room !== scene.key.split('|')[0] || s.w !== scene.w || s.h !== scene.h;
       if (other || (!job && (key !== made || !complete) && time - madeAt > 160)) {
-        if (other) frames = [];
+        if (other) { frames = []; field = null; carried = null; }
         scene = s; made = key; madeAt = time;
         job = build(s);
       }
       if (job) { const r = job.next(); if (r.done) { complete = r.value; job = null; } }
       const c = frames[frame()];
-      if (c) g.drawImage(c, 0, 0);
+      if (c) g.drawImage(withTorch(c, s, frame()), 0, 0);
       else { g.fillStyle = WARM_CSS[Math.max(0, Math.min(5, Math.floor(s.base * 8)))]; g.fillRect(0, 0, s.w, s.h); }   // (the lamps are not up yet)
       flamesOver(g);
     },
