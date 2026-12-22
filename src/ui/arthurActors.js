@@ -217,7 +217,7 @@ function render(canvas,n,yaw,tilt,action,t,_unused=false,bagOn=true,zoom=1){
  let ctx=canvas.getContext('2d')
  let buf=buffers[n]??={pic:ctx.createImageData(n,n),depth:new Float32Array(n*n)}
  const Z=buf.depth,C=new Uint32Array(buf.pic.data.buffer),s=n*zoom/64
- Z.fill(-1000);C.fill(0);if(ctx.normals)ctx.normals.fill(0)
+ Z.fill(-1000);C.fill(0);const normals=ctx.normals,emit=ctx.emit;if(normals)normals.fill(0) // (kept at hand: looking them up on the canvas for every pixel is slow in Firefox)
  const view=mm(matrix(-tilt,yaw,0,0,0,0),matrix(0,0,0,0,-15,2)),M=[]
  bones.forEach(({name,pivot,up},i)=>{
  let a=pose(name,action,t),q=up<0?pivot:sub(pivot,bones[up].pivot)
@@ -241,18 +241,19 @@ function render(canvas,n,yaw,tilt,action,t,_unused=false,bagOn=true,zoom=1){
  let x0=Math.max(0,Math.ceil(Math.min(ax,bx,cx)-.5)),x1=Math.min(n-1,Math.floor(Math.max(ax,bx,cx)-.5)),y0=Math.max(0,Math.ceil(Math.min(ay,by,cy)-.5)),y1=Math.min(n-1,Math.floor(Math.max(ay,by,cy)-.5))
  if(x1<x0||y1<y0)continue
  let z=S[a+2],uz=S[b+2]-z,vz=S[c+2]-z,l=S[a+3],ul=S[b+3]-l,vl=S[c+3]-l
- for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){
- let u=((x+.5-ax)*ey-(y+.5-ay)*ex)/D,v=((y+.5-ay)*dx-(x+.5-ax)*dy)/D
+ for(let y=y0;y<=y1;y++){const ue=(y+.5-ay)*ex,ve=(y+.5-ay)*dx;for(let x=x0;x<=x1;x++){
+ let u=((x+.5-ax)*ey-ue)/D,v=(ve-(x+.5-ax)*dy)/D
  if(u<-.000001||v<-.000001||u+v>1.000001)continue
  let k=y*n+x,zz=z+u*uz+v*vz;if(zz<=Z[k])continue
- if(ctx.normals){
+ if(normals){
  const h=1-u-v,A=a*1.5+3,B=b*1.5+3,F=c*1.5+3
  const nx=V[A]*h+V[B]*u+V[F]*v,ny=V[A+1]*h+V[B+1]*u+V[F+1]*v,nz=V[A+2]*h+V[B+2]*u+V[F+2]*v
- ctx.normals[k]=ctx.encode(nx*m[0]+ny*m[1]+nz*m[2],nx*m[4]+ny*m[5]+nz*m[6],nx*m[8]+ny*m[9]+nz*m[10])
+ const X=nx*m[0]+ny*m[1]+nz*m[2],Y=nx*m[4]+ny*m[5]+nz*m[6],Q=nx*m[8]+ny*m[9]+nz*m[10],e=126/(Math.sqrt(X*X+Y*Y+Q*Q)||1)
+ normals[k]=128+Math.round(X*e)|128+Math.round(Y*e)<<8|128+Math.round(Q*e)<<16
  }
  let light=l+ul*u+vl*v
  Z[k]=zz;C[k]=ramp[light<.26?2:light<.81?3:4]
- }
+ }}
  }
  }
  ctx.putImageData(buf.pic,0,0)
@@ -1120,7 +1121,7 @@ function render(canvas,n,yaw,tilt,action,t,_unused=false,bagOn=true,zoom=1,onlyB
  let ctx=canvas.getContext('2d')
  let buf=buffers[n]??={pic:ctx.createImageData(n,n),depth:new Float32Array(n*n)}
  const Z=buf.depth,C=new Uint32Array(buf.pic.data.buffer),s=n*zoom/64
- Z.fill(-1000);C.fill(0);if(ctx.normals)ctx.normals.fill(0)
+ Z.fill(-1000);C.fill(0);const normals=ctx.normals,emit=ctx.emit;if(normals)normals.fill(0) // (kept at hand: looking them up on the canvas for every pixel is slow in Firefox)
  const view=mm(matrix(-tilt,yaw,0,0,0,0),matrix(0,0,0,["Lie down","Sleep","Wake up"].includes(action)?-6:0,action==='Celebrate'?-33:-27,duo(action)?-10:action==='Bow'?-6:0)),M=[]
  bones.forEach(({name,pivot,up},i)=>{
  let a=pose(name,action,t),q=up<0?pivot:sub(pivot,bones[up].pivot)
@@ -1129,7 +1130,7 @@ function render(canvas,n,yaw,tilt,action,t,_unused=false,bagOn=true,zoom=1,onlyB
  canvas.foot=[n/2+s*view[3],n/2-s*view[7]] // (added here: where the ground under him is in the picture)
  if(duo(action))companionMatrices(M,view,action,t)
  let stick,flame
- if(ctx.emit)ctx.emit.fill(0)
+ if(emit)emit.fill(0)
  canvas.lamp=null
  if(torchAction(action)){
  const hand=mm(M[gloveIndex],matrix(0,0,0,-.75,-5.4,1.2))
@@ -1164,19 +1165,20 @@ function render(canvas,n,yaw,tilt,action,t,_unused=false,bagOn=true,zoom=1,onlyB
  let x0=Math.max(0,Math.ceil(Math.min(ax,bx,cx)-.5)),x1=Math.min(n-1,Math.floor(Math.max(ax,bx,cx)-.5)),y0=Math.max(0,Math.ceil(Math.min(ay,by,cy)-.5)),y1=Math.min(n-1,Math.floor(Math.max(ay,by,cy)-.5))
  if(x1<x0||y1<y0)continue
  let z=S[a+2],uz=S[b+2]-z,vz=S[c+2]-z,l=S[a+3],ul=S[b+3]-l,vl=S[c+3]-l
- for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){
- let u=((x+.5-ax)*ey-(y+.5-ay)*ex)/D,v=((y+.5-ay)*dx-(x+.5-ax)*dy)/D
+ for(let y=y0;y<=y1;y++){const ue=(y+.5-ay)*ex,ve=(y+.5-ay)*dx;for(let x=x0;x<=x1;x++){
+ let u=((x+.5-ax)*ey-ue)/D,v=(ve-(x+.5-ax)*dy)/D
  if(u<-.000001||v<-.000001||u+v>1.000001)continue
  let k=y*n+x,zz=z+u*uz+v*vz;if(zz<=Z[k])continue
- if(ctx.normals){
+ if(normals){
  const h=1-u-v,A=a*1.5+3,B=b*1.5+3,F=c*1.5+3
  const nx=V[A]*h+V[B]*u+V[F]*v,ny=V[A+1]*h+V[B+1]*u+V[F+1]*v,nz=V[A+2]*h+V[B+2]*u+V[F+2]*v
- ctx.normals[k]=ctx.encode(nx*m[0]+ny*m[1]+nz*m[2],nx*m[4]+ny*m[5]+nz*m[6],nx*m[8]+ny*m[9]+nz*m[10])
+ const X=nx*m[0]+ny*m[1]+nz*m[2],Y=nx*m[4]+ny*m[5]+nz*m[6],Q=nx*m[8]+ny*m[9]+nz*m[10],e=126/(Math.sqrt(X*X+Y*Y+Q*Q)||1)
+ normals[k]=128+Math.round(X*e)|128+Math.round(Y*e)<<8|128+Math.round(Q*e)<<16
  }
- if(ctx.emit)ctx.emit[k]=piece.flame?255:0
+ if(emit)emit[k]=piece.flame?255:0
  let light=l+ul*u+vl*v
  Z[k]=zz;C[k]=ramp[light<.26?2:light<.81?3:4]
- }
+ }}
  }
  }
  ctx.putImageData(buf.pic,0,0)
@@ -1188,12 +1190,11 @@ const byte=v=>Math.max(0,Math.min(255,128+Math.round(v)))
 function scan(kind,yaw,tilt,action,t){
  const n=kind==='bobr'?64:80,canvas=document.createElement('canvas');canvas.width=canvas.height=n
  const g=canvas.getContext('2d'),normal=g.normals=new Uint32Array(n*n),emit=g.emit=new Uint8Array(n*n)
- g.encode=(x,y,z)=>{const k=126/(Math.hypot(x,y,z)||1);return byte(x*k)|byte(y*k)<<8|byte(z*k)<<16}
  if(kind==='bobr')companion.render(canvas,n,yaw,tilt,action,t,false,true,.8)
  else render(canvas,n,yaw,tilt,action,t,false,true,.8,kind==='crate')
  const buf=(kind==='bobr'?companion.buffers:buffers)[n],colour=new Uint32Array(buf.pic.data.buffer.slice(0))
  for(let i=0;i<normal.length;i++)if(colour[i])normal[i]=(normal[i]&0xffffff|(emit[i]?0xff0000:0)|byte(buf.depth[i])<<24)>>>0
- delete g.normals;delete g.emit;delete g.encode
+ delete g.normals;delete g.emit
  return {canvas,colour,normal,foot:canvas.foot??[32,44],lamp:canvas.lamp??null}
 }
 

@@ -29,6 +29,9 @@ export function createNativeSky(canvasHost: HTMLElement): NativeSky {
   let atmo: Atmosphere | null = null, drawer: CloudDrawer | null = null, dead = false, uninstall: (() => void) | null = null, failed = false;
   let date = new Date(), night = 0, last = performance.now(), lastStep = 0, size = '', frameMs = 0, hasFrame = false;
   const cv = document.createElement('canvas'), buf = new InstanceBuffer(192), views: { x0: number; y0: number; x1: number; y1: number }[] = [];
+  // The clouds as last drawn, on a plain canvas: copying straight from the WebGL one makes Firefox read it back from the graphics card, several milliseconds each time.
+  const copy = document.createElement('canvas'), cg = copy.getContext('2d')!;
+  let drawnAt = NaN;
   const acq = acquireAtmosphere('pen', () => penAtmosphereInit(hourNow));
   acq.promise.then(async a => {
     if (dead) return;
@@ -49,9 +52,10 @@ export function createNativeSky(canvasHost: HTMLElement): NativeSky {
     draw(g, W, skyH, scroll, still) {
       if (failed || !atmo || !drawer || skyH < 8 || W < 8) return false;
       const a = atmo, now = performance.now();
-      if (!hasFrame || now - lastStep >= 50) {   // (20 Hz: the sky is slow, and pixel art moves in steps)
+      if (!hasFrame || now - lastStep >= (drawnAt === scroll || still ? 120 : 60)) {   // (the sky is slow, and pixel art moves in steps: some 8 times a second, twice that while the view moves)
+        drawnAt = scroll;
         const dt = Math.min(5, (now - last) / 1000); last = now; lastStep = now;
-        const sz = `${W}x${skyH}`; if (sz !== size) { size = sz; drawer.resize(W, skyH); }
+        const sz = `${W}x${skyH}`; if (sz !== size) { size = sz; drawer.resize(W, skyH); copy.width = W; copy.height = skyH; }
         const hour = debug.hour ?? (date.getHours() + date.getMinutes() / 60 + date.getSeconds() / 3600), t = (Date.now() - PEN_EPOCH_MS) / 1000;
         hourNow.hour = hour; hourNow.t = t;
         const sun = bodyAt(hour, 12), moon = bodyAt(hour, 12 + moonPhase(date) * 24);
@@ -64,12 +68,13 @@ export function createNativeSky(canvasHost: HTMLElement): NativeSky {
         const params = buildSideInstances(a, frame, CONFIG, buf, a.sim.interpolation(now), drawerView(debug.view));
         const t0 = performance.now(); drawer.draw(buf, params); debug.renderMs = performance.now() - t0; frameMs = debug.renderMs + a.timers.sim + a.timers.shadow;
         if (debug.on) debug.host = { atmosphere: a, buf, params, drawer, overlay: g.canvas, alpha: 0 };
+        cg.clearRect(0, 0, W, skyH); cg.drawImage(cv, 0, 0);
         hasFrame = true;
       }
       // the storm's grey over the sky behind the clouds, then the clouds, then a lightning flash over all
       const storm = a.light.storm;
       if (storm > 0.02) { g.fillStyle = `rgba(62,70,86,${(storm * 0.5).toFixed(2)})`; g.fillRect(0, 0, W, skyH); }
-      g.drawImage(cv, 0, 0);
+      g.drawImage(copy, 0, 0);
       if (a.flash > 0.03) { g.fillStyle = `rgba(232,238,255,${(a.flash * 0.45).toFixed(2)})`; g.fillRect(0, 0, W, skyH); }
       return true;
     },

@@ -30,7 +30,7 @@ const LAND_LIFT = 5;
 import { eaves, lodgers, mouseHole } from './penLodgers';
 import { createValleyPainter } from './penValley';
 import { penView, type Cover, type ScopeBird } from './penView';
-import { createTorchScene, type Standing, within } from './torchScene';
+import { createRelight, createTorchScene, type Standing, within } from './torchScene';
 import { freshCuts, reliefOf } from './torchRelief';
 import { createLighter } from './catalogLight';
 import type { CatalogEntry } from '../domain/catalog';
@@ -127,7 +127,7 @@ export function mountNativePen(cv: HTMLCanvasElement, setLocation: (place: strin
   const cover: Cover[] = [];
   let covering = false;
   const FLAT = new Set(['w-HOM-069', 'w-HOM-070', 'w-HOM-151', 'w-HOM-193']);
-  const torchScene = createTorchScene(), lighter = createLighter();
+  const torchScene = createTorchScene(), relight = createRelight(), lighter = createLighter();
   let glow: ReturnType<typeof torchScene> | null = null, glowAt = { now: 0, place: '', left: 0, floor: 0, waited: 0 };
   const stamp: Stamp = (id, x, y, corner) => {
     const e = painter.catalog?.byId.get(id), page = e && painter.page(e);
@@ -1102,11 +1102,7 @@ export function mountNativePen(cv: HTMLCanvasElement, setLocation: (place: strin
         glow = torchScene(fire, things, floor - GROUND_H, floor, [left, -floor]);
         glowAt = { now, place, left, floor, waited: 0 };
       }
-      g.save();
-      g.globalCompositeOperation = 'color-dodge';
-      g.globalAlpha = Math.min(1, torch.power * night);
-      g.drawImage(glow.canvas, glow.x + glowAt.left - left, glow.y + floor - glowAt.floor);
-      g.restore();
+      relight(g, glow.canvas, glow.x + glowAt.left - left, glow.y + floor - glowAt.floor, Math.min(1, torch.power * night));
     } else glow = null;
     for (const [l, x] of lit) {
       const e = painter.catalog?.byId.get(CAVE_TORCH), small = e?.lod2;

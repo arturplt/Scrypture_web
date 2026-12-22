@@ -3,8 +3,11 @@
  * is lit on its far side, so it stays dark; and everything in the light throws a shadow, on the ground and on what is behind it.
  *
  * It is worked out pixel by pixel in plain arrays, from cut-outs of what stands there (torchRelief.ts), and given as one small canvas, which NativePen
- * then lays over the night with 'color-dodge': nothing leaves the picture as it is, brighter brings back the colours the night took. (Putting it
- * together out of canvas drawing took several hundred draws a frame, and most of a slow phone's time.)
+ * then lays over the night (`relight`): the picture gets some more of itself, so the colours the night took come back. (Putting it together out of
+ * canvas drawing took several hundred draws a frame, and most of a slow phone's time.)
+ *
+ * It is laid on by copying, multiplying and adding, never by 'color-dodge', which would do it in one: Firefox cannot do that one on the graphics card,
+ * and after a few frames of it draws the whole canvas without the card, which full screen is ten times slower.
  *
  * The ground is seen at a slant: a step down the picture is two along it, everywhere here.
  */
@@ -124,7 +127,9 @@ export const SIZE = [W, H] as const;
 export function createTorchScene() {
   const canvas = document.createElement('canvas'), room = scratch(), steps = new Uint8Array(W * H);
   let g: CanvasRenderingContext2D | null = null, img: ImageData, px: Uint32Array;
-  const TONE = Uint32Array.from({ length: STEPS + 1 }, (_, s) => s ? (0xff000000 | Math.round(FIRE[2] * s / STEPS) << 16 | Math.round(FIRE[1] * s / STEPS) << 8 | Math.round(FIRE[0] * s / STEPS)) >>> 0 : 0);
+  // how much more of itself a pixel gets, a third at a time (it can be nearly three times)
+  const more = (v: number, s: number) => { const k = v * s / STEPS / 255; return Math.round(255 * Math.min(1, k / (1 - k) / 3)); };
+  const TONE = Uint32Array.from({ length: STEPS + 1 }, (_, s) => (0xff000000 | more(FIRE[2], s) << 16 | more(FIRE[1], s) << 8 | more(FIRE[0], s)) >>> 0);
   /** the light, and where in the picture it goes */
   return (fire: Fire, things: readonly Standing[], top: number, bottom: number, phase: readonly [number, number]): { canvas: HTMLCanvasElement; x: number; y: number } => {
     if (!g) {
@@ -137,5 +142,24 @@ export function createTorchScene() {
     for (let i = 0; i < px.length; i++) px[i] = TONE[steps[i]];
     g.putImageData(img, 0, 0);
     return { canvas, x: fire.x - REACH, y: fire.foot - ABOVE };
+  };
+}
+
+/** Lays a light (from `createTorchScene`) on the picture at x, y; `power` 0..1. */
+export function createRelight() {
+  const part = document.createElement('canvas');
+  let p: CanvasRenderingContext2D | null = null;
+  return (g: CanvasRenderingContext2D, light: HTMLCanvasElement, x: number, y: number, power: number) => {
+    if (!p) { part.width = W; part.height = H; p = part.getContext('2d')!; p.imageSmoothingEnabled = false; }
+    p.globalCompositeOperation = 'source-over';
+    p.clearRect(0, 0, W, H);
+    p.drawImage(g.canvas, -x, -y);
+    p.globalCompositeOperation = 'multiply';
+    p.drawImage(light, 0, 0);
+    g.save();
+    g.globalCompositeOperation = 'lighter';
+    g.globalAlpha = power;
+    for (let i = 0; i < 3; i++) g.drawImage(part, x, y);
+    g.restore();
   };
 }

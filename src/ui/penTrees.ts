@@ -27,10 +27,10 @@ export const setTreeEnv = (e: TreeEnv) => { env = e; };
 const pic = (i: ImageLike | CanvasLike): CanvasImageSource => ((i as ImageLike).bitmap ?? i) as CanvasImageSource;
 const ctx2 = (c: CanvasLike, opts?: CanvasRenderingContext2DSettings): Ctx2 | null => (c as HTMLCanvasElement).getContext('2d', opts) as Ctx2 | null;
 /** A leaf clump in shade: the same pixels, darkened and a little cooled; made once for each picture and shade. */
-const shaded = new Map<string, CanvasLike>();
+const shaded = [new WeakMap<ImageLike, CanvasLike>(), new WeakMap<ImageLike, CanvasLike>()];
 const inShade = (img: ImageLike, shade: number): ImageLike | CanvasLike => {
-  const key = `${shade} ${img.src}`;
-  let c = shaded.get(key);
+  const kept = shaded[shade > 1 ? 1 : 0];
+  let c = kept.get(img);
   if (!c) {
     c = env.makeCanvas(img.naturalWidth, img.naturalHeight);
     const g = ctx2(c);
@@ -39,7 +39,7 @@ const inShade = (img: ImageLike, shade: number): ImageLike | CanvasLike => {
     g.globalCompositeOperation = 'source-atop';
     g.fillStyle = shade > 1 ? 'rgba(10, 28, 24, 0.46)' : 'rgba(14, 38, 20, 0.24)';
     g.fillRect(0, 0, c.width, c.height);
-    shaded.set(key, c);
+    kept.set(img, c);
   }
   return c;
 };
@@ -82,7 +82,15 @@ export function createPenTree(canvas: CanvasLike, design: TreeDesign, scale = 1)
   const sp = SPECIES[design.species] ?? OAK, foot = sp.foot ?? FOOT;
   const tree = generateTree(sp, design.seed, design), pad = Math.floor((OAK_W - sp.canvas[0]) / 2);   // (the tree stands in the middle, so every species has room for the wind)
   const src = (file: string) => `${sp.dir}/${file}`;
-  const pictureOf = (file: string) => { const i = file !== plainOf(file) ? imageOf(src(file)) : undefined; return i && i.complete && i.naturalWidth > 0 ? i : imageOf(src(plainOf(file))); };
+  const found = new Map<string, ImageLike>();   // (asked for every part at every step of the wind)
+  const pictureOf = (file: string) => {
+    let i = found.get(file);
+    if (i) return i;
+    const plain = plainOf(file), bare = file !== plain ? imageOf(src(file)) : undefined;
+    i = bare && bare.complete && bare.naturalWidth > 0 ? bare : imageOf(src(plain));
+    if (!bare || bare.complete) found.set(file, i);
+    return i;
+  };
   const young = saplings(sp, design.seed, design.form);
   const plainOf = (file: string) => { const o = file.replace(/_bare\.png$/, '.png'); return o !== file && bareFile(sp.id, o) === file ? o : file; };   // (only a swapped picture: the poplar's, ash's and beech's boughs are called _bare to begin with)   // (the picture a bare one stands in for)
   const imgs = [tree, ...young].flatMap(t => t.parts.map(p => imageOf(src(plainOf(p.file)))));
@@ -92,7 +100,7 @@ export function createPenTree(canvas: CanvasLike, design: TreeDesign, scale = 1)
   const extras = [tree, ...young].flatMap(t => t.parts.map(p => bareFile(sp.id, plainOf(p.file)))).filter((b): b is string => !!b).map(b => imageOf(src(b)));
   let shown = '', asked = '';
   // A grown tree's trunk is drawn a row at a time and its forks a column at a time, but the wind only shifts them whole: each is put together once.
-  const whole = new Map<string, { art: CanvasLike; l: number }>();
+  const whole = new Map<number, { art: CanvasLike; l: number; of: ImageLike }>();
   const t: PenTree = {
     canvas, design, version: 0,
     update(age, push, turb, wave) {
@@ -101,7 +109,9 @@ export function createPenTree(canvas: CanvasLike, design: TreeDesign, scale = 1)
       if (!imgs.every(i => i.complete && i.naturalWidth > 0)) return;
       if (extras.every(i => i.complete)) asked = ask;
       const { tree: now, scale: grown } = age === null ? { tree, scale: 1 } : treeAtAge(tree, age, young);
-      const pose = treePose(now, push, turb, wave), key = `${grown}|` + now.parts.map((p, i) => `${pictureOf(p.file).src.slice(-12)}:${p.x},${p.y},${p.w},${p.h}:${pose[i]}`).join();
+      const pose = treePose(now, push, turb, wave), key = age === null
+        ? `${pose.join()}|${found.size}`   // (a grown tree's parts are always the same: only where the wind has them, and pictures still coming in, can differ)
+        : `${grown}|` + now.parts.map((p, i) => `${pictureOf(p.file).src.slice(-12)}:${p.x},${p.y},${p.w},${p.h}:${pose[i]}`).join();
       if (key === shown) return;
       const out = ctx2(canvas), g = ctx2(full);
       if (!out || !g) return;
@@ -121,8 +131,8 @@ export function createPenTree(canvas: CanvasLike, design: TreeDesign, scale = 1)
       for (const i of now.parts.map((_, i) => i).sort((a, b) => now.parts[a].z - now.parts[b].z)) {
         const p = now.parts[i], x = p.x + pad + pose[i];
         if (now !== tree || scale !== 1 || !(p.rows || p.kind === 'fork')) { part(g, i, x); continue; }
-        const key = i + pictureOf(p.file).src;
-        let c = whole.get(key);
+        const plain = pictureOf(p.file), had = whole.get(i);
+        let c = had && had.of === plain ? had : undefined;
         if (!c) {
           const l = p.rows ? Math.floor(Math.min(...p.rows.map(o => o.x))) - 1 : 0, r = p.rows ? Math.ceil(Math.max(...p.rows.map(o => o.x + o.w))) + 1 : p.w;
           const art = env.makeCanvas(r - l, p.rows?.length ?? p.h), cg = ctx2(art);
@@ -130,7 +140,7 @@ export function createPenTree(canvas: CanvasLike, design: TreeDesign, scale = 1)
           cg.imageSmoothingEnabled = false;
           cg.translate(-(p.x + l), -p.y);
           part(cg, i, p.x);
-          whole.set(key, c = { art, l });
+          whole.set(i, c = { art, l, of: plain });
         }
         g.drawImage(pic(c.art), x + c.l, p.y);
       }

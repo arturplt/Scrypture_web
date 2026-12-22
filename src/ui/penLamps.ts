@@ -242,7 +242,7 @@ export function createRoomLight(art: LampArt) {
         shape = canvas(c.width, c.height);
         const s = shape.getContext('2d')!;
         s.drawImage(c, 0, 0);
-        s.globalCompositeOperation = 'source-in';
+        s.globalCompositeOperation = 'source-atop';
         s.fillStyle = '#0a0718';
         s.fillRect(0, 0, c.width, c.height);
         shapes.set(c, shape);
