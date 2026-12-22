@@ -79,7 +79,8 @@ function usePen(root: React.RefObject<HTMLDivElement>, held: boolean, mood: Emot
     const schedule = () => {
       timer = setTimeout(() => {
         const side = Math.random() < 0.7 ? walker.current.dir : -walker.current.dir, away = still ? 0.12 + Math.random() * 0.25 : 0.55 + Math.random() * 0.25;   // just past the edge of the pen, mostly the way he is heading
-        const item: Spawned = { id: counter.current++, itemId: HOME_ITEMS[Math.floor(Math.random() * HOME_ITEMS.length)], x: walker.current.pos + side * away, depth: Math.round(Math.random() * 9) / 10 };
+        const at = { x: walker.current.pos + side * away, depth: Math.round(Math.random() * 9) / 10 }, free = penView.worldUnit ? arthur.current?.free(at) ?? at : at;   // (not under a tree or a house, where nobody can get to it)
+        const item: Spawned = { id: counter.current++, itemId: HOME_ITEMS[Math.floor(Math.random() * HOME_ITEMS.length)], ...free };
         setItems(cur => (cur.length >= MAX_SPAWNED ? cur : [...cur, item]));
         const ttl = setTimeout(() => { ttls.delete(ttl); setItems(cur => cur.filter(i => i.id !== item.id)); }, SPAWN_TTL_MS);
         ttls.add(ttl);

@@ -40,7 +40,10 @@ import { scopeIsOn, setScope } from './PenScope';
 import { wildOn } from './penPerf';
 import { extendGallery, extendWarren, mouth, oval, restock, type Stamp } from './penCutaway';
 import { type CavePictures, createSoilMaker, paintCave, paintSoil } from './penSoil';
-import { room, roomScene } from './penRooms';
+import { pieces, room, roomScene } from './penRooms';
+import { createSolids, FLAT } from './penSolids';
+import { IN_BACK } from './arthurLayer';
+import { DEFAULT_TREES } from '../domain/trees/design';
 import { CAVE_TORCH, caveLamps, createRoomLight, type CaveLamp, type Piece, type Sprite } from './penLamps';
 import { createSurface } from './penSurface';
 import { actorFrame, blitActor, onItsFeet, sleepMark } from './penResidents';
@@ -149,7 +152,7 @@ export function mountNativePen(cv: HTMLCanvasElement, setLocation: (place: strin
   // What stands on the ground in this frame, noted as it is drawn, so that Arthur can pass behind it. (Flat things, a rug or a pool, never hide anyone.)
   const cover: Cover[] = [];
   let covering = false;
-  const FLAT = new Set(['w-HOM-069', 'w-HOM-070', 'w-HOM-151', 'w-HOM-193']);
+  const solids = createSolids(painter, image);
   const torchScene = createTorchScene(), relight = createRelight(), lighter = createLighter();
   let glowAt = { now: 0, place: '' };
   const stamp: Stamp = (id, x, y, corner) => {
@@ -649,7 +652,13 @@ export function mountNativePen(cv: HTMLCanvasElement, setLocation: (place: strin
     }
     cover.length = 0;
     covering = !!penView.actors?.live;
-    const actors = () => { covering = false; penView.actors?.draw({ canvas: cv, rev, unit, W, H, left, floor, night, room: inside && inside + ':' + insideRoom, cover, light: inside ? roomLight.light : undefined,
+    /** what Arthur cannot walk through, here */
+    const blocks = () => {
+      if (!penView.actors) return [];
+      if (inside) return solids.room(inside + ':' + insideRoom, pieces(inside, { chunk: roomChunk(insideRoom), level: roomLevel(insideRoom) }, W), st.valley.rooms?.[insideRoom] ?? noFurniture, IN_BACK);
+      return solids.outdoors({ left, w: W, built: st.valley.placed, trees: settings.trees ?? DEFAULT_TREES, buildings: settings.valeBuildings ?? true, sign: penView.signOn, chunk: (id) => chunks.get(id)?.data ?? generateChunk(id) });
+    };
+    const actors = () => { covering = false; penView.actors?.draw({ blocks: blocks(), canvas: cv, rev, unit, W, H, left, floor, night, room: inside && inside + ':' + insideRoom, cover, light: inside ? roomLight.light : undefined,
       doors: penView.build.open ? [] : hits.flatMap((p) => p.mark === undefined ? [] : [{ x: Math.round(p.x), mark: p.mark, enter: () => enter(p) }]) }); };
     hits.length = targets.length = markHits.length = 0;
     if (inside) {

@@ -1,19 +1,21 @@
 import type { Cut } from './torchRelief';
 import { buzz } from '../audio/haptics';
 import { uiPlay } from '../audio/uiSound';
-import { cancel, createSkyTorch, heightOf, HOP, jump, newParty, partyAt, perform, setDrowsy, shownAct, stepParty, TICKS, together, useCrate, walkTo, type ArthurAct, type Body, type Gesture, type Move, type Steer, type TorchAct } from '../domain/arthur';
+import { cancel, createSkyTorch, freeSpot, setBlocks, heightOf, HOP, jump, newParty, partyAt, perform, setDrowsy, shownAct, stepParty, TICKS, together, useCrate, walkTo, type ArthurAct, type Body, type Gesture, type Move, type Steer, type TorchAct } from '../domain/arthur';
 import { BACK, MEADOW_SPAN } from '../domain/penMeadow';
 import { CHUNK } from '../domain/penWorld';
 import { lightOutdoors, type Flame, type Relief } from './actorLight';
 import { createActors } from './arthurActors';
 import { savedOutfit } from './outfit';
 import { pickMark } from './penMarker';
+import { penFlag } from './penPerf';
 import { penView, type Door, type PenActors, type PenProjection } from './penView';
 
 const TAU = Math.PI * 2, TURNS = 24, TILT = -.35;
 const SHADOW = '#203d396b';
 /** indoors: how far below the foot of the wall they can go, how deep the floor is, how near the walls */
-const IN_BACK = 6, IN_SPAN = 56, IN_HALF = 150;
+export const IN_BACK = 6;
+const IN_SPAN = 56, IN_HALF = 150;
 /** Poses kept ready: each is a small canvas with the way its pixels face, drawn once by the software renderer. */
 const KEPT = 490;
 type Kind = 'arthur' | 'bobr' | 'crate';
@@ -23,6 +25,7 @@ export interface ArthurLayer extends PenActors {
   /** where he is, as the Pen counts it: along the valley (Pen widths) and into the meadow (0 the back, 1 the front) */ readonly pos: number; readonly depth: number;
   /** put all three down here, the crate beside them */ place(pos: number, depth: number): void;
   /** `loot`: what lies on the ground outdoors; the id of what Bóbr has just got to, else -1 */ step(dt: number, steer: Steer, maxDepth: number, stay: boolean, loot?: readonly Loot[]): number;
+  /** where something can lie on the meadow and be reached: the free place nearest to it (Pen widths, and 0..1 into the meadow) */ free(at: { x: number; depth: number }): { x: number; depth: number };
   /** out of sight: a game has the pen, or the binoculars are up */ suspend(on: boolean): void;
   use(): void;
   perform(move: Move): boolean;
@@ -172,6 +175,10 @@ export function mountArthur(cv: HTMLCanvasElement, onBobr: () => void): ArthurLa
       if (up && party.hop === null) uiPlay('bounce', 0);
       return got && party.found ? got.id : -1;
     },
+    free(at) {
+      const { x, y } = freeSpot(out, { x: at.x * CHUNK, y: at.depth * MEADOW_SPAN });
+      return { x: x / CHUNK, depth: y / MEADOW_SPAN };
+    },
     suspend(on) { away = on; if (on) show(false); },
     use() { const way = shown ? door : null; door = null; if (way) way.enter(); else useCrate(party); },
     perform(move) { const ok = perform(party, move); if (ok) { uiPlay('bounce', move === 'Roll' ? .6 : .3); buzz('tap'); } return ok; },
@@ -193,6 +200,7 @@ export function mountArthur(cv: HTMLCanvasElement, onBobr: () => void): ArthurLa
         party.minX = -half; party.maxX = half;
         party.front = Math.max(0, Math.min(IN_SPAN, v.H - v.floor - IN_BACK - 8));
       }
+      setBlocks(party, v.blocks);
       show(!away);
       if (!shown) return;
       if (rev !== v.rev) {   // (the Pen was measured again: lie exactly over its canvas)
@@ -264,6 +272,10 @@ export function mountArthur(cv: HTMLCanvasElement, onBobr: () => void): ArthurLa
         }
       }
       g.globalCompositeOperation = 'source-over';
+      if (penFlag('blocks')) {   // (?pen=blocks: shows what is solid)
+        g.strokeStyle = '#ff3b6b';
+        for (const b of party.blocks) g.strokeRect(b.x0 - view.left + .5, top() + b.y0 + .5, b.x1 - b.x0, b.y1 - b.y0);
+      }
       // one triangle at a time, over what E would do: the door or ladder beside him, else the crate that is waiting to be fetched.
       const off = (x: number) => Math.abs(x - X(arthur.x));
       door = v.doors.reduce<Door | null>((best, d) => off(d.x) < (best ? off(best.x) : DOOR_REACH) ? d : best, null);

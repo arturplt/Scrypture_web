@@ -82,6 +82,7 @@ it('navigates the cottage and tunnel cutaway without moving the saved anchor, th
     class {
       complete = true;
       naturalWidth = 1;
+      naturalHeight = 1;
     },
   );
   vi.stubGlobal('matchMedia', () => ({ matches: false }));

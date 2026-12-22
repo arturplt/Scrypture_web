@@ -1,3 +1,4 @@
+import type { Block } from '../domain/penBlocks';
 import type { RoomLight } from './penLamps';
 import type { Standing } from './torchScene';
 import { DAY } from './penLight';
@@ -6,7 +7,7 @@ import { DAY } from './penLight';
 /** What the Pen's build menu has in hand: an entry id to place, 'erase' to take things back, or none; and which of the four rows (far to near) it goes in. Building here costs nothing. */
 export interface PenBuild { surface?: () => void; underground?: () => void; undo?: () => void; redo?: () => void; tool: string | null; row: number; /** the menu is open: with no tool in hand, things can be picked up and moved */ open: boolean; /** the id of what was picked up, outdoors or in a room */ selected: string | null }
 /** How the native Pen is drawn this frame, in its own pixels: `left` is the world pixel at its left edge, `floor` the lip of the soil. `rev` goes up each time it is measured again. */
-export interface PenProjection { /** the lamps, in a room */ light?: RoomLight; /** how dark it is out of doors, 0..1 */ night: number; canvas: HTMLCanvasElement; rev: number; /** CSS pixels per native pixel */ unit: number; W: number; H: number; left: number; floor: number; /** which room is on show ('': outdoors) */ room: string; /** what stands on the ground in this frame: whoever stands further back than it is hidden behind it */ cover: readonly Cover[]; readonly doors: readonly Door[] }
+export interface PenProjection { /** the lamps, in a room */ light?: RoomLight; /** how dark it is out of doors, 0..1 */ night: number; canvas: HTMLCanvasElement; rev: number; /** CSS pixels per native pixel */ unit: number; W: number; H: number; left: number; floor: number; /** which room is on show ('': outdoors) */ room: string; /** what stands on the ground in this frame: whoever stands further back than it is hidden behind it */ cover: readonly Cover[]; /** what nobody can walk through (penSolids.ts), in the world's pixels, or from the room's middle and the back of its floor */ blocks: readonly Block[]; readonly doors: readonly Door[] }
 /** something drawn on the ground: `foot` is the line of the picture it stands on; `draw` paints its shape again */
 export interface Cover { foot: number; /** how far it reaches across the picture, if that is known: it hides nobody outside it */ span?: readonly [number, number]; draw(g: CanvasRenderingContext2D): void; /** its cut-outs near a torch, for the light to fall on (torchScene.ts) */ cuts?(near: (foot: number, x0: number, x1: number) => boolean, add: (it: Standing) => void): void }
 /** A door or ladder of the picture: its middle, where its triangle goes, and the way through. */
