@@ -1,4 +1,5 @@
 import type { Stamp } from './penCutaway';
+import type { RoomScene, Sprite } from './penLamps';
 import { randomStream } from '../domain/penWorld';
 
 type Brush = CanvasRenderingContext2D;
@@ -108,6 +109,46 @@ export function layout(kind: string, chunk: number, level = 0): Prop[] {
 
 const id = (n: number) => 'w-HOM-' + String(n).padStart(3, '0');
 
+// The lamps that belong to the building, besides what stands about in it: lanterns on chains in the timber and garden rooms, torches on
+// stone and in the cellars. A room that already has its own above the floor (the cottage's lantern, the forge's torches) keeps those.
+const LANTERN = 'w-HOM-186', TORCH = 'w-HOM-188';
+const FIXTURES: Record<string, readonly Prop[]> = {
+  ...Object.fromEntries(['oak', 'moss', 'sun', 'roots', 'barn'].map((k) => [k, [[LANTERN, -58, -98], [LANTERN, 58, -98]] as Prop[]])),
+  ...Object.fromEntries(['sandstone', 'keep', 'grotto'].map((k) => [k, [[TORCH, -56, -60], [TORCH, 56, -60]] as Prop[]])),
+  shed: [[LANTERN, 40, -98]],
+};
+export function fixtures(kind: string, level: number, w: number): Prop[] {
+  if (level === 1) return [[LANTERN, 34, -34]];   // (from the collar beam)
+  const out: Prop[] = level === 2 ? [[TORCH, -80, -62], [TORCH, 80, -62]] : [...FIXTURES[kind] ?? []];
+  for (let dx = 232; dx < w / 2 - 16; dx += 150) out.push([TORCH, -dx, -66], [TORCH, dx, -66]);   // (a wide window shows more wall)
+  return out;
+}
+/** Everything that hangs or stands in the room, back to front. */
+export const pieces = (kind: string, at: { chunk: number; level: number }, w: number): Prop[] => [...layout(kind, at.chunk, at.level), ...fixtures(kind, at.level, w)].sort((a, b) => a[2] - b[2]);
+
+/** The room for its light (penLamps.ts). By day the windows help; a room without them, and every attic and cellar, has only its lamps. */
+export function roomScene(kind: string, at: { chunk: number; level: number }, w: number, h: number, night: number, placed: readonly Prop[], key: string): RoomScene {
+  const t = ROOMS[kind] ?? ROOMS.cottage, floor = Math.round(h * 0.67), x = Math.floor(w / 2), bright = at.level === 2 ? 0 : at.level === 1 ? .14 : t.window ? .42 : .06;
+  return {
+    w, h, floor, base: .16 + bright * (1 - night), gain: t.window && at.level === 0 ? .6 + .4 * night : 1, pieces: [...pieces(kind, at, w), ...placed], key: kind + ':' + at.chunk + ':' + at.level + '|' + key,
+    shell(g: Brush, sprite: (id: string) => Sprite | null) {
+      const stamp: Stamp = (sid, sx, sy, corner) => {
+        const s = sprite(sid);
+        if (!s) return;
+        const [u, v, sw, sh] = s.rect;
+        g.drawImage(s.img, u, v, sw, sh, corner ? sx : sx - s.pivot[0], corner ? sy : sy - s.pivot[1], sw, sh);
+        return { w: sw, h: sh, px: s.pivot[0], py: s.pivot[1] };
+      };
+      if (at.level === 2) { tile(g, stamp, 5, 0, 0, w, floor); tile(g, stamp, 11, 0, floor, w, h); return; }
+      tile(g, stamp, t.tiles.wall, 0, at.level ? 40 : 0, w, floor);
+      tile(g, stamp, t.tiles.floor, 0, floor, w, h);
+      if (at.level) return;
+      columns(stamp, t, x, floor);
+      tile(g, stamp, t.tiles.ceiling, 0, 0, w, 40);
+    },
+  };
+}
+
 // The room is built from the world's own tile sprites, laid edge to edge.
 function tile(g: Brush, stamp: Stamp, n: number, left: number, top: number, right: number, bottom: number, from: 'top' | 'bottom' = 'top') {
   const size = stamp(id(n), -999, -999, true);   // (measures the sprite off screen; nothing yet if its page is still loading)
@@ -126,8 +167,17 @@ function tile(g: Brush, stamp: Stamp, n: number, left: number, top: number, righ
   return true;
 }
 
+function columns(stamp: Stamp, t: Theme, x: number, floor: number) {
+  const reach = Math.min(172, x - 14), column = id(t.tiles.column);
+  for (const dx of [-reach, reach]) {
+    const size = stamp(column, -999, -999, true);
+    if (!size) continue;
+    for (let y = floor + 3; y > -size.h; y -= size.h - 6) stamp(column, x + dx - (size.w >> 1), y - size.h, true);
+  }
+}
+
 function shell(g: Brush, t: Theme, stamp: Stamp, w: number, floor: number, h: number) {
-  const x = Math.floor(w / 2), { wall, floor: ground, ceiling, column } = t.tiles;
+  const x = Math.floor(w / 2), { wall, floor: ground, ceiling } = t.tiles;
   tile(g, stamp, wall, 0, 0, w, floor);
   tile(g, stamp, ground, 0, floor, w, h);
   if (t.tint) {
@@ -136,12 +186,7 @@ function shell(g: Brush, t: Theme, stamp: Stamp, w: number, floor: number, h: nu
   }
   g.fillStyle = '#00000055';
   g.fillRect(0, floor, w, 2);   // where the wall meets the floor
-  const reach = Math.min(172, x - 14);
-  for (const dx of [-reach, reach]) {
-    const size = stamp(id(column), -999, -999, true);
-    if (!size) continue;
-    for (let y = floor + 3; y > -size.h; y -= size.h - 6) stamp(id(column), x + dx - (size.w >> 1), y - size.h, true);
-  }
+  columns(stamp, t, x, floor);
   tile(g, stamp, ceiling, 0, 0, w, 40);
   g.fillStyle = '#00000066';
   g.fillRect(0, 40, w, 1);
@@ -162,6 +207,15 @@ function windows(g: Brush, t: Theme, stamp: Stamp, x: number, floor: number, nig
 
 export interface Way { /** the level it leads to: 0 main, 1 attic or loft, 2 cellar */ go: number; x: number; y: number; w: number; h: number }
 const fill = (g: Brush, color: string, x: number, y: number, w: number, h: number) => { g.fillStyle = color; g.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h)); };
+
+// A hanging lantern's chain, link by link up to the ceiling.
+function chain(g: Brush, x: number, from: number, to: number) {
+  for (let y = to; y > from; y -= 4) {
+    fill(g, '#3d3540', x - 1, y - 3, 3, 3);
+    fill(g, '#8b7f86', x - 1, y - 3, 1, 2);
+    fill(g, '#5b5160', x, y - 4, 1, 1);
+  }
+}
 
 // A wooden ladder from the floor up to a hatch in the ceiling.
 function ladder(g: Brush, x: number, floor: number, top: number) {
@@ -185,7 +239,7 @@ function trapdoor(g: Brush, x: number, floor: number) {
 }
 
 // The attic: bare boards under the roof, rafters and a collar beam, a round window in the gable.
-function attic(g: Brush, t: Theme, stamp: Stamp, w: number, h: number, floor: number, night: number) {
+function attic(g: Brush, t: Theme, stamp: Stamp, w: number, h: number, floor: number) {
   const x = Math.floor(w / 2);
   g.fillStyle = '#1d1411';
   g.fillRect(0, 0, w, h);
@@ -211,7 +265,6 @@ function attic(g: Brush, t: Theme, stamp: Stamp, w: number, h: number, floor: nu
   fill(g, '#7a5232', x - 128, floor - 96, 256, 2);
   for (const dx of [-70, 0, 70]) fill(g, '#3a2418', x + dx - 3, floor - 96, 6, 96);   // posts
   if (t.window) stamp(id(51), x, floor - 70);
-  if (night > .5) fill(g, t.glow + '28', 0, 0, w, h);
 }
 
 // The cellar: stone walls, a vault of arches overhead, dark and cool.
@@ -247,7 +300,7 @@ function stairs(g: Brush, x: number, floor: number) {
 export function room(g: Brush, w: number, h: number, stamp: Stamp, kind: string, night: number, at: { chunk: number; level: number } = { chunk: 0, level: 0 }): Way[] {
   const t = ROOMS[kind] ?? ROOMS.cottage, x = Math.floor(w / 2), floor = Math.round(h * 0.67), reach = Math.min(172, x - 30);
   const ways: Way[] = [];
-  if (at.level === 1) attic(g, t, stamp, w, h, floor, night);
+  if (at.level === 1) attic(g, t, stamp, w, h, floor);
   else if (at.level === 2) cellar(g, stamp, w, h, floor);
   else {
     g.fillStyle = t.wallColors[2];
@@ -269,11 +322,9 @@ export function room(g: Brush, w: number, h: number, stamp: Stamp, kind: string,
     ways.push({ go: 0, x: x + reach - 20, y: floor - 36, w: 70, h: 90 });
   }
   // Wall hangings first, then the floor props from the back, so overlaps read correctly.
-  const order = [...layout(kind, at.chunk, at.level)].sort((a, b) => a[2] - b[2]);
-  for (const [pid, dx, dy] of order) stamp(pid, x + dx, floor + dy);
-  if (night > .5 && at.level !== 1) {
-    g.fillStyle = t.glow + '18';
-    g.fillRect(0, 0, w, h);
+  for (const [pid, dx, dy] of pieces(kind, at, w)) {
+    const size = stamp(pid, x + dx, floor + dy);
+    if (pid === LANTERN && size) chain(g, x + dx, at.level === 1 ? floor - 90 : 40, floor + dy - size.py);
   }
   return ways;
 }

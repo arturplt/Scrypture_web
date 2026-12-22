@@ -221,6 +221,21 @@ export function extendWarren(cv: HTMLCanvasElement, works: WarrenWork[], from: n
   });
 }
 
+/** Which pixels of a chunk's soil are dug out: its own passages and rooms, and what its colony has added (1: open). */
+export function hollow(c: Chunk, works: WarrenWork[], dig: number, warren: number) {
+  const cv = document.createElement('canvas');
+  cv.width = CHUNK;
+  cv.height = 768;
+  const g = cv.getContext('2d', { willReadFrequently: true })!;
+  if (dig > 0) extendGallery(cv, c, 0, dig);
+  if (warren > 0) extendWarren(cv, works, 0, warren);
+  for (const t of c.passages) passage(g, t.points, t.radius, '#1c1825');
+  for (const p of c.chambers) oval(g, p.x, p.y - 4, p.rx, p.ry, '#1c1825');
+  const { data } = g.getImageData(0, 0, CHUNK, 768), open = new Uint8Array(CHUNK * 768);
+  for (let i = 0; i < open.length; i++) open[i] = data[i * 4 + 3] && data[i * 4] !== 0x63 ? 1 : 0;   // (#63392e: the rim of what was dug)
+  return open;
+}
+
 /** Redraw a larder chamber with `n` stores (nuts, berries, roots) lying on its floor. */
 export function restock(cv: HTMLCanvasElement, work: WarrenWork, n: number, art?: TerrainArt) {
   if (!work.chamber) return;

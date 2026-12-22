@@ -73,6 +73,20 @@ export function mountArthur(cv: HTMLCanvasElement, onBobr: () => void): ArthurLa
     }
     return { c, turn: rot * TAU / TURNS };
   };
+  // In a room everybody is as light or dark as the lamps make the spot where they stand (ui/penLamps.ts).
+  const toned = document.createElement('canvas'), tg = toned.getContext('2d')!;
+  const put = (c: HTMLCanvasElement, x: number, y: number, footX: number, footY: number) => {
+    const light = view?.light;
+    if (!light) { g.drawImage(c, x, y); return; }
+    if (toned.width < c.width || toned.height < c.height) { toned.width = Math.max(toned.width, c.width); toned.height = Math.max(toned.height, c.height); }
+    tg.globalCompositeOperation = 'source-over';
+    tg.clearRect(0, 0, toned.width, toned.height);
+    tg.drawImage(c, 0, 0);
+    tg.globalCompositeOperation = 'source-atop';
+    tg.fillStyle = light.tint(footX, footY);
+    tg.fillRect(0, 0, c.width, c.height);
+    g.drawImage(toned, 0, 0, c.width, c.height, x, y, c.width, c.height);
+  };
   const shadow = (x: number, y: number, w: number) => {
     g.fillStyle = SHADOW;
     for (let j = -3; j <= 3; j++) { const d = Math.round(w * Math.sqrt(1 - j * j / 9)); g.fillRect(x - d, y + j, d * 2 + 1, 1); }
@@ -166,11 +180,14 @@ export function mountArthur(cv: HTMLCanvasElement, onBobr: () => void): ArthurLa
       }
       // petting and hugging are drawn as one picture of the two, centred a little ahead of him
       const pair = together(arthur.act), ahead = pair ? Math.round(10 * Math.sin(arthur.a)) : 0;
-      const body = (kind: 'arthur' | 'bobr', b: Body, ox: number, oy: number, up = 0) => ({ y: b.y, x: X(b.x), w: kind === 'bobr' ? 15 : 11 - Math.round(4 * up / HOP), put: () => g.drawImage(pose(kind, b.a, b.phase, b.act).c, X(b.x) + (kind === 'arthur' ? ahead : 0) - ox, Y(b.y) - oy - Math.round(up)) });   // (his shadow stays on the ground, smaller the higher he is)
+      const body = (kind: 'arthur' | 'bobr', b: Body, ox: number, oy: number, up = 0) => ({ y: b.y, x: X(b.x), w: kind === 'bobr' ? 15 : 11 - Math.round(4 * up / HOP), cast: () => v.light?.cast(g, pose(kind, b.a, b.phase, b.act).c, ox - (kind === 'arthur' ? ahead : 0), oy, X(b.x), Y(b.y)), put: () => put(pose(kind, b.a, b.phase, b.act).c, X(b.x) + (kind === 'arthur' ? ahead : 0) - ox, Y(b.y) - oy - Math.round(up), X(b.x), Y(b.y)) });   // (his shadow stays on the ground, smaller the higher he is)
       const row = [body('arthur', arthur, 40, 65, heightOf(party))];
       if (!pair) row.push(body('bobr', bobr, 32, 44));
       if (loose) {
-        row.push({ y: crate.y, x: X(crate.x), w: 11, put: () => {
+        row.push({ y: crate.y, x: X(crate.x), w: 11, cast: () => {
+          const { c, turn } = pose('crate', crate.a, 0, 'Lift');
+          v.light?.cast(g, c, 40 + Math.round(14 * Math.sin(turn)), 65 + Math.round(4.8 * Math.cos(turn)), X(crate.x), Y(crate.y));
+        }, put: () => {
           if (party.haul?.ready) {   // the tether he drags it by, or the handle he pushes and pulls
             const x = X(crate.x), y = Y(crate.y), s = party.haul.side;
             if (party.haul.kind === 'Drag') {
@@ -180,7 +197,7 @@ export function mountArthur(cv: HTMLCanvasElement, onBobr: () => void): ArthurLa
             }
           }
           const { c, turn } = pose('crate', crate.a, 0, 'Lift');   // (the crate is modelled in front of Arthur: moved back under its own spot)
-          g.drawImage(c, X(crate.x) - 40 - Math.round(14 * Math.sin(turn)), Y(crate.y) - 65 - Math.round(4.8 * Math.cos(turn)));
+          put(c, X(crate.x) - 40 - Math.round(14 * Math.sin(turn)), Y(crate.y) - 65 - Math.round(4.8 * Math.cos(turn)), X(crate.x), Y(crate.y));
         } });
       }
       // Back to front, together with what stands on the ground: whatever is nearer than one of them rubs out the part of them it covers, and the scene below shows it.
@@ -192,6 +209,7 @@ export function mountArthur(cv: HTMLCanvasElement, onBobr: () => void): ArthurLa
       for (const t of things) {
         if (t.body) {
           g.globalCompositeOperation = 'source-over';
+          t.body.cast();
           shadow(t.body.x, t.foot, t.body.w);
           if (pair) shadow(X(bobr.x), Y(bobr.y), 15);
           t.body.put();

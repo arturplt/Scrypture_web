@@ -33,8 +33,9 @@ import { penView, type Cover, type ScopeBird } from './penView';
 import { penLight } from './penLight';
 import { scopeIsOn, setScope } from './PenScope';
 import { wildOn } from './penPerf';
-import { cutaway, extendGallery, extendWarren, mouth, oval, restock, type Stamp } from './penCutaway';
-import { room } from './penRooms';
+import { cutaway, extendGallery, extendWarren, hollow, mouth, oval, restock, type Stamp } from './penCutaway';
+import { room, roomScene } from './penRooms';
+import { CAVE_TORCH, caveLamps, caveLight, createRoomLight, type CaveLamp, type Piece, type Sprite } from './penLamps';
 import { createSurface } from './penSurface';
 import { actorFrame, blitActor, sleepMark } from './penResidents';
 import { useT } from '../i18n/useT';
@@ -48,6 +49,7 @@ import { createFlyby } from '../domain/birdFlocks';
 import { BIRDS, birdUrl } from '../domain/birds';
 import type { PenPerf } from './penGl';
 import { createNativeSky } from './nativeSky';
+import { lodUrl } from '../domain/catalog';
 import { penFlag } from './penPerf';
 
 
@@ -130,11 +132,30 @@ export function mountNativePen(cv: HTMLCanvasElement, setLocation: (place: strin
     if (covering && !corner && !FLAT.has(id)) cover.push({ foot: y, draw: (c) => c.drawImage(page, u, v, w, h, sx, sy, w, h) });
     return { w, h, px: e.pivot[0], py: e.pivot[1] };
   };
+  // Lantern and torch light, indoors and underground (penLamps.ts).
+  const sprite = (id: string, normal: boolean): Sprite | null => {
+    const e = painter.catalog?.byId.get(id), img = e && (normal ? painter.normalPage(e) : painter.page(e));
+    return e && img ? { img, rect: e.rect, pivot: e.pivot } : null;
+  };
+  const roomLight = createRoomLight({ albedo: (id) => sprite(id, false), normal: (id) => sprite(id, true), name: (id) => painter.catalog?.byId.get(id)?.name ?? '' });
+  const noFurniture: readonly never[] = [];
+  let furnished: readonly unknown[] = noFurniture, furnishedRev = 0;
+  const caves = new WeakMap<ReturnType<typeof makeChunk>, { key: string; lamps: CaveLamp[]; light: ReturnType<typeof caveLight> | null }>();
+  let cavesMade = 0;
+  /** a chunk's lamps and their light; null until its turn comes (one chunk a frame is worked out) */
+  const caveOf = (entry: ReturnType<typeof makeChunk>) => {
+    const { dig, warren, works } = entry.population, key = Math.floor(dig * 4) + '|' + Math.floor(warren * 4), had = caves.get(entry);
+    if (had?.key === key || cavesMade > 0) return had;
+    cavesMade++;
+    const lamps = had?.lamps ?? caveLamps(entry.data), made = { key, lamps, light: entry.data.marine ? null : caveLight(hollow(entry.data, works, dig, warren), CHUNK, 768, lamps) };
+    caves.set(entry, made);
+    return made;
+  };
   const layer = document.createElement('canvas'), lg = layer.getContext('2d')!;
   let rev = 0, zoomNow = 0, offsetX = 0, offsetY = 0, unit = 1, W = 0, H = 0, dpr = 0, dirty = true, avatar: HTMLCanvasElement | null = null;
   let sky: Sky = { stars: [], lines: [] };
   let viewLeft = 0, viewFloor = 0, insideRoom = -1, suppress = false;
-  let last = 0, clock = 0, acc = 0, skyAt = -Infinity, night = 0, sunX = 0, sunUp = 0;
+  let shade = -1, last = 0, clock = 0, acc = 0, skyAt = -Infinity, night = 0, sunX = 0, sunUp = 0;
   let depth = 0, horizontal = 0, inside = '', trip = store.getState().valley.trip;
   // Evidence the animals leave: tracks where they walk, signs where they fed. Fades in a couple of minutes; a tap on one names its maker and goes in the field notes.
   type Mark = { x: number; back: number; kind: 'track' | 'feed'; species: string; name: string; born: number };
@@ -522,8 +543,11 @@ export function mountNativePen(cv: HTMLCanvasElement, setLocation: (place: strin
       sunUp = Math.max(sun.up, moon.up);
       penView.light = penLight(sun, moon, moonLit(moonPhase(date)), night);
       card.style.setProperty('--night', String(night));
+      shade = -1;
       card.toggleAttribute('data-night', night > 0.005);
     }
+    const under = inside ? 1 : Math.max(0, Math.min(1, depth / 200));
+    if (under !== shade) card.style.setProperty('--scene-night', String(night * (1 - (shade = under))));
     if (!scopeIsOn()) penView.paintBobr?.(now, still);
     const pos = penView.pos + (depth ? horizontal / CHUNK : 0),
       mid = Math.floor(W / 2),
@@ -546,7 +570,7 @@ export function mountNativePen(cv: HTMLCanvasElement, setLocation: (place: strin
     }
     cover.length = 0;
     covering = !!penView.actors?.live;
-    const actors = () => { covering = false; penView.actors?.draw({ canvas: cv, rev, unit, W, H, left, floor, room: inside && inside + ':' + insideRoom, cover,
+    const actors = () => { covering = false; penView.actors?.draw({ canvas: cv, rev, unit, W, H, left, floor, room: inside && inside + ':' + insideRoom, cover, light: inside ? roomLight.light : undefined,
       doors: penView.build.open ? [] : hits.flatMap((p) => p.mark === undefined ? [] : [{ x: Math.round(p.x), mark: p.mark, enter: () => enter(p) }]) }); };
     hits.length = targets.length = markHits.length = 0;
     if (inside) {
@@ -572,16 +596,21 @@ export function mountNativePen(cv: HTMLCanvasElement, setLocation: (place: strin
           }
         }
       }
-      const furniture = store.getState().valley.rooms?.[insideRoom];
-      if (furniture) {
+      const furniture = store.getState().valley.rooms?.[insideRoom] ?? noFurniture, placed: Piece[] = [];
+      let picked: [number, number, number, number] | null = null;
+      if (furniture !== furnished) { furnished = furniture; furnishedRev++; }
+      {
         const cx = Math.floor(W / 2), base = Math.round(H * .67);
         for (const f of [...furniture].sort((a, b) => a.y - b.y)) {
           const size = stamp(f.entry, cx + f.x, base + f.y);
-          if (size && f.id === penView.build.selected) {
-            g.strokeStyle = '#ffe14a';
-            g.strokeRect(cx + f.x - size.px - .5, base + f.y - size.py - .5, size.w + 1, size.h + 1);
-          }
+          placed.push([f.entry, f.x, f.y]);
+          if (size && f.id === penView.build.selected) picked = [cx + f.x - size.px - .5, base + f.y - size.py - .5, size.w + 1, size.h + 1];
         }
+      }
+      roomLight.paint(g, roomScene(inside, at, W, H, night, placed, String(furnishedRev)), now, still);
+      if (picked) {
+        g.strokeStyle = '#ffe14a';
+        g.strokeRect(...picked);
       }
       if (fade > 0) {
         fade = Math.max(0, fade - dt * 3.2);
@@ -686,6 +715,8 @@ export function mountNativePen(cv: HTMLCanvasElement, setLocation: (place: strin
     }
     g.fillStyle = '#211f30';
     g.fillRect(0, floor, W, H);
+    const flicker = still ? 0 : [0, 1, 0, 0, 1, 0, 1, 1][Math.floor(clock * 5) % 8], lit: [CaveLamp, number][] = [];
+    cavesMade = 0;
     const lo = Math.floor((left - 60) / CHUNK), hi = Math.floor((left + W + 60) / CHUNK);
     for (let index = lo; index <= hi; index++) {
       const id = wrapChunk(index), x = index * CHUNK - left;
@@ -709,6 +740,11 @@ export function mountNativePen(cv: HTMLCanvasElement, setLocation: (place: strin
       }
       const { data: c, soil } = entry;
       g.drawImage(soil, x, floor);
+      const cave = floor < H ? caveOf(entry) : undefined;
+      if (cave?.light) {
+        g.drawImage(cave.light.glow[flicker], x, floor);
+        for (const l of cave.lamps) if (floor + l.foot > 0 && floor + l.foot < H + 40) lit.push([l, x]);
+      }
       if (penView.build.tool === 'soil:inspect') {
         for (const route of c.routes) {
           g.fillStyle = '#8af4cd';
@@ -998,15 +1034,37 @@ export function mountNativePen(cv: HTMLCanvasElement, setLocation: (place: strin
         else g.fillRect(px, Math.round(fall), 1, 5);
       }
     }
+    // The dark of the caves, where their torches do not reach.
+    if (floor < H) for (let index = lo; index <= hi; index++) {
+      const entry = chunks.get(wrapChunk(index)), cave = entry && caves.get(entry);
+      if (cave?.light) g.drawImage(cave.light.dark, index * CHUNK - left, floor);
+    }
     if (night > 0) {
       // (the space part of the sky takes no daylight or night shading: it is the same whatever the hour)
       const topSpace = spaceFrom + spaceLen;
       for (let y = 0; y < H; y += 8) {
         const k = y < topSpace ? 1 - spaceAt(y + 4) : 1;
-        if (k <= 0) continue;
+        if (k <= 0 || y >= floor) continue;
         g.fillStyle = 'rgba(10,16,45,' + (night * .52 * k).toFixed(3) + ')';
-        g.fillRect(0, y, W, 8);
+        g.fillRect(0, y, W, Math.min(8, floor - y));
       }
+      // Night does not reach far into the ground. The page darkens the whole picture (app.css, --scene-night): less and less as the view goes down, so what is left of the surface is darkened here instead.
+      if (floor < H) {
+        g.fillStyle = 'rgba(10,16,45,' + (night * .24).toFixed(3) + ')';
+        g.fillRect(0, Math.max(0, floor), W, H);
+      }
+      if (under > 0 && floor > 0) {
+        g.fillStyle = 'rgba(0,0,0,' + (night * .5 * under).toFixed(3) + ')';
+        g.fillRect(0, 0, W, floor);
+      }
+    }
+    for (const [l, x] of lit) {
+      const e = painter.catalog?.byId.get(CAVE_TORCH), small = e?.lod2;
+      if (!e || !small) continue;
+      const img = image(lodUrl(painter.catalog!, e, 'lod2', small)), [, u, v, w, h] = small;
+      if (!img) continue;
+      const lx = x + l.x - (w >> 1), ly = floor + l.foot - h;
+      g.drawImage(img, u, v, w, h, lx, ly, w, h);
     }
     if ((night > .4 ? settings.fireflies : settings.particles) && floor > 0) {
       g.fillStyle = night > .4 ? '#ffda79' : '#fff6bb';
@@ -1097,5 +1155,6 @@ export function mountNativePen(cv: HTMLCanvasElement, setLocation: (place: strin
     penView.scopeBirds = null;
     delete card.dataset.below;
     delete card.dataset.night;
+    card.style.setProperty('--scene-night', '');
   };
 }

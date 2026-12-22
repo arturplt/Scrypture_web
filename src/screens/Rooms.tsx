@@ -2,7 +2,8 @@ import { useEffect, useRef, useState } from 'react';
 import { useI18n } from '../i18n/useT';
 import { navigate } from '../router';
 import { createValleyPainter, type ValleyPainter } from '../ui/penValley';
-import { roomKinds, room } from '../ui/penRooms';
+import { createRoomLight } from '../ui/penLamps';
+import { roomKinds, room, roomScene } from '../ui/penRooms';
 import { PixelButton } from '../ui/PixelButton';
 import { PixelFrame } from '../ui/PixelFrame';
 import './valley.css';
@@ -27,6 +28,12 @@ function RoomView({ kind, painter, ready, night, big, level }: { kind: string; p
     g.drawImage(page, u, v, w, h, corner ? x : x - e.pivot[0], corner ? y : y - e.pivot[1], w, h);
     return { w, h, px: e.pivot[0], py: e.pivot[1] };
   }, kind, night ? 1 : 0, { chunk: kind.length * 7, level });
+    const sprite = (id: string, normal: boolean) => {
+      const e = painter.catalog?.byId.get(id), img = e && (normal ? painter.normalPage(e) : painter.page(e));
+      return e && img ? { img, rect: e.rect, pivot: e.pivot } : null;
+    };
+    const light = createRoomLight({ albedo: (id) => sprite(id, false), normal: (id) => sprite(id, true), name: (id) => painter.catalog?.byId.get(id)?.name ?? '' });
+    light.finish(g, roomScene(kind, { chunk: kind.length * 7, level }, W, H, night ? 1 : 0, [], ''));
   }, [kind, painter, ready, night, level]);
   return <canvas ref={cv} width={W} height={H} className="pixel" style={{ width: '100%', maxWidth: big ? 600 : 300, imageRendering: 'pixelated' }} />;
 }
