@@ -1,5 +1,5 @@
 /**
- * How a sprite takes light that comes from its left or its right: a grey picture of it for each, white where it is turned full to the light. From its
+ * How a sprite takes light that comes from its left or its right: a number for each of its pixels, highest where it is turned full to the light. From its
  * normal map if it has one; else guessed from its own shading, whose painted lights and darks follow the shape. Made once for each sprite.
  */
 export type Side = -1 | 1;
@@ -27,11 +27,30 @@ export function guess(a: Uint8ClampedArray, w: number, h: number): Float32Array 
   return n;
 }
 
-const kept = new Map<string, readonly [HTMLCanvasElement, HTMLCanvasElement] | null>();
-/** both pictures of the sprite at `rect` of `img` (left, right); null if its pixels cannot be read. `key` names it. */
-export function reliefOf(key: string, img: Source, normal: Source | null, rect: readonly number[]): readonly [HTMLCanvasElement, HTMLCanvasElement] | null {
+/** a sprite's cut-out: how much of the light each pixel takes from its left and from its right (0: there is nothing of it there) */
+export interface Cut { w: number; h: number; left: Uint8Array; right: Uint8Array }
+
+/** the cut-out of the pixels `a` (RGBA, w × h), by its normal map or by a guess */
+export function cutOf(a: Uint8ClampedArray, n: Uint8ClampedArray | null, w: number, h: number): Cut {
+  const own = n ? null : guess(a, w, h), left = new Uint8Array(w * h), right = new Uint8Array(w * h);
+  for (let i = 0, j = 0; j < w * h; i += 4, j++) {
+    if (a[i + 3] < 128) continue;
+    const nx = own ? own[j * 2] : n![i + 3] ? n![i] / 127.5 - 1 : 0, nz = own ? own[j * 2 + 1] : n![i + 3] ? n![i + 2] / 127.5 - 1 : 1;
+    left[j] = Math.max(1, 255 * taken(nx, nz, -1)); right[j] = Math.max(1, 255 * taken(nx, nz, 1));
+  }
+  return { w, h, left, right };
+}
+
+const kept = new Map<string, Cut | null>();
+let made = 0;
+/** A few new cut-outs at a time, so walking into new country does not stall a frame: call it before a round. */
+export const freshCuts = () => { made = 0; };
+/** the cut-out of the sprite at `rect` of `img`, made once; null if its pixels cannot be read, or it has to wait for the next round. `key` names it. */
+export function reliefOf(key: string, img: Source, normal: Source | null, rect: readonly number[]): Cut | null {
   const had = kept.get(key);
   if (had !== undefined) return had;
+  if (made >= 6) return null;
+  made++;
   const [x, y, w, h] = rect;
   const read = (s: Source) => {
     const c = document.createElement('canvas');
@@ -40,24 +59,9 @@ export function reliefOf(key: string, img: Source, normal: Source | null, rect: 
     g.drawImage(s, x, y, w, h, 0, 0, w, h);
     return g.getImageData(0, 0, w, h).data;
   };
-  let made: readonly [HTMLCanvasElement, HTMLCanvasElement] | null = null;
-  try {
-    const a = read(img), n = normal && read(normal), own = n ? null : guess(a, w, h);
-    const paint = (side: Side) => {
-      const c = document.createElement('canvas');
-      c.width = w; c.height = h;
-      const g = c.getContext('2d')!, d = g.createImageData(w, h);
-      for (let i = 0, j = 0; i < a.length; i += 4, j += 2) {
-        if (!a[i + 3]) continue;
-        const flat = n && !n[i + 3], k = 255 * (own ? taken(own[j], own[j + 1], side) : flat ? taken(0, 1, side) : taken(n![i] / 127.5 - 1, n![i + 2] / 127.5 - 1, side));
-        d.data[i] = d.data[i + 1] = d.data[i + 2] = k; d.data[i + 3] = a[i + 3];
-      }
-      g.putImageData(d, 0, 0);
-      return c;
-    };
-    made = [paint(-1), paint(1)];
-  } catch { /* (a picture from elsewhere: lit flat) */ }
+  let cut: Cut | null = null;
+  try { cut = cutOf(read(img), normal && read(normal), w, h); } catch { /* (a picture from elsewhere: it is taken for ground) */ }
   if (kept.size > 500) kept.clear();
-  kept.set(key, made);
-  return made;
+  kept.set(key, cut);
+  return cut;
 }

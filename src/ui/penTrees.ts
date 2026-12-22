@@ -89,11 +89,17 @@ export function createPenTree(canvas: CanvasLike, design: TreeDesign, scale = 1)
   // (the bare pictures are only a swap: they load on the side, and a part whose bare picture is not there (yet, or at all) is drawn as it is, so they never hold the tree back)
   for (const t of [tree, ...young]) for (const p of t.parts) { const b = bareFile(sp.id, plainOf(p.file)); if (b) imageOf(src(b)); }
   const full = env.makeCanvas(canvas.width, canvas.height);   // (the tree at its own size, before it is shrunk to its age)
-  let shown = '';
+  const extras = [tree, ...young].flatMap(t => t.parts.map(p => bareFile(sp.id, plainOf(p.file)))).filter((b): b is string => !!b).map(b => imageOf(src(b)));
+  let shown = '', asked = '';
+  // A grown tree's trunk is drawn a row at a time and its forks a column at a time, but the wind only shifts them whole: each is put together once.
+  const whole = new Map<string, { art: CanvasLike; l: number }>();
   const t: PenTree = {
     canvas, design, version: 0,
     update(age, push, turb, wave) {
+      const ask = `${age},${push},${turb},${wave}`;
+      if (ask === asked) return;   // (the same moment again)
       if (!imgs.every(i => i.complete && i.naturalWidth > 0)) return;
+      if (extras.every(i => i.complete)) asked = ask;
       const { tree: now, scale: grown } = age === null ? { tree, scale: 1 } : treeAtAge(tree, age, young);
       const pose = treePose(now, push, turb, wave), key = `${grown}|` + now.parts.map((p, i) => `${pictureOf(p.file).src.slice(-12)}:${p.x},${p.y},${p.w},${p.h}:${pose[i]}`).join();
       if (key === shown) return;
@@ -103,14 +109,30 @@ export function createPenTree(canvas: CanvasLike, design: TreeDesign, scale = 1)
       g.imageSmoothingEnabled = out.imageSmoothingEnabled = false;
       g.setTransform(scale, 0, 0, scale, 0, 0);
       g.clearRect(0, 0, full.width / scale, full.height / scale);
-      for (const i of now.parts.map((_, i) => i).sort((a, b) => now.parts[a].z - now.parts[b].z)) {
-        const p = now.parts[i], x = p.x + pad + pose[i], plain = pictureOf(p.file), img = pic(p.shade ? inShade(plain, p.shade) : plain);
+      const part = (g: Ctx2, i: number, x: number) => {
+        const p = now.parts[i], plain = pictureOf(p.file), img = pic(p.shade ? inShade(plain, p.shade) : plain);
         if (p.rows) { for (let r = 0; r < p.rows.length; r++) { const o = p.rows[r]; const rowsOf = o.w < plain.naturalWidth ? spansOf(plain) : [], sp2 = rowsOf[o.sy] ?? rowsOf[o.sy - 1] ?? rowsOf[o.sy - 2] ?? rowsOf[o.sy + 1];   // (an empty row of the picture takes the one next to it, so the trunk has no gap)
           if (rowsOf.length) { if (sp2) { const width = sp2.to - sp2.from + 1, dw = Math.max(1, Math.round(width * o.w / plain.naturalWidth)), dx = x + o.x + Math.round((o.w - dw) / 2); g.drawImage(img, sp2.from, o.sy, width, 1, dx, p.y + r, dw, 1); } }
           else g.drawImage(img, 0, o.sy, plain.naturalWidth, 1, x + o.x, p.y + r, o.w, 1); } }   // (a bent or narrowing trunk, a row at a time)
         else if (p.kind === 'fork') for (let c = 0; c < p.w; c++) g.drawImage(img, c, 0, 1, p.h - foot[c % foot.length], x + c, p.y, 1, p.h - foot[c % foot.length]);   // (never mirrored)
         else if (p.flip) { g.setTransform(-scale, 0, 0, scale, scale * (x + p.w), scale * p.y); g.drawImage(img, 0, 0, p.sw ?? p.w, p.sh ?? p.h, 0, 0, p.w, p.h); g.setTransform(scale, 0, 0, scale, 0, 0); }
         else g.drawImage(img, 0, 0, p.sw ?? p.w, p.sh ?? p.h, x, p.y, p.w, p.h);
+      };
+      for (const i of now.parts.map((_, i) => i).sort((a, b) => now.parts[a].z - now.parts[b].z)) {
+        const p = now.parts[i], x = p.x + pad + pose[i];
+        if (now !== tree || scale !== 1 || !(p.rows || p.kind === 'fork')) { part(g, i, x); continue; }
+        const key = i + pictureOf(p.file).src;
+        let c = whole.get(key);
+        if (!c) {
+          const l = p.rows ? Math.floor(Math.min(...p.rows.map(o => o.x))) - 1 : 0, r = p.rows ? Math.ceil(Math.max(...p.rows.map(o => o.x + o.w))) + 1 : p.w;
+          const art = env.makeCanvas(r - l, p.rows?.length ?? p.h), cg = ctx2(art);
+          if (!cg) { part(g, i, x); continue; }
+          cg.imageSmoothingEnabled = false;
+          cg.translate(-(p.x + l), -p.y);
+          part(cg, i, p.x);
+          whole.set(key, c = { art, l });
+        }
+        g.drawImage(pic(c.art), x + c.l, p.y);
       }
       out.clearRect(0, 0, canvas.width, canvas.height);
       if (grown > 0) {   // shrunk towards where it stands

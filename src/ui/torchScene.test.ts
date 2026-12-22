@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { fall, ray, REACH } from './torchScene';
-import { guess, taken } from './torchRelief';
+import { fall, ray, REACH, shine, SIZE, type Standing } from './torchScene';
+import { type Cut, guess, taken } from './torchRelief';
 
 describe('the torch on the meadow', () => {
   it('fades to nothing at its reach', () => {
@@ -26,5 +26,40 @@ describe('the torch on the meadow', () => {
     expect(at(5)).toBeLessThan(-.2);
     expect(at(15)).toBeGreaterThan(.2);
     expect(Math.abs(at(10))).toBeLessThan(.05);
+  });
+});
+
+describe('the light worked out', () => {
+  const [W, H] = SIZE, block = (w: number, h: number): Cut => ({ w, h, left: new Uint8Array(w * h).fill(255), right: new Uint8Array(w * h).fill(255) });
+  const fire = { x: 200, y: 160, foot: 200 };
+  const at = (things: Standing[]) => {
+    const out = new Uint8Array(W * H);
+    shine(fire, things, 110, 240, [0, 0], out);
+    return (x: number, y: number) => out[(y - (fire.foot - (H - REACH / 2 - 2))) * W + x - (fire.x - REACH)];
+  };
+  const stands = (foot: number, x = 190, w = 20, h = 60): Standing => ({ foot, cut: block(w, h), x, y: foot - h });
+  it('lights the ground, and nothing above it', () => {
+    const v = at([]);
+    expect(v(200, 205)).toBeGreaterThan(4);
+    expect(v(200, 100)).toBe(0);
+  });
+  it('keeps the front of a tree dark when he is behind it, and lights it when he is before it', () => {
+    expect(at([stands(215)])(200, 190)).toBe(0);
+    expect(at([stands(185)])(200, 160)).toBeGreaterThan(3);
+  });
+  it('throws its shadow towards the viewer from behind it, and away from him from before it', () => {
+    const open = at([]);
+    expect(at([stands(210)])(200, 220)).toBeLessThan(open(200, 220) / 2);
+    expect(at([stands(190, 190, 20, 30)])(200, 215)).toBe(open(200, 215));
+    expect(at([stands(190, 150, 20, 30)])(130, 184)).toBeLessThan(open(130, 184));
+  });
+  it('throws a shadow on what stands further back', () => {
+    const back = stands(165, 180, 40, 80);
+    expect(at([back, stands(185)])(215, 140)).toBeLessThan(at([back])(215, 140) / 2);
+  });
+  it('lets Bóbr throw one without lighting him here', () => {
+    const v = at([{ ...stands(210), only: true }]);
+    expect(v(200, 205)).toBe(at([])(200, 205));
+    expect(v(200, 220)).toBeLessThan(3);
   });
 });

@@ -30,8 +30,8 @@ const LAND_LIFT = 5;
 import { eaves, lodgers, mouseHole } from './penLodgers';
 import { createValleyPainter } from './penValley';
 import { penView, type Cover, type ScopeBird } from './penView';
-import { createTorchScene } from './torchScene';
-import { reliefOf } from './torchRelief';
+import { createTorchScene, type Standing, within } from './torchScene';
+import { freshCuts, reliefOf } from './torchRelief';
 import { createLighter } from './catalogLight';
 import type { CatalogEntry } from '../domain/catalog';
 import { penLight } from './penLight';
@@ -128,7 +128,7 @@ export function mountNativePen(cv: HTMLCanvasElement, setLocation: (place: strin
   let covering = false;
   const FLAT = new Set(['w-HOM-069', 'w-HOM-070', 'w-HOM-151', 'w-HOM-193']);
   const torchScene = createTorchScene(), lighter = createLighter();
-  let glow: ReturnType<typeof torchScene> | null = null, glowAt = { now: 0, place: '', left: 0, floor: 0 };
+  let glow: ReturnType<typeof torchScene> | null = null, glowAt = { now: 0, place: '', left: 0, floor: 0, waited: 0 };
   const stamp: Stamp = (id, x, y, corner) => {
     const e = painter.catalog?.byId.get(id), page = e && painter.page(e);
     if (!e || !page) return;
@@ -138,9 +138,9 @@ export function mountNativePen(cv: HTMLCanvasElement, setLocation: (place: strin
     const open = covering && !corner && y <= viewFloor + 4, normal = open ? painter.normalPage(e) : null, lit = normal && lighter.lit(e, page, normal, penView.light, false);
     if (lit) g.drawImage(lit, sx, sy);
     else g.drawImage(page, u, v, w, h, sx, sy, w, h);
-    if (covering && !corner && !FLAT.has(id)) cover.push({ foot: y, span: [sx, sx + w], draw: (c) => c.drawImage(page, u, v, w, h, sx, sy, w, h), relief: (c, side) => {
-      const pair = reliefOf('s|' + id + (normal ? '|n' : ''), page, normal, e.rect);
-      if (pair) c.drawImage(pair[side < 0 ? 0 : 1], sx, sy); else c.drawImage(page, u, v, w, h, sx, sy, w, h);
+    if (covering && !corner && !FLAT.has(id)) cover.push({ foot: y, draw: (c) => c.drawImage(page, u, v, w, h, sx, sy, w, h), cuts: (near, add) => {
+      const cut = near(y, sx, sx + w) ? reliefOf('s|' + id + (normal ? '|n' : ''), page, normal, e.rect) : null;
+      if (cut) add({ foot: y, cut, x: sx, y: sy });
     } });
     return { w, h, px: e.pivot[0], py: e.pivot[1] };
   };
@@ -163,7 +163,10 @@ export function mountNativePen(cv: HTMLCanvasElement, setLocation: (place: strin
     caves.set(entry, made);
     return made;
   };
-  const layer = document.createElement('canvas'), lg = layer.getContext('2d')!;
+  // The ranges, the land and the stars are kept, each on a sheet of its own, until something about them changes.
+  const layers = (['ranges', 'land'] as const).map((kind) => { const c = document.createElement('canvas'); return { kind, c, g: c.getContext('2d')!, key: '' }; });
+  const starSheet = document.createElement('canvas'), sg = starSheet.getContext('2d')!;
+  let starKey = '', starAt = NaN;
   let rev = 0, zoomNow = 0, offsetX = 0, offsetY = 0, unit = 1, W = 0, H = 0, dpr = 0, dirty = true, avatar: HTMLCanvasElement | null = null;
   let sky: Sky = { stars: [], lines: [] };
   let viewLeft = 0, viewFloor = 0, insideRoom = -1, suppress = false;
@@ -513,12 +516,13 @@ export function mountNativePen(cv: HTMLCanvasElement, setLocation: (place: strin
       unit = size.unit;
       W = size.width;
       H = size.height;
-      cv.width = layer.width = W;
+      cv.width = starSheet.width = W;
+      starKey = '';
+      for (const l of layers) { l.c.width = W; l.c.height = 240; l.g.imageSmoothingEnabled = false; l.key = ''; }
       cv.height = H;
-      layer.height = 240;
       cv.style.width = W * unit + 'px';
       cv.style.height = H * unit + 'px';
-      g.imageSmoothingEnabled = lg.imageSmoothingEnabled = false;
+      g.imageSmoothingEnabled = false;
       const base = host.getBoundingClientRect();
       const sx = Math.round(base.left * dpr) / dpr - base.left, sy = Math.round(base.top * dpr) / dpr - base.top;
       cv.style.left = sx + 'px';
@@ -550,10 +554,11 @@ export function mountNativePen(cv: HTMLCanvasElement, setLocation: (place: strin
       day = Math.floor(date.getTime() / 86400000);
       night = nightness(sun);
       nativeSky?.setTime(date, night);
-      if (night > .3 || depth < -H * .1) sky = starSky(date);
+      if ((night > .3 || depth < -H * .1) && !(Math.abs(date.getTime() - starAt) < 30000)) { sky = starSky(date); starAt = date.getTime(); }   // (in half a minute they turn by a tenth of a pixel)
       sunX = sun.up > 0 ? sun.x : moon.x;
       sunUp = Math.max(sun.up, moon.up);
-      penView.light = penLight(sun, moon, moonLit(moonPhase(date)), night);
+      const light = penLight(sun, moon, moonLit(moonPhase(date)), night);
+      if (light.some((v, i) => v !== penView.light[i])) penView.light = light;   // (the same one while it has not moved: what it lights is kept by it)
       card.style.setProperty('--night', String(night));
       shade = -1;
       card.toggleAttribute('data-night', night > 0.005);
@@ -667,22 +672,28 @@ export function mountNativePen(cv: HTMLCanvasElement, setLocation: (place: strin
       if (named) namedAt = { x: hover.x, y: hover.y };
     }
     if (starFade > 0) {
-      // Real figures, projected for the real hour: south in the middle, the whole horizon across.
-      for (const [p, q] of stars.lines) {
-        const x0 = p.x * W, y0 = p.y * starH, x1 = q.x * W, y1 = q.y * starH, n = Math.ceil(Math.hypot(x1 - x0, y1 - y0) / 3);
-        const lit = p.figure === named, high = spaceAt((y0 + y1) / 2);
-        g.fillStyle = 'rgba(' + (lit ? '255,244,200' : '190,210,255') + ',' + Math.min(1, Math.max(.2 * nightFade, high * (lit ? .95 : .6))).toFixed(3) + ')';
-        for (let k = 1; k < n; k++) g.fillRect(Math.round(x0 + (x1 - x0) * k / n), Math.round(y0 + (y1 - y0) * k / n), 1, 1);
+      const key = [starAt, starH, nightFade.toFixed(2), spaceFrom, spaceLen, named].join();
+      if (key !== starKey) {
+        starKey = key;
+        starSheet.height = Math.max(1, starH);   // (which also wipes it)
+        // Real figures, projected for the real hour: south in the middle, the whole horizon across.
+        for (const [p, q] of stars.lines) {
+          const x0 = p.x * W, y0 = p.y * starH, x1 = q.x * W, y1 = q.y * starH, n = Math.ceil(Math.hypot(x1 - x0, y1 - y0) / 3);
+          const lit = p.figure === named, high = spaceAt((y0 + y1) / 2);
+          sg.fillStyle = 'rgba(' + (lit ? '255,244,200' : '190,210,255') + ',' + Math.min(1, Math.max(.2 * nightFade, high * (lit ? .95 : .6))).toFixed(3) + ')';
+          for (let k = 1; k < n; k++) sg.fillRect(Math.round(x0 + (x1 - x0) * k / n), Math.round(y0 + (y1 - y0) * k / n), 1, 1);
+        }
+        for (const st of stars.stars) {
+          const x = Math.round(st.x * W), y = Math.round(st.y * starH), high = spaceAt(y) > .5 ? 1 : 0;
+          sg.globalAlpha = Math.max(nightFade, spaceAt(y));
+          sg.fillStyle = st.figure && st.figure === named ? '#fffbe0' : st.mag < 1 ? '#fff4d8' : '#f4f1ff';
+          sg.fillRect(x, y, 1, 1);
+          if (st.mag < 2.6 + high * 1.2) sg.fillRect(x - 1, y, 3, 1), sg.fillRect(x, y - 1, 1, 3);
+          if (st.mag < .9 + high * 1.1) sg.fillRect(x - 2, y, 5, 1), sg.fillRect(x, y - 2, 1, 5);
+        }
+        sg.globalAlpha = 1;
       }
-      for (const st of stars.stars) {
-        const x = Math.round(st.x * W), y = Math.round(st.y * starH), high = spaceAt(y) > .5 ? 1 : 0;
-        g.globalAlpha = Math.max(nightFade, spaceAt(y));
-        g.fillStyle = st.figure && st.figure === named ? '#fffbe0' : st.mag < 1 ? '#fff4d8' : '#f4f1ff';
-        g.fillRect(x, y, 1, 1);
-        if (st.mag < 2.6 + high * 1.2) g.fillRect(x - 1, y, 3, 1), g.fillRect(x, y - 1, 1, 3);
-        if (st.mag < .9 + high * 1.1) g.fillRect(x - 2, y, 5, 1), g.fillRect(x, y - 2, 1, 5);
-      }
-      g.globalAlpha = 1;
+      g.drawImage(starSheet, 0, 0);
     }
     constellationName = named ? { text: named, x: namedAt.x, y: namedAt.y } : null;
     if (sunUp > 0) {
@@ -706,9 +717,10 @@ export function mountNativePen(cv: HTMLCanvasElement, setLocation: (place: strin
     if (floor > 0) {
       g.fillStyle = groundRegion(pos).soil[0];
       g.fillRect(0, floor - GROUND_H - LAND_LIFT - 20, W, LAND_LIFT + 26);
-      for (const kind of ['ranges', 'land'] as const) {
-        painter.backdrop(lg, kind, Math.round(pos * CHUNK / (kind === 'ranges' ? 4 : 2)) - mid, W, buildings);
-        g.drawImage(layer, 0, floor - GROUND_H - 122 - LAND_LIFT + 6);   // (the ranges and land stand LAND_LIFT above the ground's top edge; the gap is filled with the ground's own colour)
+      for (const l of layers) {
+        const s0 = Math.round(pos * CHUNK / (l.kind === 'ranges' ? 4 : 2)) - mid, key = `${s0} ${buildings} ${painter.ready}`;
+        if (key !== l.key) l.key = painter.backdrop(l.g, l.kind, s0, W, buildings) ? key : '';
+        g.drawImage(l.c, 0, floor - GROUND_H - 122 - LAND_LIFT + 6);   // (the ranges and land stand LAND_LIFT above the ground's top edge; the gap is filled with the ground's own colour)
       }
       perches = surface(g, left, floor, W, st.valley.placed, settings, penView.light, clock, covering ? cover : undefined);
       for (const b of st.valley.placed) {
@@ -818,7 +830,10 @@ export function mountNativePen(cv: HTMLCanvasElement, setLocation: (place: strin
             if (img) {
               const normal = suffix === 'albedo' ? image(name + '_normal.png') : null;
               g.drawImage((normal && lighter.lit({ id: name, rect } as unknown as CatalogEntry, img, normal, penView.light, false)) ?? img, dx - 48, floor - 115);
-              if (covering) cover.push({ foot: floor - 21, span: [dx - 48, dx + 48], draw: (k) => k.drawImage(img, dx - 48, floor - 115), relief: normal ? (k, side) => k.drawImage(reliefOf(name, img, normal, rect)?.[side < 0 ? 0 : 1] ?? img, dx - 48, floor - 115) : undefined });
+              if (covering) cover.push({ foot: floor - 21, draw: (k) => k.drawImage(img, dx - 48, floor - 115), cuts: (near, add) => {
+                const cut = near(floor - 21, dx - 48, dx + 48) ? reliefOf(name + suffix + (normal ? '|n' : ''), img, normal, rect) : null;
+                if (cut) add({ foot: floor - 21, cut, x: dx - 48, y: floor - 115 });
+              } });
             }
           }}
         // Barns and sheds wear the cottage's walls, with their trade stacked at the door; swallows nest under every roof in their season.
@@ -949,7 +964,10 @@ export function mountNativePen(cv: HTMLCanvasElement, setLocation: (place: strin
           ({ img, f } = lastFrame);
         }
         blitActor(g, img, f, ax, ay, a.dir, sc);
-        if (covering && onGround(a)) { const art = img, frame = f, dir = a.dir; cover.push({ foot: ay, span: [ax - f.w, ax + f.w], draw: (k) => blitActor(k, art, frame, ax, ay, dir, sc) }); }
+        if (covering && onGround(a)) { const art = img, frame = f, dir = a.dir; cover.push({ foot: ay, draw: (k) => blitActor(k, art, frame, ax, ay, dir, sc), cuts: (near, add) => {
+          const w = frame.w * sc, cut = near(ay, ax - w / 2, ax + w / 2) ? reliefOf(`${frame.url}|${frame.sx}|${frame.sy}`, art, null, [frame.sx, frame.sy, frame.w, frame.h]) : null;
+          if (cut) add({ foot: ay, cut, x: ax - Math.floor(w / 2), y: ay - Math.round(frame.foot * sc), flip: dir < 0, scale: sc });
+        } }); }
         if (a.state === 'sleep') sleepMark(g, ax + Math.round(f.w * .23 * sc), ay - Math.round(f.foot * .8 * sc) - 4, clock + a.slot);
         targets.push({ a, key: id + '-' + a.slot + '-' + a.species.id, x: ax, y: ay - (f.foot - f.h / 2) * sc, w: f.w * sc, h: f.h * sc });
       }
@@ -1074,12 +1092,15 @@ export function mountNativePen(cv: HTMLCanvasElement, setLocation: (place: strin
     // Arthur's torch gives the meadow round him its colours back: what stands behind it, not the backs of what stands before it.
     const torch = penView.actors?.live ? penView.torch : null;
     if (torch && night > .05 && floor > 0) {
-      // (put together at most thirty times a second, ten if he stands still, and moved along with the ground in between)
+      // (put together at most thirty times a second, ten if he stands still, never two frames running, and moved along with the ground in between)
       const place = `${Math.round(torch.x)},${Math.round(torch.y)},${torch.foot},${left},${floor}`, age = now - glowAt.now;
-      if (!glow || age < 0 || age > (place === glowAt.place ? 95 : 30)) {
-        const at = (c: Cover): Cover => ({ foot: c.foot + floor, draw: (k) => { k.save(); k.translate(-left, floor); c.draw(k); k.restore(); } });
-        glow = torchScene({ x: Math.round(torch.x) - left, y: floor + Math.round(torch.y), foot: floor + torch.foot }, cover, torch.casts.map(at), floor - GROUND_H, floor);
-        glowAt = { now, place, left, floor };
+      if (!glow || age < 0 || (age > (place === glowAt.place ? 95 : 30) && ++glowAt.waited > 1)) {
+        const fire = { x: Math.round(torch.x) - left, y: floor + Math.round(torch.y), foot: floor + torch.foot }, things: Standing[] = [];
+        freshCuts();
+        for (const c of cover) c.cuts?.((foot, x0, x1) => within(fire, foot, x0, x1), (o) => things.push(o));
+        for (const o of torch.casts) things.push({ ...o, foot: o.foot + floor, x: o.x - left, y: o.y + floor, only: true });
+        glow = torchScene(fire, things, floor - GROUND_H, floor, [left, -floor]);
+        glowAt = { now, place, left, floor, waited: 0 };
       }
       g.save();
       g.globalCompositeOperation = 'color-dodge';

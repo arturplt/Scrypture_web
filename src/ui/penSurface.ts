@@ -11,6 +11,7 @@ import type { ValleyPainter } from './penValley';
 import type { PenLight } from './penLight';
 import { penView, type Cover } from './penView';
 import { reliefOf } from './torchRelief';
+import type { Standing } from './torchScene';
 import { groundRegion } from '../domain/ground';
 
 /** How far the meadow reaches up from the floor line, as in /build: the ground band is this tall, with the four rows of things standing on it at these feet (from the floor line, nearest last). */
@@ -20,6 +21,11 @@ export const ROW_FEET = [-100, -72, -42, -8];
 export const GROUND_EXTRA = GROUND_H - 61;
 const STRIP_H = 340;
 
+/** a short name for a design, for as long as it is around */
+const names = new WeakMap<object, number>();
+let named = 0;
+const nameOf = (o: object) => { let n = names.get(o); if (!n) names.set(o, n = ++named); return n; };
+
 // Cache the stationary scenery separately from the rigged Floralite specimens.
 // A margin on both sides lets the camera walk without rebuilding four rows.
 export function createSurface(painter: ValleyPainter) {
@@ -28,8 +34,9 @@ export function createSurface(painter: ValleyPainter) {
   const path = document.createElement('canvas'), strip = document.createElement('canvas');
   // the four rows are kept apart too, so that whoever walks among them can go behind the nearer ones
   const rows = ROW_FEET.map(() => document.createElement('canvas'));
-  // and, once a torch is carried by night, how each of them takes light from its left and its right
-  const reliefs = ROW_FEET.map(() => [-1, 1].map(() => document.createElement('canvas'))), fresh = ROW_FEET.map(() => [false, false]);
+  // and, once a torch is carried by night, the cut-outs of what stands in each of them (from the row's own left edge and foot)
+  const cuts: (Standing[] | null)[] = ROW_FEET.map(() => null);
+  let wait = ROW_FEET.map(() => 0);
   const pg = path.getContext('2d')!, sg = strip.getContext('2d')!;
   path.height = 240;
   for (const r of rows) r.height = 240;
@@ -57,7 +64,8 @@ export function createSurface(painter: ValleyPainter) {
       previous = built;
       previousLight = key;
       middle = (left + w / 2) / CHUNK;
-      for (const f of fresh) f.fill(false);
+      cuts.fill(null);
+      wait = wait.map(() => 60);
       sg.clearRect(0, 0, strip.width, strip.height);
       // the ground, as in /build: soil colour, then repeating strips of each biome's ground, nearer ones lower
       const top = STRIP_H - GROUND_H, [upper, lower] = groundRegion((left + w / 2) / CHUNK).soil, soil = sg.createLinearGradient(0, top, 0, STRIP_H);
@@ -79,20 +87,20 @@ export function createSurface(painter: ValleyPainter) {
       const x = origin - left;
       rows.forEach((row, i) => {
         const y = floor + ROW_FEET[i] - (row.height - 1);
-        cover.push({ foot: floor + ROW_FEET[i], draw: (c) => c.drawImage(row, x, y), relief: (c, side) => {
-          const k = side < 0 ? 0 : 1, r = reliefs[i][k];
-          if (!fresh[i][k]) {
-            r.width = row.width; r.height = row.height;
-            painter.row(r.getContext('2d')!, i, middle, CHUNK, origin, r.width, r.height, built, { scale: 1, relief: side });
-            fresh[i][k] = true;
+        cover.push({ foot: floor + ROW_FEET[i], draw: (c) => c.drawImage(row, x, y), cuts: (near, add) => {
+          let all = cuts[i];
+          if (!all || wait[i]) {   // (until every sprite's cut-out is there)
+            const got: Standing[] = [];
+            const done = painter.row(row.getContext('2d')!, i, middle, CHUNK, origin, row.width, row.height, built, { scale: 1, cuts: (cut, cx, cy, flip) => got.push({ foot: 0, cut, x: cx, y: cy, flip }) });
+            wait[i] = done ? 0 : wait[i] - 1;
+            all = cuts[i] = got;
           }
-          c.drawImage(r, x, y);
+          const foot = floor + ROW_FEET[i];
+          for (const o of all) if (near(foot, x + o.x, x + o.x + o.cut.w)) add({ ...o, foot, x: x + o.x, y: y + o.y });
         } });
       });
     }
     perches.clear();
-    const t = settings.wind ? Math.floor(time * 10) / 10 : 0;
-    const wind = windAt(t);
     const designs = settings.trees ?? DEFAULT_TREES, flowers = settings.plants ?? DEFAULT_PLANTS;
     for (let n = Math.floor((left - OAK_W / 2) / CHUNK); n <= Math.floor((left + w + OAK_W / 2) / CHUNK); n++) {
       const id = wrapChunk(n), r = Math.floor(id / REGION_PW), x = n * CHUNK - left;
@@ -107,6 +115,8 @@ export function createSurface(painter: ValleyPainter) {
           tree = createPenTree(cv, design);
           trees.set(k, tree);
         }
+        // (the wind's step comes to each tree at a moment of its own, so they are not all painted in one frame)
+        const late = k / designs.length, t = settings.wind ? (Math.floor(time * 10 + late) - late) / 10 : 0, wind = windAt(t);
         tree.update(null, settings.wind ? wind.lean * wind.gust : 0, settings.wind ? wind.turbulence : 0, wavePhase(t, 1.3));
         const points = perchPoints(design);
         if (points?.length) {
@@ -117,11 +127,11 @@ export function createSurface(painter: ValleyPainter) {
             ),
           );
         }
-        const art = tree.canvas as HTMLCanvasElement, tx = x + 114 - Math.floor(OAK_W / 2);
+        const art = tree.canvas as HTMLCanvasElement, shown = tree.version > 0, tx = x + 114 - Math.floor(OAK_W / 2);
         g.drawImage(art, tx, floor - OAK_H - 34);
-        cover?.push({ foot: floor - 34, span: [tx, tx + OAK_W], draw: (c) => c.drawImage(art, tx, floor - OAK_H - 34), relief: (c, side) => {   // (made once, as it first stood: the wind moves it by a pixel or two)
-          const pair = reliefOf('tree|' + JSON.stringify(design), art, null, [0, 0, OAK_W, OAK_H]);
-          c.drawImage(pair ? pair[side < 0 ? 0 : 1] : art, tx, floor - OAK_H - 34);
+        cover?.push({ foot: floor - 34, draw: (c) => c.drawImage(art, tx, floor - OAK_H - 34), cuts: (near, add) => {   // (made once, as it first stood: the wind moves it by a pixel or two)
+          const cut = near(floor - 34, tx, tx + OAK_W) && shown ? reliefOf('tree|' + nameOf(design), art, null, [0, 0, OAK_W, OAK_H]) : null;
+          if (cut) add({ foot: floor - 34, cut, x: tx, y: floor - OAK_H - 34 });
         } });
       }
       const k = id % flowers.length, design = flowers[k];
@@ -131,11 +141,11 @@ export function createSurface(painter: ValleyPainter) {
         plants.set(k, plant);
       }
       plant.update();
-      const art = plant.canvas as HTMLCanvasElement, px = x + 221 - Math.floor(art.width / 2);
+      const art = plant.canvas as HTMLCanvasElement, grown = plant.version > 0, px = x + 221 - Math.floor(art.width / 2);
       g.drawImage(art, px, floor - 24);
-      cover?.push({ foot: floor - 24, span: [px, px + art.width], draw: (c) => c.drawImage(art, px, floor - 24), relief: (c, side) => {
-        const pair = reliefOf('plant|' + art.width + JSON.stringify(design), art, null, [0, 0, art.width, art.height]);
-        c.drawImage(pair ? pair[side < 0 ? 0 : 1] : art, px, floor - 24);
+      cover?.push({ foot: floor - 24, draw: (c) => c.drawImage(art, px, floor - 24), cuts: (near, add) => {
+        const cut = near(floor - 24, px, px + art.width) && grown ? reliefOf('plant|' + nameOf(design), art, null, [0, 0, art.width, art.height]) : null;
+        if (cut) add({ foot: floor - 24, cut, x: px, y: floor - 24 });
       } });
     }
     return perches;

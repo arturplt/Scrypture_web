@@ -11,7 +11,7 @@ import { pondScale, visiblePonds } from '../domain/ponds';
 import { loadCatalog, lodUrl, reducedTier, type Catalog, type CatalogEntry } from '../domain/catalog';
 import { PATH_ROWS, valeUrls, VALE_REGION_COUNT, VALE_ROWS } from '../domain/vale';
 import type { PenPerf } from './penGl';
-import { reliefOf } from './torchRelief';
+import { type Cut, reliefOf } from './torchRelief';
 import { createLighter } from './catalogLight';
 import { ByteLru } from '../domain/byteLru';
 import { pondPlants } from '../domain/pondPlants';
@@ -53,7 +53,7 @@ export interface ValleyPainter {
   /** the region pictures along the backdrop: `kind` which plane; `s0` the canvas pixel at its left edge (the plane is VALE_REGION_COUNT tiles round); `buildings` with the villages or without; `scale` canvas pixels a picture pixel (the pen paints at the screen's own pixels, so its scrolling never resamples). Returns whether every picture needed was in. */
   backdrop(g: CanvasRenderingContext2D, kind: 'ranges' | 'land', s0: number, w: number, buildings: boolean, scale?: number): boolean;
   /** the things of one row, around `pos` (pen widths): `ppw` canvas pixels a pen width, `s0` the canvas pixel of the valley's 0 at the left edge (unwrapped, as pos * ppw - …). Returns whether every picture needed was in. */
-  row(g: CanvasRenderingContext2D, row: number, pos: number, ppw: number, s0: number, w: number, h: number, built: readonly Built[], opts?: { wild?: boolean; selected?: string | null; /** light the sprites that have normal maps (catalogLight.ts) */ light?: PenLight; /** paint how each sprite takes light from its left (-1) or its right (1) instead (torchRelief.ts) */ relief?: -1 | 1; /** canvas pixels a sprite pixel (default 1): see `backdrop` */ scale?: number }): boolean;
+  row(g: CanvasRenderingContext2D, row: number, pos: number, ppw: number, s0: number, w: number, h: number, built: readonly Built[], opts?: { wild?: boolean; selected?: string | null; /** light the sprites that have normal maps (catalogLight.ts) */ light?: PenLight; /** paint nothing: give each sprite's cut-out, its top left corner and whether it is mirrored (torchRelief.ts); the answer is false if some are still to come */ cuts?: (cut: Cut, x: number, y: number, flip: boolean) => void; /** canvas pixels a sprite pixel (default 1): see `backdrop` */ scale?: number }): boolean;
   /** an entry's sprite page, when it is in */
   page(e: CatalogEntry): HTMLImageElement | null;
   /** an entry's normal map page, when it has one and it is in */
@@ -205,8 +205,7 @@ export function createValleyPainter(onReady: () => void): ValleyPainter {
       return sorted;   // (farther first: nearer things are drawn over them)
     },
     row(g, row, pos, ppw, s0, w, h, built, opts = {}) {
-      g.imageSmoothingEnabled = false;
-      g.clearRect(0, 0, w, h);
+      if (!opts.cuts) { g.imageSmoothingEnabled = false; g.clearRect(0, 0, w, h); }
       const c = p.catalog, sc = opts.scale ?? 1;
       if (!c) return false;
       let all = !!p.layout || opts.wild === false, usedLight = false;
@@ -224,22 +223,23 @@ export function createValleyPainter(onReady: () => void): ValleyPainter {
         if (url && !small && !images.get(url)?.complete) { all = false; continue; }
         const img = small ?? p.page(e);
         if (!img) { all = false; continue; }
-        const nm = !small && (opts.light || opts.relief) ? p.normalPage(e) : null;
+        const nm = !small && (opts.light || opts.cuts) ? p.normalPage(e) : null;
         const lit = nm && opts.light ? lighter.lit(e, img, nm, opts.light, t.flip) : null;
         if (lit) { usedLight = true; g.drawImage(lit, 0, 0, sw, sh, x, y, dw, dh); }
         else {
-          let [, u, v, rw, rh] = small && frame ? frame : [0, sx, sy, sw, sh], pic: HTMLImageElement | HTMLCanvasElement = img;
-          if (opts.relief) {   // (a mirrored sprite's left is its right)
-            const pair = reliefOf(e.id + '|' + (small ? tier : nm ? 'n' : ''), img, nm, [u, v, rw, rh]);
-            if (pair) { pic = pair[opts.relief * (t.flip ? -1 : 1) < 0 ? 0 : 1]; u = v = 0; }
+          const [, u, v, rw, rh] = small && frame ? frame : [0, sx, sy, sw, sh];
+          if (opts.cuts) {
+            const cut = reliefOf(e.id + '|' + (small ? tier : nm ? 'n' : ''), img, nm, [u, v, rw, rh]);
+            if (cut) opts.cuts(cut, x, y, !!t.flip); else all = false;
+            continue;
           }
           if (t.flip) { g.save(); g.translate(x + dw, y); g.scale(-1, 1); }
-          g.drawImage(pic, u, v, rw, rh, t.flip ? 0 : x, t.flip ? 0 : y, dw, dh);
+          g.drawImage(img, u, v, rw, rh, t.flip ? 0 : x, t.flip ? 0 : y, dw, dh);
           if (t.flip) g.restore();
         }
         if (opts.selected && t.id === opts.selected) { g.strokeStyle = '#ffe14a'; g.lineWidth = 1; g.strokeRect(x - 0.5, y - 0.5, dw + 1, dh + 1); }
       }
-      if (!opts.relief) p.litRows[row] = usedLight || (!!opts.light && !all);   // (an incomplete paint may still turn out lit)
+      if (!opts.cuts) p.litRows[row] = usedLight || (!!opts.light && !all);   // (an incomplete paint may still turn out lit)
       return all;
     },
     destroy() { dead = true; shorePlants.clear(); images.forEach((_, u) => lru.delete(u)); lighter.clear(); images.forEach(i => { i.onload = i.onerror = null; }); images.clear(); },

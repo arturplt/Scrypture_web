@@ -1,3 +1,4 @@
+import type { Cut } from './torchRelief';
 import { buzz } from '../audio/haptics';
 import { uiPlay } from '../audio/uiSound';
 import { cancel, createSkyTorch, heightOf, HOP, jump, newParty, partyAt, perform, setDrowsy, shownAct, stepParty, TICKS, together, useCrate, walkTo, type ArthurAct, type Body, type Gesture, type Move, type Steer, type TorchAct } from '../domain/arthur';
@@ -100,6 +101,8 @@ export function mountArthur(cv: HTMLCanvasElement, onBobr: () => void): ArthurLa
     s.g.putImageData(s.img, 0, 0);
     g.drawImage(s.c, x, y);
   };
+  /** the outline of a pose, for its shadow on the meadow */
+  const outlines = new WeakMap<Pose, Cut>();
   const turned = (a: number) => Math.round(a * TURNS / TAU) * TAU / TURNS;
   /** where the torch is now, and how bright: told to the room, or to the meadow (NativePen lights the ground by it) */
   const carry = (p: Pose, x: number, y: number, up: number) => {
@@ -231,12 +234,14 @@ export function mountArthur(cv: HTMLCanvasElement, onBobr: () => void): ArthurLa
       }
       // Bóbr and the crate throw shadows by the torch too (Arthur does not: he holds it)
       if (penView.torch) {
-        const casts = penView.torch.casts, cast = (c: HTMLCanvasElement, fx: number, fy: number, x: number, y: number) => {
-          const foot = Y(y) - v.floor, left = Math.round(x) - fx, top = foot - fy;
-          casts.push({ foot, draw: (k) => k.drawImage(c, left, top) });
+        const casts = penView.torch.casts, cast = (p: Pose, fx: number, fy: number, x: number, y: number) => {
+          const foot = Y(y) - v.floor, n = p.canvas.width;
+          let cut = outlines.get(p);
+          if (!cut) { const solid = Uint8Array.from(p.colour, (c) => c ? 1 : 0); outlines.set(p, cut = { w: n, h: p.colour.length / n, left: solid, right: solid }); }
+          casts.push({ foot, cut, x: Math.round(x) - fx, y: foot - fy });
         };
-        if (!pair) { const p = pose('bobr', bobr.a, bobr.phase, bobr.act); cast(p.canvas, Math.round(p.foot[0]), Math.round(p.foot[1]), bobr.x, bobr.y); }
-        if (loose) { const p = pose('crate', crate.a, 0, 'Lift'), turn = turned(crate.a); cast(p.canvas, 40 + Math.round(14 * Math.sin(turn)), 65 + Math.round(4.8 * Math.cos(turn)), crate.x, crate.y); }
+        if (!pair) { const p = pose('bobr', bobr.a, bobr.phase, bobr.act); cast(p, Math.round(p.foot[0]), Math.round(p.foot[1]), bobr.x, bobr.y); }
+        if (loose) { const p = pose('crate', crate.a, 0, 'Lift'), turn = turned(crate.a); cast(p, 40 + Math.round(14 * Math.sin(turn)), 65 + Math.round(4.8 * Math.cos(turn)), crate.x, crate.y); }
       }
       // Back to front, together with what stands on the ground: whatever is nearer than one of them rubs out the part of them it covers, and the scene below shows it.
       const things = [

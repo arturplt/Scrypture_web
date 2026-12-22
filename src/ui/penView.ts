@@ -1,4 +1,5 @@
 import type { RoomLight } from './penLamps';
+import type { Standing } from './torchScene';
 import { DAY } from './penLight';
 
 /** Where Bóbr stands in his pen's endless world (in pen widths) and how wide the pen is in pixels: written by BobrPen every frame, read by PenScene to slide the scenery. */
@@ -7,7 +8,7 @@ export interface PenBuild { surface?: () => void; underground?: () => void; undo
 /** How the native Pen is drawn this frame, in its own pixels: `left` is the world pixel at its left edge, `floor` the lip of the soil. `rev` goes up each time it is measured again. */
 export interface PenProjection { /** the lamps, in a room */ light?: RoomLight; /** how dark it is out of doors, 0..1 */ night: number; canvas: HTMLCanvasElement; rev: number; /** CSS pixels per native pixel */ unit: number; W: number; H: number; left: number; floor: number; /** which room is on show ('': outdoors) */ room: string; /** what stands on the ground in this frame: whoever stands further back than it is hidden behind it */ cover: readonly Cover[]; readonly doors: readonly Door[] }
 /** something drawn on the ground: `foot` is the line of the picture it stands on; `draw` paints its shape again */
-export interface Cover { foot: number; draw(g: CanvasRenderingContext2D): void; /** from where to where it reaches across the picture, if that is known */ span?: readonly [number, number]; /** paints how it takes light from its left (-1) or its right (1), in greys (torchRelief.ts) */ relief?(g: CanvasRenderingContext2D, side: -1 | 1): void }
+export interface Cover { foot: number; draw(g: CanvasRenderingContext2D): void; /** its cut-outs near a torch, for the light to fall on (torchScene.ts) */ cuts?(near: (foot: number, x0: number, x1: number) => boolean, add: (it: Standing) => void): void }
 /** A door or ladder of the picture: its middle, where its triangle goes, and the way through. */
 export interface Door { x: number; mark: number; enter(): void }
 /** Arthur and his company (ui/arthurLayer.ts), as NativePen sees them. `tap` and `walk` take a point of its picture, in native pixels. */
@@ -22,7 +23,7 @@ export const penView = {
   pos: 0, width: 300,
   /** how far down the card his feet go at the front of the meadow (a share of its height): the card's `--drop`, less when the ground line is low (full screen) */ drop: 0.28,
   light: DAY,
-  /** Arthur's torch out of doors, for the ground to be lit by: its flame along the world and below the soil's lip (native pixels), and how bright; null: none (torchScene.ts) */ torch: null as null | { x: number; y: number; /** the line its bearer stands on */ foot: number; power: number; /** who else throws a shadow by it (Bóbr, the crate), placed likewise */ casts: Cover[] },
+  /** Arthur's torch out of doors, for the ground to be lit by: its flame along the world and below the soil's lip (native pixels), and how bright; null: none (torchScene.ts) */ torch: null as null | { x: number; y: number; /** the line its bearer stands on */ foot: number; power: number; /** who else throws a shadow by it (Bóbr, the crate), placed likewise */ casts: Standing[] },
   paintBobr: null as null | ((now: number, still: boolean) => void),
   /** a game draws its own ground: the meadow, the oaks and the tree line are put away */ bare: false,
   /** the rock game has the pen: Bóbr stands still, so the scenery does too */ hold: false,
