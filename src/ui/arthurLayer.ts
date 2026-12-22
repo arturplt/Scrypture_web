@@ -95,7 +95,7 @@ export function mountArthur(cv: HTMLCanvasElement, onBobr: () => void): ArthurLa
       const key = [...penView.light, night.toFixed(2), flame && [flame.x, flame.y, flame.z, flame.power]].join();
       if (s.of === p.canvas && s.key === key) { g.drawImage(s.c, x, y); return; }
       s.of = p.canvas; s.key = key;
-      lightOutdoors(p, n, s.to, penView.light, night, flame);
+      lightOutdoors(p, n, s.to, penView.light, night, flame, kind === 'arthur' ? .4 : .95);   // (only he is close enough for the light to come round him)
     }
     s.g.putImageData(s.img, 0, 0);
     g.drawImage(s.c, x, y);
@@ -112,7 +112,7 @@ export function mountArthur(cv: HTMLCanvasElement, onBobr: () => void): ArthurLa
     }
     const on = torch.power > .02;
     if (view!.light) { penView.torch = null; view!.light.carry(on ? { x: torch.x, high: torch.high, y: torch.foot, out: torch.out, power: torch.power * torch.flicker * .95 } : null); }
-    else penView.torch = on ? { x: torch.x + view!.left, y: torch.y - view!.floor, power: torch.power * torch.flicker } : null;
+    else penView.torch = on ? { x: torch.x + view!.left, y: torch.y - view!.floor, foot: torch.foot - view!.floor, power: torch.power * torch.flicker, casts: [] } : null;
   };
   const shadow = (x: number, y: number, w: number) => {
     g.fillStyle = SHADOW;
@@ -228,6 +228,15 @@ export function mountArthur(cv: HTMLCanvasElement, onBobr: () => void): ArthurLa
           const p = pose('crate', crate.a, 0, 'Lift'), turn = turned(crate.a);   // (the crate is modelled in front of Arthur: moved back under its own spot)
           put('crate', { ...p, foot: [40 + Math.round(14 * Math.sin(turn)), 65 + Math.round(4.8 * Math.cos(turn))] }, X(crate.x), Y(crate.y));
         } });
+      }
+      // Bóbr and the crate throw shadows by the torch too (Arthur does not: he holds it)
+      if (penView.torch) {
+        const casts = penView.torch.casts, cast = (c: HTMLCanvasElement, fx: number, fy: number, x: number, y: number) => {
+          const foot = Y(y) - v.floor, left = Math.round(x) - fx, top = foot - fy;
+          casts.push({ foot, draw: (k) => k.drawImage(c, left, top) });
+        };
+        if (!pair) { const p = pose('bobr', bobr.a, bobr.phase, bobr.act); cast(p.canvas, Math.round(p.foot[0]), Math.round(p.foot[1]), bobr.x, bobr.y); }
+        if (loose) { const p = pose('crate', crate.a, 0, 'Lift'), turn = turned(crate.a); cast(p.canvas, 40 + Math.round(14 * Math.sin(turn)), 65 + Math.round(4.8 * Math.cos(turn)), crate.x, crate.y); }
       }
       // Back to front, together with what stands on the ground: whatever is nearer than one of them rubs out the part of them it covers, and the scene below shows it.
       const things = [

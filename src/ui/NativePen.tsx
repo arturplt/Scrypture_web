@@ -30,7 +30,10 @@ const LAND_LIFT = 5;
 import { eaves, lodgers, mouseHole } from './penLodgers';
 import { createValleyPainter } from './penValley';
 import { penView, type Cover, type ScopeBird } from './penView';
-import { GLOW, torchGlow } from './actorLight';
+import { createTorchScene } from './torchScene';
+import { reliefOf } from './torchRelief';
+import { createLighter } from './catalogLight';
+import type { CatalogEntry } from '../domain/catalog';
 import { penLight } from './penLight';
 import { scopeIsOn, setScope } from './PenScope';
 import { wildOn } from './penPerf';
@@ -124,13 +127,21 @@ export function mountNativePen(cv: HTMLCanvasElement, setLocation: (place: strin
   const cover: Cover[] = [];
   let covering = false;
   const FLAT = new Set(['w-HOM-069', 'w-HOM-070', 'w-HOM-151', 'w-HOM-193']);
+  const torchScene = createTorchScene(), lighter = createLighter();
+  let glow: ReturnType<typeof torchScene> | null = null, glowAt = { now: 0, place: '', left: 0, floor: 0 };
   const stamp: Stamp = (id, x, y, corner) => {
     const e = painter.catalog?.byId.get(id), page = e && painter.page(e);
     if (!e || !page) return;
     const [u, v, w, h] = e.rect;
     const sx = corner ? x : x - e.pivot[0], sy = corner ? y : y - e.pivot[1];
-    g.drawImage(page, u, v, w, h, sx, sy, w, h);
-    if (covering && !corner && !FLAT.has(id)) cover.push({ foot: y, draw: (c) => c.drawImage(page, u, v, w, h, sx, sy, w, h) });
+    // (out on the ground the sun or the moon shades it, if it has a normal map)
+    const open = covering && !corner && y <= viewFloor + 4, normal = open ? painter.normalPage(e) : null, lit = normal && lighter.lit(e, page, normal, penView.light, false);
+    if (lit) g.drawImage(lit, sx, sy);
+    else g.drawImage(page, u, v, w, h, sx, sy, w, h);
+    if (covering && !corner && !FLAT.has(id)) cover.push({ foot: y, span: [sx, sx + w], draw: (c) => c.drawImage(page, u, v, w, h, sx, sy, w, h), relief: (c, side) => {
+      const pair = reliefOf('s|' + id + (normal ? '|n' : ''), page, normal, e.rect);
+      if (pair) c.drawImage(pair[side < 0 ? 0 : 1], sx, sy); else c.drawImage(page, u, v, w, h, sx, sy, w, h);
+    } });
     return { w, h, px: e.pivot[0], py: e.pivot[1] };
   };
   // Lantern and torch light, indoors and underground (penLamps.ts).
@@ -803,10 +814,11 @@ export function mountNativePen(cv: HTMLCanvasElement, setLocation: (place: strin
         const dx = x + c.door, farm = ['cottage', 'barn', 'shed'].includes(c.building);
         if (['oak', 'lodge'].includes(c.building)) stamp('t-' + c.building, dx, floor - 21);
         else {for (const suffix of ['opening', 'albedo']) {
-            const img = image('/assets/entrances/' + (farm ? 'cottage' : c.building) + '_' + suffix + '.png');
+            const name = '/assets/entrances/' + (farm ? 'cottage' : c.building), img = image(name + '_' + suffix + '.png'), rect: [number, number, number, number] = [0, 0, 96, 96];
             if (img) {
-              g.drawImage(img, dx - 48, floor - 115);
-              if (covering) cover.push({ foot: floor - 21, draw: (k) => k.drawImage(img, dx - 48, floor - 115) });
+              const normal = suffix === 'albedo' ? image(name + '_normal.png') : null;
+              g.drawImage((normal && lighter.lit({ id: name, rect } as unknown as CatalogEntry, img, normal, penView.light, false)) ?? img, dx - 48, floor - 115);
+              if (covering) cover.push({ foot: floor - 21, span: [dx - 48, dx + 48], draw: (k) => k.drawImage(img, dx - 48, floor - 115), relief: normal ? (k, side) => k.drawImage(reliefOf(name, img, normal, rect)?.[side < 0 ? 0 : 1] ?? img, dx - 48, floor - 115) : undefined });
             }
           }}
         // Barns and sheds wear the cottage's walls, with their trade stacked at the door; swallows nest under every roof in their season.
@@ -937,7 +949,7 @@ export function mountNativePen(cv: HTMLCanvasElement, setLocation: (place: strin
           ({ img, f } = lastFrame);
         }
         blitActor(g, img, f, ax, ay, a.dir, sc);
-        if (covering && onGround(a)) { const art = img, frame = f, dir = a.dir; cover.push({ foot: ay, draw: (k) => blitActor(k, art, frame, ax, ay, dir, sc) }); }
+        if (covering && onGround(a)) { const art = img, frame = f, dir = a.dir; cover.push({ foot: ay, span: [ax - f.w, ax + f.w], draw: (k) => blitActor(k, art, frame, ax, ay, dir, sc) }); }
         if (a.state === 'sleep') sleepMark(g, ax + Math.round(f.w * .23 * sc), ay - Math.round(f.foot * .8 * sc) - 4, clock + a.slot);
         targets.push({ a, key: id + '-' + a.slot + '-' + a.species.id, x: ax, y: ay - (f.foot - f.h / 2) * sc, w: f.w * sc, h: f.h * sc });
       }
@@ -1059,15 +1071,22 @@ export function mountNativePen(cv: HTMLCanvasElement, setLocation: (place: strin
         g.fillRect(0, 0, W, floor);
       }
     }
-    // Arthur's torch gives the meadow round him its colours back.
+    // Arthur's torch gives the meadow round him its colours back: what stands behind it, not the backs of what stands before it.
     const torch = penView.actors?.live ? penView.torch : null;
     if (torch && night > .05 && floor > 0) {
+      // (put together at most thirty times a second, ten if he stands still, and moved along with the ground in between)
+      const place = `${Math.round(torch.x)},${Math.round(torch.y)},${torch.foot},${left},${floor}`, age = now - glowAt.now;
+      if (!glow || age < 0 || age > (place === glowAt.place ? 95 : 30)) {
+        const at = (c: Cover): Cover => ({ foot: c.foot + floor, draw: (k) => { k.save(); k.translate(-left, floor); c.draw(k); k.restore(); } });
+        glow = torchScene({ x: Math.round(torch.x) - left, y: floor + Math.round(torch.y), foot: floor + torch.foot }, cover, torch.casts.map(at), floor - GROUND_H, floor);
+        glowAt = { now, place, left, floor };
+      }
       g.save();
       g.globalCompositeOperation = 'color-dodge';
       g.globalAlpha = Math.min(1, torch.power * night);
-      g.drawImage(torchGlow(), Math.round(torch.x) - left - GLOW, floor + Math.round(torch.y) - GLOW);
+      g.drawImage(glow.canvas, glow.x + glowAt.left - left, glow.y + floor - glowAt.floor);
       g.restore();
-    }
+    } else glow = null;
     for (const [l, x] of lit) {
       const e = painter.catalog?.byId.get(CAVE_TORCH), small = e?.lod2;
       if (!e || !small) continue;

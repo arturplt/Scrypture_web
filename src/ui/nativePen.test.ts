@@ -85,6 +85,7 @@ it('navigates the cottage and tunnel cutaway without moving the saved anchor, th
   );
   vi.stubGlobal('matchMedia', () => ({ matches: false }));
   vi.stubGlobal('devicePixelRatio', 1);
+  vi.stubGlobal('ImageData', class { constructor(public data: Uint8ClampedArray, public width: number, public height: number) {} });
   const leave = { current: () => {} }, places: string[] = [];
   penView.pos = 44;
   const stop = mountNativePen(cv as unknown as HTMLCanvasElement, (v) => places.push(v), leave);
