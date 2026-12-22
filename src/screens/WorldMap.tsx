@@ -2308,7 +2308,8 @@ function WorldView({ id }: { id: string }) {
     let savedExplored = -1;   // (the explored list is big: it is only written, and so only synced to the cloud, when it grew)
     const persist = () => {
       const f = s.flight;
-      const grew = s.explored.size !== savedExplored; savedExplored = s.explored.size; actions.saveWorld(id, { boosts: s.glider.boostCharges, changes: encodeChanges(s.world.changes), hour: s.hour, ...(s.world.size ? { days: s.days } : {}), wind: { ...s.eco.wind }, plane: savedPlane(f.x, f.y, f.heading, f.pitch, s.glider.landed),  ...(grew ? { explored: [...s.explored].slice(0, 20000) } : {}), beavers: s.beavers.toSaved(), berries: s.berries.toSaved() });
+      const plane = savedPlane(f.x, f.y, f.heading, f.pitch, s.glider.landed);
+      const grew = s.explored.size !== savedExplored; savedExplored = s.explored.size; actions.saveWorld(id, { boosts: s.glider.boostCharges, changes: encodeChanges(s.world.changes, plane), hour: s.hour, ...(s.world.size ? { days: s.days } : {}), wind: { ...s.eco.wind }, plane,  ...(grew ? { explored: [...s.explored].slice(-20000) } : {}), beavers: s.beavers.toSaved(), berries: s.berries.toSaved() });
     };
     raf = requestAnimationFrame(frame);
     const onHide = () => persist();

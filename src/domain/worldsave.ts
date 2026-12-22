@@ -154,8 +154,17 @@ export const newSavedWorld = (id: string, name: string, seed: number, now: numbe
   hour: 12, wind: defaultWind(), plane: kind === 'lakedistrict' || (kind === 'terraced' && map !== 'lakes') ? lakeSpawnFor(map) : kind === 'terraced' ? terracePlaneSpawn(seed >>> 0, cube, gen) : { x: 0, y: 0, heading: Math.PI / 2, pitch: 0 }, explored: [],   // (the Lake District starts over the Old Man of Coniston, heading east down to Coniston Water)
 });
 
-export const encodeChanges = (m: Map<number, TileState>): SavedTile[] =>
-  [...m].slice(0, MAX_CHANGES).map(([k, s]) => [keyX(k), keyY(k), s.t, s.v, s.d, Math.round(s.s * 100)]);
+/** The changed tiles to save. Over the cap, the ones nearest `at` (the plane) are kept: in the order they were made, the first to go were the newest, usually those round the player. (On a planet the distance is across the flat net of its faces.) */
+export function encodeChanges(m: Map<number, TileState>, at: { x: number; y: number } = { x: 0, y: 0 }): SavedTile[] {
+  let all = [...m];
+  if (all.length > MAX_CHANGES) {
+    const far = ([k]: [number, TileState]) => (keyX(k) + 0.5 - at.x) ** 2 + (keyY(k) + 0.5 - at.y) ** 2;
+    const edge = Float64Array.from(all, far).sort()[MAX_CHANGES - 1];
+    let ties = MAX_CHANGES - all.reduce((n, c) => n + (far(c) < edge ? 1 : 0), 0);   // (of the tiles just as far as the last one that fits, only as many as there is room for)
+    all = all.filter(c => { const d = far(c); return d < edge || (d === edge && ties-- > 0); });
+  }
+  return all.map(([k, s]) => [keyX(k), keyY(k), s.t, s.v, s.d, Math.round(s.s * 100)]);
+}
 export const decodeChanges = (a: SavedTile[]): [number, TileState][] =>
   a.map(([x, y, t, v, d, s]) => [tileKey(x, y), { t: t as Terrain, v: v as Variant, d: d as DecoKind, s: s / 100 }]);
 
