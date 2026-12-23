@@ -1,15 +1,18 @@
 import type { Cut } from './torchRelief';
 import { buzz } from '../audio/haptics';
 import { uiPlay } from '../audio/uiSound';
-import { cancel, createSkyTorch, freeSpot, setBlocks, heightOf, HOP, jump, newParty, partyAt, perform, setDrowsy, shownAct, stepParty, TICKS, together, useCrate, walkTo, type ArthurAct, type Body, type Gesture, type Move, type Steer, type TorchAct } from '../domain/arthur';
+import { cancel, createSkyTorch, freeSpot, goThrough, passing, setBlocks, heightOf, HOP, jump, newParty, partyAt, perform, setDrowsy, shownAct, stepParty, TICKS, together, useCrate, walkTo, type ArthurAct, type Body, type Gesture, type Move, type Steer, type TorchAct } from '../domain/arthur';
 import { BACK, MEADOW_SPAN } from '../domain/penMeadow';
 import { CHUNK } from '../domain/penWorld';
+import { arriving, BEFORE, frontWay, INTO, leaving, stepPass } from '../domain/penPassage';
+import { roomLevel } from '../domain/valley';
 import { lightOutdoors, type Flame, type Relief } from './actorLight';
 import { createActors } from './arthurActors';
 import { savedOutfit } from './outfit';
 import { pickMark } from './penMarker';
 import { penFlag } from './penPerf';
-import { penView, type Door, type PenActors, type PenProjection } from './penView';
+import { HATCH, HOLE } from './penRooms';
+import { penView, type Door, type Doorway, type PenActors, type PenProjection } from './penView';
 
 const TAU = Math.PI * 2, TURNS = 24, TILT = -.35;
 const SHADOW = '#203d396b';
@@ -60,9 +63,12 @@ export function mountArthur(cv: HTMLCanvasElement, onBobr: () => void): ArthurLa
   /** the door the triangle is over (null: it is over the crate, or nowhere) */
   let door: Door | null = null;
   const skyTorch = createSkyTorch();
-  let out = newParty(0, 0), party = out, away = true, shown = false, rev = -1, clock = 0, carriedAt = 0, view: PenProjection | null = null;
+  let out = newParty(0, 0), party = out, away = true, shown = false, rev = -1, clock = 0, carriedAt = 0, lidWas = -1, view: PenProjection | null = null;
   /** the room on show ('': outdoors), and where the crate stands when it is not in his arms */
   let here = '', crateAt = { room: '', x: out.crate.x, y: out.crate.y, a: out.crate.a };
+
+  /** what is being gone through, what to do on the other side, the door they went in by, and whether they are just coming through */
+  let way: Doorway | null = null, onward: (() => void) | null = null, wentIn: Doorway | null = null, through = false;
 
   const show = (on: boolean) => {
     if (on === shown) return;
@@ -83,7 +89,41 @@ export function mountArthur(cv: HTMLCanvasElement, onBobr: () => void): ArthurLa
   /** the torch: where its flame is in the picture of the ground, how near, how high; `power` rises and sinks as it is taken out and put away */
   const torch = { x: 0, y: 0, high: 40, foot: 0, out: 12, power: 0, flicker: 1 };
   const lit = new Map<Kind, { c: HTMLCanvasElement; g: CanvasRenderingContext2D; img: ImageData; to: Uint32Array; of: HTMLCanvasElement | null; key: string }>();
-  const put = (kind: Kind, p: Pose, footX: number, footY: number, up = 0) => {
+  /** Somebody in a doorway: only what the opening leaves to be seen, darker the further in, his head going under the lintel as he crosses the step. */
+  let inn: HTMLCanvasElement | null = null, stencil: HTMLCanvasElement | null = null;
+  const blit = (c: HTMLCanvasElement, x: number, y: number, deep: number) => {
+    const look = way?.look;
+    if (!(deep > 0) || !look) { g.drawImage(c, x, y); return; }
+    const n = c.width;
+    inn ??= document.createElement('canvas'); stencil ??= document.createElement('canvas');
+    inn.width = inn.height = stencil.width = stencil.height = n;
+    const s = stencil.getContext('2d')!, i = inn.getContext('2d')!, mx = Math.round(look.x) - view!.left - x, my = top() + look.y - y;
+    s.drawImage(look.mask, mx, my);
+    const over = Math.round(24 * Math.max(0, 1 - deep * 2.6));
+    if (over) s.fillRect(mx + look.x0, my + look.lintel - over, look.x1 - look.x0 + 1, over + 12);
+    i.drawImage(c, 0, 0);
+    i.globalCompositeOperation = 'source-atop';
+    i.fillStyle = `rgba(10,7,19,${(Math.round(deep * 5) / 5 * .85).toFixed(2)})`;
+    i.fillRect(0, 0, n, n);
+    i.globalCompositeOperation = 'destination-in';
+    i.drawImage(stencil, 0, 0);
+    g.drawImage(inn, x, y);
+  };
+  /** how far into the doorway somebody is, 0..1 */
+  const depthIn = (b: Body) => way?.look && passing(party) ? Math.max(0, Math.min(1, (way.y - b.y) / INTO)) : 0;
+  /** What the edge of a hatch or a hole hides of whoever is on the ladder in it. */
+  const clipTo = (high: number) => {
+    if (!way || way.kind === 'door' || !passing(party)) return false;
+    const x = Math.round(way.x) - view!.left, y = Y(way.y);
+    if (way.kind === 'down' && high >= 0) return false;
+    g.save(); g.beginPath();
+    if (way.kind === 'down') { const back = y - HOLE.mid + HOLE.back; g.rect(0, 0, view!.W, back); g.rect(x - HOLE.half, back, HOLE.half * 2, HOLE.front - HOLE.back + 1); }
+    else { const hatch = y - (way.top ?? 0); g.rect(0, hatch + HATCH, view!.W, view!.H); g.rect(x - 13, hatch, 26, HATCH); }
+    g.clip();
+    return true;
+  };
+  const Y = (y: number) => top() + Math.round(y);
+  const put = (kind: Kind, p: Pose, footX: number, footY: number, up = 0, deep = 0) => {
     const n = p.canvas.width, ox = Math.round(p.foot[0]), oy = Math.round(p.foot[1]), x = footX - ox, y = footY - oy - Math.round(up);
     let s = lit.get(kind);
     if (!s) {
@@ -92,17 +132,17 @@ export function mountArthur(cv: HTMLCanvasElement, onBobr: () => void): ArthurLa
       lit.set(kind, s = { c, g: cg, img, to: new Uint32Array(img.data.buffer), of: null, key: '' });
     }
     const light = view!.light, night = view!.night, near = torch.power > .02 && (torch.x - footX) ** 2 + (torch.foot - footY) ** 2 < 12000;
-    if (light) { light.dress(p, n, s.to, ox, oy, footX, footY, Math.round(up)); s.key = ''; }
+    if (light) { light.dress(p, n, s.to, ox, oy, footX, footY, Math.max(0, Math.round(up))); s.key = ''; }
     else {
       // (by day the torch pales beside the sun)
       const flame: Flame | null = near ? { x: torch.x - x, y: torch.y - y, z: torch.out + (torch.foot - footY) * 2, power: Math.round(torch.power * torch.flicker * (.35 + .65 * night) * 20) / 20 } : null;
       const key = [...penView.light, night.toFixed(2), flame && [flame.x, flame.y, flame.z, flame.power]].join();
-      if (s.of === p.canvas && s.key === key) { g.drawImage(s.c, x, y); return; }
+      if (s.of === p.canvas && s.key === key) { blit(s.c, x, y, deep); return; }
       s.of = p.canvas; s.key = key;
       lightOutdoors(p, n, s.to, penView.light, night, flame, kind === 'arthur' ? .4 : .95);   // (only he is close enough for the light to come round him)
     }
     s.g.putImageData(s.img, 0, 0);
-    g.drawImage(s.c, x, y);
+    blit(s.c, x, y, deep);
   };
   /** the outline of a pose, for its shadow on the meadow */
   const outlines = new WeakMap<Pose, Cut>();
@@ -129,8 +169,9 @@ export function mountArthur(cv: HTMLCanvasElement, onBobr: () => void): ArthurLa
   /** the screen line of the back of the ground */
   const top = () => view!.floor + (here ? IN_BACK : -BACK);
   /** through a door, up the ladder or out again: outdoors they are where they were, in a room they stand just inside it. The crate comes only if it is in his arms. */
-  const enter = (room: string) => {
-    const was = party, holding = was.holding;
+  const enter = ({ room, portals }: PenProjection) => {
+    const was = party, holding = was.holding, from = here, came = through;
+    through = false; way = null; onward = null; was.pass = null;
     if (!holding && party.crateHere) crateAt = { room: here, x: party.crate.x, y: party.crate.y, a: party.crate.a };
     here = room;
     party = room ? newParty(-30, IN_SPAN / 2, IN_SPAN) : out;
@@ -138,6 +179,15 @@ export function mountArthur(cv: HTMLCanvasElement, onBobr: () => void): ArthurLa
     cancel(party);
     Object.assign(party, { holding, torch: was.torch, target: null, busy: null, burst: null, low: false, shift: 0, hop: null, landing: 0, trail: [], crateHere: holding || crateAt.room === room });
     if (!holding && party.crateHere) Object.assign(party.crate, { x: crateAt.x, y: crateAt.y, a: crateAt.a });
+    // They are seen to come in: by the door they left by, up or down the ladder, or by the front of the room.
+    const levelOf = (r: string) => roomLevel(+r.slice(r.lastIndexOf(':') + 1));
+    if (!room) { way = wentIn; wentIn = null; }
+    else if (from) way = portals.find((q) => q.key === 'go' + levelOf(from)) ?? null;
+    if (!came) { if (!room && way) party.arthur.y = way.y + BEFORE; way = null; return; }
+    if (!way && !(room && !from)) return;
+    party.pass = way ? arriving(way, holding) : frontWay(true, party.front, holding);
+    if (way?.shut && way.kind === 'door') uiPlay('blip');
+    stepPass(party.pass, party.arthur, party.bobr, 0, party.pace);
   };
 
   const hop = () => {
@@ -152,6 +202,17 @@ export function mountArthur(cv: HTMLCanvasElement, onBobr: () => void): ArthurLa
     get depth() { return out.arthur.y / MEADOW_SPAN; },
     get indoors() { return !!here; },
     get live() { return shown; },
+    get opening() { return party.pass && way ? { key: way.key, open: party.pass.open } : null; },
+    go(to, done) {
+      if (!shown) return false;
+      const finish = () => { const next = onward ?? done; onward = null; through = true; party.pass = null; if (!here) wentIn = way; next(); };
+      if (passing(party)) { if (onward) finish(); return true; }   // (asked again: no more waiting. On his way in, let him come)
+      const p = to === 'front' ? frontWay(false, party.front, party.holding) : leaving(to, party.holding, party.torch);
+      if (!goThrough(party, p)) return false;
+      way = to === 'front' ? null : to; onward = done;
+      buzz('tap');
+      return true;
+    },
     place(pos, depth) {
       const { pace, torch } = out;
       out = newParty(pos * CHUNK, depth * MEADOW_SPAN, out.front);
@@ -173,6 +234,11 @@ export function mountArthur(cv: HTMLCanvasElement, onBobr: () => void): ArthurLa
       party.found = false;
       stepParty(party, dt, steer, here ? party.front : maxDepth * MEADOW_SPAN, stay);
       if (up && party.hop === null) uiPlay('bounce', 0);
+      const { pass } = party;
+      if (!pass) { onward = null; way = null; }
+      else if (pass.over && onward) { const next = onward; onward = null; through = true; party.pass = null; if (!here) wentIn = way; next(); }
+      else if (pass.open !== lidWas && (lidWas === 0 || pass.open === 0)) uiPlay('bounce', pass.open ? .25 : 0);   // (a creak, and a thud)
+      lidWas = pass?.open ?? -1;
       return got && party.found ? got.id : -1;
     },
     free(at) {
@@ -180,7 +246,7 @@ export function mountArthur(cv: HTMLCanvasElement, onBobr: () => void): ArthurLa
       return { x: x / CHUNK, depth: y / MEADOW_SPAN };
     },
     suspend(on) { away = on; if (on) show(false); },
-    use() { const way = shown ? door : null; door = null; if (way) way.enter(); else useCrate(party); },
+    use() { if (passing(party) && onward) { this.go('front', onward); return; } const to = shown ? door : null; door = null; if (to) to.enter(); else useCrate(party); },
     perform(move) { const ok = perform(party, move); if (ok) { uiPlay('bounce', move === 'Roll' ? .6 : .3); buzz('tap'); } return ok; },
     stoop() { party.stoop = true; },
     drowsy(on) { setDrowsy(party, on); },
@@ -193,7 +259,7 @@ export function mountArthur(cv: HTMLCanvasElement, onBobr: () => void): ArthurLa
     jump: hop,
     stop() { const was = !!party.target || !!party.seq.length || !!party.haul; party.target = null; cancel(party); return was; },
     draw(v) {
-      if (v.room !== here) enter(v.room);
+      if (v.room !== here) enter(v);
       view = v.room ? { ...v, left: -Math.floor(v.W / 2) } : v;   // (a room is measured from its middle)
       if (v.room) {
         const half = Math.min(IN_HALF, Math.floor(v.W / 2) - 20);
@@ -212,19 +278,28 @@ export function mountArthur(cv: HTMLCanvasElement, onBobr: () => void): ArthurLa
       }
       g.clearRect(0, 0, v.W, v.H);
       const { arthur, bobr, crate, target } = party, loose = !party.holding && !party.busy && party.crateHere;
-      const X = (x: number) => Math.round(x) - view!.left, Y = (y: number) => top() + Math.round(y);
+      const X = (x: number) => Math.round(x) - view!.left, pass = party.pass, busy = passing(party);
       if (target) {
         g.fillStyle = target.kind === 'go' ? '#ffe7a1' : '#fff6c2';
         for (let k = 0; k < 24; k++) g.fillRect(X(target.mark.x) + Math.round(12 * Math.sin(k * TAU / 24)), Y(target.mark.y) + Math.round(5 * Math.cos(k * TAU / 24)), 2, 2);
       }
       // petting and hugging are drawn as one picture of the two, centred a little ahead of him
       const pair = together(arthur.act), him = pose('arthur', arthur.a, arthur.phase, shownAct(party));
-      carry(him, X(arthur.x), Y(arthur.y), Math.round(heightOf(party)));
-      const body = (kind: 'arthur' | 'bobr', b: Body, p: Pose, up = 0) => ({ y: b.y, x: X(b.x), w: kind === 'bobr' ? 15 : 11 - Math.round(4 * up / HOP), cast: () => v.light?.cast(g, p.canvas, Math.round(p.foot[0]), Math.round(p.foot[1]), X(b.x), Y(b.y), kind === 'arthur'), put: () => put(kind, p, X(b.x), Y(b.y), up) });   // (his shadow stays on the ground, smaller the higher he is)
-      const row = [body('arthur', arthur, him, heightOf(party))];
-      if (!pair) row.push(body('bobr', bobr, pose('bobr', bobr.a, bobr.phase, bobr.act)));
+      const high = { arthur: busy ? pass!.h.arthur : heightOf(party), bobr: busy ? pass!.h.bobr : 0 };
+      carry(him, X(arthur.x), Y(depthIn(arthur) ? way!.y + 1 : arthur.y), Math.round(high.arthur));
+      const body = (kind: 'arthur' | 'bobr', b: Body, p: Pose, up = 0) => ({ y: b.y, x: X(b.x), w: busy && (Math.abs(up) > 3 || depthIn(b)) ? 0 : kind === 'bobr' ? 15 : 11 - Math.round(4 * Math.min(up, HOP) / HOP), foot: depthIn(b) ? Y(way!.y) + .5 : Y(b.y), cast: () => v.light && !(busy && up) && v.light.cast(g, p.canvas, Math.round(p.foot[0]), Math.round(p.foot[1]), X(b.x), Y(b.y), kind === 'arthur'), put: () => {
+        const cut = clipTo(up);
+        put(kind, p, X(b.x), Y(b.y), up, depthIn(b));
+        if (kind === 'arthur' && busy && party.holding && !['Hold', 'Carry'].includes(b.act)) {   // (on a ladder the crate goes on his back)
+          const c = pose('crate', Math.PI, 0, 'Lift');
+          put('crate', { ...c, foot: [40, 60] }, X(b.x), Y(b.y), up + 15);
+        }
+        if (cut) g.restore();
+      } });   // (his shadow stays on the ground, smaller the higher he is)
+      const row = busy && pass!.hidden.arthur ? [] : [body('arthur', arthur, him, high.arthur)];
+      if (!pair && !(busy && pass!.hidden.bobr)) row.push(body('bobr', bobr, pose('bobr', bobr.a, bobr.phase, bobr.act), high.bobr));
       if (loose) {
-        row.push({ y: crate.y, x: X(crate.x), w: 11, cast: () => {
+        row.push({ y: crate.y, x: X(crate.x), w: 11, foot: Y(crate.y), cast: () => {
           const { canvas: c } = pose('crate', crate.a, 0, 'Lift'), turn = turned(crate.a);
           v.light?.cast(g, c, 40 + Math.round(14 * Math.sin(turn)), 65 + Math.round(4.8 * Math.cos(turn)), X(crate.x), Y(crate.y));
         }, put: () => {
@@ -248,13 +323,13 @@ export function mountArthur(cv: HTMLCanvasElement, onBobr: () => void): ArthurLa
           if (!cut) { const solid = Uint8Array.from(p.colour, (c) => c ? 1 : 0); outlines.set(p, cut = { w: n, h: p.colour.length / n, left: solid, right: solid }); }
           casts.push({ foot, cut, x: Math.round(x) - fx, y: foot - fy });
         };
-        if (!pair) { const p = pose('bobr', bobr.a, bobr.phase, bobr.act); cast(p, Math.round(p.foot[0]), Math.round(p.foot[1]), bobr.x, bobr.y); }
+        if (!pair && !busy) { const p = pose('bobr', bobr.a, bobr.phase, bobr.act); cast(p, Math.round(p.foot[0]), Math.round(p.foot[1]), bobr.x, bobr.y); }
         if (loose) { const p = pose('crate', crate.a, 0, 'Lift'), turn = turned(crate.a); cast(p, 40 + Math.round(14 * Math.sin(turn)), 65 + Math.round(4.8 * Math.cos(turn)), crate.x, crate.y); }
       }
       // Back to front, together with what stands on the ground: whatever is nearer than one of them rubs out the part of them it covers, and the scene below shows it.
       const near = [...row.map((r) => r.x), ...(target ? [X(target.mark.x)] : [])];
       const things = [
-        ...row.map((r) => ({ foot: Y(r.y), body: r })),
+        ...row.map((r) => ({ foot: r.foot, body: r })),
         ...v.cover.filter(({ span }) => !span || near.some((x) => x > span[0] - 110 && x < span[1] + 110)).map((c) => ({ foot: c.foot, body: null, cover: c })),
       ].sort((a, b) => a.foot - b.foot || (a.body ? 1 : 0) - (b.body ? 1 : 0));
       let any = false;
@@ -262,7 +337,7 @@ export function mountArthur(cv: HTMLCanvasElement, onBobr: () => void): ArthurLa
         if (t.body) {
           g.globalCompositeOperation = 'source-over';
           t.body.cast();
-          shadow(t.body.x, t.foot, t.body.w);
+          if (t.body.w) shadow(t.body.x, Math.floor(t.foot), t.body.w);
           if (pair) shadow(X(bobr.x), Y(bobr.y), 15);
           t.body.put();
           any = true;
@@ -278,12 +353,14 @@ export function mountArthur(cv: HTMLCanvasElement, onBobr: () => void): ArthurLa
       }
       // one triangle at a time, over what E would do: the door or ladder beside him, else the crate that is waiting to be fetched.
       const off = (x: number) => Math.abs(x - X(arthur.x));
-      door = v.doors.reduce<Door | null>((best, d) => off(d.x) < (best ? off(best.x) : DOOR_REACH) ? d : best, null);
+      door = pass ? null : v.doors.reduce<Door | null>((best, d) => off(d.x) < (best ? off(best.x) : DOOR_REACH) ? d : best, null);
       if (door) pickMark(g, door.x, door.mark, clock);
-      else if (loose) pickMark(g, X(crate.x), Y(crate.y) - 24, clock);
+      else if (loose && !pass) pickMark(g, X(crate.x), Y(crate.y) - 24, clock);
+      if (busy && pass!.veil > 0) { g.fillStyle = `rgba(0,0,0,${Math.min(1, pass!.veil).toFixed(2)})`; g.fillRect(0, 0, v.W, v.H); }
     },
     tap(x, y, taken) {
       if (!shown || !view) return false;
+      if (passing(party)) { if (onward) this.go('front', onward); return true; }
       const at = toGround(x, y), what = partyAt(party, at);
       if (what === 'bobr') onBobr();
       else if (what === 'crate') useCrate(party);
@@ -297,7 +374,7 @@ export function mountArthur(cv: HTMLCanvasElement, onBobr: () => void): ArthurLa
       const at = toGround(x, y);
       if (onGround(at)) walkTo(party, at);
     },
-    head() { return view ? { x: (Math.round(party.bobr.x) - view.left) * view.unit, y: (top() + Math.round(party.bobr.y) - 34) * view.unit } : { x: 0, y: 0 }; },
+    head() { return view ? { x: (Math.round(party.bobr.x) - view.left) * view.unit, y: (top() + Math.round(party.bobr.y - (passing(party) ? party.pass!.h.bobr : 0)) - 34) * view.unit } : { x: 0, y: 0 }; },
     destroy() { show(false); penView.torch = null; poses.clear(); },
   };
 }

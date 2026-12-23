@@ -104,7 +104,13 @@ export function layout(kind: string, chunk: number, level = 0): Prop[] {
     own.push([pid, dx, dy]);
     i++;
   }
-  return own.map(([pid, dx, dy]): Prop => [pid, mirror * dx + Math.round((r() - .5) * 8), dy]);
+  const placed = own.map(([pid, dx, dy]): Prop => [pid, mirror * dx + Math.round((r() - .5) * 8), dy]);
+  // The hole in the attic's floor (left), the trapdoor and the cellar's ladder (right) are kept clear: what would stand on them moves over, or goes if there is no room for it.
+  const side = level === 1 ? -1 : 1, limit = level === 1 ? 84 : 72;
+  const inWay = ([, dx, dy]: Prop) => dx * side > limit && (level === 2 ? band(dy) === 1 : level === 1 ? band(dy) > 0 : band(dy) > 1);
+  const kept = placed.filter((q) => !inWay(q));
+  for (const q of placed) if (inWay(q) && !kept.some((o) => band(o[2]) === band(q[2]) && Math.abs(o[1] - side * limit) < 44)) kept.push([q[0], side * limit, q[2]]);
+  return kept;
 }
 
 const id = (n: number) => 'w-HOM-' + String(n).padStart(3, '0');
@@ -205,7 +211,7 @@ function windows(g: Brush, t: Theme, stamp: Stamp, x: number, floor: number, nig
   }
 }
 
-export interface Way { /** the level it leads to: 0 main, 1 attic or loft, 2 cellar */ go: number; x: number; y: number; w: number; h: number }
+export interface Way { /** the level it leads to: 0 main, 1 attic or loft, 2 cellar */ go: number; x: number; y: number; w: number; h: number; /** a ladder up, or a hole down */ kind: 'up' | 'down'; /** the line of the picture that whoever is on it stands on */ foot: number; /** how high the ladder goes */ top: number }
 const fill = (g: Brush, color: string, x: number, y: number, w: number, h: number) => { g.fillStyle = color; g.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h)); };
 
 // A hanging lantern's chain, link by link up to the ceiling.
@@ -217,25 +223,52 @@ function chain(g: Brush, x: number, from: number, to: number) {
   }
 }
 
-// A wooden ladder from the floor up to a hatch in the ceiling.
-function ladder(g: Brush, x: number, floor: number, top: number) {
-  fill(g, '#1a1114', x - 12, top, 24, 8);
-  fill(g, '#3a2a1e', x - 11, top + 1, 22, 6);
+/** the hatch a ladder goes up through: how far below the top of the ladder it ends */
+export const HATCH = 8;
+// A wooden ladder from the floor up to a hatch in the ceiling. Its rungs are as far apart as Arthur's hands take them.
+function rails(g: Brush, x: number, top: number, foot: number) {
   for (const dx of [-9, 7]) {
-    fill(g, '#3a2418', x + dx - 1, top + 8, 5, floor - top - 4);
-    fill(g, '#8a5a36', x + dx, top + 8, 3, floor - top - 5);
+    fill(g, '#3a2418', x + dx - 1, top, 5, foot - top);
+    fill(g, '#8a5a36', x + dx, top, 3, foot - top - 1);
+    fill(g, '#a8703f', x + dx, top, 1, foot - top - 1);
   }
-  for (let y = top + 16; y < floor - 4; y += 12) {
+  for (let y = foot - 9; y > top + 1; y -= 10) {
     fill(g, '#3a2418', x - 9, y, 18, 4);
     fill(g, '#a8703f', x - 9, y, 18, 2);
   }
 }
-// A trapdoor in the floorboards, its ring to pull.
-function trapdoor(g: Brush, x: number, floor: number) {
-  fill(g, '#1a1114', x - 24, floor + 20, 48, 20);
-  fill(g, '#4a2f20', x - 22, floor + 21, 44, 17);
-  for (let i = -18; i <= 18; i += 12) fill(g, '#2a1a12', x + i, floor + 21, 1, 17);
-  fill(g, '#c9a24a', x - 2, floor + 28, 5, 4);
+function ladder(g: Brush, x: number, foot: number, top: number) {
+  fill(g, '#5a3a28', x - 15, top - 2, 30, HATCH + 3);
+  fill(g, '#8a5a36', x - 15, top - 2, 30, 1);
+  fill(g, '#160e12', x - 13, top, 26, HATCH);
+  rails(g, x, top + 1, foot);
+}
+/** the hole in the floor, from the floor line: its back and its front edge, and half its width */
+export const HOLE = { back: 21, front: 38, half: 22, mid: 30 };
+const LID = 36, STEPS = 7;
+// A trapdoor in the floorboards with its ring to pull. It is hinged at the back, and `open` (0..1) takes it up and over until it leans on nothing but its hinges.
+function trapdoor(g: Brush, x: number, floor: number, open: number, poles = false) {
+  const { back, front, half } = HOLE, y0 = floor + back, deep = front - back, turn = Math.round(open * STEPS) / STEPS * 1.75;
+  fill(g, '#4a2f20', x - half - 2, y0 - 1, half * 2 + 4, deep + 3);   // the frame let into the boards
+  fill(g, '#7a5232', x - half - 2, floor + front + 1, half * 2 + 4, 1);
+  if (turn > 0) {
+    fill(g, '#120b10', x - half, y0, half * 2, deep);
+    fill(g, '#3a2418', x - half, y0, half * 2, 2);   // the thickness of the floor, seen at the far edge
+    if (!poles) rails(g, x, y0 + 2, floor + front);
+  }
+  const edge = Math.round(deep * Math.cos(turn) - LID * .94 * Math.sin(turn)), up = edge < 0, n = Math.max(1, Math.abs(edge));
+  const top = up ? y0 - n : y0;
+  fill(g, up ? '#7c5236' : '#976442', x - half, top, half * 2, n);
+  for (let i = -half + 11; i < half; i += 11) fill(g, up ? '#54341f' : '#6b4329', x + i, top, 1, n);
+  if (up) {   // its underside: two battens
+    if (n > 8) for (const k of [.25, .72]) { const y = y0 - Math.round(n * k) - 1; fill(g, '#a8703f', x - half + 3, y, half * 2 - 6, 3); fill(g, '#4a2f20', x - half + 3, y + 3, half * 2 - 6, 1); }
+    fill(g, '#c48a52', x - half, top, half * 2, 1);
+  } else {
+    fill(g, '#c48a52', x - half, top, half * 2, 1);
+    fill(g, '#3a2418', x - half, y0 + n - 1, half * 2, 1);
+    if (n > 7) { fill(g, '#8a6a2c', x - 2, y0 + n - 8, 5, 4); fill(g, '#e0b85a', x - 2, y0 + n - 8, 5, 1); fill(g, '#4a2f20', x - 1, y0 + n - 7, 3, 2); }
+  }
+  for (const dx of [-half + 5, half - 9]) fill(g, '#8b7f86', x + dx, y0 - 1, 4, 2);   // the hinges
 }
 
 // The attic: bare boards under the roof, rafters and a collar beam, a round window in the gable.
@@ -288,16 +321,7 @@ function cellar(g: Brush, stamp: Stamp, w: number, h: number, floor: number) {
   fill(g, '#0a0a14', 0, 0, w, 6);
 }
 
-// Stairs up the right wall of the cellar, to the room above.
-function stairs(g: Brush, x: number, floor: number) {
-  for (let i = 0; i < 9; i++) {
-    fill(g, '#6a6678', x + i * 9, floor - 6 - i * 9, 40 - i * 9 + 9, 6);
-    fill(g, '#8a8698', x + i * 9, floor - 6 - i * 9, 40 - i * 9 + 9, 2);
-    fill(g, '#2a2833', x + i * 9, floor - i * 9, 40 - i * 9 + 9, 3);
-  }
-}
-
-export function room(g: Brush, w: number, h: number, stamp: Stamp, kind: string, night: number, at: { chunk: number; level: number } = { chunk: 0, level: 0 }): Way[] {
+export function room(g: Brush, w: number, h: number, stamp: Stamp, kind: string, night: number, at: { chunk: number; level: number } = { chunk: 0, level: 0 }, /** how far open the trapdoor is; the attic's, which they came up by, stands open */ lid = at.level === 1 ? 1 : 0): Way[] {
   const t = ROOMS[kind] ?? ROOMS.cottage, x = Math.floor(w / 2), floor = Math.round(h * 0.67), reach = Math.min(172, x - 30);
   const ways: Way[] = [];
   if (at.level === 1) attic(g, t, stamp, w, h, floor);
@@ -309,18 +333,17 @@ export function room(g: Brush, w: number, h: number, stamp: Stamp, kind: string,
     windows(g, t, stamp, x, floor, night);
   }
   // The ways between levels.
-  if (at.level === 0) {
-    ladder(g, x - reach + 8, floor, 44);
-    trapdoor(g, x + reach - 28, floor);
-    ways.push({ go: 1, x: x - reach + 8, y: floor / 2 + 20, w: 40, h: floor - 20 }, { go: 2, x: x + reach - 28, y: floor + 30, w: 56, h: 36 });
-  } else if (at.level === 1) {
-    fill(g, '#1a1114', x - reach + 12 - 22, floor + 24, 44, 16);
-    ladder(g, x - reach + 12, floor + 30, floor - 4);
-    ways.push({ go: 0, x: x - reach + 12, y: floor + 30, w: 56, h: 40 });
-  } else {
-    stairs(g, x + reach - 56, floor);
-    ways.push({ go: 0, x: x + reach - 20, y: floor - 36, w: 70, h: 90 });
-  }
+  const left = x - reach + 8, right = x + reach - 28, up = (go: number, at: number) => {
+    ladder(g, at, floor + 6, 44);
+    ways.push({ go, x: at, y: floor / 2 + 20, w: 40, h: floor - 20, kind: 'up', foot: floor + 6, top: floor + 6 - 44 });
+  }, down = (go: number, at: number, poles: boolean) => {
+    trapdoor(g, at, floor, lid, poles);
+    if (poles && lid > .5) rails(g, at, floor, floor + HOLE.front);   // (the ladder comes up a little past the boards, to hold on to)
+    ways.push({ go, x: at, y: floor + HOLE.mid, w: 56, h: 40, kind: 'down', foot: floor + HOLE.mid, top: 0 });
+  };
+  if (at.level === 0) { up(1, left); down(2, right, false); }
+  else if (at.level === 1) down(0, left, true);
+  else up(0, right);
   // Wall hangings first, then the floor props from the back, so overlaps read correctly.
   for (const [pid, dx, dy] of pieces(kind, at, w)) {
     const size = stamp(pid, x + dx, floor + dy);

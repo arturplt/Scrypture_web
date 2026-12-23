@@ -225,9 +225,9 @@ export function createRoomLight(art: LampArt) {
     },
     dress(r, n, to, ox, oy, x, y, up) {
       if (!scene) { to.set(r.colour); return; }
-      const { base, gain, floor } = scene, d = (y - floor) * DEPTH, f = frame(), dx = x - ox, high = oy + up;
+      const { base, gain, floor } = scene, d = (y - floor) * DEPTH, f = frame(), dx = x - ox, high = oy + up, mid = 22 + up;
       // (the room's own lamps are far enough off to come from one side for the whole of somebody; the torch is not)
-      const from = lamps.map((l, k) => ({ x: l.x - x, y: l.z - 22, z: l.d - d, cool: l.cool, v: falloff((l.x - x) ** 2 + (l.z - 22) ** 2 + (l.d - d) ** 2, l.reach) * l.power * (l.cool ? gain ** 3 : gain) * flare(k, f) })).filter((l) => l.v > .02);
+      const from = lamps.map((l, k) => ({ x: l.x - x, y: l.z - mid, z: l.d - d, cool: l.cool, v: falloff((l.x - x) ** 2 + (l.z - mid) ** 2 + (l.d - d) ** 2, l.reach) * l.power * (l.cool ? gain ** 3 : gain) * flare(k, f) })).filter((l) => l.v > .02);
       const t = carried;
       lightIndoors(r, n, to, (nx, ny, nz, px, py, pz) => {
         let warm = 0, cool = 0;

@@ -1,5 +1,6 @@
 import { type Block, clear, collide, type Ground, hit, straight, wayRound } from './penBlocks';
 import { MEADOW_SPAN } from './penMeadow';
+import { stepPass, type Pass } from './penPassage';
 
 /**
  * Arthur in the Pen: he walks where he is steered or sent, carries a crate, and Bóbr follows him. No drawing and no DOM here (see ui/arthurLayer.ts).
@@ -52,6 +53,7 @@ export interface Party {
   /** what stands in the way (penBlocks.ts); set it with `setBlocks` */ blocks: readonly Block[];
   /** the ways round it that he and Bóbr are on */ ways: { arthur: Way | null; bobr: Way | null };
   /** seconds he has got no nearer to where he was sent */ balked: number;
+  /** on his way through a door or on a ladder (penPassage.ts) */ pass: Pass | null;
   /** seconds Bóbr has been held up (below 0: he has given up going round, and comes straight through) */ snag: number;
 }
 interface Way { to: Spot; points: Spot[]; blocks: readonly Block[]; age: number }
@@ -84,7 +86,7 @@ const along = (p: Party, x: number) => clamp(x, p.minX, p.maxX);
 
 export function newParty(x: number, y: number, front = MEADOW_SPAN): Party {
   const at = clamp(y, 0, front), body = (dx: number, dy: number, a: number): Body => ({ x: x + dx, y: clamp(at + dy, 0, front), a, phase: 0, act: 'Idle' });
-  return { arthur: body(0, 0, .85), bobr: body(55, 6, 1.18), crate: { x: x + 88, y: clamp(at - 10, 0, front), a: .66 }, holding: false, target: null, busy: null, progress: 0, trail: [], hop: null, landing: 0, front, minX: -Infinity, maxX: Infinity, crateHere: true, seq: [], t: 0, gather: false, low: false, shift: 0, burst: null, haul: null, stoop: false, drowsy: false, idle: DOZE - NOD, pace: 1, loot: null, found: false, torch: false, blocks: [], ways: { arthur: null, bobr: null }, balked: 0, snag: 0 };
+  return { arthur: body(0, 0, .85), bobr: body(55, 6, 1.18), crate: { x: x + 88, y: clamp(at - 10, 0, front), a: .66 }, holding: false, target: null, busy: null, progress: 0, trail: [], hop: null, landing: 0, front, minX: -Infinity, maxX: Infinity, crateHere: true, seq: [], t: 0, gather: false, low: false, shift: 0, burst: null, haul: null, stoop: false, drowsy: false, idle: DOZE - NOD, pace: 1, loot: null, found: false, torch: false, blocks: [], ways: { arthur: null, bobr: null }, balked: 0, snag: 0, pass: null };
 }
 
 /** the crate where it stands is in the way too (unless he moves it) */
@@ -104,13 +106,23 @@ export const freeSpot = (p: Party, at: Spot) => clear(groundOf(p), at);
 /** What he is seen doing: the movement, or the same one with the torch in his hand. */
 export const shownAct = (p: Party): ArthurAct | TorchAct => (p.torch && TORCHED[p.arthur.act as keyof typeof TORCHED]) || p.arthur.act;
 
+/** he is in the middle of a door or a ladder: nothing else until he is through */
+export const passing = (p: Party) => !!p.pass && !p.pass.approach;
+/** Send him through a door or up a ladder: he walks to it first. False: he cannot now. */
+export function goThrough(p: Party, pass: Pass): boolean {
+  if (p.busy || p.burst || p.hop !== null || passing(p)) return false;
+  cancel(p); stand(p); p.target = null; p.balked = 0;
+  p.pass = pass;
+  return true;
+}
+
 /** Leave off whatever he was asked to do (the crouch stays). */
-export function cancel(p: Party) { p.seq = []; p.gather = false; p.haul = null; p.stoop = false; p.t = 0; p.idle = 0; }
+export function cancel(p: Party) { if (!passing(p)) p.pass = null; p.seq = []; p.gather = false; p.haul = null; p.stoop = false; p.t = 0; p.idle = 0; }
 function stand(p: Party) { p.low = false; p.shift = 0; }
 
 /** Start a movement. False: he cannot now (crate in his arms, mid-air, or no room for it). */
 export function perform(p: Party, move: Move): boolean {
-  if (p.busy || p.holding || p.burst || p.hop !== null) return false;
+  if (p.busy || p.holding || p.burst || p.hop !== null || passing(p)) return false;
   if (move === 'Crouch') {
     const running = p.arthur.act === 'Run';
     cancel(p);
@@ -148,6 +160,7 @@ export function createSkyTorch() {
     }
     if (!pending) return;
     if (p.torch === dark) { pending = false; return; }
+    if (p.pass) return;
     if (p.seq.length || p.holding || p.busy || p.haul || p.burst || p.hop !== null || p.landing || p.shift || p.stoop) return;
     // Keep his destination and stride. Only play the standing gesture when free to stop.
     if (moving || p.target || p.low) p.torch = dark;
@@ -174,7 +187,7 @@ function haul(p: Party, kind: Haul): boolean {
 }
 
 export function walkTo(p: Party, at: Spot) {
-  if (p.busy) return;
+  if (p.busy || passing(p)) return;
   cancel(p);
   const to = freeSpot(p, { x: along(p, at.x), y: ground(p, at.y) });
   p.target = { ...to, kind: 'go', a: 0, mark: to };
@@ -182,7 +195,7 @@ export function walkTo(p: Party, at: Spot) {
 
 /** Up he goes, on the spot or in his stride. Not with the crate in his arms, nor while he bends for it. False: he cannot now. */
 export function jump(p: Party) {
-  if (p.busy || p.holding || p.burst || p.hop !== null) return false;
+  if (p.busy || p.holding || p.burst || p.hop !== null || passing(p)) return false;
   cancel(p); stand(p);
   p.hop = p.landing = 0;
   return true;
@@ -192,7 +205,7 @@ export const heightOf = (p: Party) => p.hop === null ? 0 : HOP * 4 * p.hop * (1 
 
 /** Lift the crate, or set it down at `at` (or just in front of him): he walks to where he can reach it, then bends. */
 export function useCrate(p: Party, at?: Spot) {
-  if (p.busy || p.burst || (!p.holding && !p.crateHere)) return;
+  if (p.busy || p.burst || passing(p) || (!p.holding && !p.crateHere)) return;
   cancel(p); stand(p);
   const { arthur, crate } = p, kind = p.holding ? 'drop' : 'pick';
   const q = kind === 'pick' ? crate : at ?? { x: arthur.x + REACH_X * sin(arthur.a), y: arthur.y + REACH_Y * cos(arthur.a) };
@@ -290,7 +303,7 @@ export function stepParty(p: Party, dt: number, steer: Steer, front = MEADOW_SPA
     p.front = front;
     for (const q of [p.arthur, p.bobr, p.crate, p.target, p.target?.mark, ...p.trail]) if (q) q.y = ground(p, q.y);
   }
-  for (const q of [p.arthur, p.bobr, p.crate]) q.x = along(p, q.x);
+  if (!passing(p)) for (const q of [p.arthur, p.bobr, p.crate]) q.x = along(p, q.x);   // (a ladder may stand beyond where he walks)
   while (dt > 1e-9) {
     const d = min(dt, 1 / 60);
     tick(p, d, steer, stay);
@@ -300,6 +313,7 @@ export function stepParty(p: Party, dt: number, steer: Steer, front = MEADOW_SPA
 
 function tick(p: Party, dt: number, { dx, dz, run }: Steer, stay: boolean) {
   const { arthur, crate } = p, was = arthur.act, from = { x: arthur.x, y: arthur.y }, rest = p.holding ? 'Hold' : 'Idle';
+  if (p.pass && through(p, dt, !!(dx || dz), stay)) return;
   if (p.crateHere && !p.holding && !p.haul && !p.busy) collide(groundOf(p, false), crate, crate);   // (something was put up where it stood)
   arthur.act = rest;
   if (p.hop !== null) {
@@ -350,6 +364,27 @@ function tick(p: Party, dt: number, { dx, dz, run }: Steer, stay: boolean) {
   if (RESTING.includes(arthur.act) && dist(arthur, p.bobr) < 90) { p.bobr.act = arthur.act; p.bobr.phase = arthur.phase; return; }
   if (!together(arthur.act) && !p.gather) follow(p, dt, stay, gait);
   bedtime(p, dt, !!(dx || dz));
+}
+
+/** His way to a door or a ladder, and through it. False: he has been called away. */
+function through(p: Party, dt: number, steered: boolean, stay: boolean): boolean {
+  const s = p.pass!, { arthur } = p;
+  if (!s.approach) {
+    const mine = !s.bobr.length;
+    stepPass(s, arthur, p.bobr, dt, p.pace);
+    if (mine && !s.arriving) follow(p, dt, stay, 'Idle');
+    if (s.over && s.arriving) { p.pass = null; p.trail = []; arthur.phase = 0; arthur.act = p.holding ? 'Hold' : 'Idle'; }
+    return true;
+  }
+  if (steered) { p.pass = null; return false; }
+  const to = freeSpot(p, { x: along(p, s.approach.x), y: ground(p, s.approach.y) }), far = dist(arthur, to) > 70, from = { x: arthur.x, y: arthur.y };
+  const speed = p.holding ? CARRY_FAST : far ? RUN * .75 : WALK * 1.2;
+  const there = go(p, 'arthur', to, speed, dt, p.holding ? 'Carry' : far ? 'Run' : 'Walk', p.holding ? 24 : far ? 54 : 32);
+  collide(groundOf(p), arthur, from);
+  p.balked = !there && dist(arthur, from) < speed * dt * .2 ? p.balked + dt : 0;
+  if (there || p.balked > 1) { s.approach = null; p.balked = 0; }   // (something stands on the spot: he goes from where he is)
+  else follow(p, dt, stay, arthur.act);
+  return true;
 }
 
 function bedtime(p: Party, dt: number, steered: boolean) {
