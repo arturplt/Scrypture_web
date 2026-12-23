@@ -1,11 +1,11 @@
 import type { Chunk } from '../domain/penWorld';
 import type { DigEdit } from '../domain/valley';
 import { anyCanvas, anyPicture } from './anyCanvas';
-import { type LakeArt, loadLake } from './penLake';
+import { type LakeArt, loadLakes } from './penLake';
 
 type Brush = CanvasRenderingContext2D;
 type Page = HTMLCanvasElement;
-export type TerrainArt = { soil: Page; burrow: Page; interior: CanvasPattern; patterns: CanvasPattern[]; /** the lake's bed and banks, if they could be had */ lake?: LakeArt };
+export type TerrainArt = { soil: Page; burrow: Page; interior: CanvasPattern; patterns: CanvasPattern[]; /** the water's beds and banks */ lakes: LakeArt };
 const url = (pack: number, channel: string) => '/assets/terrain/living0' + pack + '/lod1-' + channel + '.png';
 async function page(pack: number, channel: string) {
   const { picture, w, h } = await anyPicture(url(pack, channel)), cv = anyCanvas(w, h);
@@ -33,7 +33,7 @@ export function tile(g: Brush, page: Page, id: number, x: number, y: number) {
 }
 let loading: Promise<TerrainArt> | undefined;
 export function loadTerrain() {
-  return loading ??= Promise.all([lit(6), lit(7), loadLake()]).then(([soil, burrow, lake]) => {
+  return loading ??= Promise.all([lit(6), lit(7), loadLakes()]).then(([soil, burrow, lakes]) => {
     // Break up repeating strata at integer pixel offsets. The 128px
     // sampling window repeats twice per chunk with no fractional scaling.
     const pattern = (page: Page, sx: number, sy: number, w: number, h: number) => {
@@ -53,7 +53,7 @@ export function loadTerrain() {
     const patterns = Array.from({ length: 16 }, (_, k) => pattern(soil, 2 + (k%8)*36, 2 + (k>>3)*36, 32, 32));
     // Sample just the inside of BUR-001. Its straight edges never reach the Pen.
     const interior = pattern(burrow, 2, 14, 32, 8);
-    return { soil, burrow, patterns, interior, lake };
+    return { soil, burrow, patterns, interior, lakes };
   }).catch(e => { loading = undefined; throw e; });
 }
 

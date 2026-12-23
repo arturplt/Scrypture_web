@@ -892,10 +892,6 @@ export function mountNativePen(cv: HTMLCanvasElement, setLocation: (place: strin
         }
       }
       if (c.water) {
-        if (c.marine) {
-          stamp('w-MAR-048', x + 44, floor + 132);
-          stamp('w-MAR-049', x + 220, floor + 128);
-        }
         const [from, to] = openWater(c);
         g.fillStyle = '#b1e4d8';
         g.fillRect(x + from, floor, to - from, 1);

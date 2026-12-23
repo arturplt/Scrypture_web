@@ -2,7 +2,7 @@ import { habitat, habitats } from '../domain/penExcavation';
 import type { DigEdit } from '../domain/valley';
 import { strata, tile, type TerrainArt } from './penTerrain';
 import { digTip, type WarrenWork, warrenWorks } from '../domain/penColony';
-import { hasLake, lakeShores, lakeThings } from '../domain/penLake';
+import { lakeShores, lakeThings } from '../domain/penLake';
 import { lakeBank, lakeBed, lakeThing } from './penLake';
 import { anyCanvas } from './anyCanvas';
 import { soilFeatures } from '../domain/penSoil';
@@ -113,7 +113,7 @@ export function cutaway(c: Chunk, bankLeft = false, bankRight = false, art?: Ter
     }
   }
   features(g, c, colors);
-  const lake = hasLake(c) ? art?.lake : undefined;
+  const lake = c.water && art?.lakes[c.region] ? art.lakes : undefined;
   if (c.water) {
     for (let y = 0; y < 142; y++) {
       g.fillStyle = ['#70c4bd', '#398d98', '#297085', '#215268', '#19374e'][Math.min(4, Math.floor(y / 29))];
@@ -138,10 +138,10 @@ export function cutaway(c: Chunk, bankLeft = false, bankRight = false, art?: Ter
       strata(g, { ...land, id: c.id }, art!, [], (n) => Math.floor(r() * n));
       groundwater(g, land, r, atLeft ? -256 : 256);
     });
-    const doors = [...c.entrances, ...warrenWorks(c).flatMap((w) => w.surface ?? [])];
-    for (const t of lakeThings(c, doors)) lakeThing(g, lake, t);
+    const doors = [...c.entrances, ...(c.marine ? [] : warrenWorks(c).flatMap((w) => w.surface ?? []))];
+    for (const t of lakeThings(c, doors)) lakeThing(g, lake, c, t);
   } else if (c.water) {
-    // Where the sea meets land, the soil rises in a bank instead of a cut edge.
+    // (without its art) Where the water meets land, the soil rises in a bank instead of a cut edge.
     for (const [on, left] of [[bankLeft, true], [bankRight, false]] as const) {
       if (!on) continue;
       for (let i = 0; i < 26; i++) {
