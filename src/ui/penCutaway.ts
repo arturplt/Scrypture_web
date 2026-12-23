@@ -1,7 +1,9 @@
 import { habitat, habitats } from '../domain/penExcavation';
 import type { DigEdit } from '../domain/valley';
 import { strata, tile, type TerrainArt } from './penTerrain';
-import { digTip, type WarrenWork } from '../domain/penColony';
+import { digTip, type WarrenWork, warrenWorks } from '../domain/penColony';
+import { hasLake, lakeShores, lakeThings } from '../domain/penLake';
+import { lakeBank, lakeBed, lakeThing } from './penLake';
 import { anyCanvas } from './anyCanvas';
 import { soilFeatures } from '../domain/penSoil';
 import { CHUNK, type Chunk, type Point, randomStream } from '../domain/penWorld';
@@ -32,19 +34,23 @@ function passage(g: Brush, points: Point[], radius: number, color: string | Canv
     }
   }
 }
+/** A band of groundwater. `off`: how far to the right to draw it (to carry it on into the chunk next door). */
+function groundwater(g: Brush, c: Chunk, r: () => number, off = 0) {
+  const { seam } = soilFeatures(c);
+  if (seam) for (let i = 0; i < 256; i++) {
+    const x = i - off;
+    const top = seam.y + Math.round(2 * Math.sin(x / 9));
+    g.fillStyle = '#2f5568';
+    g.fillRect(i, top, 1, seam.h);
+    g.fillStyle = '#5fa3b6';
+    g.fillRect(i, top, 1, 1);
+    if (r() < .08) g.fillRect(i, top + 2 + Math.floor(r() * (seam.h - 3)), 1 + Math.floor(r() * 3), 1);
+  }
+}
 // Stones, tree roots and a groundwater seam: drawn into the soil before any burrow is cut, so the burrows go round them.
 function features(g: Brush, c: Chunk, colors: string[]) {
   const f = soilFeatures(c), r = randomStream(c.seed ^ 0x2b1d);
-  if (f.seam) {
-    for (let x = 0; x < 256; x++) {
-      const top = f.seam.y + Math.round(2 * Math.sin(x / 9));
-      g.fillStyle = '#2f5568';
-      g.fillRect(x, top, 1, f.seam.h);
-      g.fillStyle = '#5fa3b6';
-      g.fillRect(x, top, 1, 1);
-      if (r() < .08) g.fillRect(x, top + 2 + Math.floor(r() * (f.seam.h - 3)), 1 + Math.floor(r() * 3), 1);
-    }
-  }
+  groundwater(g, c, r);
   for (const o of f.roots) {
     let x = o.x;
     for (let y = 0; y < o.len; y++) {
@@ -107,6 +113,7 @@ export function cutaway(c: Chunk, bankLeft = false, bankRight = false, art?: Ter
     }
   }
   features(g, c, colors);
+  const lake = hasLake(c) ? art?.lake : undefined;
   if (c.water) {
     for (let y = 0; y < 142; y++) {
       g.fillStyle = ['#70c4bd', '#398d98', '#297085', '#215268', '#19374e'][Math.min(4, Math.floor(y / 29))];
@@ -114,7 +121,7 @@ export function cutaway(c: Chunk, bankLeft = false, bankRight = false, art?: Ter
       g.fillStyle = '#a6e8cd38';
       g.fillRect(roll(256), y, roll(17), 1);
     }
-    for (let x = 0; x < 256; x += 4) {
+    if (!lake) for (let x = 0; x < 256; x += 4) {
       const y = 129 + Math.round(5 * Math.sin(x / 13)) + roll(4);
       g.fillStyle = '#604138';
       g.fillRect(x, y, 4, 146 - y);
@@ -122,8 +129,19 @@ export function cutaway(c: Chunk, bankLeft = false, bankRight = false, art?: Ter
       g.fillRect(x, y, 4, 2);
     }
   }
-  if (c.water) {
-    // Where the lake meets land, the soil rises in a bank instead of a cut edge.
+  if (lake) {
+    lakeBed(g, lake, c);
+    const { left, right } = lakeShores(c);
+    // (the land's own layers, carried on to this side of the border)
+    for (const [land, atLeft] of [[left, true], [right, false]] as const) if (land) lakeBank(g, lake, c, atLeft, () => {
+      const r = randomStream(land.seed);
+      strata(g, { ...land, id: c.id }, art!, [], (n) => Math.floor(r() * n));
+      groundwater(g, land, r, atLeft ? -256 : 256);
+    });
+    const doors = [...c.entrances, ...warrenWorks(c).flatMap((w) => w.surface ?? [])];
+    for (const t of lakeThings(c, doors)) lakeThing(g, lake, t);
+  } else if (c.water) {
+    // Where the sea meets land, the soil rises in a bank instead of a cut edge.
     for (const [on, left] of [[bankLeft, true], [bankRight, false]] as const) {
       if (!on) continue;
       for (let i = 0; i < 26; i++) {

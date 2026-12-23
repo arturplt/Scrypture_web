@@ -6,6 +6,7 @@ import { WILDLIFE } from './wildlifeBook';
 import { LEPIDOPTERA } from './lepidoptera';
 import { FISHING } from './fishingBook';
 import { REGION_PW, VALE_PX_PER_PW, VALLEY_PW } from './valley';
+import { swimX } from './penLake';
 import { VALE_REGIONS, type ValeRegion } from './vale';
 
 export const CHUNK = VALE_PX_PER_PW;
@@ -233,6 +234,12 @@ export function residents(c: Chunk, visit = 0): Resident[] {
   add('land', 3, ({ warren: 'European rabbit', sett: 'European badger', den: 'Red fox' } as Record<string, string>)[c.home]);
   add('soil', 1, c.home === 'gallery' ? 'European mole' : undefined);
   spaceBeds(out);
+  // Fish keep to the water between the lake's banks.
+  for (const a of out) if (a.shelter === 'water') {
+    a.x = swimX(c, a.x);
+    a.target = { x: a.x, y: a.y };
+    a.path = a.path.map((p) => ({ ...p, x: swimX(c, p.x) }));
+  }
   return out;
 }
 
@@ -420,7 +427,7 @@ export function stepResidents(c: Chunk, animals: Resident[], night: boolean, dt:
         set('forage', Infinity, c.food[patch]);
       } else if (prey && distanceTo(prey) <= 6) set('feed', 2.5);
       else if (prey) set(distanceTo(prey) < 52 ? 'chase' : 'stalk', 0.45, prey);
-      else if (zone === 'water') set('swim', 6, { x, y: 28 + r() * 55 });
+      else if (zone === 'water') set('swim', 6, { x: swimX(c, x), y: 28 + r() * 55 });
       else if (zone === 'air') set('fly', 4, { x, y: -30 - r() * 82 });
       else if (r() < 0.55 || a.y < -20) set('roam', 5, { x, y: 0 });
       else if (ground && r() < .3) set(r() < .65 ? 'groom' : 'stretch', 1.4 + r() * 2);

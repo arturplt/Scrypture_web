@@ -1,4 +1,5 @@
 import { soilFeatures } from '../domain/penSoil';
+import { openWater } from '../domain/penLake';
 import { changesRoutes, ENTRANCE, excavate, habitat, habitats } from '../domain/penExcavation';
 import { loadTerrain, type TerrainArt } from './penTerrain';
 import type { DigEdit } from '../domain/valley';
@@ -891,12 +892,16 @@ export function mountNativePen(cv: HTMLCanvasElement, setLocation: (place: strin
         }
       }
       if (c.water) {
-        stamp(c.marine ? 'w-MAR-048' : 'w-AQU-040', x + 44, floor + 132);
-        stamp(c.marine ? 'w-MAR-049' : 'w-AQU-041', x + 220, floor + 128);
+        if (c.marine) {
+          stamp('w-MAR-048', x + 44, floor + 132);
+          stamp('w-MAR-049', x + 220, floor + 128);
+        }
+        const [from, to] = openWater(c);
         g.fillStyle = '#b1e4d8';
-        g.fillRect(x, floor, 256, 1);
+        g.fillRect(x + from, floor, to - from, 1);
         for (let i = 0; i < 8; i++) {
-          g.fillRect(x + 12 + 30 * i + Math.round(5 * Math.sin(clock + i)), floor + 3 + (i * 13) % 17, 10, 1);
+          const at = 12 + 30 * i + Math.round(5 * Math.sin(clock + i));
+          if (at > from + 6 && at + 10 < to - 6 || to - from === 256) g.fillRect(x + at, floor + 3 + (i * 13) % 17, 10, 1);
         }
       }
       for (const p of c.chambers) if (p.prop) stamp(p.prop, x + p.x, floor + p.y + p.ry - 4);
