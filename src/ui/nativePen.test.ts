@@ -19,7 +19,7 @@ vi.mock('./PenScope', () => ({ scopeIsOn: () => false, setScope: vi.fn() }));
 vi.mock('../i18n/useT', () => ({ useT: () => {} }));
 vi.mock('./penValley', () => ({ createValleyPainter: () => ({ backdrop() {}, destroy() {} }) }));
 vi.mock('./penSurface', () => ({ createSurface: () => () => new Map(), GROUND_EXTRA: 70, GROUND_H: 131, ROW_FEET: [-100, -72, -42, -8] }));
-afterEach(() => vi.unstubAllGlobals());
+afterEach(() => { vi.unstubAllGlobals(); vi.useRealTimers(); });
 
 it('can draw every animal pose at 1× without sampling outside a file', async () => {
   const base = residents(generateChunk(44))[0];
@@ -40,6 +40,8 @@ it('can draw every animal pose at 1× without sampling outside a file', async ()
 }, 30000);
 
 it('navigates the cottage and tunnel cutaway without moving the saved anchor, then releases the scene', () => {
+  // (who lives where changes with the day, and who has flown south with the month: it is always the same day here)
+  vi.setSystemTime(new Date(2026, 11, 22, 12));
   const listeners = new Map<string, (e: unknown) => void>();
   const events = {
     addEventListener: (name: string, fn: (e: unknown) => void) => listeners.set(name, fn),
