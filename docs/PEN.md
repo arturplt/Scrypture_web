@@ -36,6 +36,12 @@ New work goes in the native pen. The rules live in `src/domain/pen*.ts` with tes
 - W A S D or the arrow keys walk him, or tap the ground. E goes through the door or up the ladder under the triangle.
 - `ArthurMoves.tsx` and `ArthurWardrobe.tsx` are his menus. His outfit is kept on the device and is not synced (`outfit.ts`).
 
+## Fishing
+
+- Tap the water, or F (or E at the water's edge): Arthur goes to the edge and casts. Tap when the float goes under, tap to pull, and leave it while the fish runs, or the line breaks. The panel over his head says which.
+- He stays where he is until "Stop fishing" or Escape. The catch goes back in the water, and its length into the book (Faunarite, Fishing).
+- The rules are in `src/domain/fishing.ts`, the drawing in `src/ui/penFishing.ts`, and which fish comes to the hook in `NativePen.tsx` (`waters`).
+
 ## Checking it
 
 - `?perf` shows frame gaps and counters.

@@ -9,6 +9,7 @@ import type { Cue } from '../domain/bobrLines';
 import { MOON_N } from '../domain/cube';
 import type { GenParams } from '../domain/genparams';
 import { catchBird } from '../domain/birdCollection';
+import { landFish } from '../domain/fishing';
 import { sanitizePen } from '../domain/penSettings';
 import { calendarDay, growSpec, harvest as harvestPlant, plant as plantGrow, settleGrowth } from '../domain/flora/growth';
 import { addNote, type FieldAct } from '../domain/fieldNotes';
@@ -107,7 +108,7 @@ export function createStore(kv: KV | null = browserKV(), clock: () => number = D
   };
   remember(state.achievements);
 
-  const achCtx = (s: AppState) => ({ stats: s.stats, maxHabitStreak: s.habits.reduce((m, h) => Math.max(m, h.streak, h.bestStreak), 0), rock: s.rockGame.stats, lakes: s.lakesFlown, orbits: s.orbitsReached, quiz: s.quiz, rhythm: s.rhythm, breakrite: s.breakrite, maluch: s.maluch, counts: s.counts, bobr: s.bobr, plannerDone: s.planner.events.filter(e => e.done).length, worlds: s.worlds.list, birds: s.birds, field: s.valley.field });
+  const achCtx = (s: AppState) => ({ stats: s.stats, maxHabitStreak: s.habits.reduce((m, h) => Math.max(m, h.streak, h.bestStreak), 0), rock: s.rockGame.stats, lakes: s.lakesFlown, orbits: s.orbitsReached, quiz: s.quiz, rhythm: s.rhythm, breakrite: s.breakrite, maluch: s.maluch, counts: s.counts, bobr: s.bobr, plannerDone: s.planner.events.filter(e => e.done).length, worlds: s.worlds.list, birds: s.birds, fish: s.fish, field: s.valley.field });
   /** A save as it is opened: every trophy it already qualifies for (or this device has unlocked before) is simply unlocked, without a pop-up. A pop-up is for the moment something becomes true. */
   const settled = (s: AppState): AppState => {
     const ctx = achCtx(s), now = clock();
@@ -882,6 +883,11 @@ export function createStore(kv: KV | null = browserKV(), clock: () => number = D
       if (birds === state.birds) return;
       if (!state.birds[id]) react('bird');   // a new kind for the book
       set(withAchievements({ ...state, birds }));
+    },
+    /** A fish was landed in the pen (domain/fishing.ts): into the book, and the fishing trophies are checked. */
+    caughtFish(id: string, cm: number) {
+      const fish = landFish(state.fish, id, cm);
+      if (fish !== state.fish) set(withAchievements({ ...state, fish }));
     },
     /** A Paperplane flight reached orbit: count it, and check the orbit achievements. */
     reachedOrbit() {

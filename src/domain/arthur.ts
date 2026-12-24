@@ -1,6 +1,7 @@
 import { type Block, clear, collide, type Ground, hit, straight, wayRound } from './penBlocks';
 import { MEADOW_SPAN } from './penMeadow';
 import { stepPass, type Pass } from './penPassage';
+import { type Fishing, rodPhase, startCast, stepFishing, stopFishing } from './fishing';
 
 /**
  * Arthur in the Pen: he walks where he is steered or sent, carries a crate, and Bóbr follows him. No drawing and no DOM here (see ui/arthurLayer.ts).
@@ -17,7 +18,7 @@ export const TICKS = {
 } as const;
 export type Gesture = keyof typeof TICKS;
 export type Haul = 'Push' | 'Pull' | 'Drag';
-export type ArthurAct = 'Idle' | 'Walk' | 'Run' | 'Hold' | 'Carry' | 'Lift' | 'Lower' | 'Jump' | 'Land' | 'Crouch' | 'Crouch walk' | 'Crouch down' | 'Rise' | 'Roll' | 'Slide' | Haul | Gesture;
+export type ArthurAct = 'Idle' | 'Walk' | 'Run' | 'Hold' | 'Carry' | 'Lift' | 'Lower' | 'Jump' | 'Land' | 'Crouch' | 'Crouch walk' | 'Crouch down' | 'Rise' | 'Roll' | 'Slide' | 'Show catch' | Haul | Gesture;
 /** how he stands and moves with the torch in his hand; for everything else he puts it away until he is done */
 const TORCHED = { Idle: 'Hold torch', Walk: 'Torch walk', Run: 'Torch run', Crouch: 'Torch crouch', 'Crouch walk': 'Torch crouch walk', 'Crouch down': 'Torch crouch down', Rise: 'Torch rise', Jump: 'Torch jump', Land: 'Torch land' } as const;
 export type TorchAct = typeof TORCHED[keyof typeof TORCHED];
@@ -54,6 +55,7 @@ export interface Party {
   /** the ways round it that he and Bóbr are on */ ways: { arthur: Way | null; bobr: Way | null };
   /** seconds he has got no nearer to where he was sent */ balked: number;
   /** on his way through a door or on a ladder (penPassage.ts) */ pass: Pass | null;
+  /** he is fishing (fishing.ts) */ fishing: Fishing | null;
   /** seconds Bóbr has been held up (below 0: he has given up going round, and comes straight through) */ snag: number;
 }
 interface Way { to: Spot; points: Spot[]; blocks: readonly Block[]; age: number }
@@ -86,7 +88,7 @@ const along = (p: Party, x: number) => clamp(x, p.minX, p.maxX);
 
 export function newParty(x: number, y: number, front = MEADOW_SPAN): Party {
   const at = clamp(y, 0, front), body = (dx: number, dy: number, a: number): Body => ({ x: x + dx, y: clamp(at + dy, 0, front), a, phase: 0, act: 'Idle' });
-  return { arthur: body(0, 0, .85), bobr: body(55, 6, 1.18), crate: { x: x + 88, y: clamp(at - 10, 0, front), a: .66 }, holding: false, target: null, busy: null, progress: 0, trail: [], hop: null, landing: 0, front, minX: -Infinity, maxX: Infinity, crateHere: true, seq: [], t: 0, gather: false, low: false, shift: 0, burst: null, haul: null, stoop: false, drowsy: false, idle: DOZE - NOD, pace: 1, loot: null, found: false, torch: false, blocks: [], ways: { arthur: null, bobr: null }, balked: 0, snag: 0, pass: null };
+  return { arthur: body(0, 0, .85), bobr: body(55, 6, 1.18), crate: { x: x + 88, y: clamp(at - 10, 0, front), a: .66 }, holding: false, target: null, busy: null, progress: 0, trail: [], hop: null, landing: 0, front, minX: -Infinity, maxX: Infinity, crateHere: true, seq: [], t: 0, gather: false, low: false, shift: 0, burst: null, haul: null, stoop: false, drowsy: false, idle: DOZE - NOD, pace: 1, loot: null, found: false, torch: false, blocks: [], ways: { arthur: null, bobr: null }, balked: 0, snag: 0, pass: null, fishing: null };
 }
 
 /** the crate where it stands is in the way too (unless he moves it) */
@@ -117,12 +119,25 @@ export function goThrough(p: Party, pass: Pass): boolean {
 }
 
 /** Leave off whatever he was asked to do (the crouch stays). */
-export function cancel(p: Party) { if (!passing(p)) p.pass = null; p.seq = []; p.gather = false; p.haul = null; p.stoop = false; p.t = 0; p.idle = 0; }
+export function cancel(p: Party) { if (!passing(p)) p.pass = null; if (p.fishing) { stopFishing(p.fishing); p.fishing = null; } p.seq = []; p.gather = false; p.haul = null; p.stoop = false; p.t = 0; p.idle = 0; }
 function stand(p: Party) { p.low = false; p.shift = 0; }
+
+/** Off to the water's edge, and cast from there. False: he cannot now. */
+export function goFishing(p: Party, fishing: Fishing): boolean {
+  if (p.busy || p.holding || p.burst || p.hop !== null || passing(p)) return false;
+  // (a sign, a rock or a tree on the edge there: a step along from it, or the float from its other side)
+  const { spot, side, stand: at } = fishing, clearAt = (x: number) => x === along(p, x) && dist(freeSpot(p, { x, y: p.front }), { x, y: p.front }) < 2;
+  const free = [at, ...[side, -side].flatMap((s) => [60, 52, 68, 44, 76, 36, 84, 92].map((d) => spot - s * d))].find(clearAt);
+  if (free === undefined) return false;
+  fishing.stand = free; fishing.side = spot >= free ? 1 : -1;
+  cancel(p); stand(p); p.target = null; p.balked = 0;
+  p.fishing = fishing;
+  return true;
+}
 
 /** Start a movement. False: he cannot now (crate in his arms, mid-air, or no room for it). */
 export function perform(p: Party, move: Move): boolean {
-  if (p.busy || p.holding || p.burst || p.hop !== null || passing(p)) return false;
+  if (p.fishing || p.busy || p.holding || p.burst || p.hop !== null || passing(p)) return false;
   if (move === 'Crouch') {
     const running = p.arthur.act === 'Run';
     cancel(p);
@@ -160,7 +175,7 @@ export function createSkyTorch() {
     }
     if (!pending) return;
     if (p.torch === dark) { pending = false; return; }
-    if (p.pass) return;
+    if (p.pass || p.fishing) return;
     if (p.seq.length || p.holding || p.busy || p.haul || p.burst || p.hop !== null || p.landing || p.shift || p.stoop) return;
     // Keep his destination and stride. Only play the standing gesture when free to stop.
     if (moving || p.target || p.low) p.torch = dark;
@@ -329,8 +344,9 @@ function tick(p: Party, dt: number, { dx, dz, run }: Steer, stay: boolean) {
       p.busy = null; arthur.act = p.holding ? 'Hold' : 'Idle'; arthur.phase = 0;
     }
   } else {
-    if (dx || dz) { p.target = null; cancel(p); }
+    if ((dx || dz) && !p.fishing) { p.target = null; cancel(p); }   // (with the rod out he stays where he is until he puts it away)
     if (p.burst) burst(p, dt);
+    else if (p.fishing) angling(p, dt);
     else if (p.shift > 0) {
       p.shift = max(0, p.shift - dt);
       arthur.act = p.low ? 'Crouch down' : 'Rise'; arthur.phase = 1 - p.shift / (p.low ? DOWN_TIME : UP_TIME);
@@ -355,7 +371,7 @@ function tick(p: Party, dt: number, { dx, dz, run }: Steer, stay: boolean) {
       if (arthur.act === rest || arthur.act === 'Crouch') arthur.phase = was === arthur.act ? (arthur.phase + dt * .4) % 1 : 0;
     }
   }
-  if (!p.busy && !p.haul && !p.seq.length) collide(groundOf(p), arthur, from, heightOf(p));
+  if (!p.busy && !p.haul && !p.seq.length && !(p.fishing && p.fishing.stage !== 'walk')) collide(groundOf(p), arthur, from, heightOf(p));
   const gait = arthur.act;
   if (p.hop !== null) { arthur.act = 'Jump'; arthur.phase = p.hop; }
   else if (p.landing && gait === 'Idle') { arthur.act = 'Land'; arthur.phase = 1 - p.landing / LAND_TIME; }
@@ -388,9 +404,31 @@ function through(p: Party, dt: number, steered: boolean, stay: boolean): boolean
 }
 
 function bedtime(p: Party, dt: number, steered: boolean) {
-  const still = !steered && !p.target && !p.seq.length && !p.haul && !p.busy && !p.burst && !p.holding && p.hop === null;
+  const still = !steered && !p.target && !p.fishing && !p.seq.length && !p.haul && !p.busy && !p.burst && !p.holding && p.hop === null;
   p.idle = still ? p.idle + dt : 0;
   if (p.drowsy && p.idle >= DOZE) { p.low = false; p.shift = 0; p.idle = 0; p.seq = ['Sit down', 'Lie down', 'Sleep']; p.t = 0; }
+}
+
+/** To the lip of the meadow, then the rod: the fishing itself is in fishing.ts. */
+function angling(p: Party, dt: number) {
+  const f = p.fishing!, { arthur } = p;
+  if (f.stage === 'walk') {
+    const to = freeSpot(p, { x: along(p, f.stand), y: p.front }), far = dist(arthur, to) > 70, from = { x: arthur.x, y: arthur.y }, speed = far ? RUN * .75 : WALK * 1.2;
+    const there = go(p, 'arthur', to, speed, dt, far ? 'Run' : 'Walk', far ? 54 : 32);
+    p.balked = !there && dist(arthur, from) < speed * dt * .2 ? p.balked + dt : 0;
+    if (!there && p.balked <= 1) return;
+    p.balked = 0;
+    // (something keeps him from the edge: he does not cast over the grass, nor so far or so near that it looks wrong)
+    if (p.front - arthur.y > 8 || abs(f.spot - arthur.x) > 100 || (f.spot - arthur.x) * f.side < 28) { cancel(p); return; }
+    f.stand = arthur.x;
+    startCast(f);
+  }
+  const over = stepFishing(f, dt), high = f.stage === 'show' || f.stage === 'back';
+  const face = high ? .3 * f.side : 1.35 * f.side;
+  arthur.a += clamp(turn(arthur.a, face), -dt * 14, dt * 14);
+  arthur.act = high ? 'Show catch' : 'Fish';
+  arthur.phase = high ? f.t * .4 % 1 : rodPhase(f);
+  if (over) cancel(p);
 }
 
 function burst(p: Party, dt: number) {

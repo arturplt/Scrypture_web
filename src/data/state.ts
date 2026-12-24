@@ -1,4 +1,5 @@
 import type { Achievement, CustomCategory, Habit, Task, UserStats } from '../domain';
+import type { FishBook } from '../domain/fishing';
 import { DEFAULT_LOOK, DEFAULT_PEN, emptyExerciseSave, emptyMindMaps, emptyNotes, emptyPlanner, emptyQuizSave, emptyBreakriteSave, emptyMaluchSave, emptyRhythmSave, emptyRockSave, emptySanctuarySave, emptyWorlds, emptyStory, emptyValley, initialStats, seedAchievements, type ExerciseSave, type Look, type PenSettings, type MindMapsSave, type NotesSave, type PlannerSave, type QuizSave, type BreakriteSave, type MaluchSave, type RhythmSave, type RockSave, type SanctuarySave, type StorySave, type ValleySave, type WorldsSave } from '../domain';
 
 export interface ChatMessage {
@@ -33,6 +34,8 @@ export interface AppState {
   lakesFlown: string[];
   /** The birds caught by tapping them (pen and intro): species id -> times caught (domain/birdCollection.ts). */
   birds: Record<string, number>;
+  /** The fish caught in the pen: how many of each, and the longest (domain/fishing.ts). */
+  fish: FishBook;
   /** Paperplane: how many flights have reached orbit (across all worlds), for the orbit achievements. */
   orbitsReached: number;
   /** Lifetime counters for the app achievements (workouts done, notes made, ...): keys are listed in domain/achievements.ts (COUNT_KEYS). They only go up, so deleting things never loses progress. */
@@ -81,6 +84,7 @@ export const defaultState = (now = Date.now()): AppState => ({
   rockGame: emptyRockSave(),
   lakesFlown: [],
   birds: {},
+  fish: {},
   orbitsReached: 0,
   counts: {},
   sanctuary: emptySanctuarySave(),

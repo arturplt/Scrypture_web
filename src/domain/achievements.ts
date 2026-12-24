@@ -6,6 +6,7 @@ import { COURSE_UNITS, RHYTHM_UNITS, mathUnitsPassed, rhythmUnitsPassed, unitsPa
 import { cleanCount } from './progress';
 import { BIRDS, GROUPS, type GroupName } from './birds';
 import { byGroup, caughtCount, type BirdBook } from './birdCollection';
+import { FISH, fishCaught, type FishBook } from './fishing';
 import { fieldStats, type Field } from './fieldNotes';
 import type { Achievement, AchievementCategory, Rarity, UserStats } from './types';
 
@@ -177,6 +178,10 @@ const DEFS: Def[] = [
   ['field_young', 'Nursery Watch', 'See a family with young', 'BIRDS', 'UNCOMMON'],
   ['field_hunt', 'Food Chain', 'Watch a hunter stalk or chase its prey', 'BIRDS', 'RARE'],
   ['field_rare', 'Rare Encounter', 'Record a rare animal', 'BIRDS', 'RARE'],
+  ['fish_first', 'First Bite', 'Catch a fish in the pen', 'BIRDS', 'COMMON'],
+  ['fish_10', 'Angler', 'Catch 10 different fish', 'BIRDS', 'UNCOMMON'],
+  ['fish_25', 'Master Angler', 'Catch 25 different fish', 'BIRDS', 'RARE'],
+  ['fish_all', 'Every Last Fish', 'Catch all 48 kinds of fish', 'BIRDS', 'LEGENDARY'],
   ...GROUPS.map((g): Def => [`bird_group_${g}`, `${BIRD_GROUP_TITLE[g]}`, `Discover every ${BIRD_GROUP_NAME[g]} bird`, 'BIRDS', g === 'garden' ? 'UNCOMMON' : 'RARE']),
 ];
 
@@ -205,6 +210,8 @@ export interface AchievementContext {
   bobr?: { feedings: number; trades?: number };
   /** Birds caught (domain/birdCollection.ts). */
   birds?: BirdBook;
+  /** Fish caught (domain/fishing.ts). */
+  fish?: FishBook;
   /** The Pen's field notebook (domain/fieldNotes.ts). */
   field?: Field;
   /** Planner activities ticked done right now. */
@@ -278,8 +285,12 @@ const birdMet = (condition: string, book: BirdBook, field?: Field) => {
 };
 
 /** Same rules as Android AchievementViewModel.checkAndUnlockAchievements (level checks use total XP). */
-export function isConditionMet(condition: string, { stats, maxHabitStreak, rock = emptyRockStats(), lakes = [], orbits = 0, quiz, rhythm, breakrite, maluch, counts = {}, bobr, plannerDone = 0, worlds = [], birds = {}, field }: AchievementContext): boolean {
+export function isConditionMet(condition: string, { stats, maxHabitStreak, rock = emptyRockStats(), lakes = [], orbits = 0, quiz, rhythm, breakrite, maluch, counts = {}, bobr, plannerDone = 0, worlds = [], birds = {}, fish, field }: AchievementContext): boolean {
   switch (condition) {
+    case 'fish_first': return fishCaught(fish) >= 1;
+    case 'fish_10': return fishCaught(fish) >= 10;
+    case 'fish_25': return fishCaught(fish) >= 25;
+    case 'fish_all': return fishCaught(fish) >= FISH.length;
     case 'first_task': return stats.totalTasksCompleted >= 1;
     case 'ten_tasks': return stats.totalTasksCompleted >= 10;
     case 'fifty_tasks': return stats.totalTasksCompleted >= 50;
@@ -528,6 +539,10 @@ const TARGETS: Record<string, [value: (c: AchievementContext) => number, target:
   field_acts_25: [c => fieldStats(c.field).pairs, 25],
   field_tracks_5: [c => fieldStats(c.field).tracked, 5],
   field_dens_3: [c => fieldStats(c.field).dens, 3],
+  fish_first: [c => fishCaught(c.fish), 1],
+  fish_10: [c => fishCaught(c.fish), 10],
+  fish_25: [c => fishCaught(c.fish), 25],
+  fish_all: [c => fishCaught(c.fish), FISH.length],
   bird_first: [c => caughtCount(c.birds ?? {}), 1],
   bird_10: [c => caughtCount(c.birds ?? {}), 10],
   bird_30: [c => caughtCount(c.birds ?? {}), 30],

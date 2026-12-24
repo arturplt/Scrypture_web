@@ -1239,6 +1239,12 @@ img, svg, canvas { -webkit-user-drag: none; user-drag: none; }
   position: absolute; z-index: 12; top: 14%; left: 12px; padding: 7px 10px;
   font: inherit; color: #ffe29f; background: #27202c; border: 2px solid #ae8056; cursor: pointer;
 }
+/* Arthur is fishing: a tap anywhere on the scene is for his rod, not for the sign or what lies about */
+.pen-card[data-fishing] :is(.pen-sign, .spawn) { pointer-events: none; }
+.pen-card[data-fishing] :is(.pen-moves-mark, .pen-moves, .pen-wardrobe-mark, .bobr-say) { display: none; }
+.pen-fish-stop { display: none; position: absolute; z-index: 10; left: 50%; top: calc(26 * var(--u)); translate: -50% 0; font: inherit; font-size: calc(8 * var(--u)); min-height: calc(32 * var(--u)); padding: calc(6 * var(--u)) calc(10 * var(--u)); white-space: nowrap; color: #ffe29f; background: #27202c; border: 2px solid #ae8056; cursor: pointer; }
+.pen-card[data-fishing] .pen-fish-stop { display: block; }
+:root.pen-full[data-layout] .pen-fish-stop { top: calc(58 * var(--u)); }
 /* two stone arrows on a touch screen, one under the emoticon's box and one over the inventory: the view goes up to the sky or down into the soil (ui/penLook.ts) */
 .pen-look { display: none; }
 @media (any-pointer: coarse) {
@@ -1250,7 +1256,7 @@ img, svg, canvas { -webkit-user-drag: none; user-drag: none; }
   .pen-look img { width: calc(24 * var(--u)); height: calc(24 * var(--u)); image-rendering: pixelated; }
   :root.pen-full[data-layout] .pen-look button:first-child { top: calc(50 * var(--u)); }
   :root.pen-full[data-layout] .pen-look button:last-child { bottom: var(--look-cover, 0px); }
-  .pen-card:is(:has(.pb-panel), [data-disc]) .pen-look, .pen-card .world-return-look { display: none; }
+  .pen-card:is(:has(.pb-panel), [data-disc], [data-fishing]) .pen-look, .pen-card .world-return-look { display: none; }
 }
 
 /* The Pen's own build menu: a side panel of grouped items; building here is free. */

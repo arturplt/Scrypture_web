@@ -507,6 +507,7 @@ function floorOffset(act,t){
  floorCache.set(id,-lo);return -lo
 }
 function pose(name,act,t){
+ if(act==='Show catch')act='Hold' // (added here: his arms out for a fish, without the crate)
  if(nightClips[act])return nightPose(name,act,t)
  if(name.startsWith('Gear '))return name==='Gear '+act?fieldPose(name,act,t):[0,0,0,0,0,0]
  if(fieldClips[act]&&name!=='Fingers')return fieldPose(name,act,t)
@@ -1128,6 +1129,8 @@ function render(canvas,n,yaw,tilt,action,t,_unused=false,bagOn=true,zoom=1,onlyB
  M.push(mm(up<0?view:M[up],matrix(a[0],a[1],a[2],a[3]+q[0],a[4]+q[1],a[5]+q[2])))
  })
  canvas.foot=[n/2+s*view[3],n/2-s*view[7]] // (added here: where the ground under him is in the picture)
+ canvas.tip=null
+ if(action==='Fish'){const m=M[bones.findIndex(b=>b.name==='Gear Fish')];canvas.tip=[Math.round(n/2+s*(m[1]*23+m[3])),Math.round(n/2-s*(m[5]*23+m[7]))]} // (added here: the end of his rod, for the line)
  if(duo(action))companionMatrices(M,view,action,t)
  let stick,flame
  if(emit)emit.fill(0)
@@ -1195,7 +1198,7 @@ function scan(kind,yaw,tilt,action,t){
  const buf=(kind==='bobr'?companion.buffers:buffers)[n],colour=new Uint32Array(buf.pic.data.buffer.slice(0))
  for(let i=0;i<normal.length;i++)if(colour[i])normal[i]=(normal[i]&0xffffff|(emit[i]?0xff0000:0)|byte(buf.depth[i])<<24)>>>0
  delete g.normals;delete g.emit
- return {canvas,colour,normal,foot:canvas.foot??[32,44],lamp:canvas.lamp??null}
+ return {canvas,colour,normal,foot:canvas.foot??[32,44],lamp:canvas.lamp??null,tip:canvas.tip??null}
 }
 
 return {drawArthur:render,drawCompanion:companion.render,scan,stride:companion.stride,wear(name){if(looks[name])outfit=outfitOf(name)}}

@@ -100,7 +100,7 @@ function usePen(root: React.RefObject<HTMLDivElement>, held: boolean, mood: Emot
     const tick = frameClock();
     const keys = new Set<string>(); let steered = false, lastTaken = -1;
     const keyOf = (e: KeyboardEvent) => { const t = e.target as HTMLElement | null; if (e.ctrlKey || e.metaKey || e.altKey || t?.closest('input, textarea, select, [contenteditable="true"]')) return ''; const k = e.key.toLowerCase(); return k.length === 1 && 'wasd'.includes(k) ? k : ''; };
-    /** Arthur's own keys: the arrows, Shift to run, Space to jump, E for what the triangle is over (a door, else the crate), C to crouch (or slide, running), X to roll, T for the torch, Escape to stop. */
+    /** Arthur's own keys: the arrows, Shift to run, Space to jump, E for what the triangle is over (a door, else the crate), C to crouch (or slide, running), X to roll, T for the torch, F to fish (at the water), Escape to stop. */
     const arthurKey = (e: KeyboardEvent) => {
       const a = arthur.current, t = e.target as HTMLElement | null, k = e.key.toLowerCase();
       if (!a || !penView.actors?.live || awayRef.current || (penView.exploring && !a.indoors) || e.ctrlKey || e.metaKey || e.altKey || t?.closest('input, textarea, select, [contenteditable="true"]') || document.querySelector('dialog[open], [aria-modal="true"]')) return;
@@ -109,6 +109,7 @@ function usePen(root: React.RefObject<HTMLDivElement>, held: boolean, mood: Emot
       else if (k === 'c') { if (!e.repeat) a.perform('Crouch'); }
       else if (k === 'x') { if (!e.repeat) a.perform('Roll'); }
       else if (k === 't') { if (!e.repeat) a.perform('Torch'); }
+      else if (k === 'f') { if (!e.repeat) a.perform('Fish'); }
       else if (k === ' ' && !t?.closest('button, a, [role="button"]')) { if (!e.repeat) a.jump(); }
       else if (k === 'escape' && a.stop()) e.stopImmediatePropagation();   // (it only stops him: the pen stays full screen)
       else return;
@@ -137,7 +138,7 @@ function usePen(root: React.RefObject<HTMLDivElement>, held: boolean, mood: Emot
     };
     const onDown = (e: PointerEvent) => { const t = e.target as Element | null, more = pid >= 0 && e.pointerId !== pid; if (e.button > 0 || (t?.closest('button, a, input, select, textarea, [role="button"], .emoticon, .disc-layer, .disc-floor, .pen-inv, .pen-needs, .pen-hit') && !(more && t.closest('.pen-sign, .spawn')))) return;   /* (the sign and what lies about go by under the second finger as he walks: it is not meant for them) */ if (more) secondTap(e.timeStamp); if (pid >= 0) return; pid = e.pointerId; prevX = ox = e.clientX; prevY = oy = e.clientY; vertical = slid = both = dash = false; };
     const onMove = (e: PointerEvent) => {
-      if (e.pointerId !== pid) return;
+      if (e.pointerId !== pid || penView.actors?.angling) return;   // (a thumb that slips is still a tap for the rod)
       const dx = e.clientX - ox, dy = e.clientY - oy;
       if (!slid && Math.hypot(dx, dy) < SLIDE) return;
       const px = prevX - e.clientX, py = prevY - e.clientY;
@@ -303,6 +304,7 @@ export function BobrPen({ stage, emotion, onBobr, bobrLabel, bobrOn, talking, on
       {canArthur && <canvas className="arthur-layer" ref={arthurCanvas} role="img" aria-label={t('penArthur')} />}
       {canArthur && card && !away && createPortal(<ArthurMoves arthur={arthur} />, card)}
       {canArthur && card && !away && createPortal(<ArthurWardrobe arthur={arthur} />, card)}
+      {canArthur && card && !away && createPortal(<button type="button" className="pen-fish-stop" onClick={e => { e.stopPropagation(); arthur.current?.stop(); }}>{t('fishStop')}</button>, card)}   {/* (seen only while he fishes: app.css) */}
       {emotion === 'HUNGRY' && (hay > 0 || berry > 0) && (
         <div className="bobr-food">
           {hay > 0 && <Slot id="hay" n={hay} as="button" aria-label={t('feedAria')} title={t('feedAria')} onClick={() => actions.feedBobr()} />}

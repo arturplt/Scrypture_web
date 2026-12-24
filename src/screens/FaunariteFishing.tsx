@@ -1,11 +1,13 @@
 import { useState } from 'react';
 import { FISHING, FISH_KINDS, fishUrl, type FishItem, type FishKind } from '../domain/fishingBook';
+import { fishCaught, FISH } from '../domain/fishing';
+import { useAppState } from '../data/hooks';
 import { useI18n } from '../i18n/useT';
 import { PixelButton } from '../ui/PixelButton';
 import { PixelFrame } from '../ui/PixelFrame';
 import { prefersReducedMotion } from '../ui/reducedMotion';
 
-/** Faunarite's Fishing: the Fishing Bank's catalogue (domain/fishingBook.ts, generated), browse-only. A strip of several frames (a fish swimming, a splash, a cast) plays in a loop; a one-frame one is a still. */
+/** Faunarite's Fishing: the Fishing Bank's catalogue (domain/fishingBook.ts, generated), with what was caught in the pen (domain/fishing.ts). A strip of several frames (a fish swimming, a splash, a cast) plays in a loop; a one-frame one is a still. */
 type Kind = FishKind | 'all';
 const ZOOMS = [1, 2, 3] as const;
 const fps = (n: number) => (n >= 12 ? 10 : 6);
@@ -17,7 +19,7 @@ function Strip({ f, level, scale, still }: { f: FishItem; level: 0 | 1; scale: n
 
 export function FaunariteFishing() {
   const { t } = useI18n();
-  const reduce = prefersReducedMotion();
+  const reduce = prefersReducedMotion(), book = useAppState(s => s.fish);
   const [kind, setKind] = useState<Kind>('Freshwater and migratory fish'), [pick, setPick] = useState('FISH-001'), [zoom, setZoom] = useState<number>(2);
   const list = FISHING.filter(f => kind === 'all' || f.kind === kind);
   const f = FISHING.find(x => x.id === pick) ?? FISHING[0];
@@ -28,6 +30,7 @@ export function FaunariteFishing() {
       <PixelFrame theme="gold_thick" scale={1} className="card fn-panel">
         <div className="row between"><b>{f.name}</b><span className="small">{f.kind}{f.n > 1 ? ` · ${f.n}` : ''}</span></div>
         <div className="wb-close"><Strip key={`${f.id}${wide}`} f={f} level={0} scale={wide} still={reduce} /></div>
+        {f.id.startsWith('FISH-') && <p className="small">{book[f.id] ? t('fnFishTimes', { n: book[f.id].n, cm: book[f.id].cm }) : t('fnFishNone')}</p>}
         <div className="row fn-buttons">
           {ZOOMS.map(z => <PixelButton key={z} scale={1} size="compact" className={z === zoom ? 'fn-on' : ''} aria-pressed={z === zoom} aria-label={`${t('fnScale')} ${z}x`} onClick={() => setZoom(z)}>{z}x</PixelButton>)}
         </div>
@@ -36,11 +39,12 @@ export function FaunariteFishing() {
         <div className="row fn-buttons">
           {(['all', ...FISH_KINDS] as const).map(k => <PixelButton key={k} scale={1} size="compact" className={k === kind ? 'fn-on' : ''} aria-pressed={k === kind} onClick={() => setKind(k)}>{k === 'all' ? t('fnGAll') : k} {count(k)}</PixelButton>)}
         </div>
+        <p className="small">{t('fnFishBook', { n: fishCaught(book), all: FISH.length })}</p>
         <div className="wb-grid">
           {list.map(x => (
             <button key={x.id} type="button" className={`wb-tile${x.id === pick ? ' wb-on' : ''}`} aria-pressed={x.id === pick} onClick={() => setPick(x.id)}>
               <div className="wb-sprite ls-strip fb-thumb" role="img" aria-label={x.name} style={{ aspectRatio: `${x.cell[1]} / ${x.h[1]}`, backgroundImage: `url(${fishUrl(x.id, 1)})`, backgroundSize: `${x.n * 100}% 100%` }} />
-              <span className="wb-name">{x.name}</span>
+              <span className="wb-name">{x.name}{book[x.id] ? ` · ${book[x.id].n}x` : ''}</span>
             </button>
           ))}
         </div>

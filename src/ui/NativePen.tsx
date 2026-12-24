@@ -1,5 +1,7 @@
 import { soilFeatures } from '../domain/penSoil';
-import { openWater } from '../domain/penLake';
+import { openWater, swimX } from '../domain/penLake';
+import { type Hooked, HOOK, NIGHT_FEEDERS, pickFish, sizeOf } from '../domain/fishing';
+import { drawFish } from './penFishing';
 import { changesRoutes, ENTRANCE, excavate, habitat, habitats } from '../domain/penExcavation';
 import { loadTerrain, type TerrainArt } from './penTerrain';
 import type { DigEdit } from '../domain/valley';
@@ -12,6 +14,7 @@ import {
   grid,
   randomStream,
   type Resident,
+  roster,
   setBed,
   settleResidents,
   stepResidents,
@@ -30,7 +33,7 @@ import { GROUND_EXTRA, GROUND_H, ROW_FEET } from './penSurface';
 const LAND_LIFT = 5;
 import { eaves, lodgers, mouseHole } from './penLodgers';
 import { createValleyPainter } from './penValley';
-import { penView, type Cover, type Doorway, type ScopeBird } from './penView';
+import { penView, type Cover, type Doorway, type ScopeBird, type Waters } from './penView';
 import { ease, LOOK_MS, lookStop } from './penLook';
 import { createRelight, createTorchScene, type Standing, within } from './torchScene';
 import { freshCuts, reliefOf } from './torchRelief';
@@ -157,6 +160,40 @@ export function mountNativePen(cv: HTMLCanvasElement, setLocation: (place: strin
   const solids = createSolids(painter, image);
   const torchScene = createTorchScene(), relight = createRelight(), lighter = createLighter();
   let glowAt = { now: 0, place: '' };
+  // Arthur's fishing (domain/fishing.ts). The fish on his line is one of those that live here, taken out of its place meanwhile, or a stranger from farther off, which swims away again.
+  let line: { fish: Hooked; of: Resident | null } | null = null;
+  const strays: { id: string; x: number; y: number; dir: number }[] = [], REACHES = 150;
+  const waters: Waters = {
+    image,
+    open: (x) => { const c = generateChunk(Math.floor(x / CHUNK)), at = x - Math.floor(x / CHUNK) * CHUNK, [a, b] = openWater(c); return c.water && at >= (a && a + 14) && at <= (b < CHUNK ? b - 14 : b); },
+    lure(x) {
+      const index = Math.floor(x / CHUNK), book = store.getState().fish, dark = night > .52;
+      const near: { a: Resident; x: number }[] = [];
+      for (let i = index - 1; i <= index + 1; i++) for (const a of chunks.get(wrapChunk(i))?.animals ?? []) {
+        const at = i * CHUNK + a.x;
+        if (a.species.id.startsWith('FISH-') && a.state !== 'sleep' && Math.abs(at - x) < REACHES) near.push({ a, x: at });
+      }
+      const local = near.length && Math.random() < .65 ? pickFish(book, near.map((n) => n.a.species.id), false, Math.random()) : null, one = near.find((n) => n.a.species.id === local);
+      const region = generateChunk(index).region, id = one?.a.species.id ?? pickFish(book, roster.filter((s) => s.id.startsWith('FISH-') && s.regions.includes(region) && (dark || !NIGHT_FEEDERS.has(s.id) || Math.random() < .5)).map((s) => s.id), dark, Math.random());
+      if (!id) return null;
+      const species = one?.a.species ?? roster.find((s) => s.id === id)!, side = Math.random() < .5 ? -1 : 1, far = W / 2 + 60;
+      const fish: Hooked = {
+        id, name: species.name, cm: sizeOf(id, Math.random()), dir: -side, x: one?.x ?? x + side * far, y: one?.a.y ?? HOOK + 12 + Math.random() * 25,
+        free() {
+          if (line?.fish !== fish) return;
+          line = null;
+          if (one) {
+            const { a } = one, home = Math.floor(fish.x / CHUNK), c = generateChunk(home);
+            if (wrapChunk(home) === wrapChunk(Math.floor(one.x / CHUNK))) a.x = fish.x - home * CHUNK;
+            a.y = Math.max(16, fish.y); a.state = 'flee'; a.remaining = 1.8;
+            a.target = { x: swimX(c, a.x < 128 ? 225 : 30), y: 60 };
+          } else strays.push({ id, x: fish.x, y: Math.max(16, fish.y), dir: fish.x < viewLeft + W / 2 ? -1 : 1 });
+        },
+      };
+      line = { fish, of: one?.a ?? null };
+      return fish;
+    },
+  };
   const stamp: Stamp = (id, x, y, corner) => {
     const e = painter.catalog?.byId.get(id), page = e && painter.page(e);
     if (!e || !page) return;
@@ -257,7 +294,7 @@ export function mountNativePen(cv: HTMLCanvasElement, setLocation: (place: strin
   };
   const glideTo = (to: number) => { glide = { from: depth, to, side: horizontal, at: -1 }; };
   look.current = (dir) => {
-    if (inside || scopeIsOn() || !H) return;
+    if (inside || scopeIsOn() || !H || penView.actors?.angling) return;
     // (pressed again on the way: on to the stop after)
     const to = lookStop(glide && (glide.to - depth) * dir > 0 ? glide.to : depth, dir, skyStop(), soilStop());
     if (to !== null) glideTo(to);
@@ -281,7 +318,7 @@ export function mountNativePen(cv: HTMLCanvasElement, setLocation: (place: strin
     } else if (!walker()?.go('front', () => change(''))) change('');
   };
   const scroll = (dy: number) => {
-    if (!inside && !scopeIsOn()) change('', Math.max(-Math.round(H * 1.7), Math.min(610, Math.round(depth + dy / unit))));   // (below 0: looking up, the floor drops and more sky shows)
+    if (!inside && !scopeIsOn() && !penView.actors?.angling) change('', Math.max(-Math.round(H * 1.7), Math.min(610, Math.round(depth + dy / unit))));   // (below 0: looking up, the floor drops and more sky shows)
   };
   if (import.meta.env.DEV) {   // (a test hook: walk into an entrance without finding its door)
     (window as unknown as { __penEnter?: (kind: string, id: number) => void }).__penEnter = (kind, id) => {
@@ -476,7 +513,7 @@ export function mountNativePen(cv: HTMLCanvasElement, setLocation: (place: strin
       say(m.name + (m.kind === 'track' ? ' tracks' : ' feeding sign'), sign.x, sign.y - 8);
       return;
     }
-    actors?.walk(x, y);
+    if (!actors?.fish(x, y)) actors?.walk(x, y);
   };
   // Build mode with nothing in hand: pick something up and drag it. Sideways moves it along; up and down moves it between depths outdoors, or within the room indoors.
   // Undo (Ctrl+Z) for what was built, moved or taken back here; Delete takes back what is picked up.
@@ -673,7 +710,7 @@ export function mountNativePen(cv: HTMLCanvasElement, setLocation: (place: strin
       if (inside) return solids.room(inside + ':' + insideRoom, pieces(inside, { chunk: roomChunk(insideRoom), level: roomLevel(insideRoom) }, W), st.valley.rooms?.[insideRoom] ?? noFurniture, IN_BACK);
       return solids.outdoors({ left, w: W, built: st.valley.placed, trees: settings.trees ?? DEFAULT_TREES, buildings: settings.valeBuildings ?? true, sign: penView.signOn, chunk: (id) => chunks.get(id)?.data ?? generateChunk(id) });
     };
-    const actors = () => { covering = false; penView.actors?.draw({ blocks: blocks(), canvas: cv, rev, unit, W, H, left, floor, night, room: inside && inside + ':' + insideRoom, cover, light: inside ? roomLight.light : undefined, portals: inside ? hits.flatMap((p) => p.kind === 'way' ? [p.way!()] : []) : [],
+    const actors = () => { covering = false; penView.actors?.draw({ blocks: blocks(), canvas: cv, rev, unit, W, H, left, floor, night, water: inside || depth || penView.build.open ? null : waters, room: inside && inside + ':' + insideRoom, cover, light: inside ? roomLight.light : undefined, portals: inside ? hits.flatMap((p) => p.kind === 'way' ? [p.way!()] : []) : [],
       doors: penView.build.open ? [] : hits.flatMap((p) => p.mark === undefined ? [] : [{ x: Math.round(p.x), mark: p.mark, enter: () => enter(p) }]) }); };
     hits.length = targets.length = markHits.length = 0;
     if (inside) {
@@ -1070,7 +1107,7 @@ export function mountNativePen(cv: HTMLCanvasElement, setLocation: (place: strin
       }
       for (const a of order) {
         if (a.species.zone === 'bird' ? !settings.birds : !wildOn) continue;
-        if (statusOf(a.species, env.month) === 'away' || departed.has(a)) continue;
+        if (statusOf(a.species, env.month) === 'away' || departed.has(a) || line?.of === a) continue;
         const walker = a.species.zone === 'land' || a.species.zone === 'shore', sc = walker ? bodyScale(a.species.name) : 1;
         const ax = x + Math.round(a.x), ay = floor + Math.round(a.y) - (walker ? back(a) : 0);
         if (ax < -64 || ax > W + 64 || ay < -32 || ay > H + 80) continue;
@@ -1122,6 +1159,14 @@ export function mountNativePen(cv: HTMLCanvasElement, setLocation: (place: strin
           );
         }
       }
+    }
+    const { actors: anglers } = penView, held = line && anglers?.wet;
+    if (line && held) drawFish(g, { clock, image }, line.fish.id, line.fish.x - left, floor + line.fish.y, line.fish.dir, 8);
+    for (let i = strays.length - 1; i >= 0; i--) {
+      const s = strays[i];
+      s.x += s.dir * 74 * dt; s.y += (50 - s.y) * Math.min(1, dt);
+      if (Math.abs(s.x - left - W / 2) > W / 2 + 60 || !waters.open(s.x)) strays.splice(i, 1);
+      else drawFish(g, { clock, image }, s.id, s.x - left, floor + s.y, s.dir, 11);
     }
     // The chunk just past each edge is got ready before it comes into sight.
     for (const index of [hi + 1, lo - 1]) {
