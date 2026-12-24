@@ -34,7 +34,7 @@ const LAND_LIFT = 5;
 import { eaves, lodgers, mouseHole } from './penLodgers';
 import { createValleyPainter } from './penValley';
 import { penView, type Cover, type Doorway, type ScopeBird, type Waters } from './penView';
-import { ease, LOOK_MS, lookStop } from './penLook';
+import { ease, lookMs, lookStop, NAME_MS, nameSpot, SKY_TOP } from './penLook';
 import { createRelight, createTorchScene, type Standing, within } from './torchScene';
 import { freshCuts, reliefOf } from './torchRelief';
 import { createLighter } from './catalogLight';
@@ -54,7 +54,7 @@ import { createSurface } from './penSurface';
 import { actorFrame, blitActor, onItsFeet, sleepMark } from './penResidents';
 import { useT } from '../i18n/useT';
 
-import { skyAt as starSky, type Sky } from '../domain/constellations';
+import { figureAt, skyAt as starSky, skyView, type Sky } from '../domain/constellations';
 import { departed, mindOf } from '../domain/penMind';
 import { envAt, statusOf, type Env } from '../domain/penSeason';
 import { colonySave, createColony, growColony, larderWork, nursery } from '../domain/penColony';
@@ -248,7 +248,7 @@ export function mountNativePen(cv: HTMLCanvasElement, setLocation: (place: strin
   // The ranges, the land and the stars are kept, each on a sheet of its own, until something about them changes.
   const layers = (['ranges', 'land'] as const).map((kind) => { const c = document.createElement('canvas'); return { kind, c, g: c.getContext('2d')!, key: '' }; });
   const starSheet = document.createElement('canvas'), sg = starSheet.getContext('2d')!;
-  let starKey = '', starAt = NaN;
+  let starKey = '', placedKey = '', starDate = new Date(NaN);
   let rev = 0, zoomNow = 0, offsetX = 0, offsetY = 0, unit = 1, W = 0, H = 0, dpr = 0, dirty = true, avatar: HTMLCanvasElement | null = null;
   let sky: Sky = { stars: [], lines: [] };
   let viewLeft = 0, viewFloor = 0, insideRoom = -1, suppress = false;
@@ -258,7 +258,9 @@ export function mountNativePen(cv: HTMLCanvasElement, setLocation: (place: strin
   type Mark = { x: number; back: number; kind: 'track' | 'feed'; species: string; name: string; born: number };
   const marks = new Map<number, Mark[]>(), lastPrint = new WeakMap<Resident, number>(), lastFeed = new WeakMap<Resident, number>();
   const markHits: { x: number; y: number; mark: Mark }[] = [];
-  let hover: { x: number; y: number } | null = null, constellationName: { text: string; x: number; y: number } | null = null;
+  let hover: { x: number; y: number } | null = null, constellationName: { text: string; x: number; y: number; /** how far above that point its foot is */ clear: number } | null = null;
+  /** the constellation last tapped (its name stays a while), and the one under a point of the sky as last drawn */
+  let picked: { figure: string; x: number; y: number; depth: number; side: number; until: number } | null = null, figureUnder: (x: number, y: number, reach: number) => string | undefined = () => undefined;
   let flash: { text: string; x: number; y: number; until: number } | null = null;
   const say = (text: string, x: number, y: number) => { flash = { text, x, y, until: clock + 3.2 }; };
   const hits: Hit[] = [], targets: { a: Resident; key: string; x: number; y: number; w: number; h: number }[] = [];
@@ -277,8 +279,8 @@ export function mountNativePen(cv: HTMLCanvasElement, setLocation: (place: strin
   ro.observe(host);
   /** the view on its way up or down (`side`: how far along the valley it had gone, which it comes back from) */
   let glide: { from: number; to: number; side: number; /** the frame it set off in (-1: not yet) */ at: number } | null = null;
-  /** where the arrows stop: the ground just out of sight below, or the soil filling the picture */
-  const skyStop = () => -(Math.round(H * .4) + GROUND_EXTRA), soilStop = () => Math.min(610, Math.round(H * .42) + GROUND_EXTRA);
+  /** where the arrows stop: among the stars, or the soil filling the picture */
+  const skyStop = () => -Math.round(H * SKY_TOP), soilStop = () => Math.min(610, Math.round(H * .42) + GROUND_EXTRA);
   const change = (kind: string, offset = 0) => {
     glide = null;
     if (kind !== inside) penView.transition = { entering: !!kind, at: performance.now() };
@@ -318,7 +320,7 @@ export function mountNativePen(cv: HTMLCanvasElement, setLocation: (place: strin
     } else if (!walker()?.go('front', () => change(''))) change('');
   };
   const scroll = (dy: number) => {
-    if (!inside && !scopeIsOn() && !penView.actors?.angling) change('', Math.max(-Math.round(H * 1.7), Math.min(610, Math.round(depth + dy / unit))));   // (below 0: looking up, the floor drops and more sky shows)
+    if (!inside && !scopeIsOn() && !penView.actors?.angling) change('', Math.max(skyStop(), Math.min(610, Math.round(depth + dy / unit))));   // (below 0: looking up, the floor drops and more sky shows)
   };
   if (import.meta.env.DEV) {   // (a test hook: walk into an entrance without finding its door)
     (window as unknown as { __penEnter?: (kind: string, id: number) => void }).__penEnter = (kind, id) => {
@@ -513,6 +515,10 @@ export function mountNativePen(cv: HTMLCanvasElement, setLocation: (place: strin
       say(m.name + (m.kind === 'track' ? ' tracks' : ' feeding sign'), sign.x, sign.y - 8);
       return;
     }
+    // A constellation: its name stands clear of the finger for a while. A tap on empty sky puts it away.
+    const figure = inside || tool ? undefined : figureUnder(x, y, Math.max(9, 24 / unit));
+    picked = figure ? { figure, x, y, depth, side: horizontal, until: performance.now() + NAME_MS } : null;
+    if (figure) return;
     if (!actors?.fish(x, y)) actors?.walk(x, y);
   };
   // Build mode with nothing in hand: pick something up and drag it. Sideways moves it along; up and down moves it between depths outdoors, or within the room indoors.
@@ -651,7 +657,7 @@ export function mountNativePen(cv: HTMLCanvasElement, setLocation: (place: strin
     if (glide) {
       const on = glide;
       if (on.at < 0) on.at = now;
-      const k = still ? 1 : (now - on.at) / LOOK_MS, e = ease(k);
+      const k = still ? 1 : (now - on.at) / lookMs(Math.abs(on.to - on.from) / H), e = ease(k);
       if (!on.to) horizontal = Math.round(on.side * (1 - e));
       change('', Math.round(on.from + (on.to - on.from) * e));
       if (k < 1) glide = on;
@@ -671,7 +677,7 @@ export function mountNativePen(cv: HTMLCanvasElement, setLocation: (place: strin
       day = Math.floor(date.getTime() / 86400000);
       night = nightness(sun);
       nativeSky?.setTime(date, night);
-      if ((night > .3 || depth < -H * .1) && !(Math.abs(date.getTime() - starAt) < 30000)) { sky = starSky(date); starAt = date.getTime(); }   // (in half a minute they turn by a tenth of a pixel)
+      if ((night > .3 || depth < -H * .1) && !(Math.abs(date.getTime() - starDate.getTime()) < 30000)) starDate = date;   // (in half a minute they turn by half a pixel)
       sunX = sun.up > 0 ? sun.x : moon.x;
       sunUp = Math.max(sun.up, moon.up);
       const light = penLight(sun, moon, moonLit(moonPhase(date)), night);
@@ -680,7 +686,8 @@ export function mountNativePen(cv: HTMLCanvasElement, setLocation: (place: strin
       shade = -1;
       card.toggleAttribute('data-night', night > 0.005);
     }
-    const under = inside ? 1 : Math.max(0, Math.min(1, depth / 200));
+    // The dark drawn over the scene at night is not for the soil, nor for the stars: it lifts as the view leaves the ground behind.
+    const under = inside ? 1 : Math.max(0, Math.min(1, depth > 0 ? depth / 200 : (-depth / H - .5) / .7));
     if (under !== shade) card.style.setProperty('--scene-night', String(night * (1 - (shade = under))));
     if (!scopeIsOn()) penView.paintBobr?.(now, still);
     const pos = penView.pos + (depth ? horizontal / CHUNK : 0),
@@ -777,40 +784,30 @@ export function mountNativePen(cv: HTMLCanvasElement, setLocation: (place: strin
     }
     const nightFade = settings.milkyway && night > .35 ? Math.min(1, (night - .35) / .4) : 0, starH = Math.min(skyH, H);
     const starFade = Math.max(nightFade, spaceAt(0));
+    // One scale both ways and the same at every height of the view, so the figures keep their shapes. At rest their horizon is the land's; as the view climbs it sinks to the picture's foot, slower than the land does. A drag sideways up there turns the view round the horizon.
+    const climb = Math.max(0, Math.min(1, depth / skyStop())), span = Math.round(H * .76);
+    const starLine = depth < 0 ? Math.round(cloudH + (H * .92 - cloudH) * climb) : skyH;
+    const placing = [starDate.getTime(), W, span, starLine, horizontal].join();
+    if (starFade > 0 && placing !== placedKey && !Number.isNaN(starDate.getTime())) { placedKey = placing; sky = starSky(starDate, skyView(W, span, starLine, horizontal)); }
     // Pointer over the sky: the constellation under it lights up and is named (only where the stars show).
     const stars = sky;   // (the real sky for the real hour: the figures keep turning round the Pole Star)
-    let named: string | undefined, namedAt = { x: 0, y: 0 };
-    if (starFade > 0 && hover) {
-      let best = 9;
-      const near = (y: number) => Math.max(nightFade, spaceAt(y)) > .3;
-      for (const [p, q] of stars.lines) {
-        if (!p.figure) continue;
-        const x0 = p.x * W, y0 = p.y * starH, x1 = q.x * W, y1 = q.y * starH, len2 = (x1 - x0) ** 2 + (y1 - y0) ** 2 || 1;
-        const t = Math.max(0, Math.min(1, ((hover.x - x0) * (x1 - x0) + (hover.y - y0) * (y1 - y0)) / len2));
-        const d = Math.hypot(hover.x - (x0 + (x1 - x0) * t), hover.y - (y0 + (y1 - y0) * t));
-        if (d < best && near(y0)) best = d, named = p.figure;
-      }
-      for (const st of stars.stars) {
-        if (!st.figure) continue;
-        const d = Math.hypot(hover.x - st.x * W, hover.y - st.y * starH);
-        if (d < best && near(st.y * starH)) best = d, named = st.figure;
-      }
-      if (named) namedAt = { x: hover.x, y: hover.y };
-    }
+    figureUnder = (x, y, reach) => starFade > 0 ? figureAt(stars, x, y, reach, (at) => Math.max(nightFade, spaceAt(at)) > .3) : undefined;
+    if (picked && (now >= picked.until || picked.depth !== depth || picked.side !== horizontal)) picked = null;
+    const pointed = hover && figureUnder(hover.x, hover.y, 9), named = pointed || picked?.figure;
     if (starFade > 0) {
-      const key = [starAt, starH, nightFade.toFixed(2), spaceFrom, spaceLen, named].join();
+      const key = [placedKey, starH, nightFade.toFixed(2), spaceFrom, spaceLen, named].join();
       if (key !== starKey) {
         starKey = key;
         starSheet.height = Math.max(1, starH);   // (which also wipes it)
-        // Real figures, projected for the real hour: south in the middle, the whole horizon across.
+        // Real figures, projected for the real hour, with south in the middle.
         for (const [p, q] of stars.lines) {
-          const x0 = p.x * W, y0 = p.y * starH, x1 = q.x * W, y1 = q.y * starH, n = Math.ceil(Math.hypot(x1 - x0, y1 - y0) / 3);
+          const { x: x0, y: y0 } = p, { x: x1, y: y1 } = q, n = Math.ceil(Math.hypot(x1 - x0, y1 - y0) / 3);
           const lit = p.figure === named, high = spaceAt((y0 + y1) / 2);
           sg.fillStyle = 'rgba(' + (lit ? '255,244,200' : '190,210,255') + ',' + Math.min(1, Math.max(.2 * nightFade, high * (lit ? .95 : .6))).toFixed(3) + ')';
           for (let k = 1; k < n; k++) sg.fillRect(Math.round(x0 + (x1 - x0) * k / n), Math.round(y0 + (y1 - y0) * k / n), 1, 1);
         }
         for (const st of stars.stars) {
-          const x = Math.round(st.x * W), y = Math.round(st.y * starH), high = spaceAt(y) > .5 ? 1 : 0;
+          const x = Math.round(st.x), y = Math.round(st.y), high = spaceAt(y) > .5 ? 1 : 0;
           sg.globalAlpha = Math.max(nightFade, spaceAt(y));
           sg.fillStyle = st.figure && st.figure === named ? '#fffbe0' : st.mag < 1 ? '#fff4d8' : '#f4f1ff';
           sg.fillRect(x, y, 1, 1);
@@ -821,7 +818,7 @@ export function mountNativePen(cv: HTMLCanvasElement, setLocation: (place: strin
       }
       g.drawImage(starSheet, 0, 0);
     }
-    constellationName = named ? { text: named, x: namedAt.x, y: namedAt.y } : null;
+    constellationName = pointed ? { text: pointed, x: hover!.x, y: hover!.y, clear: 6 } : picked ? { text: picked.figure, x: picked.x, y: picked.y, clear: 44 / unit } : null;   // (44: a fingertip and a bit)
     if (sunUp > 0) {
       oval(g, Math.round(W * sunX), Math.round(skyH - Math.min(skyH, H) * sunUp * .7), 11, 11, night > .5 ? '#e6e9df' : '#ffe696');
     }
@@ -1299,9 +1296,9 @@ export function mountNativePen(cv: HTMLCanvasElement, setLocation: (place: strin
     if (constellationName) {
       g.save();
       g.font = '8px "Press Start 2P", monospace'; g.textAlign = 'center'; g.textBaseline = 'middle';
-      const tw = Math.round(g.measureText(constellationName.text).width), bx = Math.min(Math.max(constellationName.x - tw / 2 - 3, 1), W - tw - 7), by = Math.max(1, constellationName.y - 18);
-      g.fillStyle = 'rgba(6,8,26,.88)'; g.fillRect(Math.round(bx), Math.round(by), tw + 6, 12);
-      g.fillStyle = '#fff4c8'; g.fillText(constellationName.text, Math.round(bx + 3 + tw / 2), Math.round(by + 6));
+      const tw = Math.round(g.measureText(constellationName.text).width), { x: bx, y: by } = nameSpot(constellationName.x, constellationName.y, tw + 6, 12, constellationName.clear, W);
+      g.fillStyle = 'rgba(6,8,26,.88)'; g.fillRect(bx, by, tw + 6, 12);
+      g.fillStyle = '#fff4c8'; g.fillText(constellationName.text, Math.round(bx + 3 + tw / 2), by + 6);
       g.restore();
     }
     actors();
@@ -1333,7 +1330,7 @@ export function mountNativePen(cv: HTMLCanvasElement, setLocation: (place: strin
   window.addEventListener('pointermove', move, true);
   window.addEventListener('pointerup', up, true);
   window.addEventListener('pointercancel', up, true);
-  const hoverMove = (e: PointerEvent) => { const rc = cv.getBoundingClientRect(); hover = { x: (e.clientX - rc.left) / unit, y: (e.clientY - rc.top) / unit }; };
+  const hoverMove = (e: PointerEvent) => { if (e.pointerType === 'touch') return;   /* (a finger does not hover: it taps) */ const rc = cv.getBoundingClientRect(); hover = { x: (e.clientX - rc.left) / unit, y: (e.clientY - rc.top) / unit }; };
   const hoverOut = () => { hover = null; };
   card.addEventListener('pointermove', hoverMove);
   card.addEventListener('pointerleave', hoverOut);

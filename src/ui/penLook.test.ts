@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { ease, lookStop, secondFinger, steerOf } from './penLook';
+import { ease, LOOK_MS, lookMs, lookStop, nameSpot, secondFinger, steerOf } from './penLook';
 
 describe('the stone arrows', () => {
   it('go one stop at a time: sky, ground, soil', () => {
@@ -20,6 +20,23 @@ describe('the stone arrows', () => {
     expect([k[0], k[10], k[20]]).toEqual([0, .5, 1]);
     expect(k.every((v, i) => !i || v > k[i - 1])).toBe(true);
     expect(ease(-1)).toBe(0);
+  });
+});
+
+describe('the name of a tapped constellation', () => {
+  it('stands above the finger, inside the picture', () => {
+    expect(nameSpot(180, 200, 60, 12, 44, 360)).toEqual({ x: 150, y: 144 });
+    expect(nameSpot(5, 200, 60, 12, 44, 360)).toEqual({ x: 1, y: 144 });
+    expect(nameSpot(355, 200, 60, 12, 44, 360)).toEqual({ x: 299, y: 144 });
+  });
+  it('goes beside a finger at the very top', () => {
+    expect(nameSpot(100, 20, 60, 12, 44, 360)).toEqual({ x: 144, y: 1 });
+    expect(nameSpot(300, 20, 60, 12, 44, 360)).toEqual({ x: 196, y: 1 });
+  });
+  it('the way up to the stars takes longer, but not in proportion', () => {
+    expect(lookMs(.4)).toBe(LOOK_MS);
+    expect(lookMs(1.7)).toBeGreaterThan(LOOK_MS * 1.5);
+    expect(lookMs(1.7)).toBeLessThan(LOOK_MS * 2);
   });
 });
 

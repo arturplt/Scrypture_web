@@ -111,38 +111,46 @@ export function horizontal(star: Pick<Star, 'ra' | 'dec'>, lst: number, latitude
   const az = Math.atan2(Math.cos(dec) * Math.sin(ha), Math.cos(dec) * Math.cos(ha) * Math.sin(lat) - Math.sin(dec) * Math.cos(lat));
   return { alt, az };
 }
+/** A star where it is drawn, in pixels. */
 export interface SkyStar { x: number; y: number; mag: number; name: string; /** the constellation it belongs to (lone stars have none) */ figure?: string }
 export interface Sky { stars: SkyStar[]; lines: [SkyStar, SkyStar][] }
 
-/** Project every figure to a 0..1 panorama: x runs round the whole horizon with
- * south in the middle, y is 0 at the zenith and 1 on the horizon. Stars below
- * the horizon are dropped. */
-export function skyAt(date: Date, observer = OBSERVER): Sky {
-  const lst = siderealHours(date, observer.longitude), cache = new Map<Star, SkyStar | null>();
-  let figure: string | undefined;
-  const project = (star: Star) => {
-    if (!cache.has(star)) {
-      const { alt, az } = horizontal(star, lst, observer.latitude);
-      cache.set(star, alt < 0 ? null : { x: .5 + az / (2 * Math.PI), y: 1 - alt / (Math.PI / 2), mag: star.mag, name: star.name, figure });
-    }
-    return cache.get(star)!;
+/** The constellation nearest to a point, by its lines and stars, if any is closer than `reach`. `shows`: whether stars can be seen at that height. */
+export function figureAt(sky: Sky, px: number, py: number, reach: number, shows: (y: number) => boolean = () => true): string | undefined {
+  let best = reach, found: string | undefined;
+  const take = (figure: string | undefined, d: number, y: number) => { if (figure && d < best && shows(y)) best = d, found = figure; };
+  for (const [a, b] of sky.lines) {
+    const dx = b.x - a.x, dy = b.y - a.y, t = Math.max(0, Math.min(1, ((px - a.x) * dx + (py - a.y) * dy) / (dx * dx + dy * dy || 1)));
+    take(a.figure, Math.hypot(px - a.x - dx * t, py - a.y - dy * t), a.y);
+  }
+  for (const s of sky.stars) take(s.figure, Math.hypot(px - s.x, py - s.y), s.y);
+  return found;
+}
+
+/** A window on the sky: the point (`x`, `y`) of the picture looks `alt` up from the horizon and `turn` west of south (radians), at `scale` pixels a radian there. */
+export interface SkyView { x: number; y: number; alt: number; turn: number; scale: number }
+/** The window whose horizon, straight below its middle, is at `horizon`, for a picture `w` wide with `span` pixels of sky in it. One scale both ways, whatever the shape of the picture: a wide one shows more of the sky, not wider figures. */
+export function skyView(w: number, span: number, horizon: number, pan = 0): SkyView {
+  const scale = Math.max(1, Math.min(span * .6, w * .62)), alt = 2 * Math.atan(span / (4 * scale));   // (the middle of the window is halfway up the span)
+  return { x: w / 2, y: horizon - span / 2, alt, turn: pan / (scale * Math.max(.5, Math.cos(alt))), scale };
+}
+
+/** Every figure as an observer sees it, projected stereographically: that keeps the shape of each figure wherever in the sky it is. What is far behind the viewer is dropped; what is below the horizon is not (the land hides it, or there is none in the picture). */
+export function skyAt(date: Date, view: SkyView, observer = OBSERVER): Sky {
+  const lst = siderealHours(date, observer.longitude), sin = Math.sin(view.alt), cos = Math.cos(view.alt);
+  const project = (star: Star, figure?: string): SkyStar | null => {
+    const { alt, az } = horizontal(star, lst, observer.latitude), up = Math.sin(alt), out = Math.cos(alt), d = az - view.turn;
+    const ahead = sin * up + cos * out * Math.cos(d);
+    if (ahead < -.3) return null;
+    const k = 2 * view.scale / (1 + ahead);
+    return { x: view.x + k * out * Math.sin(d), y: view.y - k * (cos * up - sin * out * Math.cos(d)), mag: star.mag, name: star.name, figure };
   };
   const sky: Sky = { stars: [], lines: [] };
   for (const c of CONSTELLATIONS) {
-    figure = c.name;
-    for (const [a, b] of c.lines) {
-      const p = project(c.stars[a]), q = project(c.stars[b]);
-      if (p && q && Math.abs(p.x - q.x) < .5) sky.lines.push([p, q]);
-    }
-    for (const st of c.stars) {
-      const p = project(st);
-      if (p) sky.stars.push(p);
-    }
+    const at = c.stars.map((star) => project(star, c.name));
+    for (const [a, b] of c.lines) { const p = at[a], q = at[b]; if (p && q) sky.lines.push([p, q]); }
+    for (const p of at) if (p) sky.stars.push(p);
   }
-  figure = undefined;
-  for (const st of LONE_STARS) {
-    const p = project(st);
-    if (p) sky.stars.push(p);
-  }
+  for (const star of LONE_STARS) { const p = project(star); if (p) sky.stars.push(p); }
   return sky;
 }

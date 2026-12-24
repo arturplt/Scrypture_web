@@ -143,12 +143,12 @@ it('navigates the cottage and tunnel cutaway without moving the saved anchor, th
     penView.apply!(1400);
     penView.apply!(1400 + LOOK_MS / 2);
     expect(penView.exploring).toBe(true);
-    penView.apply!(1400 + LOOK_MS);
+    penView.apply!(1400 + LOOK_MS * 2);
     expect(penView.exploring).toBe(false);
     expect(places[places.length - 1]).toBe('');
     // The stone arrows: up to the sky, no further, and down again to the ground, then into the soil.
-    let t = 1400 + LOOK_MS;
-    const glide = () => { penView.apply!(t += 10); penView.apply!(t += LOOK_MS); };
+    let t = 1400 + LOOK_MS * 2;
+    const glide = () => { penView.apply!(t += 10); penView.apply!(t += LOOK_MS * 2); };
     look.current(-1); glide();
     expect([places[places.length - 1], ends[ends.length - 1]]).toEqual(['above', -1]);
     look.current(-1); glide();
