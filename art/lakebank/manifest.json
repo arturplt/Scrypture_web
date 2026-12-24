@@ -1,0 +1,423 @@
+{
+  "atlas": "atlas.png",
+  "rect": "x,y,width,height",
+  "pivot": "local x,y",
+  "sprites": {
+    "moss_boulders": {
+      "file": "sprites/moss_boulders.png",
+      "pivot": [
+        17,
+        23
+      ],
+      "rect": [
+        2,
+        2,
+        34,
+        24
+      ]
+    },
+    "shale_stack": {
+      "file": "sprites/shale_stack.png",
+      "pivot": [
+        16,
+        17
+      ],
+      "rect": [
+        54,
+        2,
+        32,
+        18
+      ]
+    },
+    "stone_arch": {
+      "file": "sprites/stone_arch.png",
+      "pivot": [
+        15,
+        21
+      ],
+      "rect": [
+        106,
+        2,
+        31,
+        22
+      ]
+    },
+    "cobbles": {
+      "file": "sprites/cobbles.png",
+      "pivot": [
+        12,
+        13
+      ],
+      "rect": [
+        158,
+        2,
+        25,
+        14
+      ]
+    },
+    "forked_log": {
+      "file": "sprites/forked_log.png",
+      "pivot": [
+        19,
+        26
+      ],
+      "rect": [
+        210,
+        2,
+        38,
+        27
+      ]
+    },
+    "stump": {
+      "file": "sprites/stump.png",
+      "pivot": [
+        17,
+        27
+      ],
+      "rect": [
+        262,
+        2,
+        34,
+        28
+      ]
+    },
+    "branch": {
+      "file": "sprites/branch.png",
+      "pivot": [
+        18,
+        26
+      ],
+      "rect": [
+        2,
+        54,
+        37,
+        27
+      ]
+    },
+    "hollow_log": {
+      "file": "sprites/hollow_log.png",
+      "pivot": [
+        16,
+        18
+      ],
+      "rect": [
+        54,
+        54,
+        32,
+        19
+      ]
+    },
+    "ribbon_grass": {
+      "file": "sprites/ribbon_grass.png",
+      "pivot": [
+        10,
+        25
+      ],
+      "rect": [
+        106,
+        54,
+        21,
+        26
+      ]
+    },
+    "hornwort": {
+      "file": "sprites/hornwort.png",
+      "pivot": [
+        11,
+        25
+      ],
+      "rect": [
+        158,
+        54,
+        22,
+        26
+      ]
+    },
+    "red_pondweed": {
+      "file": "sprites/red_pondweed.png",
+      "pivot": [
+        9,
+        12
+      ],
+      "rect": [
+        210,
+        54,
+        19,
+        13
+      ]
+    },
+    "tuft": {
+      "file": "sprites/tuft.png",
+      "pivot": [
+        7,
+        12
+      ],
+      "rect": [
+        262,
+        54,
+        15,
+        13
+      ]
+    },
+    "roots_fine": {
+      "file": "sprites/roots_fine.png",
+      "pivot": [
+        13,
+        0
+      ],
+      "rect": [
+        2,
+        106,
+        26,
+        22
+      ]
+    },
+    "roots_large": {
+      "file": "sprites/roots_large.png",
+      "pivot": [
+        12,
+        0
+      ],
+      "rect": [
+        54,
+        106,
+        25,
+        25
+      ]
+    },
+    "roots_split": {
+      "file": "sprites/roots_split.png",
+      "pivot": [
+        12,
+        0
+      ],
+      "rect": [
+        106,
+        106,
+        25,
+        24
+      ]
+    },
+    "roots_dense": {
+      "file": "sprites/roots_dense.png",
+      "pivot": [
+        13,
+        0
+      ],
+      "rect": [
+        158,
+        106,
+        26,
+        18
+      ]
+    },
+    "bed_0": {
+      "file": "sprites/bed_0.png",
+      "pivot": [
+        0,
+        7
+      ],
+      "rect": [
+        210,
+        106,
+        48,
+        32
+      ]
+    },
+    "bed_1": {
+      "file": "sprites/bed_1.png",
+      "pivot": [
+        0,
+        7
+      ],
+      "rect": [
+        262,
+        106,
+        48,
+        32
+      ]
+    },
+    "bed_2": {
+      "file": "sprites/bed_2.png",
+      "pivot": [
+        0,
+        7
+      ],
+      "rect": [
+        2,
+        158,
+        48,
+        32
+      ]
+    },
+    "bed_3": {
+      "file": "sprites/bed_3.png",
+      "pivot": [
+        0,
+        7
+      ],
+      "rect": [
+        54,
+        158,
+        48,
+        32
+      ]
+    },
+    "bed_4": {
+      "file": "sprites/bed_4.png",
+      "pivot": [
+        0,
+        7
+      ],
+      "rect": [
+        106,
+        158,
+        48,
+        32
+      ]
+    },
+    "bed_5": {
+      "file": "sprites/bed_5.png",
+      "pivot": [
+        0,
+        7
+      ],
+      "rect": [
+        158,
+        158,
+        48,
+        32
+      ]
+    },
+    "right_bank_0": {
+      "file": "sprites/right_bank_0.png",
+      "pivot": [
+        11,
+        0
+      ],
+      "rect": [
+        210,
+        158,
+        32,
+        48
+      ]
+    },
+    "left_bank_0": {
+      "file": "sprites/left_bank_0.png",
+      "pivot": [
+        20,
+        0
+      ],
+      "rect": [
+        262,
+        158,
+        32,
+        48
+      ]
+    },
+    "right_bank_1": {
+      "file": "sprites/right_bank_1.png",
+      "pivot": [
+        11,
+        0
+      ],
+      "rect": [
+        2,
+        210,
+        32,
+        48
+      ]
+    },
+    "left_bank_1": {
+      "file": "sprites/left_bank_1.png",
+      "pivot": [
+        20,
+        0
+      ],
+      "rect": [
+        54,
+        210,
+        32,
+        48
+      ]
+    },
+    "right_bank_2": {
+      "file": "sprites/right_bank_2.png",
+      "pivot": [
+        11,
+        0
+      ],
+      "rect": [
+        106,
+        210,
+        32,
+        48
+      ]
+    },
+    "left_bank_2": {
+      "file": "sprites/left_bank_2.png",
+      "pivot": [
+        20,
+        0
+      ],
+      "rect": [
+        158,
+        210,
+        32,
+        48
+      ]
+    },
+    "right_bank_3": {
+      "file": "sprites/right_bank_3.png",
+      "pivot": [
+        11,
+        0
+      ],
+      "rect": [
+        210,
+        210,
+        32,
+        48
+      ]
+    },
+    "left_bank_3": {
+      "file": "sprites/left_bank_3.png",
+      "pivot": [
+        20,
+        0
+      ],
+      "rect": [
+        262,
+        210,
+        32,
+        48
+      ]
+    },
+    "right_foot": {
+      "file": "sprites/right_foot.png",
+      "pivot": [
+        11,
+        7
+      ],
+      "rect": [
+        2,
+        262,
+        32,
+        32
+      ]
+    },
+    "left_foot": {
+      "file": "sprites/left_foot.png",
+      "pivot": [
+        20,
+        7
+      ],
+      "rect": [
+        54,
+        262,
+        32,
+        32
+      ]
+    }
+  }
+}
