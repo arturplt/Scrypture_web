@@ -1,0 +1,11 @@
+.frame-generator { min-width: 0; font-size: var(--fs-sm); }
+.frame-generator summary { cursor: pointer; color: var(--gold); padding: 6px 0; }
+.fg-grid, .fg-preview { display: grid; align-items: end; gap: 8px; grid-template-columns: repeat(3,minmax(0,1fr)); }
+.fg-preview { position: sticky; top: 0; background: var(--bg-2,#222); padding: 6px 0; align-items: center; grid-template-columns: 1fr 48px minmax(0, 40%); text-align: center; z-index: 1; }
+.fg-preview > .pf { padding: 0; overflow-wrap: anywhere; }
+.fg-preview img { image-rendering: pixelated; }
+.fg-grid button { background: transparent; cursor: pointer; padding: 0; border: none; }
+.fg-grid .pf { display: block; height: 42px; padding: 0; }
+.fg-grid label { display: grid; gap: 3px; min-width: 0; overflow-wrap: anywhere; }
+.fg-grid select, .fg-grid input { padding: 2px; margin: 0; min-width: 0; width: 100%; height: 34px; font: inherit; color: var(--text); background: var(--bg,#15151f); border: 1px solid #ffffff40; accent-color: var(--gold); cursor: pointer; }
+.fg-relief { grid-column: span 2; }

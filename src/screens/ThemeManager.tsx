@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type KeyboardEvent, type MouseEvent, type 
 import { actions, useAppState } from '../data/hooks';
 import { newId } from '../data/id';
 import { back } from '../router';
+import { FrameGenerator } from './FrameGenerator';
 import { PixelFrame } from '../ui/PixelFrame';
 import { ButtonLook, PixelButton } from '../ui/PixelButton';
 import { PixelProgressBar } from '../ui/PixelProgressBar';
@@ -212,6 +213,7 @@ export function ThemeManager() {
     ),
     frame: (
       <>
+        <FrameGenerator value={s.frameTheme} edges={frameEdges} center={frameCenter} apply={frameTheme => set({ frameTheme })} />
         {frameEditor(t('frame'), s.frameTheme, id => set({ frameTheme: id }), FRAME_NAMES.map(id => ({ id, label: id.replace(/_/g, ' '), node: <PixelFrame theme={id} scale={1} className="theme-preview"><span /></PixelFrame> })), false)}
         {cornerScale(s.frameTheme, id => set({ frameTheme: id }))}
         <Choices label={t('frameEdges')} wide value={frameEdges} onPick={id => set({ frameEdges: id })}

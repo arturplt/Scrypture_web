@@ -1,4 +1,5 @@
 // Mirrors Android PixelFrameThemeRegistry. Frame files are 48x48 (see scripts/prepare-frames.mjs).
+import { generatedUrl, readRecipe } from './frameGenerator';
 import customFrames from './customFrames.json';
 
 const BUILT_IN_FRAMES = {
@@ -23,6 +24,8 @@ const EDGES = new Set<string>(['stretch', 'repeat', 'mirror', 'random']);
 /** Source image of a frame for the chosen edge style (mirror/random are pre-built wide-edge versions). */
 export const frameUrl = (name: string, edges: string = 'stretch', center: string = 'clean') => {
   const e = (EDGES.has(edges) ? edges : 'mirror') as FrameEdges;
+  const generated = generatedUrl(name, e, center);
+  if (generated) return `url(${generated})`;
   // a weathered centre exists only as part of the pre-built mirror/random images
   const suffix = center === 'random' && (e === 'mirror' || e === 'random') ? '-c' : '';
   return `url(/assets/${EDGE_DIR[e]}${suffix}/${name}.png)`;
@@ -76,7 +79,7 @@ export function resolveFrame(id: string, mainFrame: string, globalEdges: string,
 /** A frame id from settings, checked: 'app' (main frame) or a known theme with allowed hue / edges / centre, else the fallback (an imported file may hold anything). */
 export const frameOr = (id: string, fallback: FrameTheme | 'app'): string => {
   const { name, hue, edges, center, scale } = splitFrame(id);
-  const ok = (name === 'app' || name in FRAME_THEMES) && (FRAME_HUES as readonly number[]).includes(hue) && (!edges || EDGE_IDS.includes(edges)) && (!center || CENTER_IDS.includes(center)) && (!scale || (FRAME_SCALES as readonly number[]).includes(Number(scale)));
+  const ok = (name === 'app' || name in FRAME_THEMES || !!readRecipe(name)) && (FRAME_HUES as readonly number[]).includes(hue) && (!edges || EDGE_IDS.includes(edges)) && (!center || CENTER_IDS.includes(center)) && (!scale || (FRAME_SCALES as readonly number[]).includes(Number(scale)));
   return ok ? id : fallback;
 };
 
