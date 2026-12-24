@@ -87,6 +87,17 @@ describe('the fight', () => {
   });
 });
 
+it('keeps the fish out of the bank from the hook until it is back in the water', () => {
+  for (const [stand, side, spot, room] of [[100, 1, 160, [174, 600]], [160, -1, 100, [114, 600]], [240, -1, 180, [-300, 166]], [120, 1, 180, [-300, 166]]] as const) for (let seed = 1; seed < 9; seed++) {
+    const fish = { ...someFish(60), x: room[0] < 0 ? room[0] : room[1], room }, f = newFishing({ stand, side, spot }, () => fish, randomStream(seed));
+    startCast(f);
+    const dry = () => { if (f.fish) { expect(fish.x).toBeGreaterThanOrEqual(room[0]); expect(fish.x).toBeLessThanOrEqual(room[1]); } };
+    until(f, 'bite', 40, dry); useRod(f);
+    expect(until(f, 'back', 60, () => { dry(); skilled(f)(); })).toBe(true);
+    until(f, 'walk', 2, dry); dry();
+  }
+});
+
 describe('Arthur with the rod', () => {
   const party = () => { const p = newParty(1000, 50); return p; };
   it('walks to the edge, casts, and is not to be steered away or set to anything else', () => {

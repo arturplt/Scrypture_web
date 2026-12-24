@@ -1,4 +1,4 @@
-import { arc, SPLASH, FISH, HOOK, PLOP, type Fishing } from '../domain/fishing';
+import { arc, backAt, FISH, HOOK, PLOP, type Fishing } from '../domain/fishing';
 import { fishUrl } from '../domain/fishingBook';
 
 // The line, the float and the fish in Arthur's hands, over the picture of the water. The fish in the water is drawn with the others there (NativePen).
@@ -67,7 +67,7 @@ export function drawRings(g: Brush, v: FishingView, rings: Ring[]) {
 export function drawFishing(g: Brush, f: Fishing, v: FishingView) {
   const { stage, fish } = f, water = v.surface + FLOAT, spot = v.X(f.spot), { tip } = v;
   if (stage === 'show' || stage === 'back') {
-    const x = v.X(f.stand), y = v.feet - HANDS, k = stage === 'back' ? Math.min(1, f.t / f.last) : 0, at = arc(x, y, x + f.side * SPLASH, water + 10, k);
+    const x = v.X(f.stand), y = v.feet - HANDS, k = stage === 'back' ? Math.min(1, f.t / f.last) : 0, at = arc(x, y, v.X(backAt(f)), water + 10, k);
     if (fish) drawFish(g, v, fish.id, at.x, at.y, f.side, stage === 'back' ? 14 : 3);
     return;
   }

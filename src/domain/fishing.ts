@@ -60,7 +60,7 @@ export function pickFish(book: FishBook, ids: readonly string[], night: boolean,
 }
 
 /** A fish at the line. `free` gives it back to the water where it is now. */
-export interface Hooked { id: string; name: string; cm: number; x: number; y: number; dir: number; free(): void }
+export interface Hooked { id: string; name: string; cm: number; x: number; y: number; dir: number; /** how far to the left and right its middle may go: not into a bank */ room?: readonly [number, number]; free(): void }
 export type Stage = 'walk' | 'cast' | 'wait' | 'come' | 'nibble' | 'bite' | 'fight' | 'lift' | 'show' | 'back';
 export type FishEvent = 'plop' | 'nibble' | 'bite' | 'hooked' | 'run' | 'early' | 'missed' | 'snapped' | 'slipped' | 'landed' | 'caught' | 'home';
 export interface Fishing {
@@ -81,6 +81,9 @@ export const CAST_TIME = 1.1, PLOP = .75, BITE_TIME = 1.15, LIFT_TIME = .7, SHOW
 export const SPLASH = 34;
 /** how far through its fall it meets the water */
 const MEETS = .8;
+const inRoom = (fish: Hooked | null, x: number) => fish?.room ? Math.min(fish.room[1], Math.max(fish.room[0], x)) : x;
+/** where a catch goes back in: beside him, or out where the water is deep enough */
+export const backAt = (f: Fishing) => inRoom(f.fish, f.stand + f.side * SPLASH);
 const COMES = 62, TIRES = 7;
 
 /** Where to stand and cast from, for somebody at `x`: towards `aim` if that is given, else ahead of him, else behind him. Null: no open water there. */
@@ -140,7 +143,7 @@ export function stepFishing(f: Fishing, dt: number): boolean {
       if (f.fish) to(f, 'come'); else to(f, 'wait', 2 + f.rnd() * 2);
       break;
     case 'come': {
-      const side = fish!.x <= f.spot ? -1 : 1, dx = f.spot + side * 24 - fish!.x, dy = HOOK - fish!.y, d = Math.hypot(dx, dy), step = COMES * dt * Math.min(1, .35 + d / 60);
+      const near = fish!.x <= f.spot ? -1 : 1, at = f.spot + near * 24, side = inRoom(fish, at) === at ? near : -near, dx = f.spot + side * 24 - fish!.x, dy = HOOK - fish!.y, d = Math.hypot(dx, dy), step = COMES * dt * Math.min(1, .35 + d / 60);
       fish!.dir = Math.abs(dx) > 2 ? Math.sign(dx) : -side;   // (24: half a fish, so its mouth is at the hook)
       if (d > step) { fish!.x += dx * step / d; fish!.y += dy * step / d; break; }
       fish!.dir = -side;
@@ -167,7 +170,7 @@ export function stepFishing(f: Fishing, dt: number): boolean {
       if (f.strain >= 1) { lose(f, 'snapped'); break; }
       if (f.slack > TIRES) { lose(f, 'slipped'); break; }
       // It is drawn in along the line, and swims from side to side against it.
-      const home = f.spot - f.side * 30 * (1 - f.out), sway = Math.sin(f.t * (f.running ? 5 : 2)) * (f.running ? 20 : 9), x = home + sway, y = 9 + 32 * Math.max(0, f.out) + (f.running ? 8 : 0), k = Math.min(1, dt * 7);
+      const home = f.spot - f.side * 30 * (1 - f.out), sway = Math.sin(f.t * (f.running ? 5 : 2)) * (f.running ? 20 : 9), x = inRoom(fish, home + sway), y = 9 + 32 * Math.max(0, f.out) + (f.running ? 8 : 0), k = Math.min(1, dt * 7);
       const dx = (x - fish!.x) * k;
       fish!.x += dx; fish!.y += (y - fish!.y) * k;
       if (Math.abs(dx) > dt * 12) fish!.dir = Math.sign(dx);
@@ -179,7 +182,7 @@ export function stepFishing(f: Fishing, dt: number): boolean {
     case 'back':
       if (was < BACK_TIME * MEETS && f.t >= BACK_TIME * MEETS) f.events.push('home');   // (as it meets the water, not once it is under)
       if (!over) break;
-      fish!.x = f.stand + f.side * SPLASH; fish!.y = 16; fish!.dir = f.side;
+      fish!.x = backAt(f); fish!.y = 16; fish!.dir = f.side;
       return true;   // (whoever ends the fishing sets it free: stopFishing)
   }
   return false;

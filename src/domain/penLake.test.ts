@@ -1,7 +1,7 @@
 import sharp from 'sharp';
 import { describe, expect, it } from 'vitest';
 import { warrenWorks } from './penColony';
-import { BANK_LINE, BED_TOP, BED_W, bedAt, bedTile, bedY, BEDS, LAKE_ART, lakeShores, lakeThings, openWater, swimX } from './penLake';
+import { BANK_LINE, BED_TOP, BED_W, bedAt, bedTile, bedY, BEDS, fishRoom, LAKE_ART, lakeShores, lakeThings, openWater, swimX } from './penLake';
 import { generateChunk, residents, stepResidents } from './penWorld';
 
 const run = (from: number, n: number) => Array.from({ length: n }, (_, i) => generateChunk(from + i));
@@ -46,6 +46,14 @@ describe('the water below the ground', () => {
         expect(t.y - py + h).toBeLessThan(BED_TOP + 18);
       }
     }
+  });
+  it('knows how far a fish may go before a bank', () => {
+    const lo = 56 * 256 + BANK_LINE + 28, hi = 72 * 256 - BANK_LINE - 28;
+    expect(fishRoom(56 * 256 + 50, 300)).toEqual([lo, 56 * 256 + 350]);
+    expect(fishRoom(72 * 256 - 60, 900)).toEqual([72 * 256 - 960, hi]);
+    expect(fishRoom(60 * 256, 300)).toEqual([60 * 256 - 300, 60 * 256 + 300]);
+    expect(fishRoom(64 * 256, 9000)).toEqual([lo, hi]);
+    expect(fishRoom(128 * 256, 400)).toEqual([128 * 256 - 400, 128 * 256 + 400]);   // (the sea goes on round the end of the valley)
   });
   it('keeps the fish between the banks', () => {
     expect(swimX(lake[5], 100)).toBe(100);

@@ -1,5 +1,5 @@
 import { soilFeatures } from '../domain/penSoil';
-import { openWater, swimX } from '../domain/penLake';
+import { fishRoom, openWater, swimX } from '../domain/penLake';
 import { type Hooked, HOOK, NIGHT_FEEDERS, pickFish, sizeOf } from '../domain/fishing';
 import { drawFish } from './penFishing';
 import { changesRoutes, ENTRANCE, excavate, habitat, habitats } from '../domain/penExcavation';
@@ -168,17 +168,19 @@ export function mountNativePen(cv: HTMLCanvasElement, setLocation: (place: strin
     open: (x) => { const c = generateChunk(Math.floor(x / CHUNK)), at = x - Math.floor(x / CHUNK) * CHUNK, [a, b] = openWater(c); return c.water && at >= (a && a + 14) && at <= (b < CHUNK ? b - 14 : b); },
     lure(x) {
       const index = Math.floor(x / CHUNK), book = store.getState().fish, dark = night > .52;
-      const near: { a: Resident; x: number }[] = [];
+      const far = W / 2 + 60, room = fishRoom(x, far), near: { a: Resident; x: number }[] = [];
       for (let i = index - 1; i <= index + 1; i++) for (const a of chunks.get(wrapChunk(i))?.animals ?? []) {
         const at = i * CHUNK + a.x;
-        if (a.species.id.startsWith('FISH-') && a.state !== 'sleep' && Math.abs(at - x) < REACHES) near.push({ a, x: at });
+        if (a.species.id.startsWith('FISH-') && a.state !== 'sleep' && Math.abs(at - x) < REACHES && at >= room[0] && at <= room[1]) near.push({ a, x: at });
       }
       const local = near.length && Math.random() < .65 ? pickFish(book, near.map((n) => n.a.species.id), false, Math.random()) : null, one = near.find((n) => n.a.species.id === local);
       const region = generateChunk(index).region, id = one?.a.species.id ?? pickFish(book, roster.filter((s) => s.id.startsWith('FISH-') && s.regions.includes(region) && (dark || !NIGHT_FEEDERS.has(s.id) || Math.random() < .5)).map((s) => s.id), dark, Math.random());
       if (!id) return null;
-      const species = one?.a.species ?? roster.find((s) => s.id === id)!, side = Math.random() < .5 ? -1 : 1, far = W / 2 + 60;
+      const species = one?.a.species ?? roster.find((s) => s.id === id)!, left = x - room[0], right = room[1] - x;
+      // (from out of sight, on a side where there is water that far: the other may be a bank)
+      const side = left < far && right < far ? (left > right ? -1 : 1) : left < far ? 1 : right < far ? -1 : Math.random() < .5 ? -1 : 1;
       const fish: Hooked = {
-        id, name: species.name, cm: sizeOf(id, Math.random()), dir: -side, x: one?.x ?? x + side * far, y: one?.a.y ?? HOOK + 12 + Math.random() * 25,
+        id, name: species.name, cm: sizeOf(id, Math.random()), dir: -side, room, x: one?.x ?? (side < 0 ? room[0] : room[1]), y: one?.a.y ?? HOOK + 12 + Math.random() * 25,
         free() {
           if (line?.fish !== fish) return;
           line = null;
@@ -187,7 +189,10 @@ export function mountNativePen(cv: HTMLCanvasElement, setLocation: (place: strin
             if (wrapChunk(home) === wrapChunk(Math.floor(one.x / CHUNK))) a.x = fish.x - home * CHUNK;
             a.y = Math.max(16, fish.y); a.state = 'flee'; a.remaining = 1.8;
             a.target = { x: swimX(c, a.x < 128 ? 225 : 30), y: 60 };
-          } else strays.push({ id, x: fish.x, y: Math.max(16, fish.y), dir: fish.x < viewLeft + W / 2 ? -1 : 1 });
+          } else {
+            const [a, b] = fishRoom(fish.x, far), dir = fish.x < viewLeft + W / 2 ? -1 : 1;
+            strays.push({ id, x: fish.x, y: Math.max(16, fish.y), dir: (dir < 0 ? fish.x - a : b - fish.x) < far ? -dir : dir });   // (away, but not into a bank)
+          }
         },
       };
       line = { fish, of: one?.a ?? null };

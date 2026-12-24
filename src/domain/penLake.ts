@@ -26,6 +26,18 @@ export function swimX(c: Chunk, x: number) {
   return lo === 18 && hi === 238 ? x : Math.round(lo + (Math.max(18, Math.min(238, x)) - 18) / 220 * (hi - lo));
 }
 
+/** How far the middle of a fish may go to either side of `x` (native pixels along the valley) before it is in a bank: looked for as far as `reach`. */
+export function fishRoom(x: number, reach: number): [number, number] {
+  const at = Math.floor(x / 256), end = (dir: 1 | -1) => {
+    for (let i = at; ; i += dir) {
+      const [a, b] = openWater(generateChunk(wrapChunk(i))), stop = dir < 0 ? a && i * 256 + a + 28 : b < 256 && i * 256 + b - 28;
+      if (stop !== false && stop !== 0) return stop;
+      if (Math.abs((i + (dir > 0 ? 1 : 0)) * 256 - x) >= reach) return x + dir * reach;
+    }
+  };
+  return [Math.max(x - reach, end(-1)), Math.min(x + reach, end(1))];
+}
+
 /** which bed tile lies at place `k` along a region: never the same one twice running */
 export const bedTile = (k: number) => (k % 2) * 3 + Math.floor(randomStream(Math.imul(k + 11, 7919) ^ 0x1a4e)() * 3);
 /** The bed at `x` in a chunk: its tile, and the column of it. A region is 42 tiles and 32 pixels wide: the level end of every fifth tile is drawn out by 4, so that each region begins and ends with a whole one. */

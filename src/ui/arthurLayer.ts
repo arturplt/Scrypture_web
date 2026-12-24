@@ -3,7 +3,7 @@ import { buzz } from '../audio/haptics';
 import { uiPlay } from '../audio/uiSound';
 import { cancel, createSkyTorch, freeSpot, goFishing, goThrough, passing, setBlocks, heightOf, HOP, jump, newParty, partyAt, perform, setDrowsy, shownAct, stepParty, TICKS, together, useCrate, walkTo, type ArthurAct, type Body, type Gesture, type Move, type Steer, type TorchAct } from '../domain/arthur';
 import { actions, store } from '../data/hooks';
-import { castFrom, SPLASH, newFishing, useRod, type FishEvent, type Fishing } from '../domain/fishing';
+import { backAt, castFrom, newFishing, useRod, type FishEvent, type Fishing } from '../domain/fishing';
 import { effectiveLang, makeT, type Key } from '../i18n';
 import { drawFishing, drawRings, FLOAT, fishingPanel, words, type FishingView, type Ring } from './penFishing';
 import { BACK, MEADOW_SPAN } from '../domain/penMeadow';
@@ -118,7 +118,7 @@ export function mountArthur(cv: HTMLCanvasElement, onBobr: () => void): ArthurLa
       uiPlay('hoop'); buzz('level');
       tell(!old ? 'fishNew' : cm > old.cm ? 'fishBest' : 'fishCaught', 2.7, true);
       caught = `${name} ${cm} cm`;
-    } else if (e === 'home') { uiPlay('splash', .3); rings.push({ x: f.stand + f.side * (SPLASH - 5), at: clock, id: 'WFX-03' }); }
+    } else if (e === 'home') { uiPlay('splash', .3); rings.push({ x: backAt(f) - f.side * 5, at: clock, id: 'WFX-03' }); }
   };
   let caught = '', fishingWas: typeof party.fishing = null;
 
