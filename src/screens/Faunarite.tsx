@@ -1,6 +1,6 @@
 import { createFlyby } from '../domain/birdFlocks';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { BIRDS, GROUPS, birdUrl, newWanderer, stepWanderer, type BirdSpecies, type GroupName, type Pose, type Wanderer } from '../domain/birds';
+import { BIRDS, GROUPS, birdUrl, birdWalkUrl, WALK_FRAMES, WALK_SIDES, newWanderer, stepWanderer, type BirdSpecies, type GroupName, type Pose, type Wanderer } from '../domain/birds';
 import { actions, useAppState } from '../data/hooks';
 import { BIRD_FACTS } from '../domain/birdFacts';
 import { byGroup, caughtCount, isCaught, type BirdBook } from '../domain/birdCollection';
@@ -231,6 +231,14 @@ export function Faunarite() {
         <div className="fn-view fn-close" style={{ background: stageBg(closeH(zoom), true) }}>
           <canvas ref={close} className="pixel" style={{ height: closeH(zoom) }} width={W} height={closeH(zoom)} role="img" aria-label={got ? b.name : '???'} />
         </div>
+        {got && (
+          <div className="wb-close fn-walk">
+            {WALK_SIDES.map((side, l) => (
+              <div key={`${b.id}-${side}`} className={reduce ? 'wb-sprite wb-still' : 'wb-sprite'} role="img" aria-label={`${b.name} ${side}px`}
+                style={{ width: side, height: side, backgroundImage: `url(${birdWalkUrl(b, l as 0 | 1 | 2)})`, backgroundSize: `${WALK_FRAMES * side}px ${side}px`, ['--n' as string]: WALK_FRAMES, ['--end' as string]: `${-WALK_FRAMES * side}px`, ['--dur' as string]: '0.8s' }} />
+            ))}
+          </div>
+        )}
         <div className="row fn-buttons">
           <span className="small">{t('fnCount')}</span>
           {COUNTS.map(n => <PixelButton key={n} scale={1} size="compact" className={n === count ? 'fn-on' : ''} aria-pressed={n === count} onClick={() => setCount(n)}>{n}</PixelButton>)}

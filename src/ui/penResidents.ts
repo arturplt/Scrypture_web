@@ -1,6 +1,5 @@
-import { drawWalkingBird } from './birdLegs';
 import { birdFrame, birdWalkFrame } from '../domain/penBirdBehaviour';
-import { BIRDS, birdUrl } from '../domain/birds';
+import { BIRDS, birdUrl, birdWalkUrl } from '../domain/birds';
 import { FISHING, fishUrl } from '../domain/fishingBook';
 import { LEP_ATLAS_URL, lepCell, LEPIDOPTERA } from '../domain/lepidoptera';
 import { WILDLIFE, wildUrl } from '../domain/wildlifeBook';
@@ -19,15 +18,14 @@ interface ActorFrame {
   h: number;
   foot: number;
   stretch?: number;
-  walk?: { id: string; phase: number };
 }
 
 export function actorFrame(a: Resident, time: number): ActorFrame {
   const id = a.species.id, b = birds.get(id), f = fish.get(id), l = insects.get(id);
   if (b) {
-    const walk = birdWalkFrame(a, b);
-    const frame = birdFrame(a, b, time);
-    return { url: birdUrl(b), walk: walk === undefined ? undefined : { id, phase: walk }, sx: frame * b.frame, sy: 0, w: b.frame, h: b.frame, foot: b.ground };
+    const step = birdWalkFrame(a);
+    const frame = step ?? birdFrame(a, b, time);
+    return { url: step === undefined ? birdUrl(b) : birdWalkUrl(b), sx: frame * b.frame, sy: 0, w: b.frame, h: b.frame, foot: b.ground };
   }
   if (f) {
     const w = f.cell[1], h = f.h[1];
@@ -105,8 +103,7 @@ export function blitActor(
   g.save();
   g.translate(x, y);
   g.scale(dir * (f.stretch ?? 1) * scale, (f.stretch ? .94 : 1) * scale);
-  if (f.walk) drawWalkingBird(g, img, f.walk.id, f.walk.phase, f.w, f.foot);
-  else g.drawImage(img, f.sx, f.sy, f.w, f.h, left, -f.foot, f.w, f.h);
+  g.drawImage(img, f.sx, f.sy, f.w, f.h, left, -f.foot, f.w, f.h);
   g.restore();
 }
 

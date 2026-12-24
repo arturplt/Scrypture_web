@@ -13,21 +13,21 @@ function scene(id: string, index = 44) {
   return { c, a, tick };
 }
 
-it('lands at a food patch, eats from it and hops with folded wings', () => {
+it('lands at a food patch, eats from it and walks with folded wings', () => {
   const { c, a, tick } = scene('b01');
   a.hunger = .7;
   for (let i = 0; i < 400; i++) {
     tick();
     if (a.state === 'feed' && a.patch >= 0) expect(a.y).toBe(c.food[a.patch].y);
     if (a.state === 'roam') {
-      tick(); // Advance from take-off into the hop.
-      expect(actorFrame(a, i / 20).sx).toBe(0);
-      expect(a.y).toBeLessThan(a.target.y);
+      tick(); // Advance from standing into the walk.
+      expect(actorFrame(a, i / 20).url).toContain('/birds/walk/b01.png');
+      expect(a.y).toBe(a.target.y);
       expect(c.food.some(p => p.amount < 1)).toBe(true);
       return;
     }
   }
-  throw Error('No hop');
+  throw Error('No walk');
 });
 
 it('keeps swifts airborne, ducks on the water and kestrels diving for meals', () => {
@@ -68,7 +68,7 @@ it('gives trailing geese valid wing poses before their first beat', () => {
   for (const p of flock.positions(360)) expect([2, 3, 4]).toContain(p.frame);
 });
 
-it.each(['b13', 'b31', 'b36', 'b61', 'b63', 'b83', 'b88', 'b101', 'b114'])('walks %s by distance with a fixed ground anchor', id => {
+it.each(['b01', 'b14', 'b43', 'b13', 'b31', 'b36', 'b61', 'b63', 'b83', 'b88', 'b101', 'b114'])('walks %s by distance with a fixed ground anchor', id => {
   const { a, tick } = scene(id);
   Object.assign(a, { x: 100, y: -10, state: 'feed', remaining: 0, random: () => ['b83', 'b88'].includes(id) ? .2 : .4 });
   tick();
@@ -76,12 +76,10 @@ it.each(['b13', 'b31', 'b36', 'b61', 'b63', 'b83', 'b88', 'b101', 'b114'])('walk
   const frames = new Set<number>();
   for (let i = 0; i < 60 && a.state === 'roam'; i++) {
     const frame = actorFrame(a, i);
-    expect(frame.url).toContain('/birds/' + id + '.png');
-    expect(frame.sx).toBe(0);
+    expect(frame.url).toContain('/birds/walk/' + id + '.png');
     expect(actorFrame(a, i + 10)).toEqual(frame);
     expect(a.y).toBe(-10);
-    if (!frame.walk) throw Error('Missing gait');
-    frames.add(frame.walk.phase);
+    frames.add(frame.sx / frame.w);
     tick();
   }
   expect([...frames]).toEqual([0, 1, 2, 3, 4, 5, 6, 7]);

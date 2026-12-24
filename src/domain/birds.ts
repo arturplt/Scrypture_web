@@ -134,6 +134,11 @@ export const FRAME = { idle: 0, eat: 1 } as const;
 /** wings down, stretched, up, stretched */
 export const FLIGHT_CYCLE = [2, 3, 4, 3] as const;
 export const birdUrl = (b: BirdSpecies) => `${import.meta.env.BASE_URL}assets/birds/${b.id}.png`.replace(/^\/\//, '/');
+/** The walk: eight frames in the standing picture's frame and on its ground line, or one of the gait archive's three sizes (scripts/build-pen-bird-gaits.py). */
+export const WALK_FRAMES = 8;
+export const birdWalkUrl = (b: BirdSpecies, level?: 0 | 1 | 2) => `${import.meta.env.BASE_URL}assets/birds/walk/${b.id}${level === undefined ? '' : `-L${level}`}.png`.replace(/^\/\//, '/');
+/** one frame's side at each of the archive's sizes */
+export const WALK_SIDES = [96, 48, 24] as const;
 
 const FLY_SPEED = 60, HOP_SPEED = 14;
 /** the wings in a glide: held out flat */

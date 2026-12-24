@@ -12,6 +12,7 @@
 .wb-sprite { background-repeat: no-repeat; image-rendering: pixelated; animation: wb-play var(--dur, 1s) steps(var(--n, 1)) infinite; flex: none; }
 @keyframes wb-play { to { background-position-x: var(--end, 0); } }
 .wb-close { display: flex; justify-content: center; align-items: flex-end; min-height: 120px; padding: 8px 0; background: linear-gradient(#5b7fc4, #c9b3a6 78%, #476013 78%, #183011); }
+.fn-walk { gap: 16px; }
 .wb-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 6px; margin-top: 6px; }
 .wb-tile { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 4px 2px; background: rgba(0, 0, 0, .25); border: 1px solid transparent; color: inherit; font: inherit; cursor: pointer; }
 .wb-tile.wb-on { border-color: #e8c85a; background: rgba(232, 200, 90, .18); }

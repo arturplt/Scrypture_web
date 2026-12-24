@@ -1,5 +1,4 @@
-import { birdGaits } from './birdGaits';
-import { BIRDS, FLARE_FRAME, FLIGHT_CYCLE, FRAME, GLIDE_FRAME, type BirdSpecies } from './birds';
+import { BIRDS, FLARE_FRAME, FLIGHT_CYCLE, FRAME, GLIDE_FRAME, WALK_FRAMES, type BirdSpecies } from './birds';
 import { departed, type Mind } from './penMind';
 import type { Activity, Chunk, Point, Resident } from './penWorld';
 
@@ -99,7 +98,7 @@ export function stepBird(c: Chunk, a: Resident, others: Resident[], active: bool
   } else if (aerial) {
     const low = a.y < -65;
     go('fly', { x: across, y: low ? -28 - r() * 26 : -95 - r() * 46 }, 148, low ? -14 : 18, 'fly');
-  } else if ((coastal || hunter) && !c.water && a.state === 'feed' && !hungry && birdGaits.has(a.species.id) && r() < (hunter ? .25 : .55)) {
+  } else if ((coastal || hunter) && !c.water && a.state === 'feed' && !hungry && r() < (hunter ? .25 : .55)) {
     const x = clampX(a.x + (a.x < 128 ? 1 : -1) * (14 + r() * 18));
     go('roam', { x, y: a.y }, 18, 0, 'rest', .6);
   } else if ((hunter || coastal) && (!hungry || !flying)) {
@@ -124,20 +123,21 @@ export function stepBird(c: Chunk, a: Resident, others: Resident[], active: bool
     if (!flying && !perched && best < 3) hold('feed', 1.8 + r());
     else go('forage', to, 92, 14, 'feed', 1.8 + r());
   } else {
-    const hop = style === 'hop', wade = style === 'wade';
+    const wade = style === 'wade';
     const dir = a.x < 50 ? 1 : a.x > 206 ? -1 : r() < .22 ? -a.dir : a.dir;
-    const x = clampX(a.x + dir * (hop ? 9 + r() * 9 : 15 + r() * 18));
-    go('roam', { x, y: a.y }, hop ? 54 : wade ? 11 : 23, hop ? 5 : 0,
+    const x = clampX(a.x + dir * (15 + r() * 18));
+    go('roam', { x, y: a.y }, wade ? 11 : 23, 0,
       r() < .55 ? 'feed' : 'rest', .4 + r() * (wade ? 2.5 : 1));
   }
 }
 
 // Steps follow distance, so a planted foot holds its position even on slow frames.
-export function birdWalkFrame(a: Resident, b: BirdSpecies) {
-  if (a.state !== 'roam') return;
-  const leg = legs.get(a), gait = birdGaits.get(b.id);
-  if (!leg || !gait) return;
-  return Math.floor(Math.abs(a.x - leg.from.x) * 8 / gait.stride) % 8;
+export function birdWalkFrame(a: Resident) {
+  const leg = legs.get(a);
+  if (a.state !== 'roam' || !leg) return;
+  // a long-legged wader covers more ground in a cycle
+  const stride = styles.get(a.species.id) === 'wade' ? 16 : 12;
+  return Math.floor(Math.abs(a.x - leg.from.x) * WALK_FRAMES / stride) % WALK_FRAMES;
 }
 
 export function birdFrame(a: Resident, b: BirdSpecies, time: number) {
