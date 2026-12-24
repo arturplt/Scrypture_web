@@ -26,7 +26,7 @@ import { type Colonies, type ColonySave, DEPTH_ROWS, regionAt, roomChunk, roomKe
 import { penDay } from '../domain/penDay';
 import { actOf, RARE_SPECIES } from '../domain/fieldNotes';
 import { bodyScale } from './penScale';
-import { BACK, MEADOW_SPAN, meadowBack } from '../domain/penMeadow';
+import { BACK, FRONT, MEADOW_SPAN, meadowBack } from '../domain/penMeadow';
 import { groundRegion } from '../domain/ground';
 import { GROUND_EXTRA, GROUND_H, ROW_FEET } from './penSurface';
 /** how far the distant land stands above the ground's top edge */
@@ -515,6 +515,12 @@ export function mountNativePen(cv: HTMLCanvasElement, setLocation: (place: strin
       say(m.name + (m.kind === 'track' ? ' tracks' : ' feeding sign'), sign.x, sign.y - 8);
       return;
     }
+    // Looking up or down: the ground, or the soil under it, brings the view back, and Arthur sets off for where it was tapped.
+    if (depth && !inside && !tool && !penView.build.open && y >= viewFloor - BACK - 8) {
+      picked = null;
+      penView.actors?.walk(x, Math.min(y, viewFloor - FRONT));
+      return glideTo(0);
+    }
     // A constellation: its name stands clear of the finger for a while. A tap on empty sky puts it away.
     const figure = inside || tool ? undefined : figureUnder(x, y, Math.max(9, 24 / unit));
     picked = figure ? { figure, x, y, depth, side: horizontal, until: performance.now() + NAME_MS } : null;
@@ -791,7 +797,7 @@ export function mountNativePen(cv: HTMLCanvasElement, setLocation: (place: strin
     if (starFade > 0 && placing !== placedKey && !Number.isNaN(starDate.getTime())) { placedKey = placing; sky = starSky(starDate, skyView(W, span, starLine, horizontal)); }
     // Pointer over the sky: the constellation under it lights up and is named (only where the stars show).
     const stars = sky;   // (the real sky for the real hour: the figures keep turning round the Pole Star)
-    figureUnder = (x, y, reach) => starFade > 0 ? figureAt(stars, x, y, reach, (at) => Math.max(nightFade, spaceAt(at)) > .3) : undefined;
+    figureUnder = (x, y, reach) => starFade > 0 && y < starH ? figureAt(stars, x, y, reach, (at) => at < starH && Math.max(nightFade, spaceAt(at)) > .3) : undefined;   // (not those the land hides)
     if (picked && (now >= picked.until || picked.depth !== depth || picked.side !== horizontal)) picked = null;
     const pointed = hover && figureUnder(hover.x, hover.y, 9), named = pointed || picked?.figure;
     if (starFade > 0) {

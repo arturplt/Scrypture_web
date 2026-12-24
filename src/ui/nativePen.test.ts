@@ -159,6 +159,10 @@ it('navigates the cottage and tunnel cutaway without moving the saved anchor, th
     expect([places[places.length - 1], ends[ends.length - 1]]).toEqual(['below', 1]);
     look.current(-1); glide();
     expect(penView.exploring).toBe(false);
+    // A tap on the ground, or on the soil under it, brings the view back.
+    look.current(1); glide();
+    click(3, 330); glide();
+    expect([places[places.length - 1], penView.exploring]).toEqual(['', false]);
     // An underground tap is measured relative to the scrolled soil, not the viewport.
     penView.build.underground?.();
     penView.apply!(t += 20);
