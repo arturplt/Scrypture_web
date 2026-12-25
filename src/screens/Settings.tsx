@@ -1,3 +1,6 @@
+import { CHANNELS, DEFAULT_MIX } from '../audio/levels';
+import { previewSound } from '../audio/uiSound';
+import { PixelSlider } from '../ui/PixelSlider';
 import { useRef, useState } from 'react';
 import { BUZZ, canVibrate } from '../audio/haptics';
 import { actions, useAppState } from '../data/hooks';
@@ -80,6 +83,7 @@ export function Settings({ openFold }: { /** the group that starts unfolded (for
   const device = useAppState(s => s.settings.device);
   const crt = useAppState(s => s.settings.crt);
   const volume = useAppState(s => s.settings.volume);
+  const mix = useAppState(s => s.settings.soundMix);
   const reduceMotion = useAppState(s => !!s.settings.reduceMotion);
   const highContrast = useAppState(s => !!s.settings.highContrast);
   const haptics = useAppState(s => s.settings.haptics !== false);
@@ -165,16 +169,31 @@ export function Settings({ openFold }: { /** the group that starts unfolded (for
             {CRT_LEVELS.map(v => <button key={v} className={`seg ${crt === v ? 'on' : ''}`} aria-pressed={crt === v} onClick={() => actions.setSettings({ crt: v })}>{t(v === 'off' ? 'crtOff' : v === 'low' ? 'crtLow' : 'crtHigh')}</button>)}
           </div>
         </div>
-        <div className="field">{t('soundVolume')}
-          <div className="row wrap" role="group" aria-label={t('soundVolume')}>
-            {[0, 0.3, 0.7, 1].map(v => <button key={v} className={`seg ${volume === v ? 'on' : ''}`} aria-pressed={volume === v} onClick={() => actions.setSettings({ volume: v })}>{v === 0 ? t('soundVolumeOff') : `${Math.round(v * 100)}%`}</button>)}
-          </div>
-        </div>
         {canVibrate() && <div className="field">{t('haptics')}
           <div className="row wrap" role="group" aria-label={t('haptics')}>
             {[true, false].map(v => <button key={String(v)} className={`seg ${haptics === v ? 'on' : ''}`} aria-pressed={haptics === v} onClick={() => { actions.setSettings({ haptics: v }); if (v) navigator.vibrate?.(BUZZ.hit); }}>{v ? t('hapticsOn') : t('crtOff')}</button>)}
           </div>
         </div>}
+      </>)}
+
+      {fold('sound', t('soundVolume'), <>
+        <div className="field">{t('soundMaster')}
+          <div className="row wrap" role="group" aria-label={t('soundMaster')}>
+            {[0, 0.3, 0.7, 1].map(v => <button key={v} className={`seg ${volume === v ? 'on' : ''}`} aria-pressed={volume === v} onClick={() => actions.setSettings({ volume: v })}>{v === 0 ? t('soundVolumeOff') : `${Math.round(v * 100)}%`}</button>)}
+          </div>
+        </div>
+        {CHANNELS.map(key => {
+          const label = t(`sound_${key}`), value = mix[key], pct = `${Math.round(value * 100)}%`;
+          return <div key={key} className="field" data-no-click>
+            <div className="row between"><span>{label}</span><span>{pct}</span></div>
+            <div className="sound-control">
+              <PixelSlider value={value} step={0.1} label={label} valueText={pct} color={value ? 'green' : 'red'}
+                onChange={v => actions.setSettings({ soundMix: { ...mix, [key]: v } })} />
+              <PixelButton scale={1} size="compact" disabled={!volume || !value} aria-label={t('soundPreviewLabel', { name: label })} onClick={() => previewSound(key)}>{t('soundPreview')}</PixelButton>
+            </div>
+          </div>;
+        })}
+        <div className="row"><PixelButton scale={1} size="compact" onClick={() => actions.setSettings({ soundMix: { ...DEFAULT_MIX } })}>{t('soundReset')}</PixelButton></div>
       </>)}
 
       {fold('pen', t('penSettings'), <>

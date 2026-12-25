@@ -1,3 +1,4 @@
+import {unlockMixer,whiteNoise} from '../audio/mixer'
 import {chime,frequency} from './music'
 import {burst,defaults,lengths} from './particles'
 export const shapes = ['Willow','Chrysanthemum','Palm','Peony','Ring','Crossette','Heart','Spiral','Star','Circle','Triangle','Square','Diamond','Hexagon','Cross']
@@ -63,37 +64,46 @@ export class Sound {
   private slots?:Record<string,Slot[]>
   private ready?:Promise<void>
   private noise?:AudioBuffer
+  private sources=new Set<AudioScheduledSourceNode>()
+  private track=(node:AudioScheduledSourceNode)=>{
+    this.sources.add(node)
+    node.onended=()=>{this.sources.delete(node);node.disconnect()}
+  }
   private async start(volume:number){
+    const mix=unlockMixer()
+    if(!mix)throw Error('Audio unavailable')
     if(!this.ctx){
-      const c=this.ctx=new AudioContext()
-      const limiter=c.createDynamicsCompressor()
-      limiter.threshold.value=-10
-      limiter.connect(c.destination)
+      const c=this.ctx=mix.ctx
       this.bus=c.createGain()
-      this.bus.connect(limiter)
-      this.noise=c.createBuffer(1,c.sampleRate,c.sampleRate)
-      const data=this.noise.getChannelData(0)
-      for(let i=0;i<data.length;i++)data[i]=Math.random()*2-1
+      this.bus.connect(mix.buses.games)
+      this.noise=whiteNoise(c)
     }
     const ctx=this.ctx
     this.volume(volume)
-    await ctx.resume()
+    if(ctx.state!=='running')await ctx.resume()
     return ctx
   }
   async audition(note:number,volume:number){
-    const ctx=await this.start(volume)
-    if(this.ctx===ctx&&this.bus)chime(ctx,this.bus,note,ctx.currentTime,1)
+    const starting=this.start(volume),bus=this.bus
+    const ctx=await starting
+    if(bus&&bus===this.bus)chime(ctx,bus,note,ctx.currentTime,1,this.track)
   }
   async unlock(volume:number){
-    const ctx=await this.start(volume)
-    if(this.ctx!==ctx)return
+    const starting=this.start(volume),bus=this.bus
+    const ctx=await starting
+    if(bus!==this.bus)return
     this.ready??=Promise.all([file('audio/manifest.json').then(r=>r.json()),file('audio/fireworks.wav').then(r=>r.arrayBuffer()).then(b=>ctx.decodeAudioData(b))])
       .then(([index,bank])=>{this.slots=index.clips;this.bank=bank})
       .catch(e=>{this.ready=undefined;throw e})
     await this.ready
   }
   volume(v:number){if(this.bus)this.bus.gain.value=v}
-  close(){void this.ctx?.close();this.ctx=undefined;this.ready=undefined;this.bus=undefined}
+  close(){
+    for(const source of this.sources){source.stop();source.disconnect()}
+    this.sources.clear()
+    this.bus?.disconnect()
+    this.ctx=undefined;this.bus=undefined
+  }
   get now(){return this.ctx?.currentTime??0}
   play(m:Mix,offset:number,baseTime=this.now,voices=1,music=true){
     const c=this.ctx
@@ -108,14 +118,14 @@ export class Sound {
     wet.gain.value=m.echo*.55
     pan.connect(delay).connect(wet).connect(trim)
     const note=m.note??0
-    if(music)chime(c,pan,note,start+.8,1)
+    if(music)chime(c,pan,note,start+.8,1,this.track)
     const pitch=2**(m.pitch/12)*Math.sqrt(55/(m.radius||55))
-    function tone(time:number,from:number,to:number,len:number,level:number){
+    const tone=(time:number,from:number,to:number,len:number,level:number)=>{
       const oscillator=c!.createOscillator(),env=c!.createGain()
       oscillator.frequency.setValueAtTime(from*pitch,time).exponentialRampToValueAtTime(to*pitch,time+len)
       env.gain.setValueAtTime(0,time).linearRampToValueAtTime(level,time+Math.min(.01,len*.2)).exponentialRampToValueAtTime(.0001,time+len)
       oscillator.connect(env).connect(pan)
-      oscillator.start(time);oscillator.stop(time+len)
+      oscillator.start(time);oscillator.stop(time+len);this.track(oscillator)
     }
     const cue=(kind:number,time:number,level:number)=>{
       const k=kind<0?6:kind<6?kind:[3,4,1,4,1,3,4,1,2][kind-6]
@@ -125,7 +135,7 @@ export class Sound {
       src.buffer=this.bank!
       gain.gain.value=level*.64*(1-m.synth)
       src.connect(gain).connect(pan)
-      src.start(time,s.offsetMs/1000,s.durationMs/1000)
+      src.start(time,s.offsetMs/1000,s.durationMs/1000);this.track(src)
       const amp=level*.68*m.synth
       if(!amp)return
       if(k===6){tone(time,190,57,.18,amp*.65);tone(time+.08,430,1460,.71,amp*.18);return}
@@ -141,7 +151,7 @@ export class Sound {
         filter.type='bandpass';filter.frequency.value=(i?900+Math.random()*4600:540)*pitch
         env.gain.setValueAtTime(amp*(i?.28:1.4),t).exponentialRampToValueAtTime(.0001,t+(i?.07:.22))
         noise.connect(filter).connect(env).connect(pan)
-        noise.start(t,Math.random()*.6,.23)
+        noise.start(t,Math.random()*.6,.23);this.track(noise)
       }
     }
     cue(-1,start,.74);cue(m.a,start+.8,.92)

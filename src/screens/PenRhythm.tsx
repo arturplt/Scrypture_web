@@ -81,7 +81,7 @@ export function PenRhythm({ mode, hold, onExit }: { mode: PlayMode; hold: boolea
   const setup = mode === 'practice' || mode === 'memory';
   return (
     <div className="rock-embed pen-rhythm" style={{ opacity: hold ? 0 : 1 }}>
-      <canvas ref={canvas} className="pen-rhythm-canvas" role="button" tabIndex={0} aria-label={t('rhTap')} />
+      <canvas ref={canvas} className="pen-rhythm-canvas" data-no-click role="button" tabIndex={0} aria-label={t('rhTap')} />
       <div className="rock-mini">
         <span>{t(NAMES[mode])}</span>
         <span>{t('rhLevel', { n: level })}</span>

@@ -10,6 +10,7 @@ import { enterFullscreen, exitFullscreen, isFullscreen, useFullscreen } from '..
 import { draw, heightAt, loadArt, type Art, type Scene } from '../maluch/draw';
 import type { Controls } from '../maluch/game';
 import { carDef } from '../maluch/cars';
+import { audible, currentMixer } from '../audio/mixer';
 import { createMotor, type Motor } from '../maluch/sound';
 import type { Trick } from '../maluch/tricks';
 import { uiPlay } from '../audio/uiSound';
@@ -130,9 +131,9 @@ export function useDrive(drive: Drive) {
         const line = perf.record(elapsed, stepped - start, performance.now() - drawStart, pacing.detail);
         if (line && meter.current) meter.current.textContent = line;
       }
-      const volume = store.getState().settings.volume, running = !c.crashed && !now.current.over && !document.hidden && now.current.scene().fuel !== 0;
-      if (volume > 0) motor.current ??= createMotor(carDef(now.current.car ?? store.getState().maluch.car).engine);
-      motor.current?.set(Math.abs(c.wheels[c.dir === 1 ? 0 : 1].w) / c.spec.spin, input.gas, running ? volume : 0,
+      const running = active && !c.crashed && now.current.scene().fuel !== 0 && audible('games');
+      if (running && currentMixer()) motor.current ??= createMotor(carDef(now.current.car ?? store.getState().maluch.car).engine);
+      motor.current?.set(Math.abs(c.wheels[c.dir === 1 ? 0 : 1].w) / c.spec.spin, input.gas, running ? 1 : 0,
         c.touching[0] || c.touching[1] ? effects?.surface : undefined, Math.abs(c.chassis.vx), effects?.slip);
       raf = requestAnimationFrame(frame);
     };
@@ -251,7 +252,7 @@ const DrivePads = memo(function DrivePads(drive: Pick<ReturnType<typeof useDrive
   });
   const pad = (p: Pad, label: string, name: string) => <PixelButton scale={1} className={`ml-pad ml-${p}`} aria-label={name} {...touch(p)}>{label}</PixelButton>;
   return (
-    <div className="ml-pads">
+    <div className="ml-pads" data-no-click>
       <div className="ml-thumb">
         <PixelButton scale={1} className="ml-pad ml-wide" {...touch('turn')} onClick={e => { if (e.detail === 0) drive.flip(); }}>{t('mlTurn')}</PixelButton>
         {pad('back', '↺', t('mlLeanBack'))}

@@ -1,3 +1,4 @@
+import { uiPlay } from '../audio/uiSound';
 import { useEffect, useRef, useState } from 'react';
 import { actions } from '../data/hooks';
 import { useI18n } from '../i18n/useT';
@@ -42,6 +43,7 @@ export function ChainGame({ onExit }: { onExit: () => void }) {
     const used = new Set(g.used);
     const r = g.kind === 'borders' ? borderStep(idx!, byId!, byId!.get(g.last)!, typed, used) : letterStep(words.all, g.last, typed, used);
     setTyped('');
+    if (r.error !== 'used') uiPlay(r.error ? 'wrong' : 'right', (g.links + 1) / 8);
     if (r.error) {
       setMsg(ERR[r.error]);
       const lives = g.lives - 1, nx = { ...g, lives, wrong: g.wrong + 1 };

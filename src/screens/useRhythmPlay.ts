@@ -19,7 +19,6 @@ export type PlayMode = Exclude<Mode, 'script'> | 'reflex';
 export function useRhythmPlay(mode: PlayMode, groove: string, onFrame?: (h: { phase: Phase; pos: number }) => void) {
   const frameRef = useRef(onFrame); frameRef.current = onFrame;
   const save = useAppState(s => s.rhythm);
-  const volume = useAppState(s => s.settings.volume);
   const [, bump] = useState(0);
   const rerender = useCallback(() => bump(n => n + 1), []);
   const [muted, setMuted] = useState(false);
@@ -57,8 +56,8 @@ export function useRhythmPlay(mode: PlayMode, groove: string, onFrame?: (h: { ph
     setPreviewing(true); window.setTimeout(() => setPreviewing(false), gr.steps * stepDur * 1000 + 200);
   };
 
-  const getAudio = () => { if (!audio.current) { audio.current = new DrumAudio(); } const a = audio.current; a.ensure(); a.offsetMs = offset; a.setVolume(volume); a.setMuted(muted); return a; };
-  useEffect(() => { audio.current?.setVolume(volume); audio.current?.setMuted(muted); if (audio.current) audio.current.offsetMs = offset; }, [volume, muted, offset]);
+  const getAudio = () => { if (!audio.current) { audio.current = new DrumAudio(); } const a = audio.current; a.ensure(); a.offsetMs = offset; a.setMuted(muted); return a; };
+  useEffect(() => { audio.current?.setMuted(muted); if (audio.current) audio.current.offsetMs = offset; }, [muted, offset]);
 
   const stopAll = useCallback(() => {
     if (game.current) { recentErrs = [...recentErrs, ...game.current.errors].slice(-40); game.current.stop(); game.current = null; }

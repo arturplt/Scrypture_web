@@ -1,3 +1,4 @@
+import { uiPlay } from '../audio/uiSound';
 import { useEffect, useRef, useState } from 'react';
 import { actions } from '../data/hooks';
 import { useI18n } from '../i18n/useT';
@@ -42,6 +43,7 @@ export function MysteryGame({ onExit }: { onExit: () => void }) {
     const r = guess(g.m, typed, idx, placeIdx);
     setTyped('');
     if (r.result === 'unknown') { setMsg(t(g.m.place ? 'qzMysteryUnknownPlace' : 'qzMysteryUnknown')); return; }
+    uiPlay(r.result, g.solved / PUZZLES);
     setMsg(r.result === 'wrong' ? t('qzMysteryWrong') : null);
     settle(g, r.m);
   };

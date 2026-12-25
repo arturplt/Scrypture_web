@@ -1,50 +1,80 @@
-/**
- * App-wide sound: a soft click on every button, a blip when XP is paid, a chime for a level-up or an achievement.
- * It uses one lazily created engine (made on the first tap, as browsers require) and follows the Sound setting in
- * Settings (0 = off). The world map has its own engine and plays its own clicks, so this one stays quiet there.
- */
-import { createAudioEngine, type AudioEngine, type SoundEvent } from './engine';
-import { SILENT } from '../domain/soundmap';
 import { store } from '../data/hooks';
 import { buzz } from './haptics';
+import { playEffect, stopEffects, type SoundEvent } from './effects';
+import { closeMixer, hideMixer, setMix, unlockMixer } from './mixer';
+import type { Channel } from './levels';
 
 const inWorld = () => location.hash.startsWith('#/games/paperplane/play/');
 
-let current: AudioEngine | null = null;
-/** A one-shot from anywhere (the rock game): silent when the volume is 0, in the world map, or before the first tap. */
+/** Existing arcade and character actions use the game channel. */
 export function uiPlay(ev: SoundEvent, n?: number) {
-  if (current && store.getState().settings.volume > 0 && !inWorld()) current.play(ev, n);
+  if (!inWorld()) playEffect(ev, n);
+}
+
+const previews: Record<Channel, SoundEvent> = { ui: 'tap', games: 'brick', rewards: 'complete', rhythm: 'beat', pen: 'bird' };
+export function previewSound(channel: Channel) {
+  unlockMixer();
+  playEffect(previews[channel], .5, channel);
 }
 
 export function startUiSound(): () => void {
-  let eng: AudioEngine | null = null;
   let seen = store.getEvents().length;
-  const volume = () => store.getState().settings.volume;
-  const ensure = () => { if (!eng) { eng = createAudioEngine(); current = eng; } eng?.unlock(); eng?.update(SILENT, volume()); return eng; };
-  const quiet = () => volume() <= 0 || inWorld();
-
-  const down = () => { if (volume() > 0) ensure(); };
+  let reaction = store.getReaction();
+  let settings = store.getState().settings;
+  setMix(settings.volume, settings.soundMix);
+  const down = () => { unlockMixer(); };
   const click = (e: Event) => {
-    if (quiet() || !(e.target instanceof Element) || !e.target.closest('button, [role="button"], [role="checkbox"]')) return;
-    ensure()?.play('blip');
+    if (inWorld() || !(e.target instanceof Element) || e.target.closest('[data-no-click]')) return;
+    if (e.target.closest('button, [role="button"], [role="checkbox"]')) {
+      down();
+      playEffect('tap', .5, 'ui');
+    }
   };
-  let lastVol = volume();
+  const visibility = () => {
+    if (document.hidden) stopEffects();
+    hideMixer(document.hidden);
+  };
   const unsub = store.subscribe(() => {
-    const v = volume();
-    if (v !== lastVol) { lastVol = v; if (eng) eng.update(SILENT, v); }
+    const next = store.getState().settings;
+    if (settings !== next) {
+      settings = next;
+      setMix(next.volume, next.soundMix);
+      if (!next.volume) stopEffects();
+    }
     const evs = store.getEvents();
-    if (evs.length < seen) seen = evs.length;           // events were dismissed
+    if (evs.length < seen) seen = evs.length;
+    // A single action may complete a task, level up and unlock several trophies.
+    let reward: SoundEvent | undefined;
     for (let i = seen; i < evs.length; i++) {
       const e = evs[i];
-      // vibration has its own setting, so it does not wait for the sound to be on
-      if (e.type === 'taskComplete') buzz('tap'); else if (e.type === 'levelUp' || e.type === 'achievement') buzz('level');
-      if (quiet() || !eng) continue;
-      if (e.type === 'taskComplete') eng.play('ready');
-      else if (e.type === 'levelUp') eng.play('hoop', 0.6);
-      else if (e.type === 'achievement') eng.play('hoop', 0.9);
+      if (e.type === 'levelUp') reward = 'level';
+      else if (e.type === 'achievement' && reward !== 'level') reward = 'trophy';
+      else reward ??= 'complete';
     }
+    if (reward) buzz(reward === 'complete' ? 'tap' : 'level');
+    const nextReaction = store.getReaction();
+    if (reaction !== nextReaction) {
+      reaction = nextReaction;
+      if (reaction?.cue === 'hay' || reaction?.cue === 'berry') reward ??= 'crunch';
+      if (reaction?.cue === 'bird') reward ??= 'collect';
+    }
+    if (reward && !inWorld()) playEffect(reward, .5, 'rewards');
     seen = evs.length;
   });
-  addEventListener('pointerdown', down); addEventListener('keydown', down); addEventListener('click', click);
-  return () => { unsub(); removeEventListener('pointerdown', down); removeEventListener('keydown', down); removeEventListener('click', click); eng?.dispose(); eng = null; current = null; };
+  visibility();
+  addEventListener('pointerdown', down, true);
+  addEventListener('pointerup', down, true);   // touchscreens can withhold activation until release
+  addEventListener('keydown', down, true);
+  addEventListener('click', click);
+  document.addEventListener('visibilitychange', visibility);
+  return () => {
+    unsub();
+    removeEventListener('pointerdown', down, true);
+    removeEventListener('pointerup', down, true);
+    removeEventListener('keydown', down, true);
+    removeEventListener('click', click);
+    document.removeEventListener('visibilitychange', visibility);
+    stopEffects();
+    closeMixer();
+  };
 }

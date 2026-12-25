@@ -1,3 +1,4 @@
+import { uiPlay } from '../audio/uiSound';
 import { useEffect, useRef, useState } from 'react';
 import { actions } from '../data/hooks';
 import { useI18n } from '../i18n/useT';
@@ -50,6 +51,7 @@ export function NameThemAll({ onExit }: { onExit: () => void }) {
     const r = name(g.q.answer, typed, new Set(g.got));
     setTyped('');
     if (r.result === 'again') { setMsg(t('qzNameAgain')); return; }
+    uiPlay(r.result === 'wrong' ? 'wrong' : 'right', (g.got.length + 1) / g.target);
     const [a, c] = g.tally[key(g)] ?? [0, 0];
     if (r.result === 'wrong') {
       const lives = g.lives - 1, nx: Game = { ...g, lives, wrong: g.wrong + 1, tally: { ...g.tally, [key(g)]: [a + 1, c] }, phase: lives <= 0 ? 'over' : 'play' };

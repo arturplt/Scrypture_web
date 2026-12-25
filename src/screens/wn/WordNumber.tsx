@@ -118,7 +118,7 @@ export function Session({ game, kit, startLevel, onExit, frame }: { game: GameId
         <div className="wn-bar" aria-hidden="true"><div className="qz-clock"><i className={clock.left <= 5 && live ? 'hot' : ''} style={{ width: `${pct}%` }} /></div><span className="small">{Math.ceil(clock.left)}</span></div>
         <h2 className="small">{item.game === 'estimate' ? (item.p.kind === 'dots' ? t('wnHowMany') : item.p.kind === 'line' ? t('wnWhere', { n: item.p.ans.toLocaleString('en-GB') }) : t('wnRoughly')) : t(askKey(item.game))}</h2>
         {live && <div className="row"><PixelButton scale={1} size="compact" onClick={togglePause}>{t('wnPause')}</PixelButton></div>}
-        <div hidden={paused}>
+        <div hidden={paused} data-no-click>
         {item.game === 'allana' && <AllAnaBoard key={n} p={item.p} ctx={ctx} />}
         {item.game === 'marathon' && <GridBoard key={n} p={item.p} ctx={ctx} />}
         {item.game === 'builder' && <BuilderBoard key={n} p={item.p} ctx={ctx} />}

@@ -3,31 +3,17 @@
  * when you are right, a low buzz when not, and tunes for a level up or down. One AudioContext, made on the first call (a tap or key press);
  * silent when the app's volume is 0.
  */
-import { store } from '../data/hooks';
+import { audible, currentMixer } from './mixer';
 
-let ctx: AudioContext | null = null, master: GainNode | null = null;
-const vol = () => store.getState().settings.volume;
-function ac(): AudioContext | null {
-  if (vol() <= 0) return null;
-  try {
-    if (!ctx) {
-      const C = window.AudioContext ?? (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
-      if (!C) return null;
-      ctx = new C(); master = ctx.createGain(); master.connect(ctx.destination);
-    }
-    if (ctx.state === 'suspended') void ctx.resume();
-    master!.gain.value = Math.min(1, vol()) * 0.55;
-    return ctx;
-  } catch { return null; }
-}
 function tone(f: number, d = .15, type: OscillatorType = 'sine', v = .2, wait = 0, glide = 0) {
-  const c = ac();
-  if (!c || !master) return;
+  const mix = currentMixer();
+  if (!mix || !audible('games')) return;
+  const { ctx: c, buses } = mix;
   const t = c.currentTime + wait, o = c.createOscillator(), g = c.createGain();
   o.type = type; o.frequency.setValueAtTime(f, t);
   if (glide) o.frequency.exponentialRampToValueAtTime(glide, t + d);
-  g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(v, t + .008); g.gain.exponentialRampToValueAtTime(.0001, t + d);
-  o.connect(g); g.connect(master); o.start(t); o.stop(t + d + .05);
+  g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(v * .55, t + .008); g.gain.exponentialRampToValueAtTime(.0001, t + d);
+  o.connect(g); g.connect(buses.games); o.start(t); o.stop(t + d + .05);
 }
 const st = (n: number) => 2 ** (n / 12), PENTA = [0, 2, 4, 7, 9];
 const pent = (i: number) => 330 * st(PENTA[i % 5] + 12 * Math.floor(i / 5));

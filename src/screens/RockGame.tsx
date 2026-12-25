@@ -98,7 +98,7 @@ export function RockGame({ mode, embedded }: { mode: GameMode; embedded?: { hold
       const dt = Math.min(0.1, (ts - last) / 1000); last = ts;
       const r = step(game.current, dt, Date.now(), Math.random);
       game.current = r.state;
-      r.hits.forEach(h => { addHit(fx.current, h); uiPlay(h.bullseye ? 'hoop' : 'ready', Math.min(1, h.combo / 8)); buzz(h.bullseye ? 'bullseye' : 'hit'); });
+      r.hits.forEach(h => { addHit(fx.current, h); uiPlay(h.bullseye ? 'hoop' : 'target', Math.min(1, h.combo / 8)); buzz(h.bullseye ? 'bullseye' : 'hit'); });
       if (r.hits.some(h => h.lucky)) { fx.current.banner = { text: t('luckyShot'), age: 0 }; uiPlay('hoop', 1); buzz('bullseye'); }
       if (r.levelUp) { uiPlay('hoop', 1); buzz('level'); }
       if (r.levelUp) fx.current.banner = { text: t('levelComplete'), age: 0 };

@@ -62,7 +62,7 @@ function Race({ track, title, best, saved, paid, onWin, next, onMenu }: RaceProp
       if (paid) tricks.show(done);
       for (const e of g.events.splice(0)) {
         if (e === 'apple') { uiPlay('ready'); buzz('hit'); }
-        else if (e === 'crash') { uiPlay('land', 1); buzz('fail'); }
+        else if (e === 'crash') { uiPlay('wreck'); buzz('fail'); }
         else {
           uiPlay('hoop', 1); buzz('level');
           setRecord(millis(g) < (best ?? Infinity));

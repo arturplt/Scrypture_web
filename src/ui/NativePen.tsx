@@ -1,3 +1,4 @@
+import { penAmbience } from '../audio/pen';
 import { soilFeatures } from '../domain/penSoil';
 import { fishRoom, openWater, swimX } from '../domain/penLake';
 import { type Hooked, HOOK, NIGHT_FEEDERS, pickFish, sizeOf } from '../domain/fishing';
@@ -277,10 +278,12 @@ export function mountNativePen(cv: HTMLCanvasElement, setLocation: (place: strin
   const hits: Hit[] = [], targets: { a: Resident; key: string; x: number; y: number; w: number; h: number }[] = [];
   const start = Date.now();
   const nativeSky = penFlag('oldclouds') ? null : createNativeSky(host);   // (the clouds, from the shared atmosphere: src/atmosphere)
+  const ambience = penAmbience();
   let visible = true;
   const observer = typeof IntersectionObserver === 'function'
     ? new IntersectionObserver((entries) => {
       visible = entries[0]?.isIntersecting ?? true;
+      if (!visible) ambience.stop();
     })
     : null;
   observer?.observe(host);
@@ -737,6 +740,8 @@ export function mountNativePen(cv: HTMLCanvasElement, setLocation: (place: strin
       env = envAt(Date.now(), new Date().getMonth(), [12, 13].includes(regionAt(penView.pos).region));
       day = Math.floor(date.getTime() / 86400000);
       night = nightness(sun);
+      ambience.update({ night, rain: env.snowing ? 0 : env.precip, wind: settings.wind, windTime: still ? undefined : clock,
+        birds: settings.birds, inside: !!inside, depth, height: H });
       nativeSky?.setTime(date, night);
       if ((night > .3 || depth < -H * .1) && !(Math.abs(date.getTime() - starDate.getTime()) < 30000)) starDate = date;   // (in half a minute they turn by half a pixel)
       sunX = sun.up > 0 ? sun.x : moon.x;
@@ -1438,6 +1443,7 @@ export function mountNativePen(cv: HTMLCanvasElement, setLocation: (place: strin
     }
     observer?.disconnect();
     ro.disconnect();
+    ambience.stop();
     nativeSky?.dispose();
     soils.stop();
     deep.stop();

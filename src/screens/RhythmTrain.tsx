@@ -29,7 +29,6 @@ const CLOCK_BARS = 12, CLOCK_LOUD = 4, RAMP_BARS = 8, RAMP_SPAN = 30;
 /** Ear and feel training: dictation, spot the difference, inner clock, two hands, tempo change. One list, one exercise at a time. */
 export function RhythmTrain({ onExit }: { onExit: () => void }) {
   const { t } = useI18n();
-  const volume = useAppState(s => s.settings.volume);
   const offsetMs = useAppState(s => s.rhythm.offsetMs);
   const [ex, setEx] = useState<Ex | null>(null);
   const [groove, setGroove] = useState('rock');
@@ -38,7 +37,7 @@ export function RhythmTrain({ onExit }: { onExit: () => void }) {
   const [clickStays, setClickStays] = useState(true);
   const [info, toggleInfo] = useInfo();
   const audio = useRef<DrumAudio | null>(null);
-  const getAudio = useCallback(() => { if (!audio.current) audio.current = new DrumAudio(); const a = audio.current; a.ensure(); a.setVolume(volume); a.offsetMs = offsetMs; return a; }, [volume, offsetMs]);
+  const getAudio = useCallback(() => { if (!audio.current) audio.current = new DrumAudio(); const a = audio.current; a.ensure(); a.offsetMs = offsetMs; return a; }, [offsetMs]);
   useEffect(() => () => { audio.current?.close(); audio.current = null; }, []);
   const gr = grooveById(groove);
 

@@ -5,6 +5,7 @@ import { DEPTH_SPEED, newWalker, PICK_DEPTH, REACH, stepWalker, WALK_SPEED } fro
 import { frameClock, quantize, snap } from '../domain/snap';
 import { DEPTH_DROP, penView, SIGN_FAR } from './penView';
 import { DOUBLE_TAP, secondFinger, steerOf } from './penLook';
+import { playEffect } from '../audio/effects';
 import { buzz } from '../audio/haptics';
 import { ITEM_SPRITE, MAX_SPAWNED, SPAWN_MAX_MS, SPAWN_MIN_MS, SPAWN_TTL_MS, HOME_ITEMS, type BobrStage, type Emotion, type ItemId } from '../domain';
 import { actions, store, useAppState } from '../data/hooks';
@@ -57,6 +58,7 @@ function usePen(root: React.RefObject<HTMLDivElement>, held: boolean, mood: Emot
   const collect = useCallback((it: Spawned) => {
     setItems(cur => cur.filter(i => i.id !== it.id));
     actions.collectItem(it.itemId);
+    playEffect('collect', .5, 'rewards');
   }, []);
 
   // the map sent him somewhere: he is there, and what lay about where he was is left behind

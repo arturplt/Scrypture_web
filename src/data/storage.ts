@@ -1,3 +1,4 @@
+import { cleanMix } from '../audio/levels';
 import { sanitizeBirds } from '../domain/birdCollection';
 import { sanitizeFish } from '../domain/fishing';
 import { sanitizeValley } from '../domain/valley';
@@ -95,7 +96,7 @@ export function normalize(raw: unknown, now = Date.now()): AppState {
     settings: { ...d.settings, ...(isObj(s.settings) ? s.settings : {}), ...sanitizeLook(isObj(s.settings) ? s.settings : undefined),
       // starts in full screen unless the user turned it off (anything else, including old saves, means on)
       fullscreen: !(isObj(s.settings) && s.settings.fullscreen === false),
-      // sound volume 0..1, in steps of 0.1 (anything else means the default)
+      soundMix: cleanMix(isObj(s.settings) ? s.settings.soundMix : undefined),
       reduceMotion: isObj(s.settings) && s.settings.reduceMotion === true,
       highContrast: isObj(s.settings) && s.settings.highContrast === true,
       haptics: !(isObj(s.settings) && s.settings.haptics === false),

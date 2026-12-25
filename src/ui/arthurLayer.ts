@@ -109,7 +109,7 @@ export function mountArthur(cv: HTMLCanvasElement, onBobr: () => void): ArthurLa
     else if (e === 'run') { word = null; uiPlay('splash', .15); rings.push({ x: f.fish?.x ?? x, at: clock, id: 'WFX-03' }); }
     else if (e === 'early') tell('fishEarly');
     else if (e === 'missed') tell('fishMissed');
-    else if (e === 'snapped') { uiPlay('hit'); buzz('fail'); tell('fishSnapped', 2); }
+    else if (e === 'snapped') { uiPlay('snap'); buzz('fail'); tell('fishSnapped', 2); }
     else if (e === 'slipped') tell('fishMissed');
     else if (e === 'landed') { uiPlay('splash', .4); rings.push({ x: f.fish?.x ?? x, at: clock, id: 'WFX-03' }); word = null; }
     else if (e === 'caught' && f.fish) {
@@ -299,7 +299,7 @@ export function mountArthur(cv: HTMLCanvasElement, onBobr: () => void): ArthurLa
       const { pass } = party;
       if (!pass) { onward = null; way = null; }
       else if (pass.over && onward) { const next = onward; onward = null; through = true; party.pass = null; if (!here) wentIn = way; next(); }
-      else if (pass.open !== lidWas && (lidWas === 0 || pass.open === 0)) uiPlay('bounce', pass.open ? .25 : 0);   // (a creak, and a thud)
+      else if (pass.open !== lidWas && (lidWas === 0 || pass.open === 0)) uiPlay('knock');   // (a creak, and a thud)
       lidWas = pass?.open ?? -1;
       return got && party.found ? got.id : -1;
     },

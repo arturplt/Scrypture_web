@@ -1,3 +1,4 @@
+import { playEffect } from '../audio/effects';
 import { bobrNudge, todaySummary, nextSteps, fmtClock, minutesOfDay, bobrStage, completedToday, emotionNow, happinessNow, hungerAt, progressToNextLevel, xpForNextLevel, calculateLevel, startOfDay, bobrSays, saysSlot, PLAY_COST_STONE, MAX_LEVEL } from '../domain';
 import { BobrBubble, XpStars, useXpRush, type SayKind } from '../ui/HomeFx';
 import { PenGame, type PenPlay } from '../ui/PenGame';
@@ -75,7 +76,10 @@ export function Dashboard() {
   const dialogUp = useEvents().some(e => e.type !== 'taskComplete');   // (a level-up or trophy dialog first: the knock is told once it is closed)
   useEffect(() => {
     if (dialogUp) return;
-    if (story.knocks > knocksTold) setKnock({ n: story.knocks, at: Date.now() });
+    if (story.knocks > knocksTold) {
+      playEffect('knock', .5, 'rewards');
+      setKnock({ n: story.knocks, at: Date.now() });
+    }
     knocksTold = story.knocks;
   }, [story.knocks, dialogUp]);
   const knockUp = !!knock && now - knock.at < REACT_MS;

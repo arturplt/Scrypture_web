@@ -17,14 +17,13 @@ import './rhythm.css';
 export function RhythmCourse({ onExit }: { onExit: () => void }) {
   const { t } = useI18n();
   const course = useAppState(s => s.quiz.course);
-  const volume = useAppState(s => s.settings.volume);
   const offsetMs = useAppState(s => s.rhythm.offsetMs);
   const [uid, setUid] = useState<string | null>(null);
   const [lesson, setLesson] = useState<{ n: number; i: number } | null>(null);
   const [checking, setChecking] = useState(false);
   const [hearing, setHearing] = useState(false);
   const audio = useRef<DrumAudio | null>(null);
-  const getAudio = useCallback(() => { if (!audio.current) audio.current = new DrumAudio(); const a = audio.current; a.ensure(); a.setVolume(volume); a.offsetMs = offsetMs; return a; }, [volume, offsetMs]);
+  const getAudio = useCallback(() => { if (!audio.current) audio.current = new DrumAudio(); const a = audio.current; a.ensure(); a.offsetMs = offsetMs; return a; }, [offsetMs]);
   useEffect(() => () => { audio.current?.close(); audio.current = null; }, []);
 
   const index = uid ? RHYTHM_COURSE.findIndex(u => u.id === uid) : -1, unit: RUnit | null = index >= 0 ? RHYTHM_COURSE[index] : null;

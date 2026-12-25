@@ -41,7 +41,7 @@ export function MaluchHill({ onMenu, pen }: { onMenu: () => void; /** played in 
       tricks.show(g.tricks.splice(0));
       for (const e of g.events.splice(0)) {
         if (e === 'can' || e === 'cone') { uiPlay('ready'); buzz('hit'); }
-        else { uiPlay('land', 1); buzz('fail'); setRecord(Math.floor(g.far) > best); keep(); }
+        else { uiPlay(e === 'crash' ? 'wreck' : 'drop'); buzz('fail'); setRecord(Math.floor(g.far) > best); keep(); }
       }
       sync();
     },

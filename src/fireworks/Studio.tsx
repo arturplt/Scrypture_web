@@ -158,7 +158,7 @@ export function Studio({volume=0.7,exit}:{volume?:number;exit?:()=>void}){
           <button className={playing?'red':'green'} disabled={!art} onClick={()=>playing?stop():void launch([draft])}>{playing?'■ Stop':art?'▲ Launch':'Loading'}</button>
           <button disabled={playing||(!dirty&&show.length>=8)} onClick={saveStage}>{dirty?'Update':'+ Save'}</button>
         </div>
-        {music&&<><div className="fw-piano" aria-label="Play and assign a note">
+        {music&&<><div data-no-click className="fw-piano" aria-label="Play and assign a note">
           {major.map(n=><button key={n} disabled={playing} aria-pressed={sounding(n)} onClick={()=>key(n)}>{notes[n]}</button>)}
           {[1,3,6,8,10].map(n=><button key={n} className="sharp" disabled={playing} style={{left:major.indexOf(n-1)*12.5+12.5+'%'}}
             aria-pressed={sounding(n)} aria-label={notes[n]} title={notes[n]} onClick={()=>key(n)}>♯</button>)}

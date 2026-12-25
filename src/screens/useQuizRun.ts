@@ -1,3 +1,4 @@
+import { uiPlay } from '../audio/uiSound';
 import { eventHeld } from '../ui/eventHold';
 import { useEffect, useRef, useState } from 'react';
 import { actions, store, useAppState } from '../data/hooks';
@@ -142,6 +143,7 @@ export function useQuizRun() {
   const answer = (input: string) => {
     if (!s || !s.q || fb || s.over) return;
     const r = submit(s, input, save.accept[String(questionKey(s.q))]);
+    uiPlay(r.verdict === 'right' ? 'right' : 'wrong', r.s.streak / 8);
     pausedAt.current = Date.now();
     if (document.activeElement instanceof HTMLButtonElement) document.activeElement.blur();   // (an answered, now disabled, button must not keep the keys)
     const mine = mineText(s.q.answer, input);   // what the player gave, as text

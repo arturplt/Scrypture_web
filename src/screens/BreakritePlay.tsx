@@ -49,12 +49,12 @@ function sounds(events: GameEvent[]) {
       case 'wall': uiPlay('bounce', 0.2); break;
       case 'unlock': uiPlay('hoop', 0.3); break;
       case 'hit': uiPlay('brick', 0.2); break;
-      case 'break': uiPlay('brick', Math.min(1, e.combo / 8)); break;
+      case 'break': uiPlay('shatter', Math.min(1, e.combo / 8)); break;
       case 'boom': uiPlay('land', 1); buzz('hit'); break;
       case 'shot': uiPlay('shot'); break;
       case 'pickup': if (POWERS[e.id].good) { uiPlay('ready'); buzz('hit'); } else { uiPlay('shot'); buzz('fail'); } break;
       case 'net': uiPlay('splash'); break;
-      case 'lost': uiPlay('land', 0.8); buzz('fail'); break;
+      case 'lost': uiPlay('drop'); buzz('fail'); break;
       case 'cleared': uiPlay('hoop', 1); buzz('level'); break;
     }
   }

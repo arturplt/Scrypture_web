@@ -1,3 +1,4 @@
+import { unlockMixer, whiteNoise } from './mixer';
 /**
  * Sound and clock for Rhythm & Reflex. Every sound is synthesized (no files). One AudioContext, made on the first tap or key press; a master gain for
  * mute; every started voice is kept in a Set so `stopAll` can silence what is already scheduled.
@@ -11,25 +12,23 @@ export class DrumAudio implements Env {
   offsetMs = 0;
   private master: GainNode | null = null; private noise: AudioBuffer | null = null;
   private voices = new Set<AudioScheduledSourceNode>();
-  private volume = 0.7; private muted = false;
+  private muted = false;
 
   /** Make or resume the context. Call from a user gesture. */
   ensure(): AudioContext | null {
+    const mix = unlockMixer(true);
+    if (!mix) return null;
     if (!this.ctx) {
-      const C = window.AudioContext ?? (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
-      if (!C) return null;
-      try { this.ctx = new C({ latencyHint: 'interactive' }); } catch { return null; }
-      this.master = this.ctx.createGain(); this.master.connect(this.ctx.destination); this.applyGain();
-      const n = this.ctx.createBuffer(1, Math.floor(this.ctx.sampleRate * 0.25), this.ctx.sampleRate), d = n.getChannelData(0);
-      for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
-      this.noise = n;
+      this.ctx = mix.ctx;
+      this.master = this.ctx.createGain();
+      this.master.connect(mix.buses.rhythm);
+      this.applyGain();
+      this.noise = whiteNoise(this.ctx);
     }
-    if (this.ctx.state === 'suspended') void this.ctx.resume();
     return this.ctx;
   }
-  setVolume(v: number) { this.volume = v; this.applyGain(); }
   setMuted(m: boolean) { this.muted = m; this.applyGain(); }
-  private applyGain() { if (this.master) this.master.gain.value = this.muted ? 0 : this.volume; }
+  private applyGain() { if (this.master) this.master.gain.value = this.muted ? 0 : 1; }
 
   now() { return this.ctx?.currentTime ?? 0; }
   /** a matching pair: audio time coming out of the speaker, and the page time it is at */
@@ -85,5 +84,5 @@ export class DrumAudio implements Env {
     for (const v of this.voices) { try { v.stop(); v.disconnect(); } catch { /* not started or gone */ } }
     this.voices.clear();
   }
-  close() { this.stopAll(); const c = this.ctx; this.ctx = null; this.master = null; if (c) void c.close().catch(() => {}); }
+  close() { this.stopAll(); this.master?.disconnect(); this.master = null; this.ctx = null; this.noise = null; }
 }

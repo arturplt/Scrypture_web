@@ -1,3 +1,4 @@
+import { uiPlay } from '../audio/uiSound';
 import { useEffect, useRef, useState } from 'react';
 import { actions, useAppState } from '../data/hooks';
 import { useI18n } from '../i18n/useT';
@@ -56,6 +57,7 @@ export function WordClimb({ onExit }: { onExit: () => void }) {
     if (r.error) { setMsg(ERR[r.error]); return; }
     setMsg(null); setTyped('');
     const round = r.round;
+    uiPlay(round.status === 'won' ? 'right' : round.status === 'lost' ? 'wrong' : 'knock', g.won / 8);
     if (round.status === 'won') {
       const tries = round.guesses.length, key = `wordle.${round.len}`, [a, c] = g.tally[key] ?? [0, 0];
       setG({ ...g, round, score: g.score + roundPoints(round.len, tries), won: g.won + 1, tally: { ...g.tally, [key]: [a + 1, c + 1] } });

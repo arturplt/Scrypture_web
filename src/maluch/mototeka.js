@@ -329,9 +329,10 @@ function processorSource(){
       super()
       this.rig=new API.Rig(sampleRate,opts.processorOptions.vehicle)
       this.counter=0
-      this.port.onmessage=e=>this.rig.send(e.data)
+      this.port.onmessage=e=>{if(e.data===null)this.done=true;else this.rig.send(e.data)}
     }
     process(inputs,outputs){
+      if(this.done)return false
       const ch=outputs[0]
       if(ch.length<2)return true
       this.rig.render(ch[0],ch[1])
@@ -344,23 +345,30 @@ function processorSource(){
   registerProcessor('mototeka-sound-v1',MototekaProcessor)
   `
 }
+// Each shared context can register the processor name only once, even across runs.
+const modules = new WeakMap()
+async function register(ctx){
+  const url=URL.createObjectURL(new Blob([processorSource()],{type:'text/javascript'}))
+  try { await ctx.audioWorklet.addModule(url) }
+  finally { URL.revokeObjectURL(url) }
+}
 // The browser bridge also works from a single local HTML file. Call from a user gesture.
 async function connect({context=null,destination=null,vehicle=0,onState=()=>{}}={}){
   const Ctx=globalThis.AudioContext||globalThis.webkitAudioContext
   const ctx=context||new Ctx({latencyHint:'interactive'})
   let node,send,kind='worklet',disposed=false
   try{
-    if(ctx.state!=='running')await ctx.resume()
+    if(!context&&ctx.state!=='running')await ctx.resume()
     if(ctx.audioWorklet&&globalThis.AudioWorkletNode){
-      const url=URL.createObjectURL(new Blob([processorSource()],{type:'text/javascript'}))
       try{
-        await ctx.audioWorklet.addModule(url)
+        if(!modules.has(ctx))modules.set(ctx,register(ctx))
+        await modules.get(ctx)
         node=new AudioWorkletNode(ctx,'mototeka-sound-v1',{numberOfInputs:0,numberOfOutputs:1,outputChannelCount:[2],processorOptions:{vehicle}})
         node.port.onmessage=e=>{if(!disposed)onState(e.data)}
         send=c=>node.port.postMessage(c)
       }catch(error){
         if(!ctx.createScriptProcessor)throw error
-      }finally{URL.revokeObjectURL(url)}
+      }
     }
     if(!node){
       kind='buffer'
@@ -376,7 +384,7 @@ async function connect({context=null,destination=null,vehicle=0,onState=()=>{}}=
     return {context:ctx,kind,send(c){if(!disposed)send(c)},async dispose(){
       if(disposed)return
       disposed=true;node.disconnect()
-      if(node.port)node.port.close()
+      if(node.port){node.port.postMessage(null);node.port.close()}
       else node.onaudioprocess=null
       if(!context&&ctx.state!=='closed')await ctx.close()
     }}

@@ -1,3 +1,4 @@
+import { uiPlay } from '../audio/uiSound';
 import { useEffect, useRef, useState } from 'react';
 import { actions, useAppState } from '../data/hooks';
 import { useI18n } from '../i18n/useT';
@@ -39,6 +40,7 @@ export function WhereGame({ onExit }: { onExit: () => void }) {
   const guess = (input: string) => {
     if (!g || g.guess) return;
     const p = input.split(',').map(Number), place = g.places[g.n], km = kmBetween(place, p[0], p[1]), pts = scoreFor(km, g.shown);
+    uiPlay(km <= CLOSE_KM ? 'right' : 'wrong', pts / MAX_POINTS[0]);
     setG({ ...g, guess: input, km, pts, total: g.total + pts, close: g.close + (km <= CLOSE_KM ? 1 : 0), done: g.done + 1 });
   };
   const next = () => {
