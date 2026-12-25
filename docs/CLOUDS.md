@@ -24,6 +24,8 @@ Things worth knowing:
 * **Pixel art stays pixel art.** Integer scale and coordinates, nearest sampling with `texelFetch`, no atlas bleed; the reveal is a Bayer dither over source texels in the pen (smooth alpha in Paperplane, whose billboards are perspective-scaled).
 * **Lifecycle:** DORMANT, FORMING, GROWING, MATURE, PRECIPITATING, DISSIPATING. A formation's reveal runs 0..1..0 over its life; children appear in `order`.
 * **Persistence:** `atmosphere.save()` is `{ v, seed, t, controller }`. Everything else regenerates identically from the seed.
+* **The native pen's sky** is a wide, thin slice (`NATIVE_SIDE` in `nativeSky.ts`: `depth`, `parallaxScale`) in a band taller than the picture (`CLOUD_BAND`, `penAir.ts`), so few clouds are up at once and few new ones come as the view walks; the high ones are met on the way up. Rain clouds are kept low enough to be seen from the ground (`rainAlt`).
+* **Its clouds are lit once each** (`spriteSheet.ts`) on a small sheet, then only moved: copying a whole sky off the graphics card several times a second cost up to 100 ms a frame in a Firefox without canvas acceleration.
 * **Shadow mask** (the costliest part) is built only while something asks for it (`getCloudShadow`, `getLocalLightLevel`, the inspector); `wantMask()` keeps it alive for three seconds.
 
 ## The query API (`Atmosphere`)

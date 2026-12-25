@@ -7,6 +7,7 @@ export interface Block {
   x0: number; x1: number;
   /** its back and its front */ y0: number; y1: number;
   /** a jump clears it */ low?: boolean;
+  /** open water beside a jetty: its corners are square, and he is brought back over its nearest edge */ water?: boolean;
 }
 interface Spot { x: number; y: number }
 
@@ -22,6 +23,10 @@ export function inside(b: Block, x: number, y: number): { depth: number; nx: num
   const mx = (b.x0 + b.x1) / 2, my = b.y0 + b.y1, hx = (b.x1 - b.x0) / 2 + BODY_X, hy = b.y1 - b.y0 + BODY_Y * 2, r = min(hx, hy);
   const dx = x - mx, dy = y * 2 - my;
   if (abs(dx) >= hx || abs(dy) >= hy) return null;
+  if (b.water) {
+    const ox = hx - abs(dx), oy = hy - abs(dy);
+    return ox < oy ? { depth: ox, nx: dx < 0 ? -1 : 1, ny: 0, flat: false } : { depth: oy, nx: 0, ny: dy < 0 ? -1 : 1, flat: true };
+  }
   const vx = dx - clamp(dx, r - hx, hx - r), vy = dy - clamp(dy, r - hy, hy - r), d = hypot(vx, vy);
   if (d >= r) return null;
   const flat = abs(dx) < hx - r;
@@ -38,6 +43,16 @@ export interface Ground { blocks: readonly Block[]; front: number; minX: number;
 const solid = (g: Ground, b: Block, up = 0) => !(b.low && up > 8) && passable(b, g.front);
 /** the first thing this place is in */
 export const hit = (g: Ground, x: number, y: number, slack = 0) => g.blocks.some((b) => solid(g, b) && (inside(b, x, y)?.depth ?? 0) > slack);
+
+/** The sea from x0 to x1, on both sides of a jetty whose planks can be walked from `back` to `front`. (Each reaches as far past the ground as into it, so the way out of it is always the jetty.) */
+export const seaBeside = (x0: number, x1: number, back: number, front: number): Block[] => [
+  { x0, x1, y0: -back, y1: back - BODY_Y, water: true },
+  { x0, x1, y0: front + BODY_Y, y1: front + BODY_Y + 200, water: true },
+];
+/** whether something on the jetty would leave no way past it */
+export const shuts = (b: Block, back: number, front: number) => b.y0 - BODY_Y < back + 4 && b.y1 + BODY_Y > front - 4;
+/** How far forward the ground goes at `x`: to its front, or to the edge of the planks at sea. */
+export const brink = (g: Ground, x: number) => g.blocks.reduce((y, b) => b.water && b.y0 > 0 && x > b.x0 - BODY_X && x < b.x1 + BODY_X ? min(y, b.y0 - BODY_Y) : y, g.front);
 
 /** The nearest place to `at` that is not in anything. */
 export function clear<T extends Spot>(g: Ground, at: T): T {

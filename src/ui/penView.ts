@@ -13,7 +13,7 @@ export interface PenProjection { /** the lamps, in a room */ light?: RoomLight; 
 /** The open water of the valley (native world pixels), for Arthur to fish in. */
 export interface Waters { /** nothing but water there, clear of the banks */ open(x: number): boolean; /** the next fish to come to a hook there, or none */ lure(x: number): Hooked | null; image(url: string): HTMLImageElement | null }
 /** something drawn on the ground: `foot` is the line of the picture it stands on; `draw` paints its shape again */
-export interface Cover { foot: number; /** how far it reaches across the picture, if that is known: it hides nobody outside it */ span?: readonly [number, number]; draw(g: CanvasRenderingContext2D): void; /** its cut-outs near a torch, for the light to fall on (torchScene.ts) */ cuts?(near: (foot: number, x0: number, x1: number) => boolean, add: (it: Standing) => void): void }
+export interface Cover { foot: number; /** how far it reaches across the picture, if that is known: it hides nobody outside it */ span?: readonly [number, number]; /** and from which row to which */ rise?: readonly [number, number]; draw(g: CanvasRenderingContext2D): void; /** its cut-outs near a torch, for the light to fall on (torchScene.ts) */ cuts?(near: (foot: number, x0: number, x1: number) => boolean, add: (it: Standing) => void): void }
 /** A door or ladder of the picture: its middle, where its triangle goes, and the way through. */
 export interface Door { x: number; mark: number; enter(): void }
 /** A way through for Arthur to take (domain/penPassage.ts), placed as he is: the world's `x` and the meadow's `y`, or a room's. */

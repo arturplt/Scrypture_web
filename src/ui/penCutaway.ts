@@ -293,6 +293,26 @@ export function restock(cv: HTMLCanvasElement, work: WarrenWork, n: number, art?
   }
 }
 
+const HOLE_X = 40, HOLE_Y = 16, holes = new Map<string, HTMLCanvasElement>();
+/** the bare earth and the dark of a mouth, painted once a kind (row by row it is some 40 rectangles, for every mouth in every frame) */
+function earthOf(kind: 'plain' | 'sett' | 'den') {
+  let c = holes.get(kind);
+  if (!c) {
+    c = anyCanvas(HOLE_X * 2 + 1, HOLE_Y * 2);
+    const g = c.getContext('2d')!, x = HOLE_X, y = HOLE_Y;
+    if (kind === 'sett') {
+      oval(g, x - 24, y - 1, 13, 5, '#7a5238');
+      oval(g, x + 24, y - 1, 11, 4, '#7a5238');
+      oval(g, x - 24, y - 3, 8, 2, '#9a6b46');
+      oval(g, x + 24, y - 3, 6, 2, '#9a6b46');
+    }
+    oval(g, x, y - 2, kind === 'den' ? 15 : 19, kind === 'den' ? 8 : 10, '#725039');
+    oval(g, x, y - 2, kind === 'den' ? 9 : 13, kind === 'den' ? 5 : 8, '#211925');
+    holes.set(kind, c);
+  }
+  return c;
+}
+
 /** An entrance on the ground, built from the world's own sprites round a dark hole: small stones at a warren, boulders and spoil heaps at a sett, roots and a hollow stump over a den; water burrows open from the bank. */
 export function mouth(g: Brush, x: number, y: number, kind: 'plain' | 'sett' | 'den' | 'water', seed: number, idle = 0, stamp?: Stamp, art?: TerrainArt, entrance = 28) {
   if (kind === 'water') {
@@ -301,14 +321,7 @@ export function mouth(g: Brush, x: number, y: number, kind: 'plain' | 'sett' | '
     return;
   }
   const n = Math.abs(Math.floor(seed)), two = (k: number) => String(k).padStart(2, '0');
-  if (kind === 'sett') {
-    oval(g, x - 24, y - 1, 13, 5, '#7a5238');
-    oval(g, x + 24, y - 1, 11, 4, '#7a5238');
-    oval(g, x - 24, y - 3, 8, 2, '#9a6b46');
-    oval(g, x + 24, y - 3, 6, 2, '#9a6b46');
-  }
-  oval(g, x, y - 2, kind === 'den' ? 15 : 19, kind === 'den' ? 8 : 10, '#725039');
-  oval(g, x, y - 2, kind === 'den' ? 9 : 13, kind === 'den' ? 5 : 8, '#211925');
+  g.drawImage(earthOf(kind), x - HOLE_X, y - HOLE_Y);
   if (stamp) {
     if (kind === 'plain') {
       stamp('s-RCK-02-' + two(1 + n % 6), x - 19, y + 2);

@@ -1,5 +1,5 @@
 /**
- * The `?perf` readout as a small DOM panel: sections that fold (their open/closed state is kept in this browser), labels in a dim colour and the values that matter coloured by how bad they are.
+ * The `?perf` readout as a small DOM panel: sections that fold (their open/closed state is kept in this browser, and so is the place the panel was dragged to by its top bar; a double click on the bar puts it back), labels in a dim colour and the values that matter coloured by how bad they are.
  * The game builds `Section`s every 2 s and calls `update`; `toText` gives the same content as plain text (`window.__perfTxt`, for scripts).
  */
 
@@ -18,7 +18,7 @@ export interface Section {
 
 const COLOR: Record<Tone, string> = { n: '#fff', good: '#6f6', warn: '#fc3', bad: '#f55', dim: '#889' };
 const LABEL = '#9ab';
-const KEY = 'scrypture:perfopen';
+const KEY = 'scrypture:perfopen', PLACE = 'scrypture:perfplace', HOME = { x: 4, y: 96 };
 
 /** `n` coloured by how big it is: up to `warn` is good, up to `bad` is warn, above is bad (`lowIsBad`: the other way round, for fps). */
 export function tone(n: number, warn: number, bad: number, lowIsBad = false): Tone {
@@ -52,17 +52,47 @@ function fill(el: HTMLElement, row: Row) {
   el.replaceChildren(...nodes);
 }
 
+function readPlace(): { x: number; y: number } | null { try { const p = JSON.parse(localStorage.getItem(PLACE) ?? 'null') as { x: number; y: number } | null; return p && isFinite(p.x) && isFinite(p.y) ? p : null; } catch { return null; } }
+function writePlace(p: { x: number; y: number } | null) { try { if (p) localStorage.setItem(PLACE, JSON.stringify(p)); else localStorage.removeItem(PLACE); } catch { /* private window: not kept */ } }
+
 export class PerfPanel {
   private root: HTMLDivElement;
   private secs = new Map<string, { det: HTMLDetailsElement; title: HTMLElement; head: HTMLElement; body: HTMLDivElement; name: string }>();
   private hitchSec: { det: HTMLDetailsElement; title: HTMLElement; body: HTMLDivElement; name: string } | null = null;
   private open = readOpen();
+  /** where it was dragged to (null: its usual place); kept on screen by `put`, so a smaller window only moves it for as long as it is small */
+  private place = readPlace();
+  private put = () => {
+    const { x, y } = this.place ?? HOME, s = this.root.style, left = Math.max(0, Math.min(x, innerWidth - this.root.offsetWidth)), top = Math.max(0, Math.min(y, innerHeight - 40));
+    s.left = left + 'px'; s.top = top + 'px'; s.maxHeight = this.place ? `${innerHeight - top - 4}px` : 'calc(100vh - 200px)';
+  };
 
   constructor(font: string, parent: HTMLElement = document.body) {
     const r = this.root = document.createElement('div');
     r.setAttribute('data-perf-panel', '');
     r.style.cssText = `position:fixed;left:4px;top:96px;width:min(460px,calc(100vw - 8px));max-height:calc(100vh - 200px);overflow:auto;background:rgba(0,0,0,.74);padding:3px 4px;font:8px/11px ${font};color:#fff;z-index:2147483000;pointer-events:none;white-space:pre-wrap;word-break:break-word;`;
-    parent.appendChild(r);
+    r.appendChild(this.bar()); parent.appendChild(r);
+    this.put(); addEventListener('resize', this.put);
+  }
+
+  /** The bar it is dragged by: it stays at the top while the panel scrolls. */
+  private bar() {
+    const b = document.createElement('div'); b.textContent = '⠿ drag to move';
+    b.style.cssText = `position:sticky;top:-3px;z-index:1;margin:-3px -4px 2px;padding:5px 6px;background:#234;color:${LABEL};cursor:move;pointer-events:auto;user-select:none;touch-action:none;`;
+    let grab: { id: number; x: number; y: number } | null = null;
+    b.addEventListener('pointerdown', e => {
+      e.stopPropagation(); if (e.button || grab) return;
+      e.preventDefault(); const r = this.root.getBoundingClientRect(); grab = { id: e.pointerId, x: e.clientX - r.left, y: e.clientY - r.top }; b.setPointerCapture(e.pointerId);
+    });
+    b.addEventListener('pointermove', e => {
+      e.stopPropagation(); if (grab?.id !== e.pointerId) return;
+      this.place = { x: e.clientX - grab.x, y: e.clientY - grab.y }; this.put(); this.place = { x: this.root.offsetLeft, y: this.root.offsetTop };
+    });
+    const drop = (e: PointerEvent) => { e.stopPropagation(); if (grab?.id !== e.pointerId) return; grab = null; writePlace(this.place); };
+    b.addEventListener('pointerup', drop); b.addEventListener('pointercancel', drop);
+    b.addEventListener('click', e => e.stopPropagation());
+    b.addEventListener('dblclick', e => { e.stopPropagation(); this.place = null; writePlace(null); this.put(); });
+    return b;
   }
 
   /** A folding section: its header (arrow, title, and `head` numbers) and its body. */
@@ -94,5 +124,5 @@ export class PerfPanel {
     }
   }
 
-  dispose() { this.root.remove(); this.secs.clear(); this.hitchSec = null; }
+  dispose() { removeEventListener('resize', this.put); this.root.remove(); this.secs.clear(); this.hitchSec = null; }
 }

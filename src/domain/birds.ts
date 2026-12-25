@@ -137,6 +137,9 @@ export const birdUrl = (b: BirdSpecies) => `${import.meta.env.BASE_URL}assets/bi
 /** The walk: eight frames in the standing picture's frame and on its ground line, or one of the gait archive's three sizes (scripts/build-pen-bird-gaits.py). */
 export const WALK_FRAMES = 8;
 export const birdWalkUrl = (b: BirdSpecies, level?: 0 | 1 | 2) => `${import.meta.env.BASE_URL}assets/birds/walk/${b.id}${level === undefined ? '' : `-L${level}`}.png`.replace(/^\/\//, '/');
+/** The Pen's birds (scripts/build-pen-bird-sheets.mjs): the five poses, then the walk's eight steps, in a row. L1 for the front half of the floor, L2 for the back half, the trees, the sky and the passing flocks. `ground`: the row just under the feet. */
+export const PEN_BIRD = { 1: { side: 48, ground: 41 }, 2: { side: 24, ground: 20 } } as const;
+export const penBirdUrl = (b: BirdSpecies, level: 1 | 2) => `${import.meta.env.BASE_URL}assets/birds/pen/${b.id}-${level}.png`.replace(/^\/\//, '/');
 /** one frame's side at each of the archive's sizes */
 export const WALK_SIDES = [96, 48, 24] as const;
 

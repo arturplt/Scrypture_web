@@ -1,7 +1,7 @@
 import type { Cut } from './torchRelief';
 import { buzz } from '../audio/haptics';
 import { uiPlay } from '../audio/uiSound';
-import { cancel, createSkyTorch, freeSpot, goFishing, goThrough, passing, setBlocks, heightOf, HOP, jump, newParty, partyAt, perform, setDrowsy, shownAct, stepParty, TICKS, together, useCrate, walkTo, type ArthurAct, type Body, type Gesture, type Move, type Steer, type TorchAct } from '../domain/arthur';
+import { cancel, createSkyTorch, edgeAt, freeSpot, goFishing, goThrough, passing, setBlocks, heightOf, HOP, jump, newParty, partyAt, perform, setDrowsy, shownAct, stepParty, TICKS, together, useCrate, walkTo, type ArthurAct, type Body, type Gesture, type Move, type Steer, type TorchAct } from '../domain/arthur';
 import { actions, store } from '../data/hooks';
 import { backAt, castFrom, newFishing, useRod, type FishEvent, type Fishing } from '../domain/fishing';
 import { effectiveLang, makeT, type Key } from '../i18n';
@@ -434,7 +434,7 @@ export function mountArthur(cv: HTMLCanvasElement, onBobr: () => void): ArthurLa
       const off = (x: number) => Math.abs(x - X(arthur.x));
       door = pass ? null : v.doors.reduce<Door | null>((best, d) => off(d.x) < (best ? off(best.x) : DOOR_REACH) ? d : best, null);
       // (at the very edge of the water, with the crate not at hand, it is the water)
-      const cast = !door && !pass && !f && w && !party.holding && !party.busy && party.front - arthur.y < 7 && !(loose && Math.abs(crate.x - arthur.x) < 34 && Math.abs(crate.y - arthur.y) < 20) ? castFrom(arthur.x, Math.sin(arthur.a), w.open) : null;
+      const cast = !door && !pass && !f && w && !party.holding && !party.busy && edgeAt(party, arthur.x) - arthur.y < 7 && !(loose && Math.abs(crate.x - arthur.x) < 34 && Math.abs(crate.y - arthur.y) < 20) ? castFrom(arthur.x, Math.sin(arthur.a), w.open) : null;
       atWater = !!cast;
       if (f) { /* (his hands are full) */ }
       else if (door) pickMark(g, door.x, door.mark, clock);

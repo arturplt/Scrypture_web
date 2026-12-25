@@ -2,10 +2,10 @@
  * What in the Pen is solid, and how much ground each thing takes up (domain/penBlocks.ts): trees by their trunks, houses, rocks and furniture by what
  * of their picture touches the ground. Grass, flowers and other small plants, snowdrifts, rugs, things hung on a wall and the animals are walked through.
  */
-import type { Block } from '../domain/penBlocks';
+import { type Block, seaBeside, shuts } from '../domain/penBlocks';
 import type { CatalogEntry } from '../domain/catalog';
 import type { TreeDesign } from '../domain/trees/design';
-import { BACK } from '../domain/penMeadow';
+import { BACK, JETTY, SEA } from '../domain/penMeadow';
 import { CHUNK, wrapChunk, type Chunk } from '../domain/penWorld';
 import { type Built, type Furnishing, REGION_PW } from '../domain/valley';
 import { OAK } from '../domain/trees/oakParts';
@@ -139,6 +139,16 @@ export function createSolids(painter: ValleyPainter, image: (url: string) => HTM
         if (sign) for (let k = Math.floor(from / CHUNK / 3); k <= Math.ceil(to / CHUNK / 3); k++) {
           const url = '/assets/raw/starthere.png', f = measure(url, image(url)), x = Math.round((.46 + 3 * k) * CHUNK);
           if (f) out.push(...blocksOf(f, 'foot', x - 45, BACK - 12 - 84, 90, 45));
+        }
+        // at sea there is only the jetty to walk on, all the way along (one stretch of water, however many pieces it is drawn in)
+        const atSea = (n: number) => SEA.includes(Math.floor(wrapChunk(n) / REGION_PW));
+        for (let n = Math.floor(from / CHUNK), end = Math.floor(to / CHUNK); n <= end; n++) {
+          if (!atSea(n)) continue;
+          const first = n;
+          while (n < end && atSea(n + 1)) n++;
+          const x0 = first * CHUNK, x1 = (n + 1) * CHUNK, [back, front] = JETTY;
+          for (let i = out.length - 1; i >= 0; i--) if (out[i].x1 > x0 && out[i].x0 < x1 && shuts(out[i], back, front)) out.splice(i, 1);
+          out.push(...seaBeside(x0, x1, back, front));
         }
       });
     },

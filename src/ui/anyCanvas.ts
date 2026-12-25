@@ -19,3 +19,5 @@ export async function anyPicture(url: string): Promise<{ picture: CanvasImageSou
   await img.decode();
   return { picture: img, w: img.naturalWidth, h: img.naturalHeight };
 }
+/** Gives a canvas's memory back at once. A pen chunk's pictures are megabytes on the graphics card, and the browser would keep them until it happens to tidy up: after a long walk that slowed every drawing down. */
+export const letGo = (c: HTMLCanvasElement | null | undefined) => { if (c) c.width = c.height = 0; };

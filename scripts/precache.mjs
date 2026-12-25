@@ -9,6 +9,8 @@ export const PRECACHE_LIMIT = 25e6;
 
 /** Art that only one game, book or tool needs, or that is only read by the build scripts. */
 const ON_DEMAND = [
+  /^\/assets\/birds\/l[012]\//, // Faunarite loads the chosen species and only the maps it uses.
+  /^\/assets\/birds\/walk\//,   // (Faunarite's close-up only: the Pen's birds are in birds/pen)
   /^\/assets\/(maluch|Fireworks|lakedistrict|wildlife-book|fishing-book|life-stages)\//,
   /^\/assets\/catalog\/(?!vale).*\.png$/,                          // (the Build shelves' pictures; Bóbr's valley itself is drawn from the vale pages)
   /^\/assets\/terrain\/(?!living0[67]\/lod1-(albedo|normal|height)\.png$)/,   // (the pen's soil and burrows are the two packs kept)

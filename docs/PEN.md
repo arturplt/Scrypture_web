@@ -30,7 +30,7 @@ New work goes in the native pen. The rules live in `src/domain/pen*.ts` with tes
 - **Colonies** (`penColony.ts`): warrens, setts, dens and lodges grow in stages. They have larders and young, and abandoned burrows pass to others.
 - **Minds** (`penMind.ts`): thirst, energy, fear, loneliness, personality, territory and herds.
 - **Seasons** (`penSeason.ts`): snow, drought and flood, migration, hibernation and breeding.
-- **Birds** (`penBirdBehaviour.ts`): behaviour for each species, with walking legs from a shared atlas (`birdLegs.ts`).
+- **Birds** (`penBirdBehaviour.ts`): behaviour for each species, over the whole depth of the floor. The front half draws them from the L1 art, the back half, trees and sky from L2 (`Resident.near`; sheets: `scripts/build-pen-bird-sheets.mjs`).
 - **Houses** (`penRooms.ts`, `penLodgers.ts`): a main floor, an attic or loft, a cellar, and lodgers such as mice, owls and swallows.
 - **Lamps** (`penLamps.ts`): lantern and torch light with cast shadows, worked out once per room and kept until something changes.
 - **Watching** (`fieldNotes.ts`): labels, tracks and feeding signs, notes in Faunarite, and trophies.

@@ -170,6 +170,10 @@ export interface Resident extends Point {
   back?: number;
   targetBack?: number;
   perch?: Point;
+  /** a bird: 1 in the front half of the floor, 0 in the back half or in the trees and the sky behind it, and in between on its way from one to the other */
+  near?: number;
+  /** a bird on the wing: how far into the floor the place it is over lies, whatever its height (penBirdBehaviour's birdDepth) */
+  depth?: number;
   shelter: 'burrow' | 'nest' | 'cover' | 'water' | 'soil';
   path: Point[];
   node: number;

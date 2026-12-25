@@ -1,4 +1,4 @@
-import { GROUND_H } from '../domain/penMeadow';
+import { GROUND_H, PIER, ROAD_LIFT, SEA } from '../domain/penMeadow';
 import { DEFAULT_TREES } from '../domain/trees/design';
 import { DEFAULT_PLANTS } from '../domain/flora/penPlants';
 import { wavePhase, windAt } from '../domain/environmentWind';
@@ -13,12 +13,18 @@ import { penView, type Cover } from './penView';
 import { reliefOf } from './torchRelief';
 import type { Standing } from './torchScene';
 import { groundRegion } from '../domain/ground';
+import { letGo } from './anyCanvas';
+import { createWaves, moving, SEA_TOP, shoreOf, WAVE_STEP } from './penWaves';
 
 /** How far the meadow reaches up from the floor line, as in /build: the ground band is this tall, with the four rows of things standing on it at these feet (from the floor line, nearest last). */
 export { GROUND_H };
 export const ROW_FEET = [-100, -72, -42, -8];
 /** how much taller the pen's ground is than the path picture alone (the sky and ranges stay where they were) */
 export const GROUND_EXTRA = GROUND_H - 61;
+/** the first and the last piece of the open sea */
+const SEA_FIRST = 15 * REGION_PW, SEA_LAST = REGION_PW - 1;
+/** where the first flowers before the road have their feet, from the top of that meadow */
+const FRONT_ROWS = 14;
 const STRIP_H = 340, ROW_SHEET = 240;
 /** how far above its row's line the pictures of a row end, about (they stand up to 6 back in it, over an empty row or two): whoever's feet are nearer than that is in front of them, or his boots would show under a drift that hides his legs */
 const SET_BACK = 5;
@@ -64,6 +70,21 @@ export function createSurface(painter: ValleyPainter) {
     }
     return t;
   };
+  const waves = createWaves((k, w) => painter.path(k, 2 * CHUNK, w));   // (well out at sea)
+  /** cuts the still water out of a piece of the sea, so that the moving water shows (`waves`): the pier and its piles stay, and at a shore so does more and more of the water */
+  const openSea = (k: CanvasRenderingContext2D, id: number, top: number) => {
+    const shore = shoreOf(id, SEA_FIRST, SEA_LAST), pier = STRIP_H - 61 - ROAD_LIFT, art = k.getImageData(0, top, CHUNK, GROUND_H), d = art.data;
+    for (let y = 0; y < GROUND_H; y++) {
+      const row = y + top - pier;
+      if (row >= PIER[0] && row < PIER[1]) continue;
+      for (let x = 0; x < CHUNK; x++) {
+        const i = (y * CHUNK + x) * 4;
+        if (row >= PIER[1] && row < 61 && d[i + 1] <= d[i] + 5 && d[i] < 150) continue;   // (a pile: brown and its dark side, never as green as the water, nor as pale as the foam)
+        if (!shore || moving(shore > 0 ? x / CHUNK : 1 - x / CHUNK, x, y)) d[i + 3] = 0;
+      }
+    }
+    k.putImageData(art, 0, top);
+  };
   let edited = '', previous: readonly Built[] | undefined, lastLeft = 0;
   /** paints the next part of a piece */
   const paint = (t: Tile, look: string, built: readonly Built[], light: PenLight) => {
@@ -85,9 +106,18 @@ export function createSurface(painter: ValleyPainter) {
       soil.addColorStop(1, lower);
       sg.fillStyle = soil;
       sg.fillRect(0, top, CHUNK, GROUND_H);
-      for (let y = top + 5; y <= STRIP_H + 6; y += 6) if (!painter.ground(sg, origin, CHUNK, CHUNK, y, Math.min(3, Math.floor((y - top) / 34)), light)) missing();
+      const ground = (y: number) => { if (!painter.ground(sg, origin, CHUNK, CHUNK, y, Math.min(3, Math.floor((y - top) * 4 / (GROUND_H + 5))), light)) missing(); };
+      const sea = SEA.includes(Math.floor(wrapChunk(t.n) / REGION_PW));
       if (!painter.path(pg, origin, CHUNK)) missing();
-      sg.drawImage(path, 0, STRIP_H - 61);
+      // (open water from the horizon down: no strip of shingle in it, and no soil through the wavy edge of the pictures laid on it)
+      if (sea) for (let y = top; y < STRIP_H; y += WAVE_STEP) sg.drawImage(path, 0, SEA_TOP, CHUNK, WAVE_STEP, 0, y, CHUNK, WAVE_STEP);
+      else for (let y = top + 5; y <= STRIP_H - ROAD_LIFT; y += 6) ground(y);
+      sg.drawImage(path, 0, STRIP_H - 61 - ROAD_LIFT);
+      // before the road: the verge again (the top of the same picture), and on land the flowers over it; in the sea it is water, down to where the pier begins in it
+      const verge = sea ? SEA_TOP + WAVE_STEP : ROAD_LIFT;
+      sg.drawImage(path, 0, 0, CHUNK, verge, 0, STRIP_H - verge, CHUNK, verge);
+      if (!sea) for (let y = STRIP_H - ROAD_LIFT + FRONT_ROWS; y <= STRIP_H + 6; y += 6) ground(y);
+      if (sea) { if (waves.ready) openSea(sg, wrapChunk(t.n), top); else missing(); }
       t.rows.forEach((row, i) => sg.drawImage(row, 0, STRIP_H + ROW_FEET[i] - (ROW_SHEET - 1)));
       t.whole = true;
     }
@@ -106,7 +136,7 @@ export function createSurface(painter: ValleyPainter) {
   ) => {
     const selected = penView.build.selected ?? '', look = light.join(',') + '|' + selected, old = (t: Tile) => t.look !== look || (t.short >= 0 && t.short !== painter.ready);
     const first = Math.floor(left / CHUNK), last = Math.floor((left + w - 1) / CHUNK), began = performance.now();
-    for (const [n, t] of tiles) if (n < first - AHEAD - 1 || n > last + AHEAD + 1) { tiles.delete(n); if (spare.length < 4) spare.push(t); }
+    for (const [n, t] of tiles) if (n < first - AHEAD - 1 || n > last + AHEAD + 1) { tiles.delete(n); if (spare.length < 4) spare.push(t); else [t.strip, ...t.rows].forEach(letGo); }
     // (something was built, moved or chosen: that shows at once)
     if (previous !== built || edited !== selected) {
       previous = built;
@@ -123,13 +153,19 @@ export function createSurface(painter: ValleyPainter) {
       if (!next) break;
       paint(next, look, built, light);
     } while (performance.now() - began < budget);
+    let sea = first;
+    for (let n = first; n <= last + 1; n++) {   // (one stretch of sea at a time)
+      if (n <= last && SEA.includes(Math.floor(wrapChunk(n) / REGION_PW))) continue;
+      if (n > sea) waves.draw(g, Math.max(0, sea * CHUNK - left), Math.min(w, n * CHUNK - left), floor - GROUND_H, floor, left, time);
+      sea = n + 1;
+    }
     for (let n = first; n <= last; n++) g.drawImage(tileAt(n).strip, n * CHUNK - left, floor - STRIP_H);
     if (cover) {
       for (let i = 0; i < ROW_FEET.length; i++) for (let n = first - 1; n <= last; n++) {
         const t = tiles.get(n);
         if (!t?.whole) continue;
         const y = floor + ROW_FEET[i] - (ROW_SHEET - 1), foot = floor + ROW_FEET[i] - SET_BACK, x = n * CHUNK - left, row = t.rows[i];
-        cover.push({ foot, span: [x, x + CHUNK], draw: (c) => c.drawImage(row, x, y), cuts: (near, add) => {
+        cover.push({ foot, span: [x, x + CHUNK], rise: [y, y + ROW_SHEET], draw: (c) => c.drawImage(row, x, y), cuts: (near, add) => {
           if (!near(foot, x, x + CHUNK * 2)) return;   // (what stands on the piece's right edge reaches into the next)
           let all = t.cuts[i];
           if (!all || t.wait[i]) {   // (until every sprite's cut-out is there)
@@ -171,7 +207,7 @@ export function createSurface(painter: ValleyPainter) {
         }
         const art = tree.canvas as HTMLCanvasElement, shown = tree.version > 0, tx = x + 114 - Math.floor(OAK_W / 2);
         g.drawImage(art, tx, floor - OAK_H - 34);
-        cover?.push({ foot: floor - 34, span: [tx, tx + OAK_W], draw: (c) => c.drawImage(art, tx, floor - OAK_H - 34), cuts: (near, add) => {   // (made once, as it first stood: the wind moves it by a pixel or two)
+        cover?.push({ foot: floor - 34, span: [tx, tx + OAK_W], rise: [floor - OAK_H - 34, floor - 34], draw: (c) => c.drawImage(art, tx, floor - OAK_H - 34), cuts: (near, add) => {   // (made once, as it first stood: the wind moves it by a pixel or two)
           const cut = near(floor - 34, tx, tx + OAK_W) && shown ? reliefOf('tree|' + nameOf(design), art, null, [0, 0, OAK_W, OAK_H]) : null;
           if (cut) add({ foot: floor - 34, cut, x: tx, y: floor - OAK_H - 34 });
         } });
@@ -185,7 +221,7 @@ export function createSurface(painter: ValleyPainter) {
       plant.update();
       const art = plant.canvas as HTMLCanvasElement, grown = plant.version > 0, px = x + 221 - Math.floor(art.width / 2);
       g.drawImage(art, px, floor - 24);
-      cover?.push({ foot: floor - 24, span: [px, px + art.width], draw: (c) => c.drawImage(art, px, floor - 24), cuts: (near, add) => {
+      cover?.push({ foot: floor - 24, span: [px, px + art.width], rise: [floor - 24, floor - 24 + art.height], draw: (c) => c.drawImage(art, px, floor - 24), cuts: (near, add) => {
         const cut = near(floor - 24, px, px + art.width) && grown ? reliefOf('plant|' + nameOf(design), art, null, [0, 0, art.width, art.height]) : null;
         if (cut) add({ foot: floor - 24, cut, x: px, y: floor - 24 });
       } });

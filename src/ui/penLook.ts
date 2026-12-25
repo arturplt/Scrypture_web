@@ -5,7 +5,7 @@ export const LOOK_MS = 900;
 /** The same for a way of `far` picture heights: the long one, up to the stars, takes longer (but not as many times longer as it is far; back from the middle of the planet, four seconds). */
 export const lookMs = (far: number) => Math.min(4000, LOOK_MS * Math.sqrt(Math.max(1, far / .6)));
 /** how far up the view goes, in picture heights: past the clouds and the last of the blue, to where the sky is black at any hour */
-export const SKY_TOP = 1.7;
+export const SKY_TOP = 2.3;
 
 /** how long the name of a tapped constellation stays, ms */
 export const NAME_MS = 4000;

@@ -32,6 +32,8 @@ import { groundRegion } from '../domain/ground';
 import { GROUND_EXTRA, GROUND_H, ROW_FEET } from './penSurface';
 /** how far the distant land stands above the ground's top edge */
 const LAND_LIFT = 5;
+/** how far under the ground the caves begin: under every burrow (the dark sets in there too, penLamps.ts) */
+const DEEP = 225;
 import { eaves, lodgers, mouseHole } from './penLodgers';
 import { createValleyPainter } from './penValley';
 import { penView, type Cover, type Doorway, type ScopeBird, type Waters } from './penView';
@@ -44,12 +46,13 @@ import { penLight } from './penLight';
 import { scopeIsOn, setScope } from './PenScope';
 import { wildOn } from './penPerf';
 import { extendGallery, extendWarren, mouth, oval, restock, type Stamp } from './penCutaway';
-import { type CavePictures, createSoilMaker, paintCave, paintSoil, SOIL_H } from './penSoil';
+import { letGo } from './anyCanvas';
+import { type CavePictures, createSoilMaker, dropCave, paintCave, paintSoil, SOIL_H } from './penSoil';
 import { pieces, room, roomScene } from './penRooms';
 import { DOORS, drawDoor, maskOf, mirrored, OPENINGS, type DoorArt } from './penDoors';
 import { createSolids, FLAT } from './penSolids';
 import { deepest, deepStops, depthText, layerAt, LAYERS } from '../domain/penDeep';
-import { AIR, airAt } from '../domain/penAir';
+import { AIR, airAt, CLOUD_BAND, THIN_AIR } from '../domain/penAir';
 import { createDeep, HUES } from './penDeep';
 /** the height gauge's colours, from the thin air down */
 const AIR_HUES = ['#33306e', '#3f58a8', '#5a8fd0', '#9ad0ec'];
@@ -66,11 +69,13 @@ import { envAt, statusOf, type Env } from '../domain/penSeason';
 import { colonySave, createColony, growColony, larderWork, nursery } from '../domain/penColony';
 import { stageUrl } from '../domain/lifeStages';
 import { createFlyby } from '../domain/birdFlocks';
-import { BIRDS, birdUrl } from '../domain/birds';
+import { birdDepth, birdScale } from '../domain/penBirdBehaviour';
+import { createBehind } from './penBehind';
+import { BIRDS, PEN_BIRD, penBirdUrl } from '../domain/birds';
 import type { PenPerf } from './penGl';
 import { createNativeSky } from './nativeSky';
 import { lodUrl } from '../domain/catalog';
-import { penFlag } from './penPerf';
+import { penFlag, penMark as mark } from './penPerf';
 
 
 const unedited: DigEdit[] = [];
@@ -162,7 +167,7 @@ export function mountNativePen(cv: HTMLCanvasElement, setLocation: (place: strin
     return img.complete && img.naturalWidth ? img : null;
   };
   // What stands on the ground in this frame, noted as it is drawn, so that Arthur can pass behind it. (Flat things, a rug or a pool, never hide anyone.)
-  const cover: Cover[] = [];
+  const cover: Cover[] = [], behind = createBehind();
   let covering = false;
   const solids = createSolids(painter, image);
   const torchScene = createTorchScene(), relight = createRelight(), lighter = createLighter();
@@ -215,7 +220,7 @@ export function mountNativePen(cv: HTMLCanvasElement, setLocation: (place: strin
     const open = covering && !corner && y <= viewFloor + 4, normal = open ? painter.normalPage(e) : null, lit = normal && lighter.lit(e, page, normal, penView.light, false);
     if (lit) g.drawImage(lit, sx, sy);
     else g.drawImage(page, u, v, w, h, sx, sy, w, h);
-    if (covering && !corner && !FLAT.has(id)) cover.push({ foot: y, draw: (c) => c.drawImage(page, u, v, w, h, sx, sy, w, h), cuts: (near, add) => {
+    if (covering && !corner && !FLAT.has(id)) cover.push({ foot: y, span: [sx, sx + w], rise: [sy, sy + h], draw: (c) => lit ? c.drawImage(lit, sx, sy) : c.drawImage(page, u, v, w, h, sx, sy, w, h), cuts: (near, add) => {
       const cut = near(y, sx, sx + w) ? reliefOf('s|' + id + (normal ? '|n' : ''), page, normal, e.rect) : null;
       if (cut) add({ foot: y, cut, x: sx, y: sy });
     } });
@@ -232,6 +237,8 @@ export function mountNativePen(cv: HTMLCanvasElement, setLocation: (place: strin
   type Entry = ReturnType<typeof makeChunk>;
   const caves = new WeakMap<Entry, { key: string; lamps: CaveLamp[]; light: CavePictures | null }>(), soils = createSoilMaker();
   let cavesMade = 0;
+  /** the caves and their light are left out while the view walks along the ground (they are most of the picture's lighting, and nobody looks at them then): how much of them is there, 0 to 1, and when the view last moved */
+  let deepIn = 1, movedAt = -Infinity, wasLeft = NaN;
   const caveKey = ({ population: { dig, warren } }: Entry) => Math.floor(dig * 4) + '|' + Math.floor(warren * 4);
   /** the soil's picture, here and now */
   const paintHere = (entry: Entry, edits: DigEdit[]) => Object.assign(entry, { soil: paintSoil(entry.data, jobOf(entry.population), terrain, edits), art: terrain, edits, ...dugOf(entry.population) });
@@ -240,6 +247,7 @@ export function mountNativePen(cv: HTMLCanvasElement, setLocation: (place: strin
     if (entry.soil || entry.asked) return;
     const { edits, population } = entry, had = dugOf(population), key = caveKey(entry);
     entry.asked = soils.ask({ id: entry.data.id, edits, dug: jobOf(population), soil: true, cave: true }, (made) => {
+      if (made && chunks.get(entry.data.id) !== entry) { letGo(made.soil); dropCave(made.cave); return; }   // (walked away from meanwhile)
       if (!made?.soil) return void (entry.soil ?? paintHere(entry, entry.edits));
       if (entry.soil || entry.edits !== edits) return;   // (it has been dug in since, and painted here)
       Object.assign(entry, { soil: made.soil, art: made.art ? 'worker' : undefined, ...had });
@@ -254,7 +262,12 @@ export function mountNativePen(cv: HTMLCanvasElement, setLocation: (place: strin
     cavesMade++;
     const lamps = had?.lamps ?? caveLamps(entry.data), dug = jobOf(entry.population), made = { key, lamps, light: had?.light ?? null };
     caves.set(entry, made);   // (the old light stays until the new one is there)
-    if (!soils.ask({ id: entry.data.id, edits: entry.edits, dug, soil: false, cave: true }, (done) => { made.light = done ? done.cave : paintCave(entry.data, dug); })) made.light = paintCave(entry.data, dug);
+    if (!soils.ask({ id: entry.data.id, edits: entry.edits, dug, soil: false, cave: true }, (done) => {
+      if (caves.get(entry) !== made) return void dropCave(done?.cave);
+      const old = made.light;
+      made.light = done ? done.cave : paintCave(entry.data, dug);
+      if (old !== made.light) dropCave(old);
+    })) made.light = paintCave(entry.data, dug);
     return made;
   };
   // The ranges, the land and the stars are kept, each on a sheet of its own, until something about them changes.
@@ -677,7 +690,9 @@ export function mountNativePen(cv: HTMLCanvasElement, setLocation: (place: strin
     g.fillStyle = '#d9a866'; g.fillText(far, end - wf - 3, by + 14);
     g.restore();
   };
+  const profile = (window as { __penPerf?: PenPerf }).__penPerf;
   const draw = (now: number) => {
+    mark();
     if (!visible || document.hidden || penView.hold) return;
     const st = store.getState(), settings = st.settings.pen ?? DEFAULT_PEN;
     if (trip !== st.valley.trip) {
@@ -776,7 +791,7 @@ export function mountNativePen(cv: HTMLCanvasElement, setLocation: (place: strin
       avatar.style.top = Math.round(offsetY + feet * unit) - avatar.height + 'px';
     }
     cover.length = 0;
-    covering = !!penView.actors?.live;
+    covering = !!penView.actors?.live || (!inside && settings.birds);   // (the birds go behind things too)
     /** what Arthur cannot walk through, here */
     const blocks = () => {
       if (!penView.actors) return [];
@@ -833,7 +848,9 @@ export function mountNativePen(cv: HTMLCanvasElement, setLocation: (place: strin
         g.fillStyle = 'rgba(0,0,0,' + fade.toFixed(2) + ')';
         g.fillRect(0, 0, W, H);
       }
+      mark('the room');
       actors();
+      mark('Arthur and Bóbr');
       return;
     }
     if (depth > 0) deep.wake(bedrock);
@@ -846,12 +863,15 @@ export function mountNativePen(cv: HTMLCanvasElement, setLocation: (place: strin
       gauge(floor, left);
       torchScene.out();
       if (now - deepSave > 20000) { deepSave = now; save(); }
+      mark('deep rock');
       actors();
+      mark('Arthur and Bóbr');
       return;
     }
     const horizon = inside ? floor : floor - GROUND_EXTRA, skyH = Math.max(0, horizon - 40);   // (the sky and ranges stay where they were: the wider ground is added below them)
-    // The clouds live in a band of fixed height above the horizon (`cloudH`: the sky's height at rest, so they are never resized or re-laid when the view scrolls). Above them there are none: the air thins to space, with the stars out whatever the hour.
-    const cloudH = Math.max(8, Math.round(H * .63) - 40), spaceFrom = skyH - cloudH, spaceLen = Math.round(H * .45);
+    // The clouds live in a band of fixed height above the horizon (`cloudH`, so they are never re-laid when the view scrolls); at the ground only the foot of it is in the picture (`restH`), and only that is drawn. Above them there are none: the air thins to space, with the stars out whatever the hour.
+    mark('getting ready');
+    const restH = Math.max(8, Math.round(H * .63) - 40), cloudH = Math.max(restH, Math.round(H * CLOUD_BAND)), spaceFrom = skyH - cloudH, spaceLen = Math.round(H * THIN_AIR);
     const spaceAt = (y: number) => Math.max(0, Math.min(1, (spaceFrom - y) / spaceLen));
     const bands = Math.max(20, Math.ceil(skyH / 16));
     for (let i = 0; i < bands; i++) {
@@ -861,11 +881,12 @@ export function mountNativePen(cv: HTMLCanvasElement, setLocation: (place: strin
         mix((146 + j * 4) * (1 - night * .88), 6) + ',' + mix((203 + j) * (1 - night * .72), 22) + ')';
       g.fillRect(0, y0, W, y1 - y0 + 1);
     }
+    mark('sky');
     const nightFade = settings.milkyway && night > .35 ? Math.min(1, (night - .35) / .4) : 0, starH = Math.min(skyH, H);
     const starFade = Math.max(nightFade, spaceAt(0));
     // One scale both ways and the same at every height of the view, so the figures keep their shapes. At rest their horizon is the land's; as the view climbs it sinks to the picture's foot, slower than the land does. A drag sideways up there turns the view round the horizon.
     const climb = Math.max(0, Math.min(1, depth / skyStop())), span = Math.round(H * .76);
-    const starLine = depth < 0 ? Math.round(cloudH + (H * .92 - cloudH) * climb) : skyH;
+    const starLine = depth < 0 ? Math.round(restH + (H * .92 - restH) * climb) : skyH;
     const placing = [starDate.getTime(), W, span, starLine, horizontal].join();
     if (starFade > 0 && placing !== placedKey && !Number.isNaN(starDate.getTime())) { placedKey = placing; sky = starSky(starDate, skyView(W, span, starLine, horizontal)); }
     // Pointer over the sky: the constellation under it lights up and is named (only where the stars show).
@@ -895,25 +916,28 @@ export function mountNativePen(cv: HTMLCanvasElement, setLocation: (place: strin
         }
         sg.globalAlpha = 1;
       }
-      g.drawImage(starSheet, 0, 0);
     }
+    if (starFade > 0) g.drawImage(starSheet, 0, 0);
+    mark('stars');
     constellationName = pointed ? { text: pointed, x: hover!.x, y: hover!.y, clear: 6 } : picked ? { text: picked.figure, x: picked.x, y: picked.y, clear: 44 / unit } : null;   // (44: a fingertip and a bit)
     if (sunUp > 0) {
       oval(g, Math.round(W * sunX), Math.round(skyH - Math.min(skyH, H) * sunUp * .7), 11, 11, night > .5 ? '#e6e9df' : '#ffe696');
     }
     if (floor > 0) {
       g.save();
-      g.translate(0, skyH - cloudH);
-      const drawn = nativeSky?.draw(g, W, cloudH, left, still);
+      const cloudsH = depth < 0 ? cloudH : restH;
+      g.translate(0, skyH - cloudsH);
+      const drawn = nativeSky?.draw(g, W, cloudsH, cloudH, left, still);
       g.restore();
       if (!drawn) {   // (until the sky is ready, or if it cannot run: the one old cloud)
         const cloud = image('/assets/Clouds/pixelite-134x40-Stratocumulus_s.png');
         const shift = Math.floor((settings.wind ? clock * 2 : 0) - left / 10);
         if (cloud) {
-          for (let j = ((shift % 296) + 296) % 296 - 296; j < W; j += 296) g.drawImage(cloud, j, skyH - cloudH + Math.round(cloudH * .24));
+          for (let j = ((shift % 296) + 296) % 296 - 296; j < W; j += 296) g.drawImage(cloud, j, skyH - restH + Math.round(restH * .24));
         }
       }
     }
+    mark('clouds');
     const buildings = settings.valeBuildings ?? true;
     let perches: ReturnType<typeof surface> | undefined;
     /** The door of a house whose picture has its corner at (x, y) and stands on `foot`; drawn standing open while somebody goes through it. */
@@ -936,12 +960,13 @@ export function mountNativePen(cv: HTMLCanvasElement, setLocation: (place: strin
     };
     if (floor > 0) {
       g.fillStyle = groundRegion(pos).soil[0];
-      g.fillRect(0, floor - GROUND_H - LAND_LIFT - 20, W, LAND_LIFT + 26);
+      g.fillRect(0, floor - GROUND_H - LAND_LIFT, W, LAND_LIFT + 6);   // (no higher than every landscape is solid: over the sea the sky must show down to the water)
       for (const l of layers) {
         const s0 = Math.round(pos * CHUNK / (l.kind === 'ranges' ? 4 : 2)) - mid, key = `${s0} ${buildings} ${painter.ready}`;
         if (key !== l.key) l.key = painter.backdrop(l.g, l.kind, s0, W, buildings) ? key : '';
         g.drawImage(l.c, 0, floor - GROUND_H - 122 - LAND_LIFT + 6);   // (the ranges and land stand LAND_LIFT above the ground's top edge; the gap is filled with the ground's own colour)
       }
+      mark('far hills');
       perches = surface(g, left, floor, W, st.valley.placed, settings, penView.light, clock, covering ? cover : undefined);
       for (const b of st.valley.placed) {
         const e = painter.catalog?.byId.get(b.entry);
@@ -961,11 +986,17 @@ export function mountNativePen(cv: HTMLCanvasElement, setLocation: (place: strin
         }
       }
     }
+    mark('trees, plants, ground');
     g.fillStyle = '#211f30';
     g.fillRect(0, floor, W, H);
-    if (deep.started) under768();
+    if (deep.started && (depth > 0 || deepIn > 0)) under768();
+    mark('deep rock');
     const flicker = still ? 0 : [0, 1, 0, 0, 1, 0, 1, 1][Math.floor(clock * 5) % 8], lit: [CaveLamp, number][] = [];
     cavesMade = 0;
+    if (left !== wasLeft) { if (!Number.isNaN(wasLeft)) movedAt = now; wasLeft = left; }
+    const walking = depth <= 0 && now - movedAt < 400 && !penFlag('caves');   // (`?pen=caves`: they stay, to compare; not when the view has gone down to look at them)
+    deepIn = still || depth > 0 ? +!walking : Math.max(0, Math.min(1, deepIn + (walking ? -dt / .2 : dt / .4)));
+    const cavesOut = deepIn === 0;
     soils.next();
     const lo = Math.floor((left - 60) / CHUNK), hi = Math.floor((left + W + 60) / CHUNK);
     for (let index = lo; index <= hi; index++) {
@@ -988,12 +1019,14 @@ export function mountNativePen(cv: HTMLCanvasElement, setLocation: (place: strin
       } else if (entry.edits !== edits || (entry.soil && entry.art !== 'worker' && entry.art !== terrain)) paintHere(entry, edits);
       prepare(entry);
       const { data: c, soil } = entry;
-      if (soil) g.drawImage(soil, x, floor);
-      const cave = floor < H && soil ? caveOf(entry) : undefined;
-      if (cave?.light) {
+      if (soil && cavesOut) g.drawImage(soil, 0, 0, CHUNK, DEEP, x, floor, CHUNK, DEEP);
+      else if (soil) g.drawImage(soil, x, floor);
+      const cave = floor < H && soil && !cavesOut ? caveOf(entry) : undefined;
+      if (cave?.light && (cave.light.ready !== false || cavesMade++ === 0)) {   // (one chunk's pictures a frame)
         g.drawImage(cave.light.glow[flicker], x, floor);
         for (const l of cave.lamps) if (floor + l.foot > 0 && floor + l.foot < H + 40) lit.push([l, x]);
       }
+      mark('soil and cave light');
       if (penView.build.tool === 'soil:inspect') {
         for (const route of c.routes) {
           g.fillStyle = '#8af4cd';
@@ -1014,7 +1047,7 @@ export function mountNativePen(cv: HTMLCanvasElement, setLocation: (place: strin
           if (at > from + 6 && at + 10 < to - 6 || to - from === 256) g.fillRect(x + at, floor + 3 + (i * 13) % 17, 10, 1);
         }
       }
-      for (const p of c.chambers) if (p.prop) stamp(p.prop, x + p.x, floor + p.y + p.ry - 4);
+      for (const p of c.chambers) if (p.prop && !(cavesOut && p.y > DEEP)) stamp(p.prop, x + p.x, floor + p.y + p.ry - 4);
       if (!c.marine && c.region >= 4 && c.region <= 11) {
         // The plants follow the year: fresh and flowering in spring, lush in summer, russet in autumn, bare and frosted in winter.
         const [leaf, bloomA, bloomB] = ({ spring: ['#6a9a3c', '#f2f2e6', '#f6c9d4'], summer: ['#536533', '#f3c054', '#f8e7ba'], autumn: ['#8a6a30', '#c2602e', '#e2a34a'], winter: ['#6d6a58', '#d9dfe3', '#eef3f6'] } as const)[env.season];
@@ -1042,6 +1075,7 @@ export function mountNativePen(cv: HTMLCanvasElement, setLocation: (place: strin
       }
       // The ways out the colony has dug reach the ground too, and every mouth looks like its owner's: spoil heaps at a sett, foliage over a den.
       const dugOut = entry.population.works.filter((w, i) => w.surface && entry.population.warren >= i + 1).map((w) => w.surface!);
+      mark('soil plants and water');
       for (const entrance of [...c.entrances, ...dugOut]) {
         const ex = x + entrance.x, ey = floor + entrance.y;
         mouth(g, ex, ey, c.water ? 'water' : c.home === 'sett' ? 'sett' : c.home === 'den' ? 'den' : 'plain', entrance.x + id, entry.population.idle, stamp, terrain, habitats[habitat(c)][0]);
@@ -1059,9 +1093,10 @@ export function mountNativePen(cv: HTMLCanvasElement, setLocation: (place: strin
             const name = '/assets/entrances/' + (farm ? 'cottage' : c.building), img = image(name + '_' + suffix + '.png'), rect: [number, number, number, number] = [0, 0, 96, 96];
             if (img) {
               const normal = suffix === 'albedo' ? image(name + '_normal.png') : null;
-              g.drawImage((normal && lighter.lit({ id: name, rect } as unknown as CatalogEntry, img, normal, penView.light, false)) ?? img, dx - 48, floor - 115);
+              const shown = (normal && lighter.lit({ id: name, rect } as unknown as CatalogEntry, img, normal, penView.light, false)) ?? img;
+              g.drawImage(shown, dx - 48, floor - 115);
               if (suffix === 'opening') { const [x0, x1, y0, y1] = OPENINGS[farm ? 'cottage' : c.building] ?? OPENINGS.cottage; doorway = { key: 'door' + id, kind: 'door', x: left + dx - 48 + (x0 + x1 + 1) / 2, y: Math.min(floor - 21, floor - 115 + y1 + 1) - floor + BACK, look: { mask: img, x: left + dx - 48, y: BACK - 115, x0, x1, lintel: y0 } }; }
-              if (covering) cover.push({ foot: floor - 21, draw: (k) => k.drawImage(img, dx - 48, floor - 115), cuts: (near, add) => {
+              if (covering) cover.push({ foot: floor - 21, span: [dx - 48, dx + 48], rise: [floor - 115, floor - 19], draw: (k) => k.drawImage(shown, dx - 48, floor - 115), cuts: (near, add) => {
                 const cut = near(floor - 21, dx - 48, dx + 48) ? reliefOf(name + suffix + (normal ? '|n' : ''), img, normal, rect) : null;
                 if (cut) add({ foot: floor - 21, cut, x: dx - 48, y: floor - 115 });
               } });
@@ -1086,6 +1121,7 @@ export function mountNativePen(cv: HTMLCanvasElement, setLocation: (place: strin
         }
         hits.push({ way: doorway && (() => doorway!), kind: c.building, key: 'door' + id, x: dx, y: floor - 55, w: 62, h: 76, mark: floor - 116 });
       }
+      mark('burrow mouths, houses');
       const branches = perches?.get(id);
       // Give each bird its own roost, even while the tree art is loading.
       const variant = (c.seed >>> 0) % 3;
@@ -1111,6 +1147,7 @@ export function mountNativePen(cv: HTMLCanvasElement, setLocation: (place: strin
         a.perch = perch;
         setBed(a, nest);
       }
+      mark('nests');
       const dark = night > .52;
       if (!entry.settled || still) {
         settleResidents(entry.animals, dark);
@@ -1122,6 +1159,7 @@ export function mountNativePen(cv: HTMLCanvasElement, setLocation: (place: strin
         growColony(c, population, .05, env);
         entry.dirty = true;
       }
+      mark('animals: thinking');
       if (!soil) { /* (its picture is on its way, and catches up with the digging then) */ }
       else if (population.dig - entry.etched >= .01 || (population.dig === 1 && entry.etched < 1)) {
         extendGallery(soil, c, entry.etched, population.dig);
@@ -1138,6 +1176,7 @@ export function mountNativePen(cv: HTMLCanvasElement, setLocation: (place: strin
         entry.stored = population.larder;
         entry.dirty = true;
       }
+      mark('digging');
       // Nobody crowds the front edge: each animal keeps its own lane and drifts a little in depth as it walks,
       // the big ones further back, and the far ones are drawn first so the near ones pass in front.
       const onGround = (a: Resident) => a.y <= 4 && (a.species.zone === 'land' || a.species.zone === 'shore' || (a.species.zone === 'bird' && ['feed', 'roam', 'rest'].includes(a.state)));
@@ -1182,12 +1221,13 @@ export function mountNativePen(cv: HTMLCanvasElement, setLocation: (place: strin
           markHits.push({ x: mx + 2, y: my, mark: m });
         }
       }
+      mark('tracks');
       for (const a of order) {
         if (a.species.zone === 'bird' ? !settings.birds : !wildOn) continue;
         if (statusOf(a.species, env.month) === 'away' || departed.has(a) || line?.of === a) continue;
-        const walker = a.species.zone === 'land' || a.species.zone === 'shore', sc = walker ? bodyScale(a.species.name) : 1;
+        const walker = a.species.zone === 'land' || a.species.zone === 'shore', sc = walker ? bodyScale(a.species.name) : a.species.zone === 'bird' ? birdScale(a) : 1;
         const ax = x + Math.round(a.x), ay = floor + Math.round(a.y) - (walker ? back(a) : 0);
-        if (ax < -64 || ax > W + 64 || ay < -32 || ay > H + 80) continue;
+        if (ax < -64 || ax > W + 64 || ay < -32 || ay > H + 80 || cavesOut && ay > floor + DEEP) continue;
         let f = actorFrame(a, clock), img = image(f.url);
         if (img) { if (walker) f = onItsFeet(img, f); previous.set(a, { img, f }); }
         else {
@@ -1195,12 +1235,15 @@ export function mountNativePen(cv: HTMLCanvasElement, setLocation: (place: strin
           if (!lastFrame) continue;
           ({ img, f } = lastFrame);
         }
-        blitActor(g, img, f, ax, ay, a.dir, sc);
-        if (covering && onGround(a)) { const art = img, frame = f, dir = a.dir; cover.push({ foot: ay, draw: (k) => blitActor(k, art, frame, ax, ay, dir, sc), cuts: (near, add) => {
+        const art = img, frame = f, dir = a.dir, bird = a.species.zone === 'bird', foot = bird ? floor - birdDepth(a) : ay;
+        const bw = f.w * sc, x0 = ax - bw / 2, y0 = ay - f.foot * sc, paint = (k: CanvasRenderingContext2D) => blitActor(k, art, frame, ax, ay, dir, sc);
+        const hides = () => cover.push({ foot, span: [x0 - 1, x0 + bw + 1], rise: [y0, y0 + frame.h * sc], draw: paint, cuts: !onGround(a) ? undefined : (near, add) => {
           const w = frame.w * sc, cut = near(ay, ax - w / 2, ax + w / 2) ? reliefOf(`${frame.url}|${frame.sx}|${frame.sy}`, art, null, [frame.sx, frame.sy, frame.w, frame.h]) : null;
           if (cut) add({ foot: ay, cut, x: ax - Math.floor(w / 2), y: ay - Math.round(frame.foot * sc), flip: dir < 0, scale: sc });
-        } }); }
-        if (a.state === 'sleep') sleepMark(g, ax + Math.round(f.w * .23 * sc), ay - Math.round(f.foot * .8 * sc) - 4, clock + a.slot);
+        } });
+        const snore = () => { if (a.state === 'sleep') sleepMark(g, ax + Math.round(frame.w * .23 * sc), ay - Math.round(frame.foot * .8 * sc) - 4, clock + a.slot); };
+        if (bird) behind.add({ foot, x: x0 - 1, y: y0, w: bw + 2, h: frame.h * sc, draw: paint, after: () => { snore(); hides(); } });   // (drawn once everything on the ground is)
+        else { paint(g); if (covering && onGround(a)) hides(); snore(); }
         targets.push({ a, key: id + '-' + a.slot + '-' + a.species.id, x: ax, y: ay - (f.foot - f.h / 2) * sc, w: f.w * sc, h: f.h * sc });
       }
       if (env.flood && !c.water) {
@@ -1223,20 +1266,17 @@ export function mountNativePen(cv: HTMLCanvasElement, setLocation: (place: strin
         const art = image(stageUrl(young.clip.id, 1));
         const w = young.clip.cell[1], h = young.clip.h[1];
         if (art) {
-          g.drawImage(
-            art,
-            young.frame * w,
-            0,
-            w,
-            h,
-            x + Math.round(young.x) + 8 - Math.floor(w / 2),
-            floor + Math.round(young.y) - h + 5,
-            w,
-            h,
-          );
+          const yx = x + Math.round(young.x) + 8 - Math.floor(w / 2), yy = floor + Math.round(young.y) - h + 5, sx = young.frame * w;
+          const paint = (k: CanvasRenderingContext2D) => k.drawImage(art, sx, 0, w, h, yx, yy, w, h);
+          paint(g);
+          const { parent } = population;
+          if (parent?.species.zone === 'bird') cover.push({ foot: floor - birdDepth(parent) + .5, span: [yx, yx + w], rise: [yy, yy + h], draw: paint });   // (the chicks sit in front of the old bird)
         }
       }
+      mark('animals: drawing');
     }
+    behind.flush(g, cover);
+    mark('birds: drawing');
     const { actors: anglers } = penView, held = line && anglers?.wet;
     if (line && held) drawFish(g, { clock, image }, line.fish.id, line.fish.x - left, floor + line.fish.y, line.fish.dir, 8);
     for (let i = strays.length - 1; i >= 0; i--) {
@@ -1258,6 +1298,9 @@ export function mountNativePen(cv: HTMLCanvasElement, setLocation: (place: strin
       if (Math.abs(valleyDelta(id, pos)) > W / CHUNK / 2 + 3) {   // (farther out than the ones got ready above, or they would be made again every frame)
         snapshot(entry);
         chunks.delete(id);
+        letGo(entry.soil);
+        dropCave(caves.get(entry)?.light);
+        caves.delete(entry);
       }
     }
     if (clock - lastSave >= 20) {
@@ -1286,19 +1329,14 @@ export function mountNativePen(cv: HTMLCanvasElement, setLocation: (place: strin
         }
       }
       if (flock) {
-        const b = flock.bird, img = image(birdUrl(b)), w = b.frame;
+        const b = flock.bird, img = image(penBirdUrl(b, 2)), w = PEN_BIRD[2].side;
         if (!flock.step(dt, W)) flock = undefined;
         else if (img) {
           for (const p of flock.positions(W)) {
-            blitActor(
-              g,
-              img,
-              { url: img.src, w, h: w, sx: p.frame * w, sy: 0, foot: w / 2 },
-              p.x,
-              p.y + Math.round(floor * .18),
-              p.direction,
-            );
+            const y = p.y + Math.round(floor * .18), frame = { url: img.src, w, h: w, sx: p.frame * w, sy: 0, foot: w / 2 };
+            behind.add({ foot: -1e9, x: p.x - w / 2 - 1, y: y - w / 2, w: w + 2, h: w, draw: (k) => blitActor(k, img, frame, p.x, y, p.direction) });   // (far off: behind the trees and everything else)
           }
+          behind.flush(g, cover);
         }
       }
     } else flock = undefined;
@@ -1314,11 +1352,19 @@ export function mountNativePen(cv: HTMLCanvasElement, setLocation: (place: strin
         else g.fillRect(px, Math.round(fall), 1, 5);
       }
     }
+    mark('fish, flocks, rain');
     // The dark of the caves, where their torches do not reach.
-    if (floor < H) for (let index = lo; index <= hi; index++) {
+    if (floor < H && !cavesOut) for (let index = lo; index <= hi; index++) {
       const entry = chunks.get(wrapChunk(index)), cave = entry && caves.get(entry);
-      if (cave?.light) g.drawImage(cave.light.dark, index * CHUNK - left, floor);
+      if (cave?.light && cave.light.ready !== false) g.drawImage(cave.light.dark, index * CHUNK - left, floor);
     }
+    if (deepIn < 1 && floor + DEEP - 32 < H) {   // plain dark earth over the caves, coming and going softly
+      for (let k = 0; k < 5; k++) {
+        g.fillStyle = 'rgba(33,31,48,' + ((1 - deepIn) * (k + 1) / 5).toFixed(3) + ')';
+        g.fillRect(0, floor + DEEP - 32 + k * 8, W, k < 4 ? 8 : H);
+      }
+    }
+    mark('cave dark');
     if (night > 0) {
       // (the space part of the sky takes no daylight or night shading: it is the same whatever the hour)
       const topSpace = spaceFrom + spaceLen;
@@ -1343,6 +1389,7 @@ export function mountNativePen(cv: HTMLCanvasElement, setLocation: (place: strin
         g.fillRect(0, 0, W, floor);
       }
     }
+    mark('night shade');
     // Arthur's torch gives the meadow round him its colours back: what stands behind it, not the backs of what stands before it.
     const torch = penView.actors?.live ? penView.torch : null;
     if (torch && night > .05 && floor > 0) {
@@ -1359,6 +1406,7 @@ export function mountNativePen(cv: HTMLCanvasElement, setLocation: (place: strin
       const glow = torchScene.glow;
       if (glow) relight(g, glow.canvas, glow.x + glow.left - left, glow.y + floor - glow.floor, Math.min(1, torch.power * night));
     } else torchScene.out();
+    mark('torch light');
     for (const [l, x] of lit) {
       const e = painter.catalog?.byId.get(CAVE_TORCH), small = e?.lod2;
       if (!e || !small) continue;
@@ -1386,7 +1434,9 @@ export function mountNativePen(cv: HTMLCanvasElement, setLocation: (place: strin
       g.fillStyle = '#fff4c8'; g.fillText(constellationName.text, Math.round(bx + 3 + tw / 2), by + 6);
       g.restore();
     }
+    mark('lamps, fireflies');
     actors();
+    mark('Arthur and Bóbr');
     if (depth > 0) gauge(floor, left);
     else if (depth < 0) airGauge(skyH - Math.round(H / 2), cloudH, spaceLen);
     if (flash && flash.until > clock) {
@@ -1400,12 +1450,12 @@ export function mountNativePen(cv: HTMLCanvasElement, setLocation: (place: strin
     }
   };
   penView.scopeBirds = scopes;
-  const profile = (window as { __penPerf?: PenPerf }).__penPerf;
   penView.apply = profile
     ? (now) => {
       if (!visible || document.hidden || penView.hold) return;
       const start = performance.now();
       draw(now);
+      mark('labels and bars', true);
       profile.frames++;
       profile.applyMs.push(performance.now() - start);
       profile.animalDraws = (profile.animalDraws ?? 0) + targets.length;

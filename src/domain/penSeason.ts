@@ -58,7 +58,15 @@ const DEEP_SLEEPERS = /hedgehog|dormouse|bat\b|frog|toad|newt|snake|adder|lizard
 const INSECTS = /butterfl|moth\b|moth$|bee\b|bumblebee|wasp|hornet|ladybird|dragonfly|darter|hawker|demoiselle|damselfly|hoverfly|mayfly|mosquito|crane fly|beetle|chafer|ant\b|grasshopper|cricket|spider|snail|slug|worm$/i;
 const inMonths = (m: number, from: number, to: number) => from <= to ? m >= from && m <= to : m >= from || m <= to;
 
+/** worked out once a species and month: the pen asks for every animal in every frame, and reading the names is slow */
+const statuses = new Map<string, Status[]>();
 export function statusOf(s: Pick<Species, 'name' | 'zone'>, month: number): Status {
+  const key = s.zone + s.name;
+  let known = statuses.get(key);
+  if (!known) statuses.set(key, known = []);
+  return known[month] ??= statusIn(s, month);
+}
+function statusIn(s: Pick<Species, 'name' | 'zone'>, month: number): Status {
   const n = s.name;
   if (s.zone === 'bird') {
     if (SUMMER_VISITORS.test(n) && inMonths(month, 9, 2)) return 'away';

@@ -18,7 +18,7 @@ vi.mock(
 vi.mock('./PenScope', () => ({ scopeIsOn: () => false, setScope: vi.fn() }));
 vi.mock('../i18n/useT', () => ({ useT: () => {} }));
 vi.mock('./penValley', () => ({ createValleyPainter: () => ({ backdrop() {}, destroy() {} }) }));
-vi.mock('./penSurface', () => ({ createSurface: () => () => new Map(), GROUND_EXTRA: 70, GROUND_H: 131, ROW_FEET: [-100, -72, -42, -8] }));
+vi.mock('./penSurface', () => ({ createSurface: () => () => new Map(), GROUND_EXTRA: 46, GROUND_H: 107, ROW_FEET: [-100, -72, -42, -8] }));
 afterEach(() => { vi.unstubAllGlobals(); vi.useRealTimers(); });
 
 it('can draw every animal pose at 1× without sampling outside a file', async () => {
@@ -65,6 +65,10 @@ it('navigates the cottage and tunnel cutaway without moving the saved anchor, th
     save() {},
     restore() {},
     translate() {},
+    clearRect() {},
+    beginPath() {},
+    rect() {},
+    clip() {},
     scale() {},
     // (the lamps' light works on pixels: penLamps.ts)
     createImageData: (w: number, h: number) => ({ width: w, height: h, data: new Uint8ClampedArray(w * h * 4) }),
@@ -103,8 +107,8 @@ it('navigates the cottage and tunnel cutaway without moving the saved anchor, th
     penView.apply!(1010);
     const front = parseFloat((avatar.style as CSSStyleDeclaration).top);
     penView.depth = 0;
-    expect(front - back).toBe(Math.round(131 * .85));
-    expect(front + avatar.height).toBe(322 - 3);
+    expect(front - back).toBe(87);
+    expect(front + avatar.height).toBe(298 - 3);
     expect(avatar.style).toMatchObject({ width: '48px' });
     // Nighttime still has the rabbits, sleeping in the burrow, and birds on roosts.
     const seen = penView.scopeBirds!();
@@ -118,24 +122,24 @@ it('navigates the cottage and tunnel cutaway without moving the saved anchor, th
     const arthur = { live: true, indoors: false, opening: null, wet: false, angling: false, fish: () => false, go: () => false, draw: vi.fn(), tap: vi.fn((x: number) => x === 7), walk: vi.fn(), head: () => ({ x: 0, y: 0 }) };
     penView.actors = arthur;
     penView.apply!(1020);
-    expect(arthur.draw).toHaveBeenLastCalledWith(expect.objectContaining({ unit: 1, W: 400, H: 400, left: 44 * 256 - 200, floor: 322, room: '', cover: expect.any(Array) }));
-    click(7, 300);
+    expect(arthur.draw).toHaveBeenLastCalledWith(expect.objectContaining({ unit: 1, W: 400, H: 400, left: 44 * 256 - 200, floor: 298, room: '', cover: expect.any(Array) }));
+    click(7, 276);
     expect(arthur.walk).not.toHaveBeenCalled();
-    click(120, 316);
-    expect(arthur.walk).toHaveBeenLastCalledWith(120, 316);
+    click(120, 292);
+    expect(arthur.walk).toHaveBeenLastCalledWith(120, 292);
     penView.build.open = true;
-    click(120, 316);
+    click(120, 292);
     penView.build.open = false;
     expect(arthur.walk).toHaveBeenCalledTimes(1);
     expect(places).toEqual([]);
     penView.actors = null;
 
-    click(278, 197 + 70);
+    click(278, 197 + 46);
     expect(places[places.length - 1]).toBe('cottage');
     penView.apply!(1100);
     leave.current();
     penView.apply!(1200);
-    click(200 + generateChunk(44).route[0].x, 252 + 70);
+    click(200 + generateChunk(44).route[0].x, 252 + 46);
     expect(places[places.length - 1]).toBe('below');
     penView.pan?.(200);
     penView.panX?.(60);

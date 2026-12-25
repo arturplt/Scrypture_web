@@ -9,6 +9,7 @@ import type { DigEdit } from '../domain/valley';
 import { cutaway, extendGallery, extendWarren, hollow, restock } from './penCutaway';
 import { caveLamps, caveLight } from './penLamps';
 import { loadTerrain, type TerrainArt } from './penTerrain';
+import { letGo } from './anyCanvas';
 
 export const SOIL_H = 768;
 /** how far a colony has dug, and what it has stored */
@@ -22,7 +23,9 @@ export function paintSoil(data: Chunk, dug: Dug, art: TerrainArt | undefined, ed
   if (larder && dug.larder) restock(soil, larder, dug.larder, art);
   return soil;
 }
-export type CavePictures = ReturnType<typeof caveLight>;
+/** `ready`: false while its pictures are still to be put on canvases, which the first use of them does */
+export type CavePictures = ReturnType<typeof caveLight> & { ready?: boolean; /** lets go of its pictures */ drop?(): void };
+export const dropCave = (light: CavePictures | null | undefined) => { if (!light) return; if (light.drop) light.drop(); else { light.glow.forEach(letGo); letGo(light.dark); } };
 export const paintCave = (data: Chunk, { works, dig, warren }: Dug): CavePictures | null =>
   data.marine ? null : caveLight(hollow(data, works, dig, warren), CHUNK, SOIL_H, caveLamps(data));
 
@@ -55,6 +58,13 @@ export function createSoilMaker() {
       worker.onerror = quit;
     } catch { worker = null; }
   }
+  /** cave light that waits until it is looked at: while the view walks nobody sees it, and its three pictures have to go to the graphics card */
+  const later = (glow: ImageBitmap[], dark: ImageBitmap): CavePictures => {
+    let made: ReturnType<typeof caveLight> | null = null;
+    const get = () => made ??= { glow: glow.map(sheet), dark: sheet(dark) };
+    return { get ready() { return !!made; }, get glow() { return get().glow; }, get dark() { return get().dark; },
+      drop() { if (made) { made.glow.forEach(letGo); letGo(made.dark); } else { for (const b of [...glow, dark]) b.close(); } } };
+  };
   const sheet = (b: ImageBitmap) => {   // (onto a canvas of our own: the colony goes on digging in it)
     const c = document.createElement('canvas');
     c.width = b.width;
@@ -75,7 +85,7 @@ export function createSoilMaker() {
       const d = ready.shift(), then = d && waiting.get(d.n);
       if (!d || !then) return;
       waiting.delete(d.n);
-      then({ art: d.art, soil: d.soil && sheet(d.soil), cave: d.glow && d.dark ? { glow: d.glow.map(sheet), dark: sheet(d.dark) } : null });
+      then({ art: d.art, soil: d.soil && sheet(d.soil), cave: d.glow && d.dark ? later(d.glow, d.dark) : null });
     },
     stop() { waiting.clear(); quit(); },
   };

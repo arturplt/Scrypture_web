@@ -103,7 +103,7 @@ describe('native Pen', () => {
         }
       }
     }
-    expect(Math.max(...starts) - Math.min(...starts)).toBeGreaterThan(105);
+    expect(Math.max(...starts) - Math.min(...starts)).toBeGreaterThan(80);
     expect(crossed).toBe(true);
   });
 

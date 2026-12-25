@@ -1,4 +1,4 @@
-import { type Block, clear, collide, type Ground, hit, straight, wayRound } from './penBlocks';
+import { brink, inside, type Block, clear, collide, type Ground, hit, straight, wayRound } from './penBlocks';
 import { MEADOW_SPAN } from './penMeadow';
 import { stepPass, type Pass } from './penPassage';
 import { type Fishing, rodPhase, startCast, stepFishing, stopFishing } from './fishing';
@@ -99,9 +99,12 @@ export function setBlocks(p: Party, blocks: readonly Block[]) {
   if (p.blocks === blocks) return;
   const first = !p.blocks.length && blocks.length;
   p.blocks = blocks;
-  if (!first) return;
-  for (const q of [p.crate, p.arthur, p.bobr]) if (q !== p.crate || (p.crateHere && !p.holding)) Object.assign(q, clear(groundOf(p, q !== p.crate), { x: q.x, y: q.y }));
+  const sea = blocks.filter((b) => b.water), out = (q: Spot) => sea.some((b) => (inside(b, q.x, q.y)?.depth ?? 0) > 3);   // (sent to the sea by the map: straight onto the jetty, not over the water to it)
+  if (!first && !sea.length) return;
+  for (const q of [p.crate, p.arthur, p.bobr]) if ((first || out(q)) && (q !== p.crate || (p.crateHere && !p.holding))) Object.assign(q, clear(groundOf(p, q !== p.crate), { x: q.x, y: q.y }));
 }
+/** how far forward he can go at `x`: to the lip of the meadow, or the edge of the jetty */
+export const edgeAt = (p: Party, x: number) => brink(groundOf(p, false), x);
 /** the nearest free ground to a place */
 export const freeSpot = (p: Party, at: Spot) => clear(groundOf(p), at);
 
@@ -126,7 +129,7 @@ function stand(p: Party) { p.low = false; p.shift = 0; }
 export function goFishing(p: Party, fishing: Fishing): boolean {
   if (p.busy || p.holding || p.burst || p.hop !== null || passing(p)) return false;
   // (a sign, a rock or a tree on the edge there: a step along from it, or the float from its other side)
-  const { spot, side, stand: at } = fishing, clearAt = (x: number) => x === along(p, x) && dist(freeSpot(p, { x, y: p.front }), { x, y: p.front }) < 2;
+  const { spot, side, stand: at } = fishing, clearAt = (x: number) => x === along(p, x) && dist(freeSpot(p, { x, y: edgeAt(p, x) }), { x, y: edgeAt(p, x) }) < 2;
   const free = [at, ...[side, -side].flatMap((s) => [60, 52, 68, 44, 76, 36, 84, 92].map((d) => spot - s * d))].find(clearAt);
   if (free === undefined) return false;
   fishing.stand = free; fishing.side = spot >= free ? 1 : -1;
@@ -413,13 +416,13 @@ function bedtime(p: Party, dt: number, steered: boolean) {
 function angling(p: Party, dt: number) {
   const f = p.fishing!, { arthur } = p;
   if (f.stage === 'walk') {
-    const to = freeSpot(p, { x: along(p, f.stand), y: p.front }), far = dist(arthur, to) > 70, from = { x: arthur.x, y: arthur.y }, speed = far ? RUN * .75 : WALK * 1.2;
+    const to = freeSpot(p, { x: along(p, f.stand), y: edgeAt(p, along(p, f.stand)) }), far = dist(arthur, to) > 70, from = { x: arthur.x, y: arthur.y }, speed = far ? RUN * .75 : WALK * 1.2;
     const there = go(p, 'arthur', to, speed, dt, far ? 'Run' : 'Walk', far ? 54 : 32);
     p.balked = !there && dist(arthur, from) < speed * dt * .2 ? p.balked + dt : 0;
     if (!there && p.balked <= 1) return;
     p.balked = 0;
     // (something keeps him from the edge: he does not cast over the grass, nor so far or so near that it looks wrong)
-    if (p.front - arthur.y > 8 || abs(f.spot - arthur.x) > 100 || (f.spot - arthur.x) * f.side < 28) { cancel(p); return; }
+    if (edgeAt(p, arthur.x) - arthur.y > 8 || abs(f.spot - arthur.x) > 100 || (f.spot - arthur.x) * f.side < 28) { cancel(p); return; }
     f.stand = arthur.x;
     startCast(f);
   }

@@ -1,5 +1,5 @@
-import { birdFrame, birdWalkFrame } from '../domain/penBirdBehaviour';
-import { BIRDS, birdUrl, birdWalkUrl } from '../domain/birds';
+import { birdFrame, birdLevel, birdWalkFrame } from '../domain/penBirdBehaviour';
+import { BIRDS, PEN_BIRD, penBirdUrl } from '../domain/birds';
 import { FISHING, fishUrl } from '../domain/fishingBook';
 import { LEP_ATLAS_URL, lepCell, LEPIDOPTERA } from '../domain/lepidoptera';
 import { WILDLIFE, wildUrl } from '../domain/wildlifeBook';
@@ -23,9 +23,9 @@ interface ActorFrame {
 export function actorFrame(a: Resident, time: number): ActorFrame {
   const id = a.species.id, b = birds.get(id), f = fish.get(id), l = insects.get(id);
   if (b) {
-    const step = birdWalkFrame(a);
-    const frame = step ?? birdFrame(a, b, time);
-    return { url: step === undefined ? birdUrl(b) : birdWalkUrl(b), sx: frame * b.frame, sy: 0, w: b.frame, h: b.frame, foot: b.ground };
+    const step = birdWalkFrame(a), level = birdLevel(a), { side, ground } = PEN_BIRD[level];
+    const frame = step === undefined ? birdFrame(a, b, time) : 5 + step;
+    return { url: penBirdUrl(b, level), sx: frame * side, sy: 0, w: side, h: side, foot: ground };
   }
   if (f) {
     const w = f.cell[1], h = f.h[1];
@@ -107,14 +107,18 @@ export function blitActor(
   g.restore();
 }
 
-// A small hand-pixelled sleep cue. The sprite's ground anchor never moves.
+let zed: HTMLCanvasElement | null = null;
+// A small hand-pixelled sleep cue, painted once and copied. The sprite's ground anchor never moves.
 export function sleepMark(g: CanvasRenderingContext2D, x: number, y: number, clock: number) {
-  const rise = Math.floor(clock * 1.4) % 3;
-  for (const [dx, dy, color] of [[1, 1, '#342940'], [0, 0, '#f7e7b0']] as const) {
-    const left = x + dx, top = y + dy - rise;
-    g.fillStyle = color;
-    g.fillRect(left, top, 5, 1);
-    for (let i = 1; i < 4; i++) g.fillRect(left + 4 - i, top + i, 1, 1);
-    g.fillRect(left, top + 4, 5, 1);
+  if (!zed) {
+    zed = document.createElement('canvas'); zed.width = zed.height = 6;
+    const k = zed.getContext('2d')!;
+    for (const [at, color] of [[1, '#342940'], [0, '#f7e7b0']] as const) {
+      k.fillStyle = color;
+      k.fillRect(at, at, 5, 1);
+      for (let i = 1; i < 4; i++) k.fillRect(at + 4 - i, at + i, 1, 1);
+      k.fillRect(at, at + 4, 5, 1);
+    }
   }
+  g.drawImage(zed, x, y - Math.floor(clock * 1.4) % 3);
 }
