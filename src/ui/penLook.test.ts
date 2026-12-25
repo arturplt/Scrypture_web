@@ -2,18 +2,20 @@ import { describe, expect, it } from 'vitest';
 import { ease, LOOK_MS, lookMs, lookStop, nameSpot, secondFinger, steerOf } from './penLook';
 
 describe('the stone arrows', () => {
-  it('go one stop at a time: sky, ground, soil', () => {
-    expect(lookStop(0, -1, -200, 180)).toBe(-200);
-    expect(lookStop(0, 1, -200, 180)).toBe(180);
-    expect(lookStop(180, -1, -200, 180)).toBe(0);
-    expect(lookStop(-200, 1, -200, 180)).toBe(0);
+  const stops = [-200, 0, 180, 700, 6000];
+  it('go one stop at a time: sky, ground, soil, and the layers under it', () => {
+    expect(lookStop(0, -1, stops)).toBe(-200);
+    expect(lookStop(0, 1, stops)).toBe(180);
+    expect(lookStop(180, -1, stops)).toBe(0);
+    expect(lookStop(180, 1, stops)).toBe(700);
+    expect(lookStop(-200, 1, stops)).toBe(0);
   });
   it('stop at the ends, also when the view was dragged further', () => {
-    expect(lookStop(-200, -1, -200, 180)).toBeNull();
-    expect(lookStop(-900, -1, -200, 180)).toBeNull();
-    expect(lookStop(610, 1, -200, 180)).toBeNull();
-    expect(lookStop(610, -1, -200, 180)).toBe(0);
-    expect(lookStop(-50, -1, -200, 180)).toBe(-200);
+    expect(lookStop(-200, -1, stops)).toBeNull();
+    expect(lookStop(-900, -1, stops)).toBeNull();
+    expect(lookStop(6000, 1, stops)).toBeNull();
+    expect(lookStop(610, -1, stops)).toBe(180);
+    expect(lookStop(-50, -1, stops)).toBe(-200);
   });
   it('ease from 0 to 1 without turning back', () => {
     const k = Array.from({ length: 21 }, (_, i) => ease(i / 20));
@@ -37,6 +39,7 @@ describe('the name of a tapped constellation', () => {
     expect(lookMs(.4)).toBe(LOOK_MS);
     expect(lookMs(1.7)).toBeGreaterThan(LOOK_MS * 1.5);
     expect(lookMs(1.7)).toBeLessThan(LOOK_MS * 2);
+    expect(lookMs(30)).toBe(4000);
   });
 });
 

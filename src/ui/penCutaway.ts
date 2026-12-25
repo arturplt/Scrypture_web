@@ -6,7 +6,8 @@ import { lakeShores, lakeThings } from '../domain/penLake';
 import { lakeBank, lakeBed, lakeThing } from './penLake';
 import { anyCanvas } from './anyCanvas';
 import { soilFeatures } from '../domain/penSoil';
-import { CHUNK, type Chunk, type Point, randomStream } from '../domain/penWorld';
+import { CHUNK, type Chunk, generateChunk, type Point, randomStream } from '../domain/penWorld';
+import { hash, shaftAt } from '../domain/penDeep';
 
 type Brush = CanvasRenderingContext2D;
 /** Draw a catalog sprite with its foot at (x, y), or with its top-left corner there when `corner` is set; gives its size once its page is loaded. */
@@ -158,6 +159,8 @@ export function cutaway(c: Chunk, bankLeft = false, bankRight = false, art?: Ter
     for (const tunnel of c.passages) passage(g, tunnel.points, tunnel.radius + extra, color);
     for (const p of c.chambers) oval(g, p.x, p.y - 4, p.rx + extra, p.ry + extra, color);
   }
+  openDown(cv, c, art);
+  for (const p of c.chambers) if (!p.bed) oval(g, p.x, p.y - 4, p.rx, p.ry, art?.interior ?? '#1c1825');   // (its first rim is not left across the cave it leaves)
   if (art) {
     // Soft falloff inside the shaft. Keep the irregular passage silhouette.
     for (const t of c.passages) {
@@ -190,6 +193,22 @@ export function cutaway(c: Chunk, bankLeft = false, bankRight = false, art?: Ter
   if (art) for (const e of edits) if (e.tool >= 39 && e.tool <= 53)
     tile(g, art.burrow, e.tool, e.x - 16, e.y - 16);
   return cv;
+}
+
+/** The way down out of the soil, where the caves under it have one (domain/penDeep.ts): from the lowest of the chunk's own caves to the soil's floor. No burrow or cave is moved for it. */
+function wayDown(id: number): Point[] | null {
+  const x = shaftAt(id);
+  if (x === null) return null;
+  const c = generateChunk(id), from = c.chambers.filter((p) => !p.bed && p.y < 700).sort((a, b) => b.y - a.y)[0];   // (as it was before anything was dug here)
+  if (!from) return null;
+  const y = Math.min(728, Math.round((from.y + 740) / 2)), bend = Math.round((hash(id, 2, 401) - .5) * 40);
+  return [{ x: from.x, y: from.y }, { x: Math.max(34, Math.min(222, Math.round((from.x + x) / 2) + bend)), y }, { x, y: 748 }, { x, y: 790 }];
+}
+/** ... cut into the soil's picture */
+function openDown(cv: HTMLCanvasElement, c: Chunk, art?: TerrainArt) {
+  const way = wayDown(c.id), g = cv.getContext('2d')!;
+  // (its rim ends a little above the floor: the rock below has none)
+  if (way) for (const [extra, color] of [[4, '#291e29'], [2, '#4a3440'], [0, art?.interior ?? '#1c1825']] as const) passage(g, extra ? way.slice(0, -1) : way, 12 + extra, color);
 }
 
 // Etch only the new section of the mole's run on the cached soil canvas.
@@ -246,6 +265,8 @@ export function hollow(c: Chunk, works: WarrenWork[], dig: number, warren: numbe
   if (warren > 0) extendWarren(cv, works, 0, warren);
   for (const t of c.passages) passage(g, t.points, t.radius, '#1c1825');
   for (const p of c.chambers) oval(g, p.x, p.y - 4, p.rx, p.ry, '#1c1825');
+  const down = wayDown(c.id);
+  if (down) passage(g, down, 12, '#1c1825');
   const { data } = g.getImageData(0, 0, CHUNK, 768), open = new Uint8Array(CHUNK * 768);
   for (let i = 0; i < open.length; i++) open[i] = data[i * 4 + 3] && data[i * 4] !== 0x63 ? 1 : 0;   // (#63392e: the rim of what was dug)
   return open;

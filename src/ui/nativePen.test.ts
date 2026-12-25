@@ -57,6 +57,8 @@ it('navigates the cottage and tunnel cutaway without moving the saved anchor, th
   const context = {
     drawImage,
     fillStyle: '',
+    fillText() {},
+    measureText: () => ({ width: 40 }),
     fillRect(_x: number, _y: number, w: number, h: number) {
       if (this.fillStyle === '#f7e7b0' && w === 5 && h === 1) marks++;
     },
@@ -156,7 +158,17 @@ it('navigates the cottage and tunnel cutaway without moving the saved anchor, th
     look.current(1); glide();
     expect([places[places.length - 1], ends[ends.length - 1]]).toEqual(['', 0]);
     look.current(1); glide();
-    expect([places[places.length - 1], ends[ends.length - 1]]).toEqual(['below', 1]);
+    expect([places[places.length - 1], ends[ends.length - 1]]).toEqual(['below', 0]);
+    // On down through the layers to the middle of the planet, and one press of Back returns from there.
+    let stops = 0;
+    while (ends[ends.length - 1] !== 1 && stops < 30) { look.current(1); glide(); stops++; }
+    expect(stops).toBe(13);
+    expect(places[places.length - 1]).toBe('deep');
+    click(3, 330); glide();
+    expect(places[places.length - 1]).toBe('deep');
+    leave.current(); penView.apply!(t += 10); penView.apply!(t += 5000);
+    expect([places[places.length - 1], penView.exploring]).toEqual(['', false]);
+    look.current(1); glide();
     look.current(-1); glide();
     expect(penView.exploring).toBe(false);
     // A tap on the ground, or on the soil under it, brings the view back.

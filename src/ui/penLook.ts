@@ -2,8 +2,8 @@
 
 /** how long the view takes from one stop to the next, ms */
 export const LOOK_MS = 900;
-/** The same for a way of `far` picture heights: the long one, up to the stars, takes longer (but not as many times longer as it is far). */
-export const lookMs = (far: number) => LOOK_MS * Math.sqrt(Math.max(1, far / .6));
+/** The same for a way of `far` picture heights: the long one, up to the stars, takes longer (but not as many times longer as it is far; back from the middle of the planet, four seconds). */
+export const lookMs = (far: number) => Math.min(4000, LOOK_MS * Math.sqrt(Math.max(1, far / .6)));
 /** how far up the view goes, in picture heights: past the clouds and the last of the blue, to where the sky is black at any hour */
 export const SKY_TOP = 1.7;
 
@@ -16,11 +16,10 @@ export function nameSpot(x: number, y: number, w: number, h: number, clear: numb
   return { x: within(x > W / 2 ? x - clear - w : x + clear), y: 1 };
 }
 
-/** Where an arrow takes the view: one stop at a time (sky, ground, soil). `from`: where it is, or is already going; null: there is nothing further that way. */
-export function lookStop(from: number, dir: 1 | -1, sky: number, soil: number): number | null {
-  if (from * dir < 0) return 0;   // (back towards the ground)
-  const end = dir > 0 ? soil : sky;
-  return from * dir < end * dir ? end : null;
+/** Where an arrow takes the view: one stop at a time. `stops`: from the highest down (sky, ground, soil, and the layers under it); `from`: where it is, or is already going; null: there is nothing further that way. */
+export function lookStop(from: number, dir: 1 | -1, stops: readonly number[]): number | null {
+  const on = stops.filter((s) => (s - from) * dir > 0);
+  return on.length ? on[dir > 0 ? 0 : on.length - 1] : null;
 }
 
 /** Slow at both ends. */

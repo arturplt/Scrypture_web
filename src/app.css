@@ -1239,6 +1239,8 @@ img, svg, canvas { -webkit-user-drag: none; user-drag: none; }
   position: absolute; z-index: 12; top: 14%; left: 12px; padding: 7px 10px;
   font: inherit; color: #ffe29f; background: #27202c; border: 2px solid #ae8056; cursor: pointer;
 }
+/* (deep in the earth: at the foot, clear of the gauge and of the buttons at the top) */
+.pen-card .world-return-deep { top: auto; bottom: max(14 * var(--u), var(--look-cover, 0px)); left: calc(8 * var(--u)); font-size: calc(8 * var(--u)); min-height: calc(32 * var(--u)); padding: calc(6 * var(--u)) calc(8 * var(--u)); }
 /* Arthur is fishing: a tap anywhere on the scene is for his rod, not for the sign or what lies about */
 .pen-card[data-fishing] :is(.pen-sign, .spawn) { pointer-events: none; }
 .pen-card[data-fishing] :is(.pen-moves-mark, .pen-moves, .pen-wardrobe-mark, .bobr-say) { display: none; }
@@ -1247,8 +1249,9 @@ img, svg, canvas { -webkit-user-drag: none; user-drag: none; }
 :root.pen-full[data-layout] .pen-fish-stop { top: calc(58 * var(--u)); }
 /* two stone arrows on a touch screen, one under the emoticon's box and one over the inventory: the view goes up to the sky or down into the soil (ui/penLook.ts) */
 .pen-look { display: none; }
-@media (any-pointer: coarse) {
-  .pen-look { display: contents; }
+.pen-card[data-below]:not([data-inside]) .pen-look { display: contents; }   /* (with a mouse too once the view is off the ground: there are sixteen layers to go down) */
+@media (any-pointer: coarse) { .pen-look { display: contents; } }
+@media all {
   .pen-look button { position: absolute; z-index: 10; left: calc(50% - 22 * var(--u)); top: calc(18 * var(--u)); padding: calc(10 * var(--u)); background: none; border: 0; line-height: 0; cursor: pointer; transition: opacity .2s; }   /* (44u to tap, 24u to see) */
   .pen-look button:last-child { top: auto; bottom: max(14 * var(--u), var(--look-cover, 0px)); }   /* (--look-cover: NativePen) */
   .pen-look button:active { translate: 0 calc(2 * var(--u)); }

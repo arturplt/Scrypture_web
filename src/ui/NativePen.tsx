@@ -43,10 +43,15 @@ import { penLight } from './penLight';
 import { scopeIsOn, setScope } from './PenScope';
 import { wildOn } from './penPerf';
 import { extendGallery, extendWarren, mouth, oval, restock, type Stamp } from './penCutaway';
-import { type CavePictures, createSoilMaker, paintCave, paintSoil } from './penSoil';
+import { type CavePictures, createSoilMaker, paintCave, paintSoil, SOIL_H } from './penSoil';
 import { pieces, room, roomScene } from './penRooms';
 import { DOORS, drawDoor, maskOf, mirrored, OPENINGS, type DoorArt } from './penDoors';
 import { createSolids, FLAT } from './penSolids';
+import { deepest, deepStops, depthText, layerAt, LAYERS } from '../domain/penDeep';
+import { AIR, airAt } from '../domain/penAir';
+import { createDeep, HUES } from './penDeep';
+/** the height gauge's colours, from the thin air down */
+const AIR_HUES = ['#33306e', '#3f58a8', '#5a8fd0', '#9ad0ec'];
 import { IN_BACK } from './arthurLayer';
 import { DEFAULT_TREES } from '../domain/trees/design';
 import { CAVE_TORCH, caveLamps, createRoomLight, type CaveLamp, type Piece, type Sprite } from './penLamps';
@@ -84,9 +89,10 @@ export function NativePen() {
   const canvas = useRef<HTMLCanvasElement>(null);
   const [location, setLocation] = useState('');
   const [end, setEnd] = useState<-1 | 0 | 1>(0);   // (the view can go no further up, or down)
-  const t = useT(), leave = useRef(() => {}), look = useRef((_dir: 1 | -1) => {});
-  useLayoutEffect(() => mountNativePen(canvas.current!, setLocation, leave, look, setEnd), []);
-  const outdoors = !location || location === 'above' || location === 'below';
+  const t = useT(), leave = useRef(() => {}), look = useRef((_dir: 1 | -1) => {}), words = useRef(t);
+  words.current = t;
+  useLayoutEffect(() => mountNativePen(canvas.current!, setLocation, leave, look, setEnd, (key) => words.current(key as Parameters<typeof t>[0])), []);
+  const outdoors = !location || location === 'above' || location === 'below' || location === 'deep';
   // How much of the pen's foot is behind the menu or past the end of the screen: the lower arrow stays above that, whatever the size of the interface.
   useLayoutEffect(() => {
     const card = canvas.current!.closest<HTMLElement>('.pen-card')!, nav = document.querySelector('.app > .nav');
@@ -107,10 +113,10 @@ export function NativePen() {
         <canvas className='scene-gl' ref={canvas} />
       </div>
       <div className='scene scene-mid native-items' />
-      {location && <button type='button' className={'world-return' + (outdoors ? ' world-return-look' : '')} onClick={() => leave.current()}>{location === 'above' ? '↓' : '↑'} {t('back')}</button>}
+      {location && <button type='button' className={'world-return' + (location === 'deep' ? ' world-return-deep' : outdoors ? ' world-return-look' : '')} onClick={() => leave.current()}>{location === 'above' ? '↓' : '↑'} {t(location === 'deep' ? 'deepReturn' : 'back')}</button>}
       {outdoors && (
         <div className='pen-look'>   {/* (on a touch screen: one finger walks Arthur, so these move the view) */}
-          {([[-1, 'up', location === 'below' ? 'lookGround' : 'lookSky'], [1, 'down', location === 'above' ? 'lookGround' : 'lookUnder']] as const).map(([dir, way, label]) => (
+          {([[-1, 'up', location === 'deep' ? 'lookHigher' : location === 'below' ? 'lookGround' : 'lookSky'], [1, 'down', location === 'above' ? 'lookGround' : location ? 'lookDeeper' : 'lookUnder']] as const).map(([dir, way, label]) => (
             <button key={way} type='button' disabled={end === dir} aria-label={t(label)} title={t(label)} onClick={() => look.current(dir)}>
               <img className='pixel' src={`/assets/raw/pen_arrow_${way}.png`} alt='' draggable={false} />
             </button>
@@ -121,7 +127,7 @@ export function NativePen() {
   );
 }
 
-export function mountNativePen(cv: HTMLCanvasElement, setLocation: (place: string) => void, leave: { current: () => void }, look: { current: (dir: 1 | -1) => void } = { current: () => {} }, setEnd: (end: -1 | 0 | 1) => void = () => {}) {
+export function mountNativePen(cv: HTMLCanvasElement, setLocation: (place: string) => void, leave: { current: () => void }, look: { current: (dir: 1 | -1) => void } = { current: () => {} }, setEnd: (end: -1 | 0 | 1) => void = () => {}, words: (key: string) => string = (key) => key) {
   const host = cv.parentElement!, card = host.closest<HTMLElement>('.pen-card')!, g = cv.getContext('2d')!;
   const painter = createValleyPainter(() => {}), surface = createSurface(painter);
   let terrain: TerrainArt | undefined;
@@ -284,8 +290,12 @@ export function mountNativePen(cv: HTMLCanvasElement, setLocation: (place: strin
   ro.observe(host);
   /** the view on its way up or down (`side`: how far along the valley it had gone, which it comes back from) */
   let glide: { from: number; to: number; side: number; /** the frame it set off in (-1: not yet) */ at: number } | null = null;
-  /** where the arrows stop: among the stars, or the soil filling the picture */
+  /** where the arrows stop: among the stars, at the ground, where the soil fills the picture, and at each layer of the earth under it */
   const skyStop = () => -Math.round(H * SKY_TOP), soilStop = () => Math.min(610, Math.round(H * .42) + GROUND_EXTRA);
+  /** where the lip of the soil is in the picture while the view is at the ground */
+  const rest = () => Math.round(H * .63) + GROUND_EXTRA;
+  const stops = () => [skyStop(), 0, ...deepStops(H, rest(), soilStop())];
+  const deep = createDeep();   // (the rock under the soil, down to the planet's middle)
   const change = (kind: string, offset = 0) => {
     glide = null;
     if (kind !== inside) penView.transition = { entering: !!kind, at: performance.now() };
@@ -293,17 +303,17 @@ export function mountNativePen(cv: HTMLCanvasElement, setLocation: (place: strin
     depth = offset;
     if (!offset) horizontal = 0;
     penView.exploring = !!kind || offset !== 0;
-    setLocation(kind || (offset > 0 ? 'below' : offset < 0 ? 'above' : ''));
+    setLocation(kind || (offset > soilStop() + 60 ? 'deep' : offset > 0 ? 'below' : offset < 0 ? 'above' : ''));
     card.toggleAttribute('data-below', penView.exploring);
     card.toggleAttribute('data-inside', !!kind);
     card.toggleAttribute('data-aside', horizontal !== 0);
-    setEnd(kind || !offset ? 0 : lookStop(offset, offset > 0 ? 1 : -1, skyStop(), soilStop()) !== null ? 0 : offset > 0 ? 1 : -1);
+    setEnd(kind || !offset ? 0 : lookStop(offset, offset > 0 ? 1 : -1, stops()) !== null ? 0 : offset > 0 ? 1 : -1);
   };
   const glideTo = (to: number) => { glide = { from: depth, to, side: horizontal, at: -1 }; };
   look.current = (dir) => {
     if (inside || scopeIsOn() || !H || penView.actors?.angling) return;
     // (pressed again on the way: on to the stop after)
-    const to = lookStop(glide && (glide.to - depth) * dir > 0 ? glide.to : depth, dir, skyStop(), soilStop());
+    const to = lookStop(glide && (glide.to - depth) * dir > 0 ? glide.to : depth, dir, stops());
     if (to !== null) glideTo(to);
   };
   let fade = 0;
@@ -325,7 +335,7 @@ export function mountNativePen(cv: HTMLCanvasElement, setLocation: (place: strin
     } else if (!walker()?.go('front', () => change(''))) change('');
   };
   const scroll = (dy: number) => {
-    if (!inside && !scopeIsOn() && !penView.actors?.angling) change('', Math.max(skyStop(), Math.min(610, Math.round(depth + dy / unit))));   // (below 0: looking up, the floor drops and more sky shows)
+    if (!inside && !scopeIsOn() && !penView.actors?.angling) change('', Math.max(skyStop(), Math.min(deepest(H, rest()), Math.round(depth + dy / unit))));   // (below 0: looking up, the floor drops and more sky shows)
   };
   if (import.meta.env.DEV) {   // (a test hook: walk into an entrance without finding its door)
     (window as unknown as { __penEnter?: (kind: string, id: number) => void }).__penEnter = (kind, id) => {
@@ -521,7 +531,8 @@ export function mountNativePen(cv: HTMLCanvasElement, setLocation: (place: strin
       return;
     }
     // Looking up or down: the ground, or the soil under it, brings the view back, and Arthur sets off for where it was tapped.
-    if (depth && !inside && !tool && !penView.build.open && y >= viewFloor - BACK - 8) {
+    // (not the rock far under it: there is a button for that)
+    if (depth && !inside && !tool && !penView.build.open && y >= viewFloor - BACK - 8 && y < viewFloor + SOIL_H) {
       picked = null;
       penView.actors?.walk(x, Math.min(y, viewFloor - FRONT));
       return glideTo(0);
@@ -549,7 +560,7 @@ export function mountNativePen(cv: HTMLCanvasElement, setLocation: (place: strin
   penView.build.surface = () => change('');
   penView.build.underground = () => {
     if (inside) insideRoom = -1;
-    if (inside || glide || depth < 100) change('', Math.round(H * .42) + GROUND_EXTRA);
+    if (inside || glide || depth < 100 || depth > 610) change('', soilStop());
   };
   const takeBack = (id: string, room: number) => {
     const st = store.getState().valley;
@@ -623,6 +634,45 @@ export function mountNativePen(cv: HTMLCanvasElement, setLocation: (place: strin
     setTimeout(() => {
       suppress = false;   // (a drag that ends off the pen sends no click)
     }, 0);
+  };
+  /** the soil's lowest rock, for the first of the deep squares to go on from */
+  const bedrock = () => {
+    if (!terrain) return undefined;
+    const k = document.createElement('canvas').getContext('2d', { willReadFrequently: true })!;
+    k.canvas.width = k.canvas.height = 128;
+    k.fillStyle = terrain.patterns[15];
+    k.fillRect(0, 0, 128, 128);
+    return k.getImageData(0, 0, 128, 128).data;
+  };
+  let deepSave = 0;
+  /** Down the right-hand side, all sixteen layers and a mark at the one in view; beside it its name and how deep that is in the real Earth. */
+  const gauge = (floor: number, left: number) => {
+    const y = Math.max(0, Math.round(H / 2) - floor), n = layerAt(y), { top, bottom, key } = LAYERS[n], c = n ? null : generateChunk(wrapChunk(Math.floor((left + W / 2) / CHUNK)));
+    bar(HUES, n, (y - top) / (bottom - top), words('deep_' + (c?.marine ? 'sea' : c?.water ? 'lake' : key)), depthText(y));
+  };
+  /** the same on the way up: the parts of the air, as far as space */
+  const airGauge = (up: number, clouds: number, thin: number) => {
+    const air = airAt(up, clouds, thin), n = air && AIR.length - 1 - air.layer;   // (the lowest at the foot)
+    if (air) bar(AIR_HUES, n!, 1 - air.part, words('air_' + AIR[air.layer].key), (air.km < 10 ? air.km.toFixed(1) : Math.round(air.km)) + ' km');
+  };
+  const bar = (hues: readonly string[], n: number, part: number, name: string, far: string) => {
+    const count = hues.length, size = Math.max(4, Math.min(9, Math.floor(H * .5 / 16))) * 16 / count, x = W - 9, y0 = Math.round((H - size * count) / 2);
+    g.save();
+    g.fillStyle = '#17111dd8';
+    g.fillRect(x - 2, y0 - 2, 8, size * count + 3);
+    for (let k = 0; k < count; k++) { g.globalAlpha = k === n ? 1 : hues === AIR_HUES ? .8 : .55; /* (the page darkens the sky at night) */ g.fillStyle = hues[k]; g.fillRect(x, y0 + k * size, 4, size - 1); }
+    g.globalAlpha = 1;
+    const at = y0 + Math.min(size * count - 2, Math.floor((n + part) * size));
+    g.fillStyle = '#fff4c8';
+    for (let k = 0; k < 4; k++) g.fillRect(x - 6 + k, at - 3 + k, 1, 7 - 2 * k);
+    g.fillRect(x, at, 4, 1);
+    g.font = '8px "Press Start 2P", monospace'; g.textAlign = 'left'; g.textBaseline = 'top';
+    const wn = Math.round(g.measureText(name).width), wf = Math.round(g.measureText(far).width), end = x - 9, by = at - 12;   // (beside the mark)
+    g.fillStyle = '#17111dd8';
+    g.fillRect(end - Math.max(wn, wf) - 7, by, Math.max(wn, wf) + 8, 25);
+    g.fillStyle = '#fff4c8'; g.fillText(name, end - wn - 3, by + 4);
+    g.fillStyle = '#d9a866'; g.fillText(far, end - wf - 3, by + 14);
+    g.restore();
   };
   const draw = (now: number) => {
     if (!visible || document.hidden || penView.hold) return;
@@ -781,6 +831,19 @@ export function mountNativePen(cv: HTMLCanvasElement, setLocation: (place: strin
       actors();
       return;
     }
+    if (depth > 0) deep.wake(bedrock);
+    /** the rock under the soil; `gauge`: which layer the view is in, and how deep that is */
+    const under768 = () => deep.draw(g, left, floor, W, H, clock, still, glide ? rest() - glide.to : floor);
+    if (floor + SOIL_H <= 0) {   // Nothing of the soil or what is over it can be seen: none of it is drawn, and its animals wait.
+      figureUnder = () => undefined;
+      picked = constellationName = null;
+      under768();
+      gauge(floor, left);
+      torchScene.out();
+      if (now - deepSave > 20000) { deepSave = now; save(); }
+      actors();
+      return;
+    }
     const horizon = inside ? floor : floor - GROUND_EXTRA, skyH = Math.max(0, horizon - 40);   // (the sky and ranges stay where they were: the wider ground is added below them)
     // The clouds live in a band of fixed height above the horizon (`cloudH`: the sky's height at rest, so they are never resized or re-laid when the view scrolls). Above them there are none: the air thins to space, with the stars out whatever the hour.
     const cloudH = Math.max(8, Math.round(H * .63) - 40), spaceFrom = skyH - cloudH, spaceLen = Math.round(H * .45);
@@ -895,6 +958,7 @@ export function mountNativePen(cv: HTMLCanvasElement, setLocation: (place: strin
     }
     g.fillStyle = '#211f30';
     g.fillRect(0, floor, W, H);
+    if (deep.started) under768();
     const flicker = still ? 0 : [0, 1, 0, 0, 1, 0, 1, 1][Math.floor(clock * 5) % 8], lit: [CaveLamp, number][] = [];
     cavesMade = 0;
     soils.next();
@@ -1262,7 +1326,12 @@ export function mountNativePen(cv: HTMLCanvasElement, setLocation: (place: strin
       // Night does not reach far into the ground. The page darkens the whole picture (app.css, --scene-night): less and less as the view goes down, so what is left of the surface is darkened here instead.
       if (floor < H) {
         g.fillStyle = 'rgba(10,16,45,' + (night * .24).toFixed(3) + ')';
-        g.fillRect(0, Math.max(0, floor), W, H);
+        g.fillRect(0, Math.max(0, floor), W, Math.min(H, floor + 480) - Math.max(0, floor));
+        // (and it fades out before the rock, which has no hours)
+        for (let k = 0; k < 9; k++) {
+          g.fillStyle = 'rgba(10,16,45,' + (night * .24 * (1 - (k + 1) / 10)).toFixed(3) + ')';
+          g.fillRect(0, floor + 480 + k * 32, W, 32);
+        }
       }
       if (under > 0 && floor > 0) {
         g.fillStyle = 'rgba(0,0,0,' + (night * .5 * under).toFixed(3) + ')';
@@ -1313,6 +1382,8 @@ export function mountNativePen(cv: HTMLCanvasElement, setLocation: (place: strin
       g.restore();
     }
     actors();
+    if (depth > 0) gauge(floor, left);
+    else if (depth < 0) airGauge(skyH - Math.round(H / 2), cloudH, spaceLen);
     if (flash && flash.until > clock) {
       g.save();
       g.font = '8px "Press Start 2P", monospace'; g.textAlign = 'center'; g.textBaseline = 'middle';
@@ -1369,6 +1440,7 @@ export function mountNativePen(cv: HTMLCanvasElement, setLocation: (place: strin
     ro.disconnect();
     nativeSky?.dispose();
     soils.stop();
+    deep.stop();
     torchScene.stop();
     painter.destroy();
     delete penView.build.undo;

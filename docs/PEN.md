@@ -18,7 +18,12 @@ New work goes in the native pen. The rules live in `src/domain/pen*.ts` with tes
 - The valley is a loop of 128 chunks in 16 regions (`valley.ts`, `vale.ts`). `generateChunk` in `penWorld.ts` makes a chunk from its number, so nothing but changes is saved.
 - **Ground:** `ground.ts`, `penMeadow.ts` and `penSurface.ts`.
 - **Underground:** `penSoil.ts` (stones, roots, wet seams), `penTunnels.ts` (passages), `penExcavation.ts` (the player's digging and entrances), `penCutaway.ts` and `penTerrain.ts` (drawing, from the Ground 06 and Burrows 07 packs).
-- **Sky:** clouds and weather come from the shared atmosphere, see [CLOUDS.md](CLOUDS.md). Scrolling up leads above the clouds to the stars.
+- **Down to the centre:** under the soil come 14 more layers, 16 in all. `src/domain/penDeep.ts` holds the rules: the layers and their depths, the arrows' stops, folds, faults, and the caves and shafts. The pictures come from the Heart pack (`public/assets/terrain/heart/`).
+  - The crust is squares of 256 px, painted in workers (`penDeepRock.ts`, `penDeep.worker.ts`) and kept while they are near.
+  - From the mantle down the layers curve round the planet's middle (`penDeepCore.ts`). The inner core is a nest of discs, each smaller one spinning faster.
+  - `penDeep.ts` puts it all on the pen. While magma moves, only one 256 px tile of each kind is sent to the graphics card per frame. That upload is the costly part, and `willReadFrequently` makes Firefox repeat it on every draw.
+  - With reduced motion nothing moves.
+- **Sky:** clouds and weather come from the shared atmosphere, see [CLOUDS.md](CLOUDS.md). Scrolling up leads above the clouds to the stars. The bar on the right names the part of the atmosphere and its height (`penAir.ts`), and is gone in space.
 
 ## The animals
 
