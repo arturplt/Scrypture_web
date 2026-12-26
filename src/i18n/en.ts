@@ -3502,6 +3502,8 @@ export const en = {
   "faunariteHint": "Meet the garden birds and watch them roam",
   "fnMeadow": "Meadow with the garden birds",
   "fnBirds": "Birds",
+  "fnPoisoned": "Poisoned",
+  "fnMutated": "Mutated",
   "fnAuto": "Wander",
   "fnIdle": "Rest",
   "fnEat": "Peck",

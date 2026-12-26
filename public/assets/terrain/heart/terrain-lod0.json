@@ -1,0 +1,6289 @@
+{
+ "version": 1,
+ "channels": [
+  "albedo",
+  "height",
+  "normal",
+  "orm",
+  "emission",
+  "masks"
+ ],
+ "width": 544,
+ "height": 3264,
+ "layers": [
+  "humus",
+  "loam",
+  "roots",
+  "shale",
+  "sandstone",
+  "limestone",
+  "aquifer",
+  "marble",
+  "amethyst",
+  "granite",
+  "basalt",
+  "olivine",
+  "transition",
+  "mantle",
+  "outer_core",
+  "inner_core"
+ ],
+ "animations": {
+  "drip": {
+   "fps": 8,
+   "frames": [
+    "fx_drip_0",
+    "fx_drip_1",
+    "fx_drip_2",
+    "fx_drip_3",
+    "fx_drip_4",
+    "fx_drip_5"
+   ]
+  },
+  "ripple": {
+   "fps": 8,
+   "frames": [
+    "fx_ripple_0",
+    "fx_ripple_1",
+    "fx_ripple_2",
+    "fx_ripple_3",
+    "fx_ripple_4",
+    "fx_ripple_5"
+   ]
+  },
+  "falls": {
+   "fps": 8,
+   "frames": [
+    "fx_falls_0",
+    "fx_falls_1",
+    "fx_falls_2",
+    "fx_falls_3",
+    "fx_falls_4",
+    "fx_falls_5"
+   ]
+  },
+  "bubbles": {
+   "fps": 8,
+   "frames": [
+    "fx_bubbles_0",
+    "fx_bubbles_1",
+    "fx_bubbles_2",
+    "fx_bubbles_3",
+    "fx_bubbles_4",
+    "fx_bubbles_5"
+   ]
+  },
+  "glint": {
+   "fps": 8,
+   "frames": [
+    "fx_glint_0",
+    "fx_glint_1",
+    "fx_glint_2",
+    "fx_glint_3",
+    "fx_glint_4",
+    "fx_glint_5"
+   ]
+  },
+  "lavafall": {
+   "fps": 8,
+   "frames": [
+    "fx_lavafall_0",
+    "fx_lavafall_1",
+    "fx_lavafall_2",
+    "fx_lavafall_3",
+    "fx_lavafall_4",
+    "fx_lavafall_5"
+   ]
+  },
+  "ember": {
+   "fps": 8,
+   "frames": [
+    "fx_ember_0",
+    "fx_ember_1",
+    "fx_ember_2",
+    "fx_ember_3",
+    "fx_ember_4",
+    "fx_ember_5"
+   ]
+  },
+  "steam": {
+   "fps": 8,
+   "frames": [
+    "fx_steam_0",
+    "fx_steam_1",
+    "fx_steam_2",
+    "fx_steam_3",
+    "fx_steam_4",
+    "fx_steam_5"
+   ]
+  },
+  "current": {
+   "fps": 8,
+   "frames": [
+    "fx_current_0",
+    "fx_current_1",
+    "fx_current_2",
+    "fx_current_3",
+    "fx_current_4",
+    "fx_current_5"
+   ]
+  },
+  "pulse": {
+   "fps": 8,
+   "frames": [
+    "fx_pulse_0",
+    "fx_pulse_1",
+    "fx_pulse_2",
+    "fx_pulse_3",
+    "fx_pulse_4",
+    "fx_pulse_5"
+   ]
+  }
+ },
+ "entries": [
+  {
+   "id": "humus_fill_0",
+   "layer": "humus",
+   "kind": "fill",
+   "repeat": "xy",
+   "pivot": [
+    0,
+    0
+   ],
+   "rect": [
+    2,
+    2,
+    64,
+    64
+   ]
+  },
+  {
+   "id": "humus_fill_1",
+   "layer": "humus",
+   "kind": "fill",
+   "repeat": "xy",
+   "pivot": [
+    0,
+    0
+   ],
+   "rect": [
+    70,
+    2,
+    64,
+    64
+   ]
+  },
+  {
+   "id": "humus_fill_2",
+   "layer": "humus",
+   "kind": "fill",
+   "repeat": "xy",
+   "pivot": [
+    0,
+    0
+   ],
+   "rect": [
+    138,
+    2,
+    64,
+    64
+   ]
+  },
+  {
+   "id": "humus_floor_0",
+   "layer": "humus",
+   "kind": "floor",
+   "repeat": "x",
+   "pivot": [
+    0,
+    0
+   ],
+   "rect": [
+    206,
+    2,
+    64,
+    64
+   ]
+  },
+  {
+   "id": "humus_ceiling_0",
+   "layer": "humus",
+   "kind": "ceiling",
+   "repeat": "x",
+   "pivot": [
+    0,
+    0
+   ],
+   "rect": [
+    274,
+    2,
+    64,
+    64
+   ]
+  },
+  {
+   "id": "humus_outcrop_0",
+   "layer": "humus",
+   "kind": "outcrop",
+   "repeat": "",
+   "pivot": [
+    32,
+    64
+   ],
+   "rect": [
+    342,
+    2,
+    64,
+    64
+   ]
+  },
+  {
+   "id": "humus_outcrop_1",
+   "layer": "humus",
+   "kind": "outcrop",
+   "repeat": "",
+   "pivot": [
+    32,
+    64
+   ],
+   "rect": [
+    410,
+    2,
+    64,
+    64
+   ]
+  },
+  {
+   "id": "humus_outcrop_2",
+   "layer": "humus",
+   "kind": "outcrop",
+   "repeat": "",
+   "pivot": [
+    32,
+    64
+   ],
+   "rect": [
+    478,
+    2,
+    64,
+    64
+   ]
+  },
+  {
+   "id": "humus_outcrop_3",
+   "layer": "humus",
+   "kind": "outcrop",
+   "repeat": "",
+   "pivot": [
+    32,
+    64
+   ],
+   "rect": [
+    2,
+    70,
+    64,
+    64
+   ]
+  },
+  {
+   "id": "humus_vein_0",
+   "layer": "humus",
+   "kind": "vein",
+   "repeat": "",
+   "pivot": [
+    32,
+    32
+   ],
+   "rect": [
+    70,
+    70,
+    64,
+    64
+   ]
+  },
+  {
+   "id": "humus_vein_1",
+   "layer": "humus",
+   "kind": "vein",
+   "repeat": "",
+   "pivot": [
+    32,
+    32
+   ],
+   "rect": [
+    138,
+    70,
+    64,
+    64
+   ]
+  },
+  {
+   "id": "humus_vein_2",
+   "layer": "humus",
+   "kind": "vein",
+   "repeat": "",
+   "pivot": [
+    32,
+    32
+   ],
+   "rect": [
+    206,
+    70,
+    64,
+    64
+   ]
+  },
+  {
+   "id": "humus_cluster_0",
+   "layer": "humus",
+   "kind": "cluster",
+   "repeat": "",
+   "pivot": [
+    32,
+    64
+   ],
+   "rect": [
+    274,
+    70,
+    64,
+    64
+   ]
+  },
+  {
+   "id": "humus_cluster_1",
+   "layer": "humus",
+   "kind": "cluster",
+   "repeat": "",
+   "pivot": [
+    32,
+    64
+   ],
+   "rect": [
+    342,
+    70,
+    64,
+    64
+   ]
+  },
+  {
+   "id": "humus_cluster_2",
+   "layer": "humus",
+   "kind": "cluster",
+   "repeat": "",
+   "pivot": [
+    32,
+    64
+   ],
+   "rect": [
+    410,
+    70,
+    64,
+    64
+   ]
+  },
+  {
+   "id": "humus_pendants_0",
+   "layer": "humus",
+   "kind": "pendants",
+   "repeat": "",
+   "pivot": [
+    32,
+    0
+   ],
+   "rect": [
+    478,
+    70,
+    64,
+    64
+   ]
+  },
+  {
+   "id": "humus_spires_1",
+   "layer": "humus",
+   "kind": "spires",
+   "repeat": "",
+   "pivot": [
+    32,
+    64
+   ],
+   "rect": [
+    2,
+    138,
+    64,
+    64
+   ]
+  },
+  {
+   "id": "humus_pendants_2",
+   "layer": "humus",
+   "kind": "pendants",
+   "repeat": "",
+   "pivot": [
+    32,
+    0
+   ],
+   "rect": [
+    70,
+    138,
+    64,
+    64
+   ]
+  },
+  {
+   "id": "loam_fill_0",
+   "layer": "loam",
+   "kind": "fill",
+   "repeat": "xy",
+   "pivot": [
+    0,
+    0
+   ],
+   "rect": [
+    138,
+    138,
+    64,
+    64
+   ]
+  },
+  {
+   "id": "loam_fill_1",
+   "layer": "loam",
+   "kind": "fill",
+   "repeat": "xy",
+   "pivot": [
+    0,
+    0
+   ],
+   "rect": [
+    206,
+    138,
+    64,
+    64
+   ]
+  },
+  {
+   "id": "loam_fill_2",
+   "layer": "loam",
+   "kind": "fill",
+   "repeat": "xy",
+   "pivot": [
+    0,
+    0
+   ],
+   "rect": [
+    274,
+    138,
+    64,
+    64
+   ]
+  },
+  {
+   "id": "loam_floor_0",
+   "layer": "loam",
+   "kind": "floor",
+   "repeat": "x",
+   "pivot": [
+    0,
+    0
+   ],
+   "rect": [
+    342,
+    138,
+    64,
+    64
+   ]
+  },
+  {
+   "id": "loam_ceiling_0",
+   "layer": "loam",
+   "kind": "ceiling",
+   "repeat": "x",
+   "pivot": [
+    0,
+    0
+   ],
+   "rect": [
+    410,
+    138,
+    64,
+    64
+   ]
+  },
+  {
+   "id": "loam_outcrop_0",
+   "layer": "loam",
+   "kind": "outcrop",
+   "repeat": "",
+   "pivot": [
+    32,
+    64
+   ],
+   "rect": [
+    478,
+    138,
+    64,
+    64
+   ]
+  },
+  {
+   "id": "loam_outcrop_1",
+   "layer": "loam",
+   "kind": "outcrop",
+   "repeat": "",
+   "pivot": [
+    32,
+    64
+   ],
+   "rect": [
+    2,
+    206,
+    64,
+    64
+   ]
+  },
+  {
+   "id": "loam_outcrop_2",
+   "layer": "loam",
+   "kind": "outcrop",
+   "repeat": "",
+   "pivot": [
+    32,
+    64
+   ],
+   "rect": [
+    70,
+    206,
+    64,
+    64
+   ]
+  },
+  {
+   "id": "loam_outcrop_3",
+   "layer": "loam",
+   "kind": "outcrop",
+   "repeat": "",
+   "pivot": [
+    32,
+    64
+   ],
+   "rect": [
+    138,
+    206,
+    64,
+    64
+   ]
+  },
+  {
+   "id": "loam_vein_0",
+   "layer": "loam",
+   "kind": "vein",
+   "repeat": "",
+   "pivot": [
+    32,
+    32
+   ],
+   "rect": [
+    206,
+    206,
+    64,
+    64
+   ]
+  },
+  {
+   "id": "loam_vein_1",
+   "layer": "loam",
+   "kind": "vein",
+   "repeat": "",
+   "pivot": [
+    32,
+    32
+   ],
+   "rect": [
+    274,
+    206,
+    64,
+    64
+   ]
+  },
+  {
+   "id": "loam_vein_2",
+   "layer": "loam",
+   "kind": "vein",
+   "repeat": "",
+   "pivot": [
+    32,
+    32
+   ],
+   "rect": [
+    342,
+    206,
+    64,
+    64
+   ]
+  },
+  {
+   "id": "loam_cluster_0",
+   "layer": "loam",
+   "kind": "cluster",
+   "repeat": "",
+   "pivot": [
+    32,
+    64
+   ],
+   "rect": [
+    410,
+    206,
+    64,
+    64
+   ]
+  },
+  {
+   "id": "loam_cluster_1",
+   "layer": "loam",
+   "kind": "cluster",
+   "repeat": "",
+   "pivot": [
+    32,
+    64
+   ],
+   "rect": [
+    478,
+    206,
+    64,
+    64
+   ]
+  },
+  {
+   "id": "loam_cluster_2",
+   "layer": "loam",
+   "kind": "cluster",
+   "repeat": "",
+   "pivot": [
+    32,
+    64
+   ],
+   "rect": [
+    2,
+    274,
+    64,
+    64
+   ]
+  },
+  {
+   "id": "loam_pendants_0",
+   "layer": "loam",
+   "kind": "pendants",
+   "repeat": "",
+   "pivot": [
+    32,
+    0
+   ],
+   "rect": [
+    70,
+    274,
+    64,
+    64
+   ]
+  },
+  {
+   "id": "loam_spires_1",
+   "layer": "loam",
+   "kind": "spires",
+   "repeat": "",
+   "pivot": [
+    32,
+    64
+   ],
+   "rect": [
+    138,
+    274,
+    64,
+    64
+   ]
+  },
+  {
+   "id": "loam_pendants_2",
+   "layer": "loam",
+   "kind": "pendants",
+   "repeat": "",
+   "pivot": [
+    32,
+    0
+   ],
+   "rect": [
+    206,
+    274,
+    64,
+    64
+   ]
+  },
+  {
+   "id": "roots_fill_0",
+   "layer": "roots",
+   "kind": "fill",
+   "repeat": "xy",
+   "pivot": [
+    0,
+    0
+   ],
+   "rect": [
+    274,
+    274,
+    64,
+    64
+   ]
+  },
+  {
+   "id": "roots_fill_1",
+   "layer": "roots",
+   "kind": "fill",
+   "repeat": "xy",
+   "pivot": [
+    0,
+    0
+   ],
+   "rect": [
+    342,
+    274,
+    64,
+    64
+   ]
+  },
+  {
+   "id": "roots_fill_2",
+   "layer": "roots",
+   "kind": "fill",
+   "repeat": "xy",
+   "pivot": [
+    0,
+    0
+   ],
+   "rect": [
+    410,
+    274,
+    64,
+    64
+   ]
+  },
+  {
+   "id": "roots_floor_0",
+   "layer": "roots",
+   "kind": "floor",
+   "repeat": "x",
+   "pivot": [
+    0,
+    0
+   ],
+   "rect": [
+    478,
+    274,
+    64,
+    64
+   ]
+  },
+  {
+   "id": "roots_ceiling_0",
+   "layer": "roots",
+   "kind": "ceiling",
+   "repeat": "x",
+   "pivot": [
+    0,
+    0
+   ],
+   "rect": [
+    2,
+    342,
+    64,
+    64
+   ]
+  },
+  {
+   "id": "roots_outcrop_0",
+   "layer": "roots",
+   "kind": "outcrop",
+   "repeat": "",
+   "pivot": [
+    32,
+    64
+   ],
+   "rect": [
+    70,
+    342,
+    64,
+    64
+   ]
+  },
+  {
+   "id": "roots_outcrop_1",
+   "layer": "roots",
+   "kind": "outcrop",
+   "repeat": "",
+   "pivot": [
+    32,
+    64
+   ],
+   "rect": [
+    138,
+    342,
+    64,
+    64
+   ]
+  },
+  {
+   "id": "roots_outcrop_2",
+   "layer": "roots",
+   "kind": "outcrop",
+   "repeat": "",
+   "pivot": [
+    32,
+    64
+   ],
+   "rect": [
+    206,
+    342,
+    64,
+    64
+   ]
+  },
+  {
+   "id": "roots_outcrop_3",
+   "layer": "roots",
+   "kind": "outcrop",
+   "repeat": "",
+   "pivot": [
+    32,
+    64
+   ],
+   "rect": [
+    274,
+    342,
+    64,
+    64
+   ]
+  },
+  {
+   "id": "roots_vein_0",
+   "layer": "roots",
+   "kind": "vein",
+   "repeat": "",
+   "pivot": [
+    32,
+    32
+   ],
+   "rect": [
+    342,
+    342,
+    64,
+    64
+   ]
+  },
+  {
+   "id": "roots_vein_1",
+   "layer": "roots",
+   "kind": "vein",
+   "repeat": "",
+   "pivot": [
+    32,
+    32
+   ],
+   "rect": [
+    410,
+    342,
+    64,
+    64
+   ]
+  },
+  {
+   "id": "roots_vein_2",
+   "layer": "roots",
+   "kind": "vein",
+   "repeat": "",
+   "pivot": [
+    32,
+    32
+   ],
+   "rect": [
+    478,
+    342,
+    64,
+    64
+   ]
+  },
+  {
+   "id": "roots_cluster_0",
+   "layer": "roots",
+   "kind": "cluster",
+   "repeat": "",
+   "pivot": [
+    32,
+    64
+   ],
+   "rect": [
+    2,
+    410,
+    64,
+    64
+   ]
+  },
+  {
+   "id": "roots_cluster_1",
+   "layer": "roots",
+   "kind": "cluster",
+   "repeat": "",
+   "pivot": [
+    32,
+    64
+   ],
+   "rect": [
+    70,
+    410,
+    64,
+    64
+   ]
+  },
+  {
+   "id": "roots_cluster_2",
+   "layer": "roots",
+   "kind": "cluster",
+   "repeat": "",
+   "pivot": [
+    32,
+    64
+   ],
+   "rect": [
+    138,
+    410,
+    64,
+    64
+   ]
+  },
+  {
+   "id": "roots_pendants_0",
+   "layer": "roots",
+   "kind": "pendants",
+   "repeat": "",
+   "pivot": [
+    32,
+    0
+   ],
+   "rect": [
+    206,
+    410,
+    64,
+    64
+   ]
+  },
+  {
+   "id": "roots_spires_1",
+   "layer": "roots",
+   "kind": "spires",
+   "repeat": "",
+   "pivot": [
+    32,
+    64
+   ],
+   "rect": [
+    274,
+    410,
+    64,
+    64
+   ]
+  },
+  {
+   "id": "roots_pendants_2",
+   "layer": "roots",
+   "kind": "pendants",
+   "repeat": "",
+   "pivot": [
+    32,
+    0
+   ],
+   "rect": [
+    342,
+    410,
+    64,
+    64
+   ]
+  },
+  {
+   "id": "shale_fill_0",
+   "layer": "shale",
+   "kind": "fill",
+   "repeat": "xy",
+   "pivot": [
+    0,
+    0
+   ],
+   "rect": [
+    410,
+    410,
+    64,
+    64
+   ]
+  },
+  {
+   "id": "shale_fill_1",
+   "layer": "shale",
+   "kind": "fill",
+   "repeat": "xy",
+   "pivot": [
+    0,
+    0
+   ],
+   "rect": [
+    478,
+    410,
+    64,
+    64
+   ]
+  },
+  {
+   "id": "shale_fill_2",
+   "layer": "shale",
+   "kind": "fill",
+   "repeat": "xy",
+   "pivot": [
+    0,
+    0
+   ],
+   "rect": [
+    2,
+    478,
+    64,
+    64
+   ]
+  },
+  {
+   "id": "shale_floor_0",
+   "layer": "shale",
+   "kind": "floor",
+   "repeat": "x",
+   "pivot": [
+    0,
+    0
+   ],
+   "rect": [
+    70,
+    478,
+    64,
+    64
+   ]
+  },
+  {
+   "id": "shale_ceiling_0",
+   "layer": "shale",
+   "kind": "ceiling",
+   "repeat": "x",
+   "pivot": [
+    0,
+    0
+   ],
+   "rect": [
+    138,
+    478,
+    64,
+    64
+   ]
+  },
+  {
+   "id": "shale_outcrop_0",
+   "layer": "shale",
+   "kind": "outcrop",
+   "repeat": "",
+   "pivot": [
+    32,
+    64
+   ],
+   "rect": [
+    206,
+    478,
+    64,
+    64
+   ]
+  },
+  {
+   "id": "shale_outcrop_1",
+   "layer": "shale",
+   "kind": "outcrop",
+   "repeat": "",
+   "pivot": [
+    32,
+    64
+   ],
+   "rect": [
+    274,
+    478,
+    64,
+    64
+   ]
+  },
+  {
+   "id": "shale_outcrop_2",
+   "layer": "shale",
+   "kind": "outcrop",
+   "repeat": "",
+   "pivot": [
+    32,
+    64
+   ],
+   "rect": [
+    342,
+    478,
+    64,
+    64
+   ]
+  },
+  {
+   "id": "shale_outcrop_3",
+   "layer": "shale",
+   "kind": "outcrop",
+   "repeat": "",
+   "pivot": [
+    32,
+    64
+   ],
+   "rect": [
+    410,
+    478,
+    64,
+    64
+   ]
+  },
+  {
+   "id": "shale_vein_0",
+   "layer": "shale",
+   "kind": "vein",
+   "repeat": "",
+   "pivot": [
+    32,
+    32
+   ],
+   "rect": [
+    478,
+    478,
+    64,
+    64
+   ]
+  },
+  {
+   "id": "shale_vein_1",
+   "layer": "shale",
+   "kind": "vein",
+   "repeat": "",
+   "pivot": [
+    32,
+    32
+   ],
+   "rect": [
+    2,
+    546,
+    64,
+    64
+   ]
+  },
+  {
+   "id": "shale_vein_2",
+   "layer": "shale",
+   "kind": "vein",
+   "repeat": "",
+   "pivot": [
+    32,
+    32
+   ],
+   "rect": [
+    70,
+    546,
+    64,
+    64
+   ]
+  },
+  {
+   "id": "shale_cluster_0",
+   "layer": "shale",
+   "kind": "cluster",
+   "repeat": "",
+   "pivot": [
+    32,
+    64
+   ],
+   "rect": [
+    138,
+    546,
+    64,
+    64
+   ]
+  },
+  {
+   "id": "shale_cluster_1",
+   "layer": "shale",
+   "kind": "cluster",
+   "repeat": "",
+   "pivot": [
+    32,
+    64
+   ],
+   "rect": [
+    206,
+    546,
+    64,
+    64
+   ]
+  },
+  {
+   "id": "shale_cluster_2",
+   "layer": "shale",
+   "kind": "cluster",
+   "repeat": "",
+   "pivot": [
+    32,
+    64
+   ],
+   "rect": [
+    274,
+    546,
+    64,
+    64
+   ]
+  },
+  {
+   "id": "shale_pendants_0",
+   "layer": "shale",
+   "kind": "pendants",
+   "repeat": "",
+   "pivot": [
+    32,
+    0
+   ],
+   "rect": [
+    342,
+    546,
+    64,
+    64
+   ]
+  },
+  {
+   "id": "shale_spires_1",
+   "layer": "shale",
+   "kind": "spires",
+   "repeat": "",
+   "pivot": [
+    32,
+    64
+   ],
+   "rect": [
+    410,
+    546,
+    64,
+    64
+   ]
+  },
+  {
+   "id": "shale_pendants_2",
+   "layer": "shale",
+   "kind": "pendants",
+   "repeat": "",
+   "pivot": [
+    32,
+    0
+   ],
+   "rect": [
+    478,
+    546,
+    64,
+    64
+   ]
+  },
+  {
+   "id": "sandstone_fill_0",
+   "layer": "sandstone",
+   "kind": "fill",
+   "repeat": "xy",
+   "pivot": [
+    0,
+    0
+   ],
+   "rect": [
+    2,
+    614,
+    64,
+    64
+   ]
+  },
+  {
+   "id": "sandstone_fill_1",
+   "layer": "sandstone",
+   "kind": "fill",
+   "repeat": "xy",
+   "pivot": [
+    0,
+    0
+   ],
+   "rect": [
+    70,
+    614,
+    64,
+    64
+   ]
+  },
+  {
+   "id": "sandstone_fill_2",
+   "layer": "sandstone",
+   "kind": "fill",
+   "repeat": "xy",
+   "pivot": [
+    0,
+    0
+   ],
+   "rect": [
+    138,
+    614,
+    64,
+    64
+   ]
+  },
+  {
+   "id": "sandstone_floor_0",
+   "layer": "sandstone",
+   "kind": "floor",
+   "repeat": "x",
+   "pivot": [
+    0,
+    0
+   ],
+   "rect": [
+    206,
+    614,
+    64,
+    64
+   ]
+  },
+  {
+   "id": "sandstone_ceiling_0",
+   "layer": "sandstone",
+   "kind": "ceiling",
+   "repeat": "x",
+   "pivot": [
+    0,
+    0
+   ],
+   "rect": [
+    274,
+    614,
+    64,
+    64
+   ]
+  },
+  {
+   "id": "sandstone_outcrop_0",
+   "layer": "sandstone",
+   "kind": "outcrop",
+   "repeat": "",
+   "pivot": [
+    32,
+    64
+   ],
+   "rect": [
+    342,
+    614,
+    64,
+    64
+   ]
+  },
+  {
+   "id": "sandstone_outcrop_1",
+   "layer": "sandstone",
+   "kind": "outcrop",
+   "repeat": "",
+   "pivot": [
+    32,
+    64
+   ],
+   "rect": [
+    410,
+    614,
+    64,
+    64
+   ]
+  },
+  {
+   "id": "sandstone_outcrop_2",
+   "layer": "sandstone",
+   "kind": "outcrop",
+   "repeat": "",
+   "pivot": [
+    32,
+    64
+   ],
+   "rect": [
+    478,
+    614,
+    64,
+    64
+   ]
+  },
+  {
+   "id": "sandstone_outcrop_3",
+   "layer": "sandstone",
+   "kind": "outcrop",
+   "repeat": "",
+   "pivot": [
+    32,
+    64
+   ],
+   "rect": [
+    2,
+    682,
+    64,
+    64
+   ]
+  },
+  {
+   "id": "sandstone_vein_0",
+   "layer": "sandstone",
+   "kind": "vein",
+   "repeat": "",
+   "pivot": [
+    32,
+    32
+   ],
+   "rect": [
+    70,
+    682,
+    64,
+    64
+   ]
+  },
+  {
+   "id": "sandstone_vein_1",
+   "layer": "sandstone",
+   "kind": "vein",
+   "repeat": "",
+   "pivot": [
+    32,
+    32
+   ],
+   "rect": [
+    138,
+    682,
+    64,
+    64
+   ]
+  },
+  {
+   "id": "sandstone_vein_2",
+   "layer": "sandstone",
+   "kind": "vein",
+   "repeat": "",
+   "pivot": [
+    32,
+    32
+   ],
+   "rect": [
+    206,
+    682,
+    64,
+    64
+   ]
+  },
+  {
+   "id": "sandstone_cluster_0",
+   "layer": "sandstone",
+   "kind": "cluster",
+   "repeat": "",
+   "pivot": [
+    32,
+    64
+   ],
+   "rect": [
+    274,
+    682,
+    64,
+    64
+   ]
+  },
+  {
+   "id": "sandstone_cluster_1",
+   "layer": "sandstone",
+   "kind": "cluster",
+   "repeat": "",
+   "pivot": [
+    32,
+    64
+   ],
+   "rect": [
+    342,
+    682,
+    64,
+    64
+   ]
+  },
+  {
+   "id": "sandstone_cluster_2",
+   "layer": "sandstone",
+   "kind": "cluster",
+   "repeat": "",
+   "pivot": [
+    32,
+    64
+   ],
+   "rect": [
+    410,
+    682,
+    64,
+    64
+   ]
+  },
+  {
+   "id": "sandstone_pendants_0",
+   "layer": "sandstone",
+   "kind": "pendants",
+   "repeat": "",
+   "pivot": [
+    32,
+    0
+   ],
+   "rect": [
+    478,
+    682,
+    64,
+    64
+   ]
+  },
+  {
+   "id": "sandstone_spires_1",
+   "layer": "sandstone",
+   "kind": "spires",
+   "repeat": "",
+   "pivot": [
+    32,
+    64
+   ],
+   "rect": [
+    2,
+    750,
+    64,
+    64
+   ]
+  },
+  {
+   "id": "sandstone_pendants_2",
+   "layer": "sandstone",
+   "kind": "pendants",
+   "repeat": "",
+   "pivot": [
+    32,
+    0
+   ],
+   "rect": [
+    70,
+    750,
+    64,
+    64
+   ]
+  },
+  {
+   "id": "limestone_fill_0",
+   "layer": "limestone",
+   "kind": "fill",
+   "repeat": "xy",
+   "pivot": [
+    0,
+    0
+   ],
+   "rect": [
+    138,
+    750,
+    64,
+    64
+   ]
+  },
+  {
+   "id": "limestone_fill_1",
+   "layer": "limestone",
+   "kind": "fill",
+   "repeat": "xy",
+   "pivot": [
+    0,
+    0
+   ],
+   "rect": [
+    206,
+    750,
+    64,
+    64
+   ]
+  },
+  {
+   "id": "limestone_fill_2",
+   "layer": "limestone",
+   "kind": "fill",
+   "repeat": "xy",
+   "pivot": [
+    0,
+    0
+   ],
+   "rect": [
+    274,
+    750,
+    64,
+    64
+   ]
+  },
+  {
+   "id": "limestone_floor_0",
+   "layer": "limestone",
+   "kind": "floor",
+   "repeat": "x",
+   "pivot": [
+    0,
+    0
+   ],
+   "rect": [
+    342,
+    750,
+    64,
+    64
+   ]
+  },
+  {
+   "id": "limestone_ceiling_0",
+   "layer": "limestone",
+   "kind": "ceiling",
+   "repeat": "x",
+   "pivot": [
+    0,
+    0
+   ],
+   "rect": [
+    410,
+    750,
+    64,
+    64
+   ]
+  },
+  {
+   "id": "limestone_outcrop_0",
+   "layer": "limestone",
+   "kind": "outcrop",
+   "repeat": "",
+   "pivot": [
+    32,
+    64
+   ],
+   "rect": [
+    478,
+    750,
+    64,
+    64
+   ]
+  },
+  {
+   "id": "limestone_outcrop_1",
+   "layer": "limestone",
+   "kind": "outcrop",
+   "repeat": "",
+   "pivot": [
+    32,
+    64
+   ],
+   "rect": [
+    2,
+    818,
+    64,
+    64
+   ]
+  },
+  {
+   "id": "limestone_outcrop_2",
+   "layer": "limestone",
+   "kind": "outcrop",
+   "repeat": "",
+   "pivot": [
+    32,
+    64
+   ],
+   "rect": [
+    70,
+    818,
+    64,
+    64
+   ]
+  },
+  {
+   "id": "limestone_outcrop_3",
+   "layer": "limestone",
+   "kind": "outcrop",
+   "repeat": "",
+   "pivot": [
+    32,
+    64
+   ],
+   "rect": [
+    138,
+    818,
+    64,
+    64
+   ]
+  },
+  {
+   "id": "limestone_vein_0",
+   "layer": "limestone",
+   "kind": "vein",
+   "repeat": "",
+   "pivot": [
+    32,
+    32
+   ],
+   "rect": [
+    206,
+    818,
+    64,
+    64
+   ]
+  },
+  {
+   "id": "limestone_vein_1",
+   "layer": "limestone",
+   "kind": "vein",
+   "repeat": "",
+   "pivot": [
+    32,
+    32
+   ],
+   "rect": [
+    274,
+    818,
+    64,
+    64
+   ]
+  },
+  {
+   "id": "limestone_vein_2",
+   "layer": "limestone",
+   "kind": "vein",
+   "repeat": "",
+   "pivot": [
+    32,
+    32
+   ],
+   "rect": [
+    342,
+    818,
+    64,
+    64
+   ]
+  },
+  {
+   "id": "limestone_cluster_0",
+   "layer": "limestone",
+   "kind": "cluster",
+   "repeat": "",
+   "pivot": [
+    32,
+    64
+   ],
+   "rect": [
+    410,
+    818,
+    64,
+    64
+   ]
+  },
+  {
+   "id": "limestone_cluster_1",
+   "layer": "limestone",
+   "kind": "cluster",
+   "repeat": "",
+   "pivot": [
+    32,
+    64
+   ],
+   "rect": [
+    478,
+    818,
+    64,
+    64
+   ]
+  },
+  {
+   "id": "limestone_cluster_2",
+   "layer": "limestone",
+   "kind": "cluster",
+   "repeat": "",
+   "pivot": [
+    32,
+    64
+   ],
+   "rect": [
+    2,
+    886,
+    64,
+    64
+   ]
+  },
+  {
+   "id": "limestone_pendants_0",
+   "layer": "limestone",
+   "kind": "pendants",
+   "repeat": "",
+   "pivot": [
+    32,
+    0
+   ],
+   "rect": [
+    70,
+    886,
+    64,
+    64
+   ]
+  },
+  {
+   "id": "limestone_spires_1",
+   "layer": "limestone",
+   "kind": "spires",
+   "repeat": "",
+   "pivot": [
+    32,
+    64
+   ],
+   "rect": [
+    138,
+    886,
+    64,
+    64
+   ]
+  },
+  {
+   "id": "limestone_pendants_2",
+   "layer": "limestone",
+   "kind": "pendants",
+   "repeat": "",
+   "pivot": [
+    32,
+    0
+   ],
+   "rect": [
+    206,
+    886,
+    64,
+    64
+   ]
+  },
+  {
+   "id": "aquifer_fill_0",
+   "layer": "aquifer",
+   "kind": "fill",
+   "repeat": "xy",
+   "pivot": [
+    0,
+    0
+   ],
+   "rect": [
+    274,
+    886,
+    64,
+    64
+   ]
+  },
+  {
+   "id": "aquifer_fill_1",
+   "layer": "aquifer",
+   "kind": "fill",
+   "repeat": "xy",
+   "pivot": [
+    0,
+    0
+   ],
+   "rect": [
+    342,
+    886,
+    64,
+    64
+   ]
+  },
+  {
+   "id": "aquifer_fill_2",
+   "layer": "aquifer",
+   "kind": "fill",
+   "repeat": "xy",
+   "pivot": [
+    0,
+    0
+   ],
+   "rect": [
+    410,
+    886,
+    64,
+    64
+   ]
+  },
+  {
+   "id": "aquifer_floor_0",
+   "layer": "aquifer",
+   "kind": "floor",
+   "repeat": "x",
+   "pivot": [
+    0,
+    0
+   ],
+   "rect": [
+    478,
+    886,
+    64,
+    64
+   ]
+  },
+  {
+   "id": "aquifer_ceiling_0",
+   "layer": "aquifer",
+   "kind": "ceiling",
+   "repeat": "x",
+   "pivot": [
+    0,
+    0
+   ],
+   "rect": [
+    2,
+    954,
+    64,
+    64
+   ]
+  },
+  {
+   "id": "aquifer_outcrop_0",
+   "layer": "aquifer",
+   "kind": "outcrop",
+   "repeat": "",
+   "pivot": [
+    32,
+    64
+   ],
+   "rect": [
+    70,
+    954,
+    64,
+    64
+   ]
+  },
+  {
+   "id": "aquifer_outcrop_1",
+   "layer": "aquifer",
+   "kind": "outcrop",
+   "repeat": "",
+   "pivot": [
+    32,
+    64
+   ],
+   "rect": [
+    138,
+    954,
+    64,
+    64
+   ]
+  },
+  {
+   "id": "aquifer_outcrop_2",
+   "layer": "aquifer",
+   "kind": "outcrop",
+   "repeat": "",
+   "pivot": [
+    32,
+    64
+   ],
+   "rect": [
+    206,
+    954,
+    64,
+    64
+   ]
+  },
+  {
+   "id": "aquifer_outcrop_3",
+   "layer": "aquifer",
+   "kind": "outcrop",
+   "repeat": "",
+   "pivot": [
+    32,
+    64
+   ],
+   "rect": [
+    274,
+    954,
+    64,
+    64
+   ]
+  },
+  {
+   "id": "aquifer_vein_0",
+   "layer": "aquifer",
+   "kind": "vein",
+   "repeat": "",
+   "pivot": [
+    32,
+    32
+   ],
+   "rect": [
+    342,
+    954,
+    64,
+    64
+   ]
+  },
+  {
+   "id": "aquifer_vein_1",
+   "layer": "aquifer",
+   "kind": "vein",
+   "repeat": "",
+   "pivot": [
+    32,
+    32
+   ],
+   "rect": [
+    410,
+    954,
+    64,
+    64
+   ]
+  },
+  {
+   "id": "aquifer_vein_2",
+   "layer": "aquifer",
+   "kind": "vein",
+   "repeat": "",
+   "pivot": [
+    32,
+    32
+   ],
+   "rect": [
+    478,
+    954,
+    64,
+    64
+   ]
+  },
+  {
+   "id": "aquifer_cluster_0",
+   "layer": "aquifer",
+   "kind": "cluster",
+   "repeat": "",
+   "pivot": [
+    32,
+    64
+   ],
+   "rect": [
+    2,
+    1022,
+    64,
+    64
+   ]
+  },
+  {
+   "id": "aquifer_cluster_1",
+   "layer": "aquifer",
+   "kind": "cluster",
+   "repeat": "",
+   "pivot": [
+    32,
+    64
+   ],
+   "rect": [
+    70,
+    1022,
+    64,
+    64
+   ]
+  },
+  {
+   "id": "aquifer_cluster_2",
+   "layer": "aquifer",
+   "kind": "cluster",
+   "repeat": "",
+   "pivot": [
+    32,
+    64
+   ],
+   "rect": [
+    138,
+    1022,
+    64,
+    64
+   ]
+  },
+  {
+   "id": "aquifer_pendants_0",
+   "layer": "aquifer",
+   "kind": "pendants",
+   "repeat": "",
+   "pivot": [
+    32,
+    0
+   ],
+   "rect": [
+    206,
+    1022,
+    64,
+    64
+   ]
+  },
+  {
+   "id": "aquifer_spires_1",
+   "layer": "aquifer",
+   "kind": "spires",
+   "repeat": "",
+   "pivot": [
+    32,
+    64
+   ],
+   "rect": [
+    274,
+    1022,
+    64,
+    64
+   ]
+  },
+  {
+   "id": "aquifer_pendants_2",
+   "layer": "aquifer",
+   "kind": "pendants",
+   "repeat": "",
+   "pivot": [
+    32,
+    0
+   ],
+   "rect": [
+    342,
+    1022,
+    64,
+    64
+   ]
+  },
+  {
+   "id": "marble_fill_0",
+   "layer": "marble",
+   "kind": "fill",
+   "repeat": "xy",
+   "pivot": [
+    0,
+    0
+   ],
+   "rect": [
+    410,
+    1022,
+    64,
+    64
+   ]
+  },
+  {
+   "id": "marble_fill_1",
+   "layer": "marble",
+   "kind": "fill",
+   "repeat": "xy",
+   "pivot": [
+    0,
+    0
+   ],
+   "rect": [
+    478,
+    1022,
+    64,
+    64
+   ]
+  },
+  {
+   "id": "marble_fill_2",
+   "layer": "marble",
+   "kind": "fill",
+   "repeat": "xy",
+   "pivot": [
+    0,
+    0
+   ],
+   "rect": [
+    2,
+    1090,
+    64,
+    64
+   ]
+  },
+  {
+   "id": "marble_floor_0",
+   "layer": "marble",
+   "kind": "floor",
+   "repeat": "x",
+   "pivot": [
+    0,
+    0
+   ],
+   "rect": [
+    70,
+    1090,
+    64,
+    64
+   ]
+  },
+  {
+   "id": "marble_ceiling_0",
+   "layer": "marble",
+   "kind": "ceiling",
+   "repeat": "x",
+   "pivot": [
+    0,
+    0
+   ],
+   "rect": [
+    138,
+    1090,
+    64,
+    64
+   ]
+  },
+  {
+   "id": "marble_outcrop_0",
+   "layer": "marble",
+   "kind": "outcrop",
+   "repeat": "",
+   "pivot": [
+    32,
+    64
+   ],
+   "rect": [
+    206,
+    1090,
+    64,
+    64
+   ]
+  },
+  {
+   "id": "marble_outcrop_1",
+   "layer": "marble",
+   "kind": "outcrop",
+   "repeat": "",
+   "pivot": [
+    32,
+    64
+   ],
+   "rect": [
+    274,
+    1090,
+    64,
+    64
+   ]
+  },
+  {
+   "id": "marble_outcrop_2",
+   "layer": "marble",
+   "kind": "outcrop",
+   "repeat": "",
+   "pivot": [
+    32,
+    64
+   ],
+   "rect": [
+    342,
+    1090,
+    64,
+    64
+   ]
+  },
+  {
+   "id": "marble_outcrop_3",
+   "layer": "marble",
+   "kind": "outcrop",
+   "repeat": "",
+   "pivot": [
+    32,
+    64
+   ],
+   "rect": [
+    410,
+    1090,
+    64,
+    64
+   ]
+  },
+  {
+   "id": "marble_vein_0",
+   "layer": "marble",
+   "kind": "vein",
+   "repeat": "",
+   "pivot": [
+    32,
+    32
+   ],
+   "rect": [
+    478,
+    1090,
+    64,
+    64
+   ]
+  },
+  {
+   "id": "marble_vein_1",
+   "layer": "marble",
+   "kind": "vein",
+   "repeat": "",
+   "pivot": [
+    32,
+    32
+   ],
+   "rect": [
+    2,
+    1158,
+    64,
+    64
+   ]
+  },
+  {
+   "id": "marble_vein_2",
+   "layer": "marble",
+   "kind": "vein",
+   "repeat": "",
+   "pivot": [
+    32,
+    32
+   ],
+   "rect": [
+    70,
+    1158,
+    64,
+    64
+   ]
+  },
+  {
+   "id": "marble_cluster_0",
+   "layer": "marble",
+   "kind": "cluster",
+   "repeat": "",
+   "pivot": [
+    32,
+    64
+   ],
+   "rect": [
+    138,
+    1158,
+    64,
+    64
+   ]
+  },
+  {
+   "id": "marble_cluster_1",
+   "layer": "marble",
+   "kind": "cluster",
+   "repeat": "",
+   "pivot": [
+    32,
+    64
+   ],
+   "rect": [
+    206,
+    1158,
+    64,
+    64
+   ]
+  },
+  {
+   "id": "marble_cluster_2",
+   "layer": "marble",
+   "kind": "cluster",
+   "repeat": "",
+   "pivot": [
+    32,
+    64
+   ],
+   "rect": [
+    274,
+    1158,
+    64,
+    64
+   ]
+  },
+  {
+   "id": "marble_pendants_0",
+   "layer": "marble",
+   "kind": "pendants",
+   "repeat": "",
+   "pivot": [
+    32,
+    0
+   ],
+   "rect": [
+    342,
+    1158,
+    64,
+    64
+   ]
+  },
+  {
+   "id": "marble_spires_1",
+   "layer": "marble",
+   "kind": "spires",
+   "repeat": "",
+   "pivot": [
+    32,
+    64
+   ],
+   "rect": [
+    410,
+    1158,
+    64,
+    64
+   ]
+  },
+  {
+   "id": "marble_pendants_2",
+   "layer": "marble",
+   "kind": "pendants",
+   "repeat": "",
+   "pivot": [
+    32,
+    0
+   ],
+   "rect": [
+    478,
+    1158,
+    64,
+    64
+   ]
+  },
+  {
+   "id": "amethyst_fill_0",
+   "layer": "amethyst",
+   "kind": "fill",
+   "repeat": "xy",
+   "pivot": [
+    0,
+    0
+   ],
+   "rect": [
+    2,
+    1226,
+    64,
+    64
+   ]
+  },
+  {
+   "id": "amethyst_fill_1",
+   "layer": "amethyst",
+   "kind": "fill",
+   "repeat": "xy",
+   "pivot": [
+    0,
+    0
+   ],
+   "rect": [
+    70,
+    1226,
+    64,
+    64
+   ]
+  },
+  {
+   "id": "amethyst_fill_2",
+   "layer": "amethyst",
+   "kind": "fill",
+   "repeat": "xy",
+   "pivot": [
+    0,
+    0
+   ],
+   "rect": [
+    138,
+    1226,
+    64,
+    64
+   ]
+  },
+  {
+   "id": "amethyst_floor_0",
+   "layer": "amethyst",
+   "kind": "floor",
+   "repeat": "x",
+   "pivot": [
+    0,
+    0
+   ],
+   "rect": [
+    206,
+    1226,
+    64,
+    64
+   ]
+  },
+  {
+   "id": "amethyst_ceiling_0",
+   "layer": "amethyst",
+   "kind": "ceiling",
+   "repeat": "x",
+   "pivot": [
+    0,
+    0
+   ],
+   "rect": [
+    274,
+    1226,
+    64,
+    64
+   ]
+  },
+  {
+   "id": "amethyst_outcrop_0",
+   "layer": "amethyst",
+   "kind": "outcrop",
+   "repeat": "",
+   "pivot": [
+    32,
+    64
+   ],
+   "rect": [
+    342,
+    1226,
+    64,
+    64
+   ]
+  },
+  {
+   "id": "amethyst_outcrop_1",
+   "layer": "amethyst",
+   "kind": "outcrop",
+   "repeat": "",
+   "pivot": [
+    32,
+    64
+   ],
+   "rect": [
+    410,
+    1226,
+    64,
+    64
+   ]
+  },
+  {
+   "id": "amethyst_outcrop_2",
+   "layer": "amethyst",
+   "kind": "outcrop",
+   "repeat": "",
+   "pivot": [
+    32,
+    64
+   ],
+   "rect": [
+    478,
+    1226,
+    64,
+    64
+   ]
+  },
+  {
+   "id": "amethyst_outcrop_3",
+   "layer": "amethyst",
+   "kind": "outcrop",
+   "repeat": "",
+   "pivot": [
+    32,
+    64
+   ],
+   "rect": [
+    2,
+    1294,
+    64,
+    64
+   ]
+  },
+  {
+   "id": "amethyst_vein_0",
+   "layer": "amethyst",
+   "kind": "vein",
+   "repeat": "",
+   "pivot": [
+    32,
+    32
+   ],
+   "rect": [
+    70,
+    1294,
+    64,
+    64
+   ]
+  },
+  {
+   "id": "amethyst_vein_1",
+   "layer": "amethyst",
+   "kind": "vein",
+   "repeat": "",
+   "pivot": [
+    32,
+    32
+   ],
+   "rect": [
+    138,
+    1294,
+    64,
+    64
+   ]
+  },
+  {
+   "id": "amethyst_vein_2",
+   "layer": "amethyst",
+   "kind": "vein",
+   "repeat": "",
+   "pivot": [
+    32,
+    32
+   ],
+   "rect": [
+    206,
+    1294,
+    64,
+    64
+   ]
+  },
+  {
+   "id": "amethyst_cluster_0",
+   "layer": "amethyst",
+   "kind": "cluster",
+   "repeat": "",
+   "pivot": [
+    32,
+    64
+   ],
+   "rect": [
+    274,
+    1294,
+    64,
+    64
+   ]
+  },
+  {
+   "id": "amethyst_cluster_1",
+   "layer": "amethyst",
+   "kind": "cluster",
+   "repeat": "",
+   "pivot": [
+    32,
+    64
+   ],
+   "rect": [
+    342,
+    1294,
+    64,
+    64
+   ]
+  },
+  {
+   "id": "amethyst_cluster_2",
+   "layer": "amethyst",
+   "kind": "cluster",
+   "repeat": "",
+   "pivot": [
+    32,
+    64
+   ],
+   "rect": [
+    410,
+    1294,
+    64,
+    64
+   ]
+  },
+  {
+   "id": "amethyst_pendants_0",
+   "layer": "amethyst",
+   "kind": "pendants",
+   "repeat": "",
+   "pivot": [
+    32,
+    0
+   ],
+   "rect": [
+    478,
+    1294,
+    64,
+    64
+   ]
+  },
+  {
+   "id": "amethyst_spires_1",
+   "layer": "amethyst",
+   "kind": "spires",
+   "repeat": "",
+   "pivot": [
+    32,
+    64
+   ],
+   "rect": [
+    2,
+    1362,
+    64,
+    64
+   ]
+  },
+  {
+   "id": "amethyst_pendants_2",
+   "layer": "amethyst",
+   "kind": "pendants",
+   "repeat": "",
+   "pivot": [
+    32,
+    0
+   ],
+   "rect": [
+    70,
+    1362,
+    64,
+    64
+   ]
+  },
+  {
+   "id": "granite_fill_0",
+   "layer": "granite",
+   "kind": "fill",
+   "repeat": "xy",
+   "pivot": [
+    0,
+    0
+   ],
+   "rect": [
+    138,
+    1362,
+    64,
+    64
+   ]
+  },
+  {
+   "id": "granite_fill_1",
+   "layer": "granite",
+   "kind": "fill",
+   "repeat": "xy",
+   "pivot": [
+    0,
+    0
+   ],
+   "rect": [
+    206,
+    1362,
+    64,
+    64
+   ]
+  },
+  {
+   "id": "granite_fill_2",
+   "layer": "granite",
+   "kind": "fill",
+   "repeat": "xy",
+   "pivot": [
+    0,
+    0
+   ],
+   "rect": [
+    274,
+    1362,
+    64,
+    64
+   ]
+  },
+  {
+   "id": "granite_floor_0",
+   "layer": "granite",
+   "kind": "floor",
+   "repeat": "x",
+   "pivot": [
+    0,
+    0
+   ],
+   "rect": [
+    342,
+    1362,
+    64,
+    64
+   ]
+  },
+  {
+   "id": "granite_ceiling_0",
+   "layer": "granite",
+   "kind": "ceiling",
+   "repeat": "x",
+   "pivot": [
+    0,
+    0
+   ],
+   "rect": [
+    410,
+    1362,
+    64,
+    64
+   ]
+  },
+  {
+   "id": "granite_outcrop_0",
+   "layer": "granite",
+   "kind": "outcrop",
+   "repeat": "",
+   "pivot": [
+    32,
+    64
+   ],
+   "rect": [
+    478,
+    1362,
+    64,
+    64
+   ]
+  },
+  {
+   "id": "granite_outcrop_1",
+   "layer": "granite",
+   "kind": "outcrop",
+   "repeat": "",
+   "pivot": [
+    32,
+    64
+   ],
+   "rect": [
+    2,
+    1430,
+    64,
+    64
+   ]
+  },
+  {
+   "id": "granite_outcrop_2",
+   "layer": "granite",
+   "kind": "outcrop",
+   "repeat": "",
+   "pivot": [
+    32,
+    64
+   ],
+   "rect": [
+    70,
+    1430,
+    64,
+    64
+   ]
+  },
+  {
+   "id": "granite_outcrop_3",
+   "layer": "granite",
+   "kind": "outcrop",
+   "repeat": "",
+   "pivot": [
+    32,
+    64
+   ],
+   "rect": [
+    138,
+    1430,
+    64,
+    64
+   ]
+  },
+  {
+   "id": "granite_vein_0",
+   "layer": "granite",
+   "kind": "vein",
+   "repeat": "",
+   "pivot": [
+    32,
+    32
+   ],
+   "rect": [
+    206,
+    1430,
+    64,
+    64
+   ]
+  },
+  {
+   "id": "granite_vein_1",
+   "layer": "granite",
+   "kind": "vein",
+   "repeat": "",
+   "pivot": [
+    32,
+    32
+   ],
+   "rect": [
+    274,
+    1430,
+    64,
+    64
+   ]
+  },
+  {
+   "id": "granite_vein_2",
+   "layer": "granite",
+   "kind": "vein",
+   "repeat": "",
+   "pivot": [
+    32,
+    32
+   ],
+   "rect": [
+    342,
+    1430,
+    64,
+    64
+   ]
+  },
+  {
+   "id": "granite_cluster_0",
+   "layer": "granite",
+   "kind": "cluster",
+   "repeat": "",
+   "pivot": [
+    32,
+    64
+   ],
+   "rect": [
+    410,
+    1430,
+    64,
+    64
+   ]
+  },
+  {
+   "id": "granite_cluster_1",
+   "layer": "granite",
+   "kind": "cluster",
+   "repeat": "",
+   "pivot": [
+    32,
+    64
+   ],
+   "rect": [
+    478,
+    1430,
+    64,
+    64
+   ]
+  },
+  {
+   "id": "granite_cluster_2",
+   "layer": "granite",
+   "kind": "cluster",
+   "repeat": "",
+   "pivot": [
+    32,
+    64
+   ],
+   "rect": [
+    2,
+    1498,
+    64,
+    64
+   ]
+  },
+  {
+   "id": "granite_pendants_0",
+   "layer": "granite",
+   "kind": "pendants",
+   "repeat": "",
+   "pivot": [
+    32,
+    0
+   ],
+   "rect": [
+    70,
+    1498,
+    64,
+    64
+   ]
+  },
+  {
+   "id": "granite_spires_1",
+   "layer": "granite",
+   "kind": "spires",
+   "repeat": "",
+   "pivot": [
+    32,
+    64
+   ],
+   "rect": [
+    138,
+    1498,
+    64,
+    64
+   ]
+  },
+  {
+   "id": "granite_pendants_2",
+   "layer": "granite",
+   "kind": "pendants",
+   "repeat": "",
+   "pivot": [
+    32,
+    0
+   ],
+   "rect": [
+    206,
+    1498,
+    64,
+    64
+   ]
+  },
+  {
+   "id": "basalt_fill_0",
+   "layer": "basalt",
+   "kind": "fill",
+   "repeat": "xy",
+   "pivot": [
+    0,
+    0
+   ],
+   "rect": [
+    274,
+    1498,
+    64,
+    64
+   ]
+  },
+  {
+   "id": "basalt_fill_1",
+   "layer": "basalt",
+   "kind": "fill",
+   "repeat": "xy",
+   "pivot": [
+    0,
+    0
+   ],
+   "rect": [
+    342,
+    1498,
+    64,
+    64
+   ]
+  },
+  {
+   "id": "basalt_fill_2",
+   "layer": "basalt",
+   "kind": "fill",
+   "repeat": "xy",
+   "pivot": [
+    0,
+    0
+   ],
+   "rect": [
+    410,
+    1498,
+    64,
+    64
+   ]
+  },
+  {
+   "id": "basalt_floor_0",
+   "layer": "basalt",
+   "kind": "floor",
+   "repeat": "x",
+   "pivot": [
+    0,
+    0
+   ],
+   "rect": [
+    478,
+    1498,
+    64,
+    64
+   ]
+  },
+  {
+   "id": "basalt_ceiling_0",
+   "layer": "basalt",
+   "kind": "ceiling",
+   "repeat": "x",
+   "pivot": [
+    0,
+    0
+   ],
+   "rect": [
+    2,
+    1566,
+    64,
+    64
+   ]
+  },
+  {
+   "id": "basalt_outcrop_0",
+   "layer": "basalt",
+   "kind": "outcrop",
+   "repeat": "",
+   "pivot": [
+    32,
+    64
+   ],
+   "rect": [
+    70,
+    1566,
+    64,
+    64
+   ]
+  },
+  {
+   "id": "basalt_outcrop_1",
+   "layer": "basalt",
+   "kind": "outcrop",
+   "repeat": "",
+   "pivot": [
+    32,
+    64
+   ],
+   "rect": [
+    138,
+    1566,
+    64,
+    64
+   ]
+  },
+  {
+   "id": "basalt_outcrop_2",
+   "layer": "basalt",
+   "kind": "outcrop",
+   "repeat": "",
+   "pivot": [
+    32,
+    64
+   ],
+   "rect": [
+    206,
+    1566,
+    64,
+    64
+   ]
+  },
+  {
+   "id": "basalt_outcrop_3",
+   "layer": "basalt",
+   "kind": "outcrop",
+   "repeat": "",
+   "pivot": [
+    32,
+    64
+   ],
+   "rect": [
+    274,
+    1566,
+    64,
+    64
+   ]
+  },
+  {
+   "id": "basalt_vein_0",
+   "layer": "basalt",
+   "kind": "vein",
+   "repeat": "",
+   "pivot": [
+    32,
+    32
+   ],
+   "rect": [
+    342,
+    1566,
+    64,
+    64
+   ]
+  },
+  {
+   "id": "basalt_vein_1",
+   "layer": "basalt",
+   "kind": "vein",
+   "repeat": "",
+   "pivot": [
+    32,
+    32
+   ],
+   "rect": [
+    410,
+    1566,
+    64,
+    64
+   ]
+  },
+  {
+   "id": "basalt_vein_2",
+   "layer": "basalt",
+   "kind": "vein",
+   "repeat": "",
+   "pivot": [
+    32,
+    32
+   ],
+   "rect": [
+    478,
+    1566,
+    64,
+    64
+   ]
+  },
+  {
+   "id": "basalt_cluster_0",
+   "layer": "basalt",
+   "kind": "cluster",
+   "repeat": "",
+   "pivot": [
+    32,
+    64
+   ],
+   "rect": [
+    2,
+    1634,
+    64,
+    64
+   ]
+  },
+  {
+   "id": "basalt_cluster_1",
+   "layer": "basalt",
+   "kind": "cluster",
+   "repeat": "",
+   "pivot": [
+    32,
+    64
+   ],
+   "rect": [
+    70,
+    1634,
+    64,
+    64
+   ]
+  },
+  {
+   "id": "basalt_cluster_2",
+   "layer": "basalt",
+   "kind": "cluster",
+   "repeat": "",
+   "pivot": [
+    32,
+    64
+   ],
+   "rect": [
+    138,
+    1634,
+    64,
+    64
+   ]
+  },
+  {
+   "id": "basalt_pendants_0",
+   "layer": "basalt",
+   "kind": "pendants",
+   "repeat": "",
+   "pivot": [
+    32,
+    0
+   ],
+   "rect": [
+    206,
+    1634,
+    64,
+    64
+   ]
+  },
+  {
+   "id": "basalt_spires_1",
+   "layer": "basalt",
+   "kind": "spires",
+   "repeat": "",
+   "pivot": [
+    32,
+    64
+   ],
+   "rect": [
+    274,
+    1634,
+    64,
+    64
+   ]
+  },
+  {
+   "id": "basalt_pendants_2",
+   "layer": "basalt",
+   "kind": "pendants",
+   "repeat": "",
+   "pivot": [
+    32,
+    0
+   ],
+   "rect": [
+    342,
+    1634,
+    64,
+    64
+   ]
+  },
+  {
+   "id": "olivine_fill_0",
+   "layer": "olivine",
+   "kind": "fill",
+   "repeat": "xy",
+   "pivot": [
+    0,
+    0
+   ],
+   "rect": [
+    410,
+    1634,
+    64,
+    64
+   ]
+  },
+  {
+   "id": "olivine_fill_1",
+   "layer": "olivine",
+   "kind": "fill",
+   "repeat": "xy",
+   "pivot": [
+    0,
+    0
+   ],
+   "rect": [
+    478,
+    1634,
+    64,
+    64
+   ]
+  },
+  {
+   "id": "olivine_fill_2",
+   "layer": "olivine",
+   "kind": "fill",
+   "repeat": "xy",
+   "pivot": [
+    0,
+    0
+   ],
+   "rect": [
+    2,
+    1702,
+    64,
+    64
+   ]
+  },
+  {
+   "id": "olivine_floor_0",
+   "layer": "olivine",
+   "kind": "floor",
+   "repeat": "x",
+   "pivot": [
+    0,
+    0
+   ],
+   "rect": [
+    70,
+    1702,
+    64,
+    64
+   ]
+  },
+  {
+   "id": "olivine_ceiling_0",
+   "layer": "olivine",
+   "kind": "ceiling",
+   "repeat": "x",
+   "pivot": [
+    0,
+    0
+   ],
+   "rect": [
+    138,
+    1702,
+    64,
+    64
+   ]
+  },
+  {
+   "id": "olivine_outcrop_0",
+   "layer": "olivine",
+   "kind": "outcrop",
+   "repeat": "",
+   "pivot": [
+    32,
+    64
+   ],
+   "rect": [
+    206,
+    1702,
+    64,
+    64
+   ]
+  },
+  {
+   "id": "olivine_outcrop_1",
+   "layer": "olivine",
+   "kind": "outcrop",
+   "repeat": "",
+   "pivot": [
+    32,
+    64
+   ],
+   "rect": [
+    274,
+    1702,
+    64,
+    64
+   ]
+  },
+  {
+   "id": "olivine_outcrop_2",
+   "layer": "olivine",
+   "kind": "outcrop",
+   "repeat": "",
+   "pivot": [
+    32,
+    64
+   ],
+   "rect": [
+    342,
+    1702,
+    64,
+    64
+   ]
+  },
+  {
+   "id": "olivine_outcrop_3",
+   "layer": "olivine",
+   "kind": "outcrop",
+   "repeat": "",
+   "pivot": [
+    32,
+    64
+   ],
+   "rect": [
+    410,
+    1702,
+    64,
+    64
+   ]
+  },
+  {
+   "id": "olivine_vein_0",
+   "layer": "olivine",
+   "kind": "vein",
+   "repeat": "",
+   "pivot": [
+    32,
+    32
+   ],
+   "rect": [
+    478,
+    1702,
+    64,
+    64
+   ]
+  },
+  {
+   "id": "olivine_vein_1",
+   "layer": "olivine",
+   "kind": "vein",
+   "repeat": "",
+   "pivot": [
+    32,
+    32
+   ],
+   "rect": [
+    2,
+    1770,
+    64,
+    64
+   ]
+  },
+  {
+   "id": "olivine_vein_2",
+   "layer": "olivine",
+   "kind": "vein",
+   "repeat": "",
+   "pivot": [
+    32,
+    32
+   ],
+   "rect": [
+    70,
+    1770,
+    64,
+    64
+   ]
+  },
+  {
+   "id": "olivine_cluster_0",
+   "layer": "olivine",
+   "kind": "cluster",
+   "repeat": "",
+   "pivot": [
+    32,
+    64
+   ],
+   "rect": [
+    138,
+    1770,
+    64,
+    64
+   ]
+  },
+  {
+   "id": "olivine_cluster_1",
+   "layer": "olivine",
+   "kind": "cluster",
+   "repeat": "",
+   "pivot": [
+    32,
+    64
+   ],
+   "rect": [
+    206,
+    1770,
+    64,
+    64
+   ]
+  },
+  {
+   "id": "olivine_cluster_2",
+   "layer": "olivine",
+   "kind": "cluster",
+   "repeat": "",
+   "pivot": [
+    32,
+    64
+   ],
+   "rect": [
+    274,
+    1770,
+    64,
+    64
+   ]
+  },
+  {
+   "id": "olivine_pendants_0",
+   "layer": "olivine",
+   "kind": "pendants",
+   "repeat": "",
+   "pivot": [
+    32,
+    0
+   ],
+   "rect": [
+    342,
+    1770,
+    64,
+    64
+   ]
+  },
+  {
+   "id": "olivine_spires_1",
+   "layer": "olivine",
+   "kind": "spires",
+   "repeat": "",
+   "pivot": [
+    32,
+    64
+   ],
+   "rect": [
+    410,
+    1770,
+    64,
+    64
+   ]
+  },
+  {
+   "id": "olivine_pendants_2",
+   "layer": "olivine",
+   "kind": "pendants",
+   "repeat": "",
+   "pivot": [
+    32,
+    0
+   ],
+   "rect": [
+    478,
+    1770,
+    64,
+    64
+   ]
+  },
+  {
+   "id": "transition_fill_0",
+   "layer": "transition",
+   "kind": "fill",
+   "repeat": "xy",
+   "pivot": [
+    0,
+    0
+   ],
+   "rect": [
+    2,
+    1838,
+    64,
+    64
+   ]
+  },
+  {
+   "id": "transition_fill_1",
+   "layer": "transition",
+   "kind": "fill",
+   "repeat": "xy",
+   "pivot": [
+    0,
+    0
+   ],
+   "rect": [
+    70,
+    1838,
+    64,
+    64
+   ]
+  },
+  {
+   "id": "transition_fill_2",
+   "layer": "transition",
+   "kind": "fill",
+   "repeat": "xy",
+   "pivot": [
+    0,
+    0
+   ],
+   "rect": [
+    138,
+    1838,
+    64,
+    64
+   ]
+  },
+  {
+   "id": "transition_floor_0",
+   "layer": "transition",
+   "kind": "floor",
+   "repeat": "x",
+   "pivot": [
+    0,
+    0
+   ],
+   "rect": [
+    206,
+    1838,
+    64,
+    64
+   ]
+  },
+  {
+   "id": "transition_ceiling_0",
+   "layer": "transition",
+   "kind": "ceiling",
+   "repeat": "x",
+   "pivot": [
+    0,
+    0
+   ],
+   "rect": [
+    274,
+    1838,
+    64,
+    64
+   ]
+  },
+  {
+   "id": "transition_outcrop_0",
+   "layer": "transition",
+   "kind": "outcrop",
+   "repeat": "",
+   "pivot": [
+    32,
+    64
+   ],
+   "rect": [
+    342,
+    1838,
+    64,
+    64
+   ]
+  },
+  {
+   "id": "transition_outcrop_1",
+   "layer": "transition",
+   "kind": "outcrop",
+   "repeat": "",
+   "pivot": [
+    32,
+    64
+   ],
+   "rect": [
+    410,
+    1838,
+    64,
+    64
+   ]
+  },
+  {
+   "id": "transition_outcrop_2",
+   "layer": "transition",
+   "kind": "outcrop",
+   "repeat": "",
+   "pivot": [
+    32,
+    64
+   ],
+   "rect": [
+    478,
+    1838,
+    64,
+    64
+   ]
+  },
+  {
+   "id": "transition_outcrop_3",
+   "layer": "transition",
+   "kind": "outcrop",
+   "repeat": "",
+   "pivot": [
+    32,
+    64
+   ],
+   "rect": [
+    2,
+    1906,
+    64,
+    64
+   ]
+  },
+  {
+   "id": "transition_vein_0",
+   "layer": "transition",
+   "kind": "vein",
+   "repeat": "",
+   "pivot": [
+    32,
+    32
+   ],
+   "rect": [
+    70,
+    1906,
+    64,
+    64
+   ]
+  },
+  {
+   "id": "transition_vein_1",
+   "layer": "transition",
+   "kind": "vein",
+   "repeat": "",
+   "pivot": [
+    32,
+    32
+   ],
+   "rect": [
+    138,
+    1906,
+    64,
+    64
+   ]
+  },
+  {
+   "id": "transition_vein_2",
+   "layer": "transition",
+   "kind": "vein",
+   "repeat": "",
+   "pivot": [
+    32,
+    32
+   ],
+   "rect": [
+    206,
+    1906,
+    64,
+    64
+   ]
+  },
+  {
+   "id": "transition_cluster_0",
+   "layer": "transition",
+   "kind": "cluster",
+   "repeat": "",
+   "pivot": [
+    32,
+    64
+   ],
+   "rect": [
+    274,
+    1906,
+    64,
+    64
+   ]
+  },
+  {
+   "id": "transition_cluster_1",
+   "layer": "transition",
+   "kind": "cluster",
+   "repeat": "",
+   "pivot": [
+    32,
+    64
+   ],
+   "rect": [
+    342,
+    1906,
+    64,
+    64
+   ]
+  },
+  {
+   "id": "transition_cluster_2",
+   "layer": "transition",
+   "kind": "cluster",
+   "repeat": "",
+   "pivot": [
+    32,
+    64
+   ],
+   "rect": [
+    410,
+    1906,
+    64,
+    64
+   ]
+  },
+  {
+   "id": "transition_pendants_0",
+   "layer": "transition",
+   "kind": "pendants",
+   "repeat": "",
+   "pivot": [
+    32,
+    0
+   ],
+   "rect": [
+    478,
+    1906,
+    64,
+    64
+   ]
+  },
+  {
+   "id": "transition_spires_1",
+   "layer": "transition",
+   "kind": "spires",
+   "repeat": "",
+   "pivot": [
+    32,
+    64
+   ],
+   "rect": [
+    2,
+    1974,
+    64,
+    64
+   ]
+  },
+  {
+   "id": "transition_pendants_2",
+   "layer": "transition",
+   "kind": "pendants",
+   "repeat": "",
+   "pivot": [
+    32,
+    0
+   ],
+   "rect": [
+    70,
+    1974,
+    64,
+    64
+   ]
+  },
+  {
+   "id": "mantle_fill_0",
+   "layer": "mantle",
+   "kind": "fill",
+   "repeat": "xy",
+   "pivot": [
+    0,
+    0
+   ],
+   "rect": [
+    138,
+    1974,
+    64,
+    64
+   ]
+  },
+  {
+   "id": "mantle_fill_1",
+   "layer": "mantle",
+   "kind": "fill",
+   "repeat": "xy",
+   "pivot": [
+    0,
+    0
+   ],
+   "rect": [
+    206,
+    1974,
+    64,
+    64
+   ]
+  },
+  {
+   "id": "mantle_fill_2",
+   "layer": "mantle",
+   "kind": "fill",
+   "repeat": "xy",
+   "pivot": [
+    0,
+    0
+   ],
+   "rect": [
+    274,
+    1974,
+    64,
+    64
+   ]
+  },
+  {
+   "id": "mantle_floor_0",
+   "layer": "mantle",
+   "kind": "floor",
+   "repeat": "x",
+   "pivot": [
+    0,
+    0
+   ],
+   "rect": [
+    342,
+    1974,
+    64,
+    64
+   ]
+  },
+  {
+   "id": "mantle_ceiling_0",
+   "layer": "mantle",
+   "kind": "ceiling",
+   "repeat": "x",
+   "pivot": [
+    0,
+    0
+   ],
+   "rect": [
+    410,
+    1974,
+    64,
+    64
+   ]
+  },
+  {
+   "id": "mantle_outcrop_0",
+   "layer": "mantle",
+   "kind": "outcrop",
+   "repeat": "",
+   "pivot": [
+    32,
+    64
+   ],
+   "rect": [
+    478,
+    1974,
+    64,
+    64
+   ]
+  },
+  {
+   "id": "mantle_outcrop_1",
+   "layer": "mantle",
+   "kind": "outcrop",
+   "repeat": "",
+   "pivot": [
+    32,
+    64
+   ],
+   "rect": [
+    2,
+    2042,
+    64,
+    64
+   ]
+  },
+  {
+   "id": "mantle_outcrop_2",
+   "layer": "mantle",
+   "kind": "outcrop",
+   "repeat": "",
+   "pivot": [
+    32,
+    64
+   ],
+   "rect": [
+    70,
+    2042,
+    64,
+    64
+   ]
+  },
+  {
+   "id": "mantle_outcrop_3",
+   "layer": "mantle",
+   "kind": "outcrop",
+   "repeat": "",
+   "pivot": [
+    32,
+    64
+   ],
+   "rect": [
+    138,
+    2042,
+    64,
+    64
+   ]
+  },
+  {
+   "id": "mantle_vein_0",
+   "layer": "mantle",
+   "kind": "vein",
+   "repeat": "",
+   "pivot": [
+    32,
+    32
+   ],
+   "rect": [
+    206,
+    2042,
+    64,
+    64
+   ]
+  },
+  {
+   "id": "mantle_vein_1",
+   "layer": "mantle",
+   "kind": "vein",
+   "repeat": "",
+   "pivot": [
+    32,
+    32
+   ],
+   "rect": [
+    274,
+    2042,
+    64,
+    64
+   ]
+  },
+  {
+   "id": "mantle_vein_2",
+   "layer": "mantle",
+   "kind": "vein",
+   "repeat": "",
+   "pivot": [
+    32,
+    32
+   ],
+   "rect": [
+    342,
+    2042,
+    64,
+    64
+   ]
+  },
+  {
+   "id": "mantle_cluster_0",
+   "layer": "mantle",
+   "kind": "cluster",
+   "repeat": "",
+   "pivot": [
+    32,
+    64
+   ],
+   "rect": [
+    410,
+    2042,
+    64,
+    64
+   ]
+  },
+  {
+   "id": "mantle_cluster_1",
+   "layer": "mantle",
+   "kind": "cluster",
+   "repeat": "",
+   "pivot": [
+    32,
+    64
+   ],
+   "rect": [
+    478,
+    2042,
+    64,
+    64
+   ]
+  },
+  {
+   "id": "mantle_cluster_2",
+   "layer": "mantle",
+   "kind": "cluster",
+   "repeat": "",
+   "pivot": [
+    32,
+    64
+   ],
+   "rect": [
+    2,
+    2110,
+    64,
+    64
+   ]
+  },
+  {
+   "id": "mantle_pendants_0",
+   "layer": "mantle",
+   "kind": "pendants",
+   "repeat": "",
+   "pivot": [
+    32,
+    0
+   ],
+   "rect": [
+    70,
+    2110,
+    64,
+    64
+   ]
+  },
+  {
+   "id": "mantle_spires_1",
+   "layer": "mantle",
+   "kind": "spires",
+   "repeat": "",
+   "pivot": [
+    32,
+    64
+   ],
+   "rect": [
+    138,
+    2110,
+    64,
+    64
+   ]
+  },
+  {
+   "id": "mantle_pendants_2",
+   "layer": "mantle",
+   "kind": "pendants",
+   "repeat": "",
+   "pivot": [
+    32,
+    0
+   ],
+   "rect": [
+    206,
+    2110,
+    64,
+    64
+   ]
+  },
+  {
+   "id": "outer_core_fill_0",
+   "layer": "outer_core",
+   "kind": "fill",
+   "repeat": "xy",
+   "pivot": [
+    0,
+    0
+   ],
+   "rect": [
+    274,
+    2110,
+    64,
+    64
+   ]
+  },
+  {
+   "id": "outer_core_fill_1",
+   "layer": "outer_core",
+   "kind": "fill",
+   "repeat": "xy",
+   "pivot": [
+    0,
+    0
+   ],
+   "rect": [
+    342,
+    2110,
+    64,
+    64
+   ]
+  },
+  {
+   "id": "outer_core_fill_2",
+   "layer": "outer_core",
+   "kind": "fill",
+   "repeat": "xy",
+   "pivot": [
+    0,
+    0
+   ],
+   "rect": [
+    410,
+    2110,
+    64,
+    64
+   ]
+  },
+  {
+   "id": "outer_core_floor_0",
+   "layer": "outer_core",
+   "kind": "floor",
+   "repeat": "x",
+   "pivot": [
+    0,
+    0
+   ],
+   "rect": [
+    478,
+    2110,
+    64,
+    64
+   ]
+  },
+  {
+   "id": "outer_core_ceiling_0",
+   "layer": "outer_core",
+   "kind": "ceiling",
+   "repeat": "x",
+   "pivot": [
+    0,
+    0
+   ],
+   "rect": [
+    2,
+    2178,
+    64,
+    64
+   ]
+  },
+  {
+   "id": "outer_core_outcrop_0",
+   "layer": "outer_core",
+   "kind": "outcrop",
+   "repeat": "",
+   "pivot": [
+    32,
+    64
+   ],
+   "rect": [
+    70,
+    2178,
+    64,
+    64
+   ]
+  },
+  {
+   "id": "outer_core_outcrop_1",
+   "layer": "outer_core",
+   "kind": "outcrop",
+   "repeat": "",
+   "pivot": [
+    32,
+    64
+   ],
+   "rect": [
+    138,
+    2178,
+    64,
+    64
+   ]
+  },
+  {
+   "id": "outer_core_outcrop_2",
+   "layer": "outer_core",
+   "kind": "outcrop",
+   "repeat": "",
+   "pivot": [
+    32,
+    64
+   ],
+   "rect": [
+    206,
+    2178,
+    64,
+    64
+   ]
+  },
+  {
+   "id": "outer_core_outcrop_3",
+   "layer": "outer_core",
+   "kind": "outcrop",
+   "repeat": "",
+   "pivot": [
+    32,
+    64
+   ],
+   "rect": [
+    274,
+    2178,
+    64,
+    64
+   ]
+  },
+  {
+   "id": "outer_core_vein_0",
+   "layer": "outer_core",
+   "kind": "vein",
+   "repeat": "",
+   "pivot": [
+    32,
+    32
+   ],
+   "rect": [
+    342,
+    2178,
+    64,
+    64
+   ]
+  },
+  {
+   "id": "outer_core_vein_1",
+   "layer": "outer_core",
+   "kind": "vein",
+   "repeat": "",
+   "pivot": [
+    32,
+    32
+   ],
+   "rect": [
+    410,
+    2178,
+    64,
+    64
+   ]
+  },
+  {
+   "id": "outer_core_vein_2",
+   "layer": "outer_core",
+   "kind": "vein",
+   "repeat": "",
+   "pivot": [
+    32,
+    32
+   ],
+   "rect": [
+    478,
+    2178,
+    64,
+    64
+   ]
+  },
+  {
+   "id": "outer_core_cluster_0",
+   "layer": "outer_core",
+   "kind": "cluster",
+   "repeat": "",
+   "pivot": [
+    32,
+    64
+   ],
+   "rect": [
+    2,
+    2246,
+    64,
+    64
+   ]
+  },
+  {
+   "id": "outer_core_cluster_1",
+   "layer": "outer_core",
+   "kind": "cluster",
+   "repeat": "",
+   "pivot": [
+    32,
+    64
+   ],
+   "rect": [
+    70,
+    2246,
+    64,
+    64
+   ]
+  },
+  {
+   "id": "outer_core_cluster_2",
+   "layer": "outer_core",
+   "kind": "cluster",
+   "repeat": "",
+   "pivot": [
+    32,
+    64
+   ],
+   "rect": [
+    138,
+    2246,
+    64,
+    64
+   ]
+  },
+  {
+   "id": "outer_core_pendants_0",
+   "layer": "outer_core",
+   "kind": "pendants",
+   "repeat": "",
+   "pivot": [
+    32,
+    0
+   ],
+   "rect": [
+    206,
+    2246,
+    64,
+    64
+   ]
+  },
+  {
+   "id": "outer_core_spires_1",
+   "layer": "outer_core",
+   "kind": "spires",
+   "repeat": "",
+   "pivot": [
+    32,
+    64
+   ],
+   "rect": [
+    274,
+    2246,
+    64,
+    64
+   ]
+  },
+  {
+   "id": "outer_core_pendants_2",
+   "layer": "outer_core",
+   "kind": "pendants",
+   "repeat": "",
+   "pivot": [
+    32,
+    0
+   ],
+   "rect": [
+    342,
+    2246,
+    64,
+    64
+   ]
+  },
+  {
+   "id": "inner_core_fill_0",
+   "layer": "inner_core",
+   "kind": "fill",
+   "repeat": "xy",
+   "pivot": [
+    0,
+    0
+   ],
+   "rect": [
+    410,
+    2246,
+    64,
+    64
+   ]
+  },
+  {
+   "id": "inner_core_fill_1",
+   "layer": "inner_core",
+   "kind": "fill",
+   "repeat": "xy",
+   "pivot": [
+    0,
+    0
+   ],
+   "rect": [
+    478,
+    2246,
+    64,
+    64
+   ]
+  },
+  {
+   "id": "inner_core_fill_2",
+   "layer": "inner_core",
+   "kind": "fill",
+   "repeat": "xy",
+   "pivot": [
+    0,
+    0
+   ],
+   "rect": [
+    2,
+    2314,
+    64,
+    64
+   ]
+  },
+  {
+   "id": "inner_core_floor_0",
+   "layer": "inner_core",
+   "kind": "floor",
+   "repeat": "x",
+   "pivot": [
+    0,
+    0
+   ],
+   "rect": [
+    70,
+    2314,
+    64,
+    64
+   ]
+  },
+  {
+   "id": "inner_core_ceiling_0",
+   "layer": "inner_core",
+   "kind": "ceiling",
+   "repeat": "x",
+   "pivot": [
+    0,
+    0
+   ],
+   "rect": [
+    138,
+    2314,
+    64,
+    64
+   ]
+  },
+  {
+   "id": "inner_core_outcrop_0",
+   "layer": "inner_core",
+   "kind": "outcrop",
+   "repeat": "",
+   "pivot": [
+    32,
+    64
+   ],
+   "rect": [
+    206,
+    2314,
+    64,
+    64
+   ]
+  },
+  {
+   "id": "inner_core_outcrop_1",
+   "layer": "inner_core",
+   "kind": "outcrop",
+   "repeat": "",
+   "pivot": [
+    32,
+    64
+   ],
+   "rect": [
+    274,
+    2314,
+    64,
+    64
+   ]
+  },
+  {
+   "id": "inner_core_outcrop_2",
+   "layer": "inner_core",
+   "kind": "outcrop",
+   "repeat": "",
+   "pivot": [
+    32,
+    64
+   ],
+   "rect": [
+    342,
+    2314,
+    64,
+    64
+   ]
+  },
+  {
+   "id": "inner_core_outcrop_3",
+   "layer": "inner_core",
+   "kind": "outcrop",
+   "repeat": "",
+   "pivot": [
+    32,
+    64
+   ],
+   "rect": [
+    410,
+    2314,
+    64,
+    64
+   ]
+  },
+  {
+   "id": "inner_core_vein_0",
+   "layer": "inner_core",
+   "kind": "vein",
+   "repeat": "",
+   "pivot": [
+    32,
+    32
+   ],
+   "rect": [
+    478,
+    2314,
+    64,
+    64
+   ]
+  },
+  {
+   "id": "inner_core_vein_1",
+   "layer": "inner_core",
+   "kind": "vein",
+   "repeat": "",
+   "pivot": [
+    32,
+    32
+   ],
+   "rect": [
+    2,
+    2382,
+    64,
+    64
+   ]
+  },
+  {
+   "id": "inner_core_vein_2",
+   "layer": "inner_core",
+   "kind": "vein",
+   "repeat": "",
+   "pivot": [
+    32,
+    32
+   ],
+   "rect": [
+    70,
+    2382,
+    64,
+    64
+   ]
+  },
+  {
+   "id": "inner_core_cluster_0",
+   "layer": "inner_core",
+   "kind": "cluster",
+   "repeat": "",
+   "pivot": [
+    32,
+    64
+   ],
+   "rect": [
+    138,
+    2382,
+    64,
+    64
+   ]
+  },
+  {
+   "id": "inner_core_cluster_1",
+   "layer": "inner_core",
+   "kind": "cluster",
+   "repeat": "",
+   "pivot": [
+    32,
+    64
+   ],
+   "rect": [
+    206,
+    2382,
+    64,
+    64
+   ]
+  },
+  {
+   "id": "inner_core_cluster_2",
+   "layer": "inner_core",
+   "kind": "cluster",
+   "repeat": "",
+   "pivot": [
+    32,
+    64
+   ],
+   "rect": [
+    274,
+    2382,
+    64,
+    64
+   ]
+  },
+  {
+   "id": "inner_core_pendants_0",
+   "layer": "inner_core",
+   "kind": "pendants",
+   "repeat": "",
+   "pivot": [
+    32,
+    0
+   ],
+   "rect": [
+    342,
+    2382,
+    64,
+    64
+   ]
+  },
+  {
+   "id": "inner_core_spires_1",
+   "layer": "inner_core",
+   "kind": "spires",
+   "repeat": "",
+   "pivot": [
+    32,
+    64
+   ],
+   "rect": [
+    410,
+    2382,
+    64,
+    64
+   ]
+  },
+  {
+   "id": "inner_core_pendants_2",
+   "layer": "inner_core",
+   "kind": "pendants",
+   "repeat": "",
+   "pivot": [
+    32,
+    0
+   ],
+   "rect": [
+    478,
+    2382,
+    64,
+    64
+   ]
+  },
+  {
+   "id": "oak_roots",
+   "layer": "roots",
+   "kind": "prop",
+   "repeat": "",
+   "pivot": [
+    32,
+    64
+   ],
+   "rect": [
+    2,
+    2450,
+    64,
+    64
+   ]
+  },
+  {
+   "id": "stump",
+   "layer": "humus",
+   "kind": "prop",
+   "repeat": "",
+   "pivot": [
+    32,
+    64
+   ],
+   "rect": [
+    70,
+    2450,
+    64,
+    64
+   ]
+  },
+  {
+   "id": "skull",
+   "layer": "roots",
+   "kind": "prop",
+   "repeat": "",
+   "pivot": [
+    32,
+    64
+   ],
+   "rect": [
+    138,
+    2450,
+    64,
+    64
+   ]
+  },
+  {
+   "id": "fungi",
+   "layer": "humus",
+   "kind": "prop",
+   "repeat": "",
+   "pivot": [
+    32,
+    64
+   ],
+   "rect": [
+    206,
+    2450,
+    64,
+    64
+   ]
+  },
+  {
+   "id": "moss_rock",
+   "layer": "humus",
+   "kind": "prop",
+   "repeat": "",
+   "pivot": [
+    32,
+    64
+   ],
+   "rect": [
+    274,
+    2450,
+    64,
+    64
+   ]
+  },
+  {
+   "id": "fern",
+   "layer": "humus",
+   "kind": "prop",
+   "repeat": "",
+   "pivot": [
+    32,
+    64
+   ],
+   "rect": [
+    342,
+    2450,
+    64,
+    64
+   ]
+  },
+  {
+   "id": "ammonite",
+   "layer": "sandstone",
+   "kind": "prop",
+   "repeat": "",
+   "pivot": [
+    32,
+    64
+   ],
+   "rect": [
+    410,
+    2450,
+    64,
+    64
+   ]
+  },
+  {
+   "id": "fish_fossil",
+   "layer": "shale",
+   "kind": "prop",
+   "repeat": "",
+   "pivot": [
+    32,
+    64
+   ],
+   "rect": [
+    478,
+    2450,
+    64,
+    64
+   ]
+  },
+  {
+   "id": "trilobite",
+   "layer": "shale",
+   "kind": "prop",
+   "repeat": "",
+   "pivot": [
+    32,
+    64
+   ],
+   "rect": [
+    2,
+    2518,
+    64,
+    64
+   ]
+  },
+  {
+   "id": "shell",
+   "layer": "sandstone",
+   "kind": "prop",
+   "repeat": "",
+   "pivot": [
+    32,
+    64
+   ],
+   "rect": [
+    70,
+    2518,
+    64,
+    64
+   ]
+  },
+  {
+   "id": "fern_fossil",
+   "layer": "sandstone",
+   "kind": "prop",
+   "repeat": "",
+   "pivot": [
+    32,
+    64
+   ],
+   "rect": [
+    138,
+    2518,
+    64,
+    64
+   ]
+  },
+  {
+   "id": "theropod",
+   "layer": "sandstone",
+   "kind": "prop",
+   "repeat": "",
+   "pivot": [
+    32,
+    64
+   ],
+   "rect": [
+    206,
+    2518,
+    64,
+    64
+   ]
+  },
+  {
+   "id": "turquoise",
+   "layer": "aquifer",
+   "kind": "prop",
+   "repeat": "",
+   "pivot": [
+    32,
+    64
+   ],
+   "rect": [
+    274,
+    2518,
+    64,
+    64
+   ]
+  },
+  {
+   "id": "geode",
+   "layer": "amethyst",
+   "kind": "prop",
+   "repeat": "",
+   "pivot": [
+    32,
+    64
+   ],
+   "rect": [
+    342,
+    2518,
+    64,
+    64
+   ]
+  },
+  {
+   "id": "limestone_spires",
+   "layer": "limestone",
+   "kind": "prop",
+   "repeat": "",
+   "pivot": [
+    32,
+    64
+   ],
+   "rect": [
+    410,
+    2518,
+    64,
+    64
+   ]
+  },
+  {
+   "id": "sapphire",
+   "layer": "aquifer",
+   "kind": "prop",
+   "repeat": "",
+   "pivot": [
+    32,
+    64
+   ],
+   "rect": [
+    478,
+    2518,
+    64,
+    64
+   ]
+  },
+  {
+   "id": "arch",
+   "layer": "limestone",
+   "kind": "prop",
+   "repeat": "",
+   "pivot": [
+    32,
+    64
+   ],
+   "rect": [
+    2,
+    2586,
+    64,
+    64
+   ]
+  },
+  {
+   "id": "amethyst_cluster",
+   "layer": "amethyst",
+   "kind": "prop",
+   "repeat": "",
+   "pivot": [
+    32,
+    64
+   ],
+   "rect": [
+    70,
+    2586,
+    64,
+    64
+   ]
+  },
+  {
+   "id": "vent",
+   "layer": "basalt",
+   "kind": "prop",
+   "repeat": "",
+   "pivot": [
+    32,
+    64
+   ],
+   "rect": [
+    138,
+    2586,
+    64,
+    64
+   ]
+  },
+  {
+   "id": "obsidian",
+   "layer": "basalt",
+   "kind": "prop",
+   "repeat": "",
+   "pivot": [
+    32,
+    64
+   ],
+   "rect": [
+    206,
+    2586,
+    64,
+    64
+   ]
+  },
+  {
+   "id": "lava_bubble",
+   "layer": "basalt",
+   "kind": "prop",
+   "repeat": "",
+   "pivot": [
+    32,
+    64
+   ],
+   "rect": [
+    274,
+    2586,
+    64,
+    64
+   ]
+  },
+  {
+   "id": "lava_rock",
+   "layer": "basalt",
+   "kind": "prop",
+   "repeat": "",
+   "pivot": [
+    32,
+    64
+   ],
+   "rect": [
+    342,
+    2586,
+    64,
+    64
+   ]
+  },
+  {
+   "id": "columns",
+   "layer": "basalt",
+   "kind": "prop",
+   "repeat": "",
+   "pivot": [
+    32,
+    64
+   ],
+   "rect": [
+    410,
+    2586,
+    64,
+    64
+   ]
+  },
+  {
+   "id": "sulphur",
+   "layer": "basalt",
+   "kind": "prop",
+   "repeat": "",
+   "pivot": [
+    32,
+    64
+   ],
+   "rect": [
+    478,
+    2586,
+    64,
+    64
+   ]
+  },
+  {
+   "id": "olivine",
+   "layer": "olivine",
+   "kind": "prop",
+   "repeat": "",
+   "pivot": [
+    32,
+    64
+   ],
+   "rect": [
+    2,
+    2654,
+    64,
+    64
+   ]
+  },
+  {
+   "id": "garnet",
+   "layer": "transition",
+   "kind": "prop",
+   "repeat": "",
+   "pivot": [
+    32,
+    64
+   ],
+   "rect": [
+    70,
+    2654,
+    64,
+    64
+   ]
+  },
+  {
+   "id": "agate",
+   "layer": "marble",
+   "kind": "prop",
+   "repeat": "",
+   "pivot": [
+    32,
+    64
+   ],
+   "rect": [
+    138,
+    2654,
+    64,
+    64
+   ]
+  },
+  {
+   "id": "malachite",
+   "layer": "olivine",
+   "kind": "prop",
+   "repeat": "",
+   "pivot": [
+    32,
+    64
+   ],
+   "rect": [
+    206,
+    2654,
+    64,
+    64
+   ]
+  },
+  {
+   "id": "ruby",
+   "layer": "mantle",
+   "kind": "prop",
+   "repeat": "",
+   "pivot": [
+    32,
+    64
+   ],
+   "rect": [
+    274,
+    2654,
+    64,
+    64
+   ]
+  },
+  {
+   "id": "pyrite",
+   "layer": "granite",
+   "kind": "prop",
+   "repeat": "",
+   "pivot": [
+    32,
+    64
+   ],
+   "rect": [
+    342,
+    2654,
+    64,
+    64
+   ]
+  },
+  {
+   "id": "gold_cluster",
+   "layer": "outer_core",
+   "kind": "prop",
+   "repeat": "",
+   "pivot": [
+    32,
+    64
+   ],
+   "rect": [
+    410,
+    2654,
+    64,
+    64
+   ]
+  },
+  {
+   "id": "heart",
+   "layer": "inner_core",
+   "kind": "prop",
+   "repeat": "",
+   "pivot": [
+    32,
+    64
+   ],
+   "rect": [
+    478,
+    2654,
+    64,
+    64
+   ]
+  },
+  {
+   "id": "gold",
+   "layer": "outer_core",
+   "kind": "prop",
+   "repeat": "",
+   "pivot": [
+    32,
+    64
+   ],
+   "rect": [
+    2,
+    2722,
+    64,
+    64
+   ]
+  },
+  {
+   "id": "ore_drop",
+   "layer": "outer_core",
+   "kind": "prop",
+   "repeat": "",
+   "pivot": [
+    32,
+    64
+   ],
+   "rect": [
+    70,
+    2722,
+    64,
+    64
+   ]
+  },
+  {
+   "id": "spiral",
+   "layer": "inner_core",
+   "kind": "prop",
+   "repeat": "",
+   "pivot": [
+    32,
+    64
+   ],
+   "rect": [
+    138,
+    2722,
+    64,
+    64
+   ]
+  },
+  {
+   "id": "crown",
+   "layer": "inner_core",
+   "kind": "prop",
+   "repeat": "",
+   "pivot": [
+    32,
+    64
+   ],
+   "rect": [
+    206,
+    2722,
+    64,
+    64
+   ]
+  },
+  {
+   "id": "fx_drip_0",
+   "layer": "aquifer",
+   "kind": "effect",
+   "repeat": "",
+   "pivot": [
+    32,
+    32
+   ],
+   "rect": [
+    274,
+    2722,
+    64,
+    64
+   ]
+  },
+  {
+   "id": "fx_drip_1",
+   "layer": "aquifer",
+   "kind": "effect",
+   "repeat": "",
+   "pivot": [
+    32,
+    32
+   ],
+   "rect": [
+    342,
+    2722,
+    64,
+    64
+   ]
+  },
+  {
+   "id": "fx_drip_2",
+   "layer": "aquifer",
+   "kind": "effect",
+   "repeat": "",
+   "pivot": [
+    32,
+    32
+   ],
+   "rect": [
+    410,
+    2722,
+    64,
+    64
+   ]
+  },
+  {
+   "id": "fx_drip_3",
+   "layer": "aquifer",
+   "kind": "effect",
+   "repeat": "",
+   "pivot": [
+    32,
+    32
+   ],
+   "rect": [
+    478,
+    2722,
+    64,
+    64
+   ]
+  },
+  {
+   "id": "fx_drip_4",
+   "layer": "aquifer",
+   "kind": "effect",
+   "repeat": "",
+   "pivot": [
+    32,
+    32
+   ],
+   "rect": [
+    2,
+    2790,
+    64,
+    64
+   ]
+  },
+  {
+   "id": "fx_drip_5",
+   "layer": "aquifer",
+   "kind": "effect",
+   "repeat": "",
+   "pivot": [
+    32,
+    32
+   ],
+   "rect": [
+    70,
+    2790,
+    64,
+    64
+   ]
+  },
+  {
+   "id": "fx_ripple_0",
+   "layer": "aquifer",
+   "kind": "effect",
+   "repeat": "",
+   "pivot": [
+    32,
+    32
+   ],
+   "rect": [
+    138,
+    2790,
+    64,
+    64
+   ]
+  },
+  {
+   "id": "fx_ripple_1",
+   "layer": "aquifer",
+   "kind": "effect",
+   "repeat": "",
+   "pivot": [
+    32,
+    32
+   ],
+   "rect": [
+    206,
+    2790,
+    64,
+    64
+   ]
+  },
+  {
+   "id": "fx_ripple_2",
+   "layer": "aquifer",
+   "kind": "effect",
+   "repeat": "",
+   "pivot": [
+    32,
+    32
+   ],
+   "rect": [
+    274,
+    2790,
+    64,
+    64
+   ]
+  },
+  {
+   "id": "fx_ripple_3",
+   "layer": "aquifer",
+   "kind": "effect",
+   "repeat": "",
+   "pivot": [
+    32,
+    32
+   ],
+   "rect": [
+    342,
+    2790,
+    64,
+    64
+   ]
+  },
+  {
+   "id": "fx_ripple_4",
+   "layer": "aquifer",
+   "kind": "effect",
+   "repeat": "",
+   "pivot": [
+    32,
+    32
+   ],
+   "rect": [
+    410,
+    2790,
+    64,
+    64
+   ]
+  },
+  {
+   "id": "fx_ripple_5",
+   "layer": "aquifer",
+   "kind": "effect",
+   "repeat": "",
+   "pivot": [
+    32,
+    32
+   ],
+   "rect": [
+    478,
+    2790,
+    64,
+    64
+   ]
+  },
+  {
+   "id": "fx_falls_0",
+   "layer": "aquifer",
+   "kind": "effect",
+   "repeat": "y",
+   "pivot": [
+    32,
+    32
+   ],
+   "rect": [
+    2,
+    2858,
+    64,
+    64
+   ]
+  },
+  {
+   "id": "fx_falls_1",
+   "layer": "aquifer",
+   "kind": "effect",
+   "repeat": "y",
+   "pivot": [
+    32,
+    32
+   ],
+   "rect": [
+    70,
+    2858,
+    64,
+    64
+   ]
+  },
+  {
+   "id": "fx_falls_2",
+   "layer": "aquifer",
+   "kind": "effect",
+   "repeat": "y",
+   "pivot": [
+    32,
+    32
+   ],
+   "rect": [
+    138,
+    2858,
+    64,
+    64
+   ]
+  },
+  {
+   "id": "fx_falls_3",
+   "layer": "aquifer",
+   "kind": "effect",
+   "repeat": "y",
+   "pivot": [
+    32,
+    32
+   ],
+   "rect": [
+    206,
+    2858,
+    64,
+    64
+   ]
+  },
+  {
+   "id": "fx_falls_4",
+   "layer": "aquifer",
+   "kind": "effect",
+   "repeat": "y",
+   "pivot": [
+    32,
+    32
+   ],
+   "rect": [
+    274,
+    2858,
+    64,
+    64
+   ]
+  },
+  {
+   "id": "fx_falls_5",
+   "layer": "aquifer",
+   "kind": "effect",
+   "repeat": "y",
+   "pivot": [
+    32,
+    32
+   ],
+   "rect": [
+    342,
+    2858,
+    64,
+    64
+   ]
+  },
+  {
+   "id": "fx_bubbles_0",
+   "layer": "aquifer",
+   "kind": "effect",
+   "repeat": "",
+   "pivot": [
+    32,
+    32
+   ],
+   "rect": [
+    410,
+    2858,
+    64,
+    64
+   ]
+  },
+  {
+   "id": "fx_bubbles_1",
+   "layer": "aquifer",
+   "kind": "effect",
+   "repeat": "",
+   "pivot": [
+    32,
+    32
+   ],
+   "rect": [
+    478,
+    2858,
+    64,
+    64
+   ]
+  },
+  {
+   "id": "fx_bubbles_2",
+   "layer": "aquifer",
+   "kind": "effect",
+   "repeat": "",
+   "pivot": [
+    32,
+    32
+   ],
+   "rect": [
+    2,
+    2926,
+    64,
+    64
+   ]
+  },
+  {
+   "id": "fx_bubbles_3",
+   "layer": "aquifer",
+   "kind": "effect",
+   "repeat": "",
+   "pivot": [
+    32,
+    32
+   ],
+   "rect": [
+    70,
+    2926,
+    64,
+    64
+   ]
+  },
+  {
+   "id": "fx_bubbles_4",
+   "layer": "aquifer",
+   "kind": "effect",
+   "repeat": "",
+   "pivot": [
+    32,
+    32
+   ],
+   "rect": [
+    138,
+    2926,
+    64,
+    64
+   ]
+  },
+  {
+   "id": "fx_bubbles_5",
+   "layer": "aquifer",
+   "kind": "effect",
+   "repeat": "",
+   "pivot": [
+    32,
+    32
+   ],
+   "rect": [
+    206,
+    2926,
+    64,
+    64
+   ]
+  },
+  {
+   "id": "fx_glint_0",
+   "layer": "amethyst",
+   "kind": "effect",
+   "repeat": "",
+   "pivot": [
+    32,
+    32
+   ],
+   "rect": [
+    274,
+    2926,
+    64,
+    64
+   ]
+  },
+  {
+   "id": "fx_glint_1",
+   "layer": "amethyst",
+   "kind": "effect",
+   "repeat": "",
+   "pivot": [
+    32,
+    32
+   ],
+   "rect": [
+    342,
+    2926,
+    64,
+    64
+   ]
+  },
+  {
+   "id": "fx_glint_2",
+   "layer": "amethyst",
+   "kind": "effect",
+   "repeat": "",
+   "pivot": [
+    32,
+    32
+   ],
+   "rect": [
+    410,
+    2926,
+    64,
+    64
+   ]
+  },
+  {
+   "id": "fx_glint_3",
+   "layer": "amethyst",
+   "kind": "effect",
+   "repeat": "",
+   "pivot": [
+    32,
+    32
+   ],
+   "rect": [
+    478,
+    2926,
+    64,
+    64
+   ]
+  },
+  {
+   "id": "fx_glint_4",
+   "layer": "amethyst",
+   "kind": "effect",
+   "repeat": "",
+   "pivot": [
+    32,
+    32
+   ],
+   "rect": [
+    2,
+    2994,
+    64,
+    64
+   ]
+  },
+  {
+   "id": "fx_glint_5",
+   "layer": "amethyst",
+   "kind": "effect",
+   "repeat": "",
+   "pivot": [
+    32,
+    32
+   ],
+   "rect": [
+    70,
+    2994,
+    64,
+    64
+   ]
+  },
+  {
+   "id": "fx_lavafall_0",
+   "layer": "outer_core",
+   "kind": "effect",
+   "repeat": "y",
+   "pivot": [
+    32,
+    32
+   ],
+   "rect": [
+    138,
+    2994,
+    64,
+    64
+   ]
+  },
+  {
+   "id": "fx_lavafall_1",
+   "layer": "outer_core",
+   "kind": "effect",
+   "repeat": "y",
+   "pivot": [
+    32,
+    32
+   ],
+   "rect": [
+    206,
+    2994,
+    64,
+    64
+   ]
+  },
+  {
+   "id": "fx_lavafall_2",
+   "layer": "outer_core",
+   "kind": "effect",
+   "repeat": "y",
+   "pivot": [
+    32,
+    32
+   ],
+   "rect": [
+    274,
+    2994,
+    64,
+    64
+   ]
+  },
+  {
+   "id": "fx_lavafall_3",
+   "layer": "outer_core",
+   "kind": "effect",
+   "repeat": "y",
+   "pivot": [
+    32,
+    32
+   ],
+   "rect": [
+    342,
+    2994,
+    64,
+    64
+   ]
+  },
+  {
+   "id": "fx_lavafall_4",
+   "layer": "outer_core",
+   "kind": "effect",
+   "repeat": "y",
+   "pivot": [
+    32,
+    32
+   ],
+   "rect": [
+    410,
+    2994,
+    64,
+    64
+   ]
+  },
+  {
+   "id": "fx_lavafall_5",
+   "layer": "outer_core",
+   "kind": "effect",
+   "repeat": "y",
+   "pivot": [
+    32,
+    32
+   ],
+   "rect": [
+    478,
+    2994,
+    64,
+    64
+   ]
+  },
+  {
+   "id": "fx_ember_0",
+   "layer": "outer_core",
+   "kind": "effect",
+   "repeat": "",
+   "pivot": [
+    32,
+    32
+   ],
+   "rect": [
+    2,
+    3062,
+    64,
+    64
+   ]
+  },
+  {
+   "id": "fx_ember_1",
+   "layer": "outer_core",
+   "kind": "effect",
+   "repeat": "",
+   "pivot": [
+    32,
+    32
+   ],
+   "rect": [
+    70,
+    3062,
+    64,
+    64
+   ]
+  },
+  {
+   "id": "fx_ember_2",
+   "layer": "outer_core",
+   "kind": "effect",
+   "repeat": "",
+   "pivot": [
+    32,
+    32
+   ],
+   "rect": [
+    138,
+    3062,
+    64,
+    64
+   ]
+  },
+  {
+   "id": "fx_ember_3",
+   "layer": "outer_core",
+   "kind": "effect",
+   "repeat": "",
+   "pivot": [
+    32,
+    32
+   ],
+   "rect": [
+    206,
+    3062,
+    64,
+    64
+   ]
+  },
+  {
+   "id": "fx_ember_4",
+   "layer": "outer_core",
+   "kind": "effect",
+   "repeat": "",
+   "pivot": [
+    32,
+    32
+   ],
+   "rect": [
+    274,
+    3062,
+    64,
+    64
+   ]
+  },
+  {
+   "id": "fx_ember_5",
+   "layer": "outer_core",
+   "kind": "effect",
+   "repeat": "",
+   "pivot": [
+    32,
+    32
+   ],
+   "rect": [
+    342,
+    3062,
+    64,
+    64
+   ]
+  },
+  {
+   "id": "fx_steam_0",
+   "layer": "granite",
+   "kind": "effect",
+   "repeat": "",
+   "pivot": [
+    32,
+    32
+   ],
+   "rect": [
+    410,
+    3062,
+    64,
+    64
+   ]
+  },
+  {
+   "id": "fx_steam_1",
+   "layer": "granite",
+   "kind": "effect",
+   "repeat": "",
+   "pivot": [
+    32,
+    32
+   ],
+   "rect": [
+    478,
+    3062,
+    64,
+    64
+   ]
+  },
+  {
+   "id": "fx_steam_2",
+   "layer": "granite",
+   "kind": "effect",
+   "repeat": "",
+   "pivot": [
+    32,
+    32
+   ],
+   "rect": [
+    2,
+    3130,
+    64,
+    64
+   ]
+  },
+  {
+   "id": "fx_steam_3",
+   "layer": "granite",
+   "kind": "effect",
+   "repeat": "",
+   "pivot": [
+    32,
+    32
+   ],
+   "rect": [
+    70,
+    3130,
+    64,
+    64
+   ]
+  },
+  {
+   "id": "fx_steam_4",
+   "layer": "granite",
+   "kind": "effect",
+   "repeat": "",
+   "pivot": [
+    32,
+    32
+   ],
+   "rect": [
+    138,
+    3130,
+    64,
+    64
+   ]
+  },
+  {
+   "id": "fx_steam_5",
+   "layer": "granite",
+   "kind": "effect",
+   "repeat": "",
+   "pivot": [
+    32,
+    32
+   ],
+   "rect": [
+    206,
+    3130,
+    64,
+    64
+   ]
+  },
+  {
+   "id": "fx_current_0",
+   "layer": "outer_core",
+   "kind": "effect",
+   "repeat": "xy",
+   "pivot": [
+    32,
+    32
+   ],
+   "rect": [
+    274,
+    3130,
+    64,
+    64
+   ]
+  },
+  {
+   "id": "fx_current_1",
+   "layer": "outer_core",
+   "kind": "effect",
+   "repeat": "xy",
+   "pivot": [
+    32,
+    32
+   ],
+   "rect": [
+    342,
+    3130,
+    64,
+    64
+   ]
+  },
+  {
+   "id": "fx_current_2",
+   "layer": "outer_core",
+   "kind": "effect",
+   "repeat": "xy",
+   "pivot": [
+    32,
+    32
+   ],
+   "rect": [
+    410,
+    3130,
+    64,
+    64
+   ]
+  },
+  {
+   "id": "fx_current_3",
+   "layer": "outer_core",
+   "kind": "effect",
+   "repeat": "xy",
+   "pivot": [
+    32,
+    32
+   ],
+   "rect": [
+    478,
+    3130,
+    64,
+    64
+   ]
+  },
+  {
+   "id": "fx_current_4",
+   "layer": "outer_core",
+   "kind": "effect",
+   "repeat": "xy",
+   "pivot": [
+    32,
+    32
+   ],
+   "rect": [
+    2,
+    3198,
+    64,
+    64
+   ]
+  },
+  {
+   "id": "fx_current_5",
+   "layer": "outer_core",
+   "kind": "effect",
+   "repeat": "xy",
+   "pivot": [
+    32,
+    32
+   ],
+   "rect": [
+    70,
+    3198,
+    64,
+    64
+   ]
+  },
+  {
+   "id": "fx_pulse_0",
+   "layer": "inner_core",
+   "kind": "effect",
+   "repeat": "",
+   "pivot": [
+    32,
+    32
+   ],
+   "rect": [
+    138,
+    3198,
+    64,
+    64
+   ]
+  },
+  {
+   "id": "fx_pulse_1",
+   "layer": "inner_core",
+   "kind": "effect",
+   "repeat": "",
+   "pivot": [
+    32,
+    32
+   ],
+   "rect": [
+    206,
+    3198,
+    64,
+    64
+   ]
+  },
+  {
+   "id": "fx_pulse_2",
+   "layer": "inner_core",
+   "kind": "effect",
+   "repeat": "",
+   "pivot": [
+    32,
+    32
+   ],
+   "rect": [
+    274,
+    3198,
+    64,
+    64
+   ]
+  },
+  {
+   "id": "fx_pulse_3",
+   "layer": "inner_core",
+   "kind": "effect",
+   "repeat": "",
+   "pivot": [
+    32,
+    32
+   ],
+   "rect": [
+    342,
+    3198,
+    64,
+    64
+   ]
+  },
+  {
+   "id": "fx_pulse_4",
+   "layer": "inner_core",
+   "kind": "effect",
+   "repeat": "",
+   "pivot": [
+    32,
+    32
+   ],
+   "rect": [
+    410,
+    3198,
+    64,
+    64
+   ]
+  },
+  {
+   "id": "fx_pulse_5",
+   "layer": "inner_core",
+   "kind": "effect",
+   "repeat": "",
+   "pivot": [
+    32,
+    32
+   ],
+   "rect": [
+    478,
+    3198,
+    64,
+    64
+   ]
+  }
+ ]
+}

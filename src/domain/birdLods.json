@@ -1,0 +1,263 @@
+[
+  {
+    "ids": [
+      "b01",
+      "b02",
+      "b03",
+      "b04",
+      "b05",
+      "b06",
+      "b07",
+      "b08",
+      "b09"
+    ],
+    "atlas": [
+      480,
+      136
+    ],
+    "body": [
+      96,
+      96
+    ],
+    "pivot": [
+      48,
+      81
+    ],
+    "poses": [
+      "idle",
+      "peck",
+      "down",
+      "glide",
+      "up"
+    ],
+    "flightCycle": [
+      2,
+      3,
+      4,
+      3
+    ],
+    "flightFrameMs": 80,
+    "leg": [
+      40,
+      20
+    ],
+    "legOrigin": [
+      28,
+      64
+    ],
+    "legRows": [
+      96,
+      116
+    ],
+    "hips": [
+      [
+        51,
+        67
+      ],
+      [
+        45,
+        67
+      ]
+    ],
+    "rest": 0,
+    "walk": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8
+    ],
+    "stride": 24,
+    "walkFrameMs": 100,
+    "drawOrder": [
+      "shadow",
+      "far",
+      "near",
+      "body"
+    ],
+    "maps": [
+      "albedo",
+      "normal",
+      "height",
+      "orm",
+      "shadow"
+    ]
+  },
+  {
+    "ids": [
+      "b01",
+      "b02",
+      "b03",
+      "b04",
+      "b05",
+      "b06",
+      "b07",
+      "b08",
+      "b09"
+    ],
+    "atlas": [
+      240,
+      72
+    ],
+    "body": [
+      48,
+      48
+    ],
+    "pivot": [
+      24,
+      41
+    ],
+    "poses": [
+      "idle",
+      "peck",
+      "down",
+      "glide",
+      "up"
+    ],
+    "flightCycle": [
+      2,
+      3,
+      4,
+      3
+    ],
+    "flightFrameMs": 80,
+    "leg": [
+      20,
+      12
+    ],
+    "legOrigin": [
+      14,
+      31
+    ],
+    "legRows": [
+      48,
+      60
+    ],
+    "hips": [
+      [
+        26,
+        33
+      ],
+      [
+        22,
+        33
+      ]
+    ],
+    "rest": 0,
+    "walk": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8
+    ],
+    "stride": 12,
+    "walkFrameMs": 100,
+    "drawOrder": [
+      "shadow",
+      "far",
+      "near",
+      "body"
+    ],
+    "maps": [
+      "albedo",
+      "normal",
+      "height",
+      "orm",
+      "shadow"
+    ]
+  },
+  {
+    "ids": [
+      "b01",
+      "b02",
+      "b03",
+      "b04",
+      "b05",
+      "b06",
+      "b07",
+      "b08",
+      "b09"
+    ],
+    "atlas": [
+      120,
+      38
+    ],
+    "body": [
+      24,
+      24
+    ],
+    "pivot": [
+      12,
+      20
+    ],
+    "poses": [
+      "idle",
+      "peck",
+      "down",
+      "glide",
+      "up"
+    ],
+    "flightCycle": [
+      2,
+      3,
+      4,
+      3
+    ],
+    "flightFrameMs": 80,
+    "leg": [
+      12,
+      7
+    ],
+    "legOrigin": [
+      6,
+      15
+    ],
+    "legRows": [
+      24,
+      31
+    ],
+    "hips": [
+      [
+        13,
+        16
+      ],
+      [
+        11,
+        16
+      ]
+    ],
+    "rest": 0,
+    "walk": [
+      1,
+      1,
+      2,
+      2,
+      3,
+      3,
+      4,
+      4
+    ],
+    "stride": 6,
+    "walkFrameMs": 100,
+    "drawOrder": [
+      "shadow",
+      "far",
+      "near",
+      "body"
+    ],
+    "maps": [
+      "albedo",
+      "normal",
+      "height",
+      "orm",
+      "shadow"
+    ]
+  }
+]

@@ -1,0 +1,38 @@
+{
+  "parent": "b103",
+  "ids": [
+    "b103-oil",
+    "b103-vent",
+    "b103-smoghul"
+  ],
+  "smoke": {
+    "size": [
+      44,
+      16
+    ],
+    "vents": [
+      [
+        51,
+        16
+      ],
+      [
+        48,
+        18
+      ],
+      [
+        45,
+        27
+      ]
+    ],
+    "frames": 8,
+    "frameMs": 100
+  },
+  "maps": [
+    "albedo",
+    "normal",
+    "height",
+    "orm",
+    "shadow",
+    "emission"
+  ]
+}

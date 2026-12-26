@@ -3503,6 +3503,8 @@ export const pl: Record<Key, string> = {
   "faunariteHint": "Poznaj ptaki ogrodowe i patrz, jak się włóczą",
   "fnMeadow": "Łąka z ptakami ogrodowymi",
   "fnBirds": "Ptaki",
+  "fnPoisoned": "Zatruta",
+  "fnMutated": "Zmutowana",
   "fnAuto": "Samo",
   "fnIdle": "Odpoczynek",
   "fnEat": "Dziobanie",

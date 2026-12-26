@@ -3503,6 +3503,8 @@ export const la: Record<Key, string> = {
   "faunariteHint": "Aves hortenses cognosce et vagantes specta",
   "fnMeadow": "Pratum cum avibus hortensibus",
   "fnBirds": "Aves",
+  "fnPoisoned": "Venenatus",
+  "fnMutated": "Mutatus",
   "fnAuto": "Sponte",
   "fnIdle": "Quies",
   "fnEat": "Rostrare",
