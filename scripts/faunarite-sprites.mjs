@@ -54,30 +54,69 @@ function repair(buf,w,h,side){
   }
 }
 
-async function fish(file) {
-  const {data,info:{width:w,height:h}} = await read(file);
-  const result = Buffer.from(data);
-  const light = i => (data[i]+2*data[i+1]+data[i+2])/4;
-  const cell = w/4;
+// Replace dark contour ink with local material colours. Protect enclosed details
+// (eyes, fur markings, scales) and keep thin antennae visible against dark skies.
+function finish(data,w,h,cell){
+  const out=Buffer.from(data);
+  const light=i=>(data[i]+2*data[i+1]+data[i+2])/4;
   for(let y=0;y<h;y++) for(let x=0;x<w;x++){
     const i=4*(y*w+x);
-    if(!data[i+3] || light(i)>100) continue;
-    const inside=(u,v)=>v>=0 && v<h && Math.floor(u/cell)===Math.floor(x/cell) && data[4*(v*w+u)+3]>127;
-    const depth=(u,v)=>Number(inside(u-1,v))+Number(inside(u+1,v))+Number(inside(u,v-1))+Number(inside(u,v+1));
-    if(depth(x,y)===4) continue;
+    if(data[i+3]<128){out.fill(0,i,i+4);continue}
+    out[i+3]=255;
+    const left=x-x%cell;
+    const solid=(a,b)=>a>=left && a<left+cell && b>=0 && b<h && data[4*(b*w+a)+3]>=128;
+    const inner=(a,b)=>solid(a-1,b)&&solid(a+1,b)&&solid(a,b-1)&&solid(a,b+1);
+    if(inner(x,y)) continue;
     const samples=[];
-    for(let v=y-1;v<=y+1;v++) for(let u=x-1;u<=x+1;u++){
-      const j=4*(v*w+u);
-      if(inside(u,v) && depth(u,v)>=3 && light(j)>light(i)+10) samples.push(j);
-    }
-    if(samples.length){
-      samples.sort((a,b)=>light(a)-light(b));
-      const j=samples[Math.floor(samples.length/2)];
-      data.copy(result,i,j,j+3);
-    }
+    for(let v=y-1;v<=y+1;v++) for(let u=x-1;u<=x+1;u++)
+      if(solid(u,v)&&inner(u,v)) samples.push(4*(v*w+u));
+    samples.sort((a,b)=>light(a)-light(b));
+    const j=samples[Math.floor(samples.length/2)]??i;
+    const shade=light(i)<115 && light(j)>light(i)+8 ? j:i;
+    const lift=Math.max(0,54-light(shade));
+    for(let c=0;c<3;c++) out[i+c]=Math.min(255,Math.round(data[shade+c]+lift));
   }
-  repair(result,w,h,cell);
-  await save(file,result,w,h);
+  return out;
+}
+
+// Select an actual palette colour near the block mean. Keep even a single
+// occupied pixel for fine legs and whiskers. Always sample L0 directly.
+function reduce(data,w,h,d){
+  const out=Buffer.alloc(w*h*4/(d*d));
+  for(let y=0;y<h;y+=d) for(let x=0;x<w;x+=d){
+    const pixels=[];
+    let r=0,g=0,b=0;
+    for(let v=y;v<y+d;v++) for(let u=x;u<x+d;u++){
+      const p=4*(v*w+u);
+      if(!data[p+3]) continue;
+      pixels.push(p);
+      r+=data[p];g+=data[p+1];b+=data[p+2];
+    }
+    const n=pixels.length;
+    if(!n) continue;
+    let best=Infinity,chosen;
+    for(const p of pixels){
+      const diff=(r/n-data[p])**2+2*(g/n-data[p+1])**2+(b/n-data[p+2])**2;
+      if(diff<best){best=diff;chosen=p}
+    }
+    data.copy(out,4*((y/d)*(w/d)+x/d),chosen,chosen+4);
+  }
+  return out;
+}
+
+async function buildLevels(dir,name,n){
+  const file=dir+name;
+  const {data,info:{width:w,height:h}}=await read(file);
+  const cell=w/n;
+  assert(cell%4===0 && h%4===0,name);
+  repair(data,w,h,cell);
+  const master=finish(data,w,h,cell);
+  await save(file,master,w,h);
+  for(const level of [1,2]){
+    const d=2**level;
+    const small=reduce(master,w,h,d);
+    await save(file.replace('L0.png','L'+level+'.png'),finish(small,w/d,h/d,cell/d),w/d,h/d);
+  }
 }
 
 // Extract the intact studies instead of overlaying a second skeleton on a cropped body.
@@ -159,22 +198,21 @@ async function wildlife(){
     const source=await studies(dir+id+'-poses-L0.png');
     for(const [mode,{n,style}] of Object.entries(clips)){
       const frames=Array.from({length:n},(_,i)=>frame(source,id,style,i/n,mode==='run'));
-      for(const level of [0,1]){
-        const side=96>>level,w=side*n,strip=Buffer.alloc(w*side*4);
-        frames.forEach((buf,i)=>{
-          for(let y=0;y<96;y++) for(let x=0;x<96;x++){
-            const p=4*(96*y+x);
-            if(buf[p+3]) buf.copy(strip,4*((y>>level)*w+i*side+(x>>level)),p,p+4);
-          }
-        });
-        await save(dir+id+'-'+mode+'-L'+level+'.png',strip,w,side);
-      }
+      const strip=Buffer.alloc(96*96*n*4);
+      frames.forEach((buf,i)=>{
+        for(let y=0;y<96;y++) buf.copy(strip,384*(y*n+i),384*y,384*(y+1));
+      });
+      await save(dir+id+'-'+mode+'-L0.png',strip,96*n,96);
     }
   }
 }
 
-if(process.argv[2]==='wildlife') await wildlife();
-else if(process.argv[2]==='fishing'){
-  const dir=assets+'fishing-book/';
-  for(const name of readdirSync(dir)) if(/^FISH-\d+-L[01]\.png$/.test(name)) await fish(dir+name);
-}else throw Error('Expected wildlife or fishing');
+const mode=process.argv[2];
+assert(['wildlife','fishing'].includes(mode));
+if(mode==='wildlife') await wildlife();
+const dir=assets+mode+'-book/';
+for(const name of readdirSync(dir)){
+  if(!/^(ACT-|FISH-).*L0[.]png$/.test(name)) continue;
+  const n=name.includes('-walk-')?8:name.includes('-run-')?10:4;
+  await buildLevels(dir,name,n);
+}

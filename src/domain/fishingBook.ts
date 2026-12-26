@@ -140,4 +140,4 @@ export const FISHING: readonly FishItem[] = [
  {"id":"ROD-05","name":"Heavy sea rod","kind":"Rod animations","frames":[],"n":20,"cell":[192,96],"h":[160,80]},
  {"id":"ROD-06","name":"Compact travel rod","kind":"Rod animations","frames":[],"n":20,"cell":[192,96],"h":[160,80]}
 ];
-export const fishUrl = (id: string, level: 0 | 1) => `${import.meta.env.BASE_URL}assets/fishing-book/${id}-L${level}.png`.replace(/^\/\//, '/');
+export const fishUrl = (id: string, level: 0 | 1 | 2) => `${import.meta.env.BASE_URL}assets/fishing-book/${id}-L${level}.png`.replace(/^\/\//, '/');

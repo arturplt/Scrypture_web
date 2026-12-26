@@ -14,10 +14,10 @@ describe('wildlife book', () => {
     }
   });
   it('has a strip file for each clip and level', () => {
-    for (const a of WILDLIFE) for (const k of ['walk', 'run'] as const) for (const l of [0, 1]) expect(files.has(`${a.id}-${k}-L${l}.png`)).toBe(true);
+    for (const a of WILDLIFE) for (const k of ['walk', 'run'] as const) for (const l of [0, 1, 2]) expect(files.has(`${a.id}-${k}-L${l}.png`)).toBe(true);
   });
   it('has a four-pose study strip for every animal that lists one', () => {
     expect(WILDLIFE.filter(a => a.poses).length).toBe(142);
-    for (const a of WILDLIFE) if (a.poses) { expect(a.poses.labels.length).toBe(4); for (const l of [0, 1]) expect(files.has(`${a.id}-poses-L${l}.png`)).toBe(true); }
+    for (const a of WILDLIFE) if (a.poses) { expect(a.poses.labels.length).toBe(4); for (const l of [0, 1, 2]) expect(files.has(`${a.id}-poses-L${l}.png`)).toBe(true); }
   });
 });

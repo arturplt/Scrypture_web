@@ -147,4 +147,4 @@ export const WILDLIFE: readonly WildAnimal[] = [
  {"id":"ACT-R01-05","name":"European adder","category":"Reptiles","group":"Reptiles","clips":{"walk":{"n":8,"fps":10,"cell":[[96,96],[48,48]],"style":"Slither"},"run":{"n":10,"fps":18,"cell":[[96,96],[48,48]],"style":"Slither"}},"poses":{"labels":["Coiled","Raised","Extended","Curled"],"cell":[64,32],"h":[64,32]}},
  {"id":"ACT-R01-06","name":"Smooth snake","category":"Reptiles","group":"Reptiles","clips":{"walk":{"n":8,"fps":10,"cell":[[96,96],[48,48]],"style":"Slither"},"run":{"n":10,"fps":18,"cell":[[96,96],[48,48]],"style":"Slither"}},"poses":{"labels":["Coiled","Raised","Extended","Curled"],"cell":[64,32],"h":[64,32]}}
 ];
-export const wildUrl = (id: string, clip: 'walk' | 'run' | 'poses', level: 0 | 1) => `${import.meta.env.BASE_URL}assets/wildlife-book/${id}-${clip}-L${level}.png`.replace(/^\/\//, '/');
+export const wildUrl = (id: string, clip: 'walk' | 'run' | 'poses', level: 0 | 1 | 2) => `${import.meta.env.BASE_URL}assets/wildlife-book/${id}-${clip}-L${level}.png`.replace(/^\/\//, '/');
