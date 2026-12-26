@@ -13,6 +13,7 @@ import { roomLevel } from '../domain/valley';
 import { lightOutdoors, type Flame, type Relief } from './actorLight';
 import { createActors } from './arthurActors';
 import { savedOutfit } from './outfit';
+import { createPoseMaker, poseKey, standsIn } from './poseMaker';
 import { pickMark } from './penMarker';
 import { penFlag } from './penPerf';
 import { HATCH, HOLE } from './penRooms';
@@ -25,6 +26,8 @@ export const IN_BACK = 6;
 const IN_SPAN = 56, IN_HALF = 150;
 /** Poses kept ready: each is a small canvas with the way its pixels face, drawn once by the software renderer. */
 const KEPT = 490;
+/** how long (seconds) somebody is shown in the pose before while the worker draws the next; then the page draws it itself */
+const WAIT = .12;
 type Kind = 'arthur' | 'bobr' | 'crate';
 interface Pose extends Relief { canvas: HTMLCanvasElement; /** the ground under him, in the picture */ foot: readonly number[]; /** the torch's flame: x, y, how near, and its flicker in percent */ lamp: readonly number[] | null; /** the end of his rod */ tip: readonly number[] | null }
 
@@ -127,16 +130,32 @@ export function mountArthur(cv: HTMLCanvasElement, onBobr: () => void): ArthurLa
     shown = on;
     cv.style.visibility = on ? 'visible' : 'hidden';
   };
+  /** the pose each of them was last shown in, and when the worker was last in time for him */
+  const last = new Map<Kind, { pose: Pose; act: string; at: number }>();
+  const keep = (key: string, p: Pose) => { if (poses.size >= KEPT) poses.delete(poses.keys().next().value!); poses.set(key, p); };
+  const maker = penFlag('onpage') ? null : createPoseMaker(TAU / TURNS, TILT, () => ({ stage, outfit }), (key) => poses.has(key), ({ key, n, colour, normal, foot, lamp, tip }, wanted) => {
+    const canvas = document.createElement('canvas'), img = new ImageData(new Uint8ClampedArray(colour.buffer as ArrayBuffer), n, n);
+    canvas.width = canvas.height = n;
+    canvas.getContext('2d')!.putImageData(img, 0, 0);
+    const pose: Pose = { canvas, colour, normal, foot, lamp, tip }, [kind, act] = key.split('/');
+    keep(key, pose);
+    if (wanted) last.set(kind as Kind, { pose, act, at: clock });
+  });
+  const forget = () => { poses.clear(); last.clear(); maker?.forget(); };
   const pose = (kind: Kind, a: number, phase: number, act: ArthurAct | TorchAct): Pose => {
-    const frames = act in TICKS ? Math.round(TICKS[act as Gesture] / 2) : act === 'Idle' ? 12 : act === 'Hold torch' || act === 'Torch crouch' ? 24 : act === 'Run' || act === 'Torch run' ? 14 : 18, rot = Math.round(a * TURNS / TAU), f = Math.round(phase * frames), key = `${kind}/${act}/${rot}/${f}`;
+    const frames = framesOf(act), rot = Math.round(a * TURNS / TAU), f = Math.round(phase * frames), key = poseKey(kind, act, rot, f);
     let c = poses.get(key);
-    if (!c) {
-      c = current().scan(kind, rot * TAU / TURNS, TILT, act, f / frames);
-      if (poses.size >= KEPT) poses.delete(poses.keys().next().value!);
-      poses.set(key, c);
+    if (c) { poses.delete(key); poses.set(key, c); }   // (the ones unused for longest go first)
+    const had = last.get(kind);
+    if (kind !== 'crate' && maker?.live) {
+      maker.ask({ kind, act, rot, f, frames }, !c);
+      if (!c && had && standsIn(had.act, act) && clock - had.at < WAIT) return had.pose;
     }
+    if (!c) keep(key, c = current().scan(kind, rot * TAU / TURNS, TILT, act, f / frames));
+    if (had?.pose !== c || had.act !== act) last.set(kind, { pose: c, act, at: clock }); else had.at = clock;
     return c;
   };
+  const framesOf = (act: string) => act in TICKS ? Math.round(TICKS[act as Gesture] / 2) : act === 'Idle' ? 12 : act === 'Hold torch' || act === 'Torch crouch' ? 24 : act === 'Run' || act === 'Torch run' ? 14 : 18;
   // Each of them is lit where it stands, by the way its pixels face: by the lamps in a room, by the sun or the moon outdoors, and by the torch.
   /** the torch: where its flame is in the picture of the ground, how near, how high; `power` rises and sinks as it is taken out and put away */
   const torch = { x: 0, y: 0, high: 40, foot: 0, out: 12, power: 0, flicker: 1 };
@@ -312,9 +331,9 @@ export function mountArthur(cv: HTMLCanvasElement, onBobr: () => void): ArthurLa
     perform(move) { if (move === 'Fish' && (rod() || angle())) return true; const ok = perform(party, move); if (ok) { uiPlay('bounce', move === 'Roll' ? .6 : .3); buzz('tap'); } return ok; },
     stoop() { party.stoop = true; },
     drowsy(on) { setDrowsy(party, on); },
-    wear(name) { outfit = name; current().wear(name); poses.clear(); },
+    wear(name) { outfit = name; current().wear(name); forget(); },
     grow(next) {
-      if (next !== stage) { stage = next; actors = null; poses.clear(); }
+      if (next !== stage) { stage = next; actors = null; forget(); }
       out.pace = party.pace = current().stride / 20;
     },
     get state() { return { low: party.low, holding: party.holding, crate: party.holding || party.crateHere, torch: party.torch }; },
@@ -464,6 +483,6 @@ export function mountArthur(cv: HTMLCanvasElement, onBobr: () => void): ArthurLa
       if (onGround(at)) walkTo(party, at);
     },
     head() { return view ? { x: (Math.round(party.bobr.x) - view.left) * view.unit, y: (top() + Math.round(party.bobr.y - (passing(party) ? party.pass!.h.bobr : 0)) - 34) * view.unit } : { x: 0, y: 0 }; },
-    destroy() { book(); show(false); cv.closest('.pen-card')?.removeAttribute('data-fishing'); penView.torch = null; poses.clear(); },
+    destroy() { book(); show(false); cv.closest('.pen-card')?.removeAttribute('data-fishing'); penView.torch = null; forget(); maker?.stop(); },
   };
 }

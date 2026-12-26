@@ -8,6 +8,7 @@
  * viewer keeps its own colour (gain 1 at the day light), so the lighting painted into the sprites stays as it was drawn.
  */
 import type { CatalogEntry } from '../domain/catalog';
+import { anyCanvas } from './anyCanvas';
 import type { PenLight } from './penLight';
 
 /** the light's gain on a face: `sun` = how much it faces the light (0..1) */
@@ -22,8 +23,7 @@ export interface Lighter {
 
 /** the pixels of one rectangle of a picture */
 function cut(img: HTMLImageElement, rect: readonly number[]): ImageData | null {
-  const [x, y, w, h] = rect, c = document.createElement('canvas');
-  c.width = w; c.height = h;
+  const [x, y, w, h] = rect, c = anyCanvas(w, h);
   const g = c.getContext('2d', { willReadFrequently: true });
   if (!g) return null;
   g.drawImage(img, x, y, w, h, 0, 0, w, h);
@@ -70,7 +70,7 @@ export function createLighter(max = 400): Lighter {
       if (!s) return null;
       const key = `${e.id}|${flip ? 1 : 0}`, had = done.get(key);
       if (had && had.light === light) return had.c;
-      const c = had?.c ?? document.createElement('canvas');
+      const c = had?.c ?? anyCanvas(s.a.width, s.a.height);
       c.width = s.a.width; c.height = s.a.height;
       c.getContext('2d')?.putImageData(new ImageData(shade(s.a.data, s.n.data, s.a.width, s.a.height, light, flip), s.a.width, s.a.height), 0, 0);
       if (done.size >= max) done.clear();

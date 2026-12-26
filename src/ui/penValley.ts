@@ -63,31 +63,47 @@ export interface ValleyPainter {
   destroy(): void;
 }
 
+/** a picture on its way: `art` once it can be drawn, `done` also if it never will be */
+interface Picture { art(): HTMLImageElement | null; done(): boolean; drop(): void }
+/** `then` gets its size in pixels, or 0 if it failed. (A worker has no `Image`: a bitmap there stands in for one, with its size under the same names.) */
+function openPicture(url: string, then: (px: number) => void): Picture {
+  if (typeof Image === 'undefined') {
+    let art: ImageBitmap | null = null, done = false, dropped = false;
+    const end = (b: ImageBitmap | null) => {
+      if (dropped) { b?.close(); return; }
+      art = b && Object.assign(b, { naturalWidth: b.width, naturalHeight: b.height }); done = true;
+      then(b ? b.width * b.height : 0);
+    };
+    fetch(url).then((r) => { if (!r.ok) throw new Error(url); return r.blob(); }).then((b) => createImageBitmap(b)).then(end, () => end(null));
+    return { art: () => art as unknown as HTMLImageElement | null, done: () => done, drop() { dropped = true; art?.close(); art = null; } };
+  }
+  const img = new Image();
+  img.decoding = 'async';
+  img.onload = () => then(img.naturalWidth * img.naturalHeight); img.onerror = () => then(0);
+  img.src = url;
+  return { art: () => img.complete && img.naturalWidth ? img : null, done: () => img.complete, drop() { img.onload = img.onerror = null; } };
+}
+
 export function createValleyPainter(onReady: () => void): ValleyPainter {
   let ready = 0, dead = false;
   const lighter = createLighter();
   const bump = () => { if (dead) return; ready++; onReady(); };
-  const images = new Map<string, HTMLImageElement>();
+  const images = new Map<string, Picture>();
   // the pictures kept are bounded: the ones unused for longest are let go when over the budget (the browser's own cache serves them again if they are needed)
   const lru = new ByteLru<string>(envBudgetBytes());
   let evictedAt = 0, evictions = 0;
-  const sized = (url: string, img: HTMLImageElement) => { if (img.naturalWidth) lru.size(url, img.naturalWidth * img.naturalHeight * 4); bump(); };
   const image = (url: string): HTMLImageElement | null => {
     const now = performance.now();
     let img = images.get(url);
-    if (!img) {
-      img = new Image(); img.decoding = 'async';
-      const me = img; img.onload = () => sized(url, me); img.onerror = bump;
-      img.src = url; images.set(url, img);
-    }
+    if (!img) images.set(url, img = openPicture(url, (px) => { if (px) lru.size(url, px * 4); bump(); }));
     lru.touch(url, now);
     if (now - evictedAt > 1000 && !penFlag('noenvlru')) {   // (`?pen=noenvlru`: the picture cache is not bounded, as before)
       evictedAt = now;
-      for (const u of lru.evict(now)) { const old = images.get(u); if (old) { old.onload = old.onerror = null; images.delete(u); evictions++; } }
+      for (const u of lru.evict(now)) { const old = images.get(u); if (old) { old.drop(); images.delete(u); evictions++; } }
       const pf = typeof window === 'undefined' ? undefined : (window as { __penPerf?: PenPerf }).__penPerf;
       if (pf) { const v = pf.valley ??= { queries: 0, candidates: 0, returned: 0, sortMs: 0 }; v.imageBytes = lru.bytes; v.imageEvictions = evictions; }
     }
-    return img.complete && img.naturalWidth ? img : null;
+    return img.art();
   };
   // the pond shore's plants (reedmace, iris, lilies): the water's edges from ponds.json, each plant painted once on its own small canvas
     let pondData: PondData | null = null;
@@ -221,7 +237,7 @@ export function createValleyPainter(onReady: () => void): ValleyPainter {
         const frame = tier && e[tier];
         const url = frame && p.catalog && tier ? lodUrl(p.catalog, e, tier, frame) : null;
         const small = url ? image(url) : null;
-        if (url && !small && !images.get(url)?.complete) { all = false; continue; }
+        if (url && !small && !images.get(url)?.done()) { all = false; continue; }
         const img = small ?? p.page(e);
         if (!img) { all = false; continue; }
         const nm = !small && (opts.light || opts.cuts) ? p.normalPage(e) : null;
@@ -244,7 +260,7 @@ export function createValleyPainter(onReady: () => void): ValleyPainter {
       if (!opts.cuts) p.litRows[row] = usedLight || (!!opts.light && !all);   // (an incomplete paint may still turn out lit)
       return all;
     },
-    destroy() { dead = true; shorePlants.clear(); images.forEach((_, u) => lru.delete(u)); lighter.clear(); images.forEach(i => { i.onload = i.onerror = null; }); images.clear(); },
+    destroy() { dead = true; shorePlants.clear(); images.forEach((_, u) => lru.delete(u)); lighter.clear(); images.forEach(i => i.drop()); images.clear(); },
   };
   loadCatalog().then(c => { p.catalog = c; bump(); }).catch(() => {});
   fetch('/assets/ponds/ponds.json').then(r => r.json()).then((d: PondData) => { pondData = d; bump(); }).catch(() => {});

@@ -1,4 +1,5 @@
 // Arthur, the crate and Bóbr: software-rendered models. Generated from Arthur_Bobr_Torchlight_v3 (source/: model, cargo, wardrobe, pair, render; Bobr/stages.js: Bóbr's six looks). Marked "added here": Bóbr's resting poses, more torch gaits, and the pictures the Pen lights.
+import {anyCanvas} from './anyCanvas'
 const boberNames=['Hatchling','Baby','Young','Adult M','Adult F','Ancient'];function createBober(stage){
 // Bóbr. Right-handed Y-up model. A unit is approximately one sprite pixel.
 const ramps={
@@ -1191,7 +1192,7 @@ function render(canvas,n,yaw,tilt,action,t,_unused=false,bagOn=true,zoom=1,onlyB
 // A pixel of the torch's flame, which gives light and takes none, has 255 for its z. (ui/actorLight.ts)
 const byte=v=>Math.max(0,Math.min(255,128+Math.round(v)))
 function scan(kind,yaw,tilt,action,t){
- const n=kind==='bobr'?64:80,canvas=document.createElement('canvas');canvas.width=canvas.height=n
+ const n=kind==='bobr'?64:80,canvas=anyCanvas(n,n)
  const g=canvas.getContext('2d'),normal=g.normals=new Uint32Array(n*n),emit=g.emit=new Uint8Array(n*n)
  if(kind==='bobr')companion.render(canvas,n,yaw,tilt,action,t,false,true,.8)
  else render(canvas,n,yaw,tilt,action,t,false,true,.8,kind==='crate')

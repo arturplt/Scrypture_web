@@ -16,7 +16,8 @@ New work goes in the native pen. The rules live in `src/domain/pen*.ts` with tes
 ## The world
 
 - The valley is a loop of 128 chunks in 16 regions (`valley.ts`, `vale.ts`). `generateChunk` in `penWorld.ts` makes a chunk from its number, so nothing but changes is saved.
-- **Ground:** `ground.ts`, `penMeadow.ts` and `penSurface.ts`.
+- **Ground:** `ground.ts`, `penMeadow.ts` and `penSurface.ts`. The pieces of the meadow are painted ahead by a worker (`penMeadowPaint.ts`, `penMeadow.worker.ts`).
+- **Arthur's and Bóbr's poses** are drawn ahead by a worker too (`poseMaker.ts`, `pose.worker.ts`). `?pen=onpage` leaves both to the page, for comparing.
 - **Underground:** `penSoil.ts` (stones, roots, wet seams), `penTunnels.ts` (passages), `penExcavation.ts` (the player's digging and entrances), `penCutaway.ts` and `penTerrain.ts` (drawing, from the Ground 06 and Burrows 07 packs).
 - **Down to the centre:** under the soil come 14 more layers, 16 in all. `src/domain/penDeep.ts` holds the rules: the layers and their depths, the arrows' stops, folds, faults, and the caves and shafts. The pictures come from the Heart pack (`public/assets/terrain/heart/`).
   - The crust is squares of 256 px, painted in workers (`penDeepRock.ts`, `penDeep.worker.ts`) and kept while they are near.

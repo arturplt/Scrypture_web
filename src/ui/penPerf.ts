@@ -8,12 +8,13 @@
  * `?pen=a,b,c` switches parts of the pen off, to see which one the choppiness comes from (the flags are also data attributes on <html>, which app.css reads):
  *   wild (birds with compiled texture pages, penWildlife.ts, plus the hare, fox and frog: ON by default now; `nowild` turns it off), nobirdupload (the old bird canvases are not sent to the GPU again: birds only, unlike noupload),
  *   nofx (fireflies, pollen, leaves), nofilter (the night CSS filter), noblend (mix-blend-mode), noupload (oaks and birds are not sent to the GPU again), halfres (WebGL canvases at half the pixel ratio),
+ *   onpage (the meadow, Arthur and Bóbr are painted by the page, not by their workers),
  *   blocks (outlines what Arthur cannot walk through, penSolids.ts).
  */
 import { PerfPanel, tone, v, type Part, type Section } from '../screens/perfpanel';
 import type { PenPerf } from './penGl';
 
-export type PenFlag = 'noworker' | 'nofx' | 'nopollen' | 'nofly' | 'nofilter' | 'noblend' | 'noupload' | 'halfres' | 'wild' | 'nowild' | 'eco' | 'nobirdupload' | 'vindex' | 'noenvlru' | 'nogrow' | 'nopondplants' | 'oldclouds' | 'blocks' | 'caves';
+export type PenFlag = 'noworker' | 'nofx' | 'nopollen' | 'nofly' | 'nofilter' | 'noblend' | 'noupload' | 'halfres' | 'wild' | 'nowild' | 'eco' | 'nobirdupload' | 'vindex' | 'noenvlru' | 'nogrow' | 'nopondplants' | 'oldclouds' | 'blocks' | 'caves' | 'onpage';
 const search = typeof location === 'undefined' ? '' : location.search;
 const params = new URLSearchParams(search);
 export const penFlags: ReadonlySet<string> = new Set((params.get('pen') ?? '').split(',').filter(Boolean));

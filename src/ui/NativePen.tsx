@@ -1499,6 +1499,7 @@ export function mountNativePen(cv: HTMLCanvasElement, setLocation: (place: strin
     deep.stop();
     torchScene.stop();
     painter.destroy();
+    surface.stop?.();
     delete penView.build.undo;
     delete penView.build.redo;
     delete penView.build.underground;
