@@ -72,5 +72,24 @@ export async function spriteLibrary(root = 'public/assets') {
         section, 'Pack 2 · ' + e.layer, `catalog/pack2-${page}.png`, rect, e.pivot, motion]);
     });
   }
-  return { files, frames, groups, pivots };
+  const usage = {};
+  const assign = (id, region, layer) => {
+    const items = usage[id] ??= [];
+    if (!items.some(([r, l]) => r === region && l === layer)) items.push([region, layer]);
+  };
+  for (const [region, page] of json('biomes/manifest').pages.entries()) {
+    for (const layer of ['distant', 'far', 'floor', 'underground']) {
+      for (const frame of page[layer]) assign(frame.id, region, layer);
+      assign('lib/file/biomes/' + page.id + '.png', region, layer);
+    }
+    assign('lib/file/biomes/' + page.id + '-n.png', region, 'floor');
+    for (const [suffix, layer] of [['ranges', 'distant'], ['land','far'], ['land_wild','far'], ['path','floor']]) {
+      const path = 'vale/' + page.id + '_' + suffix + '.png';
+      assign('lib/' + path, region, layer);
+      assign('lib/file/' + path, region, layer);
+    }
+    assign('lib/file/ground/atlas.png', region, 'floor');
+  }
+  for (const [x, , id] of json('vale/valley').flora) assign(id, Math.floor(x / 8) % 16, 'floor');
+  return { files, frames, groups, pivots, usage };
 }

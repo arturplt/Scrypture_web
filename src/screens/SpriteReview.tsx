@@ -4,7 +4,7 @@ import { firstPending, pending, restoreQueue, reviewCounts, reviewCsv, statuses,
 import type { Indexed, Library } from '../domain/spriteLibrary';
 import { useT } from '../i18n/useT';
 import { CatalogDialog } from './CatalogAtlas';
-import { sectionKey } from './LibraryFilters';
+import { PenUsage, sectionKey } from './LibraryFilters';
 
 export const reviewKeys = { pending: 'crPending', keep: 'crKeep', fix: 'crFix', remove: 'crRemove' } as const;
 interface Session { queue: Indexed[]; start: number }
@@ -196,6 +196,7 @@ export function SpriteReview({ review: r, session, catalog }: { review: ReviewSt
           {catalog.normals[e.shelf][e.page] && <button type="button" className="ct-mini" aria-pressed={map} onClick={() => { setLoaded(''); setNormal(!map); }}>{t('ctNormal')}</button>}
         </div>
         <span className="small ct-dim">{row.source} · {e.id}</span>
+        <PenUsage usage={row.usage} />
         <textarea rows={2} maxLength={2000} aria-label={t('notes')} placeholder={t('notes')} value={current.note}
           onChange={ev => update({ ...current, note: ev.target.value })} />
         <div className="cr-choices">

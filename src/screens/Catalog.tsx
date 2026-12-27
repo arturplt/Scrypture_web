@@ -3,7 +3,10 @@ import { useAppState } from '../data/hooks';
 import { ITEM_IDS, ITEM_LABEL, type ItemId } from '../domain/bobr';
 import { loadCatalog, type CatalogEntry } from '../domain/catalog';
 import { createLibrary, defaults, filterLibrary, fitsAtlas, scopeLibrary, searchIndex, type Library as CatalogData, type LibraryIndex } from '../domain/spriteLibrary';
-import { LibraryFilters, sectionKey } from './LibraryFilters';
+import { LibraryFilters, PenUsage, sectionKey } from './LibraryFilters';
+import { withPlacements } from '../domain/penUsage';
+import { onFarViews, shownFarView } from '../data/farViews';
+import { VALE_REGIONS } from '../domain/vale';
 import { ReviewBar, reviewKeys, SpriteReview, useSpriteReview } from './SpriteReview';
 import { compatible, hasNormals } from '../domain/catalogAtlas';
 import { hatched, sceneDue } from '../domain';
@@ -79,7 +82,19 @@ export function Catalog() {
   }, []);
   const [maker, setMaker] = useState(false);
   const [related, setRelated] = useState<CatalogEntry | null>(null);
-  const rows = useMemo(() => catalog ? searchIndex(catalog, e => entryName(e, t), s => t(sectionKey(s))) : [], [catalog, t]);
+  const rooms = useAppState(s => s.valley.rooms);
+  const indexed = useMemo(() => catalog ? searchIndex(catalog, e => entryName(e, t), s => t(sectionKey(s))) : [], [catalog, t]);
+  const [viewRevision, refreshViews] = useState(0);
+  useEffect(() => onFarViews(() => refreshViews(n => n + 1)), []);
+  const rows = useMemo(() => {
+    if (!catalog) return indexed;
+    const overrides = new Set<string>();
+    VALE_REGIONS.forEach((_, i) => {
+      if (shownFarView(i,'ranges')) overrides.add(i + '/distant');
+      if (shownFarView(i,'land')) overrides.add(i + '/far');
+    });
+    return withPlacements(indexed, catalog, placed, rooms, overrides);
+  }, [catalog, indexed, placed, rooms, viewRevision]);
   const matches = useMemo(() => {
     if (!catalog || !related) return rows;
     const byId = new Map(rows.map(row => [row.e.id, row]));
@@ -146,6 +161,7 @@ export function Catalog() {
       {review.session && catalog && <SpriteReview session={review.session} review={review} catalog={catalog} />}
       {pick && catalog && <CatalogDialog label={entryName(pick, t)} close={() => setPick(null)}>
         <Detail e={pick} catalog={catalog} built={built.get(pick.id) ?? 0} onClose={() => setPick(null)}>
+          <PenUsage usage={rows.find(row => row.e.id === pick.id)?.usage} />
           <div className="row wrap bd-tools">
             <PixelButton scale={1} size="compact" disabled={!review.ready} onClick={() => { review.begin(pick.id); setPick(null); }}>{t('crHere')}</PixelButton>
             {pick.shelf !== 'library' && <PixelButton scale={1} size="compact" onClick={() => build(pick)}>{native ? t('ctPen') : t('ctBuildIt')}</PixelButton>}
@@ -175,7 +191,7 @@ export function Catalog() {
         </div>
         {related && <span className="small">{t('ctMatchHint')}</span>}
         <div className="ct-grid">
-          {catalog && visible.map(({ e, name, kind }) => {
+          {catalog && visible.map(({ e, name, kind, usage }) => {
             const added = draft.has(e.id);
             const mark = review.marks.get(e.id);
             return <article key={e.id} className={added ? 'ct-tile ct-added' : 'ct-tile'}>
@@ -183,6 +199,7 @@ export function Catalog() {
                 <span className="ct-art"><Thumb limit={100} e={e} url={catalog.pages[e.shelf][e.page]} /></span>
                 <span className="bd-name">{name}{built.has(e.id) && <span className="ct-built"> ×{built.get(e.id)}</span>}</span>
                 <span className="ct-meta">{kind} · {e.rect[2]}×{e.rect[3]}</span>
+                <PenUsage usage={usage} compact />
                 {mark && (mark.status !== 'pending' || mark.note) && <span className={'ct-meta cr-' + mark.status}>{t(reviewKeys[mark.status])}{mark.note && ' · ' + t('notes')}</span>}
                 {e.shelf !== 'library' && <Cost cost={e.cost} />}
                 <span className="ct-tip" role="tooltip" id={'about-' + e.id}>{description(e, catalog, t)}</span>

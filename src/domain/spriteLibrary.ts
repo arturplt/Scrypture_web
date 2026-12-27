@@ -1,3 +1,4 @@
+import { penAssignments, residentUsage, wingUsage, type Assignments, type Usage } from './penUsage';
 import { BIRDS, WALK_FRAMES } from './birds';
 import birdRigs from './birdLods.json';
 import lakebanks from './lakebanks.json';
@@ -13,12 +14,14 @@ export const sections = ['plants', 'wildlife', 'terrain', 'water', 'buildings', 
 export type Section = typeof sections[number];
 type Rect = CatalogEntry['rect'];
 export interface LibraryIndex {
+  usage?: Assignments;
   files: [string, number, number][];
   frames: [string, string, Section, string, string, Rect, CatalogEntry['pivot']?, boolean?][];
   groups: Record<string, [string, string[], boolean]>;
   pivots?: Record<string, [number, number, number, number]>;
 }
 export interface Classification {
+  usage?: Usage[];
   section: Section; kind: string; source: string; tags: string[];
   repeat?: boolean; motion?: boolean; file?: boolean; channel?: string;
 }
@@ -84,6 +87,8 @@ export const fitsAtlas = (e: CatalogEntry) => Math.max(e.rect[2], e.rect[3]) <= 
 /** Extend the Catalogue screen only. The Pen never loads or offers source sheets as props. */
 export function createLibrary(base: Catalog, index: LibraryIndex): Library {
   const info = new Map(base.entries.map(e => [e.id, classify(e, index)]));
+  const usage = penAssignments(base, index.usage ?? {});
+  for (const [id, meta] of info) meta.usage = usage[id];
   const entries = [...base.entries], byId = new Map(base.byId);
   const pages = index.files.map(([path]) => '/assets/' + path);
   const ids = new Map(index.files.map(([path], i) => [path, i]));
@@ -100,7 +105,7 @@ export function createLibrary(base: Catalog, index: LibraryIndex): Library {
       mat: meta.channel ?? 'colour', page, rect, pivot: pivot ?? [Math.floor(rect[2] / 2), rect[3] - 1], cost: {} };
     entries.push(e);
     byId.set(id, e);
-    info.set(id, meta);
+    info.set(id, { ...meta, usage: usage[id] ?? meta.usage ?? residentUsage(path) });
   };
 
   for (const [key, name, section, kind, path, rect, pivot, motion] of index.frames) {
@@ -127,7 +132,7 @@ export function createLibrary(base: Catalog, index: LibraryIndex): Library {
   for (const [i, species] of LEPIDOPTERA.entries()) for (const pose of [0, 1] as const) {
     const [x, y, size] = lepCell(0, i, pose);
     add('wing-' + species.id + '-' + pose, species.name + (pose ? ' · Raised' : ' · Spread'), 'lepidoptera/lepidoptera.png',
-      [x, y, size, size], { section: 'wildlife', kind: pretty(species.group), source: 'lepidoptera', tags: [species.latin], motion: true });
+      [x, y, size, size], { section: 'wildlife', kind: pretty(species.group), source: 'lepidoptera', tags: [species.latin], motion: true, usage: wingUsage(species.id) });
   }
 
   for (const [path, w, h] of index.files) {
@@ -152,13 +157,14 @@ export function createLibrary(base: Catalog, index: LibraryIndex): Library {
       if (region) { label = region.name + ' · ' + label; tags.push(region.kind); }
     }
     if (folder === 'maluch' && parts[1] === 'track') kind = 'Track';
+    if (folder === "biomes") { section = "terrain"; kind = "Biome atlases"; label = (ground.regions[Number(stem.slice(1, 3))]?.name ?? label) + " · " + pretty(map); }
     if (folder === 'catalog') { section = 'objects'; kind = 'Atlas pages'; }
     if (path.startsWith('terrain/fauna-review/')) { section = 'wildlife'; kind = 'Review sheets'; }
     const meta = { section, kind, source: folder, tags, channel: map };
     const full: Rect = [0, 0, w, h];
     // Raw files are a separate view, never duplicates in the main results.
     add('file/' + path, label, path, full, { ...meta, file: true });
-    if (map !== 'colour' || /^(catalog|wildlife|atlas|lepidoptera|lakebank)\/|^(Clouds|Fireworks)\/atlas\/|\.9\.png$/.test(path) || path === 'ground/atlas.png') continue;
+    if (map !== 'colour' || /^(catalog|wildlife|atlas|lepidoptera|lakebank|biomes)\/|^(Clouds|Fireworks)\/atlas\/|\.9\.png$/.test(path) || path === 'ground/atlas.png') continue;
     if (folder === 'terrain' && parts.length > 2) continue;
     if (folder === 'maluch' && parts[1] === 'rally') continue;
     if (folder === 'birds' && !/^(birds\/l0\/.*-albedo|birds\/walk\/.*-L0)\.png$/.test(path)) continue;
@@ -201,7 +207,7 @@ export const sorts = ['ctDefault', 'ctAlphabet', 'ctSmallest', 'ctLargest'] as c
 export const sizeBands = ['1–16', '17–32', '33–64', '65–128', '129–256', '257+'];
 export const defaults = {
   scope: 'ctSprites' as typeof scopes[number], section: '', kind: '', source: '', material: '', size: '',
-  feature: '', shape: '', sort: 'ctDefault' as typeof sorts[number], query: '',
+  biome: '', use: '', feature: '', shape: '', sort: 'ctDefault' as typeof sorts[number], query: '',
 };
 export type Filters = typeof defaults;
 
@@ -242,6 +248,9 @@ export function filterLibrary(rows: Indexed[], f: Filters) {
   const tokens = normalize(f.query).split(/\s+/).filter(Boolean);
   const list = rows.filter(r => {
     const { e } = r;
+    if (f.use === "unmarked" && r.usage?.length) return false;
+    if ((f.biome || (f.use && f.use !== "unmarked")) && !r.usage?.some(([region, layer]) =>
+      (!f.biome || String(region) === f.biome) && (!f.use || f.use === "used" || f.use === layer))) return false;
     if (f.section && r.section !== f.section || f.kind && r.kind !== f.kind || f.source && r.source !== f.source ||
         f.material && e.mat !== f.material || f.size && r.size !== f.size || f.feature && !r.flags.includes(f.feature) ||
         f.shape && !r.flags.includes(f.shape)) return false;

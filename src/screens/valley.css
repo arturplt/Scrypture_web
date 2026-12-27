@@ -85,6 +85,7 @@
 .ct-filters label { display: grid; grid-template-columns: minmax(0, 1fr); min-width: 0; align-content: end; gap: 4px; font-size: var(--fs-xs); color: var(--gold); }
 .ct-filters select { min-width: 0; max-width: 100%; text-overflow: ellipsis; }
 .ct-meta { font-size: var(--fs-xs); color: #cbbadc; overflow-wrap: anywhere; }
+.ct-used { color: #90debf; }
 .ct-path { overflow-wrap: anywhere; color: var(--gold); }
 .ct-detail .ct-stage canvas { max-height: 40dvh; object-fit: contain; }
 .ct-grid .ct-inspect { grid-template-columns: minmax(0, 1fr); }

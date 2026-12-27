@@ -1,3 +1,4 @@
+import { withPlacements } from './penUsage';
 import { expect, it } from 'vitest';
 // @ts-expect-error Vite's shared Node generator is plain JS.
 import { spriteLibrary } from '../../scripts/sprite-library.mjs';
@@ -79,4 +80,23 @@ it('uses full-resolution rally and underground frames and known wildlife pivots'
   expect(fuel[0].e.pivot).toEqual([15, 18]);
   expect(find({ query: 'humus fill 64x64', feature: 'ctTile' }).length).toBeGreaterThan(0);
   expect(find({ source: 'terrain', query: 'inner core pulse', feature: 'ctMotion' })).toHaveLength(6);
+});
+
+it('tracks Pen layers per biome and separates packed pages from original sprites', () => {
+  expect(find({ biome:'5', use:'floor' }).some(r=>r.e.id==='w-FLW-001')).toBe(true);
+  expect(find({ biome:'13', use:'floor' }).some(r=>r.e.id==='w-FLW-001')).toBe(false);
+  expect(find({ scope:'ctSources',source:'biomes',use:'used' })).toHaveLength(32);
+  expect(find({ source:'biomes' })).toHaveLength(0);
+  expect(find({ use:'used' }).length + find({use:'unmarked'}).length).toBe(find({}).length);
+  for(const id of Object.keys(index.usage ?? {})) expect(c.byId.has(id),id).toBe(true);
+});
+
+it('reflects custom views, saved placement aliases and indoor furnishings without changing the underlying library', () => {
+  const current = withPlacements(rows,c,[{ id:'p',entry:'lp3-M01-01',depth:.2,x:41,at:1,paid:{} }],
+    { 176:[{id:'r',entry:'t-pip',x:10,y:8,at:1}] },new Set(['5/distant']));
+  const findUsage = (biome: string, use: string) => filterLibrary(current,{ ...defaults, biome, use }).map(r=>r.e.id);
+  expect(findUsage('5','placed')).toEqual(['f-ACT-M01-01']);
+  expect(findUsage('6','rooms')).toEqual(['t-pip']);
+  expect(findUsage('5','distant')).toHaveLength(0);
+  expect(find({biome:'5',use:'distant'}).length).toBeGreaterThan(0);
 });

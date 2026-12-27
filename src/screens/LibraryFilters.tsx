@@ -2,6 +2,19 @@ import { useMemo } from 'react';
 import { defaults, features, scopes, sections, shapes, sizeBands, sorts, type Filters, type Indexed, type Section } from '../domain/spriteLibrary';
 import type { Key } from '../i18n';
 import { useT } from '../i18n/useT';
+import { uses, type Usage } from '../domain/penUsage';
+import { VALE_REGIONS, valeNameKey } from '../domain/vale';
+
+const useKey = (v: string) => ('ctUse.' + v) as Key;
+export function PenUsage({ usage, compact }: { usage?: Usage[]; compact?: boolean }) {
+  const t = useT();
+  if (!usage?.length) return compact ? null : <span className="small ct-dim">{t('ctUse.unmarked')}</span>;
+  const text = uses.flatMap(layer => {
+    const names = usage.filter(([,l]) => l === layer).map(([r]) => t(valeNameKey(r)));
+    return names.length ? [t(useKey(layer)) + ' · ' + names.join(', ')] : [];
+  }).join(' / ');
+  return <span className="ct-meta ct-used" title={text}>{compact ? t('ctUse.used') + ' · ' + t(useKey(usage[0][1])) : text}</span>;
+}
 
 export const sectionKey = (s: Section) => ('ctGroup.' + s) as Key;
 const unique = (values: string[]) => [...new Set(values)].sort((a, b) => a.localeCompare(b));
@@ -24,6 +37,8 @@ export function LibraryFilters({ rows, filters: f, change, reset }: {
   const select = (key: keyof Filters, title: Key, values: readonly string[], label = (v: string) => v) =>
     <label>{t(title)}
       <select value={f[key]} onChange={ev => change({ ...f, [key]: ev.target.value,
+        ...(key === 'use' && ev.target.value === 'unmarked' ? { biome: '' } : {}),
+        ...(key === 'biome' && ev.target.value && f.use === 'unmarked' ? { use: '' } : {}),
         ...(key === 'kind' ? { source: '', material: '' } : key === 'source' ? { material: '' } : {}) })}>
         {key !== 'sort' && <option value="">{t('bdAll')}</option>}
         {f[key] && !values.includes(f[key]) && <option value={f[key]}>{label(f[key])}</option>}
@@ -46,6 +61,8 @@ export function LibraryFilters({ rows, filters: f, change, reset }: {
       </button>)}
     </div>
     <div className="ct-filters">
+      {select('use', 'ctUse', ['used', 'unmarked', ...uses], v => t(useKey(v)))}
+      {select('biome', 'ctBiome', VALE_REGIONS.map((_,i) => String(i)), v => t(valeNameKey(Number(v))))}
       {select('kind', 'ctKind', options.kinds)}
       {select('size', 'ctSide', sizeBands, v => v + ' px')}
       {select('shape', 'ctShape', shapes, v => t(v as Key))}
@@ -54,5 +71,6 @@ export function LibraryFilters({ rows, filters: f, change, reset }: {
       {select('feature', 'ctFeature', features, v => t(v as Key))}
       {select('sort', 'sort', sorts, v => t(v as Key))}
     </div>
+    {(f.biome || f.use) && <span className="small ct-dim">{t('ctUsageHint')}</span>}
   </>;
 }
