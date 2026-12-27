@@ -43,6 +43,7 @@ import { freshCuts, reliefOf } from './torchRelief';
 import { createLighter } from './catalogLight';
 import type { CatalogEntry } from '../domain/catalog';
 import { penLight } from './penLight';
+import { paintWeather } from './penRain';
 import { scopeIsOn, setScope } from './PenScope';
 import { wildOn } from './penPerf';
 import { extendGallery, extendWarren, mouth, oval, restock, type Stamp } from './penCutaway';
@@ -1340,18 +1341,7 @@ export function mountNativePen(cv: HTMLCanvasElement, setLocation: (place: strin
         }
       }
     } else flock = undefined;
-    if (env.precip > 0 && floor > 0 && !still) {   // (weather stays in the lower air: none in space)
-      // Rain falls in slanted streaks, snow in slow drifting flakes: all a function of the clock, nothing stored.
-      const n = Math.round((env.snowing ? 70 : 110) * env.precip * (W / 256));
-      g.fillStyle = env.snowing ? '#f4f9fc' : 'rgba(170,205,235,.7)';
-      for (let i = 0; i < n; i++) {
-        const speed = env.snowing ? 14 + i % 9 : 150 + i % 40, fall = (clock * speed + i * 53) % (floor + 8);
-        if (fall < spaceFrom) continue;
-        const px = Math.round((i * 89 + (env.snowing ? 6 * Math.sin(clock * .7 + i) : fall * .18)) % W);
-        if (env.snowing) g.fillRect(px, Math.round(fall), 1 + (i % 4 === 0 ? 1 : 0), 1 + (i % 4 === 0 ? 1 : 0));
-        else g.fillRect(px, Math.round(fall), 1, 5);
-      }
-    }
+    paintWeather(g, { W, H, floor, left, clock, top: floor - spaceFrom, strength: env.precip, snowing: env.snowing, wind: settings.wind }, still);   // (it stays in the lower air: none in space)
     mark('fish, flocks, rain');
     // The dark of the caves, where their torches do not reach.
     if (floor < H && !cavesOut) for (let index = lo; index <= hi; index++) {

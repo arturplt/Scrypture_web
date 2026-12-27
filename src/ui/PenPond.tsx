@@ -11,9 +11,7 @@ const W = 72, H = 18, RX = W / 2 - 0.5, RY = H / 2 - 0.5;
 const inPond = (x: number, y: number) => ((x - RX) / RX) ** 2 + ((y - RY) / RY) ** 2 <= 1;
 const mix = (a: number[], b: number[], k: number) => a.map((v, i) => Math.round(v + (b[i] - v) * k));
 const DAY_FAR = [148, 182, 226], DAY_NEAR = [70, 116, 178], NIGHT_FAR = [36, 46, 88], NIGHT_NEAR = [12, 18, 42], MUD = [78, 62, 40], MUD_DARK = [52, 40, 26];
-/** Testing: `?rain` makes it pour all day (like `?eclipse`). */
-const forceRain = typeof location !== 'undefined' && new URLSearchParams(location.search).has('rain');
-const rainNow = (t: number) => (forceRain ? 1 : rainAt(t));
+const rainNow = rainAt;
 const hash = (a: number, b: number) => { let v = Math.imul(a * 374761393 + b * 668265263, 1274126177); v ^= v >>> 13; return ((v >>> 0) % 10000) / 10000; };
 
 /** What the pond shows now, for what Bóbr says about it (domain/bobrSays.ts): rain, the moon in the water at night, or his reflection. */

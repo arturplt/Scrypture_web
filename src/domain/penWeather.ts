@@ -26,10 +26,14 @@ export const setRainSource = (f: ((t: number) => number | null) | null) => { rai
 /** And whether what falls is snow (the air's own temperature), or null to use the season's rule. */
 let snowSource: (() => boolean | null) | null = null;
 export const setSnowSource = (f: (() => boolean | null) | null) => { snowSource = f; };
-export const snowingNow = (): boolean | null => snowSource?.() ?? null;
+/** Testing: `?rain` (or `?rain=0.4`) makes it rain all day, `?snow` snow. */
+const asked = typeof location === 'undefined' ? null : new URLSearchParams(location.search), forcedSnow = asked?.get('snow') ?? null, forced = asked?.get('rain') ?? forcedSnow;
+
+export const snowingNow = (): boolean | null => (forced != null ? forcedSnow != null : snowSource?.() ?? null);
 
 /** How hard it rains at `t`: 0 (dry) .. 1, easing in and out over two minutes at each end of a shower. */
 export function rainAt(t: number): number {
+  if (forced != null) return Math.max(0, Math.min(1, forced === '' ? 1 : Number(forced) || 0));
   const live = rainSource?.(t); if (live != null) return Math.min(1, live * 1.15);
   for (const s of showersOn(t)) {
     if (t < s.start || t >= s.end) continue;
