@@ -42,3 +42,18 @@ for(const book of ['wildlife','fishing']){
   }
 }
 console.log({strips,frames});
+
+// Track a planted toe through the middle of stance. The right-facing master
+// must move it left relative to the body, even when the Pen mirrors the clip.
+for(const [id,secondHalf] of [['A01-04',false],['I04-06',true],['N01-02',true]]){
+  for(const mode of ['walk','run']){
+    const file='public/assets/wildlife-book/ACT-'+id+'-'+mode+'-L0.png';
+    const {data,info:{width:w}}=await sharp(file).ensureAlpha().raw().toBuffer({resolveWithObject:true});
+    const first=secondHalf?w/192:0;
+    const toe=f=>{
+      for(let x=0;x<96;x++) if(data[4*(84*w+96*f+x)+3]) return x;
+      assert.fail(file+' missing ground contact');
+    };
+    assert(toe(first+3)<toe(first+1),file+' reversed stance');
+  }
+}

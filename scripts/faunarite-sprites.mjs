@@ -141,7 +141,7 @@ function frame(poses,id,style,t,run){
   const phase=t*tau, stride=run?3:2;
   const flutter=style==='Flutter', leap=style==='Leap';
   const seq=leap?[0,3,1,2,2,2,3,0]:flutter?[0,1,2,1,0,1,2,1]:null;
-  const k=seq?seq[Math.floor(t*8)]:['Slither','Low crawl'].includes(style)?2:0;
+  const k=seq?seq[Math.floor(t*8)]:['Slither','Low crawl','Tripod'].includes(style)?2:0;
   const {pixels,height}=poses[k];
   const out=Buffer.alloc(96*96*4);
   const put=(x,y,c)=>{
@@ -155,23 +155,17 @@ function frame(poses,id,style,t,run){
       dy=-(run?18:10)*Math.max(0,Math.sin((t-.25)*tau));
     }else if(flutter){
       dy=-30+3*Math.cos(phase*2)+height/2;
-    }else if(style==='Tripod'){
-      // Top view. Alternate front/rear and middle legs on opposing sides.
-      const leg=Math.max(0,Math.min(1,(Math.abs(x)-9)/7));
-      const pair=y < -height*.53 || y > -height*.28 ? 1:-1;
-      dy=leg*pair*Math.sign(x)*stride*Math.sin(phase);
-      dx=leg*Math.cos(phase);
     }else if(['Slither','Undulate','Glide','Creep'].includes(style)){
       const wave=phase+x*.16;
       const amp=style==='Slither'?stride:style==='Undulate'?2:1;
       dy=-amp*(1+Math.sin(wave));
-      dx=Math.cos(wave)*amp*.6;
+      dx=-Math.cos(wave)*amp*.6;
     }else{
-      // Move the existing feet around their roots. Keep the toes planted on the return stroke.
+      // Right-facing art. Swing forward while lifted, then sweep back on contact.
       const crawl=style==='Low crawl';
       const reach=Math.min(1,Math.max(0,1+y/(crawl?7:height*.32)));
       const step=phase+(crawl?(x<0?Math.PI:0):Math.floor((x+24)/7)*Math.PI);
-      dx=reach*stride*Math.cos(step);
+      dx=-reach*stride*Math.cos(step);
       dy=-reach*stride*Math.max(0,Math.sin(step));
       if(crawl && x < -9) dy-=Math.min(1,(-x-9)/11)*(1+Math.sin(phase+x*.18));
     }
@@ -189,7 +183,7 @@ function frame(poses,id,style,t,run){
   return out;
 }
 
-async function wildlife(){
+async function wildlife(gaitsOnly){
   const dir=assets+'wildlife-book/';
   const rows=readFileSync(new URL('../src/domain/wildlifeBook.ts',import.meta.url),'utf8');
   for(const line of rows.split('\n').filter(l=>l.trim().startsWith('{"id":"ACT-'))){
@@ -197,17 +191,25 @@ async function wildlife(){
     if(category==='Mammals'||id.startsWith('ACT-M')||!poses) continue;
     const source=await studies(dir+id+'-poses-L0.png');
     for(const [mode,{n,style}] of Object.entries(clips)){
+      if(gaitsOnly && ['Leap','Flutter'].includes(style)) continue;
       const frames=Array.from({length:n},(_,i)=>frame(source,id,style,i/n,mode==='run'));
       const strip=Buffer.alloc(96*96*n*4);
       frames.forEach((buf,i)=>{
         for(let y=0;y<96;y++) buf.copy(strip,384*(y*n+i),384*y,384*(y+1));
       });
-      await save(dir+id+'-'+mode+'-L0.png',strip,96*n,96);
+      const name=id+'-'+mode+'-L0.png';
+      await save(dir+name,strip,96*n,96);
+      if(gaitsOnly) await buildLevels(dir,name,n);
     }
   }
 }
 
 const mode=process.argv[2];
+// Rebuild locomotion alone without processing finished pose or mammal strips again.
+if(mode==='gaits'){
+  await wildlife(true);
+  process.exit(0);
+}
 assert(['wildlife','fishing'].includes(mode));
 if(mode==='wildlife') await wildlife();
 const dir=assets+mode+'-book/';
