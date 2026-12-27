@@ -9,6 +9,7 @@ export const PRECACHE_LIMIT = 25e6;
 
 /** Art that only one game, book or tool needs, or that is only read by the build scripts. */
 const ON_DEMAND = [
+  /^\/assets\/biomes\/.*\.png$/, // Only the biome pages in reach of the Pen.
   /^\/assets\/birds\/l[012]\//, // Faunarite loads the chosen species and only the maps it uses.
   /^\/assets\/birds\/walk\//,   // (Faunarite's close-up only: the Pen's birds are in birds/pen)
   /^\/assets\/(maluch|Fireworks|lakedistrict|wildlife-book|fishing-book|life-stages)\//,

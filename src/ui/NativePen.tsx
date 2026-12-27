@@ -5,6 +5,7 @@ import { type Hooked, HOOK, NIGHT_FEEDERS, pickFish, sizeOf } from '../domain/fi
 import { drawFish } from './penFishing';
 import { changesRoutes, ENTRANCE, excavate, habitat, habitats } from '../domain/penExcavation';
 import { loadTerrain, type TerrainArt } from './penTerrain';
+import { soilSheet, type SoilSheet } from './penBiomeSoil';
 import type { DigEdit } from '../domain/valley';
 import { treeBird } from '../domain/penBirdBehaviour';
 import { type ReactNode, useLayoutEffect, useRef, useState } from 'react';
@@ -256,7 +257,23 @@ export function mountNativePen(cv: HTMLCanvasElement, setLocation: (place: strin
   let deepIn = 1, movedAt = -Infinity, wasLeft = NaN;
   const caveKey = ({ population: { dig, warren } }: Entry) => Math.floor(dig * 4) + '|' + Math.floor(warren * 4);
   /** the soil's picture, here and now */
-  const paintHere = (entry: Entry, edits: DigEdit[]) => Object.assign(entry, { soil: paintSoil(entry.data, jobOf(entry.population), terrain, edits), art: terrain, edits, ...dugOf(entry.population) });
+  const localSheets = new Map<number, SoilSheet | undefined>();
+  const paintHere = (entry: Entry, edits: DigEdit[]) => {
+    const region = entry.data.region;
+    if (!localSheets.has(region)) {
+      localSheets.set(region, undefined);
+      soilSheet(region).then(sheet => {
+        if (!sheet || !localSheets.has(region)) return;
+        localSheets.set(region, sheet);
+        for (const part of chunks.values()) {
+          if (part.data.region === region && part.soil && part.art !== 'worker') paintHere(part, part.edits);
+        }
+      });
+    }
+    const soil = paintSoil(entry.data, jobOf(entry.population), terrain, edits, localSheets.get(region));
+    letGo(entry.soil);
+    Object.assign(entry, { soil, art: terrain, edits, ...dugOf(entry.population) });
+  };
   /** has the worker make a chunk's soil and cave light, or paints the soil here if there is none */
   const prepare = (entry: Entry) => {
     if (entry.soil || entry.asked) return;
@@ -1585,6 +1602,7 @@ export function mountNativePen(cv: HTMLCanvasElement, setLocation: (place: strin
     ambience.stop();
     nativeSky?.dispose();
     soils.stop();
+    localSheets.clear();
     deep.stop();
     torchScene.stop();
     painter.destroy();

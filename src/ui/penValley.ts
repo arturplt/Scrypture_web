@@ -8,6 +8,7 @@
  */
 import { AtlasManager, type AtlasSprite } from './atlasManager';
 import { onFarViews, shownFarView } from '../data/farViews';
+import { biomeUrl, floorDetails, loadBiomes, scenery, wrapped, type BiomePage } from '../domain/biomeAtlas';
 import { groundAtlas, groundRegions } from '../domain/ground';
 import { pondScale, visiblePonds } from '../domain/ponds';
 import { loadCatalog, lodUrl, reducedTier, type Catalog, type CatalogEntry } from '../domain/catalog';
@@ -93,6 +94,8 @@ export function createValleyPainter(onReady: () => void): ValleyPainter {
   type Item = AtlasSprite & { entry: CatalogEntry; selected: boolean };
   const queue: Item[] = [];
   const bump = () => { if (dead) return; ready++; onReady(); };
+  let biomes: BiomePage[] | undefined;
+  loadBiomes().then(pages => { biomes = pages; bump(); }, () => { biomes = []; bump(); });
   const images = new Map<string, Picture>();
   // the pictures kept are bounded: the ones unused for longest are let go when over the budget (the browser's own cache serves them again if they are needed)
   const lru = new ByteLru<string>(envBudgetBytes());
@@ -196,7 +199,7 @@ export function createValleyPainter(onReady: () => void): ValleyPainter {
       const tile = (kind === 'land' ? LAND_TILE : RANGES_TILE) * scale, h = Math.round(VALE_ROWS * scale);
       g.imageSmoothingEnabled = false;
       g.clearRect(0, 0, w, g.canvas.height);
-      let all = true;
+      let all = !!biomes;
       for (let t = Math.floor(s0 / tile); t * tile < s0 + w; t++) {
         const mine = shownFarView(((t % VALE_REGION_COUNT) + VALE_REGION_COUNT) % VALE_REGION_COUNT, kind);
         if (mine) { const x = Math.round(t * tile); g.drawImage(mine, x - s0, 0, Math.round((t + 1) * tile) - x, h); continue; }   // (the player's own: nothing is added to it)
@@ -204,7 +207,27 @@ export function createValleyPainter(onReady: () => void): ValleyPainter {
         for (const n of [r + 1, r + VALE_REGION_COUNT - 1]) { const nu = valeUrls(n % VALE_REGION_COUNT, buildings); image(kind === 'land' ? nu.land : nu.ranges); }   // (the neighbours' pictures are fetched ahead, so a region's scenery does not pop in as it is reached)
         if (!img) { all = false; continue; }
         const x0 = Math.round(t * tile), x1 = Math.round((t + 1) * tile);   // (whole pixels from the plane's own 0: a tile lands on the same pixels however the canvas is cut)
+        const biome = biomes?.[r];
+        const details = (layer: 'distant' | 'far') => {
+          if (!biome) return;
+          const url = biomeUrl(biome), page = image(url);
+          if (!page) { if (!images.get(url)?.done()) all = false; return; }
+          g.save();
+          g.globalAlpha = layer === 'distant' ? .52 : .68;
+          for (const { frame, x, y, flip } of scenery(biome, layer)) {
+            const [, , sw, sh] = frame.rect;
+            const dx = x0 - s0 + Math.round(x * scale), dy = Math.round(y * scale);
+            const dw = Math.max(1, Math.round(sw * scale)), dh = Math.max(1, Math.round(sh * scale));
+            if (dx >= w || dx + dw <= 0) continue;
+            if (flip) { g.save(); g.translate(dx + dw, dy); g.scale(-1, 1); }
+            g.drawImage(page, ...frame.rect, flip ? 0 : dx, flip ? 0 : dy, dw, dh);
+            if (flip) g.restore();
+          }
+          g.restore();
+        };
+        if (kind === 'ranges') details('distant');
         if (scale === 1) g.drawImage(img, x0 - s0, 0); else g.drawImage(img, x0 - s0, 0, x1 - x0, h);
+        if (kind === 'land') details('far');
       }
       return all;
     },
@@ -233,6 +256,37 @@ export function createValleyPainter(onReady: () => void): ValleyPainter {
       const c = p.catalog, sc = opts.scale ?? 1;
       if (!c) return false;
       let all = !!p.layout || opts.wild === false, usedLight = false;
+      if (opts.wild !== false && (row === 0 || row === 3)) {
+        if (!biomes) all = false;
+        for (let n = Math.floor(s0 / ppw); n * ppw < s0 + w; n++) {
+          const biome = biomes?.[Math.floor(wrapped(n) / REGION_PW)];
+          if (!biome) continue;
+          const details = floorDetails(biome, n, row);
+          if (!details.length) continue;
+          const url = biomeUrl(biome), page = image(url);
+          if (!page) { if (!images.get(url)?.done()) all = false; continue; }
+          const nmUrl = biomeUrl(biome, true), normal = opts.light || opts.cuts ? image(nmUrl) : null;
+          if (!normal && images.get(nmUrl)?.done() === false) all = false;
+          for (const { frame, x: left, y: top, flip } of details) {
+            const source = c.byId.get(frame.id);
+            if (!source) continue;
+            const [u,v,sw,sh] = frame.rect;
+            const x = Math.round(n * ppw - s0 + left * ppw / VALE_PX_PER_PW), y = h - 1 + Math.round(top * sc);
+            const dw = Math.max(1, Math.round(sw * sc)), dh = Math.max(1, Math.round(sh * sc));
+            if (x >= w || x + dw <= 0 || y >= h || y + dh <= 0) continue;
+            const nm = frame.normal ? normal : null, id = biome.id + '/' + frame.id;
+            if (opts.cuts) {
+              const cut = reliefOf(id + (nm ? '/n' : ''), page, nm, frame.rect);
+              if (cut) opts.cuts(cut, x, y, flip); else all = false;
+            } else {
+              if (nm && opts.light) usedLight = true;
+              const entry = { ...source, id, rect: frame.rect, pivot: frame.pivot };
+              queue.push({ page, normal: nm, entry, u, v, sw, sh, x, y, w: dw, h: dh, flip, selected: false });
+            }
+          }
+        }
+      }
+      const hasGround = queue.length > 0;
       for (const t of p.things(row, pos, (w / ppw) + 1, built, opts.wild ?? true)) {
         const e = c.byId.get(t.entry); if (!e) continue;
         const [sx, sy, sw, sh] = e.rect, [px, py] = e.pivot;
@@ -261,7 +315,7 @@ export function createValleyPainter(onReady: () => void): ValleyPainter {
       // A selection stroke sits between sprites in depth order. Keep that row
       // and small rows on Canvas, avoiding a second surface for a few blits.
       let painted = false;
-      if (queue.length >= 24 && !unavailable && !queue.some(s => s.selected)) {
+      if (queue.length >= (hasGround ? 12 : 24) && !unavailable && !queue.some(s => s.selected)) {
         try {
           atlas ??= new AtlasManager(Math.min(envBudgetBytes(), 32 * 1048576));
           painted = atlas.paint(g, queue, w, h, opts.light);

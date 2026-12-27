@@ -10,6 +10,7 @@
     "test": "vitest run",
     "soak": "SOAK=${SOAK:-60} vitest run src/domain/ecostats.test.ts -t \"soak report\"",
     "frames": "node scripts/prepare-frames.mjs",
+    "biomes": "node scripts/build-biome-atlases.mjs",
     "pen:materials": "vite-node scripts/pen-materials.mts",
     "bobr:colony": "vite-node scripts/bobr-colony.mts",
     "e2e": "node scripts/e2e.mjs"

@@ -5,6 +5,7 @@ import { digTip, type WarrenWork, warrenWorks } from '../domain/penColony';
 import { lakeShores, lakeThings } from '../domain/penLake';
 import { lakeBank, lakeBed, lakeThing } from './penLake';
 import { anyCanvas } from './anyCanvas';
+import { soilDetails, type SoilSheet } from './penBiomeSoil';
 import { soilFeatures } from '../domain/penSoil';
 import { CHUNK, type Chunk, generateChunk, type Point, randomStream } from '../domain/penWorld';
 import { hash, shaftAt } from '../domain/penDeep';
@@ -76,7 +77,7 @@ function features(g: Brush, c: Chunk, colors: string[]) {
     g.fillRect(k.x - 1, k.y + Math.round(k.r * .72) - 2, Math.max(2, k.r - 2), 2);
   }
 }
-export function cutaway(c: Chunk, bankLeft = false, bankRight = false, art?: TerrainArt, edits: DigEdit[] = []) {
+export function cutaway(c: Chunk, bankLeft = false, bankRight = false, art?: TerrainArt, edits: DigEdit[] = [], sheet?: SoilSheet) {
   const cv = anyCanvas(CHUNK, 768);
   const g = cv.getContext('2d')!, r = randomStream(c.seed), roll = (n: number) => Math.floor(r() * n);
   const dry = [1, 2, 3, 4].includes(c.region), ice = [12, 13].includes(c.region);
@@ -86,7 +87,7 @@ export function cutaway(c: Chunk, bankLeft = false, bankRight = false, art?: Ter
     ? ['#ce8b52', '#ad613d', '#814337', '#5e3840']
     : ['#955f3e', '#784632', '#603932', '#462f32'];
   g.imageSmoothingEnabled = false;
-  if (art) strata(g, c, art, edits, roll);
+  if (art) strata(g, c, art, edits, roll, sheet);
   else {
     g.fillStyle = '#211f30';
     g.fillRect(0, 0, 256, 768);
@@ -113,6 +114,7 @@ export function cutaway(c: Chunk, bankLeft = false, bankRight = false, art?: Ter
       }
     }
   }
+  if (!art && sheet) soilDetails(g, c, sheet, false);
   features(g, c, colors);
   const lake = c.water && art?.lakes[c.region] ? art.lakes : undefined;
   if (c.water) {
@@ -132,6 +134,7 @@ export function cutaway(c: Chunk, bankLeft = false, bankRight = false, art?: Ter
   }
   if (lake) {
     lakeBed(g, lake, c);
+    if (sheet) soilDetails(g, c, sheet, true);
     const { left, right } = lakeShores(c);
     // (the land's own layers, carried on to this side of the border)
     for (const [land, atLeft] of [[left, true], [right, false]] as const) if (land) lakeBank(g, lake, c, atLeft, () => {
@@ -142,6 +145,7 @@ export function cutaway(c: Chunk, bankLeft = false, bankRight = false, art?: Ter
     const doors = [...c.entrances, ...(c.marine ? [] : warrenWorks(c).flatMap((w) => w.surface ?? []))];
     for (const t of lakeThings(c, doors)) lakeThing(g, lake, c, t);
   } else if (c.water) {
+    if (sheet) soilDetails(g, c, sheet, true);
     // (without its art) Where the water meets land, the soil rises in a bank instead of a cut edge.
     for (const [on, left] of [[bankLeft, true], [bankRight, false]] as const) {
       if (!on) continue;

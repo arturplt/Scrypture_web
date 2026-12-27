@@ -2,6 +2,7 @@ import type { Chunk } from '../domain/penWorld';
 import type { DigEdit } from '../domain/valley';
 import { anyCanvas, anyPicture } from './anyCanvas';
 import { type LakeArt, loadLakes } from './penLake';
+import { soilDetails, type SoilSheet } from './penBiomeSoil';
 
 type Brush = CanvasRenderingContext2D;
 type Page = HTMLCanvasElement;
@@ -65,7 +66,7 @@ const beds = [
   [11,12,15,6], [1,11,3,5], [11,2,6,10], [2,9,6,10],
   [14,6,9,10], [14,14,6,10], [9,6,15,10], [7,15,6,9],
 ];
-export function strata(g: Brush, c: Chunk, art: TerrainArt, edits: DigEdit[], roll: (n: number) => number) {
+export function strata(g: Brush, c: Chunk, art: TerrainArt, edits: DigEdit[], roll: (n: number) => number, sheet?: SoilSheet) {
   const base = c.water ? 130 : 0;
   g.fillStyle = art.patterns[15];
   g.fillRect(0, 0, 256, 768);
@@ -87,6 +88,7 @@ export function strata(g: Brush, c: Chunk, art: TerrainArt, edits: DigEdit[], ro
     const y = base + roll(736 - base);
     tile(g, art.soil, y > 240 ? [32,33,37][roll(3)] : [29,30,31,32,34,35,37,38][roll(8)], roll(225), y);
   }
+  if (sheet) soilDetails(g, c, sheet, false);
   for (const e of edits) {
     if (e.tool <= 16) {
       g.fillStyle = art.patterns[e.tool - 1];

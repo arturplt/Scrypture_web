@@ -10,13 +10,14 @@ import { cutaway, extendGallery, extendWarren, hollow, restock } from './penCuta
 import { caveLamps, caveLight } from './penLamps';
 import { loadTerrain, type TerrainArt } from './penTerrain';
 import { letGo } from './anyCanvas';
+import { soilSheet, type SoilSheet } from './penBiomeSoil';
 
 export const SOIL_H = 768;
 /** how far a colony has dug, and what it has stored */
 export interface Dug { dig: number; warren: number; works: WarrenWork[]; larder: number }
 
-export function paintSoil(data: Chunk, dug: Dug, art: TerrainArt | undefined, edits: DigEdit[]) {
-  const soil = cutaway(data, !generateChunk(data.id - 1).water, !generateChunk(data.id + 1).water, art, edits);
+export function paintSoil(data: Chunk, dug: Dug, art: TerrainArt | undefined, edits: DigEdit[], sheet?: SoilSheet) {
+  const soil = cutaway(data, !generateChunk(data.id - 1).water, !generateChunk(data.id + 1).water, art, edits, sheet);
   if (dug.dig > 0) extendGallery(soil, data, 0, dug.dig);
   if (dug.warren > 0) extendWarren(soil, dug.works, 0, dug.warren, art);
   const larder = larderWork(dug.works, dug.warren);
@@ -35,11 +36,12 @@ export interface SoilDone { n: number; /** the soil was painted with the terrain
 
 /** the worker's side */
 export async function soilJob(j: SoilJob): Promise<SoilDone> {
-  const art = j.soil ? await loadTerrain().catch(() => undefined) : undefined, data = generateChunk(j.id);
+  const data = generateChunk(j.id);
+  const [art, sheet] = j.soil ? await Promise.all([loadTerrain().catch(() => undefined), soilSheet(data.region)]) : [];
   excavate(data, j.edits);
   const bitmap = (c: HTMLCanvasElement) => (c as unknown as OffscreenCanvas).transferToImageBitmap();
   const out: SoilDone = { n: j.n, art: !!art };
-  if (j.soil) out.soil = bitmap(paintSoil(data, j.dug, art, j.edits));
+  if (j.soil) out.soil = bitmap(paintSoil(data, j.dug, art, j.edits, sheet));
   const cave = j.cave ? paintCave(data, j.dug) : null;
   if (cave) { out.glow = cave.glow.map(bitmap); out.dark = bitmap(cave.dark); }
   return out;
