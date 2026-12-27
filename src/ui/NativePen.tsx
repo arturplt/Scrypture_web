@@ -146,6 +146,8 @@ export function NativePen({ intro = false, onReady, children }: { intro?: boolea
   );
 }
 
+/** times a second the pen is drawn behind a game; how long its ground takes to go to where the game wants it (ms); how far over the lip of the soil Bóbr stands in one */
+const HELD_HZ = 5, SINK_MS = 700, HELD_FEET = 16;
 export function mountNativePen(cv: HTMLCanvasElement, setLocation: (place: string) => void, leave: { current: () => void }, look: { current: (dir: 1 | -1) => void } = { current: () => {} }, setEnd: (end: -1 | 0 | 1) => void = () => {}, words: (key: string) => string = (key) => key, /** it is the onboarding's picture (see NativePen): told when all of it is drawn */ intro?: () => void) {
   const host = cv.parentElement!, card = host.closest<HTMLElement>('.pen-card, .ob-sprite')!, g = cv.getContext('2d')!;
   const painter = createValleyPainter(() => {}), surface = createSurface(painter);
@@ -346,6 +348,21 @@ export function mountNativePen(cv: HTMLCanvasElement, setLocation: (place: strin
     if (to !== null) glideTo(to);
   };
   let fade = 0, introFeet = '', introDone = false, introFrom = 0;
+  // A game has the pen (penView.hold): its ground goes to where Bóbr stands in the game, and it is drawn only a few times a second, or not at all once it is whole (penView.holdStill).
+  let playing = false, sunk = 0, sunkFrom = 0, sunkAt = -1e9, sunkTo = 0, complete = false;
+  /** every piece of the picture is there */
+  const drawnWhole = () => {
+    if (!painter.ready || !surface.settled(viewLeft, W)) return false;
+    for (let index = Math.floor((viewLeft - 60) / CHUNK); index <= Math.floor((viewLeft + W + 60) / CHUNK); index++) if (!chunks.get(wrapChunk(index))?.soil) return false;
+    return true;
+  };
+  /** how much lower than usual the ground is, for the game that has the pen or on the way there and back */
+  const sink = (now: number, still: boolean) => {
+    if (playing && penView.bare) sunkTo = Math.round(H * .04) + GROUND_H - GROUND_EXTRA;   // (the hills stand just over the road)
+    else if (!playing) sunkTo = 0;
+    else if (penView.holdFeet >= 0) sunkTo = Math.round(penView.holdFeet / unit) + HELD_FEET - Math.round(H * .63) - GROUND_EXTRA;
+    return sunk = Math.round(sunkFrom + (sunkTo - sunkFrom) * (still ? 1 : ease((now - sunkAt) / SINK_MS)));
+  };
   // Up the ladder, down the trapdoor: the same house, another level, with a short fade between.
   const goLevel = (n: number) => {
     insideRoom = roomKey(roomChunk(insideRoom), n);
@@ -384,7 +401,7 @@ export function mountNativePen(cv: HTMLCanvasElement, setLocation: (place: strin
     }
   };
   const key = (e: KeyboardEvent) => {
-    if (scopeIsOn() || (e.target as Element)?.closest?.('input,textarea,select,[contenteditable],[role=dialog]')) return;
+    if (penView.hold || scopeIsOn() || (e.target as Element)?.closest?.('input,textarea,select,[contenteditable],[role=dialog]')) return;
     if (penView.build.open) {
       if ((e.ctrlKey || e.metaKey) && !e.shiftKey && e.key.toLowerCase() === 'z') {
         e.preventDefault();
@@ -416,6 +433,7 @@ export function mountNativePen(cv: HTMLCanvasElement, setLocation: (place: strin
     }
   };
   const wheel = (e: WheelEvent) => {
+    if (penView.hold) return;   // (the chat and the games scroll by themselves)
     if (e.shiftKey || document.documentElement.classList.contains('pen-full')) {
       e.preventDefault();
       scroll(e.deltaY);
@@ -481,6 +499,7 @@ export function mountNativePen(cv: HTMLCanvasElement, setLocation: (place: strin
       suppress = false;
       return;
     }
+    if (penView.hold) return;   // (a tap in the game)
     if (scopeIsOn() || (e.target as Element).closest('button,a,.emoticon,.disc-layer,.pen-needs,.pen-inv,.pen-build')) return;
     const rect = cv.getBoundingClientRect(), x = (e.clientX - rect.left) / unit, y = (e.clientY - rect.top) / unit;
     // Arthur's company stands in Bóbr's place. While building, taps build.
@@ -740,7 +759,15 @@ export function mountNativePen(cv: HTMLCanvasElement, setLocation: (place: strin
   const profile = (window as { __penPerf?: PenPerf }).__penPerf;
   const draw = (now: number) => {
     mark();
-    if (!visible || document.hidden || penView.hold) return;
+    if (!visible || document.hidden) return;
+    if (playing !== penView.hold) {
+      playing = penView.hold;
+      hover = picked = null;
+      if (playing && (inside || depth)) change('');
+      complete = false;
+      sunkFrom = sunk; sunkAt = now;
+    }
+    if (playing && complete && !dirty && now - sunkAt > SINK_MS + 100 && devicePixelRatio === dpr && (penView.holdStill || now - last < 1000 / HELD_HZ)) return;
     const st = store.getState(), settings = st.settings.pen ?? DEFAULT_PEN;
     if (trip !== st.valley.trip) {
       trip = st.valley.trip;
@@ -788,7 +815,7 @@ export function mountNativePen(cv: HTMLCanvasElement, setLocation: (place: strin
       change('', Math.round(on.from + (on.to - on.from) * e));
       if (k < 1) glide = on;
     }
-    const dt = still ? 0 : Math.min(.1, (now - last) / 1000);
+    const dt = still ? 0 : Math.min(playing ? .25 : .1, (now - last) / 1000);
     last = now;
     clock += dt;
     acc += dt;
@@ -822,7 +849,7 @@ export function mountNativePen(cv: HTMLCanvasElement, setLocation: (place: strin
       mid = Math.floor(W / 2),
       left = Math.round(pos * CHUNK) - mid;
     viewLeft = left;
-    const level = Math.round(H * (inside ? .67 : .63)) + (inside ? 0 : GROUND_EXTRA) - depth, floor = intro ? Math.max(level, Math.min(H + 10, Math.round(212 / unit))) : level;   // (the onboarding on a phone held sideways: the ground is lower, so that he and his bubble fit over it)
+    const level = Math.round(H * (inside ? .67 : .63)) + (inside ? 0 : GROUND_EXTRA) - depth + sink(now, still), floor = intro ? Math.max(level, Math.min(H + 10, Math.round(212 / unit))) : level;   // (the onboarding on a phone held sideways: the ground is lower, so that he and his bubble fit over it)
     viewFloor = floor;
     penView.maxDepth = inside ? 1 : Math.max(0, Math.min(1, (H - Math.ceil(56 / unit) - (floor - 19)) / 16));   // (his feet stay above the bottom edge, whatever the zoom or the scroll)
     if (intro) penView.depth = .85;   // (toward the front of the meadow, where Bóbr starts at home)
@@ -974,7 +1001,7 @@ export function mountNativePen(cv: HTMLCanvasElement, setLocation: (place: strin
     }
     if (floor > 0) {
       g.save();
-      const cloudsH = depth < 0 ? cloudH : restH;
+      const cloudsH = depth < 0 || sunk > 0 ? cloudH : restH;
       g.translate(0, skyH - cloudsH);
       const drawn = nativeSky?.draw(g, W, cloudsH, cloudH, left, still);
       g.restore();
@@ -1016,6 +1043,14 @@ export function mountNativePen(cv: HTMLCanvasElement, setLocation: (place: strin
         g.drawImage(l.c, 0, floor - GROUND_H - 122 - LAND_LIFT + 6);   // (the ranges and land stand LAND_LIFT above the ground's top edge; the gap is filled with the ground's own colour)
       }
       mark('far hills');
+      if (playing && penView.bare) {   // (the game draws its own ground)
+        complete = true;
+        torchScene.out();
+        g.fillStyle = groundRegion(pos).soil[0];
+        g.fillRect(0, floor - GROUND_H, W, H);   // (the land goes on down behind it)
+        if (night > 0) { g.fillStyle = 'rgba(10,16,45,' + (night * .52).toFixed(3) + ')'; g.fillRect(0, 0, W, H); }
+        return;
+      }
       perches = surface(g, left, floor, W, st.valley.placed, settings, penView.light, clock, covering ? cover : undefined);
       for (const b of st.valley.placed) {
         const e = painter.catalog?.byId.get(b.entry);
@@ -1484,11 +1519,10 @@ export function mountNativePen(cv: HTMLCanvasElement, setLocation: (place: strin
     mark('lamps, fireflies');
     actors();
     mark('Arthur and Bóbr');
+    if (playing && !complete) complete = drawnWhole();
     if (intro && !introDone) {
       introFrom ||= now;
-      let all = painter.ready > 0 && surface.settled(left, W);
-      for (let index = lo; index <= hi; index++) all &&= !!chunks.get(wrapChunk(index))?.soil;
-      if (all || now - introFrom > 8000) { introDone = true; intro(); }   // (a picture that never comes must not hold up the start)
+      if (drawnWhole() || now - introFrom > 8000) { introDone = true; intro(); }   // (a picture that never comes must not hold up the start)
     }
     if (depth > 0) gauge(floor, left);
     else if (depth < 0) airGauge(skyH - Math.round(H / 2), cloudH, spaceLen);
@@ -1505,7 +1539,7 @@ export function mountNativePen(cv: HTMLCanvasElement, setLocation: (place: strin
   penView.scopeBirds = scopes;
   penView.apply = profile
     ? (now) => {
-      if (!visible || document.hidden || penView.hold) return;
+      if (!visible || document.hidden) return;
       const start = performance.now();
       draw(now);
       mark('labels and bars', true);

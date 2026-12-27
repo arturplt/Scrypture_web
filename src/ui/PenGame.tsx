@@ -27,7 +27,7 @@ const boardSpot: Spot = g => ({ x: g.width * 0.14, y: g.height - 4 });
 export function PenGame({ card, play, onClose }: { card: HTMLElement; play: PenPlay; onClose: () => void }) {
   const fill = play.kind !== 'rhythm';   // (rhythm keeps the field's shape; the others use the whole pen)
   return (
-    <PenHost card={card} spot={play.kind === 'rock' ? rockSpot : play.kind === 'rhythm' ? rhythmSpot : boardSpot} fill={fill} onClose={onClose}>
+    <PenHost card={card} spot={play.kind === 'rock' ? rockSpot : play.kind === 'rhythm' ? rhythmSpot : boardSpot} fill={fill} still={['rock', 'rhythm', 'breakrite'].includes(play.kind)} onClose={onClose}>
       {({ hold, exit }) => (
         <Suspense fallback={null}>
           {play.kind === 'rock' && <RockGame mode={play.mode} embedded={{ hold, onExit: exit }} />}

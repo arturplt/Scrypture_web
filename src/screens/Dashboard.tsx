@@ -261,7 +261,7 @@ export function Dashboard() {
         </div>
 
         <PixelFrame theme={fr(el.dashPen)} scale={1} className="card pen-card">
-          {egg || game || penFlags.has("classic") ? <><PenScene /><PenPond /></> : <><NativePen />{build ? <CatalogTools entry={build} close={() => setBuild(null)} /> : <PenBuilder />}</>}
+          {(egg && !game) || penFlags.has("classic") ? <><PenScene /><PenPond /></> : <><NativePen />{game ? null : build ? <CatalogTools entry={build} close={() => setBuild(null)} /> : <PenBuilder />}</>}
           <PenFull playing={!!game} startFull={!!build} />
           <div className="pen-row" ref={penRowRef}>
             {trading ? <TradeSlot emotion={emotion} deal={deal} side="left" /> : <div className="pen-slots" />}

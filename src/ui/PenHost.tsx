@@ -1,5 +1,5 @@
 import { useLayoutEffect, useRef, useState, type ReactNode } from 'react';
-import { bobrFrame, frameAt, type BobrAge } from './bobrModel';
+import { bobrFrame, bobrSize, frameAt, type BobrAge } from './bobrModel';
 import { createPortal } from 'react-dom';
 import { FIELD_H, FIELD_W } from '../domain';
 import { penView } from './penView';
@@ -16,13 +16,18 @@ export type Spot = (g: Geo, nh: number) => { x: number; y: number };
  * sprite runs to the spot he has in the game, and then the game fades in over him and starts. `fill`: the game takes the whole card instead of
  * a field of the rock game's proportions (text and buttons need the room). `card` is the pen card.
  */
-export function PenHost({ card, spot, fill, onClose, children }: { card: HTMLElement; spot: Spot; fill?: boolean; onClose: () => void; children: (p: { hold: boolean; exit: () => void; geo: Geo }) => ReactNode }) {
+export function PenHost({ card, spot, fill, still = false, onClose, children }: { card: HTMLElement; spot: Spot; fill?: boolean; /** the scenery behind it does not move (penView.holdStill) */ still?: boolean; onClose: () => void; children: (p: { hold: boolean; exit: () => void; geo: Geo }) => ReactNode }) {
   const box = useRef<HTMLDivElement>(null);
   const [hold, setHold] = useState(true);
   const [geo, setGeo] = useState<Geo | null>(null);
   const clone = useRef<HTMLCanvasElement | null>(null);
   const spotRef = useRef(spot);
-  useLayoutEffect(() => { penView.hold = true; return () => { penView.hold = false; }; }, []);
+  /** the pen's ground goes where he stands in the game */
+  const ground = (g: Geo, high: number) => {
+    const sprite = card.querySelector<HTMLCanvasElement>('canvas.bobr-img');
+    penView.holdFeet = high - g.height + spotRef.current(g, sprite?.height ?? bobrSize('adult').height).y;
+  };
+  useLayoutEffect(() => { penView.hold = true; penView.holdStill = still; return () => { penView.hold = penView.holdStill = false; penView.holdFeet = -1; }; }, [still]);
 
   useLayoutEffect(() => {
     const el = box.current;
@@ -33,6 +38,7 @@ export function PenHost({ card, spot, fill, onClose, children }: { card: HTMLEle
     const timers: number[] = [];
     const later = (fn: () => void, ms: number) => { timers.push(window.setTimeout(fn, ms)); };
     setGeo(g);
+    ground(g, er.height);
 
     const sprite = card.querySelector<HTMLCanvasElement>('canvas.bobr-img');
     const face = Number(card.querySelector<HTMLElement>('.pen')?.dataset.face ?? 1) || 1;
@@ -95,7 +101,9 @@ export function PenHost({ card, spot, fill, onClose, children }: { card: HTMLEle
     const ro = new ResizeObserver(() => {
       const r = el.getBoundingClientRect();
       const width = fill ? r.width : Math.min(r.width, r.height * (FIELD_W / FIELD_H)), height = fill ? r.height : width * (FIELD_H / FIELD_W);
-      setGeo({ left: (r.width - width) / 2, width, height });
+      const g: Geo = { left: (r.width - width) / 2, width, height };
+      setGeo(g);
+      ground(g, r.height);
     });
     ro.observe(el);
     return () => ro.disconnect();

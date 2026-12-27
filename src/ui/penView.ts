@@ -48,6 +48,8 @@ export const penView = {
   paintBobr: null as null | ((now: number, still: boolean) => void),
   /** a game draws its own ground: the meadow, the oaks and the tree line are put away */ bare: false,
   /** the rock game has the pen: Bóbr stands still, so the scenery does too */ hold: false,
+  /** while a game has the pen: how far down the picture Bóbr's feet are in it (CSS pixels; -1: not known yet). The native Pen moves its ground there, so that he stands on it */ holdFeet: -1,
+  /** the game wants every frame for itself (it is played against the clock): the pen behind it is a still picture */ holdStill: false,
   /** where his feet are, as a fraction of the card's height up from its bottom (-1: unknown); the grass strips whose base is lower than that stand in front of him */ feet: -1,
   /** where the Start Here sign stands, in pixels from the scenery's middle (the fireflies keep it company) */ signX: 0,
   /** One frame loop for the whole pen: BobrPen's. After it has moved Bóbr, the sign and the items it calls `apply`, so the scenery is placed from the very same position in the same frame (two loops of their own left the ground a frame behind the sign). `drivenAt` is the time of its last call; a scene with no BobrPen (the onboarding) runs its own loop instead. */
