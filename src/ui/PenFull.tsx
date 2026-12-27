@@ -4,9 +4,9 @@ import { navigate } from '../router';
 import { penView } from './penView';
 
 /** The pen over the whole screen: four corner marks bobbing in the pen (no button look). It fills the browser window only: the browser's own full screen is not used. */
-export function PenFull({ playing }: { /** a game is on: the pen goes full screen, and stays so after it */ playing: boolean }) {
+export function PenFull({ playing, startFull = false }: { startFull?: boolean; /** a game is on: the pen goes full screen, and stays so after it */ playing: boolean }) {
   const { t } = useI18n();
-  const [full, setFull] = useState(false);
+  const [full, setFull] = useState(startFull);
   const [zoom, setZoom] = useState(penView.zoom);
   const stepZoom = () => {   // (closer in steps, then back out to the widest the screen allows)
     const lo = 1 - Math.max(1, Math.round(devicePixelRatio || 1));

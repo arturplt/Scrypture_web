@@ -8,7 +8,7 @@
  */
 import type { ItemId } from './bobr';
 
-export type Shelf = 'vale' | 'studio' | 'tales' | 'living' | 'studiov2' | 'world' | 'fauna';
+export type Shelf = 'vale' | 'studio' | 'tales' | 'living' | 'studiov2' | 'world' | 'fauna' | 'library';
 export const SHELVES: readonly Shelf[] = ['vale', 'studio', 'tales', 'living', 'studiov2', 'world', 'fauna'];
 /** the shelves' categories, shared */
 export const CATEGORIES = ['buildings', 'trees', 'plants', 'rocks', 'props', 'lights', 'structure', 'friends'] as const;
@@ -32,11 +32,12 @@ export interface CatalogEntry extends ReducedFrames {
   emits?: boolean;
   cost: Cost;
 }
+/** Only current choices appear in entries. byId also resolves historical IDs for saved builds. */
 export interface Catalog { entries: CatalogEntry[]; byId: Map<string, CatalogEntry>; pages: Record<Shelf, string[]>; /** each sprite page's normal map (none: drawn as it is) */ normals: Record<Shelf, (string | undefined)[]> }
 
 export interface TalesShelfJson { pages: number; normals?: boolean; entries: { id: string; key: string; name: string; cat: string; mat: string; emits?: boolean; page: number; rect: number[]; pivot: number[] }[] }
 /** a Living Pen pack's JSON (living01: plants, stones, small things; living02: fish, amphibians, reptiles, snails): its sprites are on page 0 of its own atlas; the pages after it hold the reduced versions, which the shelf does not use */
-export interface LivingShelfJson { pages: number[]; normals?: boolean; entries: { id: string; name: string; cat: string; mat: string; layer: string; emits?: boolean; page: number; rect: number[]; pivot: number[] }[] }
+export interface LivingShelfJson { revision?: string; pages: number[]; normals?: boolean; entries: { id: string; planningIds?: string[]; name: string; cat: string; mat: string; layer: string; emits?: boolean; page: number; rect: number[]; pivot: number[] }[] }
 /** the World shelf's JSON (scripts/build-world-shelf.mjs): every object sprite of the Living World packs, a row to a sprite, on the terrain atlases (public/assets/terrain/<pack>/albedo-<lod>.png) */
 export interface WorldShelfJson { packs: string[]; entries: (string | number)[][] }
 /** the Animals shelf's JSON (scripts/build-fauna-shelf.py): a still figure of each animal, on sprite pages `fauna-<page>.png` (the first `normalPages` have normal maps `-n`) and their reduced versions `fauna-lod1-<page>.png`, `fauna-lod2-<page>.png` */
@@ -107,7 +108,21 @@ export function buildCatalog(vale: ValeShelfJson, studio: StudioShelfJson, tales
   const faunaPages = Array.from({ length: fauna?.pages ?? 0 }, (_, k) => `/assets/catalog/fauna-${k}.png`), faunaNormals = faunaPages.map((u, k) => k < (fauna?.normalPages ?? 0) ? u.replace(/\.png$/, '-n.png') : undefined);
   const studio2Pages: string[] = [], studio2Normals: (string | undefined)[] = [];
   for (const p of studio2?.pages ?? []) { studio2Pages[p] = `/assets/catalog/studiov2-${p}.png`; if (studio2?.normals) studio2Normals[p] = `/assets/catalog/studiov2-${p}-n.png`; }
-  return { entries, byId: new Map(entries.map(e => [e.id, e])), pages: { vale: valePages, studio: studioPages, tales: talesPages, living: livingPages, studiov2: studio2Pages, world: worldPages, fauna: faunaPages }, normals: { vale: vale.normals ? valePages.map(u => u.replace(/\.png$/, '-n.png')) : [], studio: studioNormals, tales: talesNormals, living: livingNormals, studiov2: studio2Normals, world: worldNormals, fauna: faunaNormals } };
+  // A V1 ID may include a pose or life stage. Keep the full suffix and
+  // require the same name, including when matching an alternate planning ID.
+  const byId = new Map(entries.map(e => [e.id, e]));
+  for (const { pack } of living) {
+    if (!pack.revision?.endsWith('-v1')) continue;
+    for (const old of pack.entries) {
+      const key = old.id.replace(/^lp\d+-/, '');
+      const ids = old.planningIds?.[0] === key ? old.planningIds : [key];
+      const prefixes = old.layer === 'fauna' ? ['f-', 'f-ACT-'] : ['w-'];
+      const current = ids.flatMap(id => prefixes.map(prefix => byId.get(prefix + id)))
+        .find(e => e?.name === old.name);
+      if (current) byId.set(old.id, current);
+    }
+  }
+  return { entries: entries.filter(e => byId.get(e.id) === e), byId, pages: { library: [], vale: valePages, studio: studioPages, tales: talesPages, living: livingPages, studiov2: studio2Pages, world: worldPages, fauna: faunaPages }, normals: { library: [], vale: vale.normals ? valePages.map(u => u.replace(/\.png$/, '-n.png')) : [], studio: studioNormals, tales: talesNormals, living: livingNormals, studiov2: studio2Normals, world: worldNormals, fauna: faunaNormals } };
 }
 
 /** the picture a reduced version of a sprite (its `lod1` or `lod2` frame) is on: the shelves' own reduced pages, or for the World shelf the other levels of its pack's terrain atlas */

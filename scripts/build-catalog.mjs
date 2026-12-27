@@ -5,8 +5,8 @@
  *    seasons' colours, plants, rocks and props, by day, packed into public/assets/catalog/vale-N.png with vale.json;
  *  - the studio shelf: the studio's illustrated props (catalogue.json, layer "props"), whose albedo atlases are copied as they are
  *    (public/assets/catalog/studio-NN.png), with their normal maps (studio-NN-n.png: the pen lights them by the sun and moon), and studio.json;
- *  - the Tales shelf: the Scrypture Eight Tales pack's sprites (its manifest.json; not Bóbr's own poses), its atlas and normal atlas copied
- *    as they are (tales-0.png, tales-0-n.png) with tales.json;
+ *  - the Tales shelf: the Scrypture Eight Tales pack's sprites (its manifest.json; not Bóbr's own poses), its outer ink cleaned from the colour atlas
+ *    (tales-0.png) and its normal atlas copied unchanged (tales-0-n.png) with tales.json;
  *  - public/assets/vale/valley.json: the Vale's natural layout (its flora, with no buildings) and its 64 named stops, in pen widths.
  *
  *   node scripts/build-catalog.mjs <path to environment_studio> <path to Scrypture_Eight_Tales_Normals> [seed]    (default seed: Bracken)
@@ -16,6 +16,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
 import sharp from 'sharp';
+import { cleanTalesEdges } from './tales-edges.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const studio = process.argv[2], tales = process.argv[3];
@@ -167,7 +168,7 @@ const TALES = {
   mirror: ['Hand mirror', 'props', 'glass'], scope: ['Telescope', 'props', 'brass'], rings: ['Tree rings', 'props', 'wood'], flour: ['Flour sack', 'props', 'fabric'], loaf: ['Loaf', 'props', 'plant'],
 };
 const tm = JSON.parse(readFileSync(join(tales, 'manifest.json'), 'utf8'));
-copyFileSync(join(tales, tm.atlas), join(out, 'tales-0.png'));
+await cleanTalesEdges(join(tales, tm.atlas), join(out, 'tales-0.png'));
 copyFileSync(join(tales, tm.normalAtlas), join(out, 'tales-0-n.png'));
 const talesJson = Object.entries(TALES).map(([id, [name, c, mat]]) => { const sp = tm.sprites[id]; if (!sp) throw new Error(`tales: no sprite ${id}`); return { id: `t-${id}`, key: id, name, cat: c, mat, emits: mat === 'fire' || id === 'firefly' || id === 'memory' || undefined, page: 0, rect: sp.atlas, pivot: sp.pivot }; });
 writeFileSync(join(out, 'tales.json'), JSON.stringify({ pages: 1, normals: true, entries: talesJson }) + '\n');

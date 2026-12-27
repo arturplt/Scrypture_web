@@ -1294,3 +1294,17 @@ img, svg, canvas { -webkit-user-drag: none; user-drag: none; }
 .pen-build .pb-brush small { font-size: 8px; line-height: 1.35; overflow-wrap: anywhere; max-width: 100%; }
 .pen-build .pb-brush.fn-on { outline: 2px solid #f3c054; outline-offset: -2px; }
 .pen-build .pb-note { line-height: 1.6; }
+
+.pen-build .pb-quick {
+  position: absolute; top: 22px; left: 6px; z-index: 31;
+  display: grid; gap: 4px; padding: 5px; max-width: min(260px, 76%);
+  color: #f7e7b0; background: #171621f2; border: 2px solid #b4884b;
+  font-size: 10px; line-height: 1.45;
+}
+.pb-quick .pb-bar { align-items: center; gap: 3px; }
+.pb-quick .pb-bar button { flex: auto; font-size: 10px; min-height: 28px; padding: 3px 5px; }
+.pb-quick .pb-bar button:disabled { opacity: .45; }
+.pb-quick .pb-bar button.fn-on { background: #514322; color: #ffdf86; }
+.pb-quick .pb-bar b { flex: 1 1 64px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pb-quick output { padding: 0 4px; }
+.pen-card:has(.pb-quick) :is(.pen-look, .bobr-say) { display: none; }

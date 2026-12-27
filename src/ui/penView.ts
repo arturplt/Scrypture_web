@@ -7,7 +7,21 @@ import type { Portal } from '../domain/penPassage';
 
 /** Where Bóbr stands in his pen's endless world (in pen widths) and how wide the pen is in pixels: written by BobrPen every frame, read by PenScene to slide the scenery. */
 /** What the Pen's build menu has in hand: an entry id to place, 'erase' to take things back, or none; and which of the four rows (far to near) it goes in. Building here costs nothing. */
-export interface PenBuild { surface?: () => void; underground?: () => void; undo?: () => void; redo?: () => void; tool: string | null; row: number; /** the menu is open: with no tool in hand, things can be picked up and moved */ open: boolean; /** the id of what was picked up, outdoors or in a room */ selected: string | null }
+export interface PenBuild {
+  /** Catalogue toolbar and the selected object's depth in the native Pen. */
+  onRow?: (row: number) => void;
+  changeRow?: (row: number) => void;
+  surface?: () => void;
+  underground?: () => void;
+  undo?: () => void;
+  redo?: () => void;
+  tool: string | null;
+  row: number;
+  /** With no tool in hand, things can be picked up and moved. */
+  open: boolean;
+  /** The id of what was picked up, outdoors or in a room. */
+  selected: string | null;
+}
 /** How the native Pen is drawn this frame, in its own pixels: `left` is the world pixel at its left edge, `floor` the lip of the soil. `rev` goes up each time it is measured again. */
 export interface PenProjection { /** the lamps, in a room */ light?: RoomLight; /** how dark it is out of doors, 0..1 */ night: number; canvas: HTMLCanvasElement; rev: number; /** CSS pixels per native pixel */ unit: number; W: number; H: number; left: number; floor: number; /** which room is on show ('': outdoors) */ room: string; /** what stands on the ground in this frame: whoever stands further back than it is hidden behind it */ cover: readonly Cover[]; /** what nobody can walk through (penSolids.ts), in the world's pixels, or from the room's middle and the back of its floor */ blocks: readonly Block[]; readonly doors: readonly Door[]; /** the ladders and trapdoors of the room, by where they lead: `go0`... */ readonly portals: readonly Portal[]; /** null: indoors, or there is no fishing now */ readonly water?: Waters | null }
 /** The open water of the valley (native world pixels), for Arthur to fish in. */

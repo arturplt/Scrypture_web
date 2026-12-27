@@ -41,3 +41,81 @@
 .ct-facts { display: grid; grid-template-columns: auto 1fr; gap: calc(3 * var(--u)) calc(10 * var(--u)); margin: 0; }
 .ct-facts dt { opacity: .7; }
 .ct-facts dd { margin: 0; }
+
+/* Catalogue cards keep the art at native scale until it outgrows the slot. */
+.ct-screen summary { color: var(--gold); cursor: pointer; }
+.ct-screen .ct-items { margin-top: 10px; }
+.ct-screen > .row { flex-wrap: wrap; gap: 6px; }
+.ct-grid, .ct-tray { display: grid; grid-template-columns: repeat(auto-fill,minmax(min(100%, max(148px, calc(138 * var(--u)))),1fr)); gap: 7px; }
+.ct-tile { display: grid; grid-template-rows: 1fr auto; min-width: 0; border: 2px solid #503d5d; background: #21192d; }
+.ct-tile:hover, .ct-tile:focus-within, .ct-added { border-color: var(--gold); }
+.ct-inspect, .ct-mini { color: inherit; font: inherit; cursor: pointer; }
+.ct-inspect { position: relative; display: grid; grid-template-rows: 104px 1fr auto; gap: 6px; align-items: center; justify-items: center; min-width: 0; padding: 5px; border: none; background: none; font-size: var(--fs-small, .8em); line-height: 1.45; }
+.ct-inspect .bd-name, .ct-tray span { overflow-wrap: anywhere; }
+.ct-art, .ct-sheet { background: repeating-conic-gradient(#332941 0 25%, #2b2337 0 50%) 0 0 / 16px 16px; }
+.ct-art { display: grid; place-items: center; width: 100%; height: 100%; min-width: 0; overflow: hidden; }
+.ct-art .bd-thumb, .ct-tray .bd-thumb { background: none; }
+.ct-tile-tools { display: flex; flex-wrap: wrap; gap: 3px; padding: 4px; }
+.ct-mini { background: #392f49; border: 1px solid #67547a; padding: 5px; min-height: 30px; font-size: var(--fs-small, .8em); }
+.ct-tile-tools .ct-mini { flex: 1 0 auto; }
+.ct-tile-tools .ct-mini:first-child { background: #244444; border-color: #418885; }
+.ct-mini:hover, .ct-mini[aria-pressed=true] { color: #ffe09b; border-color: var(--gold); }
+.ct-mini:disabled { opacity: .5; cursor: default; }
+.ct-actions { position: sticky; top: 0; z-index: 3; background: #21192df5; padding: 4px; }
+.ct-tip { display: none; pointer-events: none; position: absolute; inset: 5px 5px auto; padding: 7px; text-align: left; font-size: 11px; color: #ffe9b8; background: #171322f2; border-left: 2px solid var(--gold); overflow-wrap: anywhere; }
+.ct-inspect:focus-visible .ct-tip { display: block; }
+@media (hover: hover) { .ct-inspect:hover .ct-tip { display: block; } }
+.ct-dialog { padding: 0; border: none; background: #21192d; color: inherit; width: min(92vw, 620px); max-height: 88dvh; overscroll-behavior: contain; }
+.ct-dialog::backdrop { background: #100d1ac9; }
+.ct-dialog .ct-detail { margin: 0; }
+.ct-maker { display: grid; gap: 10px; padding: 12px; border: 3px solid #b2894e; }
+.ct-maker > *, .ct-detail > * { min-width: 0; }
+.ct-maker .row, .ct-detail .row { flex-wrap: wrap; gap: 6px; }
+.ct-sheet { max-width: 100%; max-height: 40dvh; object-fit: contain; justify-self: center; image-rendering: pixelated; }
+.ct-tray { max-height: 35dvh; overflow: auto; }
+.ct-tray .bd-entry { align-items: center; gap: 4px; justify-content: space-between; min-width: 0; }
+
+.ct-scopes, .ct-sections, .ct-search { display: flex; flex-wrap: wrap; gap: 4px; }
+.ct-scopes .ct-mini { flex: 1 1 auto; }
+.ct-scopes .ct-mini[aria-pressed=true] { background: #254443; }
+.ct-search input { flex: 1 1 180px; min-width: 0; }
+.ct-sections .ct-mini { border-color: transparent; background: transparent; }
+.ct-sections .ct-mini[aria-pressed=true], .ct-sections .ct-mini:hover { border-color: #a98249; background: #392e39; }
+.ct-filters { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 142px), 1fr)); gap: 6px; }
+.ct-filters label { display: grid; grid-template-columns: minmax(0, 1fr); min-width: 0; align-content: end; gap: 4px; font-size: var(--fs-xs); color: var(--gold); }
+.ct-filters select { min-width: 0; max-width: 100%; text-overflow: ellipsis; }
+.ct-meta { font-size: var(--fs-xs); color: #cbbadc; overflow-wrap: anywhere; }
+.ct-path { overflow-wrap: anywhere; color: var(--gold); }
+.ct-detail .ct-stage canvas { max-height: 40dvh; object-fit: contain; }
+.ct-grid .ct-inspect { grid-template-columns: minmax(0, 1fr); }
+.ct-facts dd { min-width: 0; overflow-wrap: anywhere; }
+
+/* Sprite review */
+.cr-bar { display: grid; gap: 6px; padding: 8px; background: #1b1625; border-left: 2px solid var(--gold); }
+.cr-bar .cr-start { background: #244444; border-color: #418885; }
+.cr-keep { color: #90debf; }
+.cr-fix { color: #ffd68a; }
+.cr-remove { color: #ffb2a5; }
+.ct-dialog:has(.cr-panel) { width: min(96vw, 820px); max-height: 96dvh; }
+.cr-panel { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; border: 3px solid #b2894e; padding: clamp(8px, 2vw, 16px); overflow-wrap: anywhere; }
+.cr-panel progress { width: 100%; height: 8px; accent-color: #6cc2a4; }
+.cr-stage { height: clamp(150px, 42dvh, 460px); display: flex; overflow: auto; overscroll-behavior: contain; }
+.cr-stage canvas { flex: none; max-width: none; max-height: none; margin: auto; image-rendering: pixelated; }
+.cr-stage > span { margin: auto; background: #21192d; padding: 8px; }
+.cr-bg-grid { background: repeating-conic-gradient(#625b70 0 25%, #494456 0 50%) 0 0 / 24px 24px; }
+.cr-bg-dark { background: #11111b; }
+.cr-bg-light { background: #fff8e9; }
+.cr-swatch { width: 32px; }
+.cr-swatch[aria-pressed=true] { box-shadow: inset 0 0 0 2px #30263d; outline: 1px solid var(--gold); }
+.cr-panel textarea { font: inherit; font-size: var(--fs-small); color: inherit; padding: 6px; background: #171322; border: 1px solid #67547a; resize: vertical; min-width: 0; }
+.cr-choices { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px; }
+.cr-choices button { min-height: 44px; }
+.cr-choices .cr-keep { background: #1d423c; border-color: #448674; }
+.cr-choices .cr-fix { background: #493824; border-color: #916e3e; }
+.cr-choices .cr-remove { background: #492637; border-color: #984e59; }
+.cr-choices button[aria-pressed=true] { border-color: var(--gold); }
+@media (max-height: 760px) {
+  .cr-panel { gap: 5px; }
+  .cr-stage { height: max(132px, 32dvh); }
+}
+.cr-choices button[aria-disabled=true] { opacity: .55; cursor: wait; }

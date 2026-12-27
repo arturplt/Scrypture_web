@@ -1,3 +1,4 @@
+import { navigate } from '../router';
 import soilNames from '../../art/living06/names.json';
 import burrowNames from '../../art/living07/names.json';
 import { DIG, ENTRANCE, habitats } from '../domain/penExcavation';
@@ -185,4 +186,50 @@ function Underground({burrows, tool, pick}: {burrows: boolean; tool: string | nu
       })}
     </div>
   </>;
+}
+
+/** The chosen sprite stays in hand when switching between placement and editing. */
+export function CatalogTools({ entry, close }: { entry: CatalogEntry; close: () => void }) {
+  const t = useT();
+  const [row, setRow] = useState(1);
+  const [mode, setMode] = useState<'ctPlace' | 'ctMove' | 'ctRemove'>('ctPlace');
+  useEffect(() => {
+    const b = penView.build;
+    b.open = true;
+    b.onRow = setRow;
+    return () => {
+      b.tool = b.selected = null;
+      b.open = false;
+      delete b.onRow;
+    };
+  }, []);
+  useEffect(() => {
+    penView.build.tool = mode === 'ctPlace' ? entry.id : mode === 'ctRemove' ? 'erase' : null;
+    penView.build.selected = null;
+  }, [mode, entry]);
+  useEffect(() => { penView.build.row = row; }, [row]);
+  const step = (d: number) => {
+    const next = row + d;
+    setRow(next);
+    penView.build.changeRow?.(next);
+  };
+  return <div className="pen-build">
+    <div className="pb-quick" role="group" aria-label={t('build')}>
+      <div className="pb-bar">
+        <button type="button" onClick={() => navigate('/apps/catalog')}>{t('catalog')}</button>
+        <b>{entryName(entry, t)}</b>
+        <button type="button" aria-label={t('close')} title={t('close')} onClick={close}>×</button>
+      </div>
+      <div className="pb-bar">
+        <button type="button" disabled={!row || mode === 'ctRemove'} onClick={() => step(-1)} title={t('bdFarther')} aria-label={t('bdFarther')}>Z−</button>
+        <output>{row + 1}/4</output>
+        <button type="button" disabled={row === 3 || mode === 'ctRemove'} onClick={() => step(1)} title={t('bdNearer')} aria-label={t('bdNearer')}>Z+</button>
+        <button type="button" onClick={() => penView.build.undo?.()} aria-label={t('undo')} title={t('undo')}>↶</button>
+      </div>
+      <div className="pb-bar">
+        {(['ctPlace', 'ctMove', 'ctRemove'] as const).map(m => <button type="button" key={m} aria-pressed={mode === m} className={mode === m ? 'fn-on' : ''} onClick={() => setMode(m)}>{t(m)}</button>)}
+      </div>
+      <span>{t(mode === 'ctPlace' ? 'ctPlaceHint' : mode === 'ctMove' ? 'ctMoveHint' : 'ctRemoveHint')}</span>
+    </div>
+  </div>;
 }

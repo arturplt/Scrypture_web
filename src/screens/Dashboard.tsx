@@ -28,10 +28,10 @@ import { Chip, Icon, StatBox } from '../ui/misc';
 import { BobrPen } from '../ui/BobrPen';
 import { PenScene } from '../ui/PenScene';
 import { NativePen } from '../ui/NativePen';
-import { PenBuilder } from '../ui/PenBuilder';
+import { CatalogTools, PenBuilder } from '../ui/PenBuilder';
 import { penFlags } from '../ui/penPerf';
 import { PenFull } from '../ui/PenFull';
-import { clearPenRequest, peekPenRequest } from '../ui/penRequest';
+import { clearBuild, peekBuild, clearPenRequest, peekPenRequest } from '../ui/penRequest';
 import { Inventory, TradeBar, TradeSlot } from '../ui/Inventory';
 import { frameOr } from '../ui/themes';
 
@@ -97,6 +97,8 @@ export function Dashboard() {
   const lastStep = useRef<Ring>('main');   // what the choices show while they fade out
   if (step) lastStep.current = step;
   const [game, setGame] = useState<PenPlay | null>(peekPenRequest);   // the game being played in the pen (it may have been asked for on another screen)
+  const [build, setBuild] = useState(peekBuild);
+  useEffect(clearBuild, []);
   useEffect(clearPenRequest, []);
   const [penCard, setPenCard] = useState<HTMLElement | null>(null);
   const penRowRef = useCallback((el: HTMLElement | null) => setPenCard(el ? el.closest<HTMLElement>('.pen-card') : null), []);
@@ -259,8 +261,8 @@ export function Dashboard() {
         </div>
 
         <PixelFrame theme={fr(el.dashPen)} scale={1} className="card pen-card">
-          {egg || game || penFlags.has("classic") ? <><PenScene /><PenPond /></> : <><NativePen /><PenBuilder /></>}
-          <PenFull playing={!!game} />
+          {egg || game || penFlags.has("classic") ? <><PenScene /><PenPond /></> : <><NativePen />{build ? <CatalogTools entry={build} close={() => setBuild(null)} /> : <PenBuilder />}</>}
+          <PenFull playing={!!game} startFull={!!build} />
           <div className="pen-row" ref={penRowRef}>
             {trading ? <TradeSlot emotion={emotion} deal={deal} side="left" /> : <div className="pen-slots" />}
             {egg ? <EggPen knocks={story.knocks} knockKey={knock?.at ?? 0} talking={talking} /> : <BobrPen stage={bobrStage(stats.level)} emotion={emotion} onBobr={() => { if (trading) setTrading(false); else setStep(v => (v ? null : 'main')); }} bobrLabel={t('trade')} bobrOn={trading || !!step} talking={talking} choice={{ open: !!step && !trading && !game, items: discItems, onClose: () => setStep(null) }} onSign={penSet.sign ? () => navigate('/start') : undefined} signLabel={t('startHere')} />}

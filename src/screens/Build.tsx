@@ -40,7 +40,7 @@ export function entryName(e: CatalogEntry, t: T): string {
 export const BUILD_PICK = 'scrypture:buildPick';
 
 /** a shelf's name */
-export const SHELF_KEY: Record<Shelf, Key> = { vale: 'bdVale', studio: 'bdStudio', tales: 'bdTales', living: 'bdLiving', studiov2: 'bdStudioV2', world: 'bdWorld', fauna: 'bdFauna' };
+export const SHELF_KEY: Record<Shelf, Key> = { library: 'ctLibrary', vale: 'bdVale', studio: 'bdStudio', tales: 'bdTales', living: 'bdLiving', studiov2: 'bdStudioV2', world: 'bdWorld', fauna: 'bdFauna' };
 
 /** the light over the /build view: the sun where it is now (kept in the day sky the view draws: a little up, never set) */
 function viewLight() {
@@ -241,11 +241,11 @@ export function Build() {
 }
 
 /** a sprite from its page, fitted into the thumbnail box (whole-pixel steps where it fits, so the pixel art stays crisp) */
-export function Thumb({ e, url }: { e: CatalogEntry; url: string }) {
-  const [x, y, w, h] = e.rect;
+export function Thumb({ e, url, limit = Infinity }: { e: CatalogEntry; url: string; limit?: number }) {
+  const [x, y, w, h] = e.rect, scale = Math.min(1, limit / Math.max(w, h));
   return (
-    <span className="bd-thumb" aria-hidden style={{ width: w, height: h }}>
-      <span className="pixel" style={{ width: w, height: h, backgroundImage: `url(${url})`, backgroundPosition: `-${x}px -${y}px` }} />
+    <span className="bd-thumb" aria-hidden style={{ width: Math.ceil(w * scale), height: Math.ceil(h * scale) }}>
+      <span className="pixel" style={{ width: w, height: h, transform: scale < 1 ? `scale(${scale})` : undefined, backgroundImage: `url(${url})`, backgroundPosition: `-${x}px -${y}px` }} />
     </span>
   );
 }

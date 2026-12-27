@@ -352,7 +352,7 @@ export function mountNativePen(cv: HTMLCanvasElement, setLocation: (place: strin
     } else if (!walker()?.go('front', () => change(''))) change('');
   };
   const scroll = (dy: number) => {
-    if (!inside && !scopeIsOn() && !penView.actors?.angling) change('', Math.max(skyStop(), Math.min(deepest(H, rest()), Math.round(depth + dy / unit))));   // (below 0: looking up, the floor drops and more sky shows)
+    if (!penView.build.onRow && !inside && !scopeIsOn() && !penView.actors?.angling) change('', Math.max(skyStop(), Math.min(deepest(H, rest()), Math.round(depth + dy / unit))));   // (below 0: looking up, the floor drops and more sky shows)
   };
   if (import.meta.env.DEV) {   // (a test hook: walk into an entrance without finding its door)
     (window as unknown as { __penEnter?: (kind: string, id: number) => void }).__penEnter = (kind, id) => {
@@ -390,7 +390,7 @@ export function mountNativePen(cv: HTMLCanvasElement, setLocation: (place: strin
       leave.current();
     }
     if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') penView.panX?.(e.key === 'ArrowRight' ? -10 : 10);
-    if (e.key === 'Enter' && !inside && !(e.target as Element)?.closest?.('button,a,[role=button]')) {
+    if (e.key === 'Enter' && !penView.build.onRow && !inside && !(e.target as Element)?.closest?.('button,a,[role=button]')) {
       const nearest = hits.filter((h) =>
         h.x > 0 && h.x < W && h.y > 0 && h.y < H
       ).sort((a, b) => Math.abs(a.x - W / 2) - Math.abs(b.x - W / 2))[0];
@@ -521,15 +521,16 @@ export function mountNativePen(cv: HTMLCanvasElement, setLocation: (place: strin
       // Free building: the menu's pick goes where the pen was tapped, in the chosen row.
       const at = (viewLeft + x) / CHUNK;
       if (tool === 'erase') {
-        const near = store.getState().valley.placed.map((p) => ({ p, d: Math.abs(valleyDelta(p.x, at)) * CHUNK }))
-          .filter((o) => o.d < 22).sort((a, b) => a.d - b.d)[0];
-        if (near) takeBack(near.p.id, -1);
+        const hit = pickAt(x, y);
+        if (hit) takeBack(hit.id, -1);
       } else {
         const made = actions.buildPlace(tool, {}, at, DEPTH_ROWS[row]);
         if (made) remember(() => void actions.buildRemove(made));
+        else say(words('bdFull'), x, y);
       }
       return;
     }
+    if (penView.build.onRow) return; // Move mode in the catalogue toolbar keeps taps in the editor.
     const hit = doorAt(x, y) ?? hits.find((p) => Math.abs(x - p.x) < p.w / 2 && Math.abs(y - p.y) < p.h / 2);
     if (hit) {
       enter(hit);
@@ -574,6 +575,17 @@ export function mountNativePen(cv: HTMLCanvasElement, setLocation: (place: strin
     const action = redo.pop();
     if (action) action();
   };
+  penView.build.changeRow = (row) => {
+    const b = penView.build;
+    if (b.tool || !b.selected || inside) return;
+    const placed = store.getState().valley.placed.find(p => p.id === b.selected);
+    if (!placed || placed.depth === DEPTH_ROWS[row]) return;
+    actions.buildMove(placed.id, placed.x, DEPTH_ROWS[row]);
+    remember(() => {
+      actions.buildMove(placed.id, placed.x, placed.depth);
+      if (b.selected === placed.id) b.onRow?.(Math.min(3, Math.floor(placed.depth * 4)));
+    });
+  };
   penView.build.surface = () => change('');
   penView.build.underground = () => {
     if (inside) insideRoom = -1;
@@ -594,9 +606,15 @@ export function mountNativePen(cv: HTMLCanvasElement, setLocation: (place: strin
   let drag: Drag | null = null;
   const pickAt = (px: number, py: number): { room: boolean; id: string; x: number; y: number; row: number; depth: number } | null => {
     const entry = (id: string) => painter.catalog?.byId.get(id);
-    const inside_ = (e: NonNullable<ReturnType<typeof entry>>, fx: number, fy: number) => {
+    const inside_ = (e: NonNullable<ReturnType<typeof entry>>, fx: number, fy: number, flip = false) => {
       const [, , w, h] = e.rect;
-      return px >= fx - e.pivot[0] && px <= fx - e.pivot[0] + w && py >= fy - e.pivot[1] && py <= fy - e.pivot[1] + h;
+      const x = fx - (flip ? w - 1 - e.pivot[0] : e.pivot[0]), y = fy - e.pivot[1];
+      if (px < x || px >= x + w || py < y || py >= y + h) return false;
+      const page = painter.page(e);
+      if (!page) return false;
+      const cut = reliefOf('pick|' + e.id, page, null, e.rect);
+      const dx = Math.floor(px - x);
+      return !cut || !!cut.left[Math.floor(py - y) * w + (flip ? w - 1 - dx : dx)];
     };
     if (inside && insideRoom >= 0) {
       const cx = Math.floor(W / 2), base = Math.round(H * .67);
@@ -607,11 +625,12 @@ export function mountNativePen(cv: HTMLCanvasElement, setLocation: (place: strin
       return null;
     }
     if (inside || depth) return null;
-    const mid = Math.floor(W / 2);
-    for (const b of [...store.getState().valley.placed].sort((a, c) => c.depth - a.depth)) {
+    const mid = Math.floor(W / 2), center = (viewLeft + mid) / CHUNK;
+    // Reverse the row painter's depth, X and insertion order at the valley seam too.
+    for (const b of [...store.getState().valley.placed].reverse().sort((a, c) => c.depth - a.depth || valleyDelta(c.x, center) - valleyDelta(a.x, center))) {
       const e = entry(b.entry), row = Math.min(3, Math.floor(b.depth * 4));
-      const fx = valleyDelta(b.x, (viewLeft + mid) / CHUNK) * CHUNK + mid, fy = viewFloor + ROW_FEET[row];
-      if (e && inside_(e, fx, fy)) return { room: false, id: b.id, x: b.x, y: 0, row, depth: b.depth };
+      const fx = valleyDelta(b.x, center) * CHUNK + mid, fy = viewFloor + ROW_FEET[row] - Math.round((1 - Math.min(1, b.depth * 4 - row)) * 6);
+      if (e && inside_(e, Math.round(fx), fy, b.flip)) return { room: false, id: b.id, x: b.x, y: 0, row, depth: b.depth };
     }
     return null;
   };
@@ -622,6 +641,7 @@ export function mountNativePen(cv: HTMLCanvasElement, setLocation: (place: strin
     const hit = pickAt(x, y);
     b.selected = hit?.id ?? null;
     if (!hit) return;
+    if (!hit.room) b.onRow?.(hit.row);
     drag = { ...hit, sx: e.clientX, sy: e.clientY, moved: false };
     suppress = true;
     e.stopPropagation();
@@ -635,8 +655,13 @@ export function mountNativePen(cv: HTMLCanvasElement, setLocation: (place: strin
     }
     const dx = (e.clientX - drag.sx) / unit, dy = (e.clientY - drag.sy) / unit;
     if (Math.abs(dx) + Math.abs(dy) >= 1) drag.moved = true;
+    if (!drag.moved) return;
     if (drag.room) actions.roomMove(insideRoom, drag.id, Math.round(drag.x + dx), Math.round(drag.y + dy));
-    else actions.buildMove(drag.id, drag.x + dx / CHUNK, DEPTH_ROWS[Math.max(0, Math.min(3, drag.row + Math.round(dy / 10)))]);
+    else {
+      const row = Math.max(0, Math.min(3, drag.row + Math.round(dy / 10)));
+      actions.buildMove(drag.id, drag.x + dx / CHUNK, DEPTH_ROWS[row]);
+      penView.build.onRow?.(row);
+    }
     e.stopPropagation();
   };
   const up = () => {
@@ -644,7 +669,10 @@ export function mountNativePen(cv: HTMLCanvasElement, setLocation: (place: strin
       const { room, id, x, y, depth } = drag, at = insideRoom;
       remember(() => {
         if (room) actions.roomMove(at, id, x, y);
-        else actions.buildMove(id, x, depth);
+        else {
+          actions.buildMove(id, x, depth);
+          if (penView.build.selected === id) penView.build.onRow?.(Math.min(3, Math.floor(depth * 4)));
+        }
       });
     }
     drag = null;
@@ -971,6 +999,8 @@ export function mountNativePen(cv: HTMLCanvasElement, setLocation: (place: strin
       perches = surface(g, left, floor, W, st.valley.placed, settings, penView.light, clock, covering ? cover : undefined);
       for (const b of st.valley.placed) {
         const e = painter.catalog?.byId.get(b.entry);
+        // The meadow worker owns its own images. Warm visible pages here for pixel picking.
+        if (e && penView.build.open && Math.abs(valleyDelta(b.x, pos)) * CHUNK < mid + e.rect[2]) painter.page(e);
         if (e?.category === 'buildings') {
           const row = Math.min(3, Math.floor(b.depth * 4)), foot = floor + ROW_FEET[row] - Math.round((1 - Math.min(1, b.depth * 4 - row)) * 6), [, , w] = e.rect, [px, py] = e.pivot;
           const doorway = houseDoor(e, b.id, mid + Math.round(valleyDelta(b.x, pos) * CHUNK) - (b.flip ? w - 1 - px : px), foot - py, foot, !!b.flip);
@@ -1494,6 +1524,7 @@ export function mountNativePen(cv: HTMLCanvasElement, setLocation: (place: strin
     delete penView.build.redo;
     delete penView.build.underground;
     delete penView.build.surface;
+    delete penView.build.changeRow;
     penView.pan = null;
     penView.panX = null;
     penView.transition = null;

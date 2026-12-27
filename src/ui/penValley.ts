@@ -6,6 +6,7 @@
  * Everything is fetched as it is first needed: the region pictures, the layout, the catalog and its sprite pages. Whatever is not in yet is
  * left out, and `ready` goes up each time something arrives, so a caller knows to paint again.
  */
+import { AtlasManager, type AtlasSprite } from './atlasManager';
 import { groundAtlas, groundRegions } from '../domain/ground';
 import { pondScale, visiblePonds } from '../domain/ponds';
 import { loadCatalog, lodUrl, reducedTier, type Catalog, type CatalogEntry } from '../domain/catalog';
@@ -19,7 +20,7 @@ import { shoreAnchor, type PondData } from '../domain/pondShore';
 import { createPenPlant, type PenPlant } from './penPlants';
 import { buildPlacedIndex, buildWildIndex, queryIndex, queryWild, type PlaceIndex, type WildIndex } from '../domain/valleyIndex';
 import { penFlag } from './penPerf';
-/** the wild flora's spatial index (`?pen=vindex`), rebuilt only when the layout changes */
+/** the wild flora's spatial index, rebuilt only when the layout changes */
 let wildIx: WildIndex | null = null;
 /** the valley's picture budget in bytes: 64 MiB, or `?envmb=` (MiB) */
 const envBudgetBytes = () => { const v = typeof location === 'undefined' ? NaN : Number(new URLSearchParams(location.search).get('envmb')); return (Number.isFinite(v) && v > 0 ? v : 64) * 1048576; };
@@ -87,6 +88,9 @@ function openPicture(url: string, then: (px: number) => void): Picture {
 export function createValleyPainter(onReady: () => void): ValleyPainter {
   let ready = 0, dead = false;
   const lighter = createLighter();
+  let atlas: AtlasManager | null = null, unavailable = false;
+  type Item = AtlasSprite & { entry: CatalogEntry; selected: boolean };
+  const queue: Item[] = [];
   const bump = () => { if (dead) return; ready++; onReady(); };
   const images = new Map<string, Picture>();
   // the pictures kept are bounded: the ones unused for longest are let go when over the budget (the browser's own cache serves them again if they are needed)
@@ -99,7 +103,7 @@ export function createValleyPainter(onReady: () => void): ValleyPainter {
     lru.touch(url, now);
     if (now - evictedAt > 1000 && !penFlag('noenvlru')) {   // (`?pen=noenvlru`: the picture cache is not bounded, as before)
       evictedAt = now;
-      for (const u of lru.evict(now)) { const old = images.get(u); if (old) { old.drop(); images.delete(u); evictions++; } }
+      for (const u of lru.evict(now)) { const old = images.get(u); if (old) { const art = old.art(); if (art) atlas?.drop(art); old.drop(); images.delete(u); evictions++; } }
       const pf = typeof window === 'undefined' ? undefined : (window as { __penPerf?: PenPerf }).__penPerf;
       if (pf) { const v = pf.valley ??= { queries: 0, candidates: 0, returned: 0, sortMs: 0 }; v.imageBytes = lru.bytes; v.imageEvictions = evictions; }
     }
@@ -206,12 +210,12 @@ export function createValleyPainter(onReady: () => void): ValleyPainter {
     things(row, pos, span, built, wild = true) {
       const out: RowThing[] = [];
       let cand = 0;
-      if (wild && p.layout && penFlag('vindex')) {   // (opt-in: the spatial index, same things in the same order as the scan below)
+      if (wild && p.layout) {
         const l = p.layout; if (!wildIx || wildIx.items !== l.flora) wildIx = buildWildIndex(l.flora, rowOf, ROWS);
         const hits = queryWild(wildIx, row, pos, span); cand = hits.length;
         for (const i of hits) { const f = l.flora[i]; out.push({ x: pos + valleyDelta(f[0], pos), depth: f[1], entry: f[2], flip: f[3] === 1 }); }
-      } else if (wild && p.layout) { cand = p.layout.flora.length; for (const f of p.layout.flora) if (rowOf(f[1]) === row && Math.abs(valleyDelta(f[0], pos)) <= span) out.push({ x: pos + valleyDelta(f[0], pos), depth: f[1], entry: f[2], flip: f[3] === 1 }); }
-      if (penFlag('vindex') && built.length > 24) {   // (a long list: indexed by its identity, which changes with every edit)
+      }
+      if (built.length > 24) {   // (a long list: indexed by its identity, which changes with every edit)
         if (!placedIx || placedIx.items !== built) placedIx = buildPlacedIndex(built, rowOf, ROWS);
         const bh = queryIndex(placedIx, row, pos, span); cand += bh.length - built.length;   // (counted below as a full list)
         for (const i of bh) { const b = built[i]; out.push({ x: pos + valleyDelta(b.x, pos), depth: b.depth, entry: b.entry, flip: !!b.flip, id: b.id }); }
@@ -232,7 +236,7 @@ export function createValleyPainter(onReady: () => void): ValleyPainter {
         const fx = Math.round(t.x * ppw - s0), fy = h - 1 - Math.round((1 - Math.min(1, t.depth * ROWS - row)) * 6 * sc);   // (its foot: a little higher the farther back it is in its row)
         const dw = Math.max(1, Math.round(sw * sc)), dh = Math.max(1, Math.round(sh * sc));
         const x = fx - Math.round((t.flip ? sw - 1 - px : px) * sc), y = fy - Math.round(py * sc);
-        if (x > w || x + dw < 0) continue;
+        if (x >= w || x + dw <= 0 || y >= h || y + dh <= 0) continue;
         const tier = reducedTier(e, sc);
         const frame = tier && e[tier];
         const url = frame && p.catalog && tier ? lodUrl(p.catalog, e, tier, frame) : null;
@@ -242,25 +246,44 @@ export function createValleyPainter(onReady: () => void): ValleyPainter {
         if (!img) { all = false; continue; }
         const nm = !small && (opts.light || opts.cuts) ? p.normalPage(e) : null;
         if (!nm && !small && (opts.light || opts.cuts) && c.normals[e.shelf]?.[e.page]) all = false;   // (drawn unlit until its normal map is in)
-        const lit = nm && opts.light ? lighter.lit(e, img, nm, opts.light, t.flip) : null;
-        if (lit) { usedLight = true; g.drawImage(lit, 0, 0, sw, sh, x, y, dw, dh); }
-        else {
-          const [, u, v, rw, rh] = small && frame ? frame : [0, sx, sy, sw, sh];
-          if (opts.cuts) {
-            const cut = reliefOf(e.id + '|' + (small ? tier : nm ? 'n' : ''), img, nm, [u, v, rw, rh]);
-            if (cut) opts.cuts(cut, x, y, !!t.flip); else all = false;
-            continue;
-          }
-          if (t.flip) { g.save(); g.translate(x + dw, y); g.scale(-1, 1); }
-          g.drawImage(img, u, v, rw, rh, t.flip ? 0 : x, t.flip ? 0 : y, dw, dh);
-          if (t.flip) g.restore();
+        const [, u, v, rw, rh] = small && frame ? frame : [0, sx, sy, sw, sh];
+        if (opts.cuts) {
+          const cut = reliefOf(e.id + '|' + (small ? tier : nm ? 'n' : ''), img, nm, [u, v, rw, rh]);
+          if (cut) opts.cuts(cut, x, y, !!t.flip); else all = false;
+          continue;
         }
-        if (opts.selected && t.id === opts.selected) { g.strokeStyle = '#ffe14a'; g.lineWidth = 1; g.strokeRect(x - 0.5, y - 0.5, dw + 1, dh + 1); }
+        if (nm && opts.light) usedLight = true;
+        queue.push({ page: img, normal: nm, entry: e, u, v, sw: rw, sh: rh, x, y, w: dw, h: dh, flip: !!t.flip, selected: !!opts.selected && t.id === opts.selected });
       }
+      // A selection stroke sits between sprites in depth order. Keep that row
+      // and small rows on Canvas, avoiding a second surface for a few blits.
+      let painted = false;
+      if (queue.length >= 24 && !unavailable && !queue.some(s => s.selected)) {
+        try {
+          atlas ??= new AtlasManager(Math.min(envBudgetBytes(), 32 * 1048576));
+          painted = atlas.paint(g, queue, w, h, opts.light);
+        } catch {
+          atlas?.destroy();
+          atlas = null;
+          unavailable = true;
+        }
+      }
+      if (!painted) for (const s of queue) {
+        const { entry, page, normal, x, y, w: dw, h: dh, flip } = s;
+        const lit = normal && opts.light && lighter.lit(entry, page, normal, opts.light, flip);
+        if (lit) g.drawImage(lit, 0, 0, s.sw, s.sh, x, y, dw, dh);
+        else {
+          if (flip) { g.save(); g.translate(x + dw, y); g.scale(-1, 1); }
+          g.drawImage(page, s.u, s.v, s.sw, s.sh, flip ? 0 : x, flip ? 0 : y, dw, dh);
+          if (flip) g.restore();
+        }
+        if (s.selected) { g.strokeStyle = '#ffe14a'; g.lineWidth = 1; g.strokeRect(x - 0.5, y - 0.5, dw + 1, dh + 1); }
+      }
+      queue.length = 0;
       if (!opts.cuts) p.litRows[row] = usedLight || (!!opts.light && !all);   // (an incomplete paint may still turn out lit)
       return all;
     },
-    destroy() { dead = true; shorePlants.clear(); images.forEach((_, u) => lru.delete(u)); lighter.clear(); images.forEach(i => i.drop()); images.clear(); },
+    destroy() { dead = true; atlas?.destroy(); shorePlants.clear(); images.forEach((_, u) => lru.delete(u)); lighter.clear(); images.forEach(i => i.drop()); images.clear(); },
   };
   loadCatalog().then(c => { p.catalog = c; bump(); }).catch(() => {});
   fetch('/assets/ponds/ponds.json').then(r => r.json()).then((d: PondData) => { pondData = d; bump(); }).catch(() => {});

@@ -7,17 +7,21 @@ import { actions } from '../data/hooks';
 import { mountNativePen } from './NativePen';
 import { LOOK_MS } from './penLook';
 
+const placed = vi.hoisted(() => [] as { id: string; entry: string; x: number; depth: number }[]);
 const settings = vi.hoisted(() => ({ pen: { clock: 'fixed', minutes: 0, birds: true, wind: false } }));
 vi.mock(
   '../data/hooks',
   () => ({
-    actions: { editSoil: vi.fn(() => true), savePenColonies: vi.fn(), fieldNote: vi.fn(), caughtBird: vi.fn() },
-    store: { getState: () => ({ settings, valley: { trip: 0, placed: [] } }) },
+    actions: { buildPlace: vi.fn(() => 'new'), buildMove: vi.fn(), buildRemove: vi.fn(() => true), editSoil: vi.fn(() => true), savePenColonies: vi.fn(), fieldNote: vi.fn(), caughtBird: vi.fn() },
+    store: { getState: () => ({ settings, valley: { trip: 0, placed } }) },
   }),
 );
 vi.mock('./PenScope', () => ({ scopeIsOn: () => false, setScope: vi.fn() }));
 vi.mock('../i18n/useT', () => ({ useT: () => {} }));
-vi.mock('./penValley', () => ({ createValleyPainter: () => ({ backdrop() {}, destroy() {} }) }));
+vi.mock('./penValley', () => ({ createValleyPainter: () => ({
+  catalog: { byId: new Map([['t-pip', { id: 't-pip', rect: [0, 0, 60, 64], pivot: [30, 64] }]]) },
+  things: () => [], page: () => ({}), backdrop() {}, destroy() {},
+}) }));
 vi.mock('./penSurface', () => ({ createSurface: () => () => new Map(), GROUND_EXTRA: 46, GROUND_H: 107, ROW_FEET: [-100, -72, -42, -8] }));
 afterEach(() => { vi.unstubAllGlobals(); vi.useRealTimers(); });
 
@@ -129,6 +133,40 @@ it('navigates the cottage and tunnel cutaway without moving the saved anchor, th
     expect(arthur.walk).toHaveBeenLastCalledWith(120, 292);
     penView.build.open = true;
     click(120, 292);
+    penView.build.tool = 't-pip';
+    penView.build.row = 2;
+    click(200, 250);
+    expect(actions.buildPlace).toHaveBeenCalledWith('t-pip', {}, 44, .625);
+    penView.build.undo?.();
+    expect(actions.buildRemove).toHaveBeenCalledWith('new');
+
+    // At the same X coordinate pick by Y and depth. A click on empty sky does nothing.
+    placed.push({ id: 'near', entry: 't-pip', x: 44, depth: .875 }, { id: 'far', entry: 't-pip', x: 44, depth: .625 });
+    const oldRead = context.getImageData;
+    context.getImageData = (x, y, w, h) => ({ ...oldRead(x, y, w, h), data: new Uint8ClampedArray(w * h * 4).fill(255) });
+    penView.build.tool = 'erase';
+    click(200, 40);
+    expect(actions.buildRemove).toHaveBeenCalledTimes(1);
+    click(200, 210);
+    expect(actions.buildRemove).toHaveBeenLastCalledWith('far');
+    click(200, 237);
+    expect(actions.buildRemove).toHaveBeenLastCalledWith('near');
+    penView.build.tool = null;
+    penView.build.onRow = vi.fn();
+    listeners.get('pointerdown')!({ clientX: 200, clientY: 237, target: { closest: () => false }, preventDefault() {}, stopPropagation() {} });
+    expect(penView.build.selected).toBe('near');
+    expect(penView.build.onRow).toHaveBeenCalledWith(3);
+    listeners.get('pointerup')!({});
+    click(200, 237);
+    penView.build.changeRow?.(0);
+    expect(actions.buildMove).toHaveBeenLastCalledWith('near', 44, .125);
+    penView.build.undo?.();
+    expect(actions.buildMove).toHaveBeenLastCalledWith('near', 44, .875);
+    context.getImageData = oldRead;
+    placed.length = 0;
+    delete penView.build.onRow;
+    penView.build.selected = null;
+    penView.build.row = 1;
     penView.build.open = false;
     expect(arthur.walk).toHaveBeenCalledTimes(1);
     expect(places).toEqual([]);

@@ -5,6 +5,7 @@ import { readdirSync, statSync, writeFileSync, mkdirSync, readFileSync, existsSy
 import { join, extname, basename } from 'node:path';
 import { prepareFrames } from './prepare-frames.mjs';
 import { addFrame } from './frame-collection.mjs';
+import { spriteLibrary } from './sprite-library.mjs';
 import { serviceWorker } from './precache.mjs';
 
 const ROOT = 'public/assets';
@@ -36,6 +37,13 @@ export default function spritesPlugin() {
     async buildStart() { await prepareFrames(() => {}); },
     configureServer(server) {
       server.watcher.add(ROOT);
+      server.middlewares.use('/assets/atlas/library.json', async (_req, res, next) => {
+        try {
+          res.setHeader('Content-Type', 'application/json');
+          res.setHeader('Cache-Control', 'no-store');
+          res.end(JSON.stringify(await spriteLibrary()));
+        } catch (err) { next(err); }
+      });
       server.middlewares.use('/sprites.json', async (_req, res) => {
         res.setHeader('Content-Type', 'application/json'); res.setHeader('Cache-Control', 'no-store');
         res.end(JSON.stringify(await manifest()));
@@ -77,7 +85,9 @@ export default function spritesPlugin() {
       if (file.endsWith('.9.png')) await prepareFrames(() => {});
     },
     // After everything is on disk: Vite still drops files (a chunk that held only CSS) after `generateBundle`, and one listed file that is missing cancels the whole offline install
-    writeBundle: { order: 'post', sequential: true, handler({ dir }) {
+    writeBundle: { order: 'post', sequential: true, async handler({ dir }) {
+      mkdirSync(join(dir, 'assets/atlas'), { recursive: true });
+      writeFileSync(join(dir, 'assets/atlas/library.json'), JSON.stringify(await spriteLibrary()));
       const { src, urls, bytes } = serviceWorker(dir);
       writeFileSync(join(dir, 'sw.js'), src);
       console.log(`offline download: ${urls.length} files, ${(bytes / 1e6).toFixed(1)} MB`);
