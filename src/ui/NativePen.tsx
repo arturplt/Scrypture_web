@@ -34,6 +34,8 @@ import { GROUND_EXTRA, GROUND_H, ROW_FEET } from './penSurface';
 const LAND_LIFT = 5;
 /** how far under the ground the caves begin: under every burrow (the dark sets in there too, penLamps.ts) */
 const DEEP = 225;
+/** no cave torch's glow reaches higher than this many rows under the ground (penLamps.ts: the highest torch less its reach) */
+const GLOW_TOP = 175;
 import { eaves, lodgers, mouseHole } from './penLodgers';
 import { createValleyPainter } from './penValley';
 import { penView, type Cover, type Doorway, type ScopeBird, type Waters } from './penView';
@@ -1027,7 +1029,15 @@ export function mountNativePen(cv: HTMLCanvasElement, setLocation: (place: strin
     if (left !== wasLeft) { if (!Number.isNaN(wasLeft)) movedAt = now; wasLeft = left; }
     const walking = depth <= 0 && now - movedAt < 400 && !penFlag('caves');   // (`?pen=caves`: they stay, to compare; not when the view has gone down to look at them)
     deepIn = still || depth > 0 ? +!walking : Math.max(0, Math.min(1, deepIn + (walking ? -dt / .2 : dt / .4)));
-    const cavesOut = deepIn === 0;
+    const cavesOut = deepIn === 0, whole = penFlag('caves');
+    /** the caves are under the picture's bottom edge unless the pen is tall or the view has gone down: their light, dark and torches are then not even made */
+    const cavesSeen = whole || !cavesOut && floor + DEEP < H;
+    /** draws the rows `from` to `to` of a chunk's picture, as far as they are in the view */
+    const rows = (picture: HTMLCanvasElement, x: number, from: number, to: number) => {
+      if (whole) return void g.drawImage(picture, x, floor);   // (`?pen=caves`: all of it, to compare)
+      const y0 = Math.max(from, -floor), y1 = Math.min(to, H - floor);
+      if (y1 > y0 && x < W && x + CHUNK > 0) g.drawImage(picture, 0, y0, CHUNK, y1 - y0, x, floor + y0, CHUNK, y1 - y0);
+    };
     soils.next();
     const lo = Math.floor((left - 60) / CHUNK), hi = Math.floor((left + W + 60) / CHUNK);
     for (let index = lo; index <= hi; index++) {
@@ -1050,11 +1060,10 @@ export function mountNativePen(cv: HTMLCanvasElement, setLocation: (place: strin
       } else if (entry.edits !== edits || (entry.soil && entry.art !== 'worker' && entry.art !== terrain)) paintHere(entry, edits);
       prepare(entry);
       const { data: c, soil } = entry;
-      if (soil && cavesOut) g.drawImage(soil, 0, 0, CHUNK, DEEP, x, floor, CHUNK, DEEP);
-      else if (soil) g.drawImage(soil, x, floor);
-      const cave = floor < H && soil && !cavesOut ? caveOf(entry) : undefined;
+      if (soil) rows(soil, x, 0, cavesOut ? DEEP : SOIL_H);
+      const cave = floor < H && soil && cavesSeen ? caveOf(entry) : undefined;
       if (cave?.light && (cave.light.ready !== false || cavesMade++ === 0)) {   // (one chunk's pictures a frame)
-        g.drawImage(cave.light.glow[flicker], x, floor);
+        rows(cave.light.glow[flicker], x, GLOW_TOP, SOIL_H);
         for (const l of cave.lamps) if (floor + l.foot > 0 && floor + l.foot < H + 40) lit.push([l, x]);
       }
       mark('soil and cave light');
@@ -1374,9 +1383,9 @@ export function mountNativePen(cv: HTMLCanvasElement, setLocation: (place: strin
     paintWeather(g, { W, H, floor, left, clock, top: floor - spaceFrom, strength: env.precip, snowing: env.snowing, wind: settings.wind }, still);   // (it stays in the lower air: none in space)
     mark('fish, flocks, rain');
     // The dark of the caves, where their torches do not reach.
-    if (floor < H && !cavesOut) for (let index = lo; index <= hi; index++) {
+    if (floor < H && cavesSeen) for (let index = lo; index <= hi; index++) {
       const entry = chunks.get(wrapChunk(index)), cave = entry && caves.get(entry);
-      if (cave?.light && cave.light.ready !== false) g.drawImage(cave.light.dark, index * CHUNK - left, floor);
+      if (cave?.light && cave.light.ready !== false) rows(cave.light.dark, index * CHUNK - left, DEEP, SOIL_H);   // (the burrows above are not darkened)
     }
     if (deepIn < 1 && floor + DEEP - 32 < H) {   // plain dark earth over the caves, coming and going softly
       for (let k = 0; k < 5; k++) {
