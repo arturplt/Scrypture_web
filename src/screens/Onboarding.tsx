@@ -5,7 +5,7 @@ import { PixelFrame } from '../ui/PixelFrame';
 import { PixelButton } from '../ui/PixelButton';
 import { useT } from '../i18n/useT';
 import { LANGS, LANG_NAMES, type Key } from '../i18n';
-import { PenScene } from '../ui/PenScene';
+import { NativePen } from '../ui/NativePen';
 import { PenScope, setScope } from '../ui/PenScope';
 import { TEXT_SCALES, UI_SCALES } from '../domain';
 import { useUi } from '../ui/useUi';
@@ -77,13 +77,15 @@ export function Onboarding() {
     <div className="onboarding">
       <PixelFrame theme="green_bev" scale={1} className="ob-sprite">
         <div ref={pen} hidden />
-        <PenScene intro onReady={onScene} />
+        <NativePen intro onReady={onScene}>
+          <div className="ob-stand">
+            <img className="pixel ob-bobr" src={moving} alt={t('storyStarwatcher')} onLoad={() => setSpriteIn(true)} />
+            {page >= EGG_FROM && <Egg state={0} className="story-egg" />}
+          </div>
+        </NativePen>
         <button type="button" className="ob-scope" aria-label={t('faunarite')} title={t('faunarite')} onClick={() => setScope(true)}><img className="pixel" src="/assets/binoculars/icon.png" alt="" /></button>
         <PenScope pen={pen} />
         <PixelFrame theme="green_bev" scale={1} className="ob-bubble" role="heading" aria-level={1}>{title}</PixelFrame>
-        <img className="pixel ob-bobr" src={moving} alt={t('storyStarwatcher')} onLoad={() => setSpriteIn(true)} />
-        {page >= EGG_FROM && <Egg state={0} className="story-egg" />}
-        <div className="ob-grass" aria-hidden />
       </PixelFrame>
       <PixelFrame theme="green_bev" scale={1} className="ob-body">
         {p.kind === 'size' && <p className="story short">{t(p.message)}</p>}

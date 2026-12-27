@@ -233,5 +233,10 @@ export function createSurface(painter: ValleyPainter) {
     }
     return perches;
   };
-  return Object.assign(surface, { /** the pen is gone */ stop() { maker?.stop(); } });
+  /** every piece in this view is painted, with all its pictures */
+  const settled = (left: number, w: number) => {
+    for (let n = Math.floor(left / CHUNK); n <= Math.floor((left + w - 1) / CHUNK); n++) { const t = tiles.get(n); if (!t?.whole || t.short >= 0) return false; }
+    return true;
+  };
+  return Object.assign(surface, { settled, /** the pen is gone */ stop() { maker?.stop(); } });
 }

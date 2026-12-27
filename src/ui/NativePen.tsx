@@ -7,7 +7,7 @@ import { changesRoutes, ENTRANCE, excavate, habitat, habitats } from '../domain/
 import { loadTerrain, type TerrainArt } from './penTerrain';
 import type { DigEdit } from '../domain/valley';
 import { treeBird } from '../domain/penBirdBehaviour';
-import { useLayoutEffect, useRef, useState } from 'react';
+import { type ReactNode, useLayoutEffect, useRef, useState } from 'react';
 import { actions, store } from '../data/hooks';
 import {
   CHUNK,
@@ -94,16 +94,26 @@ function makeChunk(index: number, saved: ColonySave | undefined, day: number, ed
   return { data, soil: null as HTMLCanvasElement | null, /** what the soil was painted with (`worker`: the terrain's art, in the worker) */ art: undefined as TerrainArt | 'worker' | undefined, asked: false, edits, ...dugOf(population), population, animals: population.animals, settled: false, dirty: population.takenOver };
 }
 type Hit = { x: number; y: number; w: number; h: number; kind: string; key: string; mark?: number; /** how Arthur goes through it */ way?: () => Doorway };
-export function NativePen() {
+/** `intro`: the onboarding's picture of it. Nobody walks and nothing is opened or built there (only the animals can be tapped, for the binoculars), and whoever is passed as `children` stands on its ground. `onReady`: called once, when all of it is drawn. */
+export function NativePen({ intro = false, onReady, children }: { intro?: boolean; onReady?: () => void; children?: ReactNode } = {}) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const [location, setLocation] = useState('');
   const [end, setEnd] = useState<-1 | 0 | 1>(0);   // (the view can go no further up, or down)
   const t = useT(), leave = useRef(() => {}), look = useRef((_dir: 1 | -1) => {}), words = useRef(t);
   words.current = t;
-  useLayoutEffect(() => mountNativePen(canvas.current!, setLocation, leave, look, setEnd, (key) => words.current(key as Parameters<typeof t>[0])), []);
-  const outdoors = !location || location === 'above' || location === 'below' || location === 'deep';
+  const ready = useRef(onReady); ready.current = onReady;
+  useLayoutEffect(() => {
+    const stop = mountNativePen(canvas.current!, setLocation, leave, look, setEnd, (key) => words.current(key as Parameters<typeof t>[0]), intro ? () => ready.current?.() : undefined);
+    if (!intro) return stop;
+    let raf = 0;   // (at home BobrPen's loop draws the pen; here there is none)
+    const frame = (now: number) => { raf = requestAnimationFrame(frame); penView.pos = store.getState().valley.pos - .35; /* (where home begins, a little aside: clear of the house) */ penView.apply?.(now); };
+    raf = requestAnimationFrame(frame);
+    return () => { cancelAnimationFrame(raf); stop(); };
+  }, [intro]);
+  const outdoors = !intro && (!location || location === 'above' || location === 'below' || location === 'deep');
   // How much of the pen's foot is behind the menu or past the end of the screen: the lower arrow stays above that, whatever the size of the interface.
   useLayoutEffect(() => {
+    if (intro) return;
     const card = canvas.current!.closest<HTMLElement>('.pen-card')!, nav = document.querySelector('.app > .nav');
     const measure = () => {
       const c = card.getBoundingClientRect(), n = nav?.getBoundingClientRect(), mid = c.left + c.width / 2;
@@ -115,13 +125,13 @@ export function NativePen() {
     for (const el of [...card.parentElement?.children ?? [card], nav]) if (el) ro.observe(el, { box: 'border-box' });   // (what stands over the pen moves it too)
     addEventListener('resize', measure); addEventListener('scroll', measure, true);
     return () => { ro.disconnect(); removeEventListener('resize', measure); removeEventListener('scroll', measure, true); };
-  }, []);
+  }, [intro]);
   return (
     <>
       <div className='scene native-world'>
         <canvas className='scene-gl' ref={canvas} />
       </div>
-      <div className='scene scene-mid native-items' />
+      <div className='scene scene-mid native-items'>{children}</div>
       {location && <button type='button' className={'world-return' + (location === 'deep' ? ' world-return-deep' : outdoors ? ' world-return-look' : '')} onClick={() => leave.current()}>{location === 'above' ? '↓' : '↑'} {t(location === 'deep' ? 'deepReturn' : 'back')}</button>}
       {outdoors && (
         <div className='pen-look'>   {/* (on a touch screen: one finger walks Arthur, so these move the view) */}
@@ -136,8 +146,8 @@ export function NativePen() {
   );
 }
 
-export function mountNativePen(cv: HTMLCanvasElement, setLocation: (place: string) => void, leave: { current: () => void }, look: { current: (dir: 1 | -1) => void } = { current: () => {} }, setEnd: (end: -1 | 0 | 1) => void = () => {}, words: (key: string) => string = (key) => key) {
-  const host = cv.parentElement!, card = host.closest<HTMLElement>('.pen-card')!, g = cv.getContext('2d')!;
+export function mountNativePen(cv: HTMLCanvasElement, setLocation: (place: string) => void, leave: { current: () => void }, look: { current: (dir: 1 | -1) => void } = { current: () => {} }, setEnd: (end: -1 | 0 | 1) => void = () => {}, words: (key: string) => string = (key) => key, /** it is the onboarding's picture (see NativePen): told when all of it is drawn */ intro?: () => void) {
+  const host = cv.parentElement!, card = host.closest<HTMLElement>('.pen-card, .ob-sprite')!, g = cv.getContext('2d')!;
   const painter = createValleyPainter(() => {}), surface = createSurface(painter);
   let terrain: TerrainArt | undefined;
   loadTerrain().then(art => { terrain = art; }, () => { /* Use the procedural cutaway if offline. */ });
@@ -335,7 +345,7 @@ export function mountNativePen(cv: HTMLCanvasElement, setLocation: (place: strin
     const to = lookStop(glide && (glide.to - depth) * dir > 0 ? glide.to : depth, dir, stops());
     if (to !== null) glideTo(to);
   };
-  let fade = 0;
+  let fade = 0, introFeet = '', introDone = false, introFrom = 0;
   // Up the ladder, down the trapdoor: the same house, another level, with a short fade between.
   const goLevel = (n: number) => {
     insideRoom = roomKey(roomChunk(insideRoom), n);
@@ -463,6 +473,9 @@ export function mountNativePen(cv: HTMLCanvasElement, setLocation: (place: strin
   };
   /** a door or ladder under a point, its triangle included */
   const doorAt = (x: number, y: number) => hits.find((p) => p.mark !== undefined && ((Math.abs(x - p.x) < p.w / 2 && Math.abs(y - p.y) < p.h / 2) || (Math.abs(x - p.x) < 12 && Math.abs(y - p.mark) < 12)));
+  const animalAt = (x: number, y: number) => targets.find((p) =>
+    Math.abs(x - p.x) < Math.max(10, p.w * 0.4) && Math.abs(y - p.y) < Math.max(10, p.h * 0.38)
+  );
   const click = (e: MouseEvent) => {
     if (suppress) {
       suppress = false;
@@ -476,6 +489,11 @@ export function mountNativePen(cv: HTMLCanvasElement, setLocation: (place: strin
     if (actors?.tap(x, y, overWay)) return;
     const b = penView.actors?.live ? null : avatar?.getBoundingClientRect();
     if (b && e.clientX >= b.left && e.clientX < b.right && e.clientY >= b.top && e.clientY < b.bottom) return;
+    if (intro) {
+      const animal = animalAt(x, y);
+      if (animal) setScope(true, animal.key);
+      return;
+    }
     const { tool, row } = penView.build;
     if (tool?.startsWith('soil:')) {
       if (inside || tool === 'soil:inspect') return;
@@ -538,9 +556,7 @@ export function mountNativePen(cv: HTMLCanvasElement, setLocation: (place: strin
       enter(hit);
       return;
     }
-    const animal = targets.find((p) =>
-      Math.abs(x - p.x) < Math.max(10, p.w * 0.4) && Math.abs(y - p.y) < Math.max(10, p.h * 0.38)
-    );
+    const animal = animalAt(x, y);
     if (animal) { setScope(true, animal.key); return; }
     // Tracks and feeding signs: a tap reads them (who made them) and writes them in the field notes.
     const sign = markHits.find((p) => Math.abs(x - p.x) < 9 && Math.abs(y - p.y) < 7);
@@ -806,12 +822,14 @@ export function mountNativePen(cv: HTMLCanvasElement, setLocation: (place: strin
       mid = Math.floor(W / 2),
       left = Math.round(pos * CHUNK) - mid;
     viewLeft = left;
-    const floor = Math.round(H * (inside ? .67 : .63)) + (inside ? 0 : GROUND_EXTRA) - depth;
+    const level = Math.round(H * (inside ? .67 : .63)) + (inside ? 0 : GROUND_EXTRA) - depth, floor = intro ? Math.max(level, Math.min(H + 10, Math.round(212 / unit))) : level;   // (the onboarding on a phone held sideways: the ground is lower, so that he and his bubble fit over it)
     viewFloor = floor;
     penView.maxDepth = inside ? 1 : Math.max(0, Math.min(1, (H - Math.ceil(56 / unit) - (floor - 19)) / 16));   // (his feet stay above the bottom edge, whatever the zoom or the scroll)
+    if (intro) penView.depth = .85;   // (toward the front of the meadow, where Bóbr starts at home)
     const feet = floor + (inside ? 12 : -meadowBack(penView.depth));
     penView.worldUnit = unit;
     card.style.setProperty('--world-floor', floor * unit + 'px');
+    if (intro && introFeet !== (introFeet = feet * unit + 'px')) card.style.setProperty('--stand', introFeet);
     if (avatar) {
       // The ground follows the world grid. Bóbr stays at one CSS pixel per texel.
       const bw = avatar.width / unit, bh = avatar.height / unit;
@@ -1466,6 +1484,12 @@ export function mountNativePen(cv: HTMLCanvasElement, setLocation: (place: strin
     mark('lamps, fireflies');
     actors();
     mark('Arthur and Bóbr');
+    if (intro && !introDone) {
+      introFrom ||= now;
+      let all = painter.ready > 0 && surface.settled(left, W);
+      for (let index = lo; index <= hi; index++) all &&= !!chunks.get(wrapChunk(index))?.soil;
+      if (all || now - introFrom > 8000) { introDone = true; intro(); }   // (a picture that never comes must not hold up the start)
+    }
     if (depth > 0) gauge(floor, left);
     else if (depth < 0) airGauge(skyH - Math.round(H / 2), cloudH, spaceLen);
     if (flash && flash.until > clock) {
@@ -1492,7 +1516,7 @@ export function mountNativePen(cv: HTMLCanvasElement, setLocation: (place: strin
     : draw;
   window.addEventListener('pagehide', save);
   card.addEventListener('click', click);
-  card.addEventListener('pointerdown', down, true);
+  if (!intro) card.addEventListener('pointerdown', down, true);
   window.addEventListener('pointermove', move, true);
   window.addEventListener('pointerup', up, true);
   window.addEventListener('pointercancel', up, true);
@@ -1500,8 +1524,10 @@ export function mountNativePen(cv: HTMLCanvasElement, setLocation: (place: strin
   const hoverOut = () => { hover = null; };
   card.addEventListener('pointermove', hoverMove);
   card.addEventListener('pointerleave', hoverOut);
-  card.addEventListener('wheel', wheel, { passive: false });
-  window.addEventListener('keydown', key);
+  if (!intro) {
+    card.addEventListener('wheel', wheel, { passive: false });
+    window.addEventListener('keydown', key);
+  }
   return () => {
     window.removeEventListener('pagehide', save);
     save();
