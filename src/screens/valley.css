@@ -119,3 +119,12 @@
   .cr-stage { height: max(132px, 32dvh); }
 }
 .cr-choices button[aria-disabled=true] { opacity: .55; cursor: wait; }
+/* your own far views (FarViews.tsx) */
+.fv-where { align-items: center; }
+/* (it stays in sight while the sliders below it are moved) */
+.fv { width: min(100%, max(320px, 42vh * 400 / 150)); margin-inline: auto; }
+.fv-view { position: sticky; top: 0; z-index: 3; display: block; box-sizing: border-box; width: 100%; height: auto; image-rendering: pixelated; border: calc(2 * var(--u)) solid #1b1424; }
+.fv-stage { min-width: 0; }
+.fv-name { overflow-wrap: anywhere; }
+.fv .fe-board { background: linear-gradient(#3b95ca, #75c4df 55%, #d1f2eb); }
+.fv button[aria-pressed='true'] { filter: brightness(1.4); outline: calc(2 * var(--u)) solid var(--gold); }

@@ -75,6 +75,7 @@ export function ValleyMap() {
           </div>
         )}
         <PixelButton scale={1} size="compact" onClick={() => navigate('/build')}>{t('build')}</PixelButton>
+        <PixelButton scale={1} size="compact" onClick={() => navigate(`/apps/valley/views/${regionAt(pick ?? pos).region}`)}>{t('fvOpen')}</PixelButton>
       </PixelFrame>
       <div className="vm-grid">
         {Array.from({ length: VALE_REGION_COUNT }, (_, r) => (

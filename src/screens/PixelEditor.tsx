@@ -18,7 +18,7 @@ const toRgba = (s: string): Rgba => [parseInt(s.slice(1, 3), 16), parseInt(s.sli
 const asCanvas = (p: Pixels) => { const c = document.createElement('canvas'); c.width = p.width; c.height = p.height; c.getContext('2d')!.putImageData(new ImageData(p.data, p.width, p.height), 0, 0); return c; };
 
 /** Paint, erase, fill, pick, select and move on one frame of the finished animation. Every edit can be undone. */
-export function PixelEditor({ art, shown, cur, setArt, setCur, palette }: { art: Pixels[]; /** what to draw: the same frames with background removal on top */ shown: Pixels[]; cur: number; setArt: (f: (a: Pixels[]) => Pixels[]) => void; setCur: (n: number) => void; palette: Rgb[] }) {
+export function PixelEditor({ art, shown, cur, setArt, setCur, palette, zoom, single }: { /** how large a pixel is drawn to begin with */ zoom?: number; /** one picture: nothing about other frames */ single?: boolean; art: Pixels[]; /** what to draw: the same frames with background removal on top */ shown: Pixels[]; cur: number; setArt: (f: (a: Pixels[]) => Pixels[]) => void; setCur: (n: number) => void; palette: Rgb[] }) {
   const { t } = useI18n();
   const frame = art[Math.min(cur, art.length - 1)];
   const { width: W, height: H } = frame;
@@ -27,7 +27,7 @@ export function PixelEditor({ art, shown, cur, setArt, setCur, palette }: { art:
   const [brush, setBrush] = useState(1);
   const [sel, setSel] = useState<Rect | null>(null);
   const [onion, setOnion] = useState(true);
-  const [cell, setCell] = useState(() => Math.max(1, Math.min(16, Math.floor(360 / Math.max(W, H)))));
+  const [cell, setCell] = useState(() => zoom ?? Math.max(1, Math.min(16, Math.floor(360 / Math.max(W, H)))));
   const [, bump] = useState(0);
   const undo = useRef<Snap[]>([]), redo = useRef<Snap[]>([]);
   const canvas = useRef<HTMLCanvasElement>(null);
@@ -176,7 +176,7 @@ export function PixelEditor({ art, shown, cur, setArt, setCur, palette }: { art:
   const swatches = useMemo(() => palette.slice(0, 16), [palette]);
   return (
     <div className="pe">
-      <div className="muted small">{t('pxEditHint')}</div>
+      <div className="muted small">{t(single ? 'fvPaintHint' : 'pxEditHint')}</div>
       <div className="row pe-tools">
         {TOOLS.map(x => <PixelButton key={x.id} scale={1} aria-pressed={tool === x.id} onClick={() => setTool(x.id)}>{t(x.key)}</PixelButton>)}
       </div>
@@ -191,10 +191,10 @@ export function PixelEditor({ art, shown, cur, setArt, setCur, palette }: { art:
         <PixelButton scale={1} onClick={() => flipSel(true)}>{t('feFlipH')}</PixelButton>
         <PixelButton scale={1} onClick={() => flipSel(false)}>{t('feFlipV')}</PixelButton>
         <PixelButton scale={1} onClick={clearSel}>{t('feDelete')}</PixelButton>
-        <PixelButton scale={1} disabled={idx + 1 >= art.length} onClick={copyNext}>{t('pxCopyNext')}</PixelButton>
+        {!single && <PixelButton scale={1} disabled={idx + 1 >= art.length} onClick={copyNext}>{t('pxCopyNext')}</PixelButton>}
       </div>
       <div className="row">
-        <PixelCheckbox checked={onion} onChange={setOnion} label={t('pxOnion')} />
+        {!single && <PixelCheckbox checked={onion} onChange={setOnion} label={t('pxOnion')} />}
         <PixelButton scale={1} onClick={() => setCell(c => Math.max(1, c - 1))}>-</PixelButton>
         <span className="small">{t('feZoom')} {cell}x</span>
         <PixelButton scale={1} onClick={() => setCell(c => Math.min(32, c + 1))}>+</PixelButton>

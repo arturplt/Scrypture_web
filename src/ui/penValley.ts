@@ -7,6 +7,7 @@
  * left out, and `ready` goes up each time something arrives, so a caller knows to paint again.
  */
 import { AtlasManager, type AtlasSprite } from './atlasManager';
+import { onFarViews, shownFarView } from '../data/farViews';
 import { groundAtlas, groundRegions } from '../domain/ground';
 import { pondScale, visiblePonds } from '../domain/ponds';
 import { loadCatalog, lodUrl, reducedTier, type Catalog, type CatalogEntry } from '../domain/catalog';
@@ -197,6 +198,8 @@ export function createValleyPainter(onReady: () => void): ValleyPainter {
       g.clearRect(0, 0, w, g.canvas.height);
       let all = true;
       for (let t = Math.floor(s0 / tile); t * tile < s0 + w; t++) {
+        const mine = shownFarView(((t % VALE_REGION_COUNT) + VALE_REGION_COUNT) % VALE_REGION_COUNT, kind);
+        if (mine) { const x = Math.round(t * tile); g.drawImage(mine, x - s0, 0, Math.round((t + 1) * tile) - x, h); continue; }   // (the player's own: nothing is added to it)
         const r = ((t % VALE_REGION_COUNT) + VALE_REGION_COUNT) % VALE_REGION_COUNT, u = valeUrls(r, buildings), img = image(kind === 'land' ? u.land : u.ranges);
         for (const n of [r + 1, r + VALE_REGION_COUNT - 1]) { const nu = valeUrls(n % VALE_REGION_COUNT, buildings); image(kind === 'land' ? nu.land : nu.ranges); }   // (the neighbours' pictures are fetched ahead, so a region's scenery does not pop in as it is reached)
         if (!img) { all = false; continue; }
@@ -283,8 +286,9 @@ export function createValleyPainter(onReady: () => void): ValleyPainter {
       if (!opts.cuts) p.litRows[row] = usedLight || (!!opts.light && !all);   // (an incomplete paint may still turn out lit)
       return all;
     },
-    destroy() { dead = true; atlas?.destroy(); shorePlants.clear(); images.forEach((_, u) => lru.delete(u)); lighter.clear(); images.forEach(i => i.drop()); images.clear(); },
+    destroy() { dead = true; noViews(); atlas?.destroy(); shorePlants.clear(); images.forEach((_, u) => lru.delete(u)); lighter.clear(); images.forEach(i => i.drop()); images.clear(); },
   };
+  const noViews = onFarViews(bump);
   loadCatalog().then(c => { p.catalog = c; bump(); }).catch(() => {});
   fetch('/assets/ponds/ponds.json').then(r => r.json()).then((d: PondData) => { pondData = d; bump(); }).catch(() => {});
   loadValleyLayout().then(l => { p.layout = l; bump(); }).catch(() => {});

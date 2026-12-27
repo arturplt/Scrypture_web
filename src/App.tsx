@@ -65,6 +65,7 @@ const loaders = {
   Floralite: () => import('./screens/Floralite'),
   Faunarite: () => import('./screens/Faunarite'),
   ValleyMap: () => import('./screens/ValleyMap'),
+  FarViews: () => import('./screens/FarViews'),
   Build: () => import('./screens/Build'),
   Catalog: () => import('./screens/Catalog'),
   Rooms: () => import('./screens/Rooms'),
@@ -104,6 +105,7 @@ const Fireworks = lz(loaders.Fireworks, 'Fireworks');
 const Floralite = lz(loaders.Floralite, 'Floralite');
 const Faunarite = lz(loaders.Faunarite, 'Faunarite');
 const ValleyMap = lz(loaders.ValleyMap, 'ValleyMap');
+const FarViews = lz(loaders.FarViews, 'FarViews');
 const Build = lz(loaders.Build, 'Build');
 const Catalog = lz(loaders.Catalog, 'Catalog');
 const Rooms = lz(loaders.Rooms, 'Rooms');
@@ -157,6 +159,7 @@ function Screen({ route }: { route: string }) {
   if (route === '/apps/floralite') return <Floralite />;
   if (route === '/apps/faunarite') return <Faunarite />;
   if (route === '/apps/valley') return <ValleyMap />;
+  if (route === '/apps/valley/views' || route.startsWith('/apps/valley/views/')) return <FarViews start={/\/\d+$/.test(route) ? Number(route.split('/').pop()) : undefined} />;
   if (route === '/build') return <Build />;
   if (route === '/apps/catalog') return <Catalog />;
   if (route === '/apps/rooms') return <Rooms />;
