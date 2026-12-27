@@ -26,7 +26,7 @@ Change this page in the same commit that finishes or starts a feature. The code 
 | The classic pen | Still used by onboarding, story scenes, the egg and games in the pen | To be retired |
 | Faunarite: birds, insects, wildlife, life stages, fishing, field notes | Built | |
 | Floralite: trees, plants, garden | Built | |
-| Build, catalogue, rooms, valley map, Rigrite | Built | |
+| Build, catalogue, rooms, valley map | Built | |
 | Marine and freshwater packs | Art plans only (`art/marine`, `art/freshwater`). The pen's coast uses catalogue sprites | Everything in the packs |
 
 ## Games

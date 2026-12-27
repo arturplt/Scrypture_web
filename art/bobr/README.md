@@ -1,6 +1,6 @@
 # Bóbr sprite workshop
 
-Rigrite opens at 1×. Use the numbered zoom buttons to inspect individual pixels. Open **Apps → Rigrite** or navigate to `#/apps/rigrite`. Pick a stage and motion, then pause and scrub the frame slider. **Bones** shows joint positions. **Solo** isolates the selected part. **Gear** toggles detachable layers. **Explode** moves pieces apart to reveal their overlap. The view and expression selectors can override the clip for inspection. Pivot edits are saved locally in Rigrite. Export a rig JSON to review them before adapting the generator.
+Open `animations.html` in a browser to inspect every stage and motion.
 
 ## Artwork
 

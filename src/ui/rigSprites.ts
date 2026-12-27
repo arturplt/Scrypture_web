@@ -16,7 +16,7 @@ const parts = new Map<RigStage, Promise<Record<string, Pixels>>>();
 const loaded = new Map<RigStage, Record<string, Pixels>>();
 const frames = new Map<string, HTMLImageElement>();
 
-export function loadParts(stage: RigStage) {
+function loadParts(stage: RigStage) {
   let p = parts.get(stage);
   if (!p) {
     // Share the packed atlas with the Pen, including its trim offsets.

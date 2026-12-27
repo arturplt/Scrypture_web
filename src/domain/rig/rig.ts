@@ -110,24 +110,3 @@ export function solve(rig: Rig, pose: Pose = {}, view?: string): Placed[] {
       };
     });
 }
-
-/** Moved rotation centres, by part. The rest picture stays as it was. */
-export type Nudges = Record<string, [number, number]>;
-
-export function nudged(rig: Rig, nudges: Nudges): Rig {
-  const moved = rig.parts.map((p) => {
-    const [dx, dy] = nudges[p.id] ?? [0, 0];
-    return { ...p, pivot: [p.pivot[0] + dx, p.pivot[1] + dy], pivot_world: [p.pivot_world[0] + dx, p.pivot_world[1] + dy] };
-  });
-  const byId = new Map(moved.map((p) => [p.id, p]));
-  return {
-    ...rig,
-    parts: moved.map((p) => {
-      const up = p.parent ? byId.get(p.parent) : undefined;
-      return {
-        ...p,
-        offset_from_parent_pivot: up ? [p.pivot_world[0] - up.pivot_world[0], p.pivot_world[1] - up.pivot_world[1]] : null,
-      };
-    }),
-  };
-}
