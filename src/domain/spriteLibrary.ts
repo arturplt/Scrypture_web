@@ -43,7 +43,7 @@ const categories: Record<CatalogEntry['category'], Section> = {
 };
 const folders: Record<string, [Section, string]> = {
   Clouds: ['effects', 'Clouds'], Fire: ['effects', 'Fire'], Fireworks: ['effects', 'Fireworks'], Skybox: ['effects', 'Sky'],
-  beavers: ['characters', 'Beavers'], 'bobr-rig': ['characters', 'Bóbr rig'], birds: ['wildlife', 'Birds'],
+  beavers: ['characters', 'Beavers'], birds: ['wildlife', 'Birds'],
   entrances: ['buildings', 'Entrances'], 'fishing-book': ['objects', 'Fishing'], flora: ['plants', 'Flora'],
   ground: ['terrain', 'Ground'], items: ['objects', 'Inventory'], lakebank: ['water', 'Lakebanks'],
   lakedistrict: ['terrain', 'Maps'], lepidoptera: ['wildlife', 'Butterflies and moths'],
@@ -145,7 +145,6 @@ export function createLibrary(base: Catalog, index: LibraryIndex): Library {
     if (item && item.kind === 'Beaver angler') section = 'characters';
     if (stage) { label = stage.name + ' · ' + label; kind = stage.kind; tags.push(stage.tags); if (stage.kind === 'Growth stages') section = 'plants'; }
     if (folder === 'trees') kind = 'Trees · ' + pretty(parts[2]);
-    if (folder === 'bobr-rig') kind = 'Bóbr · ' + pretty(parts[1]);
     if (folder === 'raw' && stem.startsWith('bobr_')) { section = 'characters'; kind = 'Beavers'; }
     if (folder === 'raw' && path.endsWith('.9.png')) kind = 'Frames';
     if (folder === 'ground' || folder === 'vale' || folder === 'ponds' || folder === 'lakebank') {

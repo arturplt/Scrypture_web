@@ -19,7 +19,7 @@ group('Objects',RES='Resources',DSC='Discoveries',OBS='Observation',LGT='Lightin
 group('Interface',raw='UI icons and controls',atlas='Sprite sheets')
 group('Terrain',vale='Valley layers')
 group('Vehicles',maluch='Cars and track')
-topics.update({'ARC-W':('Buildings','Timber'),'ARC-S':('Buildings','Stone'),'bobr-rig':('Wildlife','Beaver rig')})
+topics.update({'ARC-W':('Buildings','Timber'),'ARC-S':('Buildings','Stone')})
 fauna=dict(M='Mammals',B='Birds',N='Invertebrates',A='Amphibians',R='Reptiles',I='Insects',F='Fish')
 labels={'pack2':'Pack 2 · New artwork','studio':'Studio · Props','studiov2':'Studio · Legacy scenery','vale':'Vale','tales':'Tales','Fauna strips':'Wildlife poses'}
 def classify(r):

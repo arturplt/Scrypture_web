@@ -12,7 +12,7 @@ import { useUi } from '../ui/useUi';
 import { Egg, useStarwatcher } from '../ui/Egg';
 import { storyParams } from '../ui/StoryScene';
 import { releaseScene } from '../ui/sceneGate';
-import type { Motion } from '../domain/rig/motions';
+import type { BobrMove } from '../ui/bobrModel';
 
 type Page = { kind: 'language' | 'size' | 'name' | 'story'; title: Key; message: Key };
 const PAGES: Page[] = [
@@ -30,7 +30,7 @@ const PAGES: Page[] = [
 const EGG_FROM = PAGES.findIndex(p => p.title === 'st.theHandover.2');
 
 /** what the Starwatcher does on each page, so he is not stuck on one animation */
-const PAGE_MOTION: Motion[] = ['wave', 'idle', 'idle', 'talk', 'cheer', 'talk', 'idle', 'cheer'];
+const PAGE_MOTION: BobrMove[] = ['cheer', 'idle', 'idle', 'talk', 'cheer', 'talk', 'idle', 'cheer'];
 
 const reduceMotion = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -81,7 +81,7 @@ export function Onboarding() {
         <button type="button" className="ob-scope" aria-label={t('faunarite')} title={t('faunarite')} onClick={() => setScope(true)}><img className="pixel" src="/assets/binoculars/icon.png" alt="" /></button>
         <PenScope pen={pen} />
         <PixelFrame theme="green_bev" scale={1} className="ob-bubble" role="heading" aria-level={1}>{title}</PixelFrame>
-        {moving && <img className="pixel ob-bobr" src={moving} alt={t('storyStarwatcher')} onLoad={() => setSpriteIn(true)} />}   {/* (no stand-in picture while his rig loads: the old raw one was a different sprite) */}
+        <img className="pixel ob-bobr" src={moving} alt={t('storyStarwatcher')} onLoad={() => setSpriteIn(true)} />
         {page >= EGG_FROM && <Egg state={0} className="story-egg" />}
         <div className="ob-grass" aria-hidden />
       </PixelFrame>

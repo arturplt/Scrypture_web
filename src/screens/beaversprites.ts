@@ -1,7 +1,7 @@
 import sheet from '../assets/pen/colony.png';
 import { stageOf, type Beaver } from '../domain/beavers';
 
-// scripts/bobr-bake.mts exports one rest pose followed by eight steps per row.
+// `npm run bobr:colony` (the 3D Bóbr, scripts/bobr-colony.mts) exports one rest pose followed by eight steps per row.
 export const BEAVER_W = 50, BEAVER_H = 44;
 export const BEAVER_ASPECT = BEAVER_H / BEAVER_W;
 export const WALK_FRAMES = 8;

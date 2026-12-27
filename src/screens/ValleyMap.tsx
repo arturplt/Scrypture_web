@@ -4,6 +4,7 @@ import { valeNameKey, VALE_REGION_COUNT, VALE_ROWS } from '../domain/vale';
 import { regionAt, regionMiddle, REGION_PW, LAND_TILE, RANGES_TILE, valleyDelta, type ValleyStop } from '../domain/valley';
 import { useI18n } from '../i18n/useT';
 import { navigate } from '../router';
+import { bobrUrl } from '../ui/bobrModel';
 import { createValleyPainter, type ValleyPainter } from '../ui/penValley';
 import { PixelButton } from '../ui/PixelButton';
 import { PixelFrame } from '../ui/PixelFrame';
@@ -37,7 +38,7 @@ function RegionPanel({ r, painter, ready, stops, here, built, selected, onPick }
           <canvas ref={cv} className="pixel" width={LAND_TILE} height={VALE_ROWS} />
         </button>
         {stops.map(s => <button key={s.x} type="button" className={`vm-stop${selected === s.x ? ' vm-on' : ''}`} style={{ left: left(s.x) }} aria-label={s.name} title={s.name} onClick={() => onPick(s.x)} />)}
-        {here !== null && <img className="vm-bobr pixel" src="/assets/raw/bobr_young.png" alt={t('vmBobr')} style={{ left: left(here) }} />}
+        {here !== null && <img className="vm-bobr pixel" src={bobrUrl('young')} alt={t('vmBobr')} style={{ left: left(here) }} />}
       </div>
       <div className="row between small"><b>{t(valeNameKey(r))}</b>{built > 0 && <span>{t('vmBuilt', { n: built })}</span>}</div>
     </div>

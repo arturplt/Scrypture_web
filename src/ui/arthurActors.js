@@ -1,6 +1,6 @@
 // Arthur, the crate and Bóbr: software-rendered models. Generated from Arthur_Bobr_Torchlight_v3 (source/: model, cargo, wardrobe, pair, render; Bobr/stages.js: Bóbr's six looks). Marked "added here": Bóbr's resting poses, more torch gaits, and the pictures the Pen lights.
 import {anyCanvas} from './anyCanvas'
-const boberNames=['Hatchling','Baby','Young','Adult M','Adult F','Ancient'];function createBober(stage){
+const boberNames=['Hatchling','Baby','Young','Adult M','Adult F','Ancient'];export function createBober(stage,star=false){
 // Bóbr. Right-handed Y-up model. A unit is approximately one sprite pixel.
 const ramps={
  pine:'162632 254031 396135 619136 9ab943',leaf:'22322c 395523 5d8527 89ab34 c9dc64',
@@ -138,6 +138,17 @@ if(elder){
  sweep('Bridge','brass',[[-2.3,22,20.5,.47],[0,22.65,21,.48],[2.3,22,20.5,.47]],8)
  for(let s=-1;s<=1;s++)sweep('Beard','silver',[[s*3.4,14,19,2.5],[s*3,12.4,19,2.1],[s*2.5,8+2*abs(s),17,.1]])
 }
+// The Starwatcher's night cloak (added here; worn by the Ancient alone): a shell of cloth over his back, a silver hem and a few stars.
+if(star){
+ Object.assign(ramps,{night:'0c1028 141a3c 1c2858 2e3e7c 4a5ea0',star:'cfc58a e6dca0 fffad6 fffad6 ffffff',hem:'5c6888 8c98b8 aab4d0 ced6ec f4f6ff',teal:'0c1028 182048 26346c 3e5092 687ab6'})
+ parent=root
+ const spots=[9,5,0,-5,-10,-14,-17.5],over=(z,a,k)=>{const f=sqrt(Math.max(.2,1-((z+2)/19)**2)),low=z<-9?1.1:1;return [12.9*k*f*sin(a),11+11.2*k*f*cos(a)*(cos(a)<0?low:1),z]}
+ const A=1.86,M=14,rows=spots.map(z=>[...Array.from({length:M+1},(_,i)=>over(z,A*(2*i/M-1),1)),...Array.from({length:M+1},(_,i)=>over(z,A*(1-2*i/M),.9))])
+ surface('Cloak','night',rows,true)
+ for(let s of [-1,1])sweep('Hem','hem',spots.map(z=>[...over(z,s*A,1),.62]),8)
+ sweep('Hem','hem',Array.from({length:M+1},(_,i)=>[...over(-17.5,A*(2*i/M-1),1),.62]),8)
+ for(let [z,a] of [[4,.5],[4,-.75],[-1,1.1],[-2,-.2],[-5,.62],[-7,-1.05],[-9,.1],[-11,1.2],[-13,-.55],[-14,.7]])orb('Star','star',over(z,a,1.02),[.72,.72,.72],1,8,6)
+}
 if(doe){
  for(let j=0;j<3;j++)sweep('Fringe','fur',[[-6+j*2,29,14,1.65],[-3+j*2,28.6,16,1.55],[j*2,26.6,17,.1]])
  orb('Hair clasp','brass',[-8,28,13],[1.7,1.7,.86],.38,12,6,PI/4)
@@ -261,7 +272,12 @@ function render(canvas,n,yaw,tilt,action,t,_unused=false,bagOn=true,zoom=1){
 }
 
 // Resting with Arthur (added here, not in the Bóbr pack, which only has Sleep). `sit`: how far down on his haunches; `lie`: how far from there into the pack's sleeping pose. An egg has nothing to fold.
-const awake=pose,RESTS={'Sit down':t=>[t,0],Sit:()=>[1,0],'Lie down':t=>[1,t],'Wake up':t=>[1,1-t],'Stand up':t=>[1-t,0]}
+const awake0=pose,awake=(name,act,t)=>{
+ if(act!=='Talk')return awake0(name,act,t)
+ const v=awake0(name,'Idle',t) // (added here: he nods and turns to whoever he talks to)
+ if(name==='Head'){v[0]+=.1*sin(3*t*TAU)-.05;v[1]+=.1*sin(t*TAU)}
+ return v
+},RESTS={'Sit down':t=>[t,0],Sit:()=>[1,0],'Lie down':t=>[1,t],'Wake up':t=>[1,1-t],'Stand up':t=>[1-t,0]}
 pose=(name,act,t)=>{
  if(!RESTS[act])return awake(name,act,t)
  const ease=v=>v*v*(3-2*v),[s0,l0]=RESTS[act](Math.min(1,Math.max(0,t))),s=egg?0:ease(s0),l=ease(l0),front=name.startsWith('Front')

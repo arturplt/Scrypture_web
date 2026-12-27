@@ -1,13 +1,12 @@
 import { FIELD_H, FIELD_W, type BobrStage } from '../domain';
-import type { RigStage } from '../domain/rig/rig';
-import { liveRig, readyRig, rigStageOf } from './rigSprites';
+import { ageOf, liveBobr, readyBobr, type BobrAge } from './bobrModel';
 import { stopShape } from '../rhythm/levels';
 import type { RhythmGame } from '../rhythm/engine';
 import type { Rating } from '../rhythm/scoring';
 import { drawFx, text, type Fx } from './rockDraw';
 import { rawUrl } from './themes';
 
-export interface RhythmSprites { note: HTMLImageElement; stone: HTMLImageElement; stick: HTMLImageElement; target: HTMLImageElement; berry: HTMLImageElement; bobr: HTMLImageElement; rig: RigStage }
+export interface RhythmSprites { note: HTMLImageElement; stone: HTMLImageElement; stick: HTMLImageElement; target: HTMLImageElement; berry: HTMLImageElement; age: BobrAge }
 
 const load = (src: string) => new Promise<HTMLImageElement>((resolve, reject) => {
   const img = new Image();
@@ -16,9 +15,10 @@ const load = (src: string) => new Promise<HTMLImageElement>((resolve, reject) =>
   img.src = src;
 });
 export const loadRhythmSprites = async (stage: BobrStage, level = 1): Promise<RhythmSprites> => {
-  const rig = rigStageOf(stage, level);
-  const [note, stone, stick, target, berry, bobr] = await Promise.all(['/assets/items/totem.png', rawUrl('stone'), rawUrl('stick'), rawUrl('target'), rawUrl('berry')].map(load).concat(readyRig(rig, ['idle', 'cheer'])));
-  return { note, stone, stick, target, berry, bobr, rig };
+  const age = ageOf(stage, level);
+  const [note, stone, stick, target, berry] = await Promise.all(['/assets/items/totem.png', rawUrl('stone'), rawUrl('stick'), rawUrl('target'), rawUrl('berry')].map(load));
+  readyBobr(age, ['idle', 'cheer']);
+  return { note, stone, stick, target, berry, age };
 };
 
 export const LANE_X = 70, LANE_TOP = 380, LANE_BOT = 640;
@@ -37,7 +37,7 @@ function plank(ctx: CanvasRenderingContext2D, y: number) {
 
 /** Bóbr at his spot; `hop` runs 1 to 0 after a tap or a beat. */
 function bobr(ctx: CanvasRenderingContext2D, sp: RhythmSprites, hop: number) {
-  const img = liveRig(sp.rig, hop > 0 ? 'cheer' : 'idle', sp.bobr);
+  const img = liveBobr(sp.age, hop > 0 ? 'cheer' : 'idle');
   const matrix = ctx.getTransform(), density = window.devicePixelRatio || 1;
   const w = img.width * density / matrix.a, h = img.height * density / matrix.d;
   ctx.drawImage(img, 170 - w / 2, 1170 - h - Math.round(Math.sin(Math.PI * (1 - hop)) * 12) * 6 * (hop > 0 ? 1 : 0), w, h);

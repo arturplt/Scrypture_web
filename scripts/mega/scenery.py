@@ -138,7 +138,7 @@ for r in data:
     if r['subject']=='Distant scenery':scenery(r)
     elif len(r['levels'])==1 or max(r['levels'][0]['w'],r['levels'][0]['h'])<=16:
         levels(r);changed+=1
-    if r['id']=='sv2-SKY-02-01' or r['id'] in ['file/vale/r00_ranges.png','file/bobr-rig/young/front.png'] or (r['id'].startswith('file/entrances/') and r['id'].endswith('_emissive.png') and not Image.open(root/r['levels'][0]['maps']['albedo']).getbbox()):
+    if r['id']=='sv2-SKY-02-01' or r['id'] in ['file/vale/r00_ranges.png'] or (r['id'].startswith('file/entrances/') and r['id'].endswith('_emissive.png') and not Image.open(root/r['levels'][0]['maps']['albedo']).getbbox()):
         r['lodNote']='Transparent source layer · no visible pixels'
     assert len(r['levels'])==3
 for path,im in pages.items():im.save(path)

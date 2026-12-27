@@ -111,29 +111,6 @@ def bird(im,i,kind,fast,p):
  body=ImageOps.expand(Image.fromarray(a),4).rotate(round(sin(t)*(3 if fast else 2)),center=(mid+4,body.height+4),resample=0)
  canvas.alpha_composite(body,(x-4,y-body.height+4))
  return canvas
-def bobr(stage,fast,p,out):
- path=Path('public/assets/bobr-rig')/stage
- spec=json.loads(Path('src/domain/rig/data',stage+'.json').read_text())
- w,h=spec['canvas'];s=w/96
- dest=out/'gaits'/'Bóbr layers'/stage;dest.mkdir(parents=True,exist_ok=True)
- ps=sorted([r for r in spec['parts'] if r.get('view')=='walk'],key=lambda r:r['z'])
- canvas=Image.new('RGBA',(w+24,h+20))
- bob=round((-3.5 if fast else -1.5)*s*abs(sin(2*tau*p)))
- transforms=[]
- for r in ps:
-  key=r['id'];layer=Image.open(path/r['file']).convert('RGBA')
-  if not (dest/r['file']).exists():shutil.copy(path/r['file'],dest)
-  x=0;y=bob;angle=0
-  if 'foot' in key or 'far' in key:
-   t=tau*(p+int(key[-1])*.5+.5*('far' in key))
-   x=round((6 if fast else 4)*s*cos(t));y=round((-6 if fast else -4)*s*max(0,-sin(t)))
-  if 'tail' in key:angle=3+(7 if fast else 4)*sin(tau*p)
-  layer=ImageOps.expand(layer,12)
-  if angle:layer=layer.rotate(-angle,center=tuple(v+12 for v in r['pivot_world']),resample=0)
-  canvas.alpha_composite(layer,(x,y+4))
-  transforms.append(dict(id=key,file=r['file'],z=r['z'],offset=[12+x,16+y],pivot=r['pivot_world'],clockwise=angle))
- (dest/(('run' if fast else 'walk')+'-%02d.json'%round(p*(10 if fast else 8)))).write_text(json.dumps(transforms,indent=1))
- return canvas
 # Additional toe and spur pixels on raptors, corvids and woodpeckers.
 adjust={13:5,17:2,18:2,19:2,26:2,28:2,30:2,32:3,33:2,35:4,37:2,43:2,47:2,51:4,66:2,68:3,73:2,110:4,112:4,118:2,128:4,137:2,138:4,139:2,141:2,145:2,149:2,150:2,151:3,179:3,180:2,183:2,190:2,192:2,199:2,203:4}
 for idx,extra in adjust.items():cuts[idx]+=extra

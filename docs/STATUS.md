@@ -21,7 +21,7 @@ Change this page in the same commit that finishes or starts a feature. The code 
 |---|---|---|
 | The pen on Home | Built, see [PEN.md](PEN.md) | Frame rate on phones |
 | Arthur, his wardrobe and moves | Built, in the pen | |
-| Bóbr's rig and life stages | Built | |
+| Bóbr's 3D model and life stages | Built | |
 | Lantern and torch light indoors | Built | |
 | The classic pen | Still used by onboarding, story scenes, the egg and games in the pen | To be retired |
 | Faunarite: birds, insects, wildlife, life stages, fishing, field notes | Built | |

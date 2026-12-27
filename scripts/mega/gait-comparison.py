@@ -7,7 +7,7 @@ pen=ImageDraw.Draw(bg)
 font=ImageFont.truetype('DejaVuSans-Bold.ttf',15)
 for x,t in [(18,'SCRYPTURE'),(248,'WALK'),(473,'RUN  /  BOUND')]:pen.text((x,24),t,font=font,fill='#ffc684')
 cells=[]
-for j,(key,label,h) in enumerate([('ACT-M03-10','Brown hare',184),('ACT-M02-04','Red fox',124),('B01-05','Blue tit',146),('bobr-rig-young','Bóbr · Young',138),('bobr-rig-adult','Bóbr · Adult',182),('bobr-rig-ancient','Bóbr · Ancient',164)]):
+for j,(key,label,h) in enumerate([('ACT-M03-10','Brown hare',184),('ACT-M02-04','Red fox',124),('B01-05','Blue tit',146)]):
  if not j:y=64
  pen.rectangle((10,y,653,y+h-4),fill=['#22393f','#1b3036'][j%2])
  pen.text((24,y+h//2),label,font=font,anchor='lm',fill='#def4dc')

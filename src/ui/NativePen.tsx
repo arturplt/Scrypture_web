@@ -813,7 +813,7 @@ export function mountNativePen(cv: HTMLCanvasElement, setLocation: (place: strin
     penView.worldUnit = unit;
     card.style.setProperty('--world-floor', floor * unit + 'px');
     if (avatar) {
-      // The ground follows the world grid. The rig stays at one CSS pixel per texel.
+      // The ground follows the world grid. Bóbr stays at one CSS pixel per texel.
       const bw = avatar.width / unit, bh = avatar.height / unit;
       avatar.style.visibility = depth && (Math.abs(horizontal) + bw / 2 > W / 2 || feet < bh)
         ? 'hidden'

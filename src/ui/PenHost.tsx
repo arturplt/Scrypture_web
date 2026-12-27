@@ -1,7 +1,5 @@
 import { useLayoutEffect, useRef, useState, type ReactNode } from 'react';
-import type { RigStage } from '../domain/rig/rig';
-import { penCanvas } from './penBobr';
-import { frameAt } from './rigSprites';
+import { bobrFrame, frameAt, type BobrAge } from './bobrModel';
 import { createPortal } from 'react-dom';
 import { FIELD_H, FIELD_W } from '../domain';
 import { penView } from './penView';
@@ -40,8 +38,8 @@ export function PenHost({ card, spot, fill, onClose, children }: { card: HTMLEle
     const face = Number(card.querySelector<HTMLElement>('.pen')?.dataset.face ?? 1) || 1;
     card.classList.add('pen-playing');   // the pen's own contents (Bóbr, items, buttons) go; the sprite flown below stands in for him
     const cleanup = () => { timers.forEach(clearTimeout); clone.current?.remove(); clone.current = null; card.classList.remove('pen-playing'); };
-    const rig = sprite?.dataset.rig as RigStage | undefined;
-    if (reduced() || !sprite || !rig) { setHold(false); return cleanup; }
+    const age = sprite?.dataset.age as BobrAge | undefined;
+    if (reduced() || !sprite || !age) { setHold(false); return cleanup; }
 
     // Use the same native canvas for the entire journey.
     const nw = sprite.width, nh = sprite.height, sr = sprite.getBoundingClientRect();
@@ -50,7 +48,8 @@ export function PenHost({ card, spot, fill, onClose, children }: { card: HTMLEle
     const to = { x: er.left + g.left + at.x, y: er.top + (er.height - Hf) + at.y };
     const img = document.createElement('canvas');
     img.width = sprite.width; img.height = sprite.height;
-    img.getContext('2d')?.drawImage(sprite, 0, 0);
+    const g2 = img.getContext('2d');
+    g2?.drawImage(sprite, 0, 0);
     img.style.filter = getComputedStyle(sprite).filter;
     img.className = 'pen-game-bobr'; img.setAttribute('aria-hidden', 'true');
     img.style.width = `${nw}px`; img.style.height = `${nh}px`; img.style.transformOrigin = '50% 100%';
@@ -58,8 +57,7 @@ export function PenHost({ card, spot, fill, onClose, children }: { card: HTMLEle
     put(from.x, from.y, face);
     document.body.appendChild(img);
     clone.current = img;
-    let walk: Awaited<ReturnType<typeof penCanvas>> | undefined;
-    void penCanvas(rig, img).then(paint => { walk = paint; }).catch(() => {}); // keep the initial pose on failure
+    let step = -1;
 
     // Run facing the direction of travel, then flip without stretching the artwork.
     const dist = Math.hypot(to.x - from.x, to.y - from.y), RUN = Math.min(1700, Math.max(900, 600 + dist * 1.6)), TURN = 180, dir = to.x < from.x - 2 ? -1 : 1;
@@ -70,7 +68,8 @@ export function PenHost({ card, spot, fill, onClose, children }: { card: HTMLEle
       const el = now - t0;
       if (el < 0) { raf = requestAnimationFrame(frame); return; }
       if (el < RUN) {
-        walk?.('walk', frameAt('walk', el), dir, penView.light);
+        const f = frameAt('walk', el);
+        if (f !== step) { step = f; g2?.clearRect(0, 0, nw, nh); g2?.drawImage(bobrFrame(age, 'walk', f), 0, 0); }
         const u = el / RUN, e = ease(u);
         const x = from.x + (to.x - from.x) * e, y = from.y + (to.y - from.y) * e;
         put(x, y, dir);

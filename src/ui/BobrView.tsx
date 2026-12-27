@@ -1,12 +1,9 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { EMOTICONS, FIELD_H, MOOD_ENTER, faceFor, faceForAct, flourishFor, stageFor, type Act, type BobrStage, type Emotion } from '../domain';
-import { penCanvas, penSize } from './penBobr';
 import { penView } from './penView';
 import { useAppState, useReaction } from '../data/hooks';
 import { CHUNK } from '../domain/penWorld';
-import { RIGS } from '../domain/rig/rig';
-import { motionForAct, stride, FRAMES, SECONDS } from '../domain/rig/motions';
-import { frameAt, rigStageOf } from './rigSprites';
+import { ageOf, bobrFrame, bobrSize, frameAt, strideFrame, type BobrMove } from './bobrModel';
 import { PixelFrame } from './PixelFrame';
 
 /** Chance, at the end of each round of his frames, that he holds something up unasked. */
@@ -92,52 +89,54 @@ export function Emoticon({ emotion }: { emotion: Emotion }) {
 /** In his pen the centre of his sprite stands here (field units) when he is at the back of the meadow: his feet, and so the horizon, follow from it. */
 export const PEN_STAND_Y = FIELD_H * 0.79;
 
-const FILE: Record<BobrStage, string> = { HATCHLING: 'bobr_hatchling', YOUNG: 'bobr_young', MATURE: 'bobr_mature', ANCIENT: 'bobr_ancient' };
+/** What he does for what he is up to in the pen (domain/wander.ts), when the 3D pair of Arthur and Bóbr is not there. */
+function moveFor(act: string, talking: boolean, asleep: boolean): BobrMove {
+  if (asleep) return 'sleep';
+  if (talking) return 'talk';
+  if (act === 'walk' || act === 'sulk') return act;
+  if (act === 'celebrate' || act === 'hop' || act === 'beg' || act === 'startle') return 'cheer';
+  return act === 'pick' || act === 'look' ? 'sniff' : 'idle';
+}
 
 export function BobrView({ stage, emotion, talking }: { stage: BobrStage; emotion: Emotion; talking?: boolean }) {
-  const rig = rigStageOf(stage, useAppState(s => s.stats.level)), { width, height } = penSize(rig);
+  const age = ageOf(stage, useAppState(s => s.stats.level)), { width, height } = bobrSize(age);
   const canvas = useRef<HTMLCanvasElement>(null);
-  const [failed, setFailed] = useState<BobrStage>();
   const reaction = useReaction();
   const state = useRef({ talking, emotion, reaction }); state.current = { talking, emotion, reaction };
   useLayoutEffect(() => {
-    const c = canvas.current, card = c?.closest<HTMLElement>('.pen-card'), pen = c?.closest<HTMLElement>('.pen');
-    if (!c || !card || !pen) return;
+    const c = canvas.current, card = c?.closest<HTMLElement>('.pen-card'), pen = c?.closest<HTMLElement>('.pen'), g = c?.getContext('2d');
+    if (!c || !g || !card || !pen) return;
     // Native canvas, same footprint as the field sprite. Only a stage change moves the ground.
     const nh = height;
     card.style.setProperty('--nh', String(nh));
     card.dataset.nh = String(nh);
     card.style.setProperty('--g', String((PEN_STAND_Y + nh / 2) / FIELD_H));
-    let live = true, previous = '', start = 0, origin = 0;
-    let draw: typeof penView.paintBobr = null;
-    void penCanvas(rig, c).then(paint => {
-      if (!live) return;
-      draw = (now, still) => {
-        const { talking, emotion, reaction } = state.current;
-        const cue = reaction && Date.now() - reaction.at < 1400 ? reaction.cue : '';
-        const door = penView.transition;
-        const doorway = door?.entering ? 'enter' : 'turn';
-        const action = door && performance.now() - door.at < SECONDS[doorway] * 1000 ? doorway
-          : cue === 'berry' ? 'eat' : cue === 'hay' ? 'chew' : cue === 'levelUp' ? 'magic'
-          : cue === 'stick' ? 'carry' : cue === 'stone' ? 'lift' : null;
-        const motion = still ? (emotion === 'SLEEPY' ? 'sleep' : 'rest') : action ?? motionForAct(pen.dataset.act ?? 'idle', !!talking, emotion === 'SLEEPY');
-        if (motion !== previous) { previous = motion; start = now; origin = penView.pos; }
-        const travel = Math.abs(penView.pos - origin) * CHUNK * penView.worldUnit;
-        const frame = still ? 0 : motion === 'walk' && penView.worldUnit && travel > 0
-          ? Math.round(travel * FRAMES.walk / stride(RIGS[rig])) : frameAt(motion, now - start);
-        paint(motion, frame, pen.dataset.face === '-1' ? -1 : 1, penView.light);
-      };
-      penView.paintBobr = draw;
-    }).catch(() => { if (live) setFailed(stage); });
-    return () => { live = false; if (penView.paintBobr === draw) penView.paintBobr = null; };
-  }, [rig, stage, height]);
-  const size = { '--nw': width } as React.CSSProperties;
+    let previous: BobrMove | '' = '', start = 0, origin = 0, shown: HTMLCanvasElement | null = null;
+    const put = (picture: HTMLCanvasElement) => {
+      if (picture === shown) return;
+      shown = picture;
+      g.clearRect(0, 0, width, height);
+      g.drawImage(picture, 0, 0);
+    };
+    put(bobrFrame(age, 'rest', 0));
+    const draw = (now: number, still: boolean) => {
+      if (pen.dataset.company) return;   // (Arthur's Bóbr is the one on show; this one only stands ready to run into a game: PenHost)
+      const { talking, emotion, reaction } = state.current;
+      const cue = reaction && Date.now() - reaction.at < 1400 ? reaction.cue : '';
+      const move: BobrMove = still ? (emotion === 'SLEEPY' ? 'sleep' : 'rest')
+        : cue === 'berry' || cue === 'hay' || cue === 'stick' || cue === 'stone' ? 'sniff' : cue === 'levelUp' ? 'cheer'
+        : moveFor(pen.dataset.act ?? 'idle', !!talking, emotion === 'SLEEPY');
+      if (move !== previous) { previous = move; start = now; origin = penView.pos; }
+      const travel = Math.abs(penView.pos - origin) * CHUNK * penView.worldUnit;
+      put(bobrFrame(age, move, still ? 0 : move === 'walk' && penView.worldUnit && travel > 0 ? strideFrame(age, travel) : frameAt(move, now - start)));
+    };
+    penView.paintBobr = draw;
+    return () => { if (penView.paintBobr === draw) penView.paintBobr = null; };
+  }, [age, width, height]);
   return (
     <div className="bobr">
       <div className="bobr-top"><Emoticon emotion={emotion} /></div>
-      {failed === stage
-        ? <img className="pixel bobr-img" style={size} src={'/assets/raw/' + FILE[stage] + '.png'} alt="Bóbr" />
-        : <canvas key={rig} className="pixel bobr-img" ref={canvas} style={size} data-rig={rig} width={width} height={height} role="img" aria-label="Bóbr" />}
+      <canvas key={age} className="pixel bobr-img" ref={canvas} style={{ '--nw': width } as React.CSSProperties} data-age={age} width={width} height={height} role="img" aria-label="Bóbr" />
     </div>
   );
 }

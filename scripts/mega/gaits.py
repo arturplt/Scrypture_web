@@ -1,6 +1,6 @@
 """Render articulated ground movement from Living World sprites."""
 from pathlib import Path
-from painted_gaits import painted,bird,bobr,classic,puppet
+from painted_gaits import painted,bird,classic,puppet
 import io,sys,re,json,zipfile,math,runpy,multiprocessing as mp
 from math import sin,cos,tau
 import numpy as np
@@ -204,14 +204,11 @@ def compile_one(job):
   if kind=='Quadruped' and fast and i in [6,17,18,26,33]:action='Bound'
   n=10 if fast else 8
   ident='GAIT-'+r['id'].replace('file/','').replace('.png','').replace('/','-')+('-F' if fast else '-S')
-  group=r['subject'] if r['subject'] not in ('Beaver rig','Beavers') else 'Companions'
+  group=r['subject'] if r['subject'] not in ('Beavers',) else 'Companions'
   dest=Path('gaits')/group; (out/dest).mkdir(exist_ok=True,parents=True)
-  if kind in ('Stroll','Bat crawl') and 'bobr-rig' not in ident:frames=[puppet(im,r['id'],fast,j/n) for j in range(n)]
+  if kind in ('Stroll','Bat crawl'):frames=[puppet(im,r['id'],fast,j/n) for j in range(n)]
   elif kind=='Classic':frames=[clean(classic(fast,j)) for j in range(n)]
   elif group=='Birds':frames=[bird(im,i,kind,fast,j/n) for j in range(n)]
-  elif 'bobr-rig' in ident:
-   stage=ident.split('-rig-')[1].split('-')[0]
-   frames=[clean(bobr(stage,fast,j/n,out)) for j in range(n)]
   else:frames=[mammal(im,i,fast,j/n) if kind=='Quadruped' else simple(im,kind,fast,j/n) for j in range(n)]
   levels=[]
   for level in range(3):
@@ -231,10 +228,6 @@ def compile_one(job):
    levels.append(dict(w=w,h=h,pivot=[w//2,(85 if kind=='Quadruped' else 83)>>level],maps=maps))
   if kind=='Classic':
    for lev,l in enumerate(levels):l['pivot']=[l['w']//2,100>>lev]
-  if 'bobr-rig' in ident:
-   for lev,l in enumerate(levels):
-    l['pivot']=[l['w']//2,(frames[0].height-5)>>lev]
-   kind='Bóbr layers/'+stage
   result.append(dict(id=ident,name=r['name']+' · '+action,group=r['group'],subject=group,source='Animal movement',pack='gaits',section='Wildlife',category=group,flag='',shared='',tags=('run fast ' if fast else 'walk slow ')+kind+' '+r['id'],parent=r['id'],levels=levels,poses=[action+' '+str(j+1) for j in range(n)],fps=18 if fast else 10,mode='run' if fast else 'walk',style=kind,lodNote='Overhead · up' if kind in ('Flutter','Tripod') else 'Profile · right'))
  return result
 if __name__=='__main__':

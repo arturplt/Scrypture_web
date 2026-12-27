@@ -699,23 +699,14 @@ img, svg, canvas { -webkit-user-drag: none; user-drag: none; }
 .pen .bobr-img { transform-origin: 50% 100%; }   /* he moves about his feet */
 /* he never rotates or stretches: a nearest-neighbour sprite turned or scaled by a fraction crawls at its edges. Every act moves him in whole steps (--bs, one chunk of sprite pixels) with stepped timing, so he stays crisp. */
 .pen { --bs: calc(2 * var(--u)); }
-/* The rig already lifts his body and plants his feet. Only move the still fallback twice a second. */
-.pen[data-act='walk'] img.bobr-img { animation: bobr-bob 0.5s steps(1, end) infinite; }
-.pen[data-act='pick'] img.bobr-img { animation: bobr-bob 0.3s steps(1, end) 2; }
-@keyframes bobr-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(calc(-1 * var(--bs))); } }
 /* what he does when he stops: each act moves him (transform composes with the translate/scale that stand him on the ground and turn him) */
-.pen[data-act='celebrate'] img.bobr-img { animation: bobr-hop 0.4s steps(3) 3; }
-.pen[data-act='hop'] img.bobr-img { animation: bobr-hop 0.35s steps(3) 3; }
 .pen[data-act='sit'] .bobr-img { transform: translateY(var(--bs)); }
 .pen[data-act='stretch'] .bobr-img { animation: bobr-stretch 1.4s steps(1, end) 1; }
 .pen[data-act='shiver'] .bobr-img { animation: bobr-shiver 0.12s steps(1, end) infinite; }
-.pen[data-act='startle'] img.bobr-img { animation: bobr-startle 0.7s steps(3) 1; }
 .pen[data-act='ponder'] .bobr-img { animation: bobr-ponder 2.2s steps(1, end) infinite; }
 .pen[data-act='sulk'] .bobr-img { transform: translateY(var(--bs)); }
-@keyframes bobr-hop { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(calc(-3 * var(--bs))); } }
 @keyframes bobr-stretch { 0%, 100% { transform: translateY(0); } 25%, 75% { transform: translateY(calc(-1 * var(--bs))); } 50% { transform: translateY(calc(-2 * var(--bs))); } }
 @keyframes bobr-shiver { 0%, 100% { transform: translateX(calc(-1 * var(--bs))); } 50% { transform: translateX(var(--bs)); } }
-@keyframes bobr-startle { 0% { transform: translateY(0); } 25% { transform: translateY(calc(-4 * var(--bs))); } 100% { transform: translateY(0); } }
 @keyframes bobr-ponder { 0%, 100% { transform: translateX(calc(-1 * var(--bs))); } 50% { transform: translateX(var(--bs)); } }
 @media (prefers-reduced-motion: reduce) { .pen[data-act] .bobr-img { animation: none; transform: none; } }
 .spawn.ground { top: auto; bottom: calc(-26 * var(--u)); animation: none; }
@@ -1064,10 +1055,8 @@ img, svg, canvas { -webkit-user-drag: none; user-drag: none; }
 .pen-pick { display: grid; grid-template-columns: repeat(auto-fit, minmax(calc(150 * var(--u)), 1fr)); gap: calc(4 * var(--u)); }
 .pen-verdict { display: grid; gap: calc(6 * var(--u)); }
 .pen-board-floor { position: relative; pointer-events: none; }
-.pen-board-bobr { position: absolute; left: 14%; bottom: 4px; height: min(100%, calc(72 * var(--u))); width: auto; translate: -50% 0; transform-origin: 50% 100%; }
-.pen-board-bobr.rigged { height: auto; width: auto; max-width: none; }
+.pen-board-bobr { position: absolute; left: 14%; bottom: 4px; height: auto; width: auto; max-width: none; translate: -50% 0; transform-origin: 50% 100%; }
 [data-mood='happy'] .pen-board-bobr { animation: pen-hop .5s ease-out 2; }
-[data-mood='sad'] .pen-board-bobr:not(.rigged) { scale: 1.08 .82; transition: scale .2s; }
 .pen-board-stone { position: absolute; left: 14%; bottom: 50%; width: calc(16 * var(--u)); opacity: 0; animation: pen-burst .8s ease-out; --a: calc(var(--i) * 30deg - 75deg); }
 @keyframes pen-hop { 50% { translate: -50% -30%; } }
 @keyframes pen-burst { from { opacity: 1; transform: rotate(var(--a)) translateY(0); } to { opacity: 0; transform: rotate(var(--a)) translateY(calc(-70 * var(--u))); } }
@@ -1199,7 +1188,7 @@ img, svg, canvas { -webkit-user-drag: none; user-drag: none; }
 .ob-sprite .scene-sun { opacity: 0.1; box-shadow: none; }   /* (the shader's sky has its own sun glow: the sun's sprite is only a faint hint) */
 .ob-sprite .scene-sunglow { opacity: 0.2; }   /* (the sun's own glow canvas: only a trace, the sky's rim of light does the rest) */
 
-/* The native Pen projects the rig and the valley through one physical pixel grid. */
+/* The native Pen projects Bóbr and the valley through one physical pixel grid. */
 :root .dash .pen-card:has(.native-world) .pen .bobr-img {
   position: absolute; translate: none; scale: var(--face,1) 1; transform: none;
   animation: none; image-rendering: pixelated;

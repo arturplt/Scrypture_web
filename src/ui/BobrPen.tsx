@@ -14,7 +14,7 @@ import { CHUNK } from '../domain/penWorld';
 import { greenAt } from '../domain/valley';
 import { ArthurWardrobe } from './ArthurWardrobe';
 import { mountArthur, type ArthurLayer } from './arthurLayer';
-import { rigStageOf } from './rigSprites';
+import { ageOf, MODEL } from './bobrModel';
 import { useT } from '../i18n/useT';
 import { BobrView } from './BobrView';
 import { Slot } from './Inventory';
@@ -278,8 +278,7 @@ export function BobrPen({ stage, emotion, onBobr, bobrLabel, bobrOn, talking, on
     arthur.current = penView.actors = layer;
     return () => { arthur.current = penView.actors = null; layer.destroy(); };
   }, [canArthur]);
-  // Bóbr grows with the level (the pack's Adult F is not used: nothing says which he is).
-  const grown = { hatchling: 0, baby: 1, young: 2, adult: 3, ancient: 5 }[rigStageOf(stage, level)];
+  const grown = MODEL[ageOf(stage, level)];   // Bóbr grows with the level
   useEffect(() => { arthur.current?.grow(grown); }, [grown, canArthur]);
   const [card, setCard] = useState<Element | null>(null);
   useEffect(() => { setCard(root.current?.closest('.pen-card') ?? null); }, []);
@@ -299,7 +298,7 @@ export function BobrPen({ stage, emotion, onBobr, bobrLabel, bobrOn, talking, on
   }, [onBobr]);
   const signBtn = onSign && <button type="button" className="pen-sign" aria-label={signLabel} title={signLabel} onClick={onSign}><img className="pixel" src="/assets/raw/starthere.png" width={px(90)} alt="" /></button>;
   return (
-    <div className="pen" ref={root} data-act="idle" data-face="1" data-company={canArthur || undefined}>   {/* (with Arthur's company in the pen Bóbr's own rigged picture is never shown) */}
+    <div className="pen" ref={root} data-act="idle" data-face="1" data-company={canArthur || undefined}>   {/* (with Arthur's company in the pen the Bóbr of BobrView is never shown) */}
       {onBobr
         ? <div className="pen-hit" role="button" tabIndex={0} aria-label={bobrLabel} aria-pressed={bobrOn} onClick={onBobr} onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onBobr(); } }}><BobrView stage={stage} emotion={emotion} talking={talking} /></div>
         : <BobrView stage={stage} emotion={emotion} talking={talking} />}

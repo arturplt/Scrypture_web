@@ -1,9 +1,8 @@
-// npm run pen:materials. The original rig remains editable, and other games keep their own palette.
+// npm run pen:materials: the meadow's grass strips and plants. Other games keep their own palette.
 // Each PNG contains albedo on the left and a matching relief map on the right.
 // R/G = signed, screen-space normal X/Y (Y down), B = height, A = binary coverage.
 import { mkdirSync, writeFileSync } from 'node:fs';
 import sharp from 'sharp';
-import { imageNames, RIGS, RIG_STAGES, type RigStage } from '../src/domain/rig/rig';
 import { PEN_FLORA } from '../src/ui/penFlora';
 
 const dest = 'src/assets/pen';
@@ -57,18 +56,9 @@ async function importStrips(path: string) {
 }
 if (process.argv[2]) await importStrips(process.argv[2]);
 
-// Relief above the rounded base, in native coordinates. The muzzle, cheek, ear and bedroll
-// project in front of their surroundings even where the coat is dark.
-const lobes: Record<RigStage, number[][]> = {
-  baby: [[30, 16, 16, 13], [31, 34, 13, 12]],
-  hatchling: [[22, 16, 13, 11], [27, 23, 7, 5]],
-  young: [[41, 15, 18, 14], [52, 21, 9, 7], [25, 14, 8, 8], [27, 43, 13, 13]],
-  adult: [[63, 18, 23, 18], [77, 24, 12, 9], [48, 14, 9, 9], [24, 24, 11, 11], [51, 50, 15, 12], [42, 63, 11, 9]],
-  ancient: [[57, 38, 28, 21], [49, 49, 16, 10], [85, 22, 11, 10], [20, 15, 12, 12], [86, 84, 14, 12]],
-};
-function material(pic: Picture, name: string, stage?: RigStage, surround?: Buffer) {
-  const { w, h, data } = pic, n = w * h, strip = !stage && name.startsWith('grass');
-  const tail = /^(tail|paddle)(@|$)/.test(name), z = new Float32Array(n), dist = new Float32Array(n), rgba = Buffer.alloc(n * 4);
+function material(pic: Picture, name: string) {
+  const { w, h, data } = pic, n = w * h, strip = name.startsWith('grass');
+  const z = new Float32Array(n), dist = new Float32Array(n), rgba = Buffer.alloc(n * 4);
   const index = (x: number, y: number) => {
     if (strip) x = (x + w) % w;
     return x < 0 || y < 0 || x >= w || y >= h ? -1 : y * w + x;
@@ -77,20 +67,16 @@ function material(pic: Picture, name: string, stage?: RigStage, surround?: Buffe
     const p = i * 4;
     if (data[p + 3] < 128) {
       data.fill(0, p, p + 4);
-      if (surround && surround[p + 3]) {
-        dist[i] = 99;
-        z[i] = lum(surround[p], surround[p + 1], surround[p + 2]) / 255;
-      }
       continue;
     }
     const r = data[p], g = data[p + 1], b = data[p + 2];
-    if (!stage && !strip && g > r && g > b) data.set(leaf(r, g, b), p);
+    if (!strip && g > r && g > b) data.set(leaf(r, g, b), p);
     data[p + 3] = 255;
     z[i] = lum(r, g, b) / 255;
     dist[i] = 99;
   }
   // Two-pass chamfer field. An edge bevel and local contrast give different shapes
-  // to the flat tail, deep fur, fine stems and the overlapping rosettes of the meadow.
+  // to the fine stems and the overlapping rosettes of the meadow.
   for (const step of [1, -1]) for (let i = step > 0 ? 0 : n - 1; i >= 0 && i < n; i += step) {
     if (!dist[i]) continue;
     const x = i % w, y = Math.floor(i / w);
@@ -98,19 +84,13 @@ function material(pic: Picture, name: string, stage?: RigStage, surround?: Buffe
       1.41 + (dist[index(x - step, y - step)] ?? 0), 1.41 + (dist[index(x + step, y - step)] ?? 0));
   }
   for (let i = 0; i < n; i++) if (dist[i]) {
-    const x = i % w, y = Math.floor(i / w);
-    let volume = 0;
-    if (stage && !tail && !name.endsWith('@stride')) for (const [cx, cy, rx, ry] of lobes[stage]) {
-      volume += Math.max(0, 1 - ((x - cx) / rx) ** 2 - ((y - cy) / ry) ** 2) ** 2;
-    }
-    const round = 1 - Math.exp(-dist[i] / (stage ? w / 14 : 2.2));
-    z[i] = stage ? (tail ? 22 + 66 * round + 75 * z[i] : 33 + 107 * round + 48 * z[i] + 51 * volume)
-      : 15 + 75 * round + 139 * z[i] + (strip ? 29 * (1 - y / h) : 20);
+    const y = Math.floor(i / w), round = 1 - Math.exp(-dist[i] / 2.2);
+    z[i] = 15 + 75 * round + 139 * z[i] + (strip ? 29 * (1 - y / h) : 20);
   }
   const depth = (x: number, y: number, c: number) => z[index(x, y)] || c * 0.55;
   const q = (x: number) => clamp(8 * Math.round(x / 8));
   for (let i = 0; i < n; i++) if (data[i * 4 + 3]) {
-    const x = i % w, y = Math.floor(i / w), k = stage ? 0.027 : 0.014;
+    const x = i % w, y = Math.floor(i / w), k = 0.014;
     let dx = 0, dy = 0;
     for (let j = -1; j <= 1; j++) {
       const f = k * (j === 0 ? 0.5 : 0.25);
@@ -126,16 +106,8 @@ function material(pic: Picture, name: string, stage?: RigStage, surround?: Buffe
 type Tile = ReturnType<typeof material>;
 const manifest: Record<string, Record<string, number[]>> = {};
 async function pack(key: string, tiles: Tile[]) {
-  const rects: Record<string, number[]> = {}, trimmed = tiles.map(tile => {
-    let left = tile.w, top = tile.h, right = -1, bottom = -1;
-    for (let i = 0; i < tile.w * tile.h; i++) if (tile.data[i * 4 + 3]) {
-      const x = i % tile.w, y = Math.floor(i / tile.w);
-      left = Math.min(left, x); top = Math.min(top, y); right = Math.max(right, x); bottom = Math.max(bottom, y);
-    }
-    if (key === 'meadow') return { tile, left: 0, top: 0, w: tile.w, h: tile.h };
-    return { tile, left, top, w: right - left + 1, h: bottom - top + 1 };
-  }).filter(t => t.w > 0).sort((a, b) => b.h - a.h);
-  const width = key === 'meadow' ? 256 : Math.max(...tiles.map(t => t.w)) * 4;
+  const rects: Record<string, number[]> = {}, trimmed = tiles.map(tile => ({ tile, left: 0, top: 0, w: tile.w, h: tile.h })).sort((a, b) => b.h - a.h);
+  const width = 256;
   let x = 0, y = 0, row = 0;
   for (const {tile, left, top, w, h} of trimmed) {
     if (x + w > width) { y += row; row = x = 0; }
@@ -153,22 +125,6 @@ async function pack(key: string, tiles: Tile[]) {
   }
   manifest[key] = rects;
   await write({ data: out, w: width * 2, h: height }, `${dest}/${key}.png`);
-}
-for (const stage of RIG_STAGES) {
-  const rig = RIGS[stage];
-  const sources = await Promise.all(imageNames(rig).map(async name => {
-    const pic = await read(`public/assets/bobr-rig/${stage}/${name}.png`);
-    if (pic.w !== rig.canvas[0] || pic.h !== rig.canvas[1]) throw Error(`${stage}/${name}: check rig registration`);
-    return { name, pic };
-  }));
-  // The cut at the neck is a rig joint. Sample the assembled surface across it so the
-  // normal map doesn't introduce a horizontal ridge through his beard or eggshell.
-  const rest = Buffer.alloc(rig.canvas[0] * rig.canvas[1] * 4);
-  for (const { name, pic } of sources) if (['body', 'head', 'front'].includes(name)) {
-    for (let i = 0; i < rest.length; i += 4) if (pic.data[i + 3]) pic.data.copy(rest, i, i, i + 4);
-  }
-  await pack(stage, sources.map(({ name, pic }) =>
-    material(pic, name, stage, name.endsWith('@stride') || name === 'tail' ? undefined : rest)));
 }
 const meadow = await Promise.all(strips.map(async (_, i) => material(await read(`${dest}/grass${i + 1}.png`), `grass${i + 1}`)));
 for (const [name] of PEN_FLORA) meadow.push(material(await read(`public/assets/flora/standalone/${name}.png`), name));

@@ -21,7 +21,7 @@ import { LIGHT_FRAMES } from '../ui/themes';
 import { NavLook } from '../ui/NavLook';
 import { useT } from '../i18n/useT';
 import { LANGS, LANG_NAMES } from '../i18n';
-import { useRigSprite } from '../ui/rigSprites';
+import { useBobr } from '../ui/bobrModel';
 
 const SIZE_LABEL: Record<(typeof BUTTON_SIZES)[number], Key> = { large: 'sizeLarge', medium: 'sizeMedium', compact: 'sizeCompact' };
 const CENTER_LABEL: Record<(typeof FRAME_CENTERS)[number], Key> = { clean: 'centerClean', random: 'centerRandom' };
@@ -75,8 +75,7 @@ function Choices({ label, opts, value, onPick, wide = false, compact = false, na
 
 /** Bóbr in the pen preview, moving if the player has chosen so. */
 function PreviewBobr() {
-  const moving = useRigSprite('young', 'idle');
-  return moving ? <img className="pixel" src={moving} width={96} alt="" /> : <Icon name="bobr_young" size={96} />;
+  return <img className="pixel" src={useBobr('young', 'idle')} alt="" />;
 }
 
 export function ThemeManager() {

@@ -12,6 +12,7 @@ import { navigate } from '../router';
 import { Slot } from '../ui/Inventory';
 import { createValleyPainter, ROW_H, ROWS, rowOf, type ValleyPainter } from '../ui/penValley';
 import { penLight } from '../ui/penLight';
+import { bobrFrame } from '../ui/bobrModel';
 import { PixelButton } from '../ui/PixelButton';
 import { PixelFrame } from '../ui/PixelFrame';
 import './valley.css';
@@ -66,8 +67,8 @@ export function Build() {
   const [note, setNote] = useState('');
   const cv = useRef<HTMLCanvasElement>(null);
   const light = useMemo(viewLight, []);
-  const bobrImg = useRef<HTMLImageElement | null>(null);
-  useEffect(() => { const img = new Image(); img.onload = () => setReady(n => n + 1); img.src = '/assets/raw/bobr_young.png'; bobrImg.current = img; return () => { img.onload = null; }; }, []);
+  const bobrImg = useRef<HTMLCanvasElement | null>(null);
+  useEffect(() => { bobrImg.current = bobrFrame('young', 'rest', 0); setReady(n => n + 1); }, []);
   const catalog = painter?.catalog ?? null;
   useEffect(() => {   // (something picked on the catalog screen: ready to place)
     if (!catalog) return;
@@ -118,8 +119,8 @@ export function Build() {
       painter.row(og, row, viewX, PPW, s0, CW, ROW_H, placed, { selected: sel, light });
       g.drawImage(off, 0, 0, CW, ROW_H, 0, FEET[row] - ROW_H + 1, CW, ROW_H);
     }
-    const bx = Math.round((pos - viewX) * PPW + CW / 2), bobr = bobrImg.current;   // Bóbr, where he is (over everything: he is a marker here), at a quarter of his size
-    if (bobr?.complete && bobr.naturalWidth && Math.abs(bx - CW / 2) < CW) { const w = Math.round(bobr.naturalWidth / 4), h = Math.round(bobr.naturalHeight / 4); g.drawImage(bobr, bx - (w >> 1), FEET[1] - h, w, h); }
+    const bx = Math.round((pos - viewX) * PPW + CW / 2), bobr = bobrImg.current;   // Bóbr, where he is (over everything: he is a marker here), one pixel for each of his model's
+    if (bobr && Math.abs(bx - CW / 2) < CW) { const w = bobr.width / 2, h = bobr.height / 2; g.drawImage(bobr, bx - (w >> 1), FEET[1] - h, w, h); }
   }, [painter, ready, viewX, placed, sel, pos, buildings, light, CW]);
 
   /** the canvas pixel under a pointer */

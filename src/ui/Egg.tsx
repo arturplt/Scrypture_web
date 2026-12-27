@@ -1,10 +1,8 @@
-import { useLayoutEffect, useMemo, useRef } from 'react';
+import { useLayoutEffect, useRef } from 'react';
 import { EGG_H, EGG_W, eggPixels, type EggState } from '../domain/egg';
-import { penSize } from './penBobr';
 import { PEN_STAND_Y } from './BobrView';
 import { FIELD_H } from '../domain';
-import { useRigSprite } from './rigSprites';
-import type { Motion } from '../domain/rig/motions';
+import { bobrSize, useBobr, type BobrMove } from './bobrModel';
 
 const urls = new Map<EggState, string>();
 /** The egg at one of its states as a picture (drawn once per state). */
@@ -29,8 +27,8 @@ export function Egg({ state, className, knockKey }: { state: EggState; className
   return <img key={knockKey} className={['pixel', 'egg', className].filter(Boolean).join(' ')} data-egg={state} src={eggUrl(state)} width={EGG_W} height={EGG_H} alt="" />;
 }
 
-/** The Starwatcher: ancient Bóbr in his night cloak (domain/rig/starCloak.ts). Null until his pictures are loaded. */
-export const useStarwatcher = (motion: Motion) => useRigSprite('ancient', motion, true);
+/** The Starwatcher: ancient Bóbr in his night cloak. */
+export const useStarwatcher = (move: BobrMove) => useBobr('ancient', move, true);
 
 /**
  * The pen before Bóbr hatches: the Starwatcher stands in the meadow with the egg at his feet. It takes Bóbr's place (and his ground line,
@@ -39,7 +37,7 @@ export const useStarwatcher = (motion: Motion) => useRigSprite('ancient', motion
 export function EggPen({ knocks, knockKey, talking }: { knocks: number; knockKey: number; talking?: boolean }) {
   const root = useRef<HTMLDivElement>(null);
   const src = useStarwatcher(talking ? 'talk' : 'idle');
-  const { width, height } = useMemo(() => penSize('ancient'), []);
+  const { width, height } = bobrSize('ancient');
   useLayoutEffect(() => {
     const card = root.current?.closest<HTMLElement>('.pen-card');
     if (!card) return;
@@ -53,7 +51,7 @@ export function EggPen({ knocks, knockKey, talking }: { knocks: number; knockKey
       <div className="bobr">
         <div className="bobr-top" />
         <div className="egg-pair">
-          {src && <img className="pixel bobr-img starwatcher" style={{ ['--nw' as string]: width }} src={src} alt="" role="img" aria-label="Starwatcher" />}
+          <img className="pixel bobr-img starwatcher" style={{ ['--nw' as string]: width }} src={src} alt="" role="img" aria-label="Starwatcher" />
           <Egg state={Math.min(5, knocks) as EggState} knockKey={knockKey} className="pen-egg" />
         </div>
       </div>
