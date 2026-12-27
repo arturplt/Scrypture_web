@@ -13,10 +13,10 @@ const SPRITE_SIZE: Record<string, readonly [number, number]> = {
   binoculars: [64, 64], chat_bubble_blue: [18, 18], arrow_stone_left: [16, 16],
   symbol_play: [16, 16], thropy: [78, 78], symbol_reset: [32, 32], symbol_eye: [16, 16], symbol_hand: [36, 36], pencil_yellow: [16, 16], body_active: [32, 16],
 };
-/** How big an icon is drawn: the sprite's own size (1x, times the interface scale `ui`); the small ones (the chat bubble, the back arrow) twice that; the quiz scroll, which is a big sprite, and every big one on a compact screen, half. */
+/** How big an icon is drawn: the sprite's own size (1x, times the interface scale `ui`); the small ones (the chat bubble, the back arrow) twice that; the quiz scroll, which is a big sprite, and every big one on a compact screen, half (but not the trade stall: at half size the little beaver in it cannot be made out). */
 function iconSize(icon: string, ui: number, compact: boolean): [number, number] {
   const [w, h] = SPRITE_SIZE[icon] ?? [32, 32];
-  const k = w <= 24 || icon === 'calendar' || icon === 'body_active' ? 2 * ui : compact || icon === 'quiz' ? ui / 2 : ui;
+  const k = w <= 24 || icon === 'calendar' || icon === 'body_active' ? 2 * ui : (compact && icon !== 'trade') || icon === 'quiz' ? ui / 2 : ui;
   return [Math.round(w * k), Math.round(h * k)];
 }
 
@@ -34,7 +34,7 @@ function DiscIcon({ c, w, h, style, out }: { c: PenChoice; w: number; h: number;
 }
 
 /**
- * Bóbr's choices: when he is tapped the choices pop up round him as icons only, on a ring lying on the ground at a slant under him. Tap anywhere else to close it. The icons are spread evenly round the rim, starting behind him, so more can be added.
+ * Bóbr's choices: when he is tapped the choices pop up round him as icons only, on a ring lying on the ground at a slant under him. Tap anywhere else to close it. The icons are spread evenly round the rim, so more can be added; the front of it, where Arthur stands, stays free (an icon there is lost against him).
  * It lies over the whole pen card (it is put there through a portal) and is centred in the middle of the pen.
  */
 export function PenDisc({ open, items, onClose, pen }: { open: boolean; items: PenChoice[]; onClose: () => void; /** the pen (Bóbr's own box) */ pen: React.RefObject<HTMLElement> }) {
@@ -88,7 +88,7 @@ export function PenDisc({ open, items, onClose, pen }: { open: boolean; items: P
       <div className={`disc-layer ${open ? '' : 'out'}`} ref={layer} onClick={onClose}>
         {geo && mid && midDim && <DiscIcon key={`mid-${mid.icon}`} c={mid} w={midDim[0]} h={midDim[1]} out={!open} style={{ left: cx, top: cy, ['--ox' as string]: '0px', ['--oy' as string]: '0px', animationDelay: '0ms' }} />}
         {geo && rim.map((c, i) => {
-          const a = -Math.PI / 2 + (i * 2 * Math.PI) / n, ox = Math.cos(a) * rx, oy = Math.sin(a) * ry;
+          const a = -Math.PI / 2 + ((i + (n % 2 ? 0 : .5)) * 2 * Math.PI) / n, ox = Math.cos(a) * rx, oy = Math.sin(a) * ry;
           return <DiscIcon key={c.icon + i} c={c} w={dims[i][0]} h={dims[i][1]} out={!open} style={{ left: cx + ox, top: cy + oy, ['--ox' as string]: `${ox}px`, ['--oy' as string]: `${oy}px`, animationDelay: `${i * 60}ms` }} />;
         })}
       </div>, card)}
