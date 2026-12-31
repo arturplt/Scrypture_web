@@ -20,19 +20,21 @@ Tree variants depend on tile coordinates. Each object keeps its full-size pivot 
 
 Seven additional ground-cover pages serve meadow, forest, wetland and lake banks, desert, shore, highland and snow. Each contains six World catalog objects at three resolutions. The renderer reserves texture space at startup and uploads each strip on first use. All seven PNGs total about 83 KiB. The Moon skips these pages.
 
-The chunk worker packs each placement into four bytes. Placement is deterministic and decorative, so it does not change collision checks or save data. Ground cover thins with distance out to 48 tiles and uses the existing scenery density control. The renderer skips objects under three pixels and caps submissions at 900 extra quads at full density.
+The chunk worker packs each placement into four bytes and sends the ground's height under every tree, rock and placement along, so drawing them never asks the terrain. Placement is deterministic and decorative, so it does not change collision checks or save data. Ground cover thins with distance out to 48 tiles and uses the existing scenery density control. The renderer skips objects under three pixels and caps submissions at 900 extra quads at full density.
 
 ## Wildlife
 
 Run `node scripts/build-flight-wildlife.mjs` after updating the field bird rigs or compiled wildlife pages. The shared wildlife strip contains three resolutions of seven flight cycles and three walking cycles. It loads once on demand alongside the biome strips.
 
-Swallows, ravens, geese and gulls fly in groups. Buzzards and kestrels circle alone, and barn owls fly at night. Ground animals use the chunk worker’s land placements. Look for hares in meadows, foxes in woodland and frogs around wetlands. Their movement stops when either the game or ecosystem is paused. Wildlife is decorative and uses at most 48 quads at full density. The Moon and distant terrain without loaded chunks skip wildlife.
+Swallows, ravens, geese and gulls fly in groups. Buzzards and kestrels circle alone, and barn owls fly at night. Ground animals use the chunk worker’s land placements. Look for hares in meadows, foxes in woodland and frogs around wetlands. Their movement stops when either the game or ecosystem is paused. Wildlife is decorative and uses at most 48 quads at full density. The Moon and distant terrain without loaded chunks skip wildlife. The **Birds** button in the graphics settings switches the birds off (they are off in the Low preset); ground animals stay.
 
 ## Terrain workers
 
 On procedural terraced worlds, the nearby terrain worker packs ground, water and waterfall vertices, measures their height range and computes the mesh fingerprint. The separate distant terrain worker packs each level and calculates the bounds used to skip unseen tiles. Both transfer their output buffers to the renderer. A distant rebuild can run while the launch area loads.
 
 The main thread still handles input, flight simulation, camera updates, visibility tests, shared index buffers and WebGL uploads. The Lake District, real elevation data and browsers without workers keep the local path. Compare the same saved flight with `?perf` and `?perf&noworker`. Watch frame time and upload stalls alongside worker latency, since a worker now does more work per mesh.
+
+Working out one chunk's heights takes about 8 ms, so the page must not do it during a flight. The landing prediction, slope lift, thermal haze and birds look at ground that may not be built yet: they use `World.quickHeightAt` (a cached grid, or one noise sample) and see no trees there. A beaver colony waits up to 20 s for the worker to build the ground it searches for a dam site. Only what the plane stands on uses the exact height everywhere.
 
 ## Mountain overlap check
 

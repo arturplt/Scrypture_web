@@ -32,3 +32,13 @@ export function scatterCover(out: number[], world: World, x: number, y: number, 
   const bits = Math.floor(hash01(u, v, world.seed, 734) * 65536);
   out.push(tile | page << 8 | variant << 11 | bits << 14);
 }
+
+/** Where in its tile a placement stands (0.2 to 0.8 both ways). */
+export const coverX = (word: number) => (word & 15) + 0.2 + ((word >>> 14) & 15) * 0.04;
+export const coverY = (word: number) => ((word >>> 4) & 15) + 0.2 + ((word >>> 18) & 15) * 0.04;
+/** The ground's height under each placement of a chunk (tiles), worked out with the chunk. */
+export function coverHeights(world: World, cx: number, cy: number, cover: ArrayLike<number>): Float32Array {
+  const out = new Float32Array(cover.length);
+  for (let i = 0; i < out.length; i++) out[i] = world.heightAt(cx * 16 + coverX(cover[i]), cy * 16 + coverY(cover[i]));
+  return out;
+}

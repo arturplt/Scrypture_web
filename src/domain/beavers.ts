@@ -16,6 +16,7 @@ import { sticksIn, stonesIn } from './sticks';
 import { MAX_DAM_TILES, MAX_TRUSTED, BURROW_STICKS, ADULT_AGE, OLD_AGE, DEATH_AGE, type SavedBeavers } from './worldsave';
 
 export const COLONY_CELL = 48, COLONY_CHANCE = 0.6;
+const GROUND_WAIT = 20;                  // seconds a colony waits for the worker to build its ground
 export const DAM_REACH = 16;             // how far from its seed point a colony looks for water to dam
 /** How high a dam stands, in metres: a share of the map's tile width (1.5 m on the 10 m map, 7.5 m on the 50 m one). */
 const damHeight = () => DAM_TILE_SHARE * (lakeData()?.tileM ?? 10);
@@ -117,6 +118,9 @@ export class BeaversManager {
   readonly tally: BeaverTally = { hauled: 0, given: 0, fed: 0, burnt: 0, gnawed: 0, leaked: 0, damsBroken: 0, born: 0, died: 0, left: 0, damTiles: 0, damsDone: 0, pond: 0 };
   /** Set when a beaver took a stick or stone, or a dam changed: the map saves and clears it. */
   dirty = false;
+  /** Is the ground round a colony's seed point built (so that looking for a dam site works nothing out on the page)? The map sets it, and has the ground made when it is not; unset: always. */
+  ready: ((x: number, y: number, reach: number) => boolean) | null = null;
+  private waiting = new Map<string, number>();     // colonies waiting for their ground, and since when
   /** On: the colonies keep to the sky's clock (the map turns it on): they work from dusk to dawn and sleep in the burrow by day. */
   dayNight = false;
   /** The player on foot (the map sets it each frame, null when flying): trusting colonies come to one who holds berries. */
@@ -432,6 +436,11 @@ export class BeaversManager {
       if (!c || this.colonies.has(c.key)) continue;
       const at = this.failed.get(c.key);
       if (at !== undefined && this.clock - at < RETRY_AFTER) continue;
+      if (this.ready && !this.ready(c.x, c.y, (this.eco.hilly ? HILL_REACH + DAM_RUN : DAM_REACH) + 4)) {
+        const since = this.waiting.get(c.key) ?? this.clock; this.waiting.set(c.key, since);
+        if (this.clock - since < GROUND_WAIT) continue;   // (it never came: look anyway)
+      }
+      this.waiting.delete(c.key);
       if (this.found(c.key, c.x, c.y)) this.failed.delete(c.key); else this.failed.set(c.key, this.clock);
     }
   }

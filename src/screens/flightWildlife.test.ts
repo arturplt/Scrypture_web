@@ -55,6 +55,14 @@ describe('Paperplane wildlife', () => {
     view.airless = true;
     expect(draw(1)).toEqual([]);
   });
+  it('leaves the animals on the ground when the birds are switched off', () => {
+    const { view, draw } = scene(), chunks = [{ cx: 0, cy: 0, cover: new Uint32Array([136 + (1 << 8)]) }] as GroundChunk[], quad = view.quad as unknown as ReturnType<typeof vi.fn>;
+    const all = draw(0).length;
+    const only = (birds: boolean) => { let n = 0; for (let cx = -4; cx <= 4; cx++) for (let cy = -4; cy <= 4; cy++) { quad.mockClear(); view.drawAnimals([{ ...chunks[0], cx, cy }], 0, 0, 42, 0, 100, 1, birds); n += quad.mock.calls.length; } return n; };
+    expect(only(false)).toBeGreaterThan(0);
+    expect(only(false)).toBeLessThan(only(true));
+    expect(all).toBeGreaterThan(0);
+  });
   it('keeps the same fox pose through all LODs and culls distant sprites', () => {
     const { view, wildlife, vp } = scene();
     const chunk = {cx:0, cy:0, cover:new Uint32Array([136 + (1<<8)])} as GroundChunk;

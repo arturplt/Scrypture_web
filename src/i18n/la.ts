@@ -1427,6 +1427,7 @@ export const la: Record<Key, string> = {
   "worldMapRecentre": "Ad aeroplanum redi",
   "worldMapSize": "Magnitudo mappae",
   "worldClouds": "Nubes caeli",
+  "worldBirds": "Aves",
   "worldMilkyway": "Via Lactea",
   "worldSkybox": "Caelum",
   "worldSkyMountains": "Montes",

@@ -15,6 +15,7 @@
  * All sprites come from one atlas: the sheet plus a few extra cells (shadow, a white dot, a haze gradient, the cloud pictures).
  */
 import { drawWildlife, wildlifePage, wildlifeHeight, wildlifeWidth } from './flightWildlife';
+import { coverX, coverY } from '../domain/groundCover';
 import { coverPages, coverWidth, coverHeight, sceneryFrames, sceneryId, sceneryTier, type SceneryDeco } from './flightScenery';
 import flightSheet from '../assets/flight-scenery.json';
 import { SHEET } from '../domain/worldgen';
@@ -738,7 +739,7 @@ interface Target { fb: WebGLFramebuffer; tex: WebGLTexture; w: number; h: number
 export interface ChunkPx { px: Uint8ClampedArray<ArrayBuffer>; size: number }
 /** Where a chunk's hill mesh waits when the chunk worker made it: `WorldGL` takes it from here when it builds the chunk's buffers (and empties the box, so the arrays are not held for nothing). */
 export interface MeshBox { mesh?: ChunkBuffers }
-export interface GroundChunk { key: number; cx: number; cy: number; src: ChunkPx; cover?: Uint32Array; meshBox?: MeshBox }
+export interface GroundChunk { key: number; cx: number; cy: number; src: ChunkPx; cover?: Uint32Array; /** the ground's height under each cover word */ coverZ?: Float32Array; meshBox?: MeshBox }
 const TEX_POOL = 48;   // spare chunk textures kept to be written over
 const TEX_KEEP = 200;   // chunk textures kept at most (the longest unseen go first; ~350 KB each with mipmaps)
 
@@ -1906,7 +1907,7 @@ export class WorldGL {
     }
   }
 
-  drawAnimals(chunks: GroundChunk[], px: number, py: number, seed: number, time: number, density: number, scale: number) {
+  drawAnimals(chunks: GroundChunk[], px: number, py: number, seed: number, time: number, density: number, scale: number, birds = true) {
     const page = this.wildlife;
     if (!page || !chunks.length || this.airless || density <= 0) return;
     if (!page.ready) {
@@ -1914,7 +1915,7 @@ export class WorldGL {
       return;
     }
     const focal = this.H * this.dpr * (this.postOn ? this.renderScale : 1) / (2 * this.tanY);
-    drawWildlife(this, page, chunks, px, py, seed, time, this.dayK, density, scale, this.vp, focal);
+    drawWildlife(this, page, chunks, px, py, seed, time, this.dayK, density, scale, this.vp, focal, birds);
   }
 
   private requestPage(page: { x: number; y: number; ready: boolean; requested: boolean; url: string }) {
@@ -1940,18 +1941,17 @@ export class WorldGL {
     const radius = Math.min(48, this.reach, Math.max(12, focal * scale / 12));
     const r2 = radius * radius, outer = (radius + 12) ** 2;
     let budget = Math.ceil(900 * density / 100);
-    for (const { cx, cy, cover } of chunks) {
+    for (const { cx, cy, cover, coverZ } of chunks) {
       const ox = cx * 16, oy = cy * 16;
       if (!cover || (ox + 8 - px) ** 2 + (oy + 8 - py) ** 2 > outer) continue;
       for (let i = 0; i < cover.length; i++) {
         const word = cover[i], priority = (word >>> 22) & 255;
         if (priority >= density * 2.56) continue;
-        const x = ox + (word & 15) + 0.2 + ((word >>> 14) & 15) * 0.04;
-        const y = oy + ((word >>> 4) & 15) + 0.2 + ((word >>> 18) & 15) * 0.04;
+        const x = ox + coverX(word), y = oy + coverY(word);
         const dist = (x - px) ** 2 + (y - py) ** 2;
         if (dist > r2 || priority >= density * 2.56 * (1 - dist / r2) ** 2 || !inside(x, y, 1)) continue;
         const page = this.biomePages[(word >>> 8) & 7], sprite = page.sprites[(word >>> 11) & 7];
-        const z = -this.groundH(x, y);
+        const z = -(coverZ ? coverZ[i] : this.groundH(x, y));
         const depth = m[3] * x + m[7] * y + m[11] * z + m[15];
         const k = scale * (0.72 + ((word >>> 16) & 15) * 0.04);
         if (depth <= 0 || focal * Math.max(sprite.w, sprite.h) * k < 3 * depth) continue;
@@ -1972,9 +1972,9 @@ export class WorldGL {
   /** One opaque cutout per object. Project the foot once, using the same terrain sample for placement. */
   sceneryBoard(d: SceneryDeco, x: number, y: number, scale: number) {
     if (!this.scenery) return false;
-    const sprite = this.scenery[sceneryId(d)];
+    const sprite = this.scenery[d.id ??= sceneryId(d)];
     if (d.cell === SHEET.waterRockSmall) scale *= 0.7;
-    const z = -this.groundH(x, y);
+    const z = -(d.z ?? this.groundH(x, y));
     const m = this.vp, depth = m[3] * x + m[7] * y + m[11] * z + m[15];
     if (depth <= 0) return true;
     const pixels = this.H * this.dpr * (this.postOn ? this.renderScale : 1) / (2 * this.tanY * depth);

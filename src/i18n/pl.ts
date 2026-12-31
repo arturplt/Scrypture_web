@@ -1427,6 +1427,7 @@ export const pl: Record<Key, string> = {
   "worldMapRecentre": "Wróć do samolotu",
   "worldMapSize": "Rozmiar mapy",
   "worldClouds": "Chmury nieba",
+  "worldBirds": "Ptaki",
   "worldMilkyway": "Droga Mleczna",
   "worldSkybox": "Skybox",
   "worldSkyMountains": "Góry",

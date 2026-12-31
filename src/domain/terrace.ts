@@ -899,6 +899,20 @@ export class TerraceField {
     const a = g[k], b = g[k + 1], c = g[k + TERRACE_G], d = g[k + TERRACE_G + 1];
     return tx >= ty ? a + (b - a) * tx + (d - b) * ty : a + (d - c) * tx + (c - a) * ty;
   }
+  /**
+   * The elevation at a point without ever building a grid (about 8 ms on the page): from a cached one where there is one, otherwise a single sample of the noise, which misses the smoothing
+   * and any water or blurred sculpting. For looks and guesses about ground that is not built yet, never for what the plane stands on.
+   */
+  elevationQuick(px: number, py: number): number {
+    const x = px, y = py;
+    if (GN) { canonInto(px, py, CN); px = CN.x; py = CN.y; }
+    const cx = Math.floor(px / CHUNK), cy = Math.floor(py / CHUNK);
+    if (this.has(cx, cy)) return this.elevationNear(x, y);
+    const tx = Math.floor(px), ty = Math.floor(py);
+    return elevation(px, py, this.seed) + (this.relief.size ? this.relief.get(reliefKey(tx, ty)) ?? 0 : 0);
+  }
+  quickHeightAt(px: number, py: number): number { return terraceH(this.elevationQuick(px, py)); }
+  quickSoftHeightAt(px: number, py: number): number { return Math.max(0, this.elevationQuick(px, py)) * TERRACE_STEP; }
   /** How many times `heightAt` has been called (for the ?perf readout: how hard the hot path is hit). */
   calls = 0;
   /** Ground height in tiles at a point: the stepped height of the elevation there (a wall is a jump, not a slope). */

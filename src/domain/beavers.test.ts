@@ -31,6 +31,18 @@ describe('beavers', () => {
     expect(w.terrainAt(c.bx, c.by)).not.toBe(WATER);
     expect(m.beavers.map(b => b.sex)).toEqual(['m', 'f']);
   });
+  it('waits for the ground round a colony to be built, and looks anyway if it never comes', () => {
+    const at = (() => { for (let j = 0; ; j++) for (let i = 0; i < 9; i++) { const c = colonyInCell(7, i, j); if (c) return c; } })();
+    const w = new World(7);
+    for (let y = -40; y <= 40; y++) for (let x = -40; x <= 40; x++) w.setTerrain(at.x + x, at.y + y, GRASS);
+    for (let y = -6; y <= 6; y++) w.setTerrain(at.x, at.y + y, WATER);
+    const e = new Ecosystem(w, mulberry32(1), { enabled: false, strength: 0, dir: 0 });
+    e.setWatchedArea(at.x - 2, at.y - 2, at.x + 2, at.y + 2);
+    const settle = (ready: (asked: number) => boolean) => { const m = new BeaversManager(w, e, mulberry32(2), { sticks: new Set(), stones: new Set() }); let asked = 0; m.ready = () => ready(asked++); return { m, took: (max: number) => { let t = 0; while (t < max && !m.colonies.has(at.key)) { m.step(0.2); t += 0.2; } return t; } }; };
+    expect(settle(() => true).took(60)).toBeLessThan(10);
+    const never = settle(() => false).took(120);
+    expect(never).toBeGreaterThan(15); expect(never).toBeLessThan(60);
+  });
   it('finds nothing to dam on dry land', () => {
     const w = new World(7);
     for (let y = -40; y <= 40; y++) for (let x = -40; x <= 40; x++) w.setTerrain(x, y, GRASS);

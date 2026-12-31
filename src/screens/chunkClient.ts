@@ -23,7 +23,7 @@ export interface WorkerLike {
   onerror: ((e: unknown) => void) | null;
   terminate(): void;
 }
-export interface BuiltChunk { key: number; cx: number; cy: number; px: Uint8ClampedArray; decos: Deco[]; cover: Uint32Array; /** the hill mesh, when it was asked for (`wantMesh`) and the world has hills */ mesh?: Extract<FromWorker, { t: 'built' }>['mesh']; /** the worker's height grid for the chunk, and the page field's epoch when it was asked (see `TerraceField.adoptGrid`) */ grid?: { e: Float32Array; base?: Float32Array }; /** and its tiles (`World.adoptTiles`) */ tiles?: { t: Uint8Array; b: Uint8Array }; epoch: number; /** the ground changed under it while it was being built: build it again */ stale: boolean; ms: number }
+export interface BuiltChunk { key: number; cx: number; cy: number; px: Uint8ClampedArray; decos: Deco[]; cover: Uint32Array; coverZ: Float32Array; /** the hill mesh, when it was asked for (`wantMesh`) and the world has hills */ mesh?: Extract<FromWorker, { t: 'built' }>['mesh']; /** the worker's height grid for the chunk, and the page field's epoch when it was asked (see `TerraceField.adoptGrid`) */ grid?: { e: Float32Array; base?: Float32Array }; /** and its tiles (`World.adoptTiles`) */ tiles?: { t: Uint8Array; b: Uint8Array }; epoch: number; /** the ground changed under it while it was being built: build it again */ stale: boolean; ms: number }
 export interface ChunkInit { seed: number; kind: WorldKind; /** the world's size, if it is a globe (see globe.ts) */ size?: number; /** the world's generation settings, if it has any */ gen?: GenParams; changes: [number, TileState][]; table: Uint8ClampedArray; ops: WorldOp[] }
 
 export class ChunkClient {
@@ -132,7 +132,7 @@ export class ChunkClient {
     this.inflight.delete(m.id); this.inflightKey.delete(j.key); this.crew[j.by].jobs--;
     this.builtN++; this.lastMs = m.ms;
     { const lat = this.now() - j.sent; this.latency += (Math.min(2000, lat) - this.latency) * 0.2; this.latSum += lat; this.latN++; this.latMax = Math.max(this.latMax, lat); if (j.stale) this.staleN++; }
-    this.done.push({ key: j.key, cx: j.cx, cy: j.cy, px: m.px, decos: decodeDecos(m.decos), cover: m.cover, mesh: m.mesh, tiles: m.tiles, grid: m.grid, epoch: j.epoch, stale: j.stale, ms: m.ms });
+    this.done.push({ key: j.key, cx: j.cx, cy: j.cy, px: m.px, decos: decodeDecos(m.decos), cover: m.cover, coverZ: m.coverZ, mesh: m.mesh, tiles: m.tiles, grid: m.grid, epoch: j.epoch, stale: j.stale, ms: m.ms });
     if (this.state === 'ready') this.dispatch();   // (the next one goes at once: waiting for the next frame would leave the worker idle, and at a few frames a second that is most of the time)
   }
 

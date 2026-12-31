@@ -445,6 +445,11 @@ export class World {
   }
   /** Ground height in tiles at a point (0 on the flat procedural worlds), and in glider metres. */
   heightAt(px: number, py: number): number { return this.field ? this.field.heightAt(px, py) : this.kind === 'lakedistrict' ? groundTiles(px, py) : 0; }
+  /** As `heightAt` and `groundZAt`, but never building ground that is not there yet (see `TerraceField.elevationQuick`). */
+  quickHeightAt(px: number, py: number): number { return this.field ? this.field.quickHeightAt(px, py) : this.heightAt(px, py); }
+  quickGroundZAt(px: number, py: number): number { return this.field ? this.field.quickHeightAt(px, py) / TILES_PER_GLIDER_M : this.groundZAt(px, py); }
+  /** Are this chunk's tiles worked out (or adopted from the worker) already? */
+  hasTiles(cx: number, cy: number): boolean { return this.cache.has(tileKey(cx, cy)); }
   /** Real ground height in metres at a tile's centre (0 on the flat worlds; a nominal TERRACE_LAYER_M a layer on the terraced ones). */
   metresAt(x: number, y: number): number { return this.field ? Math.max(0, this.field.naturalAt(x, y)) * TERRACE_LAYER_M : this.kind === 'lakedistrict' ? lakeMetresAt(x, y) : 0; }
   groundZAt(px: number, py: number): number { return this.field ? this.field.heightAt(px, py) / TILES_PER_GLIDER_M : this.kind === 'lakedistrict' ? groundZ(px, py) : 0; }

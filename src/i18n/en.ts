@@ -1426,6 +1426,7 @@ export const en = {
   "worldMapRecentre": "Back to plane",
   "worldMapSize": "Minimap size",
   "worldClouds": "Sky clouds",
+  "worldBirds": "Birds",
   "worldMilkyway": "Milky Way",
   "worldSkybox": "Skybox",
   "worldSkyMountains": "Mountains",

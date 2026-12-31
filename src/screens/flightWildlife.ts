@@ -12,7 +12,7 @@ const spans: Record<Species, number> = {
   fox: 0.53, hare: 0.38, frog: 0.18,
 };
 const wings = [0, 1, 2, 1];
-const birds = ['swallow', 'raven', 'goose', 'kestrel', 'gull', 'buzzard', 'raven'] as const;
+const birdOf = ['swallow', 'raven', 'goose', 'kestrel', 'gull', 'buzzard', 'raven'] as const;
 
 export function wildlifePage(x: number, y: number, cell: (x: number, y: number, w: number, h: number) => UV) {
   const clips = {} as Record<Species, Frame[][]>;
@@ -29,14 +29,14 @@ export function wildlifePage(x: number, y: number, cell: (x: number, y: number, 
 export function birdFor(biome: number, daylight: number, roll: number): Species | undefined {
   if (daylight < 0.3) return biome < 4 && roll < 0.55 ? 'owl' : undefined;
   if (roll < 0.23 && biome !== 4) return 'buzzard';
-  return birds[biome];
+  return birdOf[biome];
 }
 
 // Use a chunk's existing patches as habitat. Paths are absolute functions of simulation
 // time, so visibility, chunk eviction and frame rate cannot restart a flock's animation.
 export function drawWildlife(view: WorldGL, page: ReturnType<typeof wildlifePage>, chunks: GroundChunk[],
   px: number, py: number, seed: number, time: number, day: number, density: number, scale: number,
-  m: ArrayLike<number>, focal: number) {
+  m: ArrayLike<number>, focal: number, birds = true) {
   const R = view.R, U = view.U;
   let budget = Math.ceil(48 * density / 100);
   function draw(species: Species, x: number, y: number, z: number, facing: number, pose: number, tiers: Uint8Array, slot: number) {
@@ -67,7 +67,7 @@ export function drawWildlife(view: WorldGL, page: ReturnType<typeof wildlifePage
     const biome = cover.length ? (patch >>> 8) & 7 : 4;
     let tiers = page.tiers.get(cover);
     if (!tiers) { tiers = new Uint8Array(6); page.tiers.set(cover, tiers); }
-    const bird = birdFor(biome, day, key);
+    const bird = birds ? birdFor(biome, day, key) : undefined;
     if (bird && hash01(cx, cy, seed, 804) < 0.52) {
       const soaring = bird === 'buzzard' || bird === 'kestrel';
       const count = soaring || bird === 'owl' ? 1 : 2 + Math.floor(key * 4);

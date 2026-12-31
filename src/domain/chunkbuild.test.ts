@@ -1,3 +1,4 @@
+import { coverX, coverY } from './groundCover';
 import { describe, expect, it } from 'vitest';
 import { BLOCK_BYTES, BLOCK_TABLE_BYTES, CPX, SHEET_COLS, SHEET_ROWS, blockIndex, blocksFromTable, buildChunk, chunkPixels, decodeDecos, encodeDecos, meshSig, sameBytes, sameDecos } from './chunkbuild';
 import { CHUNK, SHEET, TILE_PX, World, SAND } from './worldgen';
@@ -17,14 +18,14 @@ const same = (a: Uint8ClampedArray, b: Uint8ClampedArray) => { if (a.length !== 
 
 /** The slow, tile-by-tile way: what the chunk should look like. */
 function reference(w: World, cx: number, cy: number, roadAt: ((x: number, y: number) => boolean) | null) {
-  const px = new Uint8ClampedArray(CPX * CPX * 4), decos: { x: number; y: number; cell: readonly [number, number]; scale: number }[] = [];
+  const px = new Uint8ClampedArray(CPX * CPX * 4), decos: { x: number; y: number; cell: readonly [number, number]; scale: number; z: number }[] = [];
   for (let j = 0; j < CHUNK; j++) for (let i = 0; i < CHUNK; i++) {
     const x = cx * CHUNK + i, y = cy * CHUNK + j, d = w.drawn(x, y), road = !!roadAt && w.terrainAt(x, y) === SAND && roadAt(x, y);
     for (let r = 0; r < TILE_PX; r++) for (let c = 0; c < TILE_PX; c++) {
       const o = ((j * TILE_PX + r) * CPX + i * TILE_PX + c) * 4;
       px[o] = d.ground[0] * 16; px[o + 1] = d.ground[1] * 16; px[o + 2] = road ? 200 : 50; px[o + 3] = w.field ? 255 - (w.naturalLayerAt(x, y) & 15) : 255;
     }
-    if (d.deco) decos.push({ x, y, cell: d.deco, scale: d.scale });
+    if (d.deco) decos.push({ x, y, cell: d.deco, scale: d.scale, z: w.heightAt(x + 0.5, y + 1) });
   }
   return { px, decos };
 }
@@ -49,6 +50,15 @@ describe('chunkPixels', () => {
     expect(same(got.px, want.px)).toBe(true);
     expect(got.decos).toEqual(want.decos);
   });
+  it('sends the ground under every small plant and stone along, so drawing them asks the ground nothing', () => {
+    const w = new World(5, undefined, 'terraced'); let n = 0;
+    for (const [cx, cy] of [[0, 0], [3, 1], [-4, 6]]) {
+      const { cover, coverZ } = buildChunk(w, blocks, null, cx, cy);
+      expect(coverZ.length).toBe(cover.length);
+      cover.forEach((word, i) => { n++; expect(coverZ[i]).toBeCloseTo(w.heightAt(cx * 16 + coverX(word), cy * 16 + coverY(word)), 5); });
+    }
+    expect(n).toBeGreaterThan(0);
+  });
   it('yields between slices and builds into the array it is given', () => {
     const w = new World(5, undefined, 'terraced'), px = new Uint8ClampedArray(CPX * CPX * 4);
     let slices = 0;
@@ -61,13 +71,13 @@ describe('chunkPixels', () => {
 
 describe('decorations across a clone', () => {
   it('come back on the shared cell constants, which the renderer compares by identity', () => {
-    const decos = [{ x: 3, y: -4, cell: SHEET.bush, scale: 2 }, { x: 10, y: 11, cell: SHEET.conifer, scale: 1.5 }, { x: -1, y: 0, cell: SHEET.deciduous, scale: 3 }];
+    const decos = [{ x: 3, y: -4, cell: SHEET.bush, scale: 2, z: 1.25 }, { x: 10, y: 11, cell: SHEET.conifer, scale: 1.5, z: 0 }, { x: -1, y: 0, cell: SHEET.deciduous, scale: 3, z: 7 }];
     const back = decodeDecos(encodeDecos(decos));
     expect(back).toEqual(decos);
     expect(back[0].cell === SHEET.bush && back[1].cell === SHEET.conifer && back[2].cell === SHEET.deciduous).toBe(true);
   });
   it('refuses a cell that is not on the sheet table instead of drawing the wrong tree', () => {
-    expect(() => encodeDecos([{ x: 0, y: 0, cell: [9, 9], scale: 1 }])).toThrow();
+    expect(() => encodeDecos([{ x: 0, y: 0, cell: [9, 9], scale: 1, z: 0 }])).toThrow();
   });
 });
 
@@ -83,11 +93,12 @@ describe('telling whether a rebuilt chunk is any different', () => {
     expect(sameBytes(a.px, a.px.subarray(4))).toBe(false);
   });
   it('sees a decoration that moved, changed scale or kind', () => {
-    const d = [{ x: 1, y: 2, cell: SHEET.bush, scale: 2 }];
-    expect(sameDecos(d, [{ x: 1, y: 2, cell: SHEET.bush, scale: 2 }])).toBe(true);
-    expect(sameDecos(d, [{ x: 2, y: 2, cell: SHEET.bush, scale: 2 }])).toBe(false);
-    expect(sameDecos(d, [{ x: 1, y: 2, cell: SHEET.conifer, scale: 2 }])).toBe(false);
-    expect(sameDecos(d, [{ x: 1, y: 2, cell: SHEET.bush, scale: 3 }])).toBe(false);
+    const d = [{ x: 1, y: 2, cell: SHEET.bush, scale: 2, z: 1 }];
+    expect(sameDecos(d, [{ x: 1, y: 2, cell: SHEET.bush, scale: 2, z: 1 }])).toBe(true);
+    expect(sameDecos(d, [{ x: 2, y: 2, cell: SHEET.bush, scale: 2, z: 1 }])).toBe(false);
+    expect(sameDecos(d, [{ x: 1, y: 2, cell: SHEET.conifer, scale: 2, z: 1 }])).toBe(false);
+    expect(sameDecos(d, [{ x: 1, y: 2, cell: SHEET.bush, scale: 3, z: 1 }])).toBe(false);
+    expect(sameDecos(d, [{ x: 1, y: 2, cell: SHEET.bush, scale: 2, z: 2 }])).toBe(false);   // (the ground under it was raised)
     expect(sameDecos(d, [])).toBe(false);
   });
   it('fingerprints a hill mesh: the same ground the same, water laid over it different', () => {

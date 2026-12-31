@@ -4,11 +4,12 @@
  * same function runs on the main thread (the fallback, and the Lake District) and in the chunk worker (see chunkclient.ts and workers/chunk.worker.ts).
  */
 import { CHUNK, TILE_PX, SAND, SHEET, type Cell, type World } from './worldgen';
-import { scatterCover } from './groundCover';
+import { coverHeights, scatterCover } from './groundCover';
 import type { TerraceMesh } from './terrace';
 
 export const CPX = CHUNK * TILE_PX;                         // a chunk's picture is this many pixels a side
-export interface Deco { x: number; y: number; cell: Cell; scale: number }
+/** `z`: the ground's height where it stands (its tile's bottom middle), in tiles; worked out with the chunk, so drawing it asks the ground nothing. */
+export interface Deco { x: number; y: number; cell: Cell; scale: number; z: number }
 
 /** The sheet of tiles is 16 x 8 cells; a block table holds each cell twice (plain, then as a road), 16 x 16 pixels x 4 bytes each. */
 export const SHEET_COLS = 16, SHEET_ROWS = 8, BLOCK_BYTES = TILE_PX * TILE_PX * 4;
@@ -52,37 +53,37 @@ export function* chunkPixels(world: World, blockOf: BlockOf, roadAt: ((x: number
         const a = tileAlpha(layer);   // (the natural ground, not the water laid over it: a pond is a bed the shader paints on its own, and the natural layer is the same on the page and in the worker)
         for (let r = 0, o = (j * TILE_PX * CPX + i * TILE_PX) * 4 + 3; r < TILE_PX; r++, o += stride) for (let c = 0; c < TILE_PX; c++) if (px[o + c * 4] === 255) px[o + c * 4] = a;
       }
-      if (d.deco) decos.push({ x, y, cell: d.deco, scale: d.scale });
+      if (d.deco) decos.push({ x, y, cell: d.deco, scale: d.scale, z: world.heightAt(x + 0.5, y + 1) });
     }
   }
   return decos;
 }
 
 /** Run a build to the end (tests, and the worker, which does not need to share its time). */
-export function buildChunk(world: World, blockOf: BlockOf, roadAt: ((x: number, y: number) => boolean) | null, cx: number, cy: number, px: Uint8ClampedArray = new Uint8ClampedArray(CPX * CPX * 4)): { px: Uint8ClampedArray; decos: Deco[]; cover: Uint32Array } {
+export function buildChunk(world: World, blockOf: BlockOf, roadAt: ((x: number, y: number) => boolean) | null, cx: number, cy: number, px: Uint8ClampedArray = new Uint8ClampedArray(CPX * CPX * 4)): { px: Uint8ClampedArray; decos: Deco[]; cover: Uint32Array; coverZ: Float32Array } {
   const cover: number[] = [];
   const g = chunkPixels(world, blockOf, roadAt, cx, cy, px, cover);
   let r = g.next();
   while (!r.done) r = g.next();
-  return { px, decos: r.value, cover: new Uint32Array(cover) };
+  return { px, decos: r.value, cover: new Uint32Array(cover), coverZ: coverHeights(world, cx, cy, cover) };
 }
 
 // ---- decorations across a structured clone: the cells are shared constants the renderer compares by identity (`d.cell === SHEET.bush`), so they travel as a number ----
 const CELLS: readonly Cell[] = Object.values(SHEET);
-/** Decorations as flat numbers [x, y, cell, scale, ...] (transferable). */
+/** Decorations as flat numbers [x, y, cell, scale, z, ...] (transferable). */
 export function encodeDecos(decos: readonly Deco[]): Float64Array {
-  const out = new Float64Array(decos.length * 4);
+  const out = new Float64Array(decos.length * 5);
   decos.forEach((d, i) => {
     const c = CELLS.indexOf(d.cell);
     if (c < 0) throw new Error('a decoration on a cell that is not in the sheet table');
-    out[i * 4] = d.x; out[i * 4 + 1] = d.y; out[i * 4 + 2] = c; out[i * 4 + 3] = d.scale;
+    out[i * 5] = d.x; out[i * 5 + 1] = d.y; out[i * 5 + 2] = c; out[i * 5 + 3] = d.scale; out[i * 5 + 4] = d.z;
   });
   return out;
 }
 /** The decorations again, each on the shared cell constant. */
 export function decodeDecos(flat: Float64Array): Deco[] {
   const out: Deco[] = [];
-  for (let i = 0; i + 3 < flat.length; i += 4) out.push({ x: flat[i], y: flat[i + 1], cell: CELLS[flat[i + 2]], scale: flat[i + 3] });
+  for (let i = 0; i + 4 < flat.length; i += 5) out.push({ x: flat[i], y: flat[i + 1], cell: CELLS[flat[i + 2]], scale: flat[i + 3], z: flat[i + 4] });
   return out;
 }
 
@@ -101,7 +102,7 @@ export function sameBytes(a: Uint8ClampedArray, b: Uint8ClampedArray): boolean {
 /** The same decorations, on the same tiles, at the same scale? */
 export function sameDecos(a: readonly Deco[], b: readonly Deco[]): boolean {
   if (a.length !== b.length) return false;
-  for (let i = 0; i < a.length; i++) if (a[i].x !== b[i].x || a[i].y !== b[i].y || a[i].cell !== b[i].cell || a[i].scale !== b[i].scale) return false;
+  for (let i = 0; i < a.length; i++) if (a[i].x !== b[i].x || a[i].y !== b[i].y || a[i].cell !== b[i].cell || a[i].scale !== b[i].scale || a[i].z !== b[i].z) return false;
   return true;
 }
 /** A number that changes when any of a hill mesh's arrays does (FNV-1a over their bytes): to tell, after the renderer has taken the arrays, that a new mesh is the same one. */

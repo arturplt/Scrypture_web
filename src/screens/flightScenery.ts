@@ -5,7 +5,7 @@ import type { UV } from './worldgl';
 
 const firs = ['firCrown-0', 'firOld-0', 'firYoung-0', 'firLean-0'] as const;
 const broadleaf = ['oakCrown-0', 'oakYoung-0', 'birchOld-0', 'birchCrown-0', 'oakOld-0'] as const;
-export interface SceneryDeco { cell: Cell; x: number; y: number; tier?: number }
+export interface SceneryDeco { cell: Cell; x: number; y: number; /** the ground's height under it, when known */ z?: number; tier?: number; /** its picture, once chosen */ id?: string }
 
 export function sceneryId({ cell, x, y }: SceneryDeco) {
   if (cell === SHEET.bush) return 'bramble-0';

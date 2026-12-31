@@ -9,6 +9,14 @@ describe('terraced height field', () => {
     expect(elevation(123.5, -77, 9)).not.toBe(elevation(123.5, -77, 10));
   });
 
+  it('gives a quick height that never builds a grid: a near guess on ground not built, the exact one where it is', () => {
+    const f = new TerraceField(42); let n = 0, far = 0;
+    const quick = new Map<string, number>();
+    for (let y = -60; y < 60; y += 7.5) for (let x = -60; x < 60; x += 7.5) quick.set(x + ',' + y, f.quickHeightAt(x, y));
+    for (let cy = -4; cy < 4; cy++) for (let cx = -4; cx < 4; cx++) expect(f.has(cx, cy)).toBe(false);
+    for (const [k, h] of quick) { const [x, y] = k.split(',').map(Number); n++; if (Math.abs(h - f.heightAt(x, y)) > TERRACE_STEP * 1.01) far++; expect(f.quickHeightAt(x, y)).toBe(f.heightAt(x, y)); expect(f.quickSoftHeightAt(x, y)).toBe(f.softHeightAt(x, y)); }
+    expect(far / n).toBeLessThan(0.05);
+  });
   it('looks up the stepped height from the grid (the slow noise is blended and the cells are linear, so a point a hair from a wall may stand on the other side of it), and joins across chunk borders', () => {
     const f = new TerraceField(42);
     let n = 0, off = 0;
