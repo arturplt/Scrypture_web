@@ -99,7 +99,7 @@ float terrainZ(float dist) {
   vDetail = 1.0 - k;
   return mix(aPos.z, z, k);
 }
-uniform mat4 uVP; uniform vec3 uEye; uniform float uCurveC, uPlanet, uCurveK, uCubeN, uExtM; uniform vec3 uGS, uGE, uGSo, uFC[6], uFA[6], uFB[6]; uniform vec2 uFCell[6], uXT[24]; uniform vec4 uXA[24];   // uCurveC: the planet's curve high up (tiles of drop per tile squared of distance from the eye; 0 low down). A cube-planet world is a true ball instead: uPlanet its radius in tiles (0 = no ball), uCurveK how far the ground has been bent onto it (0 flat .. 1), uCubeN a face's width in tiles; uFC/uFA/uFB/uFCell the six faces (centre, net-x axis, net-y axis, net cell), uXA/uXT the 24 extensions past a face's side (see cube.ts), uGS/uGE/uGSo the eye's up, east and south on the ball
+uniform mat4 uVP; uniform vec3 uEye; uniform float uSink, uCurveC, uPlanet, uCurveK, uCubeN, uExtM; uniform vec3 uGS, uGE, uGSo, uFC[6], uFA[6], uFB[6]; uniform vec2 uFCell[6], uXT[24]; uniform vec4 uXA[24];   // uCurveC: the planet's curve high up (tiles of drop per tile squared of distance from the eye; 0 low down). A cube-planet world is a true ball instead: uPlanet its radius in tiles (0 = no ball), uCurveK how far the ground has been bent onto it (0 flat .. 1), uCubeN a face's width in tiles; uFC/uFA/uFB/uFCell the six faces (centre, net-x axis, net-y axis, net cell), uXA/uXT the 24 extensions past a face's side (see cube.ts), uGS/uGE/uGSo the eye's up, east and south on the ball
 out vec2 vUv; out vec4 vCol; out vec3 vPos, vW; out float vSD; out vec3 vSl;   // vW: where the point is in the plane's own space once it is wrapped onto the ball (vPos is its place on the net, which for another face is thousands of tiles from the eye)
    // vSl: (a far level of smooth ground) the height's slope east and south at the vertex, and the height's plane at the origin, see the fragment shader   // vSD: the distance over the ball from the point under the eye (a cube planet), what the far levels' hole and bands are measured in
 int faceAt(vec2 q) { vec2 a = q / uCubeN; vec2 c = sign(a) * ceil(abs(a) - 0.5);   // (a point exactly on an edge belongs to the cell nearer the middle, as cube.ts cellIdx)
@@ -143,6 +143,7 @@ void main() {
     } else { vSD = 1e9; p = vec3(0.0, 0.0, uPlanet - uEye.z); }   // (off the planet: sunk into it)
   }
   else { z = terrainZ(length(d)); p.z = z - uEye.z + uCurveC * dot(d, d); }
+  if (uSink > 0.0) p.z -= uSink * smoothstep(0.75, 0.95, -aPos.z / max(-uEye.z - uSink, 1.0));   // (uEye is already the eye's height over the sunken ground (viewheight.ts); what flies about as high as the eye stays beside it, the clouds go down with the ground)
   gl_Position = uVP * vec4(p, 1.0);
   // Keep each near shelf's original layer colour as its vertices move.
   vPos = uFar > 0.5 ? vec3(aPos.xy, z) : aPos;
@@ -421,7 +422,7 @@ export const SKY_FS = `#version 300 es
 precision highp float;
 in vec2 vN;
 uniform vec3 uF, uR, uU, uHor, uZen, uSun, uMoonD, uMoonR, uMoonU; uniform float uMoonK, uMoonDist, uMoonRad; uniform vec3 uAtm; uniform vec2 uTan, uPos; uniform vec4 uNight; uniform float uDay, uNoon, uHasStars, uHasMoon, uSpin, uTime, uFx, uSpace, uHigh, uDip;   // uSpace: 0 in the air .. 1 in space (the sky goes black, the stars come out and the layers fade)
-uniform sampler2D uMoon, uStars, uCirrus, uStrato, uCumulus, uMount, uTrees, uFarMap; uniform vec3 uBx, uBy, uBz; uniform float uHasFar; uniform vec4 uHas, uDrop; uniform float uHasT, uSea, uAltM, uEclP, uEclK, uBodyPal, uNoSun, uExpo, uDither;   /* uNoSun: 1 when the page draws the sun's disc itself */ float wobK = 1.0;   // uDrop: how far (degrees) the mountains, then the far, middle and near tree lines have sunk, the higher the eye   // uHas: which of cirrus, strato, cumulus, mountains are loaded; uHasT: the tree line
+uniform sampler2D uMoon, uStars, uCirrus, uStrato, uCumulus, uMount, uTrees, uFarMap; uniform vec3 uBx, uBy, uBz; uniform float uHasFar; uniform vec4 uHas, uDrop; uniform float uHasT, uSea, uAltM, uEclP, uBodyPal, uNoSun, uExpo, uDither;   /* uNoSun: 1 when the page draws the sun's disc itself */ float wobK = 1.0;   // uDrop: how far (degrees) the mountains, then the far, middle and near tree lines have sunk, the higher the eye   // uHas: which of cirrus, strato, cumulus, mountains are loaded; uHasT: the tree line
 out vec4 o;
 ${SCATTER_GLSL}
 float mh3(vec3 p) { return fract(sin(dot(p, vec3(127.1, 311.7, 74.7))) * 43758.5453); }
@@ -464,7 +465,7 @@ void main() {
   if (uMoonK >= 0.0 && uEclP > 0.0) {
     vec3 pe = vec3(0.0, 0.0, -uEclP);   // (the eye: up, at its height over the planet's centre in radii)
     float mlen = length(uMoonD * uMoonDist - pe);
-    moonA = normalize(uMoonD * uMoonDist - pe); moonAng = asin(min(1.0, uMoonRad / (uMoonRad + uEclK * max(mlen - uMoonRad, 0.0))));   // (uEclK: near the moon's sphere of influence the eye is drawn closer than it is, as the camera is, so the ball is as big here as it will be on arriving)
+    moonA = normalize(uMoonD * uMoonDist - pe); moonAng = asin(min(1.0, uMoonRad / max(mlen, uMoonRad)));   // (its true size: the ground's own view has pulled back to the true distance by the time this one takes over, viewheight.ts)
     moonU2 = normalize(uMoonU - moonA * dot(uMoonU, moonA)); moonR2 = normalize(cross(moonU2, moonA));
     ecv = eclipseAt(uSun, uMoonD * uMoonDist, uMoonRad, pe);
   }
@@ -737,6 +738,9 @@ export class WorldGL {
   curveC = 0;
   /** A globe world's planet: its radius in tiles (0 = none, the paraboloid above) and how far the ground is bent onto it (0 flat low down .. 1 a ball, from the height up). */
   planet = 0; curveK = 0;
+  /** How many tiles farther below the eye the ball is drawn (viewheight.ts), and the eye's height over it with that. */
+  sink = 0;
+  private get ballH() { return Math.max(0, -this.eye[2]) + this.sink; }
   /** A moon: no air (no atmosphere shell round the ball, grey ground, no haze) and, in the sky, the planet instead of a moon. */
   airless = false;
   /** A cube planet's face width in tiles (0 = none): the chart is wrapped onto the ball face by face (see the vertex shader). */
@@ -751,7 +755,7 @@ export class WorldGL {
   private cubeT: ReturnType<typeof shaderTables> | null = null; private cubeTN = -1;   // (the tables belong to one cube size: a body swap makes them again)
   /** The sine of how far the planet's rim has sunk below level for this eye: the tangent from the eye to the curved ground (z = curveC d^2) falls at 2 sqrt(curveC H). */
   dipSin() {
-    const H = Math.max(0, -this.eye[2]);
+    const H = this.ballH;
     if (this.planet > 0) { if (!(this.curveK > 0) || !(H > 0)) return 0; const q = this.planet / (this.planet + H); return this.curveK * Math.sqrt(1 - q * q); }   // (a ball: the tangent from the eye to it dips by acos(R / (R + H)) below level)
     if (!(this.curveC > 0) || !(H > 0)) return 0; const m = 2 * Math.sqrt(this.curveC * H); return m / Math.sqrt(1 + m * m); }
   /**
@@ -774,8 +778,8 @@ export class WorldGL {
   milkyway = true;
   /** The skybox layers a setting can hide: the cloud bands, the mountain range, the tree line. */
   skyClouds = true; skyMount = true; skyTrees = true;
-  /** The eye's true height over the ground (tiles; -1 = the drawn one) and how much nearer the other body is drawn than it is (1 = true size): see the sky shader's uEclK. */
-  eyeTrueH = -1; eyeNearK = 1;
+  /** The eye's true height over the ground (tiles; -1 = the drawn one): the other body stands and is sized by it. */
+  eyeTrueH = -1;
   private sunDir: Vec3 = [0, 0, -1]; private moonD: Vec3 = [0, 0, 1]; private moonR: Vec3 = [1, 0, 0]; private moonU: Vec3 = [0, 1, 0]; private moonK = -1; private moonDist = MOON_DIST; private moonRad = MOON_DIST * 0.062; private dayK = 1; private zenith: [number, number, number] = [0.3, 0.52, 0.85];                    // how much the camera stands on the ground (0 = the chase camera)
   readonly gl: WebGL2RenderingContext;
   private prog: WebGLProgram;
@@ -914,8 +918,8 @@ export class WorldGL {
       const pp = this.postProg = { bright: link(POST_VS, BRIGHT_FS), blur: link(POST_VS, BLUR_FS), comp: link(POST_VS, COMP_FS) };
       for (const [k, p, names] of [['bright', pp.bright, ['uTex', 'uPx', 'uThr']], ['blur', pp.blur, ['uTex', 'uDir']], ['comp', pp.comp, ['uScene', 'uBloom', 'uSunPos', 'uRays', 'uBloomK', 'uVig', 'uCrt', 'uSceneSz']]] as [string, WebGLProgram, string[]][]) for (const n of names) this.postLoc[k + '.' + n] = gl.getUniformLocation(p, n);
     } catch (e) { console.warn('3D glow pass unavailable:', e); this.postProg = null; }
-    for (const n of ['uF', 'uR', 'uU', 'uHor', 'uZen', 'uSun', 'uMoonD', 'uMoonR', 'uMoonU', 'uMoonK', 'uMoonDist', 'uMoonRad', 'uAtm', 'uTan', 'uNight', 'uDay', 'uNoon', 'uAltM', 'uEclP', 'uEclK', 'uBodyPal', 'uFarMap', 'uBx', 'uBy', 'uBz', 'uHasFar', 'uHasStars', 'uHasMoon', 'uMoon', 'uPos', 'uSpin', 'uSpace', 'uHigh', 'uDip', 'uStars', 'uTime', 'uCirrus', 'uStrato', 'uCumulus', 'uMount', 'uTrees', 'uHas', 'uDrop', 'uHasT', 'uSea', 'uFx']) this.skyLoc[n] = gl.getUniformLocation(sp, n);
-    for (const n of ['uMoonRock', 'uVP', 'uEye', 'uMoonDist', 'uMoonRad', 'uCurveC', 'uPlanet', 'uCurveK', 'uCubeN', 'uGS', 'uGE', 'uGSo', 'uFC', 'uFA', 'uFB', 'uFCell', 'uXA', 'uXT', 'uTex', 'uCut', 'uFog', 'uFogRange', 'uBase', 'uNight', 'uFx', 'uTime', 'uDay', 'uTileUv', 'uTerr', 'uFar', 'uGroundEnd', 'uParent', 'uParentGrid', 'uParentM', 'uRigid', 'uTerrace', 'uSurf', 'uGrey', 'uExtM', 'uSun', 'uMoonD', 'uMoonK', 'uSpaceK', 'uZen', 'uLight', 'uDbg', 'uFarSm', 'uFarUv', 'uFarM']) this.loc[n] = gl.getUniformLocation(prog, n);
+    for (const n of ['uF', 'uR', 'uU', 'uHor', 'uZen', 'uSun', 'uMoonD', 'uMoonR', 'uMoonU', 'uMoonK', 'uMoonDist', 'uMoonRad', 'uAtm', 'uTan', 'uNight', 'uDay', 'uNoon', 'uAltM', 'uEclP', 'uBodyPal', 'uFarMap', 'uBx', 'uBy', 'uBz', 'uHasFar', 'uHasStars', 'uHasMoon', 'uMoon', 'uPos', 'uSpin', 'uSpace', 'uHigh', 'uDip', 'uStars', 'uTime', 'uCirrus', 'uStrato', 'uCumulus', 'uMount', 'uTrees', 'uHas', 'uDrop', 'uHasT', 'uSea', 'uFx']) this.skyLoc[n] = gl.getUniformLocation(sp, n);
+    for (const n of ['uMoonRock', 'uVP', 'uEye', 'uSink', 'uMoonDist', 'uMoonRad', 'uCurveC', 'uPlanet', 'uCurveK', 'uCubeN', 'uGS', 'uGE', 'uGSo', 'uFC', 'uFA', 'uFB', 'uFCell', 'uXA', 'uXT', 'uTex', 'uCut', 'uFog', 'uFogRange', 'uBase', 'uNight', 'uFx', 'uTime', 'uDay', 'uTileUv', 'uTerr', 'uFar', 'uGroundEnd', 'uParent', 'uParentGrid', 'uParentM', 'uRigid', 'uTerrace', 'uSurf', 'uGrey', 'uExtM', 'uSun', 'uMoonD', 'uMoonK', 'uSpaceK', 'uZen', 'uLight', 'uDbg', 'uFarSm', 'uFarUv', 'uFarM']) this.loc[n] = gl.getUniformLocation(prog, n);
     this.vbo = gl.createBuffer()!; this.ibo = gl.createBuffer()!;
     const idx = new Uint16Array(MAX_QUADS * 6);
     for (let q = 0; q < MAX_QUADS; q++) { const v = q * 4; idx.set([v, v + 1, v + 2, v, v + 2, v + 3], q * 6); }
@@ -1114,11 +1118,12 @@ export class WorldGL {
       far = this.reach * 1.6 + D;
     }
     if (T && this.farMesh && !(c.fpv && c.fpv.k > 0)) {                 // flying: the same far mesh beyond the chunks the view needs, so the fells stand on the horizon
-      this.nearReach = Math.min(this.reach, 200 * this.drawK, 400); this.reach = Math.max(FAR_REACH, Math.max(0, -this.eye[2]) * 4); this.fogStart = Math.max(this.fogStart, 500); this.farOn = true;
+      this.nearReach = Math.min(this.reach, 200 * this.drawK, 400); this.reach = Math.max(FAR_REACH, this.ballH * 4); this.fogStart = Math.max(this.fogStart, 500); this.farOn = true;
       far = Math.max(far, this.reach * 1.05 + D);
     }
     if (this.nearCap < Infinity && this.nearReach > 0) this.nearReach = Math.min(this.nearReach, this.nearCap);
     far = Math.max(far, this.skyRadius * 1.05 + D);
+    if (this.sink > 0) { this.reach = Math.max(this.reach, this.ballH * 4); far = Math.max(far, (this.ballH + this.planet) * 1.05); }   // (the whole ball in front of the far plane and the haze, from the nose too)
     const a = 1 / tanY, asp = c.W / c.H, e = this.eye;
     // view * projection, column-major: clip = P * V * p, with V's rows r, u, -f
     const vr = [r[0], u[0], -f[0], 0, r[1], u[1], -f[1], 0, r[2], u[2], -f[2], 0, -dot(r, e), -dot(u, e), dot(f, e), 1];
@@ -1344,7 +1349,7 @@ export class WorldGL {
       gl.uniform3f(L.uHor, this.sky[0], this.sky[1], this.sky[2]); gl.uniform3f(L.uZen, this.zenith[0], this.zenith[1], this.zenith[2]);
       gl.uniform3f(L.uSun, this.sunDir[0], this.sunDir[1], this.sunDir[2]); gl.uniform2f(L.uTan, this.tanX, this.tanY);
       gl.uniform3f(L.uMoonD, this.moonD[0], this.moonD[1], this.moonD[2]); gl.uniform3f(L.uMoonR, this.moonR[0], this.moonR[1], this.moonR[2]); gl.uniform3f(L.uMoonU, this.moonU[0], this.moonU[1], this.moonU[2]); gl.uniform1f(L.uMoonK, this.moonK); gl.uniform1f(L.uMoonDist, this.moonDist); gl.uniform1f(L.uMoonRad, this.moonRad);
-      { const R = this.planet, ok = R > 0 && this.curveK > 0 && !this.airless, H = Math.max(0, -this.eye[2]); gl.uniform3f(L.uAtm, ok ? R : 0, R + H, 0.06 * Math.max(R, 1)); }   // (the shell of air: scale height 6 % of the radius)
+      { const R = this.planet, ok = R > 0 && this.curveK > 0 && !this.airless, H = this.ballH; gl.uniform3f(L.uAtm, ok ? R : 0, R + H, 0.06 * Math.max(R, 1)); }   // (the shell of air: scale height 6 % of the radius)
       gl.uniform4f(L.uNight, nt[0], nt[1], nt[2], nt[3]); gl.uniform1f(L.uDay, this.seenDay().day); gl.uniform1f(L.uNoon, this.noonK); gl.uniform1f(L.uTime, performance.now() / 1000);
       gl.uniform1f(L.uSpace, this.space); gl.uniform1f(L.uHigh, this.highK()); gl.uniform1f(L.uDip, this.dipSin()); gl.uniform1f(L.uFx, this.fx ? 1 : 0); gl.uniform1f(L.uHasStars, this.starsTex && this.milkyway ? 1 : 0); gl.uniform1f(L.uSpin, this.spin);
       gl.uniform2f(L.uPos, Math.tanh(this.eye[0] / 400) * 400, Math.tanh(this.eye[1] / 400) * 400);   // (the position is squashed to +-400 tiles: the shift changes with the azimuth, so a big shift would squeeze and stretch the clouds; this keeps every layer within about 9% of its width)
@@ -1359,7 +1364,7 @@ export class WorldGL {
         const m = this.terrain ? Math.max(0, -this.eye[2] / 0.18) : 0, dg = (d: number) => Math.atan(m / d) * 180 / Math.PI;
         gl.uniform4f(L.uDrop, dg(2500), dg(1800), dg(1100), dg(650));
         gl.uniform1f(L.uAltM, m); gl.uniform1f(L.uBodyPal, this.airless ? 1 : 0);
-        gl.uniform1f(L.uEclP, this.moonK >= 0 && this.planet > 0 ? 1 + (this.eyeTrueH >= 0 ? this.eyeTrueH : Math.max(0, -this.eye[2])) / this.planet : 0); gl.uniform1f(L.uEclK, this.eyeNearK);
+        gl.uniform1f(L.uEclP, this.moonK >= 0 && this.planet > 0 ? 1 + (this.eyeTrueH >= 0 ? this.eyeTrueH : Math.max(0, -this.eye[2])) / this.planet : 0);
       } gl.uniform1f(L.uSea, this.terrain ? 1 : 0);
       lt.forEach((t, i) => { gl.activeTexture(gl.TEXTURE3 + i); gl.bindTexture(gl.TEXTURE_2D, t); gl.uniform1i(L[names[i]], 3 + i); });   // (units 3..7)
       gl.activeTexture(gl.TEXTURE0);
@@ -1367,7 +1372,7 @@ export class WorldGL {
     }
     gl.useProgram(this.prog);
     gl.uniformMatrix4fv(this.loc.uVP, false, this.relativeVP);
-    gl.uniform3f(this.loc.uEye, this.eye[0], this.eye[1], this.eye[2]); gl.uniform1f(this.loc.uCurveC, this.curveC); gl.uniform1f(this.loc.uPlanet, this.planet); gl.uniform1f(this.loc.uCurveK, this.curveK);
+    gl.uniform3f(this.loc.uEye, this.eye[0], this.eye[1], this.eye[2] - this.sink); gl.uniform1f(this.loc.uSink, this.sink); gl.uniform1f(this.loc.uCurveC, this.curveC); gl.uniform1f(this.loc.uPlanet, this.planet); gl.uniform1f(this.loc.uCurveK, this.curveK);
     if (this.planet > 0 && this.cubeN > 0) {   // (the cube planet: its faces and extensions, and the eye's frame on the ball: up, east and south at its place)
       if (!this.cubeT || this.cubeTN !== cubeSize()) { this.cubeT = shaderTables(); this.cubeTN = cubeSize(); } const T = this.cubeT, fr = eyeFrame(this.eye[0], this.eye[1]);
       gl.uniform1f(this.loc.uCubeN, this.cubeN); gl.uniform3fv(this.loc.uFC, T.c); gl.uniform3fv(this.loc.uFA, T.a); gl.uniform3fv(this.loc.uFB, T.b); gl.uniform2fv(this.loc.uFCell, T.cell); gl.uniform4fv(this.loc.uXA, T.xa); gl.uniform2fv(this.loc.uXT, T.xt);
@@ -1768,13 +1773,13 @@ export class WorldGL {
 
   /** Draw the tiles of a planet face that can be seen: not over the horizon, and not wholly outside the view (adjacent ones in one call). */
   private drawTiles(t: NonNullable<NonNullable<typeof this.farMesh>[number]['tiles']>) {
-    const gl = this.gl, fr = this.eyeFr!, R = this.planet, h = Math.abs(this.eye[2]), hill = 0.06 * R, nt2 = t.nt * t.nt, vp = this.vp, ex = this.eye[0], ey = this.eye[1];
+    const gl = this.gl, fr = this.eyeFr!, R = this.planet, h = this.ballH, hill = 0.06 * R, nt2 = t.nt * t.nt, vp = this.vp, ex = this.eye[0], ey = this.eye[1];
     gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, t.ibo);
     let runStart = -1;
     for (let k = 0; k <= nt2; k++) {
       let show = false;
       if (k < nt2) {
-        show = tileShown([t.caps[k * 4], t.caps[k * 4 + 1], t.caps[k * 4 + 2]], t.caps[k * 4 + 3], fr, R, h, hill, ex, ey, vp);
+        show = tileShown([t.caps[k * 4], t.caps[k * 4 + 1], t.caps[k * 4 + 2]], t.caps[k * 4 + 3], fr, R, h, hill, ex, ey, vp, this.sink);
         if (show) this.tilesDrawn++; else this.tilesCulled++;
       }
       if (show && runStart < 0) runStart = k;
@@ -1785,7 +1790,7 @@ export class WorldGL {
   /** Is planet face `fi` wholly over the horizon (see `faceOverHorizon`; `?dbg=nofacecull` draws them all)? */
   private faceHidden(fi: number): boolean {
     const up = this.eyeUp, R = this.planet; if (!up || (dbgOn('nofacecull') || dbgOn('nolod'))) return false;
-    return faceOverHorizon(fi, up, R, Math.abs(this.eye[2]), 0.06 * R);   // (the tallest ground is ~50 tiles on the 2139-tile planet; |z| is the eye's height whichever way z points)
+    return faceOverHorizon(fi, up, R, this.ballH, 0.06 * R);   // (the tallest ground is ~50 tiles on the 2139-tile planet; |z| is the eye's height whichever way z points)
   }
 
   /** Is this chunk on the GPU, ready to draw (its texture and, on hills, its mesh)? (the loading screen waits for the ring round the plane) */

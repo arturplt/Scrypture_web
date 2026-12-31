@@ -26,8 +26,8 @@ const W = 264, H = 168, CX = W / 2, CY = H / 2;   // (the flat fallback picture)
 const clock = (s: number) => { const m = Math.floor(Math.max(0, s) / 60); return `${m}:${String(Math.floor(Math.max(0, s) % 60)).padStart(2, '0')}`; };
 
 const deg = (psi: number) => (((90 - (psi * 180) / Math.PI) % 360) + 360) % 360, psiOf = (compass: number) => ((90 - compass) * Math.PI) / 180;   // (the chart's heading and the compass's)
-export function NodePlanner({ glider, space, round, demo, onToOrbit, nodeRef, sas, moonAlt, onFly, onWarpTo, landing, onLand, trip, onTrip, autoWarp, onAutoWarp, onAscend, onClose, t }: {
-  glider: () => Glider | null; space: () => SpaceState | null; round: boolean; demo: () => SpaceState | null; onToOrbit: () => void; nodeRef: MutableRefObject<Node | null>; sas: () => Sas; moonAlt: number; onFly: () => void; onWarpTo: (kind: 'ap' | 'pe' | 'soi') => void; landing: () => string | null; onLand: (on: boolean) => void; trip: () => string | null; onTrip: () => void; autoWarp: boolean; onAutoWarp: (on: boolean) => void;
+export function NodePlanner({ glider, space, round, demo, onToOrbit, nodeRef, sas, moonAlt, onFly, onWarpTo, landing, onLand, trip, onTrip, home, onHome, autoWarp, onAutoWarp, onAscend, onClose, t }: {
+  glider: () => Glider | null; space: () => SpaceState | null; round: boolean; demo: () => SpaceState | null; onToOrbit: () => void; nodeRef: MutableRefObject<Node | null>; sas: () => Sas; moonAlt: number; onFly: () => void; onWarpTo: (kind: 'ap' | 'pe' | 'soi') => void; landing: () => string | null; onLand: (on: boolean) => void; trip: () => string | null; onTrip: () => void; home: () => { can: boolean; phase: string | null; note: string | null }; onHome: (on: boolean) => void; autoWarp: boolean; onAutoWarp: (on: boolean) => void;
   onAscend: (apo: number, psi: number) => void; onClose: () => void; t: T;
 }) {
   const coarse = useCoarse(), win3 = useFloatingWindow('planner'), big = useBigView('planner', [276, 224], [500, 380], win3.layout), W3 = big.W, H3 = big.H, camRef = useRef<Cam>(defaultCam()), sceneRef = useRef<Scene | null>(null), [focus, setFocus] = useState<Focus>('fit');
@@ -102,14 +102,15 @@ export function NodePlanner({ glider, space, round, demo, onToOrbit, nodeRef, sa
             {round ? <PixelButton size="compact" scale={1} variant="red" onClick={onToOrbit}>{t('guideOrbit')}</PixelButton> : null}
             <span className="np-mline">{round ? t('tripOnGround') : t('tripFlat')}</span>
           </div>)}
-        {sp && (() => { const tr = trip(), going = tr === 'burn' || tr === 'coast', ph = sp.body === 'moon' ? landing() : null; return (   // the one-tap trip: to the moon from orbit, and down to the ground once there
+        {sp && (() => { const tr = trip(), going = tr === 'burn' || tr === 'coast', hm = home(), ph = sp.body === 'moon' ? landing() : null; return (   // the one-tap trip: to the moon from orbit, and down to the ground once there
           <div className="np-mission">
             <div className="np-mcol">
               <PixelButton size="compact" scale={1} variant="red" onClick={onToOrbit} disabled={going || !!ph}>{t('guideOrbit')}</PixelButton>
               {sp.body === 'planet' ? <PixelButton size="compact" scale={1} variant={going ? 'green' : 'red'} onClick={onTrip} disabled={going}>{going ? t('tripGoing') : t('tripGo')}</PixelButton>
                 : <PixelButton size="compact" scale={1} variant={ph ? 'green' : 'red'} onClick={() => onLand(!ph)}>{ph ? t('landStop') : t('landStart')}</PixelButton>}
+              {(hm.can || hm.phase) && <PixelButton size="compact" scale={1} variant={hm.phase ? 'green' : 'red'} onClick={() => onHome(!hm.phase)}>{hm.phase ? t('homeStop') : t('homeGo')}</PixelButton>}
             </div>
-            <span className="np-mline">{tr ? t(`trip_${tr}` as Key) : ph ? `${t('landAuto')}: ${t(`landPhase_${ph}` as Key)}` : sp.body === 'planet' ? t('tripHint') : t('landHint')}</span>
+            <span className="np-mline">{hm.phase || hm.note ? t(`home_${hm.phase ?? hm.note}` as Key) : tr ? t(`trip_${tr}` as Key) : ph ? `${t('landAuto')}: ${t(`landPhase_${ph}` as Key)}` : sp.body === 'planet' ? t('tripHint') : t('landHint')}</span>
           </div>); })()}
         <canvas ref={cv} width={sv ? W3 : W} height={sv ? H3 : H} className="np-cv" aria-hidden="true" {...(sv ? camCtl : {})} />
         {sv && <div className="np-btns">

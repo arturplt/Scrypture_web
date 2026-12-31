@@ -66,12 +66,12 @@ export interface EyeFrame { up: V3; east: V3; south: V3 }
  * position and `vp` the view-projection matrix. The view test mirrors the vertex shader's turn of the ball under the eye (vertex shader: `q`), and is made only where the ground is wholly on
  * the ball (0.4 R from the eye; the shader eases the nearer ground in from the flat chart), so nearer tiles are always drawn.
  */
-export function tileShown(c: V3, rad: number, fr: EyeFrame, R: number, h: number, hill: number, ex: number, ey: number, vp: ArrayLike<number>): boolean {
+export function tileShown(c: V3, rad: number, fr: EyeFrame, R: number, h: number, hill: number, ex: number, ey: number, vp: ArrayLike<number>, sink = 0): boolean {   // (sink: how much farther down the ball is drawn, viewheight.ts)
   if (capOverHorizon(c, rad, fr.up, R, h, hill)) return false;
   const ang = Math.acos(Math.max(-1, Math.min(1, c[0] * fr.up[0] + c[1] * fr.up[1] + c[2] * fr.up[2])));
   if (R * (ang - rad) <= 0.4 * R) return true;
   const wx = (c[0] - fr.up[0]) * R, wy = (c[1] - fr.up[1]) * R, wz = (c[2] - fr.up[2]) * R;
-  const qx = ex + wx * fr.east[0] + wy * fr.east[1] + wz * fr.east[2], qy = ey + wx * fr.south[0] + wy * fr.south[1] + wz * fr.south[2], qz = -(wx * fr.up[0] + wy * fr.up[1] + wz * fr.up[2]);
+  const qx = ex + wx * fr.east[0] + wy * fr.east[1] + wz * fr.east[2], qy = ey + wx * fr.south[0] + wy * fr.south[1] + wz * fr.south[2], qz = sink - (wx * fr.up[0] + wy * fr.up[1] + wz * fr.up[2]);
   return sphereInView(vp, qx, qy, qz, (2 * R * Math.sin(Math.min(rad, Math.PI) / 2) + hill) * 1.05);
 }
 
