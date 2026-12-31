@@ -1,8 +1,9 @@
+import { chunkBuffers, farBuffers } from '../domain/terrainBuffers';
 import { describe, expect, it } from 'vitest';
 import { ChunkClient, FarClient, type WorkerLike } from './chunkClient';
 import { ChunkHost, type FromWorker, type ToWorker } from '../workers/chunkHost';
-import { BLOCK_BYTES, BLOCK_TABLE_BYTES, SHEET_COLS, SHEET_ROWS, blockIndex, blocksFromTable, buildChunk, type Deco } from '../domain/chunkbuild';
-import { World, WATER, tileKey, type WorldOp } from '../domain/worldgen';
+import { BLOCK_BYTES, BLOCK_TABLE_BYTES, SHEET_COLS, SHEET_ROWS, blockIndex, blocksFromTable, buildChunk, meshSig, type Deco } from '../domain/chunkbuild';
+import { CHUNK, World, WATER, tileKey, type WorldOp } from '../domain/worldgen';
 import { TerraceField, terraceChunkMesh, terraceFarMesh } from '../domain/terrace';
 
 const table = () => {
@@ -23,7 +24,10 @@ function loopback(opts: { crash?: boolean; silent?: boolean } = {}): WorkerLike 
     if (opts.crash && m.t === 'build') { setTimeout(() => w.onmessage?.({ data: { t: 'error', message: 'boom', id: m.id } }), 0); return; }
     setTimeout(() => host.message(m), 0);
   } };
-  const host = new ChunkHost((m: FromWorker) => { setTimeout(() => w.onmessage?.({ data: m }), 0); }, fn => { setTimeout(fn, 0); });
+  const host = new ChunkHost((m: FromWorker, transfer) => {
+    const data = structuredClone(m, { transfer });
+    setTimeout(() => w.onmessage?.({ data }), 0);
+  }, fn => { setTimeout(fn, 0); });
   return w;
 }
 const wait = (ms = 5) => new Promise(r => setTimeout(r, ms));
@@ -100,9 +104,12 @@ describe('the chunk client and host', () => {
     await until(() => { for (const [cx, cy] of [[0, 0], [1, 0]]) if (!got.some(b => b.cx === cx)) c.request(cx, cy); got.push(...c.tick(0, 0)); return got.length >= 2; });
     const fld = main.field!;
     for (const b of got) {
-      const want = terraceChunkMesh(fld.grid(b.cx, b.cy).e, b.cx, b.cy, (x, y) => fld.waterSheetAt(x, y), (x, y) => fld.heightAt(x, y));
+      const raw = terraceChunkMesh(fld.grid(b.cx, b.cy).e, b.cx, b.cy, (x, y) => fld.waterSheetAt(x, y), (x, y) => fld.heightAt(x, y));
+      const want = chunkBuffers(raw, b.cx, b.cy, CHUNK);
+      expect(b.mesh?.sig).toBe(meshSig(raw));
+      expect([b.mesh?.zMin, b.mesh?.zMax]).toEqual([want.zMin, want.zMax]);
       expect(b.mesh, `${b.cx} has a mesh`).toBeDefined();
-      for (const k of ['pos', 'nrm', 'idx', 'sub', 'wpos', 'widx', 'wkind'] as const) expect(b.mesh![k], `${b.cx} ${k}`).toEqual(want[k]);
+      for (const k of ['vertices', 'idx', 'water', 'widx'] as const) expect(b.mesh![k], `${b.cx} ${k}`).toEqual(want[k]);
     }
     expect(got.find(b => b.cx === 0)!.mesh!.widx.length).toBeGreaterThan(0);   // (the water over the filled tiles is in it)
     c.terminate();
@@ -199,6 +206,19 @@ describe('the chunk client and host', () => {
 });
 
 describe('the far level worker', () => {
+  it('transfers globe culling caps and then switches back to an endless ring', async () => {
+    const far = new FarClient(() => loopback());
+    far.request(42, 0, 0, 112, 560, false, 0, 1120, 1, 0.02);
+    const face = await until(() => far.take() ?? undefined);
+    expect(face.buffers.caps?.length).toBe(5 * 5 * 4);
+    expect(face.buffers.bounds).toBeUndefined();
+    far.request(42, 0, 0, 32, 320, true);
+    const ring = await until(() => far.take() ?? undefined);
+    expect(ring.buffers.bounds?.length).toBe(7 * 7 * 6);
+    expect(ring.buffers.caps).toBeUndefined();
+    expect(ring.buffers.smooth).toBe(false);
+    far.terminate();
+  });
   it('builds a level exactly as the generator does, with no world sent to it, one at a time', async () => {
     const w = loopback(), far = new FarClient(() => w);
     far.request(9, 64, -32, 32, 320, false);
@@ -208,7 +228,7 @@ describe('the far level worker', () => {
     let r = g.next(); while (!r.done) r = g.next();
     const want = r.value;
     expect([got.cols, got.rows, got.step, got.cx, got.cy]).toEqual([want.cols, want.rows, want.step, want.cx, want.cy]);
-    expect(got.pos).toEqual(want.pos); expect(got.col).toEqual(want.col);
+    expect(got.buffers).toEqual(farBuffers(want, 0, false));
     expect(w.log.filter(m => m.t === 'far').length).toBe(1);
     far.request(9, 0, 0, 12, 240, true);                       // (the next one goes once the first was taken)
     expect((await until(() => far.take() ?? undefined)).step).toBe(12);
@@ -220,5 +240,30 @@ describe('the far level worker', () => {
     expect(far.active).toBe(false);
     far.request(1, 0, 0, 32, 320, false);
     expect(far.take()).toBeNull();
+  });
+});
+
+describe('several workers', () => {
+  it('share the builds, all hear of every change, and one that fails stops them all', () => {
+    const sent: any[][] = [], ws: any[] = [], gone: number[] = [];
+    const c = new ChunkClient(() => { const i = ws.length; sent.push([]); const w = { postMessage: (m: any) => { sent[i].push(m); }, onmessage: null, onerror: null, terminate: () => { gone.push(i); } }; ws.push(w); return w as any; },
+      { seed: 1, kind: 'hills' as any, changes: [], table: new Uint8ClampedArray(8), ops: [] }, { workers: 2, maxInFlight: 2 });
+    expect(sent.map(m => m[0].t)).toEqual(['init', 'init']); expect(sent[0][0].table).not.toBe(sent[1][0].table);
+    ws[1].onmessage({ data: { t: 'ready' } });
+    const ask = () => { for (let i = 0; i < 6; i++) c.request(i, 0); };
+    ask(); c.tick(8, 8);
+    expect(sent[0].filter(m => m.t === 'build')).toHaveLength(0);            // still starting: nothing for it yet
+    expect(sent[1].filter(m => m.t === 'build').map(m => m.cx)).toEqual([0, 1]);
+    ws[0].onmessage({ data: { t: 'ready' } }); c.push({} as any); ask(); c.tick(8, 8);
+    expect(sent.map(m => m.filter(x => x.t === 'ops').length)).toEqual([1, 1]);
+    expect(sent[0].filter(m => m.t === 'build').map(m => m.cx)).toEqual([2, 3]);
+    ws[0].onerror(new Error('gone')); expect(c.state).toBe('failed'); expect(gone).toEqual([0, 1]);
+  });
+  it('a chunk with no use any more is dropped from the queue', () => {
+    const sent: any[] = []; let w: any;
+    const c = new ChunkClient(() => (w = { postMessage: (m: any) => { sent.push(m); }, onmessage: null, onerror: null, terminate() {} }), { seed: 1, kind: 'hills' as any, changes: [], table: new Uint8ClampedArray(8), ops: [] });
+    w.onmessage({ data: { t: 'ready' } }); c.cost = cx => (cx < 0 ? Infinity : -cx);
+    for (const x of [-1, 0, 1]) c.request(x, 0); c.tick(0, 0);
+    expect(sent.filter(m => m.t === 'build').map(m => m.cx)).toEqual([1, 0]); expect(c.busy).toBe(2);
   });
 });

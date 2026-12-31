@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { fpvAttitude, fpvBasis, fpvEase, CAM_MODES, FLYBY_LEAD, MIN_EYE_H, ZOOM_DEFAULT, ZOOM_RANGE, flybyStep, newFlyby, nextCamMode, orbitEye, pinchBy, zoomBy, type CamMode } from './cameraman';
+import { cliffLift, fpvAttitude, fpvBasis, fpvEase, CAM_MODES, FLYBY_LEAD, MIN_EYE_H, ZOOM_DEFAULT, ZOOM_RANGE, flybyStep, newFlyby, nextCamMode, orbitEye, pinchBy, zoomBy, type CamMode } from './cameraman';
 
 describe('camera modes', () => {
   it('the mode cycle goes chase -> free -> fpv -> flyby -> duel -> chase', () => {
@@ -89,4 +89,18 @@ describe('the FPV attitude', () => {
     expect(off).toBeGreaterThan(0); expect(off).toBeLessThan(on); expect(on).toBeLessThanOrEqual(0.4); expect(top).toBeGreaterThan(1.39);
   });
   it('the heading takes the short way round', () => { expect(fpvEase({ h: 3.1, p: 0, phi: 0 }, { h: -3.1, p: 0, phi: 0 }, 0, 0, 0.1).h).toBeGreaterThan(3.1); });
+});
+
+describe('the chase camera round cliffs', () => {
+  const plane = { x: 0, y: 0, h: 10 }, eye = { x: -20, y: 0, h: 12 };
+  it('stays put in the open, rises over a cliff behind the plane, and over a ridge between them', () => {
+    expect(cliffLift(eye, plane, () => 5, 1)).toBe(0);
+    expect(cliffLift(eye, plane, x => (x < -15 ? 14 : 0), 1)).toBeGreaterThanOrEqual(3);
+    const ridge = (x: number) => (Math.abs(x + 10) < 2.5 ? 13 : 0), up = cliffLift(eye, plane, ridge, 1);
+    expect(eye.h + up + (plane.h - eye.h - up) * 0.5).toBeGreaterThanOrEqual(13);
+  });
+  it('comes up to a cliff without a jump: a smooth rise ahead gives a smooth lift', () => {
+    let last = 0, worst = 0; for (let s = 0; s < 40; s += 0.1) { const up = cliffLift({ ...eye, x: eye.x - s }, { ...plane, x: -s }, x => Math.max(0, Math.min(25, (-x - 25) * 0.8)), 1); worst = Math.max(worst, Math.abs(up - last)); last = up; }
+    expect(worst).toBeLessThan(1);
+  });
 });

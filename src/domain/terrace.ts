@@ -754,12 +754,15 @@ export class TerraceField {
    */
   adoptGrid(cx: number, cy: number, e: Float32Array, base: Float32Array | undefined, at: number): boolean {
     const key = (cx + 32768) * 65536 + (cy + 32768);
-    if (this.grids.has(key) || e.length !== TERRACE_G * TERRACE_G || this.allAt > at || (this.touchedAt.get(key) ?? 0) > at) return false;
+    if (this.grids.has(key) || e.length !== TERRACE_G * TERRACE_G || !this.untouchedSince(cx, cy, at)) return false;
     this.grids.set(key, base ? { e, base } : { e });
     if (this.grids.size > this.max) this.grids.delete(this.grids.keys().next().value!);
     if (this.touchedAt.size > 8192) { this.touchedAt.clear(); this.allAt = this.epoch; }   // (a long game: forget the old touches, and refuse anything asked before now)
     return true;
   }
+
+  /** Has the ground of this chunk stayed as it was at epoch `at`? (What was worked out elsewhere then still holds.) */
+  untouchedSince(cx: number, cy: number, at: number): boolean { return this.allAt <= at && (this.touchedAt.get((cx + 32768) * 65536 + (cy + 32768)) ?? 0) <= at; }
 
   // ---- water laid over the ground (ponds, tarns) --------------------------------------------------------------------------------------
   /** Tiles with water standing on them: the shelf (layer class) their sheet lies at. A flooded tile is lifted to that shelf, so a pond is a flat sheet. Kept apart from the noise, so the natural ground is still there to ask about. */
@@ -1058,6 +1061,7 @@ export function terraceChunkMesh(e: Float32Array, cx: number, cy: number, waterT
         if ((es[a] < t) !== (es[b] < t)) { const s = (t - es[a]) / (es[b] - es[a]); q.push(xs[a] + (xs[b] - xs[a]) * s, ys[a] + (ys[b] - ys[a]) * s); }
       }
       if (q.length < 4 || Math.hypot(q[0] - q[2], q[1] - q[3]) < 1e-6) continue;
+      if ((q[3] - q[1]) * wx - (q[2] - q[0]) * wy < 0) q.push(...q.splice(0, 2));   // (its ends in the order that winds it like the shelves, seen from the side it faces: the graphics card can then skip the walls that face away)
       const top = TERRACE_STEP * t, bot = TERRACE_STEP * (t - 1);
       const wv = waterTop ? waterTop((q[0] + q[2]) / 2, (q[1] + q[3]) / 2) : -1, wl = wv < 0 ? (t <= 0 ? 0 : -1) : Math.floor(wv + 1e-9), wd = wl >= t ? depthOf(wl, t - 1) : 0;   // (a wall standing in water, up to its top at the surface or under it, carries the depth of its foot)
       const [n0x, n0y] = facing(q[0], q[1], wx, wy), [n1x, n1y] = facing(q[2], q[3], wx, wy);   // (the same at both ends of every piece that meets there, so the shading runs on across them)

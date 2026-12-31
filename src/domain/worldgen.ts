@@ -387,6 +387,16 @@ export class World {
     }
     return g;
   }
+  /** A chunk's own tiles and biomes before any change (copies), for another world of the same seed to `adoptTiles`. */
+  ownTiles(cx: number, cy: number): { t: Uint8Array; b: Uint8Array } { const g = this.base(cx, cy); return { t: g.t.slice(), b: g.b.slice() }; }
+  /** Take a chunk's tiles from the worker instead of working them out again (the height grids and noise of nine chunks): only if this world has none, and its ground has not changed since epoch `at`. */
+  adoptTiles(cx: number, cy: number, g: { t: Uint8Array; b: Uint8Array }, at: number): boolean {
+    const key = tileKey(cx, cy);
+    if (this.cache.has(key) || g.t.length !== SIDE * SIDE || g.b.length !== SIDE * SIDE || (this.field && !this.field.untouchedSince(cx, cy, at))) return false;
+    this.cache.set(key, g);
+    if (this.cache.size > 2000) this.cache.delete(this.cache.keys().next().value!);
+    return true;
+  }
   /** A chunk's 16 x 16 terrain with the changes laid over it, for the maps: from the cache when it is there, otherwise generated and not kept (a map that reads hundreds of chunks must not push out the ones the game is drawing). */
   chunkTerrain(cx: number, cy: number): Uint8Array {
     const g = this.cache.get(tileKey(cx, cy)) ?? (this.mapField ? generateTerraceChunk(cx, cy, this.mapField) : this.gen(cx, cy));

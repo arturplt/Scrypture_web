@@ -14,14 +14,15 @@
  * with distance, so ground that is not drawn beyond the far limit is never missed.
  * All sprites come from one atlas: the sheet plus a few extra cells (shadow, a white dot, a haze gradient, the cloud pictures).
  */
-import type { TerraceMesh } from '../domain/terrace';
+import { chunkBuffers, packFarRange, TERRAIN_STRIDE as FLOATS, type ChunkBuffers, type FarSource, type FarBuffers } from '../domain/terrainBuffers';
 import { shaderTables, eyeFrame, faceOverHorizon, netToDir, extMargin, cubeSize, FACES } from '../domain/cube';
 import { GLOBE_MAP_W, GLOBE_MAP_H } from '../domain/globemap';
 import { tiledIndices, tileCaps, tileShown, gridTileBounds, ringTileShown, chunkShown } from '../domain/facetiles';
 import { eclipseCoverReal, MOON_DIST, type SkyState } from '../domain/celestial';
 import { TILE_PX, sunElevation } from '../domain';
 import { bandGlsl, ttgGlsl } from '../domain/terrace';
-import { dbgBits, dbgOn } from '../domain/dbg';
+import { bendOffset, planeAxes, shadowPieces } from '../domain/planeFit';
+import { dbgBit, dbgBits, dbgOn } from '../domain/dbg';
 import { CLOUD_W, CLOUD_H, loadSkyBands, silhouette } from './cloudsprites';
 import { FLAME_W, FLAME_H, BOLT_W, BOLT_H } from './firesprites';
 import { BEAVER_W, BEAVER_H } from './beaversprites';
@@ -65,10 +66,39 @@ vec3 inscatter(float am, float cg, float se, float e) {
 vec3 scatter(float e, float cg, float se) { return 1.0 - exp(-inscatter(airmass(e), cg, se, e)); }
 `;
 
+const contourStep = (step: number) => Math.min(64, Math.max(1, 2 ** Math.round(Math.log2(step / 2.5))));
+
 const VS = `#version 300 es
 in vec3 aPos; in vec2 aUv; in vec4 aCol;
-uniform float uFar, uFarSm, uHole, uBand, uTerrace, uSink; uniform vec2 uFarUv; uniform int uDbg;   // (uDbg: the ?dbg= bisect switches, see domain/dbg.ts)
-// (a far level is sunk a little where it overlaps the finer ground, see below)
+uniform float uFar; uniform vec2 uFarUv; uniform bool uRigid;
+uniform highp sampler2D uParent;
+uniform vec4 uParentGrid; // origin, inverse spacing, fine weight
+uniform float uGroundEnd;
+out float vDetail; out vec3 vParent;
+
+// Same diagonal as farIndices. Sampling the triangles avoids rounding off ridges
+// differently on the two sides of a transition.
+float terrainZ(float dist) {
+  if (uParentGrid.z <= 0.0 || (uFar < 0.5 && aPos.z >= 0.0)) return aPos.z;
+  float detail = uParentGrid.w * (1.0 - smoothstep(0.68 * uGroundEnd, uGroundEnd, dist));
+  if (detail >= 1.0) return aPos.z;
+  vec2 q = (aPos.xy - uParentGrid.xy) * uParentGrid.z;
+  vec2 last = vec2(textureSize(uParent, 0) - 1);
+  // A globe chart can extend past the parent face. Never stretch its border texels.
+  vec2 border = min(q, last - q);
+  float k = (1.0 - detail) * smoothstep(0.0, 1.0, min(border.x, border.y));
+  if (k <= 0.0) return aPos.z;
+  ivec2 cell = ivec2(floor(q));
+  vec2 t = fract(q);
+  float a = texelFetch(uParent, cell, 0).r;
+  float b = texelFetch(uParent, cell + (t.x > t.y ? ivec2(1,0) : ivec2(0,1)), 0).r;
+  float c = texelFetch(uParent, cell + ivec2(1), 0).r;
+  float z = a * (1.0 - max(t.x,t.y)) + b * abs(t.x-t.y) + c * min(t.x,t.y);
+  vec2 grad = vec2(a - b, b - c) * uParentGrid.z;
+  vParent = vec3(t.x > t.y ? grad : grad.yx, -z);
+  vDetail = 1.0 - k;
+  return mix(aPos.z, z, k);
+}
 uniform mat4 uVP; uniform vec3 uEye; uniform float uCurveC, uPlanet, uCurveK, uCubeN, uExtM; uniform vec3 uGS, uGE, uGSo, uFC[6], uFA[6], uFB[6]; uniform vec2 uFCell[6], uXT[24]; uniform vec4 uXA[24];   // uCurveC: the planet's curve high up (tiles of drop per tile squared of distance from the eye; 0 low down). A cube-planet world is a true ball instead: uPlanet its radius in tiles (0 = no ball), uCurveK how far the ground has been bent onto it (0 flat .. 1), uCubeN a face's width in tiles; uFC/uFA/uFB/uFCell the six faces (centre, net-x axis, net-y axis, net cell), uXA/uXT the 24 extensions past a face's side (see cube.ts), uGS/uGE/uGSo the eye's up, east and south on the ball
 out vec2 vUv; out vec4 vCol; out vec3 vPos, vW; out float vSD; out vec3 vSl;   // vW: where the point is in the plane's own space once it is wrapped onto the ball (vPos is its place on the net, which for another face is thousands of tiles from the eye)
    // vSl: (a far level of smooth ground) the height's slope east and south at the vertex, and the height's plane at the origin, see the fragment shader   // vSD: the distance over the ball from the point under the eye (a cube planet), what the far levels' hole and bands are measured in
@@ -93,30 +123,38 @@ vec4 chartDir(vec2 q) {
   }
   return faceDir(q);
 }
-void main() { vec3 p = aPos; vec2 d = p.xy - uEye.xy; vSD = 0.0;
+void main() {
+  vSD = 0.0; vDetail = 1.0; vParent = vec3(0.0, 0.0, -aPos.z);
+  // Rigid meshes arrive in eye-relative tiles. Bending each wing onto the map would shear
+  // the plane near a face edge and scale it with altitude. Keep absolute positions for lighting.
+  if (uRigid) {
+    gl_Position = uVP * vec4(aPos, 1.0);
+    vPos = vW = uEye + aPos; vUv = aUv; vCol = aCol; vSl = vec3(0.0);
+    return;
+  }
+  vec3 p = aPos - uEye; vec2 d = p.xy; float z = aPos.z;
   if (uPlanet > 0.0) {   // (a cube planet: the ground, and all that stands on it, is wrapped onto the ball face by face, standing out from it by its height, and the ball is turned so the point under the eye is straight below it. Within the plane's chart that is eased in with height (uCurveK); ground of other faces, which are nowhere on the chart, is always on the ball)
-    vec4 cd = chartDir(p.xy); bool inChart = cd.w > 0.5; vec4 dd = inChart ? cd : faceDir(p.xy);
+    vec4 cd = chartDir(aPos.xy); bool inChart = cd.w > 0.5; vec4 dd = inChart ? cd : faceDir(aPos.xy);
     if (dd.w > 0.5) {
       vSD = uPlanet * atan(length(cross(dd.xyz, uGS)), dot(dd.xyz, uGS));
-      vec3 w = dd.xyz * (uPlanet - p.z) - uGS * uPlanet; vec3 q = vec3(uEye.xy + vec2(dot(w, uGE), dot(w, uGSo)), -dot(w, uGS));
+      z = terrainZ(vSD); p.z = z - uEye.z;
+      vec3 w = (dd.xyz - uGS) * uPlanet - dd.xyz * z; vec3 q = vec3(dot(w, uGE), dot(w, uGSo), -dot(w, uGS) - uEye.z);
       p = mix(p, q, inChart ? max(uCurveK, smoothstep(0.05 * uPlanet, 0.35 * uPlanet, vSD)) : 1.0);   // (the ground is bent by its distance from the eye as well as by the height: the ball is the same ball at every height, so climbing does not fold the world from a flat chart into a globe, and the chart's far edge meets the other faces, which are always on the ball, without a rim)
-    } else { vSD = 1e9; p = vec3(uEye.xy, uPlanet); }   // (off the planet: sunk into it)
+    } else { vSD = 1e9; p = vec3(0.0, 0.0, uPlanet - uEye.z); }   // (off the planet: sunk into it)
   }
-  else p.z += uCurveC * dot(d, d);
-  // The far levels' coarse triangles run in slopes from one terrace to the next, so over a ledge they lie above the finer ground they are meant to sit under, and show through it as wedges that flicker as the view moves (worse where the depth buffer is short on precision: phones). Where a far level overlaps the finer ground, and for a few tiles past it, it is sunk most of a layer, so it lies under that ground; beyond that it fades back up to its own height.
-  if (uFar > 0.5 && uTerrace > 0.0 && (uDbg & 4) == 0) {   // (and the far ground lies under all of the real chunks' reach, deep inside it: it is drawn everywhere, so that a chunk that is not there yet shows the far ground and not a hole, and where the chunk is there, it is in front)
-    float len = length(d), edge = max(uHole + uBand, uSink), deep = 1.0 - smoothstep(0.55 * uSink, uSink, len);
-    p.z += uTerrace * ((uFarSm > 0.5 ? 1.1 : 0.7) + 5.0 * deep) * (1.0 - smoothstep(edge, edge + 24.0, len));
-  }
- gl_Position = uVP * vec4(p, 1.0); vPos = aPos; vW = uPlanet > 0.0 ? p : aPos;
-  if (uFar > 0.5) { vUv = uFarUv; vCol = vec4(aCol.rgb, 1.0); vSl = vec3(aUv, aCol.a - dot(aUv, aPos.xy)); } else { vUv = aUv; vCol = aCol; vSl = vec3(0.0); } }   // (the ground falls away from under the eye as a paraboloid, the small planet's surface; z is down)   // (the distance is taken per pixel: a ground quad is a whole chunk, and seen from the ground its corners say nothing about the fog in between)`;
+  else { z = terrainZ(length(d)); p.z = z - uEye.z + uCurveC * dot(d, d); }
+  gl_Position = uVP * vec4(p, 1.0);
+  // Keep each near shelf's original layer colour as its vertices move.
+  vPos = uFar > 0.5 ? vec3(aPos.xy, z) : aPos;
+  vW = uPlanet > 0.0 ? p + uEye : vPos;
+  if (uFar > 0.5) { vUv = uFarUv; vCol = vec4(aCol.rgb, 1.0); vSl = vec3(aUv, aCol.a + (aPos.z - z) - dot(aUv, aPos.xy)); } else { vUv = aUv; vCol = aCol; vSl = vec3(0.0); } }   // (the ground falls away from under the eye as a paraboloid, the small planet's surface; z is down)   // (the distance is taken per pixel: a ground quad is a whole chunk, and seen from the ground its corners say nothing about the fog in between)`;
 const FS = `#version 300 es
 precision highp float; precision highp sampler2D; precision highp int;
-in vec2 vUv; in vec4 vCol; in vec3 vPos, vW; in float vSD; in vec3 vSl;
+in float vDetail; in vec3 vParent; uniform float uParentM; in vec2 vUv; in vec4 vCol; in vec3 vPos, vW; in float vSD; in vec3 vSl;
 uniform float uCubeN, uFarSm, uPlanet, uSpaceK, uGrey;   // uGrey: 1 on a moon (no air: the ground is grey and nothing hazes it)
    // uSpaceK: 0 in the air .. 1 in space
 ${SCATTER_GLSL}uniform vec3 uEye; uniform sampler2D uTex; uniform float uCut; uniform vec3 uFog; uniform vec2 uFogRange; uniform vec4 uBase; uniform vec4 uNight;   // uBase: the water colour (rgb) to put under see-through ground, when a > 0.5
-uniform int uDbg; uniform float uFarM; uniform float uFx, uTime, uDay, uTileUv, uTerr, uFar, uHole, uHoleMax, uBand, uBandOut, uTerrace, uSurf; uniform vec3 uSun, uZen, uLight, uMoonD; uniform float uMoonK, uMoonDist, uMoonRad;   // uMoonD: the moon's direction, uMoonK its lit part (-1: no phases, a full moon). uFx: the pretty extras on or off; uTileUv: one tile in the ground texture; uLight: the sunlight's tint
+uniform int uDbg; uniform float uFarM; uniform float uFx, uTime, uDay, uTileUv, uTerr, uFar, uGroundEnd, uTerrace, uSurf; uniform vec3 uSun, uZen, uLight, uMoonD; uniform float uMoonK, uMoonDist, uMoonRad;   // uMoonD: the moon's direction, uMoonK its lit part (-1: no phases, a full moon). uFx: the pretty extras on or off; uTileUv: one tile in the ground texture; uLight: the sunlight's tint
 uniform vec4 uMoonRock;   // the moon rock's picture in the sheet (u0, v0, u1, v1): it shimmers (see the end of main)
 out vec4 o;
 float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
@@ -132,43 +170,55 @@ float eclipseAt(vec3 sun, vec3 moonPos, float moonRad, vec3 p) {   // (moonPos: 
   return clamp((0.03 + mr - acos(clamp(dot(m / dm, sun), -1.0, 1.0))) / 0.06, 0.0, 1.0);
 }
 float waterAt(vec2 uv, vec2 dx, vec2 dy) { vec4 s = textureGrad(uTex, uv, dx, dy); return isWater(mix(uBase.rgb, s.rgb, s.a)); }
+vec3 shadeContours(vec3 rgb, float hp, float fwLv, float interval, vec2 slope, bool smoothGround) {
+    float lvf = hp / uTerrace, wf = max(fwLv, 1e-4), m = max(interval, 1.0), u = lvf / m + 0.04 / m, wm = wf / m, fadeM = (1.0 - smoothstep(0.25, 0.6, wm));
+    float lineF = (1.0 - smoothstep(0.0, 1.5 * wm, fract(u))) * step(0.5, lvf) * fadeM;
+    rgb *= mix(1.0, mod(floor(u), 2.0) > 0.5 ? 0.93 : 1.0, fadeM);
+    rgb = mix(rgb, rgb * 0.82, clamp(lineF, 0.0, 1.0) * 0.5);
+    if (smoothGround) {   // terraces, not slopes: every shelf is flat and lit alike, and each step (uFarM layers) ends in a riser that faces downhill, lit or in shade by the sun: the top fifth of the step's height. Where a step is thinner than a few pixels it fades to its average, so it does not shimmer
+      float gl2 = length(slope), frL = fract(u), has = smoothstep(0.0, 0.03, gl2);
+      vec3 wn = vec3(-slope / max(gl2, 1e-6), 0.0);
+      float dif = max(dot(wn, uSun), 0.0), flatL = max(-uSun.z, 0.0), shW = clamp((0.50 + 0.60 * dif) / (0.50 + 0.60 * flatL), 0.40, 1.15);
+      float wallA = smoothstep(0.78, 0.93, frL) * has;
+      rgb *= mix(1.0, shW, mix(0.2 * has, wallA, fadeM));
+      rgb *= 1.0 - 0.18 * (1.0 - smoothstep(0.0, 0.14, frL)) * fadeM * has;   // (a darker foot where the riser meets the shelf below)
+    }
+  return rgb;
+}
 void main() {
-  // The rings of detail hand over to each other in a band, not along a line: in the band both layers are drawn, each in the pixels the screen's noise gives it (the two patterns are exact opposites, so there is no gap and no double
-  // pixel), and the share goes from all the finer one to all the coarser one across it. A ring edge, where the coarse ground is a different shape, shade and detail, is then a stipple, not a seam.
-  // (the screen derivatives and every texture read that needs them come first, before any discard: a pixel thrown away below is a quad-mate whose derivatives the others still need, and phones' GPUs, which end a discarded pixel at once, give the rest of its quad garbage for them: texture shimmer along the rings' stipple, moving with the view)
+  // Compute all derivatives before clipping the edge of a terrain level.
   vec2 dUx = dFdx(vUv), dUy = dFdy(vUv), fw = fwidth(vPos.xy);
   // the height of this pixel. A far level of smooth ground: every vertex lays a plane of its own slope through its height; the three planes of a triangle are blended by the pixel's weights, and since the blend of vertex values (vSl) is all the shader sees, that is h = interpolated height + slope . position - interpolated (slope . vertex position): a curve between the vertices, with no more vertices
   float hp = uFarSm > 0.5 ? dot(vSl.xy, vPos.xy) + vSl.z : -vPos.z;
-  float fwLv = fwidth(hp / max(uTerrace, 1e-3));
+  float parentWidth = fwidth(vParent.z) / max(uTerrace, 1e-3);
+  float fwH = max(fwidth(hp) * 0.7, 1e-4), fwLv = fwidth(hp / max(uTerrace, 1e-3));
   vec4 tex0 = textureGrad(uTex, vUv, dUx, dUy);
-  float dn = (uDbg & 8) != 0 ? 0.5 : fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715))));   // (nostipple: every pixel has the same share, so the hand-over is a clean cut half way across the band)
-  if (uFar > 0.5) {          // a far level: from uHole (where it starts to show through the finer one) to uHoleMax (where it has given way to the next, coarser, one)
-    float fd = uCubeN > 0.0 ? vSD : distance(vPos.xy, uEye.xy), lo = uHole, bn = uBand;
-    if (uCubeN > 0.0 && uHoleMax > 1e8) {   // a face of the planet: near a cube corner it is drawn at every distance. The plane's chart is a cone unrolled there (a quarter turn short), so some ground near the corner is in none of the rings' squares however wide they are, and the rings alone leave a hole to the sky; the face fills it, and where a ring is drawn too the ring is in front (it is the finer one, see drawFar)
-      vec2 fa = vPos.xy / uCubeN, fc = sign(fa) * ceil(abs(fa) - 0.5), fuv = vPos.xy - fc * uCubeN;
-      if (length(0.5 * uCubeN - abs(fuv)) < 7000.0) { lo = -1.0; bn = 1.0; }
+  // Only clip the outer edge. The stencil lets the next coarser surface fill any
+  // uncovered pixel, including missing chunks and the corners of the unfolded map.
+  float wallDetail = 1.0;
+  if (uGroundEnd > 0.0) {
+    float dist = uCubeN > 0.0 ? vSD : distance(vPos.xy, uEye.xy);
+    if (dist > uGroundEnd) discard;
+    // Soften the contrast of thin risers before the edge. Only the lighting
+    // changes here, the underlying surface stays opaque and writes depth.
+    if (uTerrace > 0.0 && uTerr > 0.5) {
+      wallDetail = (1.0 - smoothstep(0.6 * uGroundEnd, uGroundEnd, dist)) * (1.0 - smoothstep(0.4, 1.0, fwLv));
     }
-    if (fd < lo || fd > uHoleMax) discard;
-    if (dn >= smoothstep(lo, lo + bn, fd)) discard;
-    if (uBandOut > 0.0 && dn < smoothstep(uHoleMax - uBandOut, uHoleMax, fd)) discard;   // (the last level has no coarser one to give way to)
-  } else if (uTerr > 0.5 && uBase.a > 0.5 && uHoleMax > 0.0) {   // a real chunk (the ground of the near ring): it gives way to the far mesh across uHole .. uHole + uBand, the first far level's own entry band
-    float fd = uCubeN > 0.0 ? vSD : distance(vPos.xy, uEye.xy);
-    if (fd > uHole + uBand || dn < smoothstep(uHole, uHole + uBand, fd)) discard;
   }
-  if ((uDbg & 4096) != 0) { o = vec4(0.0); return; }   // (the far ground's depth-only pass: it has had its discards, and needs no colour)
+  wallDetail = min(wallDetail, vDetail);
   vec4 tint = vCol; float lit = 0.0, fxq = 0.0;
   vec3 tn = vec3(0.0, 0.0, -1.0);
   float flatK = 1.0;                                                         // how level the ground is here: the water's ripples and glitter only lie on level water, a steep bank is plain colour
   float bedD = 1.0;                                                          // ... and how many layers (1 .. 5) below the surface it lies
   float bedK = 0.0;                                                          // how far this ground lies under inland water (the mesh marks it in the colour's alpha)
   if (uTerr > 0.5 && uBase.a > 0.5) { bedK = 1.0 - smoothstep(0.6, 0.9, vCol.a); bedD = clamp(floor((0.55 - vCol.a) / 0.02 + 0.5), 1.0, 5.0); tn = normalize(vCol.rgb * 2.0 - 1.0); tint = vec4(1.0); flatK = smoothstep(0.82, 0.96, -tn.z); }   // a terrain chunk: the colour carries the ground's normal (z is down, so up is -z), the picture is untinted
-  if (uTerr > 0.5 && uBase.a > 0.5 && uSurf < 0.5 && uTerrace > 0.0 && abs(tn.z) < 0.02 && ((uDbg & 64) != 0 || dot(vPos - uEye, tn) > 0.0)) discard;   // a terrace wall seen from behind (looking down the hill: it faces downhill): not drawn, the shelf's own edge is what you see there
-  if ((uDbg & 16) != 0 && uTerr > 0.5 && uBase.a > 0.5 && uSurf < 0.5 && vPos.z > 0.01) discard;   // nosea: the sea's stepped bed is not drawn (its sheet, below, is opaque)
+  if (uTerr > 0.5 && uBase.a > 0.5 && uSurf < 0.5 && uTerrace > 0.0 && abs(tn.z) < 0.02 && ((uDbg & ${dbgBit('nowalls')}) != 0 || dot(vPos - uEye, tn) > 0.0)) discard;   // a terrace wall seen from behind (looking down the hill: it faces downhill): not drawn, the shelf's own edge is what you see there
+  if ((uDbg & ${dbgBit('nosea')}) != 0 && uTerr > 0.5 && uBase.a > 0.5 && uSurf < 0.5 && vPos.z > 0.01) discard;   // nosea: the sea's stepped bed is not drawn (its sheet, below, is opaque)
   if (tint.a > 3.5) { fxq = 1.0; tint.a -= 4.0; }                           // alpha + 4 marks a drawn effect (see FX_*): the quad has no picture, its colour is worked out here; r = which, g and b = its numbers
   if (tint.a > 1.5) { lit = 1.0; tint.a -= 2.0; }                           // alpha + 2 marks a sprite that gives its own light (fire, lightning): no sun tint, no night
   vec4 c = tex0 * tint;
   if (uFarSm > 0.5) { float wv = smoothstep(0.03, 0.08, c.b - c.r), lyr = floor(hp / max(uTerrace, 1e-3) + 0.5); c.rgb = mix(ttgZone(lyr) * (1.0 + (mod(lyr, 2.0) - 0.5) * 0.07 * (1.0 - smoothstep(0.12, 0.5, fwLv))) * c.rgb, c.rgb, wv); }   // (smooth far ground: the colour of the layer under this pixel, flat; the vertices only carry the light, and a lake's blue)
-  if (uFarSm > 0.5) { float fwH = max(fwidth(hp) * 0.7, 1e-4); c.rgb = mix(c.rgb, ttgWater(floor(-hp / max(uTerrace, 1e-3) + 1.5)), 1.0 - smoothstep(-fwH, fwH, hp)); }   // (the sea: wherever the smooth ground is below 0, so a coast is a curve)
+  if (uFarSm > 0.5) { c.rgb = mix(c.rgb, ttgWater(floor(-hp / max(uTerrace, 1e-3) + 1.5)), 1.0 - smoothstep(-fwH, fwH, hp)); }   // (the sea: wherever the smooth ground is below 0, so a coast is a curve)
   if (uTerr > 0.5 && uBase.a > 0.5 && uTerrace > 0.0 && uSurf < 0.5 && uFar < 0.5) c.a = 1.0;   // a terraced chunk: the land is a flat colour of its layer, so the picture is read once (water or not) and not matched shelf by shelf any more
   if (uSurf > 0.5) c = vec4(mix(uBase.rgb, vec3(0.20, 0.40, 0.30), (uTerrace > 0.0 ? 0.0 : bedK * 0.8)), 1.0);   // a sheet of inland water: the water's own colour (a beaver's pond, marked in the alpha, a murkier green), shaded as water below
   vec3 vE = uFar > 0.5 && uCubeN > 0.0 ? vW : vPos;   // (a planet's far ground: its distance, fog and view angle are those of the ball, not of the net)
@@ -270,7 +320,7 @@ void main() {
     float grassK = smoothstep(-0.02, 0.06, c.g - c.r);   // grass or sand, from the crisp picture: the pixel art stays
     vec3 base = c.rgb;
     float wq = isWater(c.rgb) * step(lay, 0.5);   // (water lies at the sea's level only)
-    float cycW = (uDbg & 2) != 0 ? 0.0 : 1.0 - smoothstep(0.12, 0.5, fwLv);   // (the layers' own colours only while a layer is wider than a few pixels: further off, or on a steep slope, they would be noise that shimmers as the view moves, so the plain ramp takes over)
+    float cycW = (uDbg & ${dbgBit('nocycle')}) != 0 ? 0.0 : 1.0 - smoothstep(0.12, 0.5, fwLv);   // (the layers' own colours only while a layer is wider than a few pixels: further off, or on a steep slope, they would be noise that shimmers as the view moves, so the plain ramp takes over)
     float wallK = 1.0 - smoothstep(0.80, 0.96, up);   // 1 on a wall, 0 on a shelf
     vec3 btUp = bandRamp(lay + 1.0) * mix(vec3(1.0), bandCyc(lay + 1.0), cycW);
     vec3 bt = mix(mix(bandRamp(lay), bandRamp(lay + 1.0), fr) * mix(vec3(1.0), mix(bandCyc(lay), bandCyc(lay + 1.0), fr), cycW), btUp, wallK);   // every layer its own colour; a wall is the colour of the shelf it climbs to
@@ -279,7 +329,8 @@ void main() {
     // a wall is one flat colour: its picture is the shelf's, stretched up the wall, which smears every flower and blade of grass into a vertical streak. Sand where the shelf it climbs to is the beach, the shelf's grass colour elsewhere.
     vec3 wallC = ttgRamp(lay + 1.0);
     land = mix(land, wallC, wallK);
-    land *= mix(1.0, 0.82, wallK);   // (the wall is a shade darker than the shelf above it; the light and the foot's crease below do the rest)
+    land *= mix(1.0, mix(0.94, 0.82, wallDetail), wallK);
+    slope *= wallDetail;
     land = mix(land, land * 1.06 + 0.01, smoothstep(0.75, 1.0, fr) * slope);   // the lip: a light edge along the top of every wall
     land = mix(land, land * 0.90, (1.0 - smoothstep(0.0, 0.25, fr)) * slope);   // the foot: a darker crease where a wall meets the shelf below
     // water lies on level ground only: a ramp face that happens to stand over a water tile (the rim of a lake, a pond or the sea) is ground like any other, except where the water is on its high side and
@@ -293,24 +344,20 @@ void main() {
     c.rgb = mix(mix(land, c.rgb, wq * (1.0 - cliff)), fallC, fallOn);
     c.rgb = mix(c.rgb, bedC * mix(1.0, 0.74, cliff), bedK * (1.0 - step(0.5, uSurf)));
   }
-  if (uFar > 0.5 && uTerrace > 0.0) {   // the far hills of a terraced world are too coarse to be cut into steps, so the terraces are drawn instead: a thin dark line (and every other band a shade darker) wherever the height crosses a layer. At every distance, in steps of 1, 2, 4 ... layers, whichever keeps a band at least about seven pixels wide, so a far mountain is terraced like the ground near it (fewer, wider steps), not smooth where the bands would be thinner than a pixel; the next size cross-fades in as the view opens or closes
-    // (each far level draws its contours at one fixed step of layers, uFarM, chosen for its own distance: the lines of a place stay where they are as the camera moves and turns, and only fade where a band is thinner than a pixel or two; the step used to follow the view, so the contours appeared and shifted as it moved)
-    float lvf = hp / uTerrace, wf = max(fwLv, 1e-4), m = max(uFarM, 1.0), u = lvf / m + 0.04 / m, wm = wf / m, fadeM = 1.0 - smoothstep(0.25, 0.6, wm);
-    float lineF = (1.0 - smoothstep(0.0, 1.5 * wm, fract(u))) * step(0.5, lvf) * fadeM;
-    c.rgb *= mix(1.0, mod(floor(u), 2.0) > 0.5 ? 0.93 : 1.0, fadeM);
-    c.rgb = mix(c.rgb, c.rgb * 0.82, clamp(lineF, 0.0, 1.0) * 0.5);
-    if (uFarSm > 0.5) {   // terraces, not slopes: every shelf is flat and lit alike, and each step (uFarM layers) ends in a riser that faces downhill, lit or in shade by the sun: the top fifth of the step's height. Where a step is thinner than a few pixels it fades to its average, so it does not shimmer
-      float gl2 = length(vSl.xy), frL = fract(u), has = smoothstep(0.0, 0.03, gl2);
-      vec3 wn = vec3(-vSl.xy / max(gl2, 1e-6), 0.0);
-      float dif = max(dot(wn, uSun), 0.0), flatL = max(-uSun.z, 0.0), shW = clamp((0.50 + 0.60 * dif) / (0.50 + 0.60 * flatL), 0.40, 1.15);
-      float wallA = smoothstep(0.78, 0.93, frL) * has;
-      c.rgb *= mix(1.0, shW, mix(0.2 * has, wallA, fadeM));
-      c.rgb *= 1.0 - 0.18 * (1.0 - smoothstep(0.0, 0.14, frL)) * fadeM * has;   // (a darker foot where the riser meets the shelf below)
+  if (uFar > 0.5 && uTerrace > 0.0) {
+    c.rgb = shadeContours(c.rgb, hp, fwLv, uFarM, vSl.xy, uFarSm > 0.5);
+    // The incoming mesh initially has the parent's contour spacing and lighting.
+    // Only its material blends. A single opaque surface still owns the depth.
+    if (vDetail < 1.0 && uParentM > 0.0 && vParent.z > 0.0) {
+      float h = vParent.z + 0.5 * uTerrace;
+      vec3 base = ttgZone(floor(h / uTerrace + 0.5));
+      vec3 parent = shadeContours(base, h, parentWidth, uParentM, vParent.xy, true);
+      c.rgb = mix(parent, c.rgb, max(vDetail, isWater(c.rgb)));
     }
   }
   if (uTerr > 0.5 && uBase.a > 0.5) {   // hill shading: slopes facing the sun are bright, those away from it dark; water (flat) keeps its own look
     float flatL = max(uSun.z * -1.0, 0.0), dif = max(dot(tn, uSun), 0.0), sh = (0.50 + 0.60 * dif) / (0.50 + 0.60 * flatL);
-    c.rgb *= mix(clamp(sh, 0.45, 1.18), 1.0, isWater(c.rgb) * flatK);
+    c.rgb *= mix(1.0, clamp(sh, 0.45, 1.18), wallDetail * (1.0 - isWater(c.rgb) * flatK));
   }
   float cur = (uSurf > 0.5 && uTerr > 0.5 && vCol.a < 0.4) ? 1.0 : 0.0;   // a waterfall's curtain (the mesh marks it with alpha 0.25): water falling from one surface to the lower one
   if (cur > 0.5) {
@@ -363,7 +410,7 @@ void main() {
     c.rgb += vec3(0.50, 0.68, 1.0) * (band * 0.40 * (0.4 + lumR) + wink * 0.9);
   }
   o = c;
-  if (uSurf > 0.5) o.a = (uDbg & 16) != 0 && abs(vPos.z) < 1e-4 ? 1.0 : mix(0.45, 0.92, cur);   // a sheet of inland water: see-through (several lie over a deep bed, so it darkens with the depth)
+  if (uSurf > 0.5) o.a = (uDbg & ${dbgBit('nosea')}) != 0 && abs(vPos.z) < 1e-4 ? 1.0 : mix(0.45, 0.92, cur);   // a sheet of inland water: see-through (several lie over a deep bed, so it darkens with the depth)
 }`;
 
 // the skybox: one big triangle, each pixel looks along its own ray (camera basis + field of view), so the sky holds still when the view turns and tips
@@ -622,7 +669,7 @@ void main() {
 
 /** How far a hilly world is seen: the far meshes (the whole map, in levels of detail) haze out to here, past the map's far corner. */
 const FAR_REACH = 2400;
-const FLOATS = 9;                 // x y z u v r g b a
+
 /** Vertices of a far level interleaved and uploaded per step of `farLodUpload` (6144 x 36 bytes = 216 KB; was 24000 = 844 KB, a 1-3 ms stall on its own). The caller's time budget decides how many steps run in a frame. */
 const FAR_SLICE = 6144;
 const MAX_QUADS = 8000;           // per draw call (4 vertices each must stay under 65536)
@@ -660,7 +707,7 @@ interface Target { fb: WebGLFramebuffer; tex: WebGLTexture; w: number; h: number
 /** A chunk's ground picture as raw RGBA pixels, `size` x `size`. A new object whenever the chunk is drawn again (that is how the texture knows to update). */
 export interface ChunkPx { px: Uint8ClampedArray<ArrayBuffer>; size: number }
 /** Where a chunk's hill mesh waits when the chunk worker made it: `WorldGL` takes it from here when it builds the chunk's buffers (and empties the box, so the arrays are not held for nothing). */
-export interface MeshBox { mesh?: TerraceMesh }
+export interface MeshBox { mesh?: ChunkBuffers }
 export interface GroundChunk { key: number; cx: number; cy: number; src: ChunkPx; meshBox?: MeshBox }
 const TEX_POOL = 48;   // spare chunk textures kept to be written over
 const TEX_KEEP = 200;   // chunk textures kept at most (the longest unseen go first; ~350 KB each with mipmaps)
@@ -742,6 +789,8 @@ export class WorldGL {
   private texPool: WebGLTexture[] = [];
   /** How many chunk textures one frame may upload at most (also stops at ~3 ms). The upload and its mipmaps mostly cost GPU time the frame's own timers cannot see, so it is a count, set by the game: a few while the screen first fills, then one or two. */
   uploadMax = 2;
+  /** Which waiting chunk is sent first (the lowest), if not the nearest to the eye; Infinity: it will be behind before it could be seen, so it is not sent. */
+  uploadCost: ((cx: number, cy: number) => number) | null = null;
   /** (how many chunk textures the last ground() call uploaded: the game puts other occasional work, the minimap, on a quieter frame) */
   lastMade = 0;
   private groundFrames = 0;   // (counts the ground draws: a chunk's GPU copy that has not been drawn for a few seconds is freed)
@@ -761,41 +810,46 @@ export class WorldGL {
   skyMode = false;
   private terrIbo: WebGLBuffer | null = null;
   /** The far view (a hilly world on foot): the whole map as one coarse mesh, so the chunks only have to cover the near ring. */
-  private farMesh: { vbo: WebGLBuffer; ibo: WebGLBuffer; n: number; bytes: number; shared: boolean; /** its vertices carry slopes and signed heights (see the vertex shader) */ smooth: boolean; /** a square grid of `cols` x `cols` vertices, the first row at y0, `step` apart (the terraced levels): only the rows near the eye are drawn */ grid?: { cols: number; y0: number; step: number }; /** a planet face: its triangles by tile, and each tile's bounding cap on the ball (see domain/facetiles.ts) */ tiles?: { ibo: WebGLBuffer; nt: number; starts: Int32Array; caps: Float32Array }; /** an endless world's level: its triangles by tile and each tile's bounds, so the tiles outside the ring that shows (or the view) are not drawn */ rtiles?: { ibo: WebGLBuffer; nt: number; starts: Int32Array; bounds: Float32Array } }[] | null = null;
+  private farMesh: { heightMap?: WebGLTexture; progress?: number; vbo: WebGLBuffer; ibo: WebGLBuffer; n: number; bytes: number; shared: boolean; /** its vertices carry slopes and signed heights (see the vertex shader) */ smooth: boolean; /** a square grid of `cols` x `cols` vertices, the first row at y0, `step` apart (the terraced levels): only the rows near the eye are drawn */ grid?: { cols: number; x0: number; y0: number; step: number }; /** a planet face: its triangles by tile, and each tile's bounding cap on the ball (see domain/facetiles.ts) */ tiles?: { ibo: WebGLBuffer; nt: number; starts: Int32Array; caps: Float32Array }; /** an endless world's level: its triangles by tile and each tile's bounds, so the tiles outside the ring that shows (or the view) are not drawn */ rtiles?: { ibo: WebGLBuffer; nt: number; starts: Int32Array; bounds: Float32Array } }[] | null = null;
   private farTiledIbos = new Map<object, WebGLBuffer>();
   private farIbos = new Map<Uint32Array, WebGLBuffer>();   // the terraced far levels share their index arrays (see terrace.ts farIndices), so each size has one GPU buffer for good
   private farStage = new Float32Array(0);                   // where a far level's vertices are interleaved before the upload (kept for the next one)
   private farOn = false;
-  /** The finest far level to draw (a hilly world with more than three: from high up the finer ones are pixels). Set by the screen. */
   /** The CRT look (see COMP_FS): the scene is drawn at `renderScale` of the canvas (which then stays at the screen's own size) and stretched over it by the last pass. */
   crt = false; renderScale = 1;
+  /** Finest ring needed at this altitude and speed, including on the planet and moon. */
   farMin = 0;
-  /** How far (tiles) the real chunks may reach whatever the view asks (Infinity: no cap), and where each far level ends past the hole (null: the usual rings). The seeded hills cap the chunks and put a fine far level in front. */
+  nearDetail = 1;
+  /** How far the near chunks are tied to the innermost ring (1 = blended by `nearDetail`, 0 = drawn as they are): eased, so the ring arriving or leaving never changes them in one frame. */
+  private nearLink = 1;
+  /** Maximum chunk radius and outer distance offsets for the far rings, in tiles. */
   nearCap = Infinity; farRing: number[] | null = null;
   /** 0..1: how high the eye is over a hilly world (from 150 tiles, about 830 m, to 600), for the haze at the edge of the ground. */
   highK() { if (!this.terrain) return 0; const t = Math.max(0, Math.min(1, (this.eyeHeight - 150) / 450)); return t * t * (3 - 2 * t); }
   /** The eye's height above the ground (tiles), as of the last camera. */
   get eyeHeight() { return Math.max(0, -this.eye[2] - (this.terrain ? this.terrain(this.eye[0], this.eye[1]) : 0)); }
-  /** How far from the eye every visible chunk is built (set by the map each frame; Infinity = all of them). The far mesh's hole is never wider than this, so ground whose chunk is still being built is covered by the far mesh instead of left empty. */
+  /** Radius with built chunks in every visible direction, used to keep decals on detailed terrain. */
   cover = Infinity;
-  /** How far from the eye the nearest chunk is that the GPU cannot draw yet (see `ground`); the far mesh starts no further out than this. */
+  /** Distance to the nearest chunk that the GPU cannot draw yet. */
   private undrawn = Infinity;
-  private nearBand = 1;   // the width (tiles) of the band where the real chunks hand over to the first far level
   /** How far from the camera real chunks are asked for: the most the chunk budget can hold (see WorldMap), eased. Past it the far mesh draws everything. */
   capD = 1e5;
   private coverSm = Infinity;
-  private holeNom = Infinity;
-  /** For the ?perf readout: where the far mesh began last frame (tiles from the eye), and how far the chunks were meant to reach. */
+  /** Near and far clipping planes for the performance readout. */
   private zNear = 0; private zFar = 0;
   /** (?perf) What the GPU gave us: the depth buffer's bits (the scene's own when the glow pass draws it), the near and far planes, the resolution scale, and the renderer's name. A phone that z-fights where a desktop does not shows here. */
+  private gpuName: string | null = null; private canvasDepth = 0;
   get gpuInfo(): string {
-    const gl = this.gl, ext = gl.getExtension('WEBGL_debug_renderer_info');
-    return `depth ${this.postOn ? (this.post?.depthBits ?? 24) : gl.getParameter(gl.DEPTH_BITS)}b  near ${this.zNear.toFixed(3)} far ${this.zFar.toFixed(0)}  scale ${this.renderScale}  post ${this.postOn ? (this.post?.hdr ? 'hdr' : 'rgba8') : 'off'}  ${ext ? String(gl.getParameter(ext.UNMASKED_RENDERER_WEBGL)).slice(0, 40) : ''}`;
+    if (this.gpuName === null) {   // (asked once: every question makes the page wait for the GPU, a 20 to 40 ms frame each time the readout was printed)
+      const gl = this.gl, ext = gl.getExtension('WEBGL_debug_renderer_info'); this.canvasDepth = gl.getParameter(gl.DEPTH_BITS) as number;
+      this.gpuName = ext ? String(gl.getParameter(ext.UNMASKED_RENDERER_WEBGL)).slice(0, 40) : '';
+    }
+    return `depth ${this.postOn ? (this.post?.depthBits ?? 24) : this.canvasDepth}b  near ${this.zNear.toFixed(3)} far ${this.zFar.toFixed(0)}  scale ${this.renderScale}  post ${this.postOn ? (this.post?.hdr ? 'hdr' : 'rgba8') : 'off'}  ${this.gpuName}`;
   }
   get holeInfo() { return { hole: this.coverSm * 0.9, near: this.nearReach }; }
-  /** For the ?perf readout: nearest chunk (tiles from the eye) the GPU could not draw on the last `ground` call, and how far the far mesh was told to start. */
+  /** Chunk build and upload coverage for the performance readout. */
   get groundInfo() { return { undrawn: this.undrawn, cover: this.cover, coverSm: this.coverSm }; }
-  /** Where the real ground ends and the far mesh begins (tiles from the eye), last frame; Infinity when there is no far mesh. */
+  /** Conservative radius for decals. Far meshes fill gaps individually via the stencil. */
   get farHole() { return this.farOn && this.farMesh && isFinite(this.coverSm) ? this.coverSm * 0.9 : Infinity; }
   private nearReach = 0;                                          // how far the real chunks reach when the far mesh covers the rest (0 = as far as `reach`)
   private baseH = 0;
@@ -808,9 +862,8 @@ export class WorldGL {
   private sortBuf = new Float32Array(4096 * 4 * FLOATS);
   // the plane model (optional): its own texture and indices, drawn after the sprites
   private model: { local: Float32Array; uv: Float32Array; tex: WebGLTexture; ibo: WebGLBuffer; n: number; out: Float32Array } | null = null;
-  private pose: { x: number; y: number; h0: number; dx: number; dy: number; roll: number; pitch: number; len: number; sa: number; sx: number; sy: number; tint?: [number, number, number]; basis?: { f: ArrayLike<number>; u: ArrayLike<number> } } | null = null;
+  private pose: { plain?: boolean; x: number; y: number; h0: number; dx: number; dy: number; roll: number; pitch: number; len: number; sa: number; sx: number; sy: number; tint?: [number, number, number]; basis?: { f: ArrayLike<number>; u: ArrayLike<number> } } | null = null;
   private poses: NonNullable<WorldGL['pose']>[] = [];   // every plane queued this frame (the player's, and an opponent's)
-  private shadowOut = new Float32Array(0);
   // the atlas
   readonly aw: number; readonly ah: number;
   private cells: { shadow: UV; clouds: UV[]; cloudShadows: UV[]; dot: UV; haze: UV; ring: UV; stick: UV; leaf: UV; maple: UV; pollen: UV; stone: UV; berry: UV; moonrock: UV; flames: UV[]; bolt: UV | null; beavers: UV[] };
@@ -821,6 +874,7 @@ export class WorldGL {
   U: Vec3 = [0, -1, 0];
   private F: Vec3 = [0, 0, 1];
   private vp = new Float32Array(16);
+  private relativeVP = new Float32Array(16);
   private tanY = 0.4; private tanX = 0.5;
   /** Ground reach: fully faded into the sky here, nothing is drawn beyond. */
   reach = 60; fogStart = 30;
@@ -861,7 +915,7 @@ export class WorldGL {
       for (const [k, p, names] of [['bright', pp.bright, ['uTex', 'uPx', 'uThr']], ['blur', pp.blur, ['uTex', 'uDir']], ['comp', pp.comp, ['uScene', 'uBloom', 'uSunPos', 'uRays', 'uBloomK', 'uVig', 'uCrt', 'uSceneSz']]] as [string, WebGLProgram, string[]][]) for (const n of names) this.postLoc[k + '.' + n] = gl.getUniformLocation(p, n);
     } catch (e) { console.warn('3D glow pass unavailable:', e); this.postProg = null; }
     for (const n of ['uF', 'uR', 'uU', 'uHor', 'uZen', 'uSun', 'uMoonD', 'uMoonR', 'uMoonU', 'uMoonK', 'uMoonDist', 'uMoonRad', 'uAtm', 'uTan', 'uNight', 'uDay', 'uNoon', 'uAltM', 'uEclP', 'uEclK', 'uBodyPal', 'uFarMap', 'uBx', 'uBy', 'uBz', 'uHasFar', 'uHasStars', 'uHasMoon', 'uMoon', 'uPos', 'uSpin', 'uSpace', 'uHigh', 'uDip', 'uStars', 'uTime', 'uCirrus', 'uStrato', 'uCumulus', 'uMount', 'uTrees', 'uHas', 'uDrop', 'uHasT', 'uSea', 'uFx']) this.skyLoc[n] = gl.getUniformLocation(sp, n);
-    for (const n of ['uMoonRock', 'uVP', 'uEye', 'uMoonDist', 'uMoonRad', 'uCurveC', 'uPlanet', 'uCurveK', 'uCubeN', 'uGS', 'uGE', 'uGSo', 'uFC', 'uFA', 'uFB', 'uFCell', 'uXA', 'uXT', 'uTex', 'uCut', 'uFog', 'uFogRange', 'uBase', 'uNight', 'uFx', 'uTime', 'uDay', 'uTileUv', 'uTerr', 'uFar', 'uHole', 'uHoleMax', 'uBand', 'uBandOut', 'uTerrace', 'uSurf', 'uGrey', 'uExtM', 'uSun', 'uMoonD', 'uMoonK', 'uSpaceK', 'uZen', 'uLight', 'uDbg', 'uFarSm', 'uFarUv', 'uSink', 'uFarM']) this.loc[n] = gl.getUniformLocation(prog, n);
+    for (const n of ['uMoonRock', 'uVP', 'uEye', 'uMoonDist', 'uMoonRad', 'uCurveC', 'uPlanet', 'uCurveK', 'uCubeN', 'uGS', 'uGE', 'uGSo', 'uFC', 'uFA', 'uFB', 'uFCell', 'uXA', 'uXT', 'uTex', 'uCut', 'uFog', 'uFogRange', 'uBase', 'uNight', 'uFx', 'uTime', 'uDay', 'uTileUv', 'uTerr', 'uFar', 'uGroundEnd', 'uParent', 'uParentGrid', 'uParentM', 'uRigid', 'uTerrace', 'uSurf', 'uGrey', 'uExtM', 'uSun', 'uMoonD', 'uMoonK', 'uSpaceK', 'uZen', 'uLight', 'uDbg', 'uFarSm', 'uFarUv', 'uFarM']) this.loc[n] = gl.getUniformLocation(prog, n);
     this.vbo = gl.createBuffer()!; this.ibo = gl.createBuffer()!;
     const idx = new Uint16Array(MAX_QUADS * 6);
     for (let q = 0; q < MAX_QUADS; q++) { const v = q * 4; idx.set([v, v + 1, v + 2, v, v + 2, v + 3], q * 6); }
@@ -1013,16 +1067,26 @@ export class WorldGL {
       D = Math.max(0.5, Math.hypot(dx, dy, dz)); f = norm([dx, dy, dz]);
       r = Math.hypot(f[0], f[1]) > 0.05 ? norm(cross(f, [0, 0, -1])) : norm(cross(f, [c.upX, c.upY, 0]));
     }
+    if (this.planet > 0 && D < 400) {   // (what the camera looks at is moved with the ground under it: aim at where it is drawn)
+      const tz = -bh - lh, [bx, by, bz] = bendOffset(c.x, c.y, tz, this.eye, this.planet, this.curveK);
+      f = norm([c.x - this.eye[0] + bx, c.y - this.eye[1] + by, tz - this.eye[2] + bz]);
+      r = Math.hypot(f[0], f[1]) > 0.05 && c.eye ? norm(cross(f, [0, 0, -1])) : norm(cross(f, [c.upX, c.upY, 0]));
+    }
     this.reach = c.reach ?? D * 3.3; this.fogStart = c.reach ? c.reach * 0.7 : D * 1.8;
     let near = Math.max(0.02, D * 0.05), far = this.reach * 1.6 + D;
     if (!(c.fpv && c.fpv.k > 0.5)) delete this.sm.eyeg;                   // (the walker's eased eye height starts afresh each time it lands)
     if (c.fpv && c.fpv.k > 0) {                                           // standing on the ground: eye, view direction and reach blend towards the walker's
       const k = Math.min(1, c.fpv.k), cp = Math.cos(c.fpv.pitch), sp = Math.sin(c.fpv.pitch), e = this.eye;
-      const f1: Vec3 = [c.upX * cp, c.upY * cp, -sp], mix = (a: number, b: number) => a + (b - a) * k;
+      let hx = c.upX, hy = c.upY; const gdx = (c.fpv.gx ?? c.fpv.x) - c.fpv.x, gdy = (c.fpv.gy ?? c.fpv.y) - c.fpv.y;
+      if (this.planet > 0 && !c.fpv.basis && gdx * hx + gdy * hy > 0.3) {   // (from behind the plane: it is drawn a little to one side where the chart is skewed against the ball, so the view turns as much)
+        const zg = -(T ? T(c.fpv.x + gdx, c.fpv.y + gdy) : 0), [bx, by] = bendOffset(c.fpv.x + gdx, c.fpv.y + gdy, zg, [c.fpv.x, c.fpv.y, zg - c.fpv.eyeH], this.planet, this.curveK);
+        const t = Math.atan2(gdy + by, gdx + bx) - Math.atan2(gdy, gdx), ct = Math.cos(t), st = Math.sin(t); [hx, hy] = [hx * ct - hy * st, hx * st + hy * ct];
+      }
+      const f1: Vec3 = [hx * cp, hy * cp, -sp], mix = (a: number, b: number) => a + (b - a) * k;
       const gTerm = !T ? 0 : c.fpv.air ? (this.sm.eyeg = this.sm.foot = T(c.fpv.gx ?? c.fpv.x, c.fpv.gy ?? c.fpv.y)) : this.walkGround(Math.max(this.footGround(T(c.fpv.x, c.fpv.y), c.fpv.eyeH), this.groundNear(c.fpv.x, c.fpv.y, 0.3)));   // (in the air the eye's height is the plane's: its height above the ground plus the ground right under the plane, with no easing, or the one would change a moment before the other at every ledge and the eye would bob)
       this.eye = [mix(e[0], c.fpv.x), mix(e[1], c.fpv.y), mix(e[2], -c.fpv.eyeH - gTerm)];
       const fc = f; f = norm([mix(f[0], f1[0]), mix(f[1], f1[1]), mix(f[2], f1[2])]);
-      r = [-c.upY, c.upX, 0];                                             // (the right-hand side is level, whatever the pitch)
+      r = [-hy, hx, 0];                                             // (the right-hand side is level, whatever the pitch)
       if (c.fpv.basis) {                                                  // the plane's own view: forward and up from the glider (y north, z up become y south, Z down), the right-hand side from them
         const F = c.fpv.basis.f, U = c.fpv.basis.u, f2: Vec3 = [F[0], -F[1], -F[2]], u2: Vec3 = [U[0], -U[1], -U[2]];
         const fb = norm([mix(fc[0], f2[0]), mix(fc[1], f2[1]), mix(fc[2], f2[2])]), ub: Vec3 = [mix(0, u2[0]), mix(0, u2[1]), mix(-1, u2[2])];   // (blending in from the chase view's level up)
@@ -1036,7 +1100,11 @@ export class WorldGL {
     }
     this.fpvK = c.fpv ? Math.min(1, c.fpv.k) : 0;
     if (T) { const g = this.groundNear(this.eye[0], this.eye[1], 0.4, !onFoot) + 0.2; if (-this.eye[2] < g) this.eye[2] = -g; }   // (last guard: whatever the mode, the eye is above the ground)
-    const u = cross(r, f);
+    // While moving to the nose, the blended forward direction can still point
+    // sideways relative to the new camera. Keep the view axes perpendicular.
+    if (Math.abs(dot(r, f)) > 0.99999) r = norm(cross(f, [0, 0, -1]));
+    const u = norm(cross(r, f));
+    r = cross(f, u);
     this.F = f; this.R = r; this.U = u;
     if (c.fullView && this.fpvK === 0) {
       // the reach is one fixed distance (the draw distance setting), whatever the camera looks at. It used to be just past the farthest visible ground, and the full cap
@@ -1061,6 +1129,11 @@ export class WorldGL {
       let s = 0; for (let k = 0; k < 4; k++) s += P[k * 4 + row] * vr[col * 4 + k];
       m[col * 4 + row] = s;
     }
+    // CPU culling uses the world matrix. On the GPU translate before projecting so a
+    // small model never has to cancel a large map coordinate in float32 clip space.
+    this.relativeVP.set(m);
+    this.relativeVP[12] = this.relativeVP[13] = this.relativeVP[15] = 0;
+    this.relativeVP[14] = P[14];
   }
 
   /** The stage position, in CSS pixels, of a world point (z is down), or null when it is behind the camera. */
@@ -1293,7 +1366,7 @@ export class WorldGL {
       gl.drawArrays(gl.TRIANGLES, 0, 3); gl.enable(gl.DEPTH_TEST);
     }
     gl.useProgram(this.prog);
-    gl.uniformMatrix4fv(this.loc.uVP, false, this.vp);
+    gl.uniformMatrix4fv(this.loc.uVP, false, this.relativeVP);
     gl.uniform3f(this.loc.uEye, this.eye[0], this.eye[1], this.eye[2]); gl.uniform1f(this.loc.uCurveC, this.curveC); gl.uniform1f(this.loc.uPlanet, this.planet); gl.uniform1f(this.loc.uCurveK, this.curveK);
     if (this.planet > 0 && this.cubeN > 0) {   // (the cube planet: its faces and extensions, and the eye's frame on the ball: up, east and south at its place)
       if (!this.cubeT || this.cubeTN !== cubeSize()) { this.cubeT = shaderTables(); this.cubeTN = cubeSize(); } const T = this.cubeT, fr = eyeFrame(this.eye[0], this.eye[1]);
@@ -1322,17 +1395,21 @@ export class WorldGL {
   ground(list: GroundChunk[], chunkTiles: number) {
     const gl = this.gl;
     this.groundFrames++;
+    const coarse = !this.photo && this.farOn && !!this.farMesh && dbgOn('coarse');
+    if (coarse) list = [];
     const e = 0.03;                                                              // a hair of overlap hides cracks between chunks
     // a new chunk costs a texture (read back, uploaded, mip-mapped) and, on hills, a mesh: far too much for one frame when a lot come in at once (flying fast, a camera jump).
     // So only a few are made each frame, the nearest first (at least one, then while ~3 ms last); the rest are skipped this frame and drawn once their turn comes.
     let pending: typeof list | null = null;
     for (const c of list) { const ent = this.chunkTex.get(c.key); if (!ent || ent.src !== c.src || (this.terrain && (!ent.vao || ent.stale))) (pending ??= []).push(c); }
+    if (pending && this.uploadCost) pending = pending.filter(c => this.uploadCost!(c.cx, c.cy) < Infinity);
     let made = 0;
     this.lastMade = 0;
     if (pending) {
       const ex = this.eye[0], ey = this.eye[1];
       const hole = (c: GroundChunk) => { const e = this.chunkTex.get(c.key); return !e || !e.vao ? 0 : 1; };   // (a chunk with nothing to draw before one that is only out of date: the hole first, whatever its distance)
-      pending.sort((a, b) => hole(a) - hole(b) || Math.hypot((a.cx + 0.5) * chunkTiles - ex, (a.cy + 0.5) * chunkTiles - ey) - Math.hypot((b.cx + 0.5) * chunkTiles - ex, (b.cy + 0.5) * chunkTiles - ey));
+      const cost = this.uploadCost ?? ((cx: number, cy: number) => Math.hypot((cx + 0.5) * chunkTiles - ex, (cy + 0.5) * chunkTiles - ey));
+      pending.sort((a, b) => hole(a) - hole(b) || cost(a.cx, a.cy) - cost(b.cx, b.cy));
       const t0 = performance.now();
       for (const c of pending) { if (made > 0 && (made >= this.uploadMax || performance.now() - t0 > 3)) break; made++; const e0 = performance.now(); this.ensureChunk(c, chunkTiles); this.oneMs = Math.max(this.oneMs, performance.now() - e0); }
       this.madeMs = Math.max(this.madeMs, performance.now() - t0); this.madeN += made; this.oneN += made; this.lastMade = made;
@@ -1345,13 +1422,30 @@ export class WorldGL {
       for (const c of list) { const ent = this.chunkTex.get(c.key); if (!ent || !ent.vao) this.undrawn = Math.min(this.undrawn, Math.hypot((c.cx + 0.5) * chunkTiles - ex, (c.cy + 0.5) * chunkTiles - ey) - chunkTiles); }
       this.undrawn = Math.max(0, this.undrawn);
     }
-    gl.bindVertexArray(null);   // (a chunk made just now has its vertex array bound: the far mesh must not rewrite it)
-    const farUnder = this.farOn && !!this.farMesh && !!this.terrain;
-    const farLast = this.farLast && farUnder;   // (the far ground after the chunks, only where they left the stencil clear: nothing is shaded twice)
-    if (this.farOn && this.farMesh) { if (farLast) this.prepHole(); else this.drawFar();
-      // The far ground is the underlay. Its depth is dropped before the real chunks so that wherever a chunk is drawn it is on top (the coarse ground can rise over a terrace, in a valley or on a steep slope, and used to win the depth test there); the chunks mark their pixels in the stencil, and after them the far ground's depth is put back where no chunk was drawn, so mountains still hide the clouds behind them.
-      if (farUnder) { gl.depthMask(true); if (!farLast) gl.clear(gl.DEPTH_BUFFER_BIT); gl.enable(gl.STENCIL_TEST); gl.stencilFunc(gl.ALWAYS, 1, 0xFF); gl.stencilOp(gl.KEEP, gl.KEEP, gl.REPLACE); }
-      gl.uniform1f(this.loc.uHole, this.holeNom); gl.uniform1f(this.loc.uBand, this.nearBand); gl.uniform1f(this.loc.uHoleMax, 1); } else gl.uniform1f(this.loc.uHoleMax, 0);
+    gl.bindVertexArray(null);
+    const hasFar = this.farOn && !!this.farMesh;
+    if (hasFar) {
+      const want = coarse ? 0 : Math.min(this.nearReach, this.cover, this.undrawn);
+      this.coverSm = Math.min(want, this.coverSm + 4);   // decals wait for uploaded ground
+      // Higher stencil values own the pixel. Equal values still depth-test normally
+      // within a level, including adjacent chunks and the six faces of the globe.
+      gl.enable(gl.STENCIL_TEST);
+      gl.stencilFunc(gl.GEQUAL, 255, 0xff);
+      gl.stencilOp(gl.KEEP, gl.KEEP, gl.REPLACE);
+    }
+    const nearDetail = this.photo ? 1 : this.nearDetail ?? 1;
+    if (hasFar && !coarse) {
+      this.advanceDetail();
+      // Near chunks already contain exact coastline and pond geometry. Only
+      // match them to the innermost ring, never directly to a globe face.
+      const ring = !this.cubeN || this.ringCount > 0, tied = ring && this.farMin === 0 && this.farMesh?.[0]?.progress === 1;
+      const ease = Math.min(0.05, this.camDt ?? 0.016) / 0.42, was = this.nearLink ?? 1;
+      const link = this.nearLink = this.photo || nearDetail === 1 ? (tied ? 1 : 0) : Math.max(0, Math.min(1, was + (tied ? ease : -ease)));   // (with nothing to blend it can switch unseen)
+      const amount = 1 - (1 - nearDetail) * link;
+      if (ring && link > 0) this.bindParent(0, amount);
+      if (!nearDetail && (amount === 0 || !tied)) list = [];
+    }
+    gl.uniform1f(this.loc.uGroundEnd, hasFar ? this.nearReach : 0);
     gl.uniform1f(this.loc.uCut, 0.5); gl.depthMask(true); gl.uniform1f(this.loc.uTileUv, 1 / chunkTiles);
     gl.uniform4f(this.loc.uBase, 0.26, 0.58, 0.95, 1);   // the flat map's water colour, under every ground tile
     gl.uniform1i(this.loc.uDbg, dbgBits());   // (the bisect switches of the Debug section, read every frame so a click shows at once)
@@ -1359,6 +1453,9 @@ export class WorldGL {
     if (this.terrain) {
       const cull = this.nearCull && !(dbgOn('nonearcull') || dbgOn('nolod'));
       this.nearDrawn = 0; this.nearCulled = 0;
+      // Walls that face away: the shader discards them, but with the stencil written the card must shade each of their pixels first, which on a summit, with whole hillsides falling away behind, took three times the frame.
+      const skipWalls = !!this.terraceMesh && !dbgOn('nowallcull');
+      if (skipWalls) { gl.enable(gl.CULL_FACE); gl.cullFace(gl.FRONT); }   // (the net has y south and z down, so the side of a triangle that is seen counts as its back)
       for (const c of list) {
         const ent = this.chunkTex.get(c.key);
         if (!ent) continue;   // (its turn has not come yet)
@@ -1366,6 +1463,7 @@ export class WorldGL {
         if (cull && !this.nearShown(c, ent, chunkTiles)) { this.nearCulled++; continue; }
         this.nearDrawn++; gl.bindTexture(gl.TEXTURE_2D, ent.tex); this.drawTerrainChunk(c, ent, chunkTiles);
       }
+      if (skipWalls) gl.disable(gl.CULL_FACE);
     } else {   // flat chunks: every quad goes up in one buffer (one upload, not one per chunk), then one small draw each, each with its own texture
       const need = Math.min(MAX_QUADS, list.length) * 4 * FLOATS;
       if (!this.gbuf || this.gbuf.length < need) this.gbuf = new Float32Array(need);
@@ -1393,12 +1491,12 @@ export class WorldGL {
       gl.uniform1f(this.loc.uSurf, 0); gl.depthMask(true);
       gl.bindVertexArray(null); this.endTerrain();
     }
-    if (farLast) {   // the far ground, in colour and depth, wherever no chunk was drawn (the stencil is 1 where one was): a ground the chunks cover costs the far mesh nothing
-      gl.stencilFunc(gl.NOTEQUAL, 1, 0xFF); gl.stencilOp(gl.KEEP, gl.KEEP, gl.KEEP); gl.depthMask(true); this.drawFar(false, true); gl.disable(gl.STENCIL_TEST);
-    } else if (farUnder) {   // the far ground's depth, back where no chunk was drawn (no colour: it is already there)
-      gl.stencilFunc(gl.NOTEQUAL, 1, 0xFF); gl.stencilOp(gl.KEEP, gl.KEEP, gl.KEEP); gl.colorMask(false, false, false, false); gl.depthMask(true);
-      gl.uniform1i(this.loc.uDbg, dbgBits() | 4096); this.drawFar(true); gl.uniform1i(this.loc.uDbg, dbgBits());
-      gl.colorMask(true, true, true, true); gl.disable(gl.STENCIL_TEST);
+    if (hasFar) {
+      this.drawFar(coarse);
+      this.bindParent(-1, 1);
+      gl.uniform1i(this.loc.uParent, 0);
+      gl.disable(gl.STENCIL_TEST);
+      gl.uniform1f(this.loc.uGroundEnd, 0);
     }
     gl.uniform1f(this.loc.uTerr, 0);
   }
@@ -1418,21 +1516,14 @@ export class WorldGL {
     gl.bindVertexArray(null);   // (a chunk drawn just before still has its vertex array bound, and binding an index buffer now would swap that chunk's indices for this one's)
     if (this.terraceMesh) {
       if (!ent.mesh) {
-        const m = c.meshBox?.mesh ?? this.terraceMesh(c.cx, c.cy), nv = m.pos.length / 3, v = new Float32Array(nv * FLOATS), x0 = c.cx * tiles, y0 = c.cy * tiles;
-        if (c.meshBox) c.meshBox.mesh = undefined;   // (taken: the arrays are copied into the buffer below, and nothing else needs them)
-        let zLo = Infinity, zHi = -Infinity;
-        for (let i = 0; i < nv; i++) {
-          const o = i * FLOATS, x = m.pos[i * 3], y = m.pos[i * 3 + 1], z = m.pos[i * 3 + 2]; if (z < zLo) zLo = z; if (z > zHi) zHi = z;
-          v[o] = x; v[o + 1] = y; v[o + 2] = m.pos[i * 3 + 2]; v[o + 3] = (x - x0) / tiles; v[o + 4] = (y - y0) / tiles;
-          v[o + 5] = m.nrm[i * 3] * 0.5 + 0.5; v[o + 6] = m.nrm[i * 3 + 1] * 0.5 + 0.5; v[o + 7] = m.nrm[i * 3 + 2] * 0.5 + 0.5; v[o + 8] = m.sub[i] ? 0.55 - 0.02 * Math.min(m.sub[i], 5) : 1;   // (alpha 0.53 .. 0.45 marks ground under water, and how many layers down the surface is: the shader gives it a bed's colour by depth)
-        }
-        if (nv) { ent.zMin = zLo; ent.zMax = zHi; }
+        const m = c.meshBox?.mesh ?? chunkBuffers(this.terraceMesh(c.cx, c.cy), c.cx, c.cy, tiles);
+        if (c.meshBox) c.meshBox.mesh = undefined;
+        ent.zMin = m.zMin; ent.zMax = m.zMax;
+        const v = m.vertices;
         ent.mesh = gl.createBuffer()!; gl.bindBuffer(gl.ARRAY_BUFFER, ent.mesh); gl.bufferData(gl.ARRAY_BUFFER, v, gl.STATIC_DRAW);
         ent.ibo = gl.createBuffer()!; gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ent.ibo); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, m.idx, gl.STATIC_DRAW); ent.count = m.idx.length;
         if (m.widx.length) {   // the sheet of inland water: its own little mesh, drawn see-through after the ground
-          const wn = m.wpos.length / 3, wv = new Float32Array(wn * FLOATS);
-          for (let i = 0; i < wn; i++) { const z = m.wpos[i * 3 + 2]; if (z < ent.zMin!) ent.zMin = z; if (z > ent.zMax!) ent.zMax = z; }   // (the sheet may stand outside the ground's own range)
-          for (let i = 0; i < wn; i++) { const o = i * FLOATS, x = m.wpos[i * 3], y = m.wpos[i * 3 + 1]; wv[o] = x; wv[o + 1] = y; wv[o + 2] = m.wpos[i * 3 + 2]; wv[o + 3] = (x - x0) / tiles; wv[o + 4] = (y - y0) / tiles; const k = m.wkind[i]; if (k >= 2) { const an = (k - 2) / 250 * Math.PI * 2 - Math.PI; wv[o + 5] = Math.cos(an) * 0.5 + 0.5; wv[o + 6] = Math.sin(an) * 0.5 + 0.5; wv[o + 7] = 0.5; wv[o + 8] = 0.25; } else { wv[o + 5] = 0.5; wv[o + 6] = 0.5; wv[o + 7] = 0; wv[o + 8] = k ? 0.5 : 1; } }   // (a waterfall's curtain (kind 2 and up, which way it faces in the number) carries that facing as its normal, flat sheets point up)   // (alpha 0.5 on a sheet marks a beaver's pond: the shader tints it)
+          const wv = m.water;
           ent.wmesh = gl.createBuffer()!; gl.bindBuffer(gl.ARRAY_BUFFER, ent.wmesh); gl.bufferData(gl.ARRAY_BUFFER, wv, gl.STATIC_DRAW);
           ent.wibo = gl.createBuffer()!; gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ent.wibo); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, m.widx, gl.STATIC_DRAW); ent.wcount = m.widx.length;
           const stride = FLOATS * 4;
@@ -1483,8 +1574,6 @@ export class WorldGL {
   }
   /** Real chunks drawn and skipped (out of the view or over the horizon) in the last ground pass, for the readout. */
   nearDrawn = 0; nearCulled = 0;
-  /** Draw the far ground after the real chunks, only where they left the stencil clear (off: the old order, far first and drawn under them). */
-  farLast = true;
   /** Turn the real-chunk view test off (for interleaved A/B runs from a benchmark script; `?dbg=nonearcull` does the same for a whole session). */
   nearCull = true;
   /**
@@ -1512,7 +1601,7 @@ export class WorldGL {
   /** Give a hilly world its far meshes, finest first (see lakeFarLods): positions, colours and indices of each. */
   setFar(lods: { pos: Float32Array; col: Float32Array; aux?: Float32Array; idx: Uint32Array }[] | null) {
     const gl = this.gl;
-    if (this.farMesh) for (const m of this.farMesh) if (m) { gl.deleteBuffer(m.vbo); if (!m.shared) gl.deleteBuffer(m.ibo); }
+    if (this.farMesh) for (const m of this.farMesh) if (m) { if (m.heightMap) gl.deleteTexture(m.heightMap); gl.deleteBuffer(m.vbo); if (!m.shared) gl.deleteBuffer(m.ibo); }
     this.farMesh = null;
     if (!lods || !lods.length) return;
     this.farMesh = lods.map(m => this.uploadFar(m));
@@ -1520,18 +1609,21 @@ export class WorldGL {
   }
   /**
    * Replace one far level (the terraced world rebuilds each level around the eye as it travels; see terrace.ts terraceFarMesh). A generator, so the work spreads over frames: the
-   * vertices are interleaved a slice at a time, then uploaded in one go, over the old buffer's storage when the size is the same (it always is), and with the index buffer the
-   * level already has. The old level keeps drawing until the swap.
+   * worker supplies interleaved vertices. The fallback packs each slice before uploading it.
+   * Both paths keep drawing the old level until the swap.
    */
-  *farLodUpload(i: number, m: { pos: Float32Array; col: Float32Array; aux?: Float32Array; idx: Uint32Array }): Generator<void, void, void> {
-    const gl = this.gl, n = m.pos.length / 3, len = n * FLOATS, SLICE = FAR_SLICE;
-    if (this.farStage.length !== len) this.farStage = new Float32Array(len);
-    const v = this.farStage;
+  *farLodUpload(i: number, m: (FarSource | { buffers: FarBuffers }) & { idx: Uint32Array }): Generator<void, void, void> {
+    const gl = this.gl, SLICE = FAR_SLICE;
+    const raw = 'pos' in m ? m : null, ready = 'buffers' in m ? m.buffers : null;
+    const n = 'buffers' in m ? m.buffers.vertices.length / FLOATS : m.pos.length / 3;
+    if (raw && this.farStage.length !== n * FLOATS) this.farStage = new Float32Array(n * FLOATS);
+    const v = ready?.vertices ?? this.farStage;
+    const heights = ready?.heights ?? new Float32Array(n);
     // a new buffer, filled a slice a frame and swapped in at the end: one upload of the whole level is several MB, a long stall on a phone, and writing into the buffer being drawn would show half a level
     const vbo = gl.createBuffer()!; gl.bindBuffer(gl.ARRAY_BUFFER, vbo); gl.bufferData(gl.ARRAY_BUFFER, v.byteLength, gl.STATIC_DRAW); this.endTerrain();
     for (let a = 0; a < n; a += SLICE) {
       const e = Math.min(n, a + SLICE);
-      for (let k = a; k < e; k++) { const o = k * FLOATS; v[o] = m.pos[k * 3]; v[o + 1] = m.pos[k * 3 + 1]; v[o + 2] = m.pos[k * 3 + 2]; v[o + 3] = m.aux ? m.aux[k * 3] : 0; v[o + 4] = m.aux ? m.aux[k * 3 + 1] : 0; v[o + 5] = m.col[k * 3]; v[o + 6] = m.col[k * 3 + 1]; v[o + 7] = m.col[k * 3 + 2]; v[o + 8] = m.aux ? m.aux[k * 3 + 2] : 0; }   // (a far level's picture coordinates are one dot's, a uniform; its vertices carry the slope and signed height in their place, see the vertex shader)
+      if (raw) packFarRange(raw, v, a, e, heights);
       gl.bindBuffer(gl.ARRAY_BUFFER, vbo); gl.bufferSubData(gl.ARRAY_BUFFER, a * FLOATS * 4, v, a * FLOATS, (e - a) * FLOATS); this.endTerrain();   // (the usual buffers bound again for whatever draws next)
       yield;
     }
@@ -1539,23 +1631,35 @@ export class WorldGL {
     const old = this.farMesh[i];
     let ibo = this.farIbos.get(m.idx);
     if (!ibo) { ibo = gl.createBuffer()!; gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ibo); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, m.idx, gl.STATIC_DRAW); this.farIbos.set(m.idx, ibo); }
-    if (old) gl.deleteBuffer(old.vbo);
+    if (old) { gl.deleteBuffer(old.vbo); if (old.heightMap) gl.deleteTexture(old.heightMap); }
     const cols = Math.round(Math.sqrt(n));
     let tiles: NonNullable<typeof this.farMesh>[number]['tiles'];
     if (this.cubeN > 0 && this.ringCount > 0 && i >= this.ringCount && cols * cols === n && cols > 8) {   // (a planet face: regrouped in 5 x 5 tiles, so the ones over the horizon or out of view are not drawn)
       const ti = tiledIndices(cols, Math.ceil((cols - 1) / 5));
       let tibo = this.farTiledIbos.get(ti);
       if (!tibo) { tibo = gl.createBuffer()!; gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, tibo); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, ti.idx, gl.STATIC_DRAW); this.farTiledIbos.set(ti, tibo); }
-      tiles = { ibo: tibo, nt: ti.nt, starts: ti.starts, caps: tileCaps(m.pos, cols, ti.nt, ti.T, netToDir) };
+      const caps = raw ? tileCaps(raw.pos, cols, ti.nt, ti.T, netToDir) : ready?.caps;
+      if (caps) tiles = { ibo: tibo, nt: ti.nt, starts: ti.starts, caps };
     }
     let rtiles: NonNullable<typeof this.farMesh>[number]['rtiles'];
     if (this.cubeN === 0 && cols * cols === n && cols > 16) {   // (an endless world's level: a square of cells, only a ring of it ever shows)
       const ti = tiledIndices(cols, Math.ceil((cols - 1) / 8));
       let tibo = this.farTiledIbos.get(ti);
       if (!tibo) { tibo = gl.createBuffer()!; gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, tibo); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, ti.idx, gl.STATIC_DRAW); this.farTiledIbos.set(ti, tibo); }
-      rtiles = { ibo: tibo, nt: ti.nt, starts: ti.starts, bounds: gridTileBounds(m.pos, cols, ti.nt, ti.T) };
+      const bounds = raw ? gridTileBounds(raw.pos, cols, ti.nt, ti.T) : ready?.bounds;
+      if (bounds) rtiles = { ibo: tibo, nt: ti.nt, starts: ti.starts, bounds };
     }
-    this.farMesh[i] = { tiles, rtiles, vbo, ibo, n: m.idx.length, bytes: v.byteLength, shared: true, smooth: !!m.aux, grid: cols * cols === n && cols > 2 ? { cols, y0: m.pos[1], step: m.pos[cols * 3 + 1] - m.pos[1] } : undefined };
+    // One scalar per vertex, shared by every finer draw. Float textures are
+    // sampled with texelFetch, so no float filtering extension is required.
+    const heightMap = cols * cols === n && cols > 2 ? gl.createTexture() ?? undefined : undefined;
+    if (heightMap) {
+      gl.bindTexture(gl.TEXTURE_2D, heightMap);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.R32F, cols, cols, 0, gl.RED, gl.FLOAT, heights);
+      gl.bindTexture(gl.TEXTURE_2D, null);
+    }
+    this.farMesh[i] = { heightMap, progress: old?.progress ?? 0, tiles, rtiles, vbo, ibo, n: m.idx.length, bytes: v.byteLength, shared: true, smooth: ready?.smooth ?? !!raw?.aux, grid: cols * cols === n && cols > 2 ? { cols, x0: v[0], y0: v[1], step: (v[(n - 1) * FLOATS + 1] - v[1]) / (cols - 1) } : undefined };
     this.endTerrain();
   }
   private uploadFar(m: { pos: Float32Array; col: Float32Array; aux?: Float32Array; idx: Uint32Array }) {
@@ -1567,62 +1671,95 @@ export class WorldGL {
     gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ibo); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, m.idx, gl.STATIC_DRAW);
     return { vbo, ibo, n: m.idx.length, bytes: v.byteLength, shared: false, smooth: !!m.aux };
   }
-  /** Work out the hole the real chunks leave in the far ground and the band they hand over in (once a frame, before either is drawn). */
-  private prepHole(update = true) {
-    const gl = this.gl, want = Math.min(this.nearReach, this.cover, this.undrawn);
-    if (update) this.coverSm = this.coverSm > want || !isFinite(this.coverSm) ? want : Math.min(want, this.coverSm + 4);   // (a chunk missing close by closes the hole at once; it opens again a few tiles a frame as the chunks arrive)
-    const nom = this.nearReach > 0 ? this.nearReach : this.coverSm, hole = nom * 0.9;
-    this.nearBand = Math.max(1, Math.min(40, nom * 0.1)); this.holeNom = hole;
-    gl.uniform1f(this.loc.uSink, hole + this.nearBand);
+  /** The first resident ring beyond i, or the globe face under the camera. */
+  private parentLevel(i: number): number {
+    const meshes = this.farMesh!;
+    const rings = this.cubeN && this.ringCount ? this.ringCount : meshes.length;
+    for (let j = i + 1; j < rings; j++) if (meshes[j]?.heightMap) return j;
+    for (let j = rings; j < meshes.length; j++) {
+      const g = meshes[j]?.grid;
+      if (!g || !meshes[j].heightMap) continue;
+      const span = g.step * (g.cols - 1);
+      if (this.eye[0] >= g.x0 && this.eye[0] <= g.x0 + span &&
+          this.eye[1] >= g.y0 && this.eye[1] <= g.y0 + span) return j;
+    }
+    return -1;
   }
-  private drawFar(depthOnly = false, prepped = false) {   // (depthOnly: a pass with the colour off that only puts the far ground's depth; prepped: the hole and bands were worked out for this frame already)
+
+  private advanceDetail() {
+    const meshes = this.farMesh!;
+    const rings = this.cubeN && this.ringCount ? this.ringCount : meshes.length;
+    const step = Math.min(0.05, this.camDt ?? 0.016) / 0.42;
+    // Finish each parent before revealing a new child. Recentring a ring
+    // preserves its progress, and a reversal continues from the current value.
+    for (let i = rings - 1; i >= 0; i--) {
+      const mesh = meshes[i];
+      if (!mesh) continue;
+      const parent = this.parentLevel(i);
+      const wanted = i >= this.farMin && (parent < 0 || parent >= rings || meshes[parent].progress === 1);
+      if (this.photo || parent < 0) mesh.progress = i >= this.farMin ? 1 : 0;
+      else mesh.progress = Math.max(0, Math.min(1, (mesh.progress ?? 1) + (wanted ? step : -step)));
+    }
+  }
+
+  private bindParent(index: number, amount: number) {
+    const gl = this.gl, m = this.farMesh?.[index], grid = m?.grid;
+    if (this.photo || !m?.heightMap || !grid || grid.step <= 0) {
+      gl.uniform4f(this.loc.uParentGrid, 0, 0, 0, 1);
+      return;
+    }
+    gl.activeTexture(gl.TEXTURE9);
+    gl.bindTexture(gl.TEXTURE_2D, m.heightMap);
+    gl.activeTexture(gl.TEXTURE0);
+    gl.uniform1i(this.loc.uParent, 9);
+    gl.uniform1f(this.loc.uParentM, m.smooth ? contourStep(grid.step) : 0);
+    gl.uniform4f(this.loc.uParentGrid, grid.x0, grid.y0, 1 / grid.step, amount);
+  }
+
+  /** Draw resident meshes from fine to coarse. No inner hole, depth bias or per-pixel
+   * dithering. A missing level leaves its pixels available to every wider one. */
+  private drawFar(coarse: boolean) {
     const gl = this.gl, stride = FLOATS * 4;
-    if (!prepped) this.prepHole(!depthOnly);
-    // The far ground is no longer held back inside the chunks that happen to be built: it is drawn all the way in, sunk deep under the real ground (see the vertex shader), so a chunk that is missing shows it, and a chunk that is built is never hidden by it. The chunks' own edge is where they are meant to reach (nearReach), not where the nearest gap is.
-    const hole = this.holeNom;
     gl.uniform1f(this.loc.uCut, 0.5); gl.depthMask(true); gl.uniform4f(this.loc.uBase, 0, 0, 0, 0); gl.uniform1f(this.loc.uTerr, 0);
     gl.uniform1f(this.loc.uFar, 1); gl.uniform2f(this.loc.uFarUv, (this.cells.dot.u0 + this.cells.dot.u1) / 2, (this.cells.dot.v0 + this.cells.dot.v1) / 2); gl.uniform1f(this.loc.uTerrace, this.terraceStep);   // (the far hills of a terraced world draw their layer contours)
     gl.bindTexture(gl.TEXTURE_2D, this.atlasTex);
     const kk = Math.max(1, this.drawK), E = this.farRing ? this.farRing.map((v, i) => (i === 1 || i === 2 ? v * kk : v)) : [260 * kk, 820 * kk, 2600, 8000];   // (the draw distance stretches the fine and medium rings: more of the far map in detail, at no cost in chunks)
-    // the levels in use: from the finest one wanted (and built) to the coarsest. The first starts at the hole; each next one a little inside where the one before ends (no crack)
-    const n = this.farMesh!.length, rc = this.cubeN > 0 && this.ringCount > 0 ? Math.min(this.ringCount, n) : n;   // (rc: the rings; any levels past them are the cube planet's faces)
-    let lo = rc > 3 ? Math.min(this.farMin, rc - 1) : 0; while (lo > 0 && !this.farMesh![lo]) lo--;   // (the one wanted is not built yet: the next finer one stands in)
-    gl.enable(gl.POLYGON_OFFSET_FILL);
-    if (!depthOnly) { this.facesCulled = 0; this.tilesCulled = 0; this.tilesDrawn = 0; }
-    let prevEnd = -1;
-    this.farMesh!.forEach((f, i) => {
+    const meshes = this.farMesh!, globe = this.cubeN > 0 && this.ringCount > 0;
+    const rc = globe ? this.ringCount : meshes.length;
+    const firstLevel = coarse ? (globe ? rc : rc - 1) : 0;
+    this.facesCulled = this.tilesCulled = this.tilesDrawn = 0;
+    meshes.forEach((f, i) => {
       const face = i >= rc;
-      if ((i < lo && !face) || !f) return;
+      if (!f || i < firstLevel || (!face && !coarse && f.progress === 0)) return;
       if (face && this.faceHidden(i - rc)) { this.facesCulled++; return; }
-      const s0 = prevEnd < 0 ? 0 : prevEnd - 20 * kk, e0 = face || (i === n - 1 && rc === n) ? 1e9 : hole + E[Math.min(i, E.length - 1)];
-      const bandIn = prevEnd < 0 ? 1 : 20 * kk;   // (the first far level fades in over the real chunks' band; each next one over the 20 tiles it overlaps the one before)
-      if (!face) prevEnd = e0;   // (faces all begin where the last ring ends)
-      gl.polygonOffset(1 + i * 1.5, 1 + i * 1.5);                         // (where two levels overlap the finer one wins every pixel, so they never fight; and all of them give way to the real ground in the ring where it overlaps the first: it was pulled in front of it, and its coarse triangles showed through beside the ledges)
-      gl.uniform1f(this.loc.uHole, s0); gl.uniform1f(this.loc.uHoleMax, e0); gl.uniform1f(this.loc.uBand, bandIn); gl.uniform1f(this.loc.uBandOut, e0 >= 1e8 ? 0 : 20 * kk);
+      const end = face || (!globe && i === rc - 1) ? 0 : this.nearReach * 0.9 + E[Math.min(i, E.length - 1)];
+      const k = f.progress ?? 1;
+      this.bindParent(end && !coarse ? this.parentLevel(i) : -1, k * k * (3 - 2 * k));
+      gl.stencilFunc(gl.GEQUAL, 254 - Math.min(i, rc), 0xff);
+      gl.uniform1f(this.loc.uGroundEnd, end);
       gl.bindBuffer(gl.ARRAY_BUFFER, f.vbo); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, f.ibo);
       gl.vertexAttribPointer(0, 3, gl.FLOAT, false, stride, 0); gl.vertexAttribPointer(1, 2, gl.FLOAT, false, stride, 12); gl.vertexAttribPointer(2, 4, gl.FLOAT, false, stride, 20);
       let first = 0, count = f.n;
-      if (f.grid && e0 < 1e8 && f.grid.step > 0) {   // (a level is a whole square, but only the ring of it between s0 and e0 round the eye is ever seen: the rows of cells within e0 of the eye's row are drawn, not the whole square's vertices and triangles)
-        const { cols, y0, step } = f.grid, r0 = Math.max(0, Math.min(cols - 2, Math.floor((this.eye[1] - e0 - 40 - y0) / step))), r1 = Math.max(r0 + 1, Math.min(cols - 1, Math.ceil((this.eye[1] + e0 + 40 - y0) / step)));
+      if (f.grid && end > 0 && f.grid.step > 0 && !globe) {   // a globe can bend a distant row into view
+        const { cols, y0, step } = f.grid, r0 = Math.max(0, Math.min(cols - 2, Math.floor((this.eye[1] - end - 40 - y0) / step))), r1 = Math.max(r0 + 1, Math.min(cols - 1, Math.ceil((this.eye[1] + end + 40 - y0) / step)));
         first = r0 * (cols - 1) * 6 * 4; count = (r1 - r0) * (cols - 1) * 6;
       }
       gl.uniform1f(this.loc.uFarSm, f.smooth ? 1 : 0);
-      gl.uniform1f(this.loc.uFarM, this.photo ? 1 : Math.min(64, Math.max(1, 2 ** Math.round(Math.log2((f.grid?.step ?? 128) / 2.5)))));   // (the contour step of this level, in layers: about two or three tiles of band at its own spacing)
-      if (f.rtiles && !(dbgOn('notilecull') || dbgOn('nolod'))) this.drawRingTiles(f.rtiles, s0, e0);
+      gl.uniform1f(this.loc.uFarM, this.photo ? 1 : contourStep(f.grid?.step ?? 128));   // (the contour step of this level, in layers: about two or three tiles of band at its own spacing)
+      if (f.rtiles && !(dbgOn('notilecull') || dbgOn('nolod'))) this.drawRingTiles(f.rtiles, end || Infinity);
       else if (f.tiles && !(dbgOn('notilecull') || dbgOn('nolod')) && this.eyeFr) this.drawTiles(f.tiles); else gl.drawElements(gl.TRIANGLES, count, gl.UNSIGNED_INT, first);
     });
-    gl.disable(gl.POLYGON_OFFSET_FILL);
     gl.uniform1f(this.loc.uFar, 0); gl.uniform1f(this.loc.uFarSm, 0);
     this.endTerrain();
   }
 
-  /** Draw the tiles of an endless world's far level that fall in the ring between `s0` and `e0` tiles from the eye and in the view (adjacent ones in one call). */
-  private drawRingTiles(t: NonNullable<NonNullable<typeof this.farMesh>[number]['rtiles']>, s0: number, e0: number) {
-    const gl = this.gl, nt2 = t.nt * t.nt, ex = this.eye[0], ey = this.eye[1], pad = 7 * this.terraceStep;
+  /** Draw the tiles of an endless world's far level within `end` tiles from the eye and in the view (adjacent ones in one call). */
+  private drawRingTiles(t: NonNullable<NonNullable<typeof this.farMesh>[number]['rtiles']>, end: number) {
+    const gl = this.gl, nt2 = t.nt * t.nt, ex = this.eye[0], ey = this.eye[1];
     gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, t.ibo);
     let runStart = -1;
     for (let k = 0; k <= nt2; k++) {
-      const show = k < nt2 && ringTileShown(t.bounds, k * 6, ex, ey, s0, e0, this.vp, this.curveC, pad);
+      const show = k < nt2 && ringTileShown(t.bounds, k * 6, ex, ey, 0, end, this.vp, this.curveC, 0);
       if (k < nt2) { if (show) this.tilesDrawn++; else this.tilesCulled++; }
       if (show && runStart < 0) runStart = k;
       else if (!show && runStart >= 0) { gl.drawElements(gl.TRIANGLES, t.starts[k] - t.starts[runStart], gl.UNSIGNED_INT, t.starts[runStart] * 4); runStart = -1; }
@@ -1686,11 +1823,11 @@ export class WorldGL {
     return tex;
   }
 
-  /** Let go of the textures of chunks that are gone, and of the longest unseen ones when too many are kept; they go back to the pool to be written over. */
-  prune(has: (key: number) => boolean) {
+  /** Let go of the textures of chunks that are gone, and of the longest unseen ones when too many are kept; they go back to the pool to be written over. `gone` hears of each one let go. */
+  prune(has: (key: number) => boolean, gone?: (key: number) => void) {
     const drop = (k: number, e: { tex: WebGLTexture; mesh?: WebGLBuffer; ibo?: WebGLBuffer; count?: number; wmesh?: WebGLBuffer; wibo?: WebGLBuffer; wcount?: number; wvao?: WebGLVertexArrayObject; vao?: WebGLVertexArrayObject }) => {
       if (this.texPool.length < TEX_POOL) this.texPool.push(e.tex); else this.gl.deleteTexture(e.tex);
-      if (e.mesh) this.gl.deleteBuffer(e.mesh); if (e.ibo) this.gl.deleteBuffer(e.ibo); if (e.wmesh) this.gl.deleteBuffer(e.wmesh); if (e.wibo) this.gl.deleteBuffer(e.wibo); if (e.wvao) this.gl.deleteVertexArray(e.wvao); if (e.vao) this.gl.deleteVertexArray(e.vao); this.chunkTex.delete(k);
+      if (e.mesh) this.gl.deleteBuffer(e.mesh); if (e.ibo) this.gl.deleteBuffer(e.ibo); if (e.wmesh) this.gl.deleteBuffer(e.wmesh); if (e.wibo) this.gl.deleteBuffer(e.wibo); if (e.wvao) this.gl.deleteVertexArray(e.wvao); if (e.vao) this.gl.deleteVertexArray(e.vao); this.chunkTex.delete(k); gone?.(k);
     };
     for (const [k, e] of this.chunkTex) if (!has(k) || this.groundFrames - (e.used ?? this.groundFrames) > 900) drop(k, e);   // (unseen for ~15 s: turning round soon after finds it still there, no upload)
     if (this.chunkTex.size > TEX_KEEP) {
@@ -1763,10 +1900,10 @@ export class WorldGL {
   groundH(x: number, y: number): number { return this.terrain ? this.terrain(x, y) : 0; }
   /** Queue the model for this frame: centre (x, y), height h0, heading (dirX, dirY), roll and pitch in radians, `len` tiles long.
    *  `basis` gives the attitude outright instead: the nose `f` and the plane's own up `u` as unit vectors (x east, y NORTH, z up, as the glider keeps them), which has no trouble at the vertical or upside down. */
-  drawModel(x: number, y: number, h0: number, dirX: number, dirY: number, roll: number, pitch: number, len: number, shadowAlpha = 0.3, shadowSx = 0.12, shadowSy = 0.25, basis?: { f: ArrayLike<number>; u: ArrayLike<number> }, tint?: [number, number, number]) { this.pose = { x, y, h0, dx: dirX, dy: dirY, roll, pitch, len, sa: shadowAlpha, sx: shadowSx, sy: shadowSy, basis, tint }; this.poses.push(this.pose); if (shadowAlpha > 0) this.pushShadow(); }
+  drawModel(x: number, y: number, h0: number, dirX: number, dirY: number, roll: number, pitch: number, len: number, shadowAlpha = 0.3, shadowSx = 0.12, shadowSy = 0.25, basis?: { f: ArrayLike<number>; u: ArrayLike<number> }, tint?: [number, number, number], plain = false) { this.pose = { x, y, h0, dx: dirX, dy: dirY, roll, pitch, len, sa: shadowAlpha, sx: shadowSx, sy: shadowSy, basis, tint, plain }; this.poses.push(this.pose); if (shadowAlpha > 0) this.pushShadow(); }
 
-  /** The model's vertices in the world for the queued pose: `shadow` squashes them onto the ground, slid along the light (the plane's silhouette). */
-  private modelVerts(shadow: boolean): Float32Array {
+  /** The rigid model is eye-relative. Its shadow stays in map coordinates so it follows the ground. */
+  private modelVerts(): Float32Array {
     const m = this.model!, p = this.pose!, cr = Math.cos(p.roll), sr = Math.sin(p.roll), cp = Math.cos(p.pitch), sp = Math.sin(p.pitch);
     // forward / right / up in world axes (Z is down), the same turns as a flat sprite: roll about the nose, then pitch about the wing
     const f0 = [p.dx, p.dy, 0], r0 = [-p.dy, p.dx, 0];
@@ -1776,29 +1913,30 @@ export class WorldGL {
       const F = p.basis.f, U = p.basis.u, R = [F[1] * U[2] - F[2] * U[1], F[2] * U[0] - F[0] * U[2], F[0] * U[1] - F[1] * U[0]];
       f1 = [F[0], -F[1], -F[2]]; u2 = [U[0], -U[1], -U[2]]; r1[0] = R[0]; r1[1] = -R[1]; r1[2] = -R[2];
     }
+    if (this.planet > 0) {   // (the ground's grid is turned a little against the ball there: the nose turns with it)
+      const g = this.terrain ? this.terrain(p.x, p.y) : 0, a = bendOffset(p.x, p.y, -g, this.eye, this.planet, this.curveK), b = bendOffset(p.x + p.dx, p.y + p.dy, -g, this.eye, this.planet, this.curveK);
+      const t = Math.atan2(p.dy + b[1] - a[1], p.dx + b[0] - a[0]) - Math.atan2(p.dy, p.dx), ct = Math.cos(t), st = Math.sin(t);
+      for (const v of [f1, r1, u2]) { const x = v[0]; v[0] = x * ct - v[1] * st; v[1] = x * st + v[1] * ct; }
+    }
     const n = m.local.length / 3, g0 = this.terrain ? this.terrain(p.x, p.y) : 0;   // (the pose's height is above the ground under it)
-    if (shadow && this.shadowOut.length < n * FLOATS) this.shadowOut = new Float32Array(n * FLOATS);
-    const out = shadow ? this.shadowOut : m.out;
+    const out = m.out, [bx, by, bz] = bendOffset(p.x, p.y, -p.h0 - g0, this.eye, this.planet, this.curveK);
     for (let i = 0; i < n; i++) {
       const a = m.local[i * 3] * p.len, b = m.local[i * 3 + 1] * p.len, c = m.local[i * 3 + 2] * p.len, o = i * FLOATS;
       const x = p.x + f1[0] * a + r1[0] * b + u2[0] * c, y = p.y + f1[1] * a + r1[1] * b + u2[1] * c, z = -p.h0 + f1[2] * a + r1[2] * b + u2[2] * c;
-      if (shadow) { const h = Math.max(0, -z); out[o] = x + h * p.sx; out[o + 1] = y + h * p.sy; out[o + 2] = -g0 - 0.02; }
-      else { out[o] = x; out[o + 1] = y; out[o + 2] = z - g0; out[o + 3] = m.uv[i * 2]; out[o + 4] = m.uv[i * 2 + 1]; out[o + 5] = p.tint ? p.tint[0] : 1; out[o + 6] = p.tint ? p.tint[1] : 1; out[o + 7] = p.tint ? p.tint[2] : 1; out[o + 8] = 1; }
+      out[o] = x - this.eye[0] + bx; out[o + 1] = y - this.eye[1] + by; out[o + 2] = z - g0 - this.eye[2] + bz; out[o + 3] = m.uv[i * 2]; out[o + 4] = m.uv[i * 2 + 1]; out[o + 5] = p.tint ? p.tint[0] : 1; out[o + 6] = p.tint ? p.tint[1] : 1; out[o + 7] = p.tint ? p.tint[2] : 1; out[o + 8] = 1;
     }
     return out;
   }
 
-  /** The plane's shadow: its outline (nose, wing tips, tail corners) flattened onto the ground, as a fan of ground decals that never overlap, so it is one flat shade. */
+  /** The plane's shadow: its outline (nose, wing tips, tail corners) laid on the ground in small pieces, each at the height of the shelf below it (see planeFit.ts), so it breaks over a ledge as a real one does. */
   private pushShadow() {
-    const v = this.modelVerts(true), p = this.pose!, P = this.pools.decal, d = this.cells.dot, du = (d.u0 + d.u1) / 2, dv = (d.v0 + d.v1) / 2;
-    const at = (i: number) => [v[i * FLOATS], v[i * FLOATS + 1], v[i * FLOATS + 2]];
-    const ring = [4, 3, 17, 18].map(at), nose = at(0);              // outline order: right tip, right tail, left tail, left tip
-    for (let k = 0; k < 3; k++) {
-      const a = ring[k], b = ring[k + 1], per = 4 * FLOATS;
+    const p = this.pose!, P = this.pools.decal, d = this.cells.dot, du = (d.u0 + d.u1) / 2, dv = (d.v0 + d.v1) / 2, per = 4 * FLOATS;
+    const ground = this.terrain ?? (() => 0), axes = planeAxes(p.dx, p.dy, p.roll, p.pitch, p.basis);
+    shadowPieces(axes, p.len, p.x, p.y, p.h0 + ground(p.x, p.y), p.sx, p.sy, ground, (corners, g) => {
       if (P.n + per > P.a.length) { const bigger = new Float32Array(P.a.length * 2); bigger.set(P.a); P.a = bigger; }
       let o = P.n; P.n += per;
-      for (const c of [nose, a, b, nose]) { P.a.set([c[0], c[1], c[2], du, dv, 0, 0, 0, p.sa], o); o += FLOATS; }   // (a triangle as a quad whose last corner repeats the first)
-    }
+      for (const c of corners) { P.a.set([c[0], c[1], -g - 0.02, du, dv, 0, 0, 0, p.sa], o); o += FLOATS; }
+    });
   }
 
   private drawMesh(verts: Float32Array, tex: WebGLTexture) {
@@ -1808,11 +1946,21 @@ export class WorldGL {
     gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, m.ibo); gl.drawElements(gl.TRIANGLES, m.n, gl.UNSIGNED_SHORT, 0);
     gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, this.ibo); gl.bindTexture(gl.TEXTURE_2D, this.atlasTex);
   }
+  private plainTex: WebGLTexture | null = null;
+  /** The skin of a ghost plane: plain white, so its tint alone gives the colour (the paper's own yellow has no blue in it to tint). */
+  private plainSkin(): WebGLTexture {
+    const gl = this.gl, t = gl.createTexture()!, px = new Uint8Array([255, 255, 255, 255]);
+    gl.bindTexture(gl.TEXTURE_2D, t); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, px);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
+    return t;
+  }
   private flushModel() {
     const m = this.model, list = this.poses; this.pose = null; this.poses = []; if (!m || !list.length) return;
     const gl = this.gl;
     gl.uniform4f(this.loc.uBase, 0, 0, 0, 0); gl.uniform1f(this.loc.uCut, 0.5); gl.depthMask(true);
-    for (const p of list) { this.pose = p; const v = this.modelVerts(false); this.pose = null; this.drawMesh(v, m.tex); }
+    gl.uniform1i(this.loc.uRigid, 1);
+    for (const p of list) { this.pose = p; const v = this.modelVerts(); this.pose = null; this.drawMesh(v, p.plain ? (this.plainTex ??= this.plainSkin()) : m.tex); }
+    gl.uniform1i(this.loc.uRigid, 0);
   }
 
   /** Draw what was queued: decals, then solid sprites, then the blended ones back to front. */
@@ -1867,6 +2015,7 @@ export class WorldGL {
 
   dispose() {
     const gl = this.gl; this.disposed = true;
+    if (this.plainTex) gl.deleteTexture(this.plainTex);
     for (const e of this.chunkTex.values()) { gl.deleteTexture(e.tex); if (e.mesh) gl.deleteBuffer(e.mesh); if (e.ibo) gl.deleteBuffer(e.ibo); if (e.wmesh) gl.deleteBuffer(e.wmesh); if (e.wibo) gl.deleteBuffer(e.wibo); if (e.wvao) gl.deleteVertexArray(e.wvao); if (e.vao) gl.deleteVertexArray(e.vao); }
     for (const t of this.texPool) gl.deleteTexture(t); this.texPool.length = 0;
     this.chunkTex.clear(); this.setFar(null); gl.deleteTexture(this.atlasTex); gl.deleteBuffer(this.vbo); gl.deleteBuffer(this.ibo); gl.deleteProgram(this.prog); this.freePost();

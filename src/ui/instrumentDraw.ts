@@ -177,5 +177,6 @@ function dial(g: CanvasRenderingContext2D, r: number, d: Instruments, blink: boo
 export function drawInstruments(ctx: CanvasRenderingContext2D, W: number, H: number, d: Instruments) {
   ctx.clearRect(0, 0, W, H);
   const S = Math.min(W, H), r = S / 2 - 2, blink = Math.floor(performance.now() / 200) % 2 === 0;
+  if (r < 8) return;   // (not laid out yet: a circle cannot have a negative radius)
   ctx.save(); ctx.translate(W / 2, H / 2); dial(ctx, r, d, blink); ctx.restore();
 }

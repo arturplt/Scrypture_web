@@ -6,13 +6,13 @@ Phase 0 of `archive/SCRYPTURE_TERRAIN_OPTIMISATION_ROADMAP.md`. Results go in `b
 
 - **Live readout:** add `?perf` before the `#`. It is a panel of folding sections (Frame, GPU, CPU, Ecosystem worst, Streaming, Memory, Hitches; click a header to fold, kept in this browser). Labels are dim blue-grey; values are white, or green / amber / red by how bad they are (thresholds in `WorldMap.tsx`, `tone()` in `perfpanel.ts`), and a folded section still shows its key numbers. `window.__perfTxt` is the same content as plain text. The older line descriptions below still apply to the numbers (e.g. `http://localhost:5173/?perf#/games/paperplane`). New lines (worst-of-window values stay as before):
   - `frame p50/p95/p99/max ms, fps, 1%low` – frame *interval* (includes any fps cap and vsync; do not read a capped 30 fps as slow).
-  - `draws / tris (ground …) / passes / up KB/f` – GL calls counted by `src/screens/glprofile.ts` (wraps the context only under `?perf`). `tris` is what is *submitted* in all passes (the far mesh is drawn twice for the depth restore), not visible triangles. `up` = bytes passed to `bufferData/bufferSubData/texImage2D/texSubImage2D`.
+  - `draws / tris (ground …) / passes / up KB/f` – GL calls counted by `src/screens/glprofile.ts` (wraps the context only under `?perf`). `tris` is what is *submitted* in all passes, not visible triangles. `up` = bytes passed to `bufferData/bufferSubData/texImage2D/texSubImage2D`.
   - `gpu X ms avg / max` – asynchronous `EXT_disjoint_timer_query_webgl2` over `G.begin()…G.end()` (polled in later frames, disjoint samples dropped, ≤6 queries in flight). `gpu timer n/a` when the extension is missing (Firefox exposes it only in some builds; Chromium needs `--enable-webgl-draft-extensions` headless). The older `gpu` figure on line 1 is the synchronous `gpuWaitMs()` probe; `?perf=nogpu` removes it.
   - `canvas WxH scale auto` – actual drawing-buffer size and the quality governor's state.
   - `worker lat avg/max ms stale N` – post → result time of chunk builds (queue + build) and results that arrived already stale; `far lat` the last far level.
 - **Machine-readable:** `window.__perfLog` (rows per 2 s, last 900) and `window.__perfTxt`.
 - **Scripted run:** `node scripts/bench-perf.mjs` (see its header for `BENCH_SECS`, `BENCH_SIZE`, `BENCH_GPU=swiftshader`, `BENCH_FLAGS=<dbg switches>`, `BENCH_OUT`). It starts Vite, drives headless Chromium, starts a fresh random Hills world and cruises. Record browser, GPU renderer string (stored in the JSON), render size, preset, cold/warm.
-- A/B switches that already exist: `?dbg=nolayer,nocycle,nofarsink,nostipple,nosea,nopond,nowalls,msaa,nosoftcam` (see `src/domain/dbg.ts`), `?noworker`.
+- A/B switches that already exist: `?dbg=nolayer,nocycle,coarse,nosea,nopond,nowalls,msaa,nosoftcam` (see `src/domain/dbg.ts`), `?noworker`.
 
 Not yet covered: seeded fixed camera routes (the script uses the sim's own cruise on a random world), CPU/GPU memory totals beyond `texCount`/heap, cache hit/eviction rates, per-pass GPU split (far/near/water/sprites/sky).
 
@@ -125,3 +125,18 @@ Reading it: the simulation averages 0.05 to 0.3 ms and its p95 stays under 1 ms 
 **Soak, 5 minutes** (1920 x 1080, weather at 20x real time so five real minutes cover about 100 minutes of weather, ten presets in turn every 30 s, camera panning, frames every 40 ms with the page's own timer): 6201 frames, average 2.69 ms, p95 5.9 ms, max 106 ms (a preset change that rebuilds the sky). That is a stress case (the lifecycle and refresh run 20x as often as in play). JS heap swung between 26 and 38 MB with no upward trend over the run, and the plan cache stayed between 3000 and 5600 entries (it clears at 6000), so no leak was seen. The page ran with `--enable-precise-memory-info`.
 
 Screenshots: `docs/clouds/pen-weather.png` (twelve weather states in the native pen: clear, fair, partly cloudy, mostly cloudy, overcast, mist, drizzle, rain, heavy rain, showers, thunderstorm, snow) and `docs/clouds/paperplane-sky.png` (a landed view in Paperplane).
+
+## Paperplane flight route (2026-12-31)
+
+`BENCH_ROUTE=1 BENCH_RUNS=2 node scripts/bench-perf.mjs` flies the seeded route, the first run with a cold cache. Headless Chromium, 1280 x 720 shown and 640 x 360 drawn, Intel UHD. Slow means a frame over 40 ms.
+
+| Version | Flights | Slow frames | p95 (ms) | Longest upload (ms) | Time at coarse detail |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Old streaming (`?dbg=noahead,nowallcull&crew=1`) | 1 | 191 | 33.4 | 56.6 | 15% |
+| New streaming, before the camera and route work | 2 | 164, 149 | 33.4 | 57.0, 30.9 | 9% |
+| With the camera and route work | 5 | 161, 150, 151, 136, 161 | 33.4 | 2.0 to 5.0 | 9 to 10% |
+| With the near ground eased as well | 1 | 166 | 33.4 | 1.9 | 9% |
+
+An earlier set of eight flights, taken while the machine was slower for a reason not found, gave about 425 slow frames for the old streaming and 254 for the new, so the size of the gain depends on the load. Compare versions in turn, never across sets. "Old" here still has the newer tile handover, so it is faster than the version before this work. The face boundary is no faster (about 35 slow frames in every version).
+
+Baseline file: `bench-results/paperplane-route-desktop-2026-12-31.json`. There is no phone baseline yet.

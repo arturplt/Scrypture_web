@@ -80,13 +80,13 @@ export function terrainSignature(seed: number, cube: boolean): [string, string] 
   return h.out;
 }
 
-/** Captured on untouched code (before any GenParams change), then taken again without the wall normals when their shading was smoothed (the old and the new code gave the same, so the shapes did not change); the three cube-planet hashes were taken again when the one-tile trench along every cut edge was fixed (the plane's did not move): `seed:mode` -> [portable, raw]. */
+/** Captured on untouched code (before any GenParams change), then taken again without the wall normals when their shading was smoothed (the old and the new code gave the same, so the shapes did not change); the three cube-planet hashes were taken again when the one-tile trench along every cut edge was fixed (the plane's did not move); all but 42:cube were taken again when a wall's two ends were put in the order that lets the graphics card skip it from behind (heights, points and areas of 360 chunks were the same in the old and the new code): `seed:mode` -> [portable, raw]. */
 const EXPECTED: Record<string, [string, string]> = {
-  '1:plane': ['f75da222', 'a7296bed'],
-  '1:cube': ['144a980c', 'ed7cea4d'],
-  '7:plane': ['300b8405', '93e94ff5'],
-  '7:cube': ['f81cea1a', '13a96e43'],
-  '42:plane': ['134ead01', '503130b5'],
+  '1:plane': ['28721022', '8521ac85'],
+  '1:cube': ['2225c4ac', '21be7755'],
+  '7:plane': ['da1557fd', '258090b9'],
+  '7:cube': ['14f3acc6', '5cd3a28f'],
+  '42:plane': ['d6825665', '34c02b91'],
   '42:cube': ['c8b7f599', '938a4a31'],
 };
 

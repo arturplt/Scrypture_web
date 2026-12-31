@@ -109,3 +109,15 @@ export function fpvEase(cur: FpvAtt, want: FpvAtt, elev: number, roll: number, d
   const av = Math.max(0, Math.min(1, (Math.abs(want.p) - 0.9) / 0.35)), k = (slow: number, fast: number, stick: number) => 1 - Math.exp(-(slow + (fast - slow) * Math.min(1, Math.abs(stick) * 2.5) + 60 * av) * dt);
   return { h: cur.h + wrapPi(want.h - cur.h) * (1 - Math.exp(-(9 + 60 * av) * dt)), p: cur.p + (want.p - cur.p) * k(1.6, 10, elev), phi: cur.phi + wrapPi(want.phi - cur.phi) * k(3.5, 12, roll) };
 }
+
+/** How much higher the chase eye must be for the ground not to stand in the way: over the ground round it by `clear`, and with the line from it to the plane over every ledge between them. `ground` is best the ground without its steps. */
+export function cliffLift(eye: Vec3h, plane: Vec3h, ground: (x: number, y: number) => number, clear: number): number {
+  const dx = plane.x - eye.x, dy = plane.y - eye.y, d = Math.hypot(dx, dy) || 1, r = Math.min(1.5, d * 0.15);
+  let up = 0;
+  for (const [ox, oy] of [[0, 0], [r, 0], [-r, 0], [0, r], [0, -r]]) up = Math.max(up, ground(eye.x + ox, eye.y + oy) + clear - eye.h);
+  for (let k = 1; k < 8; k++) {   // (not the last stretch: the slope the plane is skimming would lift the eye for ever)
+    const t = k / 10, line = eye.h + (plane.h - eye.h) * t, need = ground(eye.x + dx * t, eye.y + dy * t) + clear * (1 - t) - line;
+    if (need > 0) up = Math.max(up, need / (1 - t));   // (lifting the eye lifts the line less, the nearer the plane)
+  }
+  return Math.min(up, d * 1.5 + 4);
+}

@@ -1,9 +1,10 @@
+import { chunkBuffers } from '../domain/terrainBuffers';
 import { describe, expect, it } from 'vitest';
 import { ChunkClient, type WorkerLike } from './chunkClient';
 import { ChunkHost, type FromWorker, type ToWorker } from '../workers/chunkHost';
 import { BLOCK_BYTES, BLOCK_TABLE_BYTES, SHEET_COLS, SHEET_ROWS, blockIndex, blocksFromTable, buildChunk } from '../domain/chunkbuild';
 import { Ecosystem } from '../domain/ecosystem';
-import { World } from '../domain/worldgen';
+import { CHUNK, World } from '../domain/worldgen';
 import { terraceChunkMesh, terraceSpawn } from '../domain/terrace';
 import { mulberry32 } from '../domain/sanctuary';
 
@@ -57,9 +58,11 @@ describe('the worker\'s copy of the ground stays the page\'s, while the weather 
       for (const [cx, cy] of want) {
         const b = got.get(`${cx},${cy}`)!, direct = buildChunk(w, blocks, null, cx, cy);
         const same = (a: ArrayLike<number>, d: ArrayLike<number>) => { if (a.length !== d.length) return false; for (let i = 0; i < a.length; i++) if (a[i] !== d[i]) return false; return true; };
+        const own = w.ownTiles(cx, cy);
+        expect(b.tiles && same(b.tiles.t, own.t) && same(b.tiles.b, own.b), `tiles of ${cx},${cy}`).toBe(true);   // (what the page adopts instead of working out)
         expect(same(b.px, direct.px), `round ${round} chunk ${cx},${cy} pixels`).toBe(true);
-        const m = terraceChunkMesh(fld.grid(cx, cy).e, cx, cy, (x, y) => fld.waterSheetAt(x, y), (x, y) => fld.heightAt(x, y));
-        for (const k of ['pos', 'nrm', 'idx', 'sub', 'wpos', 'widx', 'wkind'] as const) expect(same(b.mesh![k], m[k]), `round ${round} chunk ${cx},${cy} mesh ${k}`).toBe(true);
+        const m = chunkBuffers(terraceChunkMesh(fld.grid(cx, cy).e, cx, cy, (x, y) => fld.waterSheetAt(x, y), (x, y) => fld.heightAt(x, y)), cx, cy, CHUNK);
+        for (const k of ['vertices', 'idx', 'water', 'widx'] as const) expect(same(b.mesh![k], m[k]), `round ${round} chunk ${cx},${cy} mesh ${k}`).toBe(true);
         expect(same(b.grid!.e, fld.grid(cx, cy).e), `round ${round} chunk ${cx},${cy} grid`).toBe(true);
         compared++;
       }

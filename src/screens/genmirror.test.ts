@@ -1,7 +1,8 @@
+import { chunkBuffers, farBuffers } from '../domain/terrainBuffers';
 import { describe, expect, it } from 'vitest';
 import { ChunkHost, type FromWorker } from '../workers/chunkHost';
 import { BLOCK_TABLE_BYTES } from '../domain/chunkbuild';
-import { World } from '../domain/worldgen';
+import { CHUNK, World } from '../domain/worldgen';
 import { terraceChunkMesh, terraceFarMesh, genParams, setGenParams, withGen } from '../domain/terrace';
 import { sanitizeGen, DEFAULT_GEN, paramsKey } from '../domain/genparams';
 import { CUBE_N, setCubeSize, cubeSize, netToDir } from '../domain/cube';
@@ -27,8 +28,8 @@ describe('the worker reads the same settings as the page', () => {
       h.message({ t: 'build', id: 1, cx, cy, mesh: true }); run();
       const b = out.find(m => m.t === 'built' && m.cx === cx && m.cy === cy) as Extract<FromWorker, { t: 'built' }>;
       expect(b, `chunk ${cx},${cy}`).toBeTruthy();
-      const fld = w.field!, m = terraceChunkMesh(fld.grid(cx, cy).e, cx, cy, (x, y) => fld.waterSheetAt(x, y), (x, y) => fld.heightAt(x, y));
-      for (const k of ['pos', 'nrm', 'idx', 'sub', 'wpos', 'widx', 'wkind'] as const) expect(same(b.mesh![k], m[k]), `${cx},${cy} ${k}`).toBe(true);
+      const fld = w.field!, m = chunkBuffers(terraceChunkMesh(fld.grid(cx, cy).e, cx, cy, (x, y) => fld.waterSheetAt(x, y), (x, y) => fld.heightAt(x, y)), cx, cy, CHUNK);
+      for (const k of ['vertices', 'idx', 'water', 'widx'] as const) expect(same(b.mesh![k], m[k]), `${cx},${cy} ${k}`).toBe(true);
       expect(same(b.grid!.e, fld.grid(cx, cy).e)).toBe(true);
     }
     // and the same field under other settings differs (the settings are the world's ground, set when it opens)
@@ -45,8 +46,8 @@ describe('the worker reads the same settings as the page', () => {
     for (const [cx, cy] of [[20, 30], [26, 32], [40, 60]]) {
       h.message({ t: 'build', id: 1, cx, cy, mesh: true }); run();
       const b = out.find(x => x.t === 'built' && x.cx === cx && x.cy === cy) as Extract<FromWorker, { t: 'built' }>;
-      const fld = w.field!, mesh = terraceChunkMesh(fld.grid(cx, cy).e, cx, cy, (x, y) => fld.waterSheetAt(x, y), (x, y) => fld.heightAt(x, y));
-      for (const k of ['pos', 'nrm', 'idx', 'sub', 'wpos', 'widx', 'wkind'] as const) expect(same(b.mesh![k], mesh[k]), `${cx},${cy} ${k}`).toBe(true);
+      const fld = w.field!, mesh = chunkBuffers(terraceChunkMesh(fld.grid(cx, cy).e, cx, cy, (x, y) => fld.waterSheetAt(x, y), (x, y) => fld.heightAt(x, y)), cx, cy, CHUNK);
+      for (const k of ['vertices', 'idx', 'water', 'widx'] as const) expect(same(b.mesh![k], mesh[k]), `${cx},${cy} ${k}`).toBe(true);
       expect(same(b.grid!.e, fld.grid(cx, cy).e)).toBe(true);
     }
     // the sculpt really is in the ground: the same chunk without it differs
@@ -56,7 +57,7 @@ describe('the worker reads the same settings as the page', () => {
     h.message({ t: 'far', id: 9, seed: 42, cx: 400, cy: 500, step: 32, half: 800, stepped: false, open: 0, size: CUBE_N, up: 1, inset: 0, gen: S }); run();
     const f = out.find(x => x.t === 'far') as Extract<FromWorker, { t: 'far' }>;
     const g = withGen(S, () => { const it = terraceFarMesh(42, 400, 500, 32, 800, false, 0, 1, 0); let r = it.next(); while (!r.done) r = it.next(); return r.value; });
-    expect(same(f.pos, g.pos)).toBe(true);
+    expect(same(f.buffers.vertices, farBuffers(g, CUBE_N, false).vertices)).toBe(true);
     expect(genParams()).toEqual(w.settings);
   });
 
@@ -66,13 +67,13 @@ describe('the worker reads the same settings as the page', () => {
     const f = out.find(m => m.t === 'far') as Extract<FromWorker, { t: 'far' }>;
     expect(f).toBeTruthy();
     const g = withGen(sanitizeGen({ hills: 0.4, sea: -0.2 }), () => { const it = terraceFarMesh(7, 400, 300, 32, 800, false, 0, 1, 0); let r = it.next(); while (!r.done) r = it.next(); return r.value; });
-    expect(same(f.pos, g.pos)).toBe(true); expect(same(f.col, g.col)).toBe(true);
+    expect(same(f.buffers.vertices, farBuffers(g, CUBE_N, false).vertices)).toBe(true);
     expect(genParams()).toBe(w.settings); expect(cubeSize()).toBe(CUBE_N);
     // a job without settings is the default ground
     h.message({ t: 'far', id: 6, seed: 7, cx: 400, cy: 300, step: 32, half: 800, stepped: false, open: 0, size: CUBE_N }); run();
     const d = out.filter(m => m.t === 'far')[1] as Extract<FromWorker, { t: 'far' }>;
     const g0 = withGen(null, () => { const it = terraceFarMesh(7, 400, 300, 32, 800, false, 0, 1, 0); let r = it.next(); while (!r.done) r = it.next(); return r.value; });
-    expect(same(d.pos, g0.pos)).toBe(true); expect(same(d.pos, f.pos)).toBe(false);
+    expect(same(d.buffers.vertices, farBuffers(g0, CUBE_N, false).vertices)).toBe(true); expect(same(d.buffers.vertices, f.buffers.vertices)).toBe(false);
     expect(genParams()).toBe(w.settings);
   });
 });

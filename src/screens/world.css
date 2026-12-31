@@ -417,6 +417,7 @@
 .wui-hint-dog img { filter: sepia(1) saturate(8) hue-rotate(-35deg) brightness(1.1) drop-shadow(0 0 2px #000); }
 .wui-doghud { left: 50%; top: 6px; transform: translateX(-50%); margin-top: 28px; padding: 3px 6px; font: 8px 'Press Start 2P', ui-monospace, monospace; color: #cfe3ff; background: rgba(8, 12, 24, 0.55); text-shadow: 0 1px 0 #000; pointer-events: none; white-space: nowrap; }
 .wui-doghud[data-role='flee'] { color: #ffb4a8; }
+.wui-routehud { left: 50%; top: 6px; transform: translateX(-50%); margin-top: 28px; padding: 3px 6px; font: 8px 'Press Start 2P', ui-monospace, monospace; color: #ffd54f; background: rgba(8, 12, 24, 0.55); text-shadow: 0 1px 0 #000; pointer-events: none; white-space: nowrap; }
 .wui-dogmsg { left: 50%; top: 24%; transform: translateX(-50%); font: 12px 'Press Start 2P', ui-monospace, monospace; color: #ffd54f; text-shadow: 0 2px 0 #000, 0 0 4px #000; pointer-events: none; white-space: nowrap; }
 .world-shot { position: absolute; z-index: 14; left: 50%; top: 42%; transform: translate(-50%, -50%); display: grid; justify-items: center; gap: 6px; padding: 8px 10px 10px; background: rgba(8, 12, 24, 0.72); border: 2px solid #ffd54f; cursor: pointer; touch-action: none; user-select: none; -webkit-user-select: none; outline: none; }
 .world-shot-title { font: 8px 'Press Start 2P', ui-monospace, monospace; color: #ffd54f; text-shadow: 0 1px 0 #000; }
