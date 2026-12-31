@@ -481,7 +481,7 @@ export class World {
     return { t: this.terrainAt(x, y), b: this.biomeOf(x, y) };
   }
   /** Is a tile on a terrace ledge (never on the other kinds)? */
-  private ledgeOf(x: number, y: number): boolean {
+  ledgeOf(x: number, y: number): boolean {
     if (!this.field) return false;
     const cx = chunkOf(x), cy = chunkOf(y);
     return (this.base(cx, cy).b[(y - cy * CHUNK + MARGIN) * SIDE + (x - cx * CHUNK + MARGIN)] & LEDGE_BIT) !== 0;

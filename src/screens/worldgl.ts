@@ -14,6 +14,11 @@
  * with distance, so ground that is not drawn beyond the far limit is never missed.
  * All sprites come from one atlas: the sheet plus a few extra cells (shadow, a white dot, a haze gradient, the cloud pictures).
  */
+import { drawWildlife, wildlifePage, wildlifeHeight, wildlifeWidth } from './flightWildlife';
+import { coverPages, coverWidth, coverHeight, sceneryFrames, sceneryId, sceneryTier, type SceneryDeco } from './flightScenery';
+import flightSheet from '../assets/flight-scenery.json';
+import { SHEET } from '../domain/worldgen';
+
 import { chunkBuffers, packFarRange, TERRAIN_STRIDE as FLOATS, type ChunkBuffers, type FarSource, type FarBuffers } from '../domain/terrainBuffers';
 import { shaderTables, eyeFrame, faceOverHorizon, netToDir, extMargin, cubeSize, FACES } from '../domain/cube';
 import { GLOBE_MAP_W, GLOBE_MAP_H } from '../domain/globemap';
@@ -733,7 +738,7 @@ interface Target { fb: WebGLFramebuffer; tex: WebGLTexture; w: number; h: number
 export interface ChunkPx { px: Uint8ClampedArray<ArrayBuffer>; size: number }
 /** Where a chunk's hill mesh waits when the chunk worker made it: `WorldGL` takes it from here when it builds the chunk's buffers (and empties the box, so the arrays are not held for nothing). */
 export interface MeshBox { mesh?: ChunkBuffers }
-export interface GroundChunk { key: number; cx: number; cy: number; src: ChunkPx; meshBox?: MeshBox }
+export interface GroundChunk { key: number; cx: number; cy: number; src: ChunkPx; cover?: Uint32Array; meshBox?: MeshBox }
 const TEX_POOL = 48;   // spare chunk textures kept to be written over
 const TEX_KEEP = 200;   // chunk textures kept at most (the longest unseen go first; ~350 KB each with mipmaps)
 
@@ -750,6 +755,9 @@ function convexHull(pts: [number, number][]): [number, number][] {
 }
 
 export class WorldGL {
+  private wildlife?: ReturnType<typeof wildlifePage>;
+  private biomePages?: ReturnType<typeof coverPages>;
+  private scenery?: ReturnType<typeof sceneryFrames>;
   private fpvK = 0;
   private skyProg!: WebGLProgram;
   private skyLoc: Record<string, WebGLUniformLocation | null> = {};
@@ -919,13 +927,13 @@ export class WorldGL {
   /** Night tint: colour and how much (0 = day). */
   night: [number, number, number, number] = [0, 0, 0, 0];
 
-  static create(canvas: HTMLCanvasElement, sheet: HTMLImageElement, shadow: HTMLCanvasElement, clouds: HTMLCanvasElement[], extras: (HTMLImageElement | null)[] = [], fire: { flames: HTMLCanvasElement[]; bolt: HTMLCanvasElement | null } = { flames: [], bolt: null }, beavers: HTMLCanvasElement[] = []): WorldGL | null {
+  static create(canvas: HTMLCanvasElement, sheet: HTMLImageElement, shadow: HTMLCanvasElement, clouds: HTMLCanvasElement[], extras: (HTMLImageElement | null)[] = [], fire: { flames: HTMLCanvasElement[]; bolt: HTMLCanvasElement | null } = { flames: [], bolt: null }, beavers: HTMLCanvasElement[] = [], scenery?: HTMLImageElement): WorldGL | null {
     const gl = canvas.getContext('webgl2', { antialias: false, alpha: false, stencil: true, powerPreference: 'high-performance' });
     if (!gl) return null;
-    try { return new WorldGL(gl, sheet, shadow, clouds, extras, fire, beavers); } catch (e) { console.warn('3D view unavailable:', e); return null; }
+    try { return new WorldGL(gl, sheet, shadow, clouds, extras, fire, beavers, scenery); } catch (e) { console.warn('3D view unavailable:', e); return null; }
   }
 
-  private constructor(gl: WebGL2RenderingContext, sheet: HTMLImageElement, shadow: HTMLCanvasElement, clouds: HTMLCanvasElement[], extras: (HTMLImageElement | null)[], fire: { flames: HTMLCanvasElement[]; bolt: HTMLCanvasElement | null }, beavers: HTMLCanvasElement[]) {
+  private constructor(gl: WebGL2RenderingContext, sheet: HTMLImageElement, shadow: HTMLCanvasElement, clouds: HTMLCanvasElement[], extras: (HTMLImageElement | null)[], fire: { flames: HTMLCanvasElement[]; bolt: HTMLCanvasElement | null }, beavers: HTMLCanvasElement[], scenery?: HTMLImageElement) {
     this.gl = gl;
     const sh = (type: number, src: string) => { const s = gl.createShader(type)!; gl.shaderSource(s, src); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s) || 'shader'); return s; };
     const link = (vs: string, fs: string, attribs: string[] = []) => {
@@ -952,7 +960,16 @@ export class WorldGL {
     this.aniso = ext ? Math.min(8, gl.getParameter(ext.MAX_TEXTURE_MAX_ANISOTROPY_EXT) as number) : 1;
 
     // the atlas: the sheet, then a strip of extra cells under it
-    const CY0 = TILE_PX + 128 + 192, cloudRows = Math.ceil(clouds.length / 2), aw = Math.max(sheet.width, CLOUD_W * 2), FY0 = CY0 + cloudRows * (CLOUD_H + 1) * 2, BY0 = FY0 + FLAME_H + 1 + BOLT_H + 1, extra = BY0 + Math.ceil(beavers.length / 5) * (BEAVER_H + 1), ah = sheet.height + extra, y0 = sheet.height;
+    const CY0 = TILE_PX + 128 + 192, cloudRows = Math.ceil(clouds.length / 2), baseWidth = Math.max(sheet.width, CLOUD_W * 2), FY0 = CY0 + cloudRows * (CLOUD_H + 1) * 2, BY0 = FY0 + FLAME_H + 1 + BOLT_H + 1, extra = BY0 + Math.ceil(beavers.length / 5) * (BEAVER_H + 1), y0 = sheet.height;
+    // On short textures stack the trees and streamed biome strips beside the clouds.
+    const top = y0 + extra, limit = gl.getParameter(gl.MAX_TEXTURE_SIZE);
+    const side = top + flightSheet.height > limit;
+    const packScenery = scenery && Math.max(side ? flightSheet.height + coverHeight : coverHeight, top) <= limit;
+    const wildlifeY = coverHeight + (side ? flightSheet.height : 0);
+    const packWildlife = packScenery && wildlifeY + wildlifeHeight <= limit;
+    const stripWidth = Math.max(coverWidth, packWildlife ? wildlifeWidth : 0, side ? flightSheet.width : 0);
+    const aw = baseWidth + (packScenery ? stripWidth : 0);
+    const ah = packScenery ? Math.max(top + (side ? 0 : flightSheet.height), wildlifeY + (packWildlife ? wildlifeHeight : 0)) : top;
     const at = document.createElement('canvas'); at.width = aw; at.height = ah;
     const g = at.getContext('2d')!; g.imageSmoothingEnabled = false;
     g.drawImage(sheet, 0, 0);
@@ -976,6 +993,13 @@ export class WorldGL {
     this.aw = aw; this.ah = ah;
     const cell = (x: number, y: number, w: number, h: number, inset = 0.02): UV => ({ u0: (x + inset) / aw, v0: (y + inset) / ah, u1: (x + w - inset) / aw, v1: (y + h - inset) / ah });
     this.cells = { shadow: cell(0, y0, TILE_PX, TILE_PX, 0), clouds: clouds.map((_, i) => cell((i % 2) * CLOUD_W, y0 + CY0 + Math.floor(i / 2) * (CLOUD_H + 1), CLOUD_W, CLOUD_H, 0.5)), cloudShadows: clouds.map((_, i) => cell((i % 2) * CLOUD_W, y0 + SY0 + Math.floor(i / 2) * (CLOUD_H + 1), CLOUD_W, CLOUD_H, 0.5)), dot: cell(TILE_PX * 2 + 1, y0 + 1, 2, 2, 0), haze: cell(0, y0 + TILE_PX, 64, 64, 0), stick: cell(0, y0 + TILE_PX + 128, 64, 64, 0.5), leaf: cell(64, y0 + TILE_PX + 128, 64, 64, 0.5), maple: cell(128, y0 + TILE_PX + 128, 64, 64, 0.5), pollen: cell(0, y0 + TILE_PX + 192, 64, 64, 0.5), stone: cell(64, y0 + TILE_PX + 192, 64, 64, 0.5), berry: cell(128, y0 + TILE_PX + 192, 64, 64, 0.5), moonrock: cell(0, y0 + TILE_PX + 256, 64, 64, 0.5), ring: cell(0, y0 + TILE_PX + 64, 64, 64, 0), flames: fire.flames.map((_, i) => cell(i * (FLAME_W + 1), y0 + FY0, FLAME_W, FLAME_H, 0.5)), bolt: fire.bolt ? cell(0, y0 + FY0 + FLAME_H + 1, BOLT_W, BOLT_H, 0.5) : null, beavers: beavers.map((_, i) => cell((i % 5) * (BEAVER_W + 1), y0 + BY0 + Math.floor(i / 5) * (BEAVER_H + 1), BEAVER_W, BEAVER_H, 0.5)) };
+    if (scenery && packScenery) {
+      const sx = side ? baseWidth : 0, sy = side ? 0 : top;
+      g.drawImage(scenery, sx, sy);
+      this.scenery = sceneryFrames(sy, (x, y, w, h) => cell(sx + x, y, w, h));
+      this.biomePages = coverPages(baseWidth, side ? flightSheet.height : 0, cell);
+      if (packWildlife) this.wildlife = wildlifePage(baseWidth, wildlifeY, cell);
+    }
     this.atlasTex = this.makeTexture(at, false);
     // the skyline layers load on their own; until then (or if one fails) its band is simply missing
     const upload = (i: number, src: HTMLImageElement | HTMLCanvasElement, wrap: number = gl.MIRRORED_REPEAT) => {
@@ -1880,6 +1904,86 @@ export class WorldGL {
       const dx = cx - this.eye[0], dy = cy - this.eye[1], dz = cz - this.eye[2];
       this.depths[this.nBlend++] = dx * dx + dy * dy + dz * dz;
     }
+  }
+
+  drawAnimals(chunks: GroundChunk[], px: number, py: number, seed: number, time: number, density: number, scale: number) {
+    const page = this.wildlife;
+    if (!page || !chunks.length || this.airless || density <= 0) return;
+    if (!page.ready) {
+      if (!page.requested) this.requestPage(page);
+      return;
+    }
+    const focal = this.H * this.dpr * (this.postOn ? this.renderScale : 1) / (2 * this.tanY);
+    drawWildlife(this, page, chunks, px, py, seed, time, this.dayK, density, scale, this.vp, focal);
+  }
+
+  private requestPage(page: { x: number; y: number; ready: boolean; requested: boolean; url: string }) {
+    page.requested = true;
+    const image = new Image();
+    image.onload = () => {
+      if (this.disposed) return;
+      const gl = this.gl, previous = gl.getParameter(gl.TEXTURE_BINDING_2D);
+      gl.bindTexture(gl.TEXTURE_2D, this.atlasTex);
+      gl.texSubImage2D(gl.TEXTURE_2D, 0, page.x, page.y, gl.RGBA, gl.UNSIGNED_BYTE, image);
+      gl.bindTexture(gl.TEXTURE_2D, previous);
+      page.ready = true;
+    };
+    image.src = page.url;
+  }
+
+  /** Scatter is visual only. Reject distant chunks and thin deterministically before sampling height. */
+  groundCover(chunks: GroundChunk[], px: number, py: number, density: number, scale: number,
+    inside: (x: number, y: number, margin: number) => boolean) {
+    if (!this.biomePages || density <= 0) return;
+    const R = this.R, U = this.U, m = this.vp;
+    const focal = this.H * this.dpr * (this.postOn ? this.renderScale : 1) / (2 * this.tanY);
+    const radius = Math.min(48, this.reach, Math.max(12, focal * scale / 12));
+    const r2 = radius * radius, outer = (radius + 12) ** 2;
+    let budget = Math.ceil(900 * density / 100);
+    for (const { cx, cy, cover } of chunks) {
+      const ox = cx * 16, oy = cy * 16;
+      if (!cover || (ox + 8 - px) ** 2 + (oy + 8 - py) ** 2 > outer) continue;
+      for (let i = 0; i < cover.length; i++) {
+        const word = cover[i], priority = (word >>> 22) & 255;
+        if (priority >= density * 2.56) continue;
+        const x = ox + (word & 15) + 0.2 + ((word >>> 14) & 15) * 0.04;
+        const y = oy + ((word >>> 4) & 15) + 0.2 + ((word >>> 18) & 15) * 0.04;
+        const dist = (x - px) ** 2 + (y - py) ** 2;
+        if (dist > r2 || priority >= density * 2.56 * (1 - dist / r2) ** 2 || !inside(x, y, 1)) continue;
+        const page = this.biomePages[(word >>> 8) & 7], sprite = page.sprites[(word >>> 11) & 7];
+        const z = -this.groundH(x, y);
+        const depth = m[3] * x + m[7] * y + m[11] * z + m[15];
+        const k = scale * (0.72 + ((word >>> 16) & 15) * 0.04);
+        if (depth <= 0 || focal * Math.max(sprite.w, sprite.h) * k < 3 * depth) continue;
+        if (!page.ready) {
+          if (!page.requested) this.requestPage(page);
+          continue;
+        }
+        const tier = sceneryTier(focal * k * sprite.size / depth, (word >>> 30) - 1);
+        cover[i] = (word & 0x3fffffff) | ((tier + 1) << 30);
+        const w = sprite.w * k / 2, h = sprite.h * k / 2;
+        this.quad('solid', x + U[0] * h, y + U[1] * h, z + U[2] * h,
+          R[0] * w, R[1] * w, R[2] * w, U[0] * h, U[1] * h, U[2] * h, sprite.frames[tier]);
+        if (--budget <= 0) return;
+      }
+    }
+  }
+
+  /** One opaque cutout per object. Project the foot once, using the same terrain sample for placement. */
+  sceneryBoard(d: SceneryDeco, x: number, y: number, scale: number) {
+    if (!this.scenery) return false;
+    const sprite = this.scenery[sceneryId(d)];
+    if (d.cell === SHEET.waterRockSmall) scale *= 0.7;
+    const z = -this.groundH(x, y);
+    const m = this.vp, depth = m[3] * x + m[7] * y + m[11] * z + m[15];
+    if (depth <= 0) return true;
+    const pixels = this.H * this.dpr * (this.postOn ? this.renderScale : 1) / (2 * this.tanY * depth);
+    d.tier = sceneryTier(pixels * scale * sprite.size, d.tier);
+    const R = this.R, U = this.U, dx = sprite.dx * scale, dy = sprite.dy * scale;
+    const w = sprite.w * scale / 2, h = sprite.h * scale / 2;
+    this.quad('solid', x + R[0] * dx + U[0] * dy, y + R[1] * dx + U[1] * dy, z + R[2] * dx + U[2] * dy,
+      R[0] * w, R[1] * w, R[2] * w, U[0] * h, U[1] * h, U[2] * h, sprite.frames[d.tier], 1, 1, 1, 1);
+    return true;
   }
 
   /** A sprite facing the camera: `w` tiles wide, `h` tall, its bottom middle at (x, y, z up) when `base`, else its middle. */

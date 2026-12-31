@@ -12,6 +12,22 @@ These are isolated render checks with the same camera, seed 42 and a 960 × 600 
 
 Open `/?dbg=coarse#/games/paperplane` on the local app to hold the lowest detail while other levels load. Toggle **coarse** off in the debug menu to see the current detail. Use `/?perf#/games/paperplane` for frame times, triangle counts and upload statistics.
 
+## Catalog scenery
+
+Run `node scripts/build-flight-scenery.mjs` after rebuilding the Vale or World catalog. It packs 12 shared sprites into the flight atlas at full, half and quarter resolution. The quarter-size frames use the current half-size art because Vale’s own lowest tier uses older paintings.
+
+Tree variants depend on tile coordinates. Each object keeps its full-size pivot and footprint across tiers. As it recedes, it drops to half detail below 60% projected scale and quarter detail at 32%. On approach it upgrades above 38% and at 70%. If the image fails to load or exceeds the device’s texture limit, the original tiles remain available.
+
+Seven additional ground-cover pages serve meadow, forest, wetland and lake banks, desert, shore, highland and snow. Each contains six World catalog objects at three resolutions. The renderer reserves texture space at startup and uploads each strip on first use. All seven PNGs total about 83 KiB. The Moon skips these pages.
+
+The chunk worker packs each placement into four bytes. Placement is deterministic and decorative, so it does not change collision checks or save data. Ground cover thins with distance out to 48 tiles and uses the existing scenery density control. The renderer skips objects under three pixels and caps submissions at 900 extra quads at full density.
+
+## Wildlife
+
+Run `node scripts/build-flight-wildlife.mjs` after updating the field bird rigs or compiled wildlife pages. The shared wildlife strip contains three resolutions of seven flight cycles and three walking cycles. It loads once on demand alongside the biome strips.
+
+Swallows, ravens, geese and gulls fly in groups. Buzzards and kestrels circle alone, and barn owls fly at night. Ground animals use the chunk worker’s land placements. Look for hares in meadows, foxes in woodland and frogs around wetlands. Their movement stops when either the game or ecosystem is paused. Wildlife is decorative and uses at most 48 quads at full density. The Moon and distant terrain without loaded chunks skip wildlife.
+
 ## Terrain workers
 
 On procedural terraced worlds, the nearby terrain worker packs ground, water and waterfall vertices, measures their height range and computes the mesh fingerprint. The separate distant terrain worker packs each level and calculates the bounds used to skip unseen tiles. Both transfer their output buffers to the renderer. A distant rebuild can run while the launch area loads.
@@ -43,7 +59,7 @@ These checks measure rendering consistency. Frame times still need to be measure
 Run the automated flight checks from the project root with the following command.
 
 ```sh
-npm test -- --dir src screens/worldgl.test screens/flightLod.test screens/chunkClient.test \
+npm test -- --dir src screens/worldgl.test screens/flightScenery.test screens/flightWildlife.test screens/groundCover.test domain/chunkbuild.test screens/flightLod.test screens/chunkClient.test \
   domain/facetiles.test domain/glider.test domain/cameraman.test domain/terracepeak.test domain/worldcube.test
 ```
 

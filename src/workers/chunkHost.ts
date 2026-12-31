@@ -20,7 +20,7 @@ export type ToWorker =
   | { t: 'far'; id: number; seed: number; cx: number; cy: number; step: number; half: number; stepped: boolean; open: number; size?: number; up?: number; inset?: number; gen?: GenParams };
 export type FromWorker =
   | { t: 'ready' }
-  | { t: 'built'; id: number; cx: number; cy: number; px: Uint8ClampedArray; decos: Float64Array; mesh?: ChunkBuffers & { sig: number }; /** the chunk's height grid (a terraced world), for the page to adopt */ tiles?: { t: Uint8Array; b: Uint8Array }; grid?: { e: Float32Array; base?: Float32Array }; ms: number }
+  | { t: 'built'; id: number; cx: number; cy: number; px: Uint8ClampedArray; decos: Float64Array; cover: Uint32Array; mesh?: ChunkBuffers & { sig: number }; /** the chunk's height grid (a terraced world), for the page to adopt */ tiles?: { t: Uint8Array; b: Uint8Array }; grid?: { e: Float32Array; base?: Float32Array }; ms: number }
   | { t: 'far'; id: number; cols: number; rows: number; step: number; cx: number; cy: number; buffers: FarBuffers; ms: number }
   | { t: 'error'; message: string; id?: number };
 
@@ -76,18 +76,18 @@ export class ChunkHost {
           } finally { setCubeSize(was); setGenParams(wasGen); }
         } else {
           if (!this.world || !this.blocks) throw new Error('build before init');
-          const { px, decos } = buildChunk(this.world, this.blocks, null, job.cx, job.cy), fld = this.world.field;
+          const { px, decos, cover } = buildChunk(this.world, this.blocks, null, job.cx, job.cy), fld = this.world.field;
           // the hill mesh, from this worker's own copy of the field (the same grids, relief and water as the page's)
           const raw = job.mesh && fld ? terraceChunkMesh(fld.grid(job.cx, job.cy).e, job.cx, job.cy, (x, y) => fld.waterSheetAt(x, y), (x, y) => fld.heightAt(x, y)) : undefined;
           const mesh = raw ? { ...chunkBuffers(raw, job.cx, job.cy, CHUNK), sig: meshSig(raw) } : undefined;
           const g = fld ? fld.grid(job.cx, job.cy) : undefined, grid = g ? { e: g.e.slice(), base: g.base?.slice() } : undefined;   // (copies: the worker keeps its own)
           const tiles = fld ? this.world.ownTiles(job.cx, job.cy) : undefined;
           const encoded = encodeDecos(decos);
-          const transfer: Transferable[] = [px.buffer, encoded.buffer];
+          const transfer: Transferable[] = [px.buffer, encoded.buffer, cover.buffer];
           if (tiles) transfer.push(tiles.t.buffer, tiles.b.buffer);
           if (grid) { transfer.push(grid.e.buffer); if (grid.base) transfer.push(grid.base.buffer); }
           if (mesh) transfer.push(mesh.vertices.buffer, mesh.water.buffer, mesh.idx.buffer, mesh.widx.buffer);
-          this.post({ t: 'built', id: job.id, cx: job.cx, cy: job.cy, px, decos: encoded, mesh, tiles, grid, ms: performance.now() - t0 }, transfer);
+          this.post({ t: 'built', id: job.id, cx: job.cx, cy: job.cy, px, decos: encoded, cover, mesh, tiles, grid, ms: performance.now() - t0 }, transfer);
         }
       } catch (e) { this.post({ t: 'error', message: e instanceof Error ? e.message : String(e), id: job.id }, []); }
       if (this.queue.length) this.pump();

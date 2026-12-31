@@ -53,6 +53,7 @@ describe('the chunk client and host', () => {
       const b = got.get(tileKey(cx, cy))!, want = buildChunk(direct, blocks, null, cx, cy);
       expect(same(b.px, want.px), `${cx},${cy}`).toBe(true);
       expect(b.decos).toEqual(want.decos as Deco[]);
+      expect(b.cover).toEqual(want.cover);
       expect(b.stale).toBe(false);
     }
     c.terminate();

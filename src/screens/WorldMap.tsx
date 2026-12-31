@@ -52,6 +52,7 @@ import maleIdleUrl from '../assets/male_idle.png';
 import femaleIdleUrl from '../assets/female_idle.png';
 import { BEAVER_ASPECT, beaverLook, beaverSprites, loadBeaverSprites } from './beaversprites';
 import { fpvAttitude, fpvBasis, fpvEase, type FpvAtt, MIN_EYE_H, cliffLift, duelLine, duelPose, ZOOM_DEFAULT, ZOOM_RANGE, clampZoom, FREE_TILT_RANGE, flybyStep, newFlyby, orbitEye, pinchBy, zoomBy, type CamMode } from '../domain/cameraman';
+import SCENERY_URL from '../assets/flight-scenery.png';
 import SHEET_URL from '../assets/world-tiles.png';
 import { CLOUD_ASPECT, cirrusSprites, cloudPickOf, cloudSprites, loadCloudSprites } from './cloudsprites';
 import { createPlaneSky, type PlaneSky } from './planeSky';
@@ -103,7 +104,7 @@ import './world.css';
 
 interface Deco { x: number; y: number; cell: Cell; scale: number }
 /** A built chunk: its ground as raw pixels (the 3D view uploads them as they are; the flat view makes a canvas from them the first time it draws the chunk), and its trees, bushes and rocks. */
-interface ChunkImg { src: ChunkPx; cv?: HTMLCanvasElement; decos: Deco[]; stale?: boolean; mesh?: ChunkBuffers; at?: number; sig?: number }   // (at: when the worker's picture was stored; sig: a fingerprint of its mesh, kept after the renderer has taken the arrays)   // (mesh: the hill mesh the chunk worker cut, until WorldGL has taken it)
+interface ChunkImg { src: ChunkPx; cv?: HTMLCanvasElement; decos: Deco[]; cover: Uint32Array; stale?: boolean; mesh?: ChunkBuffers; at?: number; sig?: number }   // (at: when the worker's picture was stored; sig: a fingerprint of its mesh, kept after the renderer has taken the arrays)   // (mesh: the hill mesh the chunk worker cut, until WorldGL has taken it)
 interface Hud { landed: boolean; hour: number; temp: number; weather: 'heat' | 'cold' | null; x: number; y: number; layer: number; clouds: number; water: number; fps: number; ms: number; biome: string }
 
 const TILT_RAD = 1.1;   // radians of tipping per unit of tilt (slider step / 10): the top step, 0.8, is about 50 degrees
@@ -608,6 +609,7 @@ function WorldView({ id }: { id: string }) {
   }, []);
 
   // load the sheet, build the shadow sprite
+  const sceneryImg = useRef<HTMLImageElement | undefined>(undefined);
   const shadowSprite = useRef<HTMLCanvasElement | null>(null);
   const stickImg = useRef<HTMLImageElement | null>(null), leafImgs = useRef<(HTMLImageElement | null)[]>([null, null, null]), stoneImg = useRef<HTMLImageElement | null>(null), moonImg = useRef<HTMLImageElement | null>(null), berryImg = useRef<HTMLImageElement | null>(null);   // the ground stick, then the autumn leaf, the maple leaf and the pollen
   const planeModel = useRef<Awaited<ReturnType<typeof loadPlaneModel>> | null>(null);
@@ -622,7 +624,13 @@ function WorldView({ id }: { id: string }) {
       shadowSprite.current = sh;
       const loadImg = (name: string, put: (im: HTMLImageElement) => void) => new Promise<void>(res => { const im = new Image(); im.onload = () => { put(im); res(); }; im.onerror = () => res(); im.src = rawUrl(name); });
       const sdone = Promise.all([loadImg('stick', im => { stickImg.current = im; }), loadImg('leaf', im => { leafImgs.current[0] = im; }), loadImg('leaf_maple', im => { leafImgs.current[1] = im; }), loadImg('pollen', im => { leafImgs.current[2] = im; }), loadImg('stone', im => { stoneImg.current = im; }), loadImg('berry', im => { berryImg.current = im; }), loadImg('moonrock', im => { moonImg.current = im; })]);
-      Promise.all([loadCloudSprites(), loadFireSprites(), loadBeaverSprites(), loadPlaneModel().then(m => { planeModel.current = m; }).catch(e => console.warn('plane model:', e)), sdone]).finally(() => { setReady(true); });   // (the world starts once the plane model is in too, so the flat sprite never shows first)
+      const scenery = moonWorld ? undefined : new Promise<void>(resolve => {
+        const image = new Image();
+        image.onload = () => { sceneryImg.current = image; resolve(); };
+        image.onerror = () => resolve(); // Keep the original tile art available offline.
+        image.src = SCENERY_URL;
+      });
+      Promise.all([scenery, loadCloudSprites(), loadFireSprites(), loadBeaverSprites(), loadPlaneModel().then(m => { planeModel.current = m; }).catch(e => console.warn('plane model:', e)), sdone]).finally(() => { setReady(true); });   // (the world starts once the plane model is in too, so the flat sprite never shows first)
     };
     img.onerror = () => setFailed(true);
     img.src = SHEET_URL;
@@ -787,7 +795,7 @@ function WorldView({ id }: { id: string }) {
     // Hold the clock until the spawn and the coarse backdrop are uploaded. The rest streams in flight.
     let loading = true, loadT0 = 0, loadBest = -1, loadMoved = performance.now();
     let hop: { t: number; up: boolean } | null = null;   // on foot: the hop over the last ledge (see hopOffset)
-    let raf = 0, last = performance.now(), windT = 0, windT0 = Math.floor(Math.random() * 600), windAcc = 0, windShown = { letter: -1, strength: -9 }, liftAcc = 0, hoopAcc = 0, hoopBest: { x: number; y: number; d: number } | null = null, liftBest: { x: number; y: number; r: number; d: number } | null = null, hudAcc = 0, miniAcc = 99, lastMiniH = 0, saveAcc = 0, frames = 0, fpsAcc = 0, fps = 0, anim = 0, tilt = 0, fpvK = 0, walkPh = 0, lastLayer = 5, skyOff = DECO_LAYERS.map(() => ({ x: 0, y: 0 })), sphOff = SKY_BANDS.map(() => ({ x: 0, y: 0 })), lastMini = { x: 1e9, y: 1e9 };
+    let raf = 0, last = performance.now(), windT = 0, windT0 = Math.floor(Math.random() * 600), windAcc = 0, windShown = { letter: -1, strength: -9 }, liftAcc = 0, hoopAcc = 0, hoopBest: { x: number; y: number; d: number } | null = null, liftBest: { x: number; y: number; r: number; d: number } | null = null, hudAcc = 0, miniAcc = 99, lastMiniH = 0, saveAcc = 0, frames = 0, fpsAcc = 0, fps = 0, anim = 0, wildlifeTime = 0, tilt = 0, fpvK = 0, walkPh = 0, lastLayer = 5, skyOff = DECO_LAYERS.map(() => ({ x: 0, y: 0 })), sphOff = SKY_BANDS.map(() => ({ x: 0, y: 0 })), lastMini = { x: 1e9, y: 1e9 };
     let W = 1, H = 1, dpr = 1;
     const glCv = glCanvas.current!;
     let glr: WorldGL | null = null, glFailed = false, glFrames = 0, planeSky: { seed: number; sky: PlaneSky } | null = null;
@@ -885,8 +893,9 @@ function WorldView({ id }: { id: string }) {
     const dropChunk = (key: number) => { freeChunk(chunks.current.get(key)); chunks.current.delete(key); };
     function* buildChunkGen(cx: number, cy: number): Generator<void, ChunkImg> {   // (the same builder the worker runs: domain/chunkbuild.ts)
       const px = pxPool.pop() ?? new Uint8ClampedArray(CPX * CPX * 4);
-      const decos = yield* chunkPixels(s.world, tileBlock, s.world.realMap || s.world.realTerrain ? (x, y) => !!lakeRoadAt(x, y) : null, cx, cy, px);
-      return { src: { px, size: CPX }, decos };
+      const cover: number[] = [];
+      const decos = yield* chunkPixels(s.world, tileBlock, s.world.realMap || s.world.realTerrain ? (x, y) => !!lakeRoadAt(x, y) : null, cx, cy, px, cover);
+      return { src: { px, size: CPX }, decos, cover: new Uint32Array(cover) };
     }
     const miniCache = new MiniCache();
     const building = new Map<number, Generator<void, ChunkImg>>();
@@ -913,9 +922,9 @@ function WorldView({ id }: { id: string }) {
         if (b.grid && s.world.field) s.world.field.adoptGrid(b.cx, b.cy, b.grid.e, b.grid.base, b.epoch);
         const old = chunks.current.get(b.key), sig = b.mesh?.sig;
         // a rebuild that came out the same (the ecosystem is always touching the edges of chunks by a lake): keep what is there, so nothing is uploaded again and nothing flickers
-        if (old && sameBytes(old.src.px, b.px) && sameDecos(old.decos, b.decos) && (sig === undefined || sig === old.sig)) { old.stale = b.stale || undefined; old.at = now; continue; }
+        if (old && sameBytes(old.src.px, b.px) && sameDecos(old.decos, b.decos) && (sig === undefined || sig === old.sig)) { old.cover = b.cover; old.stale = b.stale || undefined; old.at = now; continue; }
         freeChunk(old);
-        chunks.current.set(b.key, { src: { px: b.px as Uint8ClampedArray<ArrayBuffer>, size: CPX }, decos: b.decos, stale: b.stale || undefined, mesh: b.mesh, at: now, sig });
+        chunks.current.set(b.key, { src: { px: b.px as Uint8ClampedArray<ArrayBuffer>, size: CPX }, decos: b.decos, cover: b.cover, stale: b.stale || undefined, mesh: b.mesh, at: now, sig });
       }
     };
 
@@ -1102,7 +1111,7 @@ function WorldView({ id }: { id: string }) {
       camEffRef.current = camEff; poseOkRef.current = !glFailed;
       for (const m of ['chase', 'free', 'flyby', 'duel', 'fpv'] as const) camZoomNow.current[m] += (camZoom.current[m] - camZoomNow.current[m]) * (1 - Math.exp(-12 * dt));
       const wantGL = !glFailed;   // (the world is always the 3D view)
-      if (wantGL && !glr && sheet.current && shadowSprite.current) { glr = WorldGL.create(glCv, sheet.current, shadowSprite.current, [...cloudSprites, ...cirrusSprites], [stickImg.current, ...leafImgs.current, stoneImg.current, berryImg.current, moonImg.current], { flames: flameSprites, bolt: boltSprite.current }, beaverSprites); if (!glr) { glFailed = true; setFailed(true); } else { if (planeModel.current) glr.setModel(planeModel.current); if (s.world.hilly) { glr.terrain = (x, y) => s.world.heightAt(x, y); glr.terrainSoft = s.world.field ? (x, y) => s.world.field!.softHeightAt(x, y) : null; glr.terrainSub = s.world.field ? TERRACE_SUB : 1; if (s.world.field) { const fld = s.world.field; glr.terraceMesh = (cx, cy) => terraceChunkMesh(fld.grid(cx, cy).e, cx, cy, (x, y) => fld.waterSheetAt(x, y), (x, y) => fld.heightAt(x, y)); } glr.terraceStep = s.world.field ? TERRACE_STEP : 0; } glr.setFar(s.world.realMap ? lakeFarLods() : null); } }
+      if (wantGL && !glr && sheet.current && shadowSprite.current) { glr = WorldGL.create(glCv, sheet.current, shadowSprite.current, [...cloudSprites, ...cirrusSprites], [stickImg.current, ...leafImgs.current, stoneImg.current, berryImg.current, moonImg.current], { flames: flameSprites, bolt: boltSprite.current }, beaverSprites, sceneryImg.current); if (!glr) { glFailed = true; setFailed(true); } else { if (planeModel.current) glr.setModel(planeModel.current); if (s.world.hilly) { glr.terrain = (x, y) => s.world.heightAt(x, y); glr.terrainSoft = s.world.field ? (x, y) => s.world.field!.softHeightAt(x, y) : null; glr.terrainSub = s.world.field ? TERRACE_SUB : 1; if (s.world.field) { const fld = s.world.field; glr.terraceMesh = (cx, cy) => terraceChunkMesh(fld.grid(cx, cy).e, cx, cy, (x, y) => fld.waterSheetAt(x, y), (x, y) => fld.heightAt(x, y)); } glr.terraceStep = s.world.field ? TERRACE_STEP : 0; } glr.setFar(s.world.realMap ? lakeFarLods() : null); } }
       const useGL = wantGL && !!glr;
       if (import.meta.env.DEV && glr) (window as unknown as Record<string, unknown>).__wgl = glr;   // (dev builds only: for headless tests that starve the chunk uploads)
       if (glr) { glr.drawK = L.drawDist / 100 * (L.resAuto && s.world.field ? autoDraw : 1); glr.walkK = L.walkDist / 100; if (s.world.field && !s.world.realTerrain) { { const base = Math.max(NEAR_ALL, HILLS_NEAR * Math.max(0.5, glr.drawK)), hu = s.glider.landed ? 0 : Math.max(0, Math.min(1, (s.glider.z - 500) / 600)); glr.nearCap = base + (6 - base) * hu * hu * (3 - 2 * hu); } glr.farRing = [90, 260, 820, 2600, 8000]; } else { glr.nearCap = Infinity; glr.farRing = null; } if (photoPrep.current || photoBoost.current) { const hiP = !s.glider.landed && s.glider.z > 500; glr.drawK = Math.max(glr.drawK, hiP ? 3 : 2); if (!hiP) glr.nearCap = Infinity; } }   // (a photo low down wants the real ground out as far as it reaches, not the usual near ring; high up there is no near ring at all, so no lighter disc round the plane, and the far levels are drawn finer)   // (from 500 m up the real ground's ring shrinks, to almost nothing at 1.1 km: from there the far levels are all that is seen, so the chunks are not drawn or built, and the colour seam round the plane is gone)
@@ -1113,6 +1122,7 @@ function WorldView({ id }: { id: string }) {
       const viewChase = true;   // (the 3D camera turns to the plane's heading, eased along the shortest way round; the flat canvas always stays north-up)
       f.course = f.mode === 'glide' ? (s.glider.landed ? s.glider.psi : s.glider.course) : f.heading;   // the way the view looks: the heading, but for a glider it holds through loops and rolls (see glider.ts)
       if (viewChase) { let d = (f.course - Math.PI / 2 - camAng.current) % (Math.PI * 2); if (d > Math.PI) d -= Math.PI * 2; else if (d < -Math.PI) d += Math.PI * 2; camAng.current += d * (1 - Math.exp(-(poseOn ? 14 : 5) * dt)); } else camAng.current = 0;
+      if (!L.ecoPaused) wildlifeTime += simDt;
       anim += simDt; frames++; fpsAcc += dt; const warming = performance.now() - startedAt < 2500;   // (the first couple of seconds fill the screen quickly. `frames` is the fps count, reset every second: it used to stand in for this, and so it held at the start's budgets for good)   // (the scenery clouds are time and stop with it; the skybox is drawn by the shader on the real clock and keeps moving)
       if (L.windAuto && L.wind.enabled && !L.paused) {                                // natural wind: wander on a slow curve, written to the sim at once and to the dial twice a second
         windT += dt; windAcc += dt;
@@ -1742,7 +1752,7 @@ function WorldView({ id }: { id: string }) {
       for (let cy = cy0; cy <= cy1; cy++) for (let cx = cx0; cx <= cx1; cx++) {
         if (lodOnly || !chunkVis(cx, cy)) continue;
         const ch = chunks.current.get(tileKey(cx, cy));
-        if (ch) { if (useGL) glChunks.push({ key: tileKey(cx, cy), cx, cy, src: ch.src, meshBox: ch }); if (!moonWorld) for (const d of ch.decos) decos.push(d); }
+        if (ch) { if (useGL) glChunks.push({ key: tileKey(cx, cy), cx, cy, src: ch.src, cover: ch.cover, meshBox: ch }); if (!moonWorld) for (const d of ch.decos) decos.push(d); }
       }
       if (chunks.current.size > (cx1 - cx0 + 1) * (cy1 - cy0 + 1) * 3) {                // drop the far chunks; they rebuild exactly from the seed
         for (const key of chunks.current.keys()) { const x = keyX(key), y = keyY(key); if (x < Math.min(cx0, chunkOf(f.x) - 6) - 3 || x > Math.max(cx1, chunkOf(f.x) + 6) + 3 || y < Math.min(cy0, chunkOf(f.y) - 6) - 3 || y > Math.max(cy1, chunkOf(f.y) + 6) + 3) dropChunk(key); }
@@ -1989,11 +1999,15 @@ function WorldView({ id }: { id: string }) {
           }
         }
         mark('stones-sticks');
+        if (!moonWorld && Tv >= 9) {
+          G.groundCover(glChunks, px0, py0, dens, decoK, ffp.inside);
+          G.drawAnimals(glChunks, px0, py0, s.world.seed, wildlifeTime, dens, decoK);
+        }
         if (Tv >= 9) for (const d of decos) {                                          // trees, bushes and rocks stand on their tile, facing the camera (not when zoomed far out: they are a pixel or two, and thousands of them cost more than the ground)
           const wx = d.x + 0.5, wy = d.y + 1, ds = d.scale * decoK * (d.cell === SHEET.conifer || d.cell === SHEET.deciduous ? 1 : d.cell === SHEET.bush ? BUSH_K : ROCK_K);   // (bushes and rocks are a fraction of a tree)
           if (hash01(d.x, d.y, 5) * 100 >= dens) continue;   // (the density setting thins the trees, bushes and rocks out, the same ones each time)
           if (far(wx, wy) || !ffp.inside(wx, wy, ds) || (s.world.kind === 'lakedistrict' && (wx - px0) * (wx - px0) + (wy - py0) * (wy - py0) > DECO_VIEW * DECO_VIEW)) continue;   // (on the hilly world trees, bushes and rocks are only built to 100 tiles: past that they are a pixel or two)
-          G.board('solid', wx, wy, -bottomPad(img, d.cell) * ds, ds, ds, true, G.cell(d.cell[0], d.cell[1]));   // (sunk by the empty rows under the art, so a bush or rock sits on the ground instead of hovering)
+          if (!G.sceneryBoard(d, wx, wy, ds)) G.board('solid', wx, wy, -bottomPad(img, d.cell) * ds, ds, ds, true, G.cell(d.cell[0], d.cell[1]));   // (sunk by the empty rows under the art, so a bush or rock sits on the ground instead of hovering)
           if (d.cell === SHEET.bush && s.berries.ripeBush(d.x, d.y)) {   // ripe berries hang on the bush, a touch nearer the eye than its leaves
             const dx = ex - wx, dy = ey - wy, dl = Math.hypot(dx, dy) || 1, nx = dx / dl, ny = dy / dl;
             for (let i = 0; i < 3; i++) { const o = BERRY_SPOTS[i]; G.board('solid', wx + nx * 0.05 - ny * o[0] * ds, wy + ny * 0.05 + nx * o[0] * ds, o[1] * ds, 0.2 * ds, 0.2 * ds, true, at.berry); }

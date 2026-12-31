@@ -4,6 +4,7 @@
  * same function runs on the main thread (the fallback, and the Lake District) and in the chunk worker (see chunkclient.ts and workers/chunk.worker.ts).
  */
 import { CHUNK, TILE_PX, SAND, SHEET, type Cell, type World } from './worldgen';
+import { scatterCover } from './groundCover';
 import type { TerraceMesh } from './terrace';
 
 export const CPX = CHUNK * TILE_PX;                         // a chunk's picture is this many pixels a side
@@ -32,7 +33,7 @@ export const tileAlpha = (layer: number): number => 255 - (layer & 15);
  * Build a chunk into `px` (CPX x CPX x 4 bytes), a few rows at a time: it yields between slices so the main thread can spread the work over frames. Returns the chunk's
  * decorations. `roadAt` (the Lake District only) says which sand tiles are tarmac.
  */
-export function* chunkPixels(world: World, blockOf: BlockOf, roadAt: ((x: number, y: number) => boolean) | null, cx: number, cy: number, px: Uint8ClampedArray): Generator<void, Deco[]> {
+export function* chunkPixels(world: World, blockOf: BlockOf, roadAt: ((x: number, y: number) => boolean) | null, cx: number, cy: number, px: Uint8ClampedArray, cover?: number[]): Generator<void, Deco[]> {
   const row = TILE_PX * 4, stride = CPX * 4, decos: Deco[] = [], fld = world.field;
   if (fld) for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) if (!fld.has(cx + dx, cy + dy)) { fld.grid(cx + dx, cy + dy); yield; }   // (the terraced world: the chunk's tiles read its own height grid and its neighbours', a few ms each on a phone: one a slice)
   const tiles = world.chunkDrawn(cx, cy);
@@ -41,10 +42,14 @@ export function* chunkPixels(world: World, blockOf: BlockOf, roadAt: ((x: number
     if (j > 0 && j % 4 === 0) yield;
     for (let i = 0; i < CHUNK; i++) {
       const x = cx * CHUNK + i, y = cy * CHUNK + j, d = tiles[j * CHUNK + i];
-      const b = blockOf(d.ground[0], d.ground[1], !!roadAt && world.terrainAt(x, y) === SAND && roadAt(x, y));
+      const road = !!roadAt && world.terrainAt(x, y) === SAND && roadAt(x, y);
+      const b = blockOf(d.ground[0], d.ground[1], road);
+      const layer = fld ? world.naturalLayerAt(x, y) : 0;
+      if (cover && !road && !d.deco && (d.ground === SHEET.grass || d.ground === SHEET.sand || d.ground === SHEET.sandAlt))
+        scatterCover(cover, world, x, y, j * CHUNK + i, layer);
       for (let r = 0, o = (j * TILE_PX * CPX + i * TILE_PX) * 4; r < TILE_PX; r++, o += stride) px.set(b.subarray(r * row, r * row + row), o);
       if (fld) {   // a terraced world: the tile's layer rides in its pixels' alpha (see tileAlpha), so the shader can tell a pixel that belongs to another shelf than the ground it lands on
-        const a = tileAlpha(world.naturalLayerAt(x, y));   // (the natural ground, not the water laid over it: a pond is a bed the shader paints on its own, and the natural layer is the same on the page and in the worker)
+        const a = tileAlpha(layer);   // (the natural ground, not the water laid over it: a pond is a bed the shader paints on its own, and the natural layer is the same on the page and in the worker)
         for (let r = 0, o = (j * TILE_PX * CPX + i * TILE_PX) * 4 + 3; r < TILE_PX; r++, o += stride) for (let c = 0; c < TILE_PX; c++) if (px[o + c * 4] === 255) px[o + c * 4] = a;
       }
       if (d.deco) decos.push({ x, y, cell: d.deco, scale: d.scale });
@@ -54,11 +59,12 @@ export function* chunkPixels(world: World, blockOf: BlockOf, roadAt: ((x: number
 }
 
 /** Run a build to the end (tests, and the worker, which does not need to share its time). */
-export function buildChunk(world: World, blockOf: BlockOf, roadAt: ((x: number, y: number) => boolean) | null, cx: number, cy: number, px: Uint8ClampedArray = new Uint8ClampedArray(CPX * CPX * 4)): { px: Uint8ClampedArray; decos: Deco[] } {
-  const g = chunkPixels(world, blockOf, roadAt, cx, cy, px);
+export function buildChunk(world: World, blockOf: BlockOf, roadAt: ((x: number, y: number) => boolean) | null, cx: number, cy: number, px: Uint8ClampedArray = new Uint8ClampedArray(CPX * CPX * 4)): { px: Uint8ClampedArray; decos: Deco[]; cover: Uint32Array } {
+  const cover: number[] = [];
+  const g = chunkPixels(world, blockOf, roadAt, cx, cy, px, cover);
   let r = g.next();
   while (!r.done) r = g.next();
-  return { px, decos: r.value };
+  return { px, decos: r.value, cover: new Uint32Array(cover) };
 }
 
 // ---- decorations across a structured clone: the cells are shared constants the renderer compares by identity (`d.cell === SHEET.bush`), so they travel as a number ----
