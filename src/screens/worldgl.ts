@@ -47,6 +47,9 @@ vec2 farNetUv(vec3 d) {
   int best = 0; float bv = -2.0;
   for (int i = 0; i < 6; i++) { float t = dot(FAR_C[i], d); if (t > bv) { bv = t; best = i; } }
   float u = atan(dot(FAR_A[best], d), bv) / 1.5707963, v = atan(dot(FAR_B[best], d), bv) / 1.5707963;
+  // Keep boundary samples inside their atlas face, away from empty cells.
+  float edge = 0.5 - 2.0 / float(textureSize(uFarMap, 0).x);
+  u = clamp(u, -edge, edge); v = clamp(v, -edge, edge);
   return vec2((FAR_CELL[best].x + u + 1.5) / 4.0, (FAR_CELL[best].y + v + 1.5) / 3.0);
 }
 `;
@@ -108,6 +111,8 @@ int faceAt(vec2 q) { vec2 a = q / uCubeN; vec2 c = sign(a) * ceil(abs(a) - 0.5);
 vec4 faceDir(vec2 q) {
   int f = faceAt(q); if (f < 0) return vec4(0.0);
   vec2 uv = q - uFCell[f] * uCubeN; vec2 t = tan(uv / uCubeN * 1.5707963);
+  // Exact endpoints keep the two evaluations of a shared edge coincident.
+  t = mix(t, sign(uv), equal(abs(uv), vec2(0.5 * uCubeN)));
   return vec4(normalize(uFC[f] + uFA[f] * t.x + uFB[f] * t.y), 1.0);
 }
 // the direction of a net point (the plane's chart: its face, and the strip of the next one past a cut edge, found as cube.ts canonInto does); w is 0 where the point is not on the planet
@@ -172,6 +177,7 @@ float eclipseAt(vec3 sun, vec3 moonPos, float moonRad, vec3 p) {   // (moonPos: 
 }
 float waterAt(vec2 uv, vec2 dx, vec2 dy) { vec4 s = textureGrad(uTex, uv, dx, dy); return isWater(mix(uBase.rgb, s.rgb, s.a)); }
 vec3 shadeContours(vec3 rgb, float hp, float fwLv, float interval, vec2 slope, bool smoothGround) {
+    if (hp < 0.0) return rgb;   // The ocean surface is level, independent of the seabed slope.
     float lvf = hp / uTerrace, wf = max(fwLv, 1e-4), m = max(interval, 1.0), u = lvf / m + 0.04 / m, wm = wf / m, fadeM = (1.0 - smoothstep(0.25, 0.6, wm));
     float lineF = (1.0 - smoothstep(0.0, 1.5 * wm, fract(u))) * step(0.5, lvf) * fadeM;
     rgb *= mix(1.0, mod(floor(u), 2.0) > 0.5 ? 0.93 : 1.0, fadeM);
@@ -219,7 +225,7 @@ void main() {
   if (tint.a > 1.5) { lit = 1.0; tint.a -= 2.0; }                           // alpha + 2 marks a sprite that gives its own light (fire, lightning): no sun tint, no night
   vec4 c = tex0 * tint;
   if (uFarSm > 0.5) { float wv = smoothstep(0.03, 0.08, c.b - c.r), lyr = floor(hp / max(uTerrace, 1e-3) + 0.5); c.rgb = mix(ttgZone(lyr) * (1.0 + (mod(lyr, 2.0) - 0.5) * 0.07 * (1.0 - smoothstep(0.12, 0.5, fwLv))) * c.rgb, c.rgb, wv); }   // (smooth far ground: the colour of the layer under this pixel, flat; the vertices only carry the light, and a lake's blue)
-  if (uFarSm > 0.5) { c.rgb = mix(c.rgb, ttgWater(floor(-hp / max(uTerrace, 1e-3) + 1.5)), 1.0 - smoothstep(-fwH, fwH, hp)); }   // (the sea: wherever the smooth ground is below 0, so a coast is a curve)
+  if (uGrey < 0.5 && uFarSm > 0.5) { c.rgb = mix(c.rgb, ttgWater(floor(-hp / max(uTerrace, 1e-3) + 1.5)), 1.0 - smoothstep(-fwH, fwH, hp)); }   // (the sea: wherever the smooth ground is below 0, so a coast is a curve)
   if (uTerr > 0.5 && uBase.a > 0.5 && uTerrace > 0.0 && uSurf < 0.5 && uFar < 0.5) c.a = 1.0;   // a terraced chunk: the land is a flat colour of its layer, so the picture is read once (water or not) and not matched shelf by shelf any more
   if (uSurf > 0.5) c = vec4(mix(uBase.rgb, vec3(0.20, 0.40, 0.30), (uTerrace > 0.0 ? 0.0 : bedK * 0.8)), 1.0);   // a sheet of inland water: the water's own colour (a beaver's pond, marked in the alpha, a murkier green), shaded as water below
   vec3 vE = uFar > 0.5 && uCubeN > 0.0 ? vW : vPos;   // (a planet's far ground: its distance, fog and view angle are those of the ball, not of the net)
@@ -469,7 +475,7 @@ void main() {
     moonU2 = normalize(uMoonU - moonA * dot(uMoonU, moonA)); moonR2 = normalize(cross(moonU2, moonA));
     ecv = eclipseAt(uSun, uMoonD * uMoonDist, uMoonRad, pe);
   }
-  float e = clamp(-ray.z + uDip, 0.0, 1.0);                                   // height of the ray over the horizon (z is down). High up the horizon is the planet's rim, uDip below level: the whole sky (its colours, the stars' dome, the picture bands) stands on the rim, or the rays between the rim and level would all sample one row of it and streak
+  float e = clamp(-ray.z + uDip, 0.0, 1.0);                                   // height of the ray over the horizon (z is down). High up the horizon is the planet's rim, uDip below level: use this for atmosphere and visibility only, never for star coordinates
   float d = dot(ray, uSun), se = clamp(-uSun.z + uDip, -1.0, 1.0);   // (se: the sun's height over the rim, which is the horizon of the sky)
   vec3 c = uFx > 0.5 ? scatter(e, uNoSun > 0.5 ? min(d, 0.96) : d, se) : mix(uHor, uZen, pow(e, 0.5));   // (with the shaders on, the sky is the air scattering the sun's light)
   float nk = max(clamp(uNight.a / 0.7, 0.0, 1.0), uSpace);
@@ -502,7 +508,11 @@ void main() {
     c += vec3(0.86, 0.92, 1.0) * cor * (1.0 + 2.0 * uFx);
     nk = max(nk, 0.85 * tot);
   }
-  c = mix(c, uNight.rgb, uNight.a);
+  if (uBodyPal > 0.5) {
+    // The observer is on the airless moon, looking back at the planet.
+    c = vec3(0.004, 0.006, 0.016);
+    Tr = vec3(1.0);
+  } else c = mix(c, uNight.rgb, uNight.a);
   if (uDither > 1.5) {   // the page's own pixel-art sky: the air's smooth gradient and the sun's light in a few steps (uDither of them), the edges between steps dithered with a 4 x 4 ordered pattern fixed to the picture's pixels. Only this base: the stars and the Milky Way are added after it
     const float bay[16] = float[16](0.0, 8.0, 2.0, 10.0, 12.0, 4.0, 14.0, 6.0, 3.0, 11.0, 1.0, 9.0, 15.0, 7.0, 13.0, 5.0);
     ivec2 gp = ivec2(mod(gl_FragCoord.xy, 4.0));
@@ -513,11 +523,25 @@ void main() {
   vec3 q = floor(ray * 150.0);
   float h = fract(sin(dot(q, vec3(12.9898, 78.233, 37.719))) * 43758.5453);
   S += vec3(0.9) * step(0.9965, h) * mix(smoothstep(0.05, 0.4, e), 1.0, uSpace) * nk * (1.0 - uHasStars);   // (the stars and the Milky Way join S, which is added last, after everything in front has dimmed it)
-  if (uHasStars > 0.5) {                                                                                  // the Milky Way: the square picture laid over the sky dome, slowly turning with the hours
-    float az2 = atan(ray.y, ray.x) + uSpin, r = 1.0 - asin(clamp(e, 0.0, 1.0)) / 1.5707963;
-    vec2 suv = 0.5 + 0.5 * r * vec2(cos(az2), sin(az2));
-    S += texture(uStars, suv).rgb * 1.15 * nk * mix(smoothstep(0.04, 0.35, e), 1.0, uSpace) * (1.0 + uFx * 0.25 * sin(uTime * 2.3 + h * 60.0));   // (they twinkle)
-  }                                         // stars, only up high at night
+  if (uHasStars > 0.5) {
+    // Map true angular distance from each pole to the square artwork. Adding the
+    // horizon dip here would clamp an entire cap of the orbital sky to one texel.
+    float cs = cos(uSpin), sn = sin(uSpin);
+    vec2 skyXY = mat2(cs, sn, -sn, cs) * ray.xy;
+    float span = length(ray.xy);
+    float angle = atan(span, abs(ray.z) + 1e-6);
+    // Leave room for a narrow overlap at level. Turn the lower hemisphere
+    // half a turn so the diagonal dust lane continues without a mirror seam.
+    vec2 axis = skyXY * (0.29 / max(span, 1e-6));
+    vec2 offset = axis * angle;
+    vec3 stars = texture(uStars, 0.5 + (ray.z > 0.0 ? -offset : offset)).rgb;
+    if (abs(ray.z) < 0.14) {
+      vec2 other = axis * (3.14159265 - angle);
+      vec3 across = textureLod(uStars, 0.5 + (ray.z > 0.0 ? other : -other), 0.0).rgb;
+      stars = mix(across, stars, smoothstep(-0.14, 0.14, abs(ray.z)));
+    }
+    S += stars * 1.15 * nk * mix(smoothstep(0.04, 0.35, e), 1.0, uSpace) * (1.0 + uFx * 0.25 * sin(uTime * 2.3 + h * 60.0));
+  }
   if (uMoonK >= 0.0) {   // a planet's moon is a ball of the same chunky cube-sphere cells as the planet, lit by the sun: each phase has its own natural terminator, and the one face always looks at the planet
     vec3 md = moonA, up2 = moonU2, rt = moonR2;
     vec2 q = vec2(dot(ray, rt), dot(ray, up2)) / moonAng;
@@ -1351,7 +1375,7 @@ export class WorldGL {
       gl.uniform3f(L.uMoonD, this.moonD[0], this.moonD[1], this.moonD[2]); gl.uniform3f(L.uMoonR, this.moonR[0], this.moonR[1], this.moonR[2]); gl.uniform3f(L.uMoonU, this.moonU[0], this.moonU[1], this.moonU[2]); gl.uniform1f(L.uMoonK, this.moonK); gl.uniform1f(L.uMoonDist, this.moonDist); gl.uniform1f(L.uMoonRad, this.moonRad);
       { const R = this.planet, ok = R > 0 && this.curveK > 0 && !this.airless, H = this.ballH; gl.uniform3f(L.uAtm, ok ? R : 0, R + H, 0.06 * Math.max(R, 1)); }   // (the shell of air: scale height 6 % of the radius)
       gl.uniform4f(L.uNight, nt[0], nt[1], nt[2], nt[3]); gl.uniform1f(L.uDay, this.seenDay().day); gl.uniform1f(L.uNoon, this.noonK); gl.uniform1f(L.uTime, performance.now() / 1000);
-      gl.uniform1f(L.uSpace, this.space); gl.uniform1f(L.uHigh, this.highK()); gl.uniform1f(L.uDip, this.dipSin()); gl.uniform1f(L.uFx, this.fx ? 1 : 0); gl.uniform1f(L.uHasStars, this.starsTex && this.milkyway ? 1 : 0); gl.uniform1f(L.uSpin, this.spin);
+      gl.uniform1f(L.uSpace, this.airless ? 1 : this.space); gl.uniform1f(L.uHigh, this.highK()); gl.uniform1f(L.uDip, this.dipSin()); gl.uniform1f(L.uFx, this.fx ? 1 : 0); gl.uniform1f(L.uHasStars, this.starsTex && this.milkyway ? 1 : 0); gl.uniform1f(L.uSpin, this.spin);
       gl.uniform2f(L.uPos, Math.tanh(this.eye[0] / 400) * 400, Math.tanh(this.eye[1] / 400) * 400);   // (the position is squashed to +-400 tiles: the shift changes with the azimuth, so a big shift would squeeze and stretch the clouds; this keeps every layer within about 9% of its width)
       gl.uniform1f(L.uHasMoon, this.moonTex ? 1 : 0);
       gl.uniform1f(L.uHasFar, this.farBall && this.farTex ? 1 : 0);

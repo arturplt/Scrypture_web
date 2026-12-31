@@ -3,7 +3,7 @@
  * tiles, built a few rows a frame from the same terrain the game plays on) and a software renderer that ray-casts a ball with that map on it, lit by the sun, with a thin blue limb and stars.
  * Pure arrays in and out, so it runs in a test, and as pixel art on a small canvas it matches the game's own look. See cube.ts for the world's shape.
  */
-import { cubeSize, capAt, dirToNet, faceOf, type V3 } from './cube';
+import { cubeSize, MOON_N, dirToNet, faceOf, type V3 } from './cube';
 import type { World } from './worldgen';
 import { terraceBiome, terraceMoist, terraceBareFrom, elevationBroad, layerOf } from './terrace';
 
@@ -13,7 +13,7 @@ export const GLOBE_MAP_W = 4 * FACE_PX, GLOBE_MAP_H = 3 * FACE_PX;
 
 type RGB = readonly [number, number, number];
 const SEA: RGB = [30, 74, 142], SAND: RGB = [216, 198, 142], GRASS: RGB = [124, 164, 80], WET: RGB = [86, 142, 92], WOOD: RGB = [54, 106, 60];
-const ROCK: RGB = [148, 138, 128], SNOW: RGB = [238, 242, 248], ICE: RGB = [226, 236, 246], UNBUILT: RGB = [24, 28, 40];
+const ROCK: RGB = [148, 138, 128], SNOW: RGB = [238, 242, 248], UNBUILT: RGB = [24, 28, 40];
 const mix = (a: RGB, b: RGB, t: number): [number, number, number] => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
 
 /** The colour of dry land of a layer and biome (index into BIOME_LIST) where the bare tops begin at layer `bareFrom`: sand, meadows, woods, wet ground, bare rock and snow on the heights, a little lighter with height. */
@@ -26,15 +26,18 @@ export function groundTint(layer: number, b: number, bareFrom: number): [number,
   return [col[0] * shade, col[1] * shade, col[2] * shade];
 }
 
-/** The colour of the ground at an unrolled tile of a globe (the polar caps white, then sea, lakes, sand, meadows, woods, bare rock and snow on the heights). */
+/** The colour of the ground at an unrolled tile of a globe (sea, lakes, sand, meadows, woods, bare rock and snow on the heights). */
 export function globeColor(world: World, x: number, y: number, grey = false): [number, number, number] {
-  const cap = capAt(x + 0.5, y + 0.5);
   if (!world.field) return [...GRASS];
   const seed = world.seed, layer = layerOf(elevationBroad(x + 0.5, y + 0.5, seed));   // (the broad ground: at a pixel of dozens of tiles the small hills and lakes would only be a speckle)
+  if (world.size === MOON_N) {
+    const rock = 112 + Math.min(100, layer * 3);
+    return [rock * 0.97, rock * 0.95, rock * 0.92];
+  }
   let col: [number, number, number];
   if (layer < 0) col = mix(SEA, [20, 52, 112], Math.min(1, -layer / 4));
   else col = groundTint(layer, terraceBiome(layer, terraceMoist(x, y, seed)), terraceBareFrom());
-  if (cap > 0) col = mix(col, ICE, cap);
+
   if (grey) { const lm = col[0] * 0.3 + col[1] * 0.59 + col[2] * 0.11; return [lm * 0.97, lm * 0.95, lm * 0.92]; }   // (a moon: regolith, grey, as the ground shader makes it)
   return col;
 }

@@ -17,7 +17,7 @@ export const ORBIT = {
   TOP: 25000,               // m: a periapsis above this clears the air: an orbit (the drag left is about 0.04 m/s^2 at orbital speed)
   HOLD: 3,                  // s: the periapsis must stay clear this long to count
   THRUST: 40,               // m/s^2 along the nose while the rocket burns (4 g: about 30 s of burn through the thick air)
-  FUEL: [0, 6, 12, 22],     // seconds of burn by rocket tier (none, sounding rocket, booster, orbital stage)
+  FUEL: [0, 6, 12, 44],     // seconds of burn by rocket tier (none, sounding rocket, booster, orbital stage)
   FAIRING: 0.003,            // the drag and heating of the plane are this much while the stage burns (the paper is tucked in the nose cone)
   FAIR_OFF: 3,              // s: the nose cone takes this long to fall away once it may
   CONE_DROP_V: 80,          // m/s: after burnout the cone is let go when the plane is slower than this ...
@@ -37,7 +37,7 @@ export const PLANET_R0 = 15000;
 export const REF_R = 6417.127;
 const BASE = { TOP: 25000, CEILING: 70000, H: 2000, HOLD: 3, CONE_DROP_V: 80, CEILING_K: 0.02, CEILING_DAMP: 0.03, HEAT_ONSET: 2.5e5, HEAT_SCALE: 2e6 };
 const BASE_THRUST = 40;
-const FUEL_BIG = [0, 6, 12, 22], FUEL_SMALL = [0, 4, 8, 15];
+const FUEL_BIG = [0, 6, 12, 44], FUEL_SMALL = [0, 4, 8, 30];
 /** The body's own surface gravity and whether it has air (a moon: neither the planet's pull nor its atmosphere; `setBody`). The planet is G0 and has air. */
 export let GSURF = G0;
 export let AIRLESS = false;

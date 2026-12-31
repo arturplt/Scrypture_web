@@ -83,11 +83,11 @@ export function terrainSignature(seed: number, cube: boolean): [string, string] 
 /** Captured on untouched code (before any GenParams change), then taken again without the wall normals when their shading was smoothed (the old and the new code gave the same, so the shapes did not change); the three cube-planet hashes were taken again when the one-tile trench along every cut edge was fixed (the plane's did not move); all but 42:cube were taken again when a wall's two ends were put in the order that lets the graphics card skip it from behind (heights, points and areas of 360 chunks were the same in the old and the new code): `seed:mode` -> [portable, raw]. */
 const EXPECTED: Record<string, [string, string]> = {
   '1:plane': ['28721022', '8521ac85'],
-  '1:cube': ['2225c4ac', '21be7755'],
+  '1:cube': ['6d2af63f', '5980c630'],
   '7:plane': ['da1557fd', '258090b9'],
-  '7:cube': ['14f3acc6', '5cd3a28f'],
+  '7:cube': ['e51305e3', '22db484a'],
   '42:plane': ['d6825665', '34c02b91'],
-  '42:cube': ['c8b7f599', '938a4a31'],
+  '42:cube': ['960157c1', '68e16200'],   // (the cube three taken again 2026-12-31, when the triangular coasts at the planet's corners were made round: only ground inside the corner caps changed)
 };
 
 describe('terrain signature', () => {

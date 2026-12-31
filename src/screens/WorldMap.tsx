@@ -271,7 +271,7 @@ function WorldView({ id }: { id: string }) {
     if (initial.relief) world.loadRelief(initial.relief);   // (before anything builds a chunk from the ground)
     const flight = newFlight(initial.plane.x, initial.plane.y);
     flight.heading = initial.plane.heading; flight.pitch = initial.plane.pitch;
-    const eco = new Ecosystem(world, testing ? routeRandom() : Math.random, { ...initial.wind });
+    const eco = new Ecosystem(world, testing ? routeRandom() : Math.random, initial.moon ? { ...initial.wind, enabled: false, strength: 0 } : { ...initial.wind });
     const picked = { sticks: new Set<string>(initial.sticks ?? []), stones: new Set<string>(initial.stones ?? []) };   // what has been taken off the ground, by the player or a beaver
     sim.current = { world, eco, beavers: new BeaversManager(world, eco, Math.random, picked, initial.beavers), berries: new BerryPatch(world, initial.berries), flight, glider: newGlider(initial.plane.x, -initial.plane.y, initial.plane.heading), hour: initial.hour, days: initial.days ?? (world.size ? shiftToHour(0, eyeFrame(initial.plane.x, initial.plane.y)?.up ?? [1, 0, 0], initial.hour, true) : 0), explored: new Set(initial.explored) };
     sim.current.beavers.dayNight = true;   // the beavers keep to the sky's clock
@@ -511,7 +511,7 @@ function WorldView({ id }: { id: string }) {
   const touchStick = useRef<{ x: number; y: number; id: number } | null>(null);   // a finger down on the view: the stick starts where it touched and goes away when it lifts
   const [speed] = useState(3);
   const [pitch, setPitch] = useState(initial.plane.pitch);
-  const [wind, setWind] = useState({ ...initial.wind });
+  const [wind, setWind] = useState(initial.moon ? { ...initial.wind, enabled: false, strength: 0 } : { ...initial.wind });
   const windLive = useRef(wind), windSeen = useRef(wind);   // the wind as it is now: the natural wind wanders it from the loop (no render), a wind set by hand comes through the state
   if (windSeen.current !== wind) { windSeen.current = wind; windLive.current = wind; }
   const windTxt = useRef<HTMLElement>(null), windNum = useRef<HTMLElement>(null);
@@ -811,7 +811,7 @@ function WorldView({ id }: { id: string }) {
     const farFrom = s.world.realTerrain ? FAR_LEVEL_FROM : FAR_LEVEL_FROM_HILLS.slice(0, farLods.length);
     const farAt: (RingCentre | null)[] = farLods.map(() => null);
     const faceDone = cubeWorld ? FACES.map(() => false) : [];
-    const FACE_STEP = faceStepFor(s.world.size), FACE_UP = Math.max(1, Math.min(4, Math.round(+(new URLSearchParams(location.search).get('faceup') ?? 2)) || 2)), FACE_INSET = 0.02;
+    const FACE_STEP = faceStepFor(s.world.size), FACE_UP = Math.max(1, Math.min(4, Math.round(+(new URLSearchParams(location.search).get('faceup') ?? 2)) || 2)), FACE_INSET = 0;
     let fastFlight = false;
     const course = new CourseTracker(); let farLat = 0.4;   // (where the plane is heading, and how long a far ring takes from being asked for to being drawn, s: the ground is fetched for where the plane will be, see flightStream.ts)
     const lookAhead = () => !dbgOn('noahead') && !photoPrep.current && !photoBoost.current;   // (a photo wants everything in the view, behind the plane too)
@@ -1028,7 +1028,7 @@ function WorldView({ id }: { id: string }) {
       actions.flewOverLake(moonWorld ? 'ev:moon_return' : 'ev:moon_encounter'); tripRef.current = true; warpRef.current = 1;
       stageSwap(); navigate(`/games/paperplane/play/${to}`);   // (the world built beside this one takes the screen: the plane is put in it as it starts to run)
     };   // (how far the chart has turned the wind from the natural wind's own direction, after crossings)
-    const globeMap = s.world.size && s.world.field ? new GlobeMap(s.world) : null;
+    const globeMap = s.world.size && s.world.field ? new GlobeMap(s.world, moonWorld) : null;
     let globeImg: ImageData | null = null, globeFrame = 0;
     const drawGlobe = () => {
       const cv = globeCv.current, gm = globeMap, st = stage.current; if (!cv || !gm || !st) return;
@@ -1060,7 +1060,7 @@ function WorldView({ id }: { id: string }) {
       }
       const fb = farRef.fb, high = !s.glider.landed && s.glider.z > ORBIT.TOP * 0.25;
       if (!fb.map.done) stepFarBody(fb, s.world, high || tripRef.current || warpToRef.current !== null ? 5 : 1.2);
-      G.setFarBody(fb.map.rows > 0 ? fb.map.px : null, fb.map.rows, farAxes(fz, !moonWorld, t, t0));
+      G.setFarBody(fb.map.done ? fb.map.px : null, fb.map.rows, farAxes(fz, !moonWorld, t, t0));
     };
     const frame = (now: number) => {
       raf = requestAnimationFrame(frame);
@@ -1206,7 +1206,7 @@ function WorldView({ id }: { id: string }) {
               if (s.world.field) { const up = s.world.heightAt(gl.x + vx, -(gl.y + vy)) - s.world.heightAt(gl.x, -gl.y); if (up > TERRACE_STEP * 1.5) { vx = 0; vy = 0; } else if (up > 0.05) { vx *= 0.55; vy *= 0.55; } }   // (a step up is a climb: slower, while the eye eases up over it)   // (the terraces are right-angled: one layer up is a step the bobr climbs, two are a wall)
               else if (rise > 1.0) { vx = 0; vy = 0; } else if (rise > 0) { const k = 1 / (1 + rise * 1.6); vx *= k; vy *= k; }
             }
-            const wet = (x: number, y: number) => s.world.terrainAt(Math.round(x), Math.round(-y)) === WATER;
+            const wet = (x: number, y: number) => !moonWorld && s.world.terrainAt(Math.round(x), Math.round(-y)) === WATER;
             if (!wet(gl.x + vx, gl.y + vy) || wet(gl.x, gl.y)) { const h0 = s.world.field ? s.world.heightAt(gl.x, -gl.y) : 0; gl.x += vx; gl.y += vy; walkPh += dt * 7 * run; if (s.world.field) { const st = ledgeStep(h0, s.world.heightAt(gl.x, -gl.y)); if (st) hop = { t: 0, up: st === 'up' }; } }   // (a ledge crossed: the eye hops up it, or dips as the bobr lands below)   // (no wading in: only out of the water you landed in)
           }
         }
@@ -1280,7 +1280,7 @@ function WorldView({ id }: { id: string }) {
         const spc0 = test ? null : spaceRef.current, spc = spc0 && !gl.landed ? gliderToSpace(gl, s.days * DAY_SECONDS, moonWorld ? 'moon' : 'planet') : null, spF = spc ? gliderFrame(gl) : null;   // (the 3D state is read off the glider each step: a throw, a teleport or a landing then needs no care here; the mirror is exact)
         if (spc0 && !spc) spaceRef.current = null;
         if (test) { const was = test.t; flyRoute(gl, loading ? was : test.clock(now, startedAt), was, (x, y) => s.world.groundZAt(x, y)); wasLanded.current = gl.landed; }   // (the flight test: the plane is put on its route, no physics)
-        else stepGlider(gl, spc ? { ...glCtl, space: true } : glCtl, (landEnv = { windX: Math.cos(wd) * wv, windY: Math.sin(wd) * wv, ground: hilly ? (x, y) => s.world.groundZAt(x, -y) : undefined, air: (x, y, t) => { if (L.debugLift) return L.debugLiftV; const r = s.eco.rainAt(x, -y, gLayer()) * paperRain(upRef.current.paper); return airVertical(tenv, x, -y, t) + (route.current?.state === 'flying' ? routeLift(route.current.route, x, -y, t) : 0) + (hilly ? ridgeLift(x, y, wv * Math.cos(wd), wv * Math.sin(wd), gl.z) : 0) + s.eco.fireHeat(x, -y) * 6 - r * (3.2 + 1.6 * Math.sin(t * 7.3 + x * 0.9) * Math.sin(t * 5.1 + y * 0.7)); }, turb: (x, y) => s.eco.rainAt(x, -y, gLayer()) * paperRain(upRef.current.paper), heat: (x, y) => Math.max(Math.max(0, gl.airLift) / 5, s.eco.fireHeat(x, -y), tunnelAt(s.world.seed, x, -y).k) }), simDt);
+        else stepGlider(gl, spc ? { ...glCtl, space: true } : glCtl, (landEnv = { windX: Math.cos(wd) * wv, windY: Math.sin(wd) * wv, ground: hilly ? (x, y) => s.world.groundZAt(x, -y) : undefined, air: (x, y, t) => { if (moonWorld) return 0; if (L.debugLift) return L.debugLiftV; const r = s.eco.rainAt(x, -y, gLayer()) * paperRain(upRef.current.paper); return airVertical(tenv, x, -y, t) + (route.current?.state === 'flying' ? routeLift(route.current.route, x, -y, t) : 0) + (hilly ? ridgeLift(x, y, wv * Math.cos(wd), wv * Math.sin(wd), gl.z) : 0) + s.eco.fireHeat(x, -y) * 6 - r * (3.2 + 1.6 * Math.sin(t * 7.3 + x * 0.9) * Math.sin(t * 5.1 + y * 0.7)); }, turb: (x, y) => moonWorld ? 0 : s.eco.rainAt(x, -y, gLayer()) * paperRain(upRef.current.paper), heat: (x, y) => moonWorld ? 0 : Math.max(Math.max(0, gl.airLift) / 5, s.eco.fireHeat(x, -y), tunnelAt(s.world.seed, x, -y).k) }), simDt);
         if (spc && spF) {   // space mode: the stage flew the nose and the thrust; the motion is the exact 3D orbit (gravity of the planet only)
           const att: Att3 = attitudeOf(gl, spF), st = coast({ ...spc, v: chartTo3(spF, gl.vx, gl.vy, gl.vz), nose: chartTo3(spF, gl.fwd[0], gl.fwd[1], gl.fwd[2]) }, simDt);
           spaceRef.current = st; spaceHop(gl, st, att); soiCross(gl, st, att, L.paused);
@@ -1322,9 +1322,10 @@ function WorldView({ id }: { id: string }) {
             }
           }
         }
+        if (moonWorld) gl.wet = 0;
         if (!gl.landed) floated.current = false;
-        else if (wasLanded.current && !floated.current && gl.wet < 1 && s.world.terrainAt(Math.round(f.x), Math.round(f.y)) === WATER) soakPlane(gl);   // standing in water (spawned in it, or it rose under the plane): soaked, whatever the landing was (a float upgrade only saves the touchdown itself)
-        { const rn = s.eco.rainAt(gl.x, -gl.y, gLayer()) * paperRain(upRef.current.paper); if (rn > 0.05 && !L.paused) gl.wet = Math.min(1, gl.wet + rn * dt / 12); }   // rain soaks the paper too (a thick cloud in about ten seconds), and it dries as before
+        else if (!moonWorld && wasLanded.current && !floated.current && gl.wet < 1 && s.world.terrainAt(Math.round(f.x), Math.round(f.y)) === WATER) soakPlane(gl);   // standing in water (spawned in it, or it rose under the plane): soaked, whatever the landing was (a float upgrade only saves the touchdown itself)
+        if (!moonWorld) { const rn = s.eco.rainAt(gl.x, -gl.y, gLayer()) * paperRain(upRef.current.paper); if (rn > 0.05 && !L.paused) gl.wet = Math.min(1, gl.wet + rn * dt / 12); }   // rain soaks the paper too (a thick cloud in about ten seconds), and it dries as before
         if (!test && !gl.landed && gl.z < 6) {   // flying into a tree or a bush is a crash: a standing plant is a few metres tall (by its size) and fills the middle of its tile
           const tx = Math.floor(gl.x), ty = Math.floor(-gl.y), dc = s.world.drawn(tx, ty).deco, top = dc === SHEET.bush ? 1.3 : dc === SHEET.conifer ? 4.5 : dc === SHEET.deciduous ? 4 : 0;
           if (top > 0 && gl.z < top * decoK * (dc === SHEET.bush ? BUSH_K : 1) * s.world.stateAt(tx, ty).s && Math.hypot(gl.x - tx - 0.5, -gl.y - ty - 0.5) < 0.38 * decoK * (dc === SHEET.bush ? BUSH_K : 1)) {
@@ -1353,7 +1354,7 @@ function WorldView({ id }: { id: string }) {
         }
         if (gl.landed && !wasLanded.current) { if (perf.on) perf.f.ev += ' LAND'; setTrimPitch(0); setTrimRoll(0); setTrimYaw(0); setMouseFly(false);
           {
-            const ls = landingScore(moonWorld && gl.impact ? { ...gl.impact, bank: 0 } : gl.impact, s.world.terrainAt(Math.round(f.x), Math.round(f.y)) === WATER), now = Date.now();
+            const ls = landingScore(moonWorld && gl.impact ? { ...gl.impact, bank: 0 } : gl.impact, !moonWorld && s.world.terrainAt(Math.round(f.x), Math.round(f.y)) === WATER), now = Date.now();
             if (moonWorld) { actions.flewOverLake('ev:moon_landing'); if (ls.soft) actions.flewOverLake('ev:moon_soft'); }   // (the moon: landing at all, and without a bump)   // a soft landing earns points, a hard one costs them
             let u = upRef.current, bonus = ls.bonus, saved: 'insurance' | 'float' | null = null;
             if (bonus < 0) {                                                     // what was bought in the shop softens a bad landing (water: the float first)
@@ -1400,7 +1401,7 @@ function WorldView({ id }: { id: string }) {
         i.heading = (((90 - (gl.psi * 180) / Math.PI) % 360) + 360) % 360; i.pitch = gl.pitch; i.gamma = gl.gamma; i.bank = gl.phi; i.turnRate = gl.turnRate; i.slip = -gl.rud; i.stalled = gl.stalled && !gl.landed; i.load = gl.load; i.landed = gl.landed; i.fuel = gl.fuel; i.fuelMax = Math.max(gl.fuel, rocketFuel(upRef.current.rocket)); i.apo = gl.apo; i.tApo = gl.tApo; i.tPeri = gl.tPeri; i.peri = gl.peri; i.heat = gl.heat; i.orbited = gl.orbited; i.warp = warpRef.current; i.rocketOn = gl.rocketOn; i.auto = sasRef.current.mode === 'auto' && !gl.landed ? sasRef.current.auto.phase : ''; i.mouse = L.mouseFly;
         { const D = dog.current; if (D && D.phase !== 'over' && !gl.landed) { const b = foeBearing(gl, D.ai); i.foe = { theta: b.theta, phi: b.phi, dist: b.dist, hunter: D.role === 'flee', lock: D.cooldown > 0 ? 0 : Math.min(1, D.lock / (D.role === 'chase' ? 1 : 1.4)) }; } else i.foe = null; }   // the dogfight opponent on the instrument
         {   // sound: wind in two ears, the stall whistle, rain (nothing while paused)
-          const rainHere = s.eco.rainAt(f.x, f.y, layer) * paperRain(upRef.current.paper);
+          const rainHere = moonWorld ? 0 : s.eco.rainAt(f.x, f.y, layer) * paperRain(upRef.current.paper);
           const au = audio.current, sf = sfx.current;
           au?.update(L.paused ? SILENT : soundParams(gl, { windX: Math.cos(s.eco.wind.dir) * s.eco.windSpeed * 1.5, windY: Math.sin(s.eco.wind.dir) * s.eco.windSpeed * 1.5, air: () => 0 }, rainHere, rainHere, { hour: s.hour, charge: aim.current.on && gl.landed ? Math.max(0.05, aimPower(aim.current.t)) : 0 }), L.volume);
           if (!L.paused) {
@@ -1408,7 +1409,7 @@ function WorldView({ id }: { id: string }) {
             if (gl.boostCd <= 0 && sf.cd > 0 && !gl.landed && !sf.landed) au?.play('ready');            // the pause is over: boost ready again
             if (!gl.landed && sf.landed) au?.play('throw');                              // let go: the throw
             if (gl.landed && !sf.landed && gl.impact) {                                  // touchdown: how hard, and on what
-              const hard = gl.impact.sink > 4 || gl.impact.bank > 0.7, water = s.world.terrainAt(Math.round(f.x), Math.round(f.y)) === WATER;
+              const hard = gl.impact.sink > 4 || gl.impact.bank > 0.7, water = !moonWorld && s.world.terrainAt(Math.round(f.x), Math.round(f.y)) === WATER;
               au?.play(water ? 'splash' : hard ? 'crash' : 'land', Math.min(1, gl.impact.sink / 6));
             }
           }
@@ -1560,7 +1561,7 @@ function WorldView({ id }: { id: string }) {
         const key = `${n.stick ? 1 : 0}${n.stone ? 1 : 0}${n.brk ? 1 : 0}|${bush ? `${bush.x},${bush.y}` : ''}|${bv ? `${bv.id}:${bv.full > 0 ? 1 : 0}:${trust}` : ''}`;
         if (key !== actKey.current) { actKey.current = key; const a: Act = { dam: n, bush, beaver: bv ? { id: bv.id, sex: bv.sex, full: bv.full > 0, trust } : null }; actRef.current = a; setAct(a); }
       }
-      mark('before'); s.eco.profOn = perf.on; if (!L.ecoPaused) { s.eco.step(simDt); s.eco.easeClouds(simDt); } mark('eco');                                                              // the world keeps living while you fly
+      mark('before'); s.eco.profOn = perf.on; if (!moonWorld && !L.ecoPaused) { s.eco.step(simDt); s.eco.easeClouds(simDt); } mark('eco');                                                              // the world keeps living while you fly
       // What the weather changes (rain wets and floods tiles, ponds and becks fill and dry, fire scorches) is redrawn only on the ground: a flight keeps the pictures it has, and every chunk changed meanwhile is redrawn
       // once the plane has landed (the sets keep filling), instead of a chunk or a mesh being rebuilt every few seconds of rain, which was the stutter.
       const airborne = f.mode === 'manual' || (f.mode === 'glide' && !s.glider.landed);
@@ -1755,7 +1756,7 @@ function WorldView({ id }: { id: string }) {
       // shared by both views: the plane's state, thermals, the sky's drift
       const glide = f.mode === 'glide';
       const alt = glide ? gl.z : 0;
-      const fadeK = photoOnRef.current ? 0 : glide && L.fadeHigh ? 1 - ((u: number) => u * u * (3 - 2 * u))(Math.max(0, Math.min(1, (gl.z - 80) / 40))) : 1;   // (in photo mode there are no hoops and no hot-air pockets; above 100 m the hoops and the hot-air pockets fade out: 1 below 80 m, 0 above 120 m; the sky ladder's rung is not one of them)
+      const fadeK = moonWorld || photoOnRef.current ? 0 : glide && L.fadeHigh ? 1 - ((u: number) => u * u * (3 - 2 * u))(Math.max(0, Math.min(1, (gl.z - 80) / 40))) : 1;   // (in photo mode there are no hoops and no hot-air pockets; above 100 m the hoops and the hot-air pockets fade out: 1 below 80 m, 0 above 120 m; the sky ladder's rung is not one of them)
       const ps = T * 2 * layerScale(layer);
       const skyT = useGL ? TILE_PX * 2 : T, skyZoom = useGL ? 2 : zoom;   // (in the 3D view the sky is laid out in the world, not on the screen: zooming the camera must not slide or squash it)
       const vLayer = dt > 0 ? (layer - lastLayer) / dt : 0; lastLayer = layer;
@@ -1803,7 +1804,7 @@ function WorldView({ id }: { id: string }) {
           if (ev === 'end' || ev === 'gate') setSkyOn(false);
         }
       }
-      {   // drifting leaves and pollen
+      if (!moonWorld) {   // drifting leaves and pollen
         const wsp = L.wind.enabled ? L.wind.strength * 0.45 : 0, wdx = Math.cos(L.wind.dir), wdy = -Math.sin(L.wind.dir), seed = s.world.seed, dm = Math.max(0.001, Math.min(dt, 0.1));
         if (T >= 9 && !L.paused) {
           moteAcc += dm * 7;
@@ -1868,7 +1869,7 @@ function WorldView({ id }: { id: string }) {
             setPickToast(prev => { const fresh = !!prev && prev.item === what && Date.now() - prev.at < 2200, from = fresh ? prev!.to : (moonWorld ? moonRockRef.current : stoneRef.current); return { item: what, from, to: from + 1, at: Date.now() }; }); audio.current?.play('ready');
           }
         }
-        const low = glide && !gl.landed && gl.z < GROUND_ALT + 2.5 && gl.airspeed > 3, wet = low && s.world.terrainAt(Math.round(f.x), Math.round(f.y)) === WATER, mow = low && !wet, hdx0 = Math.cos(f.heading), hdy0 = -Math.sin(f.heading);
+        const low = glide && !gl.landed && gl.z < GROUND_ALT + 2.5 && gl.airspeed > 3, wet = low && !moonWorld && s.world.terrainAt(Math.round(f.x), Math.round(f.y)) === WATER, mow = low && !wet, hdx0 = Math.cos(f.heading), hdy0 = -Math.sin(f.heading);
         const mult = comboMult(combo), add = gl.airspeed * simDt * 0.5 * mult;
         if (mow) { mowT += simDt; trickPts += add; noteTrick(L.mowerText, add, mowGain === 0); mowGain += add; } else { mowT = Math.max(0, mowT - simDt * 2); if (mowT <= 0) mowGain = 0; }
         if (wet) {
@@ -2065,7 +2066,7 @@ function WorldView({ id }: { id: string }) {
             const j0 = performance.now(); let it = landJob.next();
             while (!it.done && performance.now() - j0 < 1.5) it = landJob.next();
             if (it.done) { landJob = null; const r = it.value;
-            const wet = r.end !== 'blocked' && s.world.terrainAt(Math.round(r.x), Math.round(-r.y)) === WATER, softHit = !!r.impact && r.impact.sink <= SOFT_SINK && r.impact.bank <= SOFT_BANK;
+            const wet = r.end !== 'blocked' && !moonWorld && s.world.terrainAt(Math.round(r.x), Math.round(-r.y)) === WATER, softHit = !!r.impact && r.impact.sink <= SOFT_SINK && r.impact.bank <= SOFT_BANK;
             landAt = { x: r.x, y: -r.y, kind: r.end === 'time' ? 'far' : r.end === 'blocked' ? 'crash' : wet ? (softHit ? 'skim' : 'splash') : softHit ? 'soft' : 'crash' };   // red: a crash (or a tree); blue: a splash; green: a soft landing; flashing green and blue: a soft touch on the water (the tail drags)
             }
           }
@@ -2122,7 +2123,7 @@ function WorldView({ id }: { id: string }) {
           if (far(wx, wy) || !ffp.inside(wx, wy, 1) || (wx - ex) * (wx - ex) + (wy - ey) * (wy - ey) > decalR2 || s.world.terrainAt(tx, ty) === WATER) continue;
           G.flat('decal', wx, wy, 0.011, 1.7, 1.7, 0, -1, FX_UV, FX_WET, Math.max(0, Math.min(1, (until - s.eco.now) / WET_TIME)), hash01(tx, ty, 8), 1 + FX_MARK);
         }
-        if (L.shaders) {                                                              // wind tunnels: streaks of air running along each corridor, the way it blows today
+        if (!moonWorld && L.shaders) {                                                              // wind tunnels: streaks of air running along each corridor, the way it blows today
           const wdx2 = Math.cos(L.wind.dir), wdy2 = -Math.sin(L.wind.dir), R = Math.min(G.reach, 260) + TUNNEL_HALF_LENGTH;
           for (let j = Math.floor((G.eye[1] - R) / TUNNEL_CELL); j <= Math.floor((G.eye[1] + R) / TUNNEL_CELL); j++) for (let i = Math.floor((G.eye[0] - R) / TUNNEL_CELL); i <= Math.floor((G.eye[0] + R) / TUNNEL_CELL); i++) {
             const tn = tunnelInCell(s.world.seed, i, j); if (!tn || Math.hypot(tn.x - G.eye[0], tn.y - G.eye[1]) > R || !ffp.inside(tn.x, tn.y, TUNNEL_HALF_LENGTH)) continue;
@@ -2231,7 +2232,7 @@ function WorldView({ id }: { id: string }) {
         else if (invT > 0.5) say(`${L.invertedText} +${Math.round(invGain)}`, H * 0.3, 14, '#ce93d8');
         else if (skimT > 0.5) say(`${L.skimText} +${Math.round(skimGain)}`, H * 0.3, 14, '#4dd0e1');
         else if (gl.stalled && Math.floor(anim * 4) % 2 === 0) say(L.stallText, H * 0.3, 18, '#ff5252');
-        else if (s.eco.rainAt(f.x, f.y, layer) > 0.25 && Math.floor(anim * 3) % 2 === 0) say(L.turbText, H * 0.3, 14, '#80d8ff');
+        else if (!moonWorld && s.eco.rainAt(f.x, f.y, layer) > 0.25 && Math.floor(anim * 3) % 2 === 0) say(L.turbText, H * 0.3, 14, '#80d8ff');
         if (combo.n >= 1 && combo.t > 0 && !gl.landed) say(`${L.comboText} x${comboMult(combo).toFixed(1)}`, H * 0.14, 11, '#ff8a65');
         if (trickMsgT > 0 && !gl.landed) { ctx.globalAlpha = Math.min(1, trickMsgT); say(trickMsg, H * 0.18, 16, '#ffd54f'); ctx.globalAlpha = 1; }
         if (!gl.landed && gl.airspeed > 2) { const ge = groundEffect(gl.z); if (ge > 0.05) { ctx.globalAlpha = Math.min(1, 0.4 + ge); say(L.geText, H * 0.24, 10, '#4dd0e1'); ctx.globalAlpha = 1; } }   // ground effect: the cushion under the wing
@@ -2510,7 +2511,7 @@ function WorldView({ id }: { id: string }) {
   /** The Lightning button: a bolt comes down a few tiles ahead of the plane, on the best fuel it can find there (a tree if there is one), from the nearest cloud. */
   const ecoOf = useRef(() => sim.current?.eco ?? null).current;   // (stable, so the stats window does not restart its reader on every render)
   const strikeNow = () => {
-    const s = sim.current; if (!s) return;
+    const s = sim.current; if (!s || moonWorld) return;
     const f = s.flight, hx = Math.cos(f.heading), hy = -Math.sin(f.heading);
     let bx = Math.floor(f.x + hx * 6), by = Math.floor(f.y + hy * 6), bv = -1;
     for (let i = 0; i < 40; i++) {
@@ -2610,7 +2611,7 @@ function WorldView({ id }: { id: string }) {
           </div>}
             <PixelFrame as={initial.kind === 'lakedistrict' ? 'button' : undefined} theme="green_ornate" scale={1} className="wui-banner wui-mapbanner" onClick={initial.kind === 'lakedistrict' ? () => setWatersOpen(v => !v) : undefined}><span className="wui-ellip"><HudText hud={hudRef} pick={h => initial.kind === 'lakedistrict' ? placeText(h.x, h.y, t).toUpperCase() : t(`worldBiome_${h.biome || 'grassland'}` as Key).toUpperCase()} /></span></PixelFrame>
             {watersOpen && initial.kind === 'lakedistrict' && root.current && createPortal(<WatersList hud={hudRef} t={t} onClose={() => setWatersOpen(false)} />, root.current)}
-            <div ref={windDial} className="wui-dial" role="slider" aria-label={t('worldWind')} aria-valuemin={0} aria-valuemax={10} aria-valuenow={wNow.strength} aria-valuetext={`${windLetter} ${wNow.strength}`}
+            {!moonWorld && <div ref={windDial} className="wui-dial" role="slider" aria-label={t('worldWind')} aria-valuemin={0} aria-valuemax={10} aria-valuenow={wNow.strength} aria-valuetext={`${windLetter} ${wNow.strength}`}
               style={{ '--dir': `${-wNow.dir}rad`, '--h': windHue, '--base': `url(${rawUrl('joystick_base')})` } as CSSProperties} data-on={wNow.enabled && wNow.strength > 0}
               onPointerDown={e => {
                 if (e.timeStamp - lastWindTap.current < 320) { lastWindTap.current = 0; windActive.current = false; setWindAuto(false); setWind(() => ({ ...windLive.current, enabled: false, strength: 0 })); return; }   // double tap: no wind
@@ -2619,8 +2620,8 @@ function WorldView({ id }: { id: string }) {
               onPointerMove={e => { if (windActive.current) setWindFromPointer(e); }} onPointerUp={() => { windActive.current = false; }} onPointerCancel={() => { windActive.current = false; }}>
               <i className="wui-dialleaf" />
               <span className="wui-dialdisc"><b ref={windTxt}>{windLetter}</b><em ref={windNum}>{wNow.enabled ? wNow.strength : 0}</em></span>
-            </div>
-          <PixelFrame theme="bronze" scale={1} className="wui-temp"><span className="wui-temptxt"><span><HudText hud={hudRef} pick={h => clockText(h.hour)} /></span><span><HudText hud={hudRef} pick={h => `${Math.round(h.temp)}°`} /></span></span></PixelFrame>
+            </div>}
+          <PixelFrame theme="bronze" scale={1} className="wui-temp"><span className="wui-temptxt"><span><HudText hud={hudRef} pick={h => clockText(h.hour)} /></span>{!moonWorld && <span><HudText hud={hudRef} pick={h => `${Math.round(h.temp)}°`} /></span>}</span></PixelFrame>
         </PixelFrame>
       </div>
 
@@ -2733,7 +2734,7 @@ function WorldView({ id }: { id: string }) {
 
       {overview && mode === 'glide' && !!sim.current?.world.size && <SolarOverview space={() => { const sm = sim.current; if (!sm || !sm.world.size) return null; return spaceRef.current ?? (sm.glider.landed ? null : gliderToSpace(sm.glider, sm.days * DAY_SECONDS, moonWorld ? 'moon' : 'planet')); }} state={() => { const s = sim.current; if (!s || !s.world.size) return null; const fr = eyeFrame(s.flight.x, s.flight.y), g = s.glider; return fr ? { days: s.days, spinDays: s.days - spinHold.current, eye: fr, psi: g.psi, h: g.z + (g.gnd ?? 0), vh: Math.hypot(g.vx, g.vy), vz: g.vz, fuel: g.fuel } : null; }} nodeRef={nodeRef} onClose={() => setOverview(false)} t={t} />}
       {planner && mode === 'glide' && <NodePlanner glider={() => sim.current?.glider ?? null} round={!!sim.current?.world.size} onToOrbit={toOrbit} demo={() => { const sm = sim.current; return sm && sm.world.size && !moonWorld ? demoOrbit(sm.glider, sm.days * DAY_SECONDS) : null; }} space={() => { const sm = sim.current; if (!sm || !sm.world.size) return null; return spaceRef.current ?? (sm.glider.landed ? null : gliderToSpace(sm.glider, sm.days * DAY_SECONDS, moonWorld ? 'moon' : 'planet')); }} nodeRef={nodeRef} sas={() => sasRef.current} moonAlt={sim.current?.world.size && !moonWorld ? MOON_ORBIT.a - ORBIT.R : 0} onFly={flyNode} onWarpTo={warpTo} landing={() => landRef.current?.phase ?? null} onLand={on => (on ? startLanding() : stopLanding())} trip={tripPhase} onTrip={startTrip} home={homeState} onHome={on => (on ? startHome() : stopHome())} onAscend={ascend} autoWarp={autoWarp} onAutoWarp={setAutoWarp} onClose={() => setPlanner(false)} t={t} />}
-      {showEco && <EcoStats eco={ecoOf} beavers={() => sim.current?.beavers ?? null} onClose={() => setShowEco(false)} t={t} />}
+      {!moonWorld && showEco && <EcoStats eco={ecoOf} beavers={() => sim.current?.beavers ?? null} onClose={() => setShowEco(false)} t={t} />}
 
       {/* the menu: everything else */}
       {panelOpen && (
@@ -2745,7 +2746,7 @@ function WorldView({ id }: { id: string }) {
             <PixelButton size="compact" scale={1} variant={full ? 'green' : 'red'} aria-pressed={full} onClick={toggleFull}>{full ? t('worldExitFull') : t('worldFullscreen')}</PixelButton>
             <PixelButton size="compact" scale={1} variant={autoFull ? 'green' : 'red'} aria-pressed={autoFull} title={t('fullscreenOnHint')} onClick={() => actions.setSettings({ fullscreen: !autoFull })}>{t('worldAutoFull')}</PixelButton>
             <PixelButton size="compact" scale={1} variant={paused ? 'green' : 'red'} aria-pressed={paused} onClick={() => setPaused(p => !p)}>{paused ? t('worldResume') : t('worldPause')}</PixelButton>
-            <PixelButton size="compact" scale={1} variant={ecoPaused ? 'green' : 'red'} aria-pressed={ecoPaused} title={t('worldEcoPauseHint')} onClick={() => setEcoPaused(p => !p)}>{ecoPaused ? t('worldEcoResume') : t('worldEcoPause')}</PixelButton>
+            {!moonWorld && <PixelButton size="compact" scale={1} variant={ecoPaused ? 'green' : 'red'} aria-pressed={ecoPaused} title={t('worldEcoPauseHint')} onClick={() => setEcoPaused(p => !p)}>{ecoPaused ? t('worldEcoResume') : t('worldEcoPause')}</PixelButton>}
             <PixelButton size="compact" scale={1} variant={muted || volume === 0 ? 'red' : 'green'} aria-pressed={!muted && volume > 0} onClick={() => setMuted(v => !v)}>{t(muted || volume === 0 ? 'worldSoundOff' : 'worldSound')}</PixelButton>
             </div>
           <div className="world-panels">
@@ -2786,13 +2787,13 @@ function WorldView({ id }: { id: string }) {
               <div className="world-slider"><span>{t('worldDecoDensity')}</span><PixelSlider min={20} max={100} step={10} value={decoDensity} onChange={setDecoDensity} label={t('worldDecoDensity')} valueText={`${decoDensity}%`} /><b>{decoDensity}%</b></div>
               <div className="row world-tools">
                 <PixelButton size="compact" scale={1} variant={shaders ? 'green' : 'red'} aria-pressed={shaders} onClick={() => setShaders(v => !v)}>{t('worldShaders')}</PixelButton>
-                <PixelButton size="compact" scale={1} variant={decoClouds ? 'green' : 'red'} aria-pressed={decoClouds} onClick={() => setDecoClouds(c => !c)}>{t('worldClouds')}</PixelButton>
+                {!moonWorld && <PixelButton size="compact" scale={1} variant={decoClouds ? 'green' : 'red'} aria-pressed={decoClouds} onClick={() => setDecoClouds(c => !c)}>{t('worldClouds')}</PixelButton>}
               </div>
               <Sec id="skybox" nested title={t('worldSkybox')} open={!!secs["skybox"]} onToggle={toggleSec}>
                 <div className="row world-tools">
                   <PixelButton size="compact" scale={1} variant={skyMount ? 'green' : 'red'} aria-pressed={skyMount} onClick={() => setSkyMount(v => !v)}>{t('worldSkyMountains')}</PixelButton>
                   <PixelButton size="compact" scale={1} variant={skyTrees ? 'green' : 'red'} aria-pressed={skyTrees} onClick={() => setSkyTrees(v => !v)}>{t('worldSkyTrees')}</PixelButton>
-                  <PixelButton size="compact" scale={1} variant={skyClouds ? 'green' : 'red'} aria-pressed={skyClouds} onClick={() => setSkyClouds(v => !v)}>{t('worldSkyClouds')}</PixelButton>
+                  {!moonWorld && <PixelButton size="compact" scale={1} variant={skyClouds ? 'green' : 'red'} aria-pressed={skyClouds} onClick={() => setSkyClouds(v => !v)}>{t('worldSkyClouds')}</PixelButton>}
                   <PixelButton size="compact" scale={1} variant={milkyway ? 'green' : 'red'} aria-pressed={milkyway} onClick={() => setMilkyway(v => !v)}>{t('worldMilkyway')}</PixelButton>
                 </div>
               </Sec>
@@ -2806,7 +2807,7 @@ function WorldView({ id }: { id: string }) {
                 <PixelButton size="compact" scale={1} variant={showMini ? 'green' : 'red'} aria-pressed={showMini} onClick={() => setShowMini(v => !v)}>{t('worldShowMini')}</PixelButton>
                 <PixelButton size="compact" scale={1} variant={showArrows ? 'green' : 'red'} aria-pressed={showArrows} onClick={() => setShowArrows(v => !v)}>{t('worldShowArrows')}</PixelButton>
                 <PixelButton size="compact" scale={1} variant={miniHoops ? 'green' : 'red'} aria-pressed={miniHoops} onClick={() => setMiniHoops(v => !v)}>{t('worldMiniHoops')}</PixelButton>
-                <PixelButton size="compact" scale={1} variant={miniHeat ? 'green' : 'red'} aria-pressed={miniHeat} onClick={() => setMiniHeat(v => !v)}>{t('worldMiniHeat')}</PixelButton>
+                {!moonWorld && <PixelButton size="compact" scale={1} variant={miniHeat ? 'green' : 'red'} aria-pressed={miniHeat} onClick={() => setMiniHeat(v => !v)}>{t('worldMiniHeat')}</PixelButton>}
               </div>
               <div className="world-slider"><span>{t('worldMapUiSize')}</span><PixelSlider min={50} max={160} step={10} value={mapUiSize} onChange={setMapUiSize} label={t('worldMapUiSize')} valueText={`${mapUiSize}%`} /><b>{mapUiSize}%</b></div>
               <div className="world-slider"><span>{t('layPreset')}: {t(PRESET_KEY[layout.active])}</span><PixelButton size="compact" scale={1} onClick={() => setLayout(l => setActive(l, nextPreset(l.active)))}>{t('layQuick')}</PixelButton><PixelButton size="compact" scale={1} variant="green" onClick={startEdit}>{t('layEdit')}</PixelButton></div>
@@ -2815,19 +2816,19 @@ function WorldView({ id }: { id: string }) {
             <Sec id="world" title={t('worldSecWorld')} open={!!secs["world"]} onToggle={toggleSec}>
               <TimeSlider hud={hudRef} label={t('worldTime')} onSet={h => { const s = sim.current; if (s) { const fr = s.world.size ? eyeFrame(s.flight.x, s.flight.y) : null; if (fr) s.days = shiftToHour(s.days, fr.up, h); s.hour = h; hudRef.current = { ...hudRef.current, hour: h }; } }} />
               <div className="row world-tools">
-              <PixelButton size="compact" scale={1} onClick={strikeNow}>{t('worldStrike')}</PixelButton>
+              {!moonWorld && <PixelButton size="compact" scale={1} onClick={strikeNow}>{t('worldStrike')}</PixelButton>}
               </div>
               <div className="muted small">{t('worldLayer', { n: Math.round(layer * 10) / 10, p: Math.round(parallax(layer) * 100) })}</div>
             </Sec>
-            <Sec id="wind" title={t('worldWind')} open={!!secs["wind"]} onToggle={toggleSec}>
+            {!moonWorld && <Sec id="wind" title={t('worldWind')} open={!!secs["wind"]} onToggle={toggleSec}>
               <div className="row"><PixelButton size="compact" scale={1} variant={wind.enabled ? 'green' : 'red'} aria-pressed={wind.enabled} onClick={() => setWind(() => ({ ...windLive.current, enabled: !windLive.current.enabled }))}>{wind.enabled ? t('worldWindOn') : t('worldWindOff')}</PixelButton><PixelButton size="compact" scale={1} variant={windAuto ? 'green' : 'red'} aria-pressed={windAuto} onClick={() => setWindAuto(v => !v)}>{t('worldWindNatural')}</PixelButton></div>
               <div className="world-slider"><span>{t('worldStrength')}</span><PixelSlider min={0} max={10} step={0.5} value={wind.strength} onChange={v => { setWindAuto(false); setWind(() => ({ ...windLive.current, strength: v })); }} label={t('worldStrength')} valueText={String(wind.strength)} /><b>{wind.strength}</b></div>
               <div className="world-slider"><span>{t('worldDirection')}</span><PixelSlider min={0} max={359} step={5} value={windDeg} onChange={v => { setWindAuto(false); setWind(() => ({ ...windLive.current, dir: (v * Math.PI) / 180 })); }} label={t('worldDirection')} valueText={`${windDeg}`} /><b>{compass(windDeg)}</b></div>
               {showInfo && <div className="muted small">{t('worldWindHint')}</div>}
-            </Sec>
+            </Sec>}
             <Sec id="debug" title={t('worldSecDebug')} open={!!secs["debug"]} onToggle={toggleSec}>
               <div className="row world-tools">
-                <PixelButton size="compact" scale={1} variant={debugLift ? 'green' : 'red'} aria-pressed={debugLift} onClick={() => setDebugLift(v => !v)}>{t('worldDebugLift')}</PixelButton>
+                {!moonWorld && <PixelButton size="compact" scale={1} variant={debugLift ? 'green' : 'red'} aria-pressed={debugLift} onClick={() => setDebugLift(v => !v)}>{t('worldDebugLift')}</PixelButton>}
                 <PixelButton size="compact" scale={1} variant={spawnSet ? 'green' : 'red'} onClick={() => { const s = sim.current; if (!s) return; spawnRef.current = { x: s.flight.x, y: s.flight.y, heading: s.flight.heading }; saveSpawn(id, spawnRef.current); setSpawnSet(true); }}>{t('worldDbgSetSpawn')}</PixelButton>
                 <PixelButton size="compact" scale={1} onClick={() => { respawnReq.current = true; }}>{t('worldDbgGoSpawn')}</PixelButton>
                 <PixelButton size="compact" scale={1} onClick={() => {   // a circular orbit from where the plane is, along its heading, clear of the air; the stage is full for the way down
@@ -2837,9 +2838,9 @@ function WorldView({ id }: { id: string }) {
                   s.flight.glideLanded = false; s.flight.glideAlt = h; setPaused(false);
                 }}>{t('worldDbgOrbit')}</PixelButton>
                 <PixelButton size="compact" scale={1} variant={freeStall ? 'green' : 'red'} aria-pressed={freeStall} onClick={() => setFreeStall(v => !v)}>{t('worldFreeStall')}</PixelButton>
-                <PixelButton size="compact" scale={1} variant={showRivers ? 'green' : 'red'} aria-pressed={showRivers} onClick={() => setShowRivers(r => !r)}>{t('worldRivers')}</PixelButton>
+                {!moonWorld && <PixelButton size="compact" scale={1} variant={showRivers ? 'green' : 'red'} aria-pressed={showRivers} onClick={() => setShowRivers(r => !r)}>{t('worldRivers')}</PixelButton>}
                 <PixelButton size="compact" scale={1} variant={showFps ? 'green' : 'red'} aria-pressed={showFps} onClick={() => setShowFps(v => !v)}>{t('worldFps')}</PixelButton>
-                <PixelButton size="compact" scale={1} variant={showEco ? 'green' : 'red'} aria-pressed={showEco} onClick={() => setShowEco(v => !v)}>{t('worldEcoButton')}</PixelButton>
+                {!moonWorld && <PixelButton size="compact" scale={1} variant={showEco ? 'green' : 'red'} aria-pressed={showEco} onClick={() => setShowEco(v => !v)}>{t('worldEcoButton')}</PixelButton>}
               </div>
               {(DBG_FLAGS.some(f => dbgOn(f)) || /[?&]dbg/.test(location.search)) && <>
               <div className="muted small">Red switches are active and saved in this browser. Use coarse to preview the lowest terrain detail while finer levels load. Choose All off for normal play. The nopond switch affects newly created water. The msaa switch needs glow and can slow the game.</div>
@@ -2848,7 +2849,7 @@ function WorldView({ id }: { id: string }) {
                 {DBG_FLAGS.map((f: DbgFlag) => <PixelButton key={f} size="compact" scale={1} variant={dbgOn(f) ? 'red' : 'green'} aria-pressed={dbgOn(f)} onClick={() => { setDbg(f, !dbgOn(f)); setDbgTick(n => n + 1); }}>{dbgOn(f) ? `● ${f}` : f}</PixelButton>)}
               </div>
               </>}
-              <div className="world-slider"><span>{t('worldDebugLiftV')}</span><PixelSlider min={-5} max={15} step={0.1} value={debugLiftV} onChange={v => setDebugLiftV(Math.round(v * 10) / 10)} label={t('worldDebugLiftV')} valueText={`${debugLiftV} m/s`} /><b>{debugLiftV}</b></div>
+              {!moonWorld && <div className="world-slider"><span>{t('worldDebugLiftV')}</span><PixelSlider min={-5} max={15} step={0.1} value={debugLiftV} onChange={v => setDebugLiftV(Math.round(v * 10) / 10)} label={t('worldDebugLiftV')} valueText={`${debugLiftV} m/s`} /><b>{debugLiftV}</b></div>}
               <div className="world-slider"><span>{t('worldThrottle')}</span><PixelSlider min={0} max={initial.kind === 'lakedistrict' ? LAKE_THROTTLE_MAX : 100} step={initial.kind === 'lakedistrict' ? 1 : 5} value={throttle} onChange={setThrottle} label={t('worldThrottle')} valueText={`${throttle}%`} /><b>{throttle}</b></div>
               <div className="muted small"><HudText hud={hudRef} pick={h => `${h.x}, ${h.y} - ${t('worldStats', { clouds: h.clouds, water: h.water })} - ${h.fps} fps, ${h.ms} ms, ${canvas.current?.width ?? 0}x${canvas.current?.height ?? 0}px`} /></div>
             </Sec>

@@ -16,7 +16,7 @@ export const emptyUpgrades = (): Upgrades => ({ launch: 0, paper: 0, rocket: 0, 
 export const TIERS: Record<TierId, { prices: number[] }> = {
   launch: { prices: [3, 8, 20] },
   paper: { prices: [4, 10, 25] },
-  rocket: { prices: [10, 25, 60] },   // a sounding rocket (6 s of burn), a booster (12 s: space, not orbit), the orbital stage (22 s)
+  rocket: { prices: [10, 25, 60] },   // a sounding rocket (6 s of burn), a booster (12 s: space, not orbit), the orbital stage (44 s before world scaling)
 };
 export const CONSUMABLES: Record<ConsumableId, { price: number }> = {
   insurance: { price: 3 },

@@ -185,15 +185,26 @@ export function turnAngle(c: Canon): number { return Math.atan2(-c.c, c.a); }
 /** A vector (a velocity, a heading's direction, the wind) turned by a canon's quarter turn. */
 export function turnVector(vx: number, vy: number, c: Canon): [number, number] { return [c.a * vx + c.b * vy, c.c * vx + c.d * vy]; }
 
+const capDir = [0, 0, 0];
 /** How far into the corner cap a canonical net point is: 0 away from every corner, 1 on the flat sheet (a smooth ease between). */
 export function capAt(x: number, y: number): number {
-  if (N === 0) return 0;
+  if (!N || N === MOON_N) return 0;
   const f = cellFace(cellIdx(x), cellIdx(y)); if (f < 0) return 1;
-  const F = FACES[f], u = Math.abs(x - F.ix * N), v = Math.abs(y - F.iy * N), d = Math.hypot(N / 2 - u, N / 2 - v);   // tiles from the nearest corner of the face
-  const flat = CAP_FLAT * capK(), fade = CAP_FADE * capK();
-  if (d >= flat + fade) return 0;
+  const F = FACES[f], u = x - F.ix * N, v = y - F.iy * N;
+  // A face edge compresses towards its corner. Keep the original outer coastline reach.
+  const flat = CAP_FLAT * capK(), fade = 0.75 * CAP_FADE * capK();
+  if (N / 2 - Math.min(Math.abs(u), Math.abs(v)) > 1.7 * (flat + fade)) return 0;
+  // Distance on the sphere to the nearest (±1, ±1, ±1) corner. A radius
+  // measured on the unfolded squares produces three lobes at every join.
+  netToDir(x, y, capDir);
+  const [a, b, c] = capDir;
+  const d = cubeRadius(N) * Math.sqrt(Math.max(0, 2 - 2 * (Math.abs(a) + Math.abs(b) + Math.abs(c)) / Math.sqrt(3)));
   if (d <= flat) return 1;
-  const t = (flat + fade - d) / fade;
+  if (d >= flat + fade) return 0;
+  // Vary only the transition, using the same coordinates on all three faces.
+  const ripple = Math.sin(24 * a + 13 * b) * Math.sin(31 * c - 17 * a) + 0.45 * Math.sin(55 * b + 37 * c);
+  const r = (flat + fade - d) / fade;
+  const t = r + 0.58 * ripple * r * (1 - r);
   return t * t * (3 - 2 * t);
 }
 /** Is a canonical net point inside its face's rect, at least `margin` tiles from every edge (features keep off the edges: they would be cut by them)? */

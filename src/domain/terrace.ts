@@ -12,7 +12,7 @@ import { makeRealTerrain, realElevation, realLand, realLake, realLakeSheet, real
 import type { LakeData } from './lakedistrict';
 import { DEFAULT_GEN, paramsHash, type GenParams } from './genparams';
 import { sculptAt, sculptDense } from './sculpt';
-import { GN, canonInto, newCanon, capAt, canonTile, canonTileKey, canonChunk, netToDir, insideFace, CAP_LEVEL, CUBE_N_FIRST, type Canon } from './cube';
+import { GN, canonInto, newCanon, capAt, canonTile, canonTileKey, canonChunk, netToDir, insideFace, CAP_LEVEL, MOON_N, CUBE_N_FIRST, type Canon } from './cube';
 
 /** Tiles per chunk side (worldgen's CHUNK; repeated here so this file needs nothing from worldgen). */
 const CHUNK = 16;
@@ -154,6 +154,7 @@ export function elevationBroad(x: number, y: number, seed: number): number {
     let e = (((cont + 0.08) * 11 + Math.pow(hills, 1.5) * HILL_LAYERS * G_HILLS * land + lo[4] * 2.2 * G_HILLS * land) * 1.5 + rangeAtCube(cx, cy, s, lo, 0, wx, wy, wz)) * LK + peakAt(cx, cy, s);
     const cap = capAt(cx, cy);
     if (G_SC) e += sculptAt(G_SC, cx, cy, GN);   // (the sculpt, once, on the base ground)
+    if (GN === MOON_N) return lunarHeight(e);
     return cap > 0 ? e + (CAP_LEVEL - e) * cap : e;
   }
   lowAt(x, y, s, lo, 0);
@@ -193,9 +194,17 @@ function lowAt(x: number, y: number, s: number, out: Float64Array | Float32Array
   out[o + 6] = nz(wx, wy, 0.00045, s + 62);   // ... where along them it stands (so a range ends, and another picks up further on), ...
   out[o + 7] = (nz(wx, wy, 0.0006, s + 63) + 1) / 2;   // ... and which kind of range it is, 0..1
 }
+// Compress low basins smoothly into dry plains. Keep a layer of clearance
+// for the interpolated far mesh and use the same floor on the orbital map.
+const lunarHeight = (h: number) => 1 + 0.5 * (h - 1 + Math.hypot(h - 1, 2));
+
 /** The elevation from the slow parts and the quick ones, with the inland lakes laid in: a lake is a level shelf (half a layer above its whole number) with a shore of level ground round it, and its water inset one step below that shore, which then blends into the land over a stretch, so it stands in a basin and the ground falls away in steps, not in a sheer drop. */
 function detailAt(x: number, y: number, s: number, lo: Float64Array | Float32Array, o: number, lakes = LAKE_ALL): number {
   if (!GN) return detailCore(x, y, s, lo, o, lakes);
+  if (GN === MOON_N) {
+    canonInto(x, y, CN);
+    return lunarHeight(baseAt(CN.x, CN.y, s, lo, o));
+  }
   canonInto(x, y, CN); const cx = CN.x, cy = CN.y, cap = CN.cap ? 1 : capAt(cx, cy), e = cap >= 1 ? CAP_LEVEL : detailCore(cx, cy, s, lo, o, lakes);
   return cap > 0 ? e + (CAP_LEVEL - e) * cap : e;   // (a cube-sphere: each corner is one flat sheet, so the cone there never shows)
 }
@@ -267,6 +276,7 @@ const BASIN_GRID = new Float64Array(11 * 11), BASIN_TRIES = 3;
 /** The lake of a cell of one scale: whether there is one (odds raised or lowered by the region's wetness), its place and radius from hashes, and its level and blend. Remembered per seed and scale. */
 const lastCx = [NaN, NaN, NaN], lastCy = [NaN, NaN, NaN], lastS = [NaN, NaN, NaN], lastLake: (Lake | null)[] = [null, null, null]; let lastGN = 0, lastKey = 0;   // (each scale's last cell: neighbouring points nearly always fall in the same one)
 function lakeOfCell(si: number, cx: number, cy: number, s: number): Lake | null {
+  if (GN === MOON_N) return null;
   if (cx === lastCx[si] && cy === lastCy[si] && s === lastS[si] && GN === lastGN && G_KEY === lastKey) return lastLake[si];
   const l = lakeOfCellSlow(si, cx, cy, s);
   lastCx[si] = cx; lastCy[si] = cy; lastS[si] = s; lastGN = GN; lastKey = G_KEY; lastLake[si] = l;
@@ -308,6 +318,7 @@ function lakeOfCellSlow(si: number, cx: number, cy: number, s: number): Lake | n
 let lkW = 0, lkLevel = 0, lkWater = false, lkShore = false, lkDepth = -1e9, lkDeep = 1, lkSw = 3;
 function lakeProbe(x: number, y: number, s: number, lakes = LAKE_ALL) {
   lkW = 0; lkWater = false; lkShore = false; lkDepth = -1e9;
+  if (GN === MOON_N) return;
   let px = 0, py = 0, pz = 0;
   if (GN) { pt(x, y); if (CN.cap || capAt(CX, CY) > 0) return; x = CX; y = CY; px = PX; py = PY; pz = PZ; }   // (a cube-sphere: lakes are laid out on the canonical net, and there are none on the corner caps)
   for (let si = 0; si < lakes; si++) {
@@ -1102,7 +1113,7 @@ export interface TerraceFarMesh { cols: number; rows: number; step: number; cx: 
  */
 export function* terraceFarMesh(seed: number, cx: number, cy: number, stepIn: number, half: number, stepped = false, open = 0, up = 1, inset = 0): Generator<null, TerraceFarMesh, void> {
   const cc = Math.floor((half * 2) / stepIn) + 1, x0 = cx - half, y0 = cy - half;   // (the elevations are sampled `stepIn` apart ...)
-  // (`inset`: the ground is read this far inside the square's edge. The edge of a planet's face is the edge of its cell: a point exactly on it is read as the next cell's, which on a cut edge is no face at all, so the face's edge row came out as the wrong ground, or off the planet and sunk, and left a crack between faces)
+  // Cube faces use zero inset. Both neighbours own the edge and must sample it exactly.
   const CX = (d: number) => Math.min(Math.max(x0 + d, x0 + inset), x0 + half * 2 - inset), CY = (d: number) => Math.min(Math.max(y0 + d, y0 + inset), y0 + half * 2 - inset);
   const ec = new Float32Array(cc * cc), lakes = lakeScalesFor(stepIn);
   for (let j = 0; j < cc; j++) {
