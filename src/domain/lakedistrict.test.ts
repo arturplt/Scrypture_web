@@ -2,7 +2,7 @@ import { beforeAll, describe, expect, it } from 'vitest';
 import sharp from 'sharp';
 import roadsRaw from '../../public/assets/lakedistrict/roads.json?raw';
 import { CHUNK, GRASS, SAND, WATER, World, generateLakeChunk, MARGIN, SIDE } from './worldgen';
-import { lakeSpawnFor, setLakeRoads, lakePlaceLabels, lakeRoadAt, lakeTileOf, lakeOnMap, LAKE_WATER, groundTiles, lakeMetresAt, lakeWaterAt, setLakeData, cornerMetres, HEIGHT_STRETCH, REAL_TILE_M } from './lakedistrict';
+import { lakeFarMesh, lakeSpawnFor, setLakeRoads, lakePlaceLabels, lakeRoadAt, lakeTileOf, lakeOnMap, LAKE_WATER, groundTiles, lakeMetresAt, lakeWaterAt, setLakeData, cornerMetres, HEIGHT_STRETCH, REAL_TILE_M } from './lakedistrict';
 import { newSavedWorld, sanitizeWorlds } from './worldsave';
 import { newGlider, stepGlider, throwPlane, type GlideEnv } from './glider';
 
@@ -20,6 +20,11 @@ describe('the Lake District map', () => {
     const pike = lakeMetresAt(-80, -120);                    // Scafell Pike is 978 m; a 100 m cell averages the summit a little down
     expect(pike).toBeGreaterThan(900); expect(pike).toBeLessThan(1000);
     expect(lakeWaterAt(-1000, 0)).toBe(LAKE_WATER);          // beyond the map is sea
+  });
+  it('winds the far ground with its top on the side that is drawn (the renderer skips the underside)', () => {
+    const { pos, idx } = lakeFarMesh(32)!; let wrong = 0;
+    for (let t = 0; t < idx.length; t += 3) { const [a, b, c] = [idx[t] * 3, idx[t + 1] * 3, idx[t + 2] * 3]; if ((pos[b] - pos[a]) * (pos[c + 1] - pos[a + 1]) - (pos[b + 1] - pos[a + 1]) * (pos[c] - pos[a]) <= 0) wrong++; }
+    expect(wrong).toBe(0);
   });
   it('lakes are flat sheets and the ground is continuous', () => {
     const level = cornerMetres(271, 89);

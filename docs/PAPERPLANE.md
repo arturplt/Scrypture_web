@@ -36,6 +36,8 @@ The main thread still handles input, flight simulation, camera updates, visibili
 
 Working out one chunk's heights takes about 8 ms, so the page must not do it during a flight. The landing prediction, slope lift, thermal haze and birds look at ground that may not be built yet: they use `World.quickHeightAt` (a cached grid, or one noise sample) and see no trees there. A beaver colony waits up to 20 s for the worker to build the ground it searches for a dam site. Only what the plane stands on uses the exact height everywhere.
 
+Far ground is drawn from above only. Its coarse levels have no hole round the player, so one that cuts across a valley would otherwise hang over a landed plane as a ceiling.
+
 ## Mountain overlap check
 
 | Previous flight renderer | With terrain priority and a rigid plane |

@@ -1777,6 +1777,9 @@ export class WorldGL {
     gl.uniform1f(this.loc.uCut, 0.5); gl.depthMask(true); gl.uniform4f(this.loc.uBase, 0, 0, 0, 0); gl.uniform1f(this.loc.uTerr, 0);
     gl.uniform1f(this.loc.uFar, 1); gl.uniform2f(this.loc.uFarUv, (this.cells.dot.u0 + this.cells.dot.u1) / 2, (this.cells.dot.v0 + this.cells.dot.v1) / 2); gl.uniform1f(this.loc.uTerrace, this.terraceStep);   // (the far hills of a terraced world draw their layer contours)
     gl.bindTexture(gl.TEXTURE_2D, this.atlasTex);
+    // Only from above. A coarse level cuts straight across a valley or the foot of a ledge, over the head of someone standing there, and with no inner hole it covered the sky: a ceiling of ground
+    // seen from below. (y runs south and z down, so the top of a triangle counts as its back.)
+    gl.enable(gl.CULL_FACE); gl.cullFace(gl.FRONT);
     const kk = Math.max(1, this.drawK), E = this.farRing ? this.farRing.map((v, i) => (i === 1 || i === 2 ? v * kk : v)) : [260 * kk, 820 * kk, 2600, 8000];   // (the draw distance stretches the fine and medium rings: more of the far map in detail, at no cost in chunks)
     const meshes = this.farMesh!, globe = this.cubeN > 0 && this.ringCount > 0;
     const rc = globe ? this.ringCount : meshes.length;
@@ -1803,6 +1806,7 @@ export class WorldGL {
       if (f.rtiles && !(dbgOn('notilecull') || dbgOn('nolod'))) this.drawRingTiles(f.rtiles, end || Infinity);
       else if (f.tiles && !(dbgOn('notilecull') || dbgOn('nolod')) && this.eyeFr) this.drawTiles(f.tiles); else gl.drawElements(gl.TRIANGLES, count, gl.UNSIGNED_INT, first);
     });
+    gl.disable(gl.CULL_FACE);
     gl.uniform1f(this.loc.uFar, 0); gl.uniform1f(this.loc.uFarSm, 0);
     this.endTerrain();
   }
