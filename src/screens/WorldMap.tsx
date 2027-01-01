@@ -7,7 +7,7 @@ import { endWorldIntro, setWorldIntroProgress, setWorldIntroStatus, startWorldIn
 import { worldExitPath } from './worldEntry';
 import { loadLakeDistrict, lakeOverview } from './lakeLoader';
 import { createPortal } from 'react-dom';
-import { hopOffset, ledgeStep, TERRACE_SUB, TERRACE_STEP, TERRACE_LAYER_M, TERRACE_FAR_LODS, TERRACE_FAR_LODS_HILLS, FAR_LEVEL_FROM_HILLS, FAR_LEVEL_FROM, HILLS_NEAR, terraceFarMesh, farIndices, terraceChunkMesh, terracePlaneSpawn, bandTint, type TerraceFarMesh } from '../domain';
+import { hopOffset, ledgeStep, TERRACE_SUB, TERRACE_STEP, TERRACE_FAR_LODS, TERRACE_FAR_LODS_HILLS, FAR_LEVEL_FROM_HILLS, FAR_LEVEL_FROM, HILLS_NEAR, terraceFarMesh, farIndices, terraceChunkMesh, terracePlaneSpawn, bandTint, type TerraceFarMesh } from '../domain';
 import { lakeReady, lakeFarLods, tilesToKm, lakeOnMap, lakeSpawnFor, lakeWatersFrom, lakeWaterAt, lakeRoadAt, M6, lakePlaceLabels, lakeData, LAKE_LAND, LAKE_WATER, compass } from '../domain';
 import {
   soakPlane, SOFT_SINK, SOFT_BANK, hull, projectLandingSteps, type LandingProjection, type GlideEnv, tunnelInCell, TUNNEL_CELL, TUNNEL_HALF_WIDTH, TUNNEL_HALF_LENGTH, sticksIn, stonesIn, STICK_PICK_RADIUS, tunnelAt, stepTricks, newTrickState, resetTricks, TRICK_POINTS, newCombo, comboAward, comboStep, comboMult, type TreeRef, naturalWind, addRunScore, landingScore, runPoints, coinsFor, HEIGHT_POINTS, BOOST_PRICE, MAX_BOOSTS, type RunScore, buy as shopBuy, offer as shopOffer, sanitizeUpgrades, launchHeight, launchMinPower, paperDrag, paperRain, TIERS, type Upgrades, type ShopId, CHUNK, DEFAULT_CAMERA_DISTANCE, tiltAltitudeFactor, Ecosystem, GRASS, SAND, SHEET, TILE_PX, WATER, World, advanceHour, chunkOf, clockText, currentLayer, darkness, decodeChanges, encodeChanges,
@@ -2208,7 +2208,7 @@ function WorldView({ id }: { id: string }) {
           G.quad('blend', hp.x, hp.y, -hp.h - G.groundH(hp.x, hp.y), tx * hp.r, ty * hp.r, 0, 0, 0, -hp.r, at.ring, done ? 0.4 : 1, done ? 1 : 0.78, done ? 0.5 : 0.15, (done ? 0.45 : 0.85 + 0.15 * Math.sin(anim * 3 + hp.x)) * fadeK);
           G.flat('decal', hp.x, hp.y, 0.02, hp.r * 0.75, hp.r * 2, tx, ty, at.ring, 0, 0, 0, (done ? 0.16 : 0.3) * fadeK);   // the shadow of an upright ring is a squashed ring on the ground, as wide as the hoop and not as deep
           const hc = G.projectAgl(hp.x, hp.y, hp.h), he = G.projectAgl(hp.x, hp.y, hp.h + hp.r);
-          if (hc && he && hc[0] > -40 && hc[0] < W + 40 && hc[1] > -40 && hc[1] < H + 40) hoopLabels.push({ x: hc[0], y: hc[1], text: `${realAlt(hp.h / 0.18 + s.world.groundZAt(hp.x, hp.y))} m`, size: Math.max(10, Math.min(22, Math.abs(he[1] - hc[1]) * 0.45)), done });
+          if (hc && he && hc[0] > -40 && hc[0] < W + 40 && hc[1] > -40 && hc[1] < H + 40) hoopLabels.push({ x: hc[0], y: hc[1], text: altText(hp.h, quickZ(hp.x, hp.y)), size: Math.max(10, Math.min(22, Math.abs(he[1] - hc[1]) * 0.45)), done });
         }
         {   // the sky ladder's rung (cyan; pink for the orbit gate): as far off as it can be seen, the further the bigger
           const rg = ladder.on && !photoOnRef.current ? ladder.rung : null;
@@ -2323,9 +2323,9 @@ function WorldView({ id }: { id: string }) {
       }
       ctx.restore();
 
-      if (L.hideUi && glide && !gl.landed && !photoOnRef.current) {                           // the controls are hidden: your height still shows, at the top of the screen (not in a photo)
+      if (L.hideUi && glide && !gl.landed && !photoOnRef.current) {                           // the controls are hidden: your height still shows, at the top of the screen, the number the altimeter reads (not in a photo)
         ctx.save(); ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.lineWidth = 4; ctx.strokeStyle = 'rgba(0,0,0,0.75)'; ctx.font = `14px ${PXF}`;
-        const hm = `${realAlt(gl.z + (gl.gnd ?? 0))} m`, ho = layOffOf(heightEl.current); if (ho) { ctx.strokeText(hm, W / 2 + ho[0], 26 + ho[1]); ctx.fillStyle = gl.z < 10 ? '#ff8a80' : '#fff'; ctx.fillText(hm, W / 2 + ho[0], 26 + ho[1]); } ctx.restore();
+        const hm = `${Math.round(gl.z + (gl.gnd ?? 0))} m`, ho = layOffOf(heightEl.current); if (ho) { ctx.strokeText(hm, W / 2 + ho[0], 26 + ho[1]); ctx.fillStyle = gl.z < 10 ? '#ff8a80' : '#fff'; ctx.fillText(hm, W / 2 + ho[0], 26 + ho[1]); } ctx.restore();
       }
       if (glide && !gl.landed && !photoOnRef.current && gl.airLift > 0.4 && (L.hideUi || !L.showInst)) {   // no instruments on screen: rising air is shown on the view itself, as chevrons climbing above the plane and the climb rate at the top
         const k = Math.min(1, gl.airLift / 3);
@@ -3448,18 +3448,16 @@ function emitSkyClouds(emit: (x: number, y: number, z: number, w: number, sprite
 const aimPower = (t: number) => { const p = (t / 1.2) % 2; return 0.25 + 0.75 * (p < 1 ? p : 2 - p); };
 /** The pixel font for every bit of text drawn on the canvas. */
 const NO_SCORES: RunScore[] = [];
-/** Real metres for the labels: on the Lake District maps a tile is `tileM` metres on the ground, and the glider's own height metre is drawn 0.18 tiles tall, i.e. 0.18 * tileM / stretch real metres; elsewhere a tile is a metre, so a height is its drawn tiles (sim metres x 0.18). */
-/** Real metres a tile covers across the ground and up (a tile of height) in the world that is open: the readouts' units. Flat: a tile is a metre. The Lake District: the map's. Terraced real map: the map's across, and a layer (30 m) stands TERRACE_STEP tiles tall. */
-const hudUnits = { across: 1, up: 1 };
+/** Real metres a tile covers across the ground in the world that is open, for the distance readouts: the Lake District maps' own, elsewhere a tile is a metre. Heights are not converted: every height on the screen is in the altimeter's metres (the glider's, drawn 0.18 tiles each), so they can be compared. */
+const hudUnits = { across: 1 };
 function setHudUnits(w: World) {
   const d = lakeData();
-  if (w.kind === 'lakedistrict' && d) { hudUnits.across = d.tileM; hudUnits.up = d.tileM / d.stretch; }
-  else if (w.realTerrain && d) { hudUnits.across = d.tileM; hudUnits.up = TERRACE_LAYER_M / TERRACE_STEP; }
-  else { hudUnits.across = 1; hudUnits.up = 1; }
+  if (w.kind === 'lakedistrict' && d) hudUnits.across = d.tileM;
+  else if (w.realTerrain && d) hudUnits.across = d.tileM;
+  else hudUnits.across = 1;
 }
 const realDist = (tiles: number) => Math.round(tiles * hudUnits.across);
-const realAlt = (simM: number) => Math.round(simM * 0.18 * hudUnits.up);
-/** The sky ladder's rung height as its label shows it, the way the altimeter does (metres above the sea, in km past 10 000): h is in tiles above the ground, gnd the plane's ground height. */
+/** A hoop's or a sky ladder rung's height as its label shows it, the way the altimeter does (metres above the sea, in km past 1000): h is in tiles above the ground, gnd the ground's height in the altimeter's metres. */
 const altText = (h: number, gnd: number) => { const m = Math.round(h / 0.18 + gnd); return m >= 10000 ? `${Math.round(m / 1000)} km` : m >= 1000 ? `${(m / 1000).toFixed(1)} km` : `${m} m`; };
 /** Trees, bushes and rocks on the Lake District maps are drawn at about real size against the 50 m tiles (about 10 to 40 m tall) instead of 1 to 4 tiles; other worlds keep the old size. */
 /** The plane lengths you can choose between (m): a real paper plane first. */
