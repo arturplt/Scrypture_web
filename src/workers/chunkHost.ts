@@ -6,7 +6,7 @@
 import { CHUNK, World, type TileState, type WorldOp } from '../domain/worldgen';
 import { setCubeSize, cubeSize } from '../domain/cube';
 import type { WorldKind } from '../domain/lakedistrict';
-import { blocksFromTable, meshSig, buildChunk, encodeDecos, type BlockOf } from '../domain/chunkbuild';
+import { blocksFromTable, meshSig, buildChunk, chunkDecos, encodeDecos, type BlockOf } from '../domain/chunkbuild';
 import { sanitizeGen, type GenParams } from '../domain/genparams';
 import { terraceChunkMesh, terraceFarMesh, setGenParams, genParams } from '../domain/terrace';
 import { chunkBuffers, farBuffers, type ChunkBuffers, type FarBuffers } from '../domain/terrainBuffers';
@@ -16,18 +16,21 @@ export type ToWorker =
   | { t: 'ops'; ops: WorldOp[] }
   /** `mesh`: also cut the chunk's hill mesh (a terraced world: the work `WorldGL` would otherwise do on the page). */
   | { t: 'build'; id: number; cx: number; cy: number; mesh?: boolean }
+  /** Only what stands on a chunk (trees, bushes, rocks), for ground too far off to be built. */
+  | { t: 'decos'; id: number; cx: number; cy: number }
   /** A far level of the terraced world's ground (a pure function of these numbers: no `init` needed, so a worker can be used for nothing else). */
   | { t: 'far'; id: number; seed: number; cx: number; cy: number; step: number; half: number; stepped: boolean; open: number; size?: number; up?: number; inset?: number; gen?: GenParams };
 export type FromWorker =
   | { t: 'ready' }
   | { t: 'built'; id: number; cx: number; cy: number; px: Uint8ClampedArray; decos: Float64Array; cover: Uint32Array; /** the ground's height under each cover word */ coverZ: Float32Array; mesh?: ChunkBuffers & { sig: number }; /** the chunk's height grid (a terraced world), for the page to adopt */ tiles?: { t: Uint8Array; b: Uint8Array }; grid?: { e: Float32Array; base?: Float32Array }; ms: number }
+  | { t: 'decos'; id: number; decos: Float64Array }
   | { t: 'far'; id: number; cols: number; rows: number; step: number; cx: number; cy: number; buffers: FarBuffers; ms: number }
   | { t: 'error'; message: string; id?: number };
 
 export class ChunkHost {
   private world: World | null = null;
   private blocks: BlockOf | null = null;
-  private queue: (({ kind: 'build'; mesh: boolean } | { kind: 'far'; seed: number; step: number; half: number; stepped: boolean; open: number; size: number; up: number; inset: number; gen?: GenParams }) & { id: number; cx: number; cy: number })[] = [];
+  private queue: (({ kind: 'build'; mesh: boolean } | { kind: 'decos' } | { kind: 'far'; seed: number; step: number; half: number; stepped: boolean; open: number; size: number; up: number; inset: number; gen?: GenParams }) & { id: number; cx: number; cy: number })[] = [];
   private pumping = false;
 
   /** `post` sends a message to the page (with what to transfer); `schedule` runs a function in a later turn (so messages that arrive meanwhile are handled first). */
@@ -45,6 +48,9 @@ export class ChunkHost {
         for (const op of m.ops) this.world.apply(op);
       } else if (m.t === 'far') {
         this.queue.push({ kind: 'far', id: m.id, seed: m.seed, cx: m.cx, cy: m.cy, step: m.step, half: m.half, stepped: m.stepped, open: m.open, size: m.size ?? 0, up: m.up ?? 1, inset: m.inset ?? 0, gen: m.gen });
+        this.pump();
+      } else if (m.t === 'decos') {
+        this.queue.push({ kind: 'decos', id: m.id, cx: m.cx, cy: m.cy });
         this.pump();
       } else {
         this.queue.push({ kind: 'build', mesh: !!m.mesh, id: m.id, cx: m.cx, cy: m.cy });
@@ -74,6 +80,10 @@ export class ChunkHost {
             if (buffers.bounds) transfer.push(buffers.bounds.buffer);
             this.post({ t: 'far', id: job.id, cols, rows, step, cx, cy, buffers, ms: performance.now() - t0 }, transfer);
           } finally { setCubeSize(was); setGenParams(wasGen); }
+        } else if (job.kind === 'decos') {
+          if (!this.world) throw new Error('decos before init');
+          const decos = encodeDecos(chunkDecos(this.world, job.cx, job.cy));
+          this.post({ t: 'decos', id: job.id, decos }, [decos.buffer]);
         } else {
           if (!this.world || !this.blocks) throw new Error('build before init');
           const { px, decos, cover, coverZ } = buildChunk(this.world, this.blocks, null, job.cx, job.cy), fld = this.world.field;

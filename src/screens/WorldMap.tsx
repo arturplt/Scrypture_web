@@ -105,7 +105,7 @@ import './world.css';
 
 interface Deco { x: number; y: number; cell: Cell; scale: number; z: number }
 /** A built chunk: its ground as raw pixels (the 3D view uploads them as they are; the flat view makes a canvas from them the first time it draws the chunk), and its trees, bushes and rocks. */
-interface ChunkImg { src: ChunkPx; cv?: HTMLCanvasElement; decos: Deco[]; cover: Uint32Array; coverZ: Float32Array; stale?: boolean; mesh?: ChunkBuffers; at?: number; sig?: number }   // (at: when the worker's picture was stored; sig: a fingerprint of its mesh, kept after the renderer has taken the arrays)   // (mesh: the hill mesh the chunk worker cut, until WorldGL has taken it)
+interface ChunkImg { src: ChunkPx; cv?: HTMLCanvasElement; decos: Deco[]; cover: Uint32Array; coverZ: Float32Array; /** when it came (performance.now), and when its trees did: they may have been standing there before it */ born?: number; decoBorn?: number; stale?: boolean; mesh?: ChunkBuffers; at?: number; sig?: number }   // (at: when the worker's picture was stored; sig: a fingerprint of its mesh, kept after the renderer has taken the arrays)   // (mesh: the hill mesh the chunk worker cut, until WorldGL has taken it)
 interface Hud { landed: boolean; hour: number; temp: number; weather: 'heat' | 'cold' | null; x: number; y: number; layer: number; clouds: number; water: number; fps: number; ms: number; biome: string }
 
 const TILT_RAD = 1.1;   // radians of tipping per unit of tilt (slider step / 10): the top step, 0.8, is about 50 degrees
@@ -118,6 +118,8 @@ const AUTO_DRAW_MIN = 0.75;
 const NEAR_ALL = 80;
 const PHOTO_REAL = 560;   // chunks held for a photo (about 140 MB of pictures)
 const MAX_REAL = 320;   // chunks asked for at once in the 3D view (about 80 MB of pictures); past that the far mesh covers the ground
+const TREES_FAR = 200;   // tiles: how far trees, bushes and rocks stand on the seeded hills at the usual draw distance, past the ground that is built (that reaches 80)
+const FADE_IN_MS = 500;   // what stands on ground that has just come fades in over this long
 const DECO_VIEW = 100;   // tiles: how far trees, bushes and rocks are built on a hilly world
 /** Hoops (and the sky ladder's rung) and lightning are drawn only this near the plane, in metres (a line of sight through the air: height counts too), however far the ground is drawn. */
 const NEAR_FX_M = 150;
@@ -914,6 +916,14 @@ function WorldView({ id }: { id: string }) {
       }
       return ok;
     };
+    // what stands on ground past the built chunks, from the worker too (see TREES_FAR)
+    const farDecos = new Map<number, { decos: Deco[]; born: number; stale?: boolean }>(), farAsked = new Set<number>();
+    let treesR = 0, densNow = -1;
+    const arrive = (key: number, ch: ChunkImg, old: ChunkImg | undefined) => {
+      const now = loading ? -1e9 : performance.now();
+      ch.born = old?.born ?? now; ch.decoBorn = old?.decoBorn ?? farDecos.get(key)?.born ?? now;
+      return ch;
+    };
     const miniCache = new MiniCache();
     const building = new Map<number, Generator<void, ChunkImg>>();
     /** Work on a chunk until `endAt` (ms, performance.now) or until it is done (at least one slice); true when it is finished and stored. */
@@ -925,7 +935,7 @@ function WorldView({ id }: { id: string }) {
       let r = gen.next();
       while (!r.done && performance.now() < endAt) r = gen.next();
       if (!r.done) return false;
-      freeChunk(chunks.current.get(key)); chunks.current.set(key, r.value); building.delete(key); return true;
+      const old = chunks.current.get(key); freeChunk(old); chunks.current.set(key, arrive(key, r.value, old)); building.delete(key); return true;
     };
     /** Is a changed chunk to be built again now? With the worker, a chunk that keeps changing (a shore) is rebuilt at most every 1.5 s: the build is not instant, so asking again at once would never end. */
     const rebuildDue = (ch: ChunkImg) => !!ch.stale && (!cw?.active || performance.now() - (ch.at ?? 0) > 1500);
@@ -947,7 +957,7 @@ function WorldView({ id }: { id: string }) {
         // a rebuild that came out the same (the ecosystem is always touching the edges of chunks by a lake): keep what is there, so nothing is uploaded again and nothing flickers
         if (old && sameBytes(old.src.px, b.px) && sameDecos(old.decos, b.decos) && (sig === undefined || sig === old.sig)) { old.cover = b.cover; old.coverZ = b.coverZ; old.stale = b.stale || undefined; old.at = now; continue; }
         freeChunk(old);
-        chunks.current.set(b.key, { src: { px: b.px as Uint8ClampedArray<ArrayBuffer>, size: CPX }, decos: b.decos, cover: b.cover, coverZ: b.coverZ, stale: b.stale || undefined, mesh: b.mesh, at: now, sig });
+        chunks.current.set(b.key, arrive(b.key, { src: { px: b.px as Uint8ClampedArray<ArrayBuffer>, size: CPX }, decos: b.decos, cover: b.cover, coverZ: b.coverZ, stale: b.stale || undefined, mesh: b.mesh, at: now, sig }, old));
       }
     };
 
@@ -1599,7 +1609,7 @@ function WorldView({ id }: { id: string }) {
       // once the plane has landed (the sets keep filling), instead of a chunk or a mesh being rebuilt every few seconds of rain, which was the stutter.
       const airborne = f.mode === 'manual' || (f.mode === 'glide' && !s.glider.landed);
       if (!airborne) {
-        for (const key of s.eco.dirty) { const old = chunks.current.get(key); if (old) old.stale = true; cw?.noteDirty(key); miniCache.terr.delete(key); }   // (the minimap's copy of that chunk is made again too)   // keep showing the old picture until the new one is ready
+        for (const key of s.eco.dirty) { const old = chunks.current.get(key); if (old) old.stale = true; const fd = farDecos.get(key); if (fd) fd.stale = true; cw?.noteDirty(key); miniCache.terr.delete(key); }   // (the minimap's copy of that chunk is made again too)   // keep showing the old picture until the new one is ready
         s.eco.dirty.clear();
         if (s.world.field && glr) { const wet = s.world.field.takeDirty(); if (wet.length) glr.dropTerrainMeshes(wet.map(([cx, cy]) => tileKey(cx, cy))); }   // (water laid over, or taken off, the terraces: those chunks' meshes are cut again)
       }
@@ -1639,7 +1649,8 @@ function WorldView({ id }: { id: string }) {
         if (cubeWorld) { glr.cubeN = s.world.size; glr.ringCount = farLods.length; }
       }
       const visibleFaces = cubeWorld && glr && faceDone.includes(false) ? visibleGroundFaces(s.world.size, glr.eye) : [];
-      const decos: Deco[] = [], glChunks: GroundChunk[] = [];
+      const decos: Deco[] = [], glChunks: GroundChunk[] = [], decoRuns: { to: number; born: number }[] = [];   // (decoRuns: which of `decos` came together, and when)
+      const arrivedK = (born: number | undefined) => photoPrep.current || photoBoost.current ? 1 : Math.max(0, Math.min(1, (performance.now() - (born ?? -1e9)) / FADE_IN_MS));   // (a photo is taken the moment all is there)
       const missing: [number, number][] = [], stale: [number, number][] = [];
       for (let cy = cy0; cy <= cy1; cy++) for (let cx = cx0; cx <= cx1; cx++) {
         if (lodOnly || !chunkVis(cx, cy)) continue;
@@ -1775,7 +1786,7 @@ function WorldView({ id }: { id: string }) {
       for (let cy = cy0; cy <= cy1; cy++) for (let cx = cx0; cx <= cx1; cx++) {
         if (lodOnly || !chunkVis(cx, cy)) continue;
         const ch = chunks.current.get(tileKey(cx, cy));
-        if (ch) { if (useGL) glChunks.push({ key: tileKey(cx, cy), cx, cy, src: ch.src, cover: ch.cover, coverZ: ch.coverZ, meshBox: ch }); if (!moonWorld) for (const d of ch.decos) decos.push(d); }
+        if (ch) { if (useGL) glChunks.push({ key: tileKey(cx, cy), cx, cy, src: ch.src, cover: ch.cover, coverZ: ch.coverZ, fade: arrivedK(ch.born), meshBox: ch }); if (!moonWorld) { for (const d of ch.decos) decos.push(d); decoRuns.push({ to: decos.length, born: ch.decoBorn ?? -1e9 }); } }
       }
       if (chunks.current.size > (cx1 - cx0 + 1) * (cy1 - cy0 + 1) * 3) {                // drop the far chunks; they rebuild exactly from the seed
         for (const key of chunks.current.keys()) { const x = keyX(key), y = keyY(key); if (x < Math.min(cx0, chunkOf(f.x) - 6) - 3 || x > Math.max(cx1, chunkOf(f.x) + 6) + 3 || y < Math.min(cy0, chunkOf(f.y) - 6) - 3 || y > Math.max(cy1, chunkOf(f.y) + 6) + 3) dropChunk(key); }
@@ -1932,7 +1943,8 @@ function WorldView({ id }: { id: string }) {
         // ---- the 3D view: the same things the flat map draws, placed in the world and seen through the camera ----------------------
         const G = glr!, ffp = fp!, cdrop = G.cell(SHEET.drop[0], SHEET.drop[1]), cplane = G.cell(SHEET.plane[0], SHEET.plane[1]);
         const at = G.atlas, cells = at.clouds.slice(0, cloudSprites.length), pickIdx = (n: number) => cloudPickOf(n, Math.abs(Math.floor(n)) % 3 === 0), pickCell = (n: number) => cells[pickIdx(n)], ex = G.eye[0], ey = G.eye[1], lim2 = (G.reach * 0.98) * (G.reach * 0.98);
-        const dens = L.decoDensity * (L.resAuto ? autoK : 1), px0 = f.x, py0 = f.y;   // (how far things are drawn is measured from the plane, not from the camera: the free view's camera stands off to one side, and the distance would change with where it is)
+        const densTo = L.decoDensity * (L.resAuto ? autoK : 1); densNow = densNow < 0 ? densTo : densNow + Math.max(-dt * 25, Math.min(dt * 25, densTo - densNow));   // (the governor's steps are eased, so trees thin out and come back a few at a time)
+        const dens = densNow, densBand = Math.min(6, Math.abs(densTo - dens)), px0 = f.x, py0 = f.y;   // (how far things are drawn is measured from the plane, not from the camera: the free view's camera stands off to one side, and the distance would change with where it is)
         const nearM = (s.world.kind === 'lakedistrict' ? lakeData()?.tileM ?? 50 : 1), nearFx = (x: number, y: number, hAbs: number): boolean => { const dz = f.mode === 'glide' ? (hAbs - planeAbs.current) / 0.18 : 0, dx = (x - px0) * nearM, dy = (y - py0) * nearM; const lim = NEAR_FX_M; return dx * dx + dy * dy + dz * dz <= lim * lim; };   // (is a spot, at this height in tiles above the sea, within NEAR_FX_M metres of the plane)
         const far = (x: number, y: number) => (x - px0) * (x - px0) + (y - py0) * (y - py0) > lim2;
         // heights above the ground, in tiles: layer 10 (low) 4 .. layer 1 (high) 22, for the plane and the clouds alike, so a plane on layer 5 flies between
@@ -1975,6 +1987,10 @@ function WorldView({ id }: { id: string }) {
           else G.flat('blend', m.x, m.y, m.h, 0.7, 0.7, Math.cos(m.rot), Math.sin(m.rot), m.kind === 1 ? at.maple : at.leaf, 1, 1, 1, a, Math.sin(m.age * 3 + m.ph) * 0.9, Math.cos(m.age * 2.3 + m.ph) * 0.6);
         }
         mark('gl-setup');
+        // The whole lot fades out on the way up to where only the far ground is drawn (see LOD_ONLY_ALT), as the near ground does.
+        const highFade = s.world.hilly && glide && !s.glider.landed && !photoPrep.current && !photoBoost.current ? 1 - sstep(s.glider.z, LOD_ONLY_ALT - 55, LOD_ONLY_ALT - 10) : 1;
+        const itemR = G.holeInfo.near > 0 ? G.holeInfo.near : G.reach * 0.98;   // stones and sticks lie on built ground only
+        const itemK = (x: number, y: number) => highFade * Math.max(0.001, Math.min(1, (1 - Math.hypot(x - px0, y - py0) / itemR) * 4)) * arrivedK(chunks.current.get(tileKey(chunkOf(x), chunkOf(y)))?.born);
         if (Tv >= 9 && moonWorld) for (const r of relicsIn(s.world.seed, ffp.minX, ffp.minY, ffp.maxX, ffp.maxY)) {   // the moon's relics: a tinted stone with a glint ring that breathes
           if (relicsFound.current.has(r.id) || far(r.x, r.y) || !ffp.inside(r.x, r.y, 1) || !chunks.current.has(tileKey(chunkOf(r.x), chunkOf(r.y)))) continue;
           const tn = RARE_ROCK_TINT, pu = 0.75 + 0.25 * Math.sin(performance.now() / 260 + r.kind);   // (a relic is the rare moon rock: the moon rock picture in platinum gold, with a glint ring that breathes)
@@ -1987,11 +2003,11 @@ function WorldView({ id }: { id: string }) {
             const pu = 0.8 + 0.2 * Math.sin(performance.now() / 300 + st.x * 1.7);
             G.board('solid', st.x, st.y, -(moonImg.current ? itemBottomPad(moonImg.current) : 0) * 0.55, 0.55, 0.55, true, at.moonrock);
             G.flat('decal', st.x, st.y, 0.02, 1.1, 1.1, 0, -1, at.shadow, MOON_ROCK_GLINT[0], MOON_ROCK_GLINT[1], MOON_ROCK_GLINT[2], 0.28 * pu);
-          } else G.board('solid', st.x, st.y, -(stoneImg.current ? itemBottomPad(stoneImg.current) : 0) * 0.55, 0.55, 0.55, true, at.stone);   // (sunk by the empty rows under the stone, so it sits on the ground)
+          } else G.board('solid', st.x, st.y, -(stoneImg.current ? itemBottomPad(stoneImg.current) : 0) * 0.55, 0.55, 0.55, true, at.stone, 1, 1, 1, itemK(st.x, st.y));   // (sunk by the empty rows under the stone, so it sits on the ground)
         }
         if (Tv >= 9 && !moonWorld) for (const st of sticksIn(s.world.seed, ffp.minX, ffp.minY, ffp.maxX, ffp.maxY)) {   // sticks lying on the ground (gone once picked up)
           if (pickedSticks.has(st.key) || far(st.x, st.y) || !ffp.inside(st.x, st.y, 1) || !chunks.current.has(tileKey(chunkOf(st.x), chunkOf(st.y))) || s.world.roughAt(Math.round(st.x), Math.round(st.y)).t === WATER) continue;
-          G.board('solid', st.x, st.y, -(stickImg.current ? itemBottomPad(stickImg.current) : 0) * 1.1, 1.1, 1.1, true, at.stick);   // the stick item's own picture, standing up like a banner facing the camera (lying flat it showed only an edge from low down)
+          G.board('solid', st.x, st.y, -(stickImg.current ? itemBottomPad(stickImg.current) : 0) * 1.1, 1.1, 1.1, true, at.stick, 1, 1, 1, itemK(st.x, st.y));   // the stick item's own picture, standing up like a banner facing the camera (lying flat it showed only an edge from low down)
         }
         if (Tv >= 9) {   // the beavers' works: the burrow is a heap of sticks with a stone on it, a dam is its sticks laid across the water with its stones on top (stand-ins until their own pictures come)
           for (const c of s.beavers.colonies.values()) {
@@ -2023,17 +2039,48 @@ function WorldView({ id }: { id: string }) {
         }
         mark('stones-sticks');
         if (!moonWorld && Tv >= 9) {
-          G.groundCover(glChunks, px0, py0, dens, decoK, ffp.inside);
-          G.drawAnimals(glChunks, px0, py0, s.world.seed, wildlifeTime, dens, decoK, L.birds);
+          G.groundCover(glChunks, px0, py0, dens, decoK, ffp.inside, highFade);
+          G.drawAnimals(glChunks, px0, py0, s.world.seed, wildlifeTime, dens, decoK, L.birds, highFade);
         }
-        if (Tv >= 9) for (const d of decos) {                                          // trees, bushes and rocks stand on their tile, facing the camera (not when zoomed far out: they are a pixel or two, and thousands of them cost more than the ground)
-          const wx = d.x + 0.5, wy = d.y + 1, ds = d.scale * decoK * (d.cell === SHEET.conifer || d.cell === SHEET.deciduous ? 1 : d.cell === SHEET.bush ? BUSH_K : ROCK_K);   // (bushes and rocks are a fraction of a tree)
-          if (hash01(d.x, d.y, 5) * 100 >= dens) continue;   // (the density setting thins the trees, bushes and rocks out, the same ones each time)
-          if (far(wx, wy) || !ffp.inside(wx, wy, ds) || (s.world.kind === 'lakedistrict' && (wx - px0) * (wx - px0) + (wy - py0) * (wy - py0) > DECO_VIEW * DECO_VIEW)) continue;   // (on the hilly world trees, bushes and rocks are only built to 100 tiles: past that they are a pixel or two)
-          if (!G.sceneryBoard(d, wx, wy, ds)) G.board('solid', wx, wy, -bottomPad(img, d.cell) * ds, ds, ds, true, G.cell(d.cell[0], d.cell[1]));   // (sunk by the empty rows under the art, so a bush or rock sits on the ground instead of hovering)
+        const nearR = G.holeInfo.near > 0 ? G.holeInfo.near : G.reach * 0.98, photoNow = !!(photoPrep.current || photoBoost.current);
+        const wantR = s.world.field && !s.world.realTerrain && cw?.active && !moonWorld && !photoNow && L.drawDist > 50 ? Math.max(nearR, Math.min(TREES_FAR, TREES_FAR * G.drawK)) : nearR;
+        treesR = photoNow || loading || !treesR ? wantR : treesR + Math.max(-40 * dt, Math.min(40 * dt, wantR - treesR));   // (eased: the governor changes the draw distance in steps)
+        const edgeR = s.world.kind === 'lakedistrict' ? Math.min(DECO_VIEW, treesR) : treesR;
+        // trees, bushes and rocks fill in over the last quarter of the way they can be seen, and as their ground comes
+        const edgeK = (x: number, y: number) => photoNow ? 1 : Math.max(0, Math.min(1, (1 - Math.hypot(x - px0, y - py0) / edgeR) * 4)) * highFade;
+        const thinK = (d: Deco) => { const h = hash01(d.x, d.y, 5) * 100; return h >= dens ? 0 : densBand > 0.01 ? Math.min(1, (dens - h) / densBand) : 1; };   // (the density setting thins the trees, bushes and rocks out, the same ones each time)
+        const decoSize = (d: Deco) => d.scale * decoK * (d.cell === SHEET.conifer || d.cell === SHEET.deciduous ? 1 : d.cell === SHEET.bush ? BUSH_K : ROCK_K);   // (bushes and rocks are a fraction of a tree)
+        if (cw) for (const a of cw.takeDecos()) { const key = tileKey(a.cx, a.cy), old = farDecos.get(key); farAsked.delete(key); farDecos.set(key, { decos: a.decos, born: old?.born ?? (loading ? -1e9 : performance.now()) }); }
+        if (edgeR > nearR && cw?.active && !lodOnly && !loading) {   // what stands past the built ground: drawn on the far ground, and asked of the worker when it has nothing better to do, what is in view first
+          const shown = new Set<number>(), ask: { cx: number; cy: number; d: number }[] = [], n = Math.ceil(edgeR / CHUNK) + 1, pcx = chunkOf(px0), pcy = chunkOf(py0);
+          for (const c of glChunks) shown.add(c.key);
+          for (let cy = pcy - n; cy <= pcy + n; cy++) for (let cx = pcx - n; cx <= pcx + n; cx++) {
+            const mx = (cx + 0.5) * CHUNK, my = (cy + 0.5) * CHUNK, d = Math.hypot(mx - px0, my - py0), key = tileKey(cx, cy); if (d > edgeR + 12) continue;
+            if (shown.has(key)) continue;
+            const held = chunks.current.get(key), fd = held ? { decos: held.decos, born: held.decoBorn ?? -1e9, stale: false } : farDecos.get(key);   // (built ground can be just outside what is drawn: its own trees then)
+            const first = fd?.decos[0], seen = G.inView(mx, my, first ? first.z : s.world.quickGroundZAt(mx, my), 24);
+            if ((!fd || fd.stale) && !farAsked.has(key)) ask.push({ cx, cy, d: d + (seen ? 0 : 1000) });
+            if (!fd || !seen || Tv < 9) continue;
+            const came = arrivedK(fd.born);
+            for (const o of fd.decos) {
+              const wx = o.x + 0.5, wy = o.y + 1, k = edgeK(wx, wy) * came; if (k <= 0) continue;
+              const t = thinK(o) * k; if (t > 0) G.sceneryBoard(o, wx, wy, decoSize(o), t, false);
+            }
+          }
+          if (ask.length) { ask.sort((a, b) => a.d - b.d); for (const a of ask) { if (!cw.requestDecos(a.cx, a.cy)) break; farAsked.add(tileKey(a.cx, a.cy)); } }
+          if (farDecos.size > 900) for (const key of farDecos.keys()) if (Math.hypot((keyX(key) + 0.5) * CHUNK - px0, (keyY(key) + 0.5) * CHUNK - py0) > edgeR + 64) farDecos.delete(key);
+        }
+        let run = 0, came = decoRuns.length ? arrivedK(decoRuns[0].born) : 1;
+        if (Tv >= 9) for (let di = 0; di < decos.length; di++) {
+          const d = decos[di]; while (di >= decoRuns[run].to) came = arrivedK(decoRuns[++run].born);
+                                                    // trees, bushes and rocks stand on their tile, facing the camera (not when zoomed far out: they are a pixel or two, and thousands of them cost more than the ground)
+          const wx = d.x + 0.5, wy = d.y + 1, ds = decoSize(d), fade = Math.min(edgeK(wx, wy), came) * thinK(d);
+          if (fade <= 0) continue;
+          if (far(wx, wy) || (edgeR > nearR ? !G.inView(wx, wy, d.z, 3 * ds) : !ffp.inside(wx, wy, ds)) || (s.world.kind === 'lakedistrict' && (wx - px0) * (wx - px0) + (wy - py0) * (wy - py0) > DECO_VIEW * DECO_VIEW)) continue;   // (on the hilly world trees, bushes and rocks are only built to 100 tiles: past that they are a pixel or two)
+          if (!G.sceneryBoard(d, wx, wy, ds, fade)) G.board('solid', wx, wy, -bottomPad(img, d.cell) * ds, ds, ds, true, G.cell(d.cell[0], d.cell[1]), 1, 1, 1, fade);   // (sunk by the empty rows under the art, so a bush or rock sits on the ground instead of hovering)
           if (d.cell === SHEET.bush && s.berries.ripeBush(d.x, d.y)) {   // ripe berries hang on the bush, a touch nearer the eye than its leaves
             const dx = ex - wx, dy = ey - wy, dl = Math.hypot(dx, dy) || 1, nx = dx / dl, ny = dy / dl;
-            for (let i = 0; i < 3; i++) { const o = BERRY_SPOTS[i]; G.board('solid', wx + nx * 0.05 - ny * o[0] * ds, wy + ny * 0.05 + nx * o[0] * ds, o[1] * ds, 0.2 * ds, 0.2 * ds, true, at.berry); }
+            for (let i = 0; i < 3; i++) { const o = BERRY_SPOTS[i]; G.board('solid', wx + nx * 0.05 - ny * o[0] * ds, wy + ny * 0.05 + nx * o[0] * ds, o[1] * ds, 0.2 * ds, 0.2 * ds, true, at.berry, 1, 1, 1, fade); }
           }
         }
 

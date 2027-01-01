@@ -38,6 +38,8 @@ Working out one chunk's heights takes about 8 ms, so the page must not do it dur
 
 Far ground is drawn from above only. Its coarse levels have no hole round the player, so one that cuts across a valley would otherwise hang over a landed plane as a ceiling.
 
+Nothing that stands on the ground appears whole. Sprites fill in pixel by pixel (the alpha of a solid sprite is how much of it has come, see `uDither`): over the last stretch of the distance they can be seen from, and over half a second when their ground arrives late. On the seeded hills trees, bushes and rocks reach 200 tiles, past the 80 that are built: the chunk worker sends only what stands there, when no chunk is waiting, and `seenH` puts it on the coarser ground drawn that far off. The Low preset keeps to the built ground.
+
 ## Mountain overlap check
 
 | Previous flight renderer | With terrain priority and a rigid plane |

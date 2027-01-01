@@ -2,7 +2,7 @@ import { chunkBuffers, farBuffers } from '../domain/terrainBuffers';
 import { describe, expect, it } from 'vitest';
 import { ChunkClient, FarClient, type WorkerLike } from './chunkClient';
 import { ChunkHost, type FromWorker, type ToWorker } from '../workers/chunkHost';
-import { BLOCK_BYTES, BLOCK_TABLE_BYTES, SHEET_COLS, SHEET_ROWS, blockIndex, blocksFromTable, buildChunk, meshSig, type Deco } from '../domain/chunkbuild';
+import { BLOCK_BYTES, BLOCK_TABLE_BYTES, SHEET_COLS, SHEET_ROWS, blockIndex, blocksFromTable, buildChunk, chunkDecos, meshSig, type Deco } from '../domain/chunkbuild';
 import { CHUNK, World, WATER, tileKey, type WorldOp } from '../domain/worldgen';
 import { TerraceField, terraceChunkMesh, terraceFarMesh } from '../domain/terrace';
 
@@ -266,5 +266,25 @@ describe('several workers', () => {
     w.onmessage({ data: { t: 'ready' } }); c.cost = cx => (cx < 0 ? Infinity : -cx);
     for (const x of [-1, 0, 1]) c.request(x, 0); c.tick(0, 0);
     expect(sent.filter(m => m.t === 'build').map(m => m.cx)).toEqual([1, 0]); expect(c.busy).toBe(2);
+  });
+});
+
+describe('what stands on ground too far off to be built', () => {
+  it('is the same as what the built chunk will have', () => {
+    const w = new World(9, [], 'terraced'), blocks = blocksFromTable(table()); let n = 0;
+    for (let cx = -60; cx < 60 && n < 20; cx += 7) { const a = chunkDecos(w, cx, 2); if (!a.length) continue; expect(a).toEqual(buildChunk(w, blocks, null, cx, 2).decos); n += a.length; }
+    expect(n).toBeGreaterThan(0);
+  });
+  it('comes from the worker, and only when no chunk is waiting', async () => {
+    const c = new ChunkClient(() => loopback(), init());
+    expect(c.requestDecos(1, 2)).toBe(false);                                  // still starting
+    await until(() => { c.tick(0, 0); return c.active; });
+    c.request(0, 0); expect(c.requestDecos(1, 2)).toBe(false);
+    await until(() => c.tick(0, 0).length);
+    expect([c.requestDecos(1, 2), c.requestDecos(2, 2), c.requestDecos(3, 2)]).toEqual([true, true, false]);
+    const got = await until(() => { const l = c.takeDecos(); return l.length && l; }) as { cx: number; cy: number; decos: Deco[] }[];
+    expect(got[0]).toEqual({ cx: 1, cy: 2, decos: chunkDecos(new World(9, [], 'terraced'), 1, 2) });
+    expect(c.takeDecos().every(d => d.cx === 2)).toBe(true);
+    c.terminate();
   });
 });

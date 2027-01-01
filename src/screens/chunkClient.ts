@@ -36,6 +36,8 @@ export class ChunkClient {
   private inflight = new Map<number, { key: number; cx: number; cy: number; stale: boolean; epoch: number; sent: number; by: number }>();
   private inflightKey = new Map<number, number>();
   private done: BuiltChunk[] = [];
+  private decoJobs = new Map<number, { cx: number; cy: number }>();
+  private decoDone: { cx: number; cy: number; decos: Deco[] }[] = [];
   private nextId = 1;
   private frame = 0;
   private fx = 0;
@@ -84,6 +86,20 @@ export class ChunkClient {
     this.queue.set(key, { cx, cy, seen: this.frame });
   }
 
+  /**
+   * Ask for only what stands on a chunk (trees, bushes, rocks): ground too far off to be built. It gives way to the builds: false when it was not taken, because a chunk is waiting
+   * or the workers already have a couple of these each; ask again in a later frame. The answers come from `takeDecos`.
+   */
+  requestDecos(cx: number, cy: number): boolean {
+    if (this.state !== 'ready' || this.queue.size || this.pending.length || this.decoJobs.size >= 2 * this.crew.length) return false;
+    let to = -1; this.crew.forEach((w, i) => { if (w.ready && (to < 0 || w.jobs < this.crew[to].jobs)) to = i; });
+    if (to < 0 || this.crew[to].jobs) return false;
+    const id = this.nextId++; this.decoJobs.set(id, { cx, cy });
+    this.crew[to].w.postMessage({ t: 'decos', id, cx, cy });
+    return true;
+  }
+  takeDecos() { const out = this.decoDone; if (out.length) this.decoDone = []; return out; }
+
   /** The ground of this chunk changed on the page: a build under way will be out of date. */
   noteDirty(key: number) {
     const id = this.inflightKey.get(key); if (id === undefined) return;
@@ -126,6 +142,7 @@ export class ChunkClient {
     if (this.state === 'failed') return;
     if (m.t === 'ready') { this.crew[from].ready = true; if (this.state === 'starting') this.state = 'ready'; return; }   // (the first one ready starts the building, the others join in)
     if (m.t === 'error') { this.fail(m.message); return; }
+    if (m.t === 'decos') { const at = this.decoJobs.get(m.id); this.decoJobs.delete(m.id); if (at) this.decoDone.push({ ...at, decos: decodeDecos(m.decos) }); return; }
     if (m.t === 'far') return;   // (far levels have a client of their own)
     const j = this.inflight.get(m.id);
     if (!j) return;
@@ -139,7 +156,7 @@ export class ChunkClient {
   private fail(why: string) {
     if (this.state === 'failed') return;
     this.state = 'failed'; this.failure = why;
-    this.queue.clear(); this.inflight.clear(); this.inflightKey.clear(); this.pending = [];
+    this.queue.clear(); this.inflight.clear(); this.inflightKey.clear(); this.decoJobs.clear(); this.pending = [];
     for (const c of this.crew) try { c.w.terminate(); } catch { /* already gone */ }
   }
 

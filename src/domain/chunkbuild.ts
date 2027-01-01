@@ -68,6 +68,17 @@ export function buildChunk(world: World, blockOf: BlockOf, roadAt: ((x: number, 
   return { px, decos: r.value, cover: new Uint32Array(cover), coverZ: coverHeights(world, cx, cy, cover) };
 }
 
+/** Only a chunk's trees, bushes and rocks, without its picture: what stands on ground too far off to be built (the same ones it will have when it is). */
+export function chunkDecos(world: World, cx: number, cy: number): Deco[] {
+  const out: Deco[] = [], tiles = world.chunkDrawn(cx, cy);
+  for (let i = 0; i < tiles.length; i++) {
+    const d = tiles[i]; if (!d.deco) continue;
+    const x = cx * CHUNK + i % CHUNK, y = cy * CHUNK + Math.floor(i / CHUNK);
+    out.push({ x, y, cell: d.deco, scale: d.scale, z: world.heightAt(x + 0.5, y + 1) });
+  }
+  return out;
+}
+
 // ---- decorations across a structured clone: the cells are shared constants the renderer compares by identity (`d.cell === SHEET.bush`), so they travel as a number ----
 const CELLS: readonly Cell[] = Object.values(SHEET);
 /** Decorations as flat numbers [x, y, cell, scale, z, ...] (transferable). */

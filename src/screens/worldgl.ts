@@ -167,6 +167,7 @@ uniform float uCubeN, uFarSm, uPlanet, uSpaceK, uGrey;   // uGrey: 1 on a moon (
    // uSpaceK: 0 in the air .. 1 in space
 ${SCATTER_GLSL}uniform vec3 uEye; uniform sampler2D uTex; uniform float uCut; uniform vec3 uFog; uniform vec2 uFogRange; uniform vec4 uBase; uniform vec4 uNight;   // uBase: the water colour (rgb) to put under see-through ground, when a > 0.5
 uniform int uDbg; uniform float uFarM; uniform float uFx, uTime, uDay, uTileUv, uTerr, uFar, uGroundEnd, uTerrace, uSurf; uniform vec3 uSun, uZen, uLight, uMoonD; uniform float uMoonK, uMoonDist, uMoonRad;   // uMoonD: the moon's direction, uMoonK its lit part (-1: no phases, a full moon). uFx: the pretty extras on or off; uTileUv: one tile in the ground texture; uLight: the sunlight's tint
+uniform float uDither;   // (the sprites that stand on the ground) alpha below 1 is how much of the sprite has faded in, pixel by pixel
 uniform vec4 uMoonRock;   // the moon rock's picture in the sheet (u0, v0, u1, v1): it shimmers (see the end of main)
 out vec4 o;
 float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
@@ -229,6 +230,7 @@ void main() {
   if ((uDbg & ${dbgBit('nosea')}) != 0 && uTerr > 0.5 && uBase.a > 0.5 && uSurf < 0.5 && vPos.z > 0.01) discard;   // nosea: the sea's stepped bed is not drawn (its sheet, below, is opaque)
   if (tint.a > 3.5) { fxq = 1.0; tint.a -= 4.0; }                           // alpha + 4 marks a drawn effect (see FX_*): the quad has no picture, its colour is worked out here; r = which, g and b = its numbers
   if (tint.a > 1.5) { lit = 1.0; tint.a -= 2.0; }                           // alpha + 2 marks a sprite that gives its own light (fire, lightning): no sun tint, no night
+  if (uDither > 0.5 && tint.a < 0.999) { if (hash(floor(vUv * vec2(textureSize(uTex, 0)))) >= tint.a) discard; tint.a = 1.0; }   // fading in: each pixel of the picture appears at its own moment, whole, so nothing is see-through and nothing needs sorting
   vec4 c = tex0 * tint;
   if (uFarSm > 0.5) { float wv = smoothstep(0.03, 0.08, c.b - c.r), lyr = floor(hp / max(uTerrace, 1e-3) + 0.5); c.rgb = mix(ttgZone(lyr) * (1.0 + (mod(lyr, 2.0) - 0.5) * 0.07 * (1.0 - smoothstep(0.12, 0.5, fwLv))) * c.rgb, c.rgb, wv); }   // (smooth far ground: the colour of the layer under this pixel, flat; the vertices only carry the light, and a lake's blue)
   if (uGrey < 0.5 && uFarSm > 0.5) { c.rgb = mix(c.rgb, ttgWater(floor(-hp / max(uTerrace, 1e-3) + 1.5)), 1.0 - smoothstep(-fwH, fwH, hp)); }   // (the sea: wherever the smooth ground is below 0, so a coast is a curve)
@@ -739,7 +741,7 @@ interface Target { fb: WebGLFramebuffer; tex: WebGLTexture; w: number; h: number
 export interface ChunkPx { px: Uint8ClampedArray<ArrayBuffer>; size: number }
 /** Where a chunk's hill mesh waits when the chunk worker made it: `WorldGL` takes it from here when it builds the chunk's buffers (and empties the box, so the arrays are not held for nothing). */
 export interface MeshBox { mesh?: ChunkBuffers }
-export interface GroundChunk { key: number; cx: number; cy: number; src: ChunkPx; cover?: Uint32Array; /** the ground's height under each cover word */ coverZ?: Float32Array; meshBox?: MeshBox }
+export interface GroundChunk { key: number; cx: number; cy: number; src: ChunkPx; cover?: Uint32Array; /** how much of what stands on it has faded in since it came (0..1; missing: all) */ fade?: number; /** the ground's height under each cover word */ coverZ?: Float32Array; meshBox?: MeshBox }
 const TEX_POOL = 48;   // spare chunk textures kept to be written over
 const TEX_KEEP = 200;   // chunk textures kept at most (the longest unseen go first; ~350 KB each with mipmaps)
 
@@ -847,7 +849,7 @@ export class WorldGL {
   skyMode = false;
   private terrIbo: WebGLBuffer | null = null;
   /** The far view (a hilly world on foot): the whole map as one coarse mesh, so the chunks only have to cover the near ring. */
-  private farMesh: { heightMap?: WebGLTexture; progress?: number; vbo: WebGLBuffer; ibo: WebGLBuffer; n: number; bytes: number; shared: boolean; /** its vertices carry slopes and signed heights (see the vertex shader) */ smooth: boolean; /** a square grid of `cols` x `cols` vertices, the first row at y0, `step` apart (the terraced levels): only the rows near the eye are drawn */ grid?: { cols: number; x0: number; y0: number; step: number }; /** a planet face: its triangles by tile, and each tile's bounding cap on the ball (see domain/facetiles.ts) */ tiles?: { ibo: WebGLBuffer; nt: number; starts: Int32Array; caps: Float32Array }; /** an endless world's level: its triangles by tile and each tile's bounds, so the tiles outside the ring that shows (or the view) are not drawn */ rtiles?: { ibo: WebGLBuffer; nt: number; starts: Int32Array; bounds: Float32Array } }[] | null = null;
+  private farMesh: { /** the finest rings' heights (z down), kept to stand far trees on the ground that is drawn there */ heights?: Float32Array; heightMap?: WebGLTexture; progress?: number; vbo: WebGLBuffer; ibo: WebGLBuffer; n: number; bytes: number; shared: boolean; /** its vertices carry slopes and signed heights (see the vertex shader) */ smooth: boolean; /** a square grid of `cols` x `cols` vertices, the first row at y0, `step` apart (the terraced levels): only the rows near the eye are drawn */ grid?: { cols: number; x0: number; y0: number; step: number }; /** a planet face: its triangles by tile, and each tile's bounding cap on the ball (see domain/facetiles.ts) */ tiles?: { ibo: WebGLBuffer; nt: number; starts: Int32Array; caps: Float32Array }; /** an endless world's level: its triangles by tile and each tile's bounds, so the tiles outside the ring that shows (or the view) are not drawn */ rtiles?: { ibo: WebGLBuffer; nt: number; starts: Int32Array; bounds: Float32Array } }[] | null = null;
   private farTiledIbos = new Map<object, WebGLBuffer>();
   private farIbos = new Map<Uint32Array, WebGLBuffer>();   // the terraced far levels share their index arrays (see terrace.ts farIndices), so each size has one GPU buffer for good
   private farStage = new Float32Array(0);                   // where a far level's vertices are interleaved before the upload (kept for the next one)
@@ -952,7 +954,7 @@ export class WorldGL {
       for (const [k, p, names] of [['bright', pp.bright, ['uTex', 'uPx', 'uThr']], ['blur', pp.blur, ['uTex', 'uDir']], ['comp', pp.comp, ['uScene', 'uBloom', 'uSunPos', 'uRays', 'uBloomK', 'uVig', 'uCrt', 'uSceneSz']]] as [string, WebGLProgram, string[]][]) for (const n of names) this.postLoc[k + '.' + n] = gl.getUniformLocation(p, n);
     } catch (e) { console.warn('3D glow pass unavailable:', e); this.postProg = null; }
     for (const n of ['uF', 'uR', 'uU', 'uHor', 'uZen', 'uSun', 'uMoonD', 'uMoonR', 'uMoonU', 'uMoonK', 'uMoonDist', 'uMoonRad', 'uAtm', 'uTan', 'uNight', 'uDay', 'uNoon', 'uAltM', 'uEclP', 'uBodyPal', 'uFarMap', 'uBx', 'uBy', 'uBz', 'uHasFar', 'uHasStars', 'uHasMoon', 'uMoon', 'uPos', 'uSpin', 'uSpace', 'uHigh', 'uDip', 'uStars', 'uTime', 'uCirrus', 'uStrato', 'uCumulus', 'uMount', 'uTrees', 'uHas', 'uDrop', 'uHasT', 'uSea', 'uFx']) this.skyLoc[n] = gl.getUniformLocation(sp, n);
-    for (const n of ['uMoonRock', 'uVP', 'uEye', 'uSink', 'uMoonDist', 'uMoonRad', 'uCurveC', 'uPlanet', 'uCurveK', 'uCubeN', 'uGS', 'uGE', 'uGSo', 'uFC', 'uFA', 'uFB', 'uFCell', 'uXA', 'uXT', 'uTex', 'uCut', 'uFog', 'uFogRange', 'uBase', 'uNight', 'uFx', 'uTime', 'uDay', 'uTileUv', 'uTerr', 'uFar', 'uGroundEnd', 'uParent', 'uParentGrid', 'uParentM', 'uRigid', 'uTerrace', 'uSurf', 'uGrey', 'uExtM', 'uSun', 'uMoonD', 'uMoonK', 'uSpaceK', 'uZen', 'uLight', 'uDbg', 'uFarSm', 'uFarUv', 'uFarM']) this.loc[n] = gl.getUniformLocation(prog, n);
+    for (const n of ['uDither', 'uMoonRock', 'uVP', 'uEye', 'uSink', 'uMoonDist', 'uMoonRad', 'uCurveC', 'uPlanet', 'uCurveK', 'uCubeN', 'uGS', 'uGE', 'uGSo', 'uFC', 'uFA', 'uFB', 'uFCell', 'uXA', 'uXT', 'uTex', 'uCut', 'uFog', 'uFogRange', 'uBase', 'uNight', 'uFx', 'uTime', 'uDay', 'uTileUv', 'uTerr', 'uFar', 'uGroundEnd', 'uParent', 'uParentGrid', 'uParentM', 'uRigid', 'uTerrace', 'uSurf', 'uGrey', 'uExtM', 'uSun', 'uMoonD', 'uMoonK', 'uSpaceK', 'uZen', 'uLight', 'uDbg', 'uFarSm', 'uFarUv', 'uFarM']) this.loc[n] = gl.getUniformLocation(prog, n);
     this.vbo = gl.createBuffer()!; this.ibo = gl.createBuffer()!;
     const idx = new Uint16Array(MAX_QUADS * 6);
     for (let q = 0; q < MAX_QUADS; q++) { const v = q * 4; idx.set([v, v + 1, v + 2, v, v + 2, v + 3], q * 6); }
@@ -1496,6 +1498,7 @@ export class WorldGL {
       const ease = Math.min(0.05, this.camDt ?? 0.016) / 0.42, was = this.nearLink ?? 1;
       const link = this.nearLink = this.photo || nearDetail === 1 ? (tied ? 1 : 0) : Math.max(0, Math.min(1, was + (tied ? ease : -ease)));   // (with nothing to blend it can switch unseen)
       const amount = 1 - (1 - nearDetail) * link;
+      this.nearBlend = ring && link > 0 ? amount : -1;
       if (ring && link > 0) this.bindParent(0, amount);
       if (!nearDetail && (amount === 0 || !tied)) list = [];
     }
@@ -1713,7 +1716,7 @@ export class WorldGL {
       gl.texImage2D(gl.TEXTURE_2D, 0, gl.R32F, cols, cols, 0, gl.RED, gl.FLOAT, heights);
       gl.bindTexture(gl.TEXTURE_2D, null);
     }
-    this.farMesh[i] = { heightMap, progress: old?.progress ?? 0, tiles, rtiles, vbo, ibo, n: m.idx.length, bytes: v.byteLength, shared: true, smooth: ready?.smooth ?? !!raw?.aux, grid: cols * cols === n && cols > 2 ? { cols, x0: v[0], y0: v[1], step: (v[(n - 1) * FLOATS + 1] - v[1]) / (cols - 1) } : undefined };
+    this.farMesh[i] = { heights: heightMap && i < 2 ? heights : undefined, heightMap, progress: old?.progress ?? 0, tiles, rtiles, vbo, ibo, n: m.idx.length, bytes: v.byteLength, shared: true, smooth: ready?.smooth ?? !!raw?.aux, grid: cols * cols === n && cols > 2 ? { cols, x0: v[0], y0: v[1], step: (v[(n - 1) * FLOATS + 1] - v[1]) / (cols - 1) } : undefined };
     this.endTerrain();
   }
   private uploadFar(m: { pos: Float32Array; col: Float32Array; aux?: Float32Array; idx: Uint32Array }) {
@@ -1725,6 +1728,42 @@ export class WorldGL {
     gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ibo); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, m.idx, gl.STATIC_DRAW);
     return { vbo, ibo, n: m.idx.length, bytes: v.byteLength, shared: false, smooth: !!m.aux };
   }
+  /** How much of their own shape the near chunks have over the innermost ring this frame (the shader's weight; -1: they are not blended at all). */
+  private nearBlend = -1;
+  /** The height (z down) of far level i's drawn surface at a point, as the shader reads it; NaN off the level. */
+  private ringZ(i: number, x: number, y: number): number {
+    const m = this.farMesh?.[i], g = m?.grid, h = m?.heights; if (!g || !h || !(g.step > 0)) return NaN;
+    const u = (x - g.x0) / g.step, v = (y - g.y0) / g.step, a = Math.floor(u), b = Math.floor(v), c = g.cols;
+    if (a < 0 || b < 0 || a >= c - 1 || b >= c - 1) return NaN;
+    const s = u - a, t = v - b, o = b * c + a;
+    return h[o] * (1 - Math.max(s, t)) + h[s > t ? o + 1 : o + c] * Math.abs(s - t) + h[o + c + 1] * Math.min(s, t);
+  }
+  /**
+   * Where the ground is DRAWN under something standing at (x, y), as a height above sea level. Far off it is a coarser surface than the world's own, and the near chunks bend towards it at
+   * their edge: a tree put at its true height there would hang in the air or sink. `built`: its chunk is being drawn.
+   */
+  seenH(x: number, y: number, own: number, built: boolean): number {
+    if (!this.farOn || !this.farMesh || (built && (this.photo || this.nearBlend < 0))) return own;
+    const d = Math.hypot(x - this.eye[0], y - this.eye[1]), ease = (e: number) => { const t = Math.max(0, Math.min(1, (d - 0.68 * e) / (0.32 * e))); return 1 - t * t * (3 - 2 * t); };
+    if (built) {
+      const k = this.nearBlend * ease(this.nearReach); if (k >= 1) return own;
+      const z = this.ringZ(0, x, y); return z === z ? own * k - z * (1 - k) : own;
+    }
+    for (let i = 0; i < 2; i++) {
+      const end = this.nearReach * 0.9 + (this.farRing?.[i] ?? 0), p = this.farMesh[i]?.progress ?? 0;
+      if (!p || d > end) continue;
+      const z = this.ringZ(i, x, y); if (z !== z) continue;
+      const up = i || this.photo ? NaN : this.ringZ(1, x, y), k = up === up ? p * p * (3 - 2 * p) * ease(end) : 1;
+      return -(z * k + (up === up ? up * (1 - k) : 0));
+    }
+    return own;
+  }
+  /** Can something this big (tiles) at this height be in the picture? */
+  inView(x: number, y: number, h: number, r: number): boolean {
+    const m = this.vp, w = m[3] * x + m[7] * y - m[11] * h + m[15];
+    return w > -r && Math.abs(m[0] * x + m[4] * y - m[8] * h + m[12]) < w + r * (1 + 1 / this.tanX) && Math.abs(m[1] * x + m[5] * y - m[9] * h + m[13]) < w + r * (1 + 1 / this.tanY);
+  }
+
   /** The first resident ring beyond i, or the globe face under the camera. */
   private parentLevel(i: number): number {
     const meshes = this.farMesh!;
@@ -1911,7 +1950,7 @@ export class WorldGL {
     }
   }
 
-  drawAnimals(chunks: GroundChunk[], px: number, py: number, seed: number, time: number, density: number, scale: number, birds = true) {
+  drawAnimals(chunks: GroundChunk[], px: number, py: number, seed: number, time: number, density: number, scale: number, birds = true, fade = 1) {
     const page = this.wildlife;
     if (!page || !chunks.length || this.airless || density <= 0) return;
     if (!page.ready) {
@@ -1919,7 +1958,7 @@ export class WorldGL {
       return;
     }
     const focal = this.H * this.dpr * (this.postOn ? this.renderScale : 1) / (2 * this.tanY);
-    drawWildlife(this, page, chunks, px, py, seed, time, this.dayK, density, scale, this.vp, focal, birds);
+    drawWildlife(this, page, chunks, px, py, seed, time, this.dayK, density, scale, this.vp, focal, birds, fade);
   }
 
   private requestPage(page: { x: number; y: number; ready: boolean; requested: boolean; url: string }) {
@@ -1938,14 +1977,14 @@ export class WorldGL {
 
   /** Scatter is visual only. Reject distant chunks and thin deterministically before sampling height. */
   groundCover(chunks: GroundChunk[], px: number, py: number, density: number, scale: number,
-    inside: (x: number, y: number, margin: number) => boolean) {
+    inside: (x: number, y: number, margin: number) => boolean, shown = 1) {
     if (!this.biomePages || density <= 0) return;
     const R = this.R, U = this.U, m = this.vp;
     const focal = this.H * this.dpr * (this.postOn ? this.renderScale : 1) / (2 * this.tanY);
     const radius = Math.min(48, this.reach, Math.max(12, focal * scale / 12));
     const r2 = radius * radius, outer = (radius + 12) ** 2;
     let budget = Math.ceil(900 * density / 100);
-    for (const { cx, cy, cover, coverZ } of chunks) {
+    for (const { cx, cy, cover, coverZ, fade: came = 1 } of chunks) {
       const ox = cx * 16, oy = cy * 16;
       if (!cover || (ox + 8 - px) ** 2 + (oy + 8 - py) ** 2 > outer) continue;
       for (let i = 0; i < cover.length; i++) {
@@ -1958,7 +1997,12 @@ export class WorldGL {
         const z = -(coverZ ? coverZ[i] : this.groundH(x, y));
         const depth = m[3] * x + m[7] * y + m[11] * z + m[15];
         const k = scale * (0.72 + ((word >>> 16) & 15) * 0.04);
-        if (depth <= 0 || focal * Math.max(sprite.w, sprite.h) * k < 3 * depth) continue;
+        const size = focal * Math.max(sprite.w, sprite.h) * k / depth;
+        if (depth <= 0 || size < 3) continue;
+        // Each plant has a distance of its own where it starts (the thinning above): it fills in over the next seventh of the way in, or as it grows from 3 to 5 pixels.
+        const starts = radius * Math.sqrt(1 - Math.sqrt(priority / (density * 2.56)));
+        const fade = Math.min(1, (1 - dist ** 0.5 / starts) * 7, (size - 3) / 2) * came * shown;
+        if (fade <= 0) continue;
         if (!page.ready) {
           if (!page.requested) this.requestPage(page);
           continue;
@@ -1967,18 +2011,18 @@ export class WorldGL {
         cover[i] = (word & 0x3fffffff) | ((tier + 1) << 30);
         const w = sprite.w * k / 2, h = sprite.h * k / 2;
         this.quad('solid', x + U[0] * h, y + U[1] * h, z + U[2] * h,
-          R[0] * w, R[1] * w, R[2] * w, U[0] * h, U[1] * h, U[2] * h, sprite.frames[tier]);
+          R[0] * w, R[1] * w, R[2] * w, U[0] * h, U[1] * h, U[2] * h, sprite.frames[tier], 1, 1, 1, fade);
         if (--budget <= 0) return;
       }
     }
   }
 
   /** One opaque cutout per object. Project the foot once, using the same terrain sample for placement. */
-  sceneryBoard(d: SceneryDeco, x: number, y: number, scale: number) {
+  sceneryBoard(d: SceneryDeco, x: number, y: number, scale: number, fade = 1, built = true) {
     if (!this.scenery) return false;
     const sprite = this.scenery[d.id ??= sceneryId(d)];
     if (d.cell === SHEET.waterRockSmall) scale *= 0.7;
-    const z = -(d.z ?? this.groundH(x, y));
+    const z = -this.seenH(x, y, d.z ?? this.groundH(x, y), built);
     const m = this.vp, depth = m[3] * x + m[7] * y + m[11] * z + m[15];
     if (depth <= 0) return true;
     const pixels = this.H * this.dpr * (this.postOn ? this.renderScale : 1) / (2 * this.tanY * depth);
@@ -1986,7 +2030,7 @@ export class WorldGL {
     const R = this.R, U = this.U, dx = sprite.dx * scale, dy = sprite.dy * scale;
     const w = sprite.w * scale / 2, h = sprite.h * scale / 2;
     this.quad('solid', x + R[0] * dx + U[0] * dy, y + R[1] * dx + U[1] * dy, z + R[2] * dx + U[2] * dy,
-      R[0] * w, R[1] * w, R[2] * w, U[0] * h, U[1] * h, U[2] * h, sprite.frames[d.tier], 1, 1, 1, 1);
+      R[0] * w, R[1] * w, R[2] * w, U[0] * h, U[1] * h, U[2] * h, sprite.frames[d.tier], 1, 1, 1, fade);
     return true;
   }
 
@@ -2117,7 +2161,9 @@ export class WorldGL {
     this.flush(this.pools.decal.a, this.pools.decal.n);
     gl.disable(gl.POLYGON_OFFSET_FILL);
     gl.uniform1f(this.loc.uCut, 0.5); gl.depthMask(true);
+    gl.uniform1f(this.loc.uDither, 1);
     this.flush(this.pools.solid.a, this.pools.solid.n);
+    gl.uniform1f(this.loc.uDither, 0);
     this.flushModel();
     gl.uniform1f(this.loc.uCut, 0.02); gl.depthMask(false);
     gl.uniform2f(this.loc.uFogRange, this.skyRadius * 0.3, this.skyRadius * 0.98);   // (the clouds are far beyond the ground's reach: their haze is their own)

@@ -36,15 +36,17 @@ export function birdFor(biome: number, daylight: number, roll: number): Species 
 // time, so visibility, chunk eviction and frame rate cannot restart a flock's animation.
 export function drawWildlife(view: WorldGL, page: ReturnType<typeof wildlifePage>, chunks: GroundChunk[],
   px: number, py: number, seed: number, time: number, day: number, density: number, scale: number,
-  m: ArrayLike<number>, focal: number, birds = true) {
+  m: ArrayLike<number>, focal: number, birds = true, shown = 1) {
   const R = view.R, U = view.U;
   let budget = Math.ceil(48 * density / 100);
-  function draw(species: Species, x: number, y: number, z: number, facing: number, pose: number, tiers: Uint8Array, slot: number) {
+  function draw(species: Species, x: number, y: number, z: number, facing: number, pose: number, tiers: Uint8Array, slot: number, near: number) {
     const depth = m[3] * x + m[7] * y + m[11] * z + m[15];
     const span = spans[species] * scale;
     if (depth <= 0.15 || focal * span < 3 * depth ||
         Math.abs(m[0]*x + m[4]*y + m[8]*z + m[12]) > depth + span * Math.abs(m[0] || 1) * 2 ||
         Math.abs(m[1]*x + m[5]*y + m[9]*z + m[13]) > depth + span * 3) return;
+    const fade = Math.min(1, near, (focal * span / depth - 3) / 2) * shown;   // (fills in as it comes into range, or as it grows from 3 to 5 pixels)
+    if (fade <= 0) return;
     const k = span / 80;
     const tier = sceneryTier(focal * k / depth, tiers[slot] - 1);
     tiers[slot] = tier + 1;
@@ -52,10 +54,10 @@ export function drawWildlife(view: WorldGL, page: ReturnType<typeof wildlifePage
     const dx = frame.dx * k * (facing < 0 ? -1 : 1), dy = frame.dy * k;
     const w = frame.w * k / 2, h = frame.h * k / 2;
     view.quad('solid', x + R[0]*dx + U[0]*dy, y + R[1]*dx + U[1]*dy, z + R[2]*dx + U[2]*dy,
-      R[0]*w, R[1]*w, R[2]*w, U[0]*h, U[1]*h, U[2]*h, facing < 0 ? frame.reverse : frame.uv);
+      R[0]*w, R[1]*w, R[2]*w, U[0]*h, U[1]*h, U[2]*h, facing < 0 ? frame.reverse : frame.uv, 1, 1, 1, fade);
     budget--;
   }
-  for (const { cx, cy, cover } of chunks) {
+  for (const { cx, cy, cover, fade = 1 } of chunks) {
     if (!cover || budget <= 0) continue;
     const ox = cx * 16, oy = cy * 16, cx0 = ox + 8, cy0 = oy + 8;
     const d2 = (cx0 - px) ** 2 + (cy0 - py) ** 2;
@@ -79,7 +81,7 @@ export function drawWildlife(view: WorldGL, page: ReturnType<typeof wildlifePage
         const z = -(view.terrainSoft?.(x, y) ?? view.groundH(x, y)) - height;
         const glide = (time + phase * 10 + i * 0.13) % 5 < (soaring ? 4.25 : 1.2);
         const pose = glide ? 1 : wings[Math.floor(time * (bird === 'swallow' ? 14 : 9) + i * 1.3 + phase * 8) % 4];
-        draw(bird, x, y, z, -R[0]*Math.sin(a) + R[1]*Math.cos(a), pose, tiers, i);
+        draw(bird, x, y, z, -R[0]*Math.sin(a) + R[1]*Math.cos(a), pose, tiers, i, fade * (64 - Math.sqrt(d2)) / 12);
       }
     }
     if (!cover.length || !budget || d2 > 32 ** 2 || biome > 2) continue;
@@ -91,6 +93,6 @@ export function drawWildlife(view: WorldGL, page: ReturnType<typeof wildlifePage
     // Walk along the opposite side of the patch from its rock or tuft.
     const y = oy + ((patch >>> 4) & 15) + (((patch >>> 18) & 15) < 8 ? 0.82 : 0.18);
     const steps = Math.max(1, Math.round(0.68 / (spans[animal] * 33.6 / 80)));
-    draw(animal, x, y, -view.groundH(x, y), direction * R[0], Math.floor(progress * steps * 8) % 8, tiers, 5);
+    draw(animal, x, y, -view.groundH(x, y), direction * R[0], Math.floor(progress * steps * 8) % 8, tiers, 5, fade * (32 - Math.sqrt(d2)) / 8);
   }
 }

@@ -122,4 +122,18 @@ describe('flight rendering', () => {
     expect(frame(7560.25, -1470.5, 1200)).toEqual(start);
     expect(modes).toEqual([1, 0, 1, 0]);
   });
+
+  it('stands far trees on the ground that is drawn there, and hands them over to the built ground without a step', () => {
+    const { view } = renderer(), cols = 5, step = 100, heights = new Float32Array(cols * cols);
+    for (let j = 0; j < cols; j++) for (let i = 0; i < cols; i++) heights[j * cols + i] = -(2 + i + 3 * j);   // (a slope, z down)
+    const at = (x: number, y: number) => 2 + (x + 200) / step + 3 * (y + 200) / step;
+    Object.assign(view, { farRing: [90, 260], nearBlend: 1, farMesh: [{ heights, progress: 1, grid: { cols, x0: -200, y0: -200, step } }] });
+    expect(view.seenH(120, 30, 9, false)).toBeCloseTo(at(120, 30));
+    expect(view.seenH(40, 10, 9, true)).toBe(9);                                // close by: the world's own height
+    expect(view.seenH(80, 0, 9, true)).toBeCloseTo(at(80, 0), 3);              // at the edge of the built ground: the far ground's
+    expect(view.seenH(80, 0, 9, true)).toBeCloseTo(view.seenH(80.01, 0, 9, false), 2);
+    expect(view.seenH(5000, 0, 9, false)).toBe(9);                              // nothing drawn to stand on
+    Object.assign(view, { nearBlend: -1 });
+    expect(view.seenH(79, 0, 9, true)).toBe(9);                                 // the near ground is not being bent
+  });
 });
