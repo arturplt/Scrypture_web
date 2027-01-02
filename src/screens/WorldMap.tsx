@@ -57,6 +57,7 @@ import SCENERY_URL from '../assets/flight-scenery.png';
 import SHEET_URL from '../assets/world-tiles.png';
 import { CLOUD_ASPECT, cirrusSprites, cloudPickOf, cloudSprites, loadCloudSprites } from './cloudsprites';
 import { createPlaneSky, type PlaneSky } from './planeSky';
+import { drawShower } from './flightRain';
 import { newSas, nextSasMode, captureSas, stepSas, nodeWarpCap, NODE_LEAD, type SasMode } from '../domain/sas';
 import { newAuto } from '../domain/autoorbit';
 import { DAY_SECONDS } from '../domain/sky';
@@ -123,7 +124,13 @@ const FADE_IN_MS = 500;   // what stands on ground that has just come fades in o
 const DECO_VIEW = 100;   // tiles: how far trees, bushes and rocks are built on a hilly world
 /** Hoops (and the sky ladder's rung) and lightning are drawn only this near the plane, in metres (a line of sight through the air: height counts too), however far the ground is drawn. */
 const NEAR_FX_M = 150;
-const HOOP_VIEW = 100;   // tiles: how far hoops, rain clouds and their rain are drawn, whatever the draw distance
+const RAIN_VIEW = 220;   // tiles: how far the weather's clouds and their rain are drawn (as far as the trees and a little past)
+/** How high (tiles) a rain cloud of layer `ly` (10 the lowest) hangs over the ground under it: well clear of it, in the flat as on a hill. */
+const cloudOver = (ly: number) => 24 + (10 - ly) * 3;
+/** Weather is left below (metres over the ground): rain clouds, their shadows, rain, bolts and thunder are gone by the second height... */
+const WEATHER_TOP = [600, 900] as const;
+/** ...and the sky's own clouds once the plane is over the highest of them (cirrus reaches some 2450 m). Nothing of either is built or drawn above. */
+const SKY_TOP = [2500, 3200] as const;
 const LAKE_START_ALT = 50, LAKE_START_SPEED = 7;   // the Lake District starts in flight: metres above the ground, and ground speed in m/s
 const LAKE_THROTTLE_MAX = 20;
 const NO_NEED = { stick: false, stone: false, brk: false };
@@ -1424,7 +1431,7 @@ function WorldView({ id }: { id: string }) {
           bestHoops = Math.max(bestHoops, hoopCount); bestFlown = Math.max(bestFlown, flown);   // a crash ends the run: the score is kept as the best, the run starts again from nothing
           hoopCount = 0; flown = 0; trickPts = 0; tagPts = 0; orbitPts = 0; runHeat = 0; dogLast.current = { you: 0, ai: 0 }; runTricks.clear(); mowT = 0; mowGain = 0; skimT = 0; skimGain = 0; invT = 0; invGain = 0; combo = newCombo(); resetTricks(tricks, gl); hoopsDone.clear(); ladder = newLadder(); }   // (the boosts in hand carry over to the next run)
         if (gl.landed) { refuel(gl, rocketFuel(upRef.current.rocket)); gl.heatK = upRef.current.heatshield > 0 ? HEATSHIELD_K : 1; }   // on the ground the stage is filled and the shield fitted for the next throw
-        if (!test && f.mode === 'glide' && !L.paused && !deadRef.current && ((!gl.landed && gl.heat >= 1) || (gl.z < 8 && s.eco.fireHeat(f.x, f.y) > (gl.landed ? 0.3 : 0.5)) || s.eco.strikes.some(b => b.age < 0.8 && Math.hypot(b.x - f.x, b.y - f.y) < 1.5))) {   // in the flames, or struck by a bolt: the screen is swallowed by fire, GAME OVER; the Respawn button brings it back to the very start
+        if (!test && f.mode === 'glide' && !L.paused && !deadRef.current && ((!gl.landed && gl.heat >= 1) || (gl.z < 8 && s.eco.fireHeat(f.x, f.y) > (gl.landed ? 0.3 : 0.5)) || s.eco.strikes.some(b => b.age < 0.8 && gl.z * 0.18 < cloudOver(b.layer) && Math.hypot(b.x - f.x, b.y - f.y) < 1.5))) {   // in the flames, or struck by a bolt: the screen is swallowed by fire, GAME OVER; the Respawn button brings it back to the very start
           deadRef.current = true; burnedRef.current++; actions.saveWorld(id, { burned: burnedRef.current }); actions.flewOverLake('ev:burned'); setBurnPop({ n: burnedRef.current, key: Date.now() }); setPaused(true); audio.current?.play('crash', 1);
         }
         if (respawnReq.current) {   // Respawn pressed
@@ -1444,7 +1451,7 @@ function WorldView({ id }: { id: string }) {
         i.heading = (((90 - (gl.psi * 180) / Math.PI) % 360) + 360) % 360; i.pitch = gl.pitch; i.gamma = gl.gamma; i.bank = gl.phi; i.turnRate = gl.turnRate; i.slip = -gl.rud; i.stalled = gl.stalled && !gl.landed; i.load = gl.load; i.landed = gl.landed; i.fuel = gl.fuel; i.fuelMax = Math.max(gl.fuel, rocketFuel(upRef.current.rocket)); i.apo = gl.apo; i.tApo = gl.tApo; i.tPeri = gl.tPeri; i.peri = gl.peri; i.heat = gl.heat; i.orbited = gl.orbited; i.warp = warpRef.current; i.rocketOn = gl.rocketOn; i.auto = sasRef.current.mode === 'auto' && !gl.landed ? sasRef.current.auto.phase : ''; i.mouse = L.mouseFly;
         { const D = dog.current; if (D && D.phase !== 'over' && !gl.landed) { const b = foeBearing(gl, D.ai); i.foe = { theta: b.theta, phi: b.phi, dist: b.dist, hunter: D.role === 'flee', lock: D.cooldown > 0 ? 0 : Math.min(1, D.lock / (D.role === 'chase' ? 1 : 1.4)) }; } else i.foe = null; }   // the dogfight opponent on the instrument
         {   // sound: wind in two ears, the stall whistle, rain (nothing while paused)
-          const rainHere = moonWorld ? 0 : s.eco.rainAt(f.x, f.y, layer) * paperRain(upRef.current.paper);
+          const rainHere = moonWorld ? 0 : Math.max(s.eco.rainAt(f.x, f.y, layer), gl.z < 600 ? planeSky?.sky.rain(f.x, f.y) ?? 0 : 0) * paperRain(upRef.current.paper);
           const au = audio.current, sf = sfx.current;
           au?.update(L.paused ? SILENT : soundParams(gl, { windX: Math.cos(s.eco.wind.dir) * s.eco.windSpeed * 1.5, windY: Math.sin(s.eco.wind.dir) * s.eco.windSpeed * 1.5, air: () => 0 }, rainHere, rainHere, { hour: s.hour, charge: aim.current.on && gl.landed ? Math.max(0.05, aimPower(aim.current.t)) : 0 }), L.volume);
           if (!L.paused) {
@@ -1613,9 +1620,11 @@ function WorldView({ id }: { id: string }) {
         s.eco.dirty.clear();
         if (s.world.field && glr) { const wet = s.world.field.takeDirty(); if (wet.length) glr.dropTerrainMeshes(wet.map(([cx, cy]) => tileKey(cx, cy))); }   // (water laid over, or taken off, the terraces: those chunks' meshes are cut again)
       }
+      const aloft = f.mode === 'glide' && !s.glider.landed ? s.glider.z : 0, weatherK = 1 - sstep(aloft, ...WEATHER_TOP), skyK = 1 - sstep(aloft, ...SKY_TOP);   // how much of the weather, and of the clouds, is still there this high up
       for (const b of s.eco.strikes) if (b.id > lastStrike) {            // a new bolt: the flash and the thunder, both weaker with distance
         lastStrike = b.id;
-        const d = Math.hypot(b.x - f.x, b.y - f.y), heard = 1 / (1 + (d / 40) ** 2), seen = 1 / (1 + (d / 70) ** 2);   // (it fades smoothly with distance, not to a floor: a bolt a few tiles off is deafening and blinding, one at the edge of the storm a mutter and a flicker; light carries further than sound)
+        if (weatherK <= 0) continue;
+        const d = Math.hypot(b.x - f.x, b.y - f.y, aloft * 0.18), heard = weatherK / (1 + (d / 40) ** 2), seen = weatherK / (1 + (d / 70) ** 2);   // (it fades smoothly with distance, not to a floor: a bolt a few tiles off is deafening and blinding, one at the edge of the storm a mutter and a flicker; light carries further than sound)
         flashK = Math.max(flashK, seen); audio.current?.play('thunder', heard);
       }
       flashK = Math.max(0, flashK - dt * 3.5);
@@ -1968,10 +1977,10 @@ function WorldView({ id }: { id: string }) {
         if (perf.on) { const near = G.holeInfo.near, gi = G.groundInfo; perf.holeMin = Math.min(perf.holeMin, G.holeInfo.hole); perf.f.near = lodOnly || !(near > 0) ? null : Math.max(0, Math.min(1, Math.min(gi.cover, gi.undrawn) / near)); }   // conservative coverage for ground decals
 
         if (L.showRivers) for (const rk of s.eco.riverTiles) { const rx = keyX(rk) + 0.5, ry = keyY(rk) + 0.5; if (far(rx, ry) || !ffp.inside(rx, ry, 1)) continue; G.flat('decal', rx, ry, 0.02, 0.5, 0.5, 0, -1, at.dot, 0.51, 0.9, 1, 0.45); }
-        for (const c of moonWorld ? [] : s.eco.clouds) {                                               // cloud shadows on the ground
-          const hh = cloudH(c.rl ?? c.layer), sx = (c.rx ?? c.x) + hh * 0.25, sy = (c.ry ?? c.y) + hh * 0.4, size = 2 * c.size;
+        for (const c of moonWorld || weatherK <= 0 ? [] : s.eco.clouds) {                                               // cloud shadows on the ground
+          const hh = cloudOver(c.rl ?? c.layer), sx = (c.rx ?? c.x) + hh * 0.25, sy = (c.ry ?? c.y) + hh * 0.4, size = 2 * c.size;
           if (far(sx, sy) || !ffp.inside(sx, sy, size)) continue;
-          if (cells.length) G.flat('decal', sx, sy, 0.01, size * 2.1, size * 2.1 * CLOUD_ASPECT, 0, -1, at.cloudShadows[pickIdx(c.id)], 0, 0, 0, 0.22 * (c.fade ?? 1));   // (the shadow of the very picture that is up there)
+          if (cells.length) G.flat('decal', sx, sy, 0.01, size * 2.1, size * 2.1 * CLOUD_ASPECT, 0, -1, at.cloudShadows[pickIdx(c.id)], 0, 0, 0, 0.22 * (c.fade ?? 1) * weatherK);   // (the shadow of the very picture that is up there)
         }
         for (const pf of pickFx) {   // the picked-up stick pops up, spins and fades
           if (pf.age < 0) continue;
@@ -2179,17 +2188,13 @@ function WorldView({ id }: { id: string }) {
         G.skyMode = true;
         {
           const dirX = Math.cos(L.wind.dir), dirY = -Math.sin(L.wind.dir), reach = L.wind.enabled ? L.wind.strength : 0;
-          for (const c of moonWorld ? [] : s.eco.clouds) {
-            const size = 2 * c.size, rl = c.rl ?? c.layer, hh = cloudH(rl), fd = c.fade ?? 1;
-            if (far((c.rx ?? c.x), (c.ry ?? c.y)) || !ffp.inside((c.rx ?? c.x), (c.ry ?? c.y), size + reach + 3) || Math.hypot((c.rx ?? c.x) - px0, (c.ry ?? c.y) - py0) > HOOP_VIEW) continue;   // (clouds and their rain are seen to 100 tiles, like hoops)
-            if (cells.length) G.board('blend', (c.rx ?? c.x), (c.ry ?? c.y), hh, size * 2.1, size * 2.1 * CLOUD_ASPECT, false, pickCell(c.id), 1, 1, 1, Math.min(1, 0.45 + rl * 0.06 + Math.min(0.3, c.water * 0.3)) * fd * nearFade((c.rx ?? c.x), (c.ry ?? c.y), hh));
-            if (c.raining) {
-              const rx = (c.rx ?? c.x) + dirX * reach, ry = (c.ry ?? c.y) + dirY * reach, spread = (0.8 + 2.4 * c.rain) * RAIN_SCALE, rainA = 0.9 * Math.min(1, c.rain * 4) * fd;
-              for (let i = 0; i < 16; i++) {
-                const a = hash01(c.id, i, 1) * Math.PI * 2, r = Math.sqrt(hash01(c.id, i, 2)) * spread, fall = (anim * 1.4 + hash01(c.id, i, 3)) % 1;
-                G.board('blend', rx - dirX * reach * (1 - fall) + Math.cos(a) * r, ry - dirY * reach * (1 - fall) + Math.sin(a) * r, (1 - fall) * hh, 1, 1, false, cdrop, 1, 1, 1, rainA);   // (the drops leave the cloud and are blown downwind as they fall: slanted by the wind's direction, more the stronger it blows)
-              }
-            }
+          for (const c of moonWorld || weatherK <= 0 ? [] : s.eco.clouds) {
+            const cx = c.rx ?? c.x, cy = c.ry ?? c.y, size = 2 * c.size, rl = c.rl ?? c.layer, fd = c.fade ?? 1, dist = Math.hypot(cx - px0, cy - py0);
+            if (dist > RAIN_VIEW || !G.inView(cx, cy, G.groundH(cx, cy) + cloudOver(rl) / 2, cloudOver(rl) + size + reach)) continue;
+            const hh = Math.max(0, G.terrainSoft?.(cx, cy) ?? G.groundH(cx, cy)) + cloudOver(rl), edge = Math.min(1, (RAIN_VIEW - dist) / 40) * weatherK;   // (above sea level: the cloud rides over the hills)
+            if (cells.length) G.board('blend', cx, cy, hh, size * 2.1, size * 2.1 * CLOUD_ASPECT, false, pickCell(c.id), 1, 1, 1, Math.min(1, 0.45 + rl * 0.06 + Math.min(0.3, c.water * 0.3)) * fd * edge * nearFade(cx, cy, hh));
+            const drop = G.rainCells;
+            if (c.raining && drop) drawShower(G, drop, { x: cx + dirX * reach, y: cy + dirY * reach, r: (0.8 + 2.4 * c.rain) * RAIN_SCALE, top: hh, drops: 60, alpha: Math.min(1, c.rain * 4) * fd * edge, seed: c.id }, anim, dirX * reach, dirY * reach, dist);
           }
         }
         G.skyMode = false;
@@ -2224,9 +2229,9 @@ function WorldView({ id }: { id: string }) {
           if (L.shaders) G.board('blend', wx, wy, 0, 1.5 * k, 2.25 * k, true, FX_UV, FX_FLAME, 0, hash01(fr.x, fr.y, 3), 1 + GLOW + FX_MARK);   // (a flame the shader draws: it licks and throws sparks)
           else G.board('blend', wx, wy, 0, 1.25 * k, 1.25 * k * FLAME_ASPECT, true, at.flames[Math.abs(fi)], 1, 1, 1, 1 + GLOW);
         }
-        if (at.bolt) for (const b of s.eco.strikes) {
+        if (at.bolt && weatherK > 0) for (const b of s.eco.strikes) {
           if (far(b.x, b.y) || !nearFx(b.x, b.y, G.groundH(b.x, b.y)) || (b.age > 0.12 && Math.floor(b.age * 30) % 2 === 0)) continue;   // it flickers after the first instant
-          const hh = Math.max(6, cloudH(b.layer)), w = Math.max(hh * 1.15, hh / BOLT_ASPECT * 0.6);
+          const hh = cloudOver(b.layer), w = Math.max(hh * 1.15, hh / BOLT_ASPECT * 0.6);
           G.board('blend', b.x + G.R[0] * w * (0.5 - BOLT_TIP), b.y + G.R[1] * w * (0.5 - BOLT_TIP), 0, w, hh, true, at.bolt, 1, 1, 1, 1 + GLOW);
           G.flat('decal', b.x, b.y, 0.03, 4, 4, 0, -1, at.haze, 0.7, 0.85, 1, 0.8 + GLOW);
         }
@@ -2234,17 +2239,40 @@ function WorldView({ id }: { id: string }) {
         // the sky: clouds in a sphere round the plane (cumulus low, stratocumulus in the middle, cirrus high), fixed to the world and drifting with the wind
         G.skyMode = true;
         if (L.decoClouds && !moonWorld && at.clouds.length && (!planeSky || planeSky.seed !== s.world.seed)) { planeSky?.sky.dispose(); planeSky = { seed: s.world.seed, sky: createPlaneSky(s.world.seed) }; }
-        const skyDone = moonWorld ? true : L.decoClouds && at.clouds.length && planeSky ? planeSky.sky.frame(dt, anim, f.x, f.y, s.hour, (x, y, z, w, cell, r, g, b, al) => {
+        const skyDone = moonWorld || skyK <= 0 ? true :   // (over all the clouds the sky is not even stepped: it catches up by itself on the way down)
+          L.decoClouds && at.clouds.length && planeSky ? planeSky.sky.frame(dt, anim, f.x, f.y, s.hour, (x, y, z, w, cell, r, g, b, al) => {
           const p = G.project(x, y, -z); if (!p) return;
           const dist = Math.hypot(x - ex, y - ey, z - eyeH), half = (w / 2) / Math.max(dist, 1) * H * 1.6, m = half + 40;
           if (p[0] < -m || p[0] > W + m || p[1] < -m || p[1] > H + m) return;
-          G.board('blend', x, y, z, w, w * CLOUD_ASPECT, false, at.clouds[cell], r, g, b, al * nearFade(x, y, z));
+          G.board('blend', x, y, z, w, w * CLOUD_ASPECT, false, at.clouds[cell], r, g, b, al * skyK * nearFade(x, y, z));
         }) : false;
+        if (L.decoClouds && planeSky && !moonWorld && weatherK > 0) {   // the sky's own showers: curtains far off, and drops round the plane when it is in one
+          const drop = G.rainCells, lx = Math.cos(L.wind.dir) * (L.wind.enabled ? L.wind.strength : 0), ly = -Math.sin(L.wind.dir) * (L.wind.enabled ? L.wind.strength : 0);
+          if (drop) {
+            let wet = 0, top = 0; const seen: { x: number; y: number; r: number; k: number; top: number; i: number; d: number }[] = [];
+            planeSky.sky.showers((x, y, r, k, h, i) => {
+              const d = Math.hypot(x - px0, y - py0), inK = k * Math.min(1, Math.max(0, (r - d) / 10 + 1));   // (how hard it rains on the plane)
+              if (inK > wet) { wet = inK; top = h; }
+              if (d - r > 0 && d - r < RAIN_VIEW) seen.push({ x, y, r, k, top: h, i, d });
+            });
+            // (a shower is kilometres wide: one set of drops, round the plane, as hard as the hardest it is under)
+            if (wet > 0.01) drawShower(G, drop, { x: f.x, y: f.y, r: 22, top: Math.min(top, G.groundH(f.x, f.y) + alt * 0.18 + 14), drops: Math.round(60 + 160 * wet), alpha: Math.min(1, wet * 3) * weatherK, seed: 7000 }, anim, lx, ly, 0);
+            // and the three nearest others as curtains on their near side
+            for (const o of seen.sort((p, q) => p.d - p.r - (q.d - q.r)).slice(0, 3)) {
+              const ux = (o.x - px0) / o.d, uy = (o.y - py0) / o.d, front = Math.max(30, o.d - o.r);
+              for (let j = -1; j <= 1; j++) {
+                const cx = px0 + ux * front - uy * j * 26, cy = py0 + uy * front + ux * j * 26;
+                if (Math.hypot(cx - o.x, cy - o.y) > o.r + 5 || !G.inView(cx, cy, o.top / 2, o.top)) continue;
+                drawShower(G, drop, { x: cx, y: cy, r: 12, top: o.top, drops: 0, alpha: weatherK * Math.min(1, o.k * 2.5) * Math.max(0, Math.min(1, (RAIN_VIEW - front) / 40)), seed: 8000 + o.i * 8 + j }, anim, 0, 0, 1e3);
+              }
+            }
+          }
+        }
         if (L.decoClouds && at.clouds.length && !skyDone) emitSkyClouds((x, y, z, w, sprite, al) => {
           const p = G.project(x, y, -z); if (!p) return;
           const dist = Math.hypot(x - ex, y - ey, z - eyeH), half = (w / 2) / Math.max(dist, 1) * H * 1.6, m = half + 40;
           if (p[0] < -m || p[0] > W + m || p[1] < -m || p[1] > H + m) return;   // (a cloud wholly off the screen is never built)
-          G.board('blend', x, y, z, w, w * CLOUD_ASPECT, false, at.clouds[sprite], 1, 1, 1, al * nearFade(x, y, z));
+          G.board('blend', x, y, z, w, w * CLOUD_ASPECT, false, at.clouds[sprite], 1, 1, 1, al * skyK * nearFade(x, y, z));
         }, s.world.seed, f.x, f.y, hP, anim, sphOff);
         G.skyMode = false;
         // hoops: upright discs standing in the air, gold until the plane has flown through, then a faint green; a shadow on the ground shows where

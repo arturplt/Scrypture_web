@@ -19,14 +19,16 @@ export const TILE_M = 60;
 export const SKY_SPEED = 3, SKY_WIND_GAIN = 10;
 /** the reach of the sky round the plane, in tiles */
 export const SKY_REACH = 360;
-/** altitude (m) to height (tiles): low cumulus at about 40 tiles, cirrus at about 270 */
-export const altToTiles = (alt: number) => 24 + 300 * Math.pow(Math.min(1.2, Math.max(0, alt / 10000)), 1.3);
+/** altitude (m) to height (tiles): low cumulus at about 75 tiles, clear of the hills (they stand some 45), cirrus at about 310 */
+export const altToTiles = (alt: number) => 60 + 300 * Math.pow(Math.min(1.2, Math.max(0, alt / 10000)), 1.3);
 
 export interface PlaneSky {
   /** the atmosphere, once it has loaded (null before) */ readonly atmosphere: Atmosphere | null;
   /** advance the weather and emit the sky's billboards: x, y, z (tiles), width (tiles), sprite cell, tint, alpha */
   frame(dt: number, anim: number, px: number, py: number, hour: number, emit: PlaneEmit): boolean;
   /** rain under the plane, 0..1 */ rain(px: number, py: number): number;
+  /** every shower in the sky: where (tiles), how wide, how hard (0..1) and the height of its cloud */
+  showers(emit: (x: number, y: number, r: number, k: number, top: number, i: number) => void): void;
   dispose(): void;
 }
 export type PlaneEmit = (x: number, y: number, z: number, w: number, cell: number, r: number, g: number, b: number, alpha: number) => void;
@@ -66,7 +68,12 @@ export function createPlaneSky(seed: number): PlaneSky {
       }
       return true;
     },
-    rain(px, py) { return atmo ? atmo.getPrecipitation(px * TILE_M, py * TILE_M, 3000) : 0; },
+    rain(px, py) { return atmo && !atmo.isSnowing(px * TILE_M, py * TILE_M) ? atmo.getPrecipitation(px * TILE_M, py * TILE_M) : 0; },
+    showers(emit) {
+      if (!atmo) return;
+      const sim = atmo.sim;
+      for (let i = 0; i < sim.precipN; i++) { const c = sim.precip[i]; if (!c.snow) emit(c.x / TILE_M, c.y / TILE_M, c.r / TILE_M, c.intensity, altToTiles(FAMILIES[c.family].altitude?.[0] ?? 1000), i); }
+    },
     dispose() { disposed = true; acq.release(); },
   };
   return api;

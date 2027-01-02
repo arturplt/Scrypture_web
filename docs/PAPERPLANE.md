@@ -92,3 +92,9 @@ Checked on 31 December 2026 on a desktop with Intel UHD graphics, in headless Ch
 | 5. Flight challenges | Done | Menu, Flight, **Thermal route**. An automatic pilot on the normal keys finished one in 2:17.9, 4 m from the middle. |
 
 Still open: above 60 m/s the inner ring is out of date, so near ground can still appear or go at once when crossing 190 m that fast.
+
+## Clouds and rain
+
+Rain clouds hang well above the ground under them (`cloudOver`), and the sky's clouds start above the tallest hills (`altToTiles`). The rain is the catalog's weather sprites, packed by `scripts/build-flight-rain.mjs`: streaks and splashes under a cloud or round the plane, and curtains for the three nearest showers of the sky seen from outside (`flightRain.ts`).
+
+Up high the weather is left below: rain clouds, rain, bolts and thunder fade out between 600 and 900 m (`WEATHER_TOP`), the sky's clouds between 2500 and 3200 m (`SKY_TOP`). Above that nothing of them is built or drawn, and a bolt only hits a plane that is under its cloud.

@@ -75,8 +75,8 @@ describe('weather sequences', () => {
 
 describe('Paperplane mapping', () => {
   it('altitude climbs into the world: low cumulus well under cirrus, always above the ground clouds minimum', () => {
-    expect(altToTiles(1500)).toBeGreaterThan(30); expect(altToTiles(1500)).toBeLessThan(70);
+    expect(altToTiles(1500)).toBeGreaterThan(70); expect(altToTiles(1500)).toBeLessThan(100);
     expect(altToTiles(9000)).toBeGreaterThan(200); expect(altToTiles(9000)).toBeLessThan(altToTiles(12000));
-    expect(altToTiles(0)).toBeGreaterThan(20); expect(TILE_M).toBeGreaterThan(0);
+    expect(altToTiles(0)).toBeGreaterThan(55); expect(TILE_M).toBeGreaterThan(0);   // (above the tallest hills, some 45 tiles)
   });
 });

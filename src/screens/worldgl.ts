@@ -18,6 +18,7 @@ import { drawWildlife, wildlifePage, wildlifeHeight, wildlifeWidth } from './fli
 import { coverX, coverY } from '../domain/groundCover';
 import { coverPages, coverWidth, coverHeight, sceneryFrames, sceneryId, sceneryTier, type SceneryDeco } from './flightScenery';
 import flightSheet from '../assets/flight-scenery.json';
+import { rainPage, rainWidth, rainHeight } from './flightRain';
 import { SHEET } from '../domain/worldgen';
 
 import { chunkBuffers, packFarRange, TERRAIN_STRIDE as FLOATS, type ChunkBuffers, type FarSource, type FarBuffers } from '../domain/terrainBuffers';
@@ -760,6 +761,9 @@ function convexHull(pts: [number, number][]): [number, number][] {
 export class WorldGL {
   private wildlife?: ReturnType<typeof wildlifePage>;
   private biomePages?: ReturnType<typeof coverPages>;
+  private rain?: ReturnType<typeof rainPage>;
+  /** The rain's pictures, once they are in (asked for the first time something wants to rain). */
+  get rainCells() { const r = this.rain; if (!r) return null; if (!r.ready) { if (!r.requested) this.requestPage(r); return null; } return r.uv; }
   private scenery?: ReturnType<typeof sceneryFrames>;
   private fpvK = 0;
   private skyProg!: WebGLProgram;
@@ -963,7 +967,7 @@ export class WorldGL {
     this.aniso = ext ? Math.min(8, gl.getParameter(ext.MAX_TEXTURE_MAX_ANISOTROPY_EXT) as number) : 1;
 
     // the atlas: the sheet, then a strip of extra cells under it
-    const CY0 = TILE_PX + 128 + 192, cloudRows = Math.ceil(clouds.length / 2), baseWidth = Math.max(sheet.width, CLOUD_W * 2), FY0 = CY0 + cloudRows * (CLOUD_H + 1) * 2, BY0 = FY0 + FLAME_H + 1 + BOLT_H + 1, extra = BY0 + Math.ceil(beavers.length / 5) * (BEAVER_H + 1), y0 = sheet.height;
+    const CY0 = TILE_PX + 128 + 192, cloudRows = Math.ceil(clouds.length / 2), baseWidth = Math.max(sheet.width, CLOUD_W * 2), FY0 = CY0 + cloudRows * (CLOUD_H + 1) * 2, BY0 = FY0 + FLAME_H + 1 + BOLT_H + 1, RY0 = BY0 + Math.ceil(beavers.length / 5) * (BEAVER_H + 1), extra = RY0 + rainHeight + 1, y0 = sheet.height;
     // On short textures stack the trees and streamed biome strips beside the clouds.
     const top = y0 + extra, limit = gl.getParameter(gl.MAX_TEXTURE_SIZE);
     const side = top + flightSheet.height > limit;
@@ -995,6 +999,7 @@ export class WorldGL {
     beavers.forEach((c, i) => g.drawImage(c, (i % 5) * (BEAVER_W + 1), y0 + BY0 + Math.floor(i / 5) * (BEAVER_H + 1)));   // the beaver frames, five to a row
     this.aw = aw; this.ah = ah;
     const cell = (x: number, y: number, w: number, h: number, inset = 0.02): UV => ({ u0: (x + inset) / aw, v0: (y + inset) / ah, u1: (x + w - inset) / aw, v1: (y + h - inset) / ah });
+    if (rainWidth <= baseWidth) this.rain = rainPage(0, y0 + RY0, cell);
     this.cells = { shadow: cell(0, y0, TILE_PX, TILE_PX, 0), clouds: clouds.map((_, i) => cell((i % 2) * CLOUD_W, y0 + CY0 + Math.floor(i / 2) * (CLOUD_H + 1), CLOUD_W, CLOUD_H, 0.5)), cloudShadows: clouds.map((_, i) => cell((i % 2) * CLOUD_W, y0 + SY0 + Math.floor(i / 2) * (CLOUD_H + 1), CLOUD_W, CLOUD_H, 0.5)), dot: cell(TILE_PX * 2 + 1, y0 + 1, 2, 2, 0), haze: cell(0, y0 + TILE_PX, 64, 64, 0), stick: cell(0, y0 + TILE_PX + 128, 64, 64, 0.5), leaf: cell(64, y0 + TILE_PX + 128, 64, 64, 0.5), maple: cell(128, y0 + TILE_PX + 128, 64, 64, 0.5), pollen: cell(0, y0 + TILE_PX + 192, 64, 64, 0.5), stone: cell(64, y0 + TILE_PX + 192, 64, 64, 0.5), berry: cell(128, y0 + TILE_PX + 192, 64, 64, 0.5), moonrock: cell(0, y0 + TILE_PX + 256, 64, 64, 0.5), ring: cell(0, y0 + TILE_PX + 64, 64, 64, 0), flames: fire.flames.map((_, i) => cell(i * (FLAME_W + 1), y0 + FY0, FLAME_W, FLAME_H, 0.5)), bolt: fire.bolt ? cell(0, y0 + FY0 + FLAME_H + 1, BOLT_W, BOLT_H, 0.5) : null, beavers: beavers.map((_, i) => cell((i % 5) * (BEAVER_W + 1), y0 + BY0 + Math.floor(i / 5) * (BEAVER_H + 1), BEAVER_W, BEAVER_H, 0.5)) };
     if (scenery && packScenery) {
       const sx = side ? baseWidth : 0, sy = side ? 0 : top;
